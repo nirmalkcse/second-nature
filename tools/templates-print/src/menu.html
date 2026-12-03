@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en-GB" data-format="a4" data-output="bleed" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu · Ferrier’s</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the size, the colours and the fonts. The dishes are below,
+     in the MENU list: name, description, allergen numbers, price.
+     SAMPLE MENU: check every allergen number against your own recipes and
+     suppliers. The 14 allergens are those of Regulation (EU) No 1169/2011,
+     also law in the UK; the rules where you are may add more.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a4',    // 'a4' 210 × 297 mm · 'dl' 99 × 210 mm, the tall third of A4
+  output: 'bleed', // 'bleed' · 'marks' · 'trim'
+};
+const TEXT = {
+  name: 'Ferrier’s',
+  where: 'Quay Street',
+  service: 'Dinner · Thursday 3 December 2026',
+  prices: 'Prices in pounds, including VAT. Service is not added to the bill.',
+  allergenNote: 'Numbers after a dish show the allergens it contains. Tell us about any allergy before you order and we will tell you what can be changed.',
+  pageTwo: 'Pudding and drinks',
+};
+const MENU = [
+  { page: 1, section: 'To start', dishes: [
+    ['Leek and potato soup', 'brown bread, cultured butter', [1, 2, 7], '7'],
+    ['Smoked mackerel', 'pickled beetroot, horseradish cream, rye crisp', [2, 5, 7, 14], '10'],
+    ['Crab on toast', 'brown butter, chives, lemon', [2, 3, 7], '12'],
+    ['Roast squash', 'labneh, hazelnut dukkah, honey', [7, 10, 12], '9', 'v'],
+  ]},
+  { page: 1, section: 'Main', dishes: [
+    ['Hake', 'mussels, cider, leeks, mashed potato', [5, 7, 8, 14], '24'],
+    ['Braised beef shin', 'celeriac purée, red wine, watercress', [1, 7, 14], '26'],
+    ['Pearl barley risotto', 'wild mushrooms, aged hard cheese', [1, 2, 7], '18', 'v'],
+    ['Chicken thigh', 'white beans, salsa verde', [9], '21'],
+  ]},
+  { page: 1, section: 'On the side', dishes: [
+    ['Chips', 'rosemary salt', [], '5', 'vg'],
+    ['Winter greens', 'lemon butter', [7], '5', 'v'],
+  ]},
+  { page: 2, section: 'Pudding', dishes: [
+    ['Treacle tart', 'clotted cream', [2, 4, 7], '8', 'v'],
+    ['Dark chocolate pot', 'shortbread', [2, 4, 7], '8', 'v'],
+    ['Two Scottish cheeses', 'oatcakes, apple chutney', [2, 7, 14], '11', 'v'],
+  ]},
+  { page: 2, section: 'By the glass, 175 ml', dishes: [
+    ['Picpoul de Pinet', 'Languedoc, white', [14], '8'],
+    ['Côtes du Rhône', 'red', [14], '8'],
+    ['Pale ale', 'from a brewery two streets away, 330 ml', [2], '6'],
+    ['Apple and elderflower', 'pressed, still', [], '4', 'vg'],
+  ]},
+];
+const ALLERGENS = ['Celery', 'Cereals with gluten', 'Crustaceans', 'Eggs', 'Fish', 'Lupin', 'Milk', 'Molluscs', 'Mustard', 'Tree nuts', 'Peanuts', 'Sesame', 'Soya', 'Sulphites'];
+</script>
+<style>
+:root {
+  --ink: #000;
+  --accent: #2f5d50;      /* sea green, for the house name and section rules */
+  --quiet: #4d4d4d;
+  --stock: #f6f4ee;       /* screen preview only: an uncoated or synthetic stock */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--@NOTES pdf="menu.pdf" query="format=dl&output=marks"-->
+<style>
+/*@TOKENS*/
+
+/* ── Formats ────────────────────────────────────────────────────────── */
+@page {
+  size: 216mm 303mm;
+  margin: 0;
+  /* bleed: 3mm;      Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page a4-trim  { size: 210mm 297mm; margin: 0; }
+@page a4-bleed { size: 216mm 303mm; margin: 0; }
+@page a4-marks { size: 234mm 321mm; margin: 0; }
+@page dl-trim  { size: 99mm 210mm; margin: 0; }
+@page dl-bleed { size: 105mm 216mm; margin: 0; }
+@page dl-marks { size: 123mm 234mm; margin: 0; }
+[data-format='a4'] { --trim-w: 210mm; --trim-h: 297mm; --bleed: 3mm; --slug: 9mm; --safe: 16mm; --k: 1.3; --measure: 140mm; }
+[data-format='dl'] { --trim-w: 99mm; --trim-h: 210mm; --bleed: 3mm; --slug: 9mm; --safe: 8mm; --k: 1; --measure: 100%; }
+[data-format='a4'][data-output='trim'] .sheet { page: a4-trim; }
+[data-format='a4'][data-output='bleed'] .sheet { page: a4-bleed; }
+[data-format='a4'][data-output='marks'] .sheet { page: a4-marks; }
+[data-format='dl'][data-output='trim'] .sheet { page: dl-trim; }
+[data-format='dl'][data-output='bleed'] .sheet { page: dl-bleed; }
+[data-format='dl'][data-output='marks'] .sheet { page: dl-marks; }
+
+/*@CORE*/
+
+/* ── The menu ───────────────────────────────────────────────────────────
+   Read in dim light by people of every age: body 10 pt at DL and
+   at A4 (13 pt), black on a pale stock (stationery-occasions.md, section 9).
+   Courses in eating order; the price follows the description instead of
+   sitting in a right-hand column, so the eye reads the dish before the
+   price. No dish is boxed or flagged to steer choice. */
+:root { --preview-max: 1.3; }
+.safe { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; }
+.masthead { text-align: center; }
+.masthead h1 { font: 400 calc(30pt * var(--k)) / 1 var(--font-display); letter-spacing: 0.01em; color: var(--accent); }
+.masthead .where { margin-top: calc(1.5mm * var(--k)); font: 600 calc(7pt * var(--k)) / 1 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); }
+.masthead .service { margin-top: calc(5mm * var(--k)); font: italic calc(10pt * var(--k)) / 1.3 var(--font-text); }
+.p2 .masthead h1 { font-size: calc(18pt * var(--k)); }
+
+.courses { width: min(100%, var(--measure)); align-self: start; margin-top: calc(12mm * var(--k)); display: grid; gap: calc(6mm * var(--k)); }
+.course h2 {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin-bottom: calc(2.6mm * var(--k));
+  font: 600 calc(7.5pt * var(--k)) / 1 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.course h2::before, .course h2::after { content: ''; flex: 1; border-top: 0.5pt solid currentColor; }
+.course ul { list-style: none; display: grid; gap: calc(2.4mm * var(--k)); }
+.dish { font: calc(10pt * var(--k)) / 1.35 var(--font-text); text-align: center; text-wrap: balance; }
+.dish .name { font-weight: 600; }
+.dish sup { font: calc(6.5pt * var(--k)) / 0 var(--font-sans); letter-spacing: 0.06em; vertical-align: 0.5em; margin-left: 0.25em; }
+.dish .diet { font: italic calc(8.5pt * var(--k)) / 1 var(--font-text); margin-left: 0.3em; }
+.dish .price { font-family: var(--font-sans); font-weight: 600; font-variant-numeric: lining-nums; margin-left: 0.6em; white-space: nowrap; }
+
+.foot { width: min(100%, var(--measure)); text-align: center; font: calc(7.5pt * var(--k)) / 1.45 var(--font-sans); color: var(--quiet); }
+.key { width: min(100%, var(--measure)); }
+.key h2 { font: 600 calc(7.5pt * var(--k)) / 1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); text-align: center; margin-bottom: calc(2.6mm * var(--k)); }
+.key ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8mm calc(4mm * var(--k)); padding: 0; list-style: none; counter-reset: a; font: calc(8.5pt * var(--k)) / 1.35 var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
+.key li { counter-increment: a; }
+.key li::before { content: counter(a); display: inline-block; width: 1.6em; font-weight: 600; }
+.key p { margin-top: calc(2.6mm * var(--k)); text-align: center; font: calc(8pt * var(--k)) / 1.45 var(--font-sans); color: var(--quiet); }
+.p2 .bottom { display: grid; gap: calc(5mm * var(--k)); justify-items: center; }
+</style>
+</head>
+<body>
+
+<!--@TOOLBAR title="Menu" groups="Size:format=a4|A4,dl|DL (tall third of A4);OUTPUT" note="Solid line: trim. Dashed pink: safe area. Page 1 is dinner, page 2 pudding, drinks and the allergen key."-->
+
+<main class="sheets">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 1</p>
+    <section class="sheet p1" data-name="dinner" aria-label="Menu, page 1">
+      <div class="trim">
+        <div class="safe" data-fit>
+          <header class="masthead">
+            <h1 data-text="name"></h1>
+            <p class="where" data-text="where"></p>
+            <p class="service" data-text="service"></p>
+          </header>
+          <div class="courses" data-page="1"></div>
+          <p class="foot" data-text="prices"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 2</p>
+    <section class="sheet p2" data-name="pudding and drinks" aria-label="Menu, page 2">
+      <div class="trim">
+        <div class="safe" data-fit>
+          <header class="masthead"><h1 data-text="pageTwo"></h1></header>
+          <div class="courses" data-page="2"></div>
+          <div class="bottom">
+            <section class="key">
+              <h2>Allergens</h2>
+              <ol class="allergens"></ol>
+              <p><span data-text="allergenNote"></span><br><i>v</i> vegetarian · <i>vg</i> vegan</p>
+            </section>
+            <p class="foot" data-text="prices"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// Builds the courses from MENU before the core measures anything.
+(() => {
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text != null ? { textContent: text } : {});
+  for (const box of document.querySelectorAll('.courses')) {
+    for (const course of MENU.filter((c) => String(c.page) === box.dataset.page)) {
+      const section = el('section', 'course');
+      section.append(el('h2', null, course.section));
+      const list = el('ul');
+      for (const [name, description, allergens, price, diet] of course.dishes) {
+        const li = el('li', 'dish');
+        li.append(el('span', 'name', name), `, ${description}`);
+        if (diet) li.append(el('span', 'diet', diet));
+        if (allergens.length) {
+          const sup = el('sup', null, allergens.join(' '));
+          sup.setAttribute('aria-label', `allergens ${allergens.map((n) => ALLERGENS[n - 1]).join(', ')}`);
+          li.append(sup);
+        }
+        li.append(el('span', 'price', price));
+        list.append(li);
+      }
+      section.append(list);
+      box.append(section);
+    }
+  }
+  for (const ol of document.querySelectorAll('.allergens')) ol.replaceChildren(...ALLERGENS.map((a) => el('li', null, a)));
+})();
+/*@CORE_JS*/
+</script>
+</body>
+</html>

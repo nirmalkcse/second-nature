@@ -4,6 +4,8 @@
 
 [psychology.md](psychology.md) summarises the eye in one section, and [principles/seeing.md](principles/seeing.md) holds the named principles (crowding, Weber's law, visual angle, apparent motion) as encyclopedia entries. This file is the practical companion: the quantities, how to compute them for a given screen, and one closing table of design numbers. [color.md](color.md) owns colour method, [sensory.md](sensory.md) turns the hearing and touch numbers into sound and haptic craft, and [accessibility.md](accessibility.md) owns the response to the differences in section 13. Attention, memory and decisions are not covered here.
 
+**Goes further:** [disciplines/ergonomics](disciplines/ergonomics.md) (the body, reach and viewing distance).
+
 ## Contents
 
 1. How to read the numbers

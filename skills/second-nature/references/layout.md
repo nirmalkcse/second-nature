@@ -4,7 +4,7 @@
 
 [geometry.md](geometry.md) covers corners, optical alignment and the shape system. This file covers the page: the grid under it, the gaps in it, and how a composition is balanced. Numbers marked "convention" are common practice with no canonical source; treat them as starting points.
 
-**Goes further:** [screens/marketing](screens/marketing.md) (page anatomies) · [screens/product](screens/product.md) (app screen anatomies) · [shape](shape.md) (geometry as layout material) · [navigation](navigation.md) (structure above the page) · [principles/composing](principles/composing.md) (balance, rhythm and proportion, graded).
+**Goes further:** [screens/marketing](screens/marketing.md) (page anatomies) · [screens/product](screens/product.md) (app screen anatomies) · [shape](shape.md) (geometry as layout material) · [navigation](navigation.md) (structure above the page) · [principles/composing](principles/composing.md) (balance, rhythm and proportion, graded) · [foundations/composition](foundations/composition.md) (composition for any medium) · [media/editorial](media/editorial.md) (page grids and canons) · [media/posters-outdoor](media/posters-outdoor.md) (the one-second layout).
 
 ## Contents
 

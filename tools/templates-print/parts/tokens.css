@@ -1,0 +1,29 @@
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Copied from ../../assets/tokens.css so the file stands alone. Only what
+   paper uses: spacing, tracking and the light colours, flattened from
+   translucent black to the solid greys they make on white, because a press
+   PDF has its transparency flattened anyway. --sn-font is used by the screen
+   toolbar only: system-ui resolves to San Francisco on Apple devices, and
+   that licence does not cover print, so nothing printed uses it. */
+:root {
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-radius-sm: 10px;
+  --sn-radius-full: 9999px;
+  --sn-label: #1f1f1f;     /* rgb(0 0 0 / 0.88) on white */
+  --sn-label-2: #525252;   /* rgb(0 0 0 / 0.68) on white */
+  --sn-label-3: #707070;   /* rgb(0 0 0 / 0.56) on white */
+  --sn-separator: #e6e6e6; /* rgb(0 0 0 / 0.1) on white */
+  --sn-bg: #fff;
+  --sn-accent: oklch(0.55 0.2 257);
+  --sn-on-accent: #fff;
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-display: -0.022em;
+  --sn-shadow-2: 0 1px 2px oklch(0.25 0.03 257 / 0.052), 0 6px 16px oklch(0.25 0.03 257 / 0.104);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+

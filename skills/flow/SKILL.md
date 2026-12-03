@@ -18,3 +18,5 @@ Follow `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/flows.md`:
 7. Say how you would know it works: the success measure, and the step most likely to leak.
 
 Show the flow as text and stop. Do not build screens until the person has agreed the sequence.
+
+Paths: if a path above still begins with a literal dollar sign and braces, your host did not fill it in. The folder it means is `second-nature`, beside this skill's own folder; if that is missing too, use the tools of the `second-nature` MCP server instead (`library_read`, `audit`, `improve`, `palette`, `tokens`, `effort`, `direction`).

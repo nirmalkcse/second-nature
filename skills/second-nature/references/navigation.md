@@ -4,6 +4,8 @@
 
 [components/navigation.md](components/navigation.md) builds the bars, tabs and trails; this file decides what they contain and how the whole structure is arranged, named and tested. [flows.md §6](flows.md) gives the rules in a line each, [disclosure.md](disclosure.md) what to hide, and [research.md](research.md) the general method behind card sorts and tests. Not covered: the visual specification of any navigation component (components/navigation.md), and writing style for labels beyond what a menu needs ([writing.md](writing.md)).
 
+**Goes further:** [principles/informing](principles/informing.md) (search and foraging) · [principles/meaning](principles/meaning.md) (the vocabulary problem) · [disciplines/content-strategy](disciplines/content-strategy.md) (taxonomy and content models).
+
 ## Contents
 
 1. The four systems as a method

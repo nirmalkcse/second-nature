@@ -4,6 +4,8 @@
 
 [feedback.md](feedback.md) sets the contract and the three-word vocabulary (selection, impact, notification), and [delight.md](delight.md) says where sound and touch belong. This file is the depth behind both: what the actuators can render, each platform's API, how to design a family of sounds, and how to keep three senses on one frame. The limits of the body it relies on are in [perception.md](perception.md). Music, voice, media playback and full spatial scenes ([immersion.md](immersion.md)) are not covered.
 
+**Goes further:** [principles/operating](principles/operating.md) (alarms and auditory cues).
+
 ## Contents
 
 1. Which channel, if any

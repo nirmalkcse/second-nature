@@ -4,6 +4,8 @@
 
 [components.md §6](../components.md) chooses between a table, list, grid and card in one row each; this file builds each one. Charts and numeric formatting are in [dataviz.md](../dataviz.md), loading, empty and error states in [feedback.md](feedback.md), menus and buttons in [actions.md](actions.md), checkboxes and comboboxes in [selection.md](selection.md), tabs and breadcrumbs in [navigation.md](navigation.md), dialogs and sheets in [overlays.md](overlays.md), and row and gap numbers in [layout.md §10](../layout.md). Not covered: charts, maps and prose.
 
+**Goes further:** [dates-times](dates-times.md) (calendars and scheduling) · [scrolling](../scrolling.md) (long lists that scroll smoothly).
+
 ## Contents
 
 1. How to read an entry

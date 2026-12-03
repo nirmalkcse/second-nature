@@ -6,6 +6,8 @@ This is the aesthetics volume of the principles encyclopedia. [../aesthetics.md]
 
 Evidence grades: **A** measured and replicated · **B** measured but narrow or contested · **C** a maxim from practice · **D** folklore or disproved. Two grades in one entry mean the finding and the popular claim built on it deserve different marks. More of this volume is C and D than any other: much of what is taught as the science of beauty is tradition.
 
+**Goes further:** [foundations/composition](../foundations/composition.md) (composition in use) · [colour-light](colour-light.md) (colour harmony models).
+
 ## Contents
 
 1. What is liked, and why

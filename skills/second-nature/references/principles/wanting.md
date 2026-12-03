@@ -6,6 +6,8 @@ This is the motivation and emotion volume of the principles encyclopedia. [../en
 
 Evidence grades: **A** measured and replicated · **B** measured but narrow or contested · **C** a maxim from practice · **D** folklore or disproved. Two grades in one entry mean the finding and the popular claim built on it deserve different marks. This library does not build compulsion: where a mechanic works only if the person does not understand it, **Use it to** gives the way to recognise it and the humane alternative. Legal references are as of December 2026.
 
+**Goes further:** [judging](judging.md) (more motivation entries) · [relating](relating.md) (gamification and play) · [operating](operating.md) (trust calibration).
+
 ## Contents
 
 1. Motivation: why people act at all

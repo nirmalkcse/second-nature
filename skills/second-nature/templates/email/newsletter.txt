@@ -1,0 +1,59 @@
+THE CROSSING
+Harbour Line · Issue 12 · December 2026
+
+View in your browser: {{web_version_url}}
+
+----------------------------------------------------------------------
+
+FROM SUMMER 2028
+
+Why the Holm boat goes electric first
+
+Our two shortest crossings use 58% of the fleet's fuel. Each takes
+under 15 minutes, which is short enough to recharge a battery at the
+quay while the cars load.
+
+This month the board will decide whether to order two battery ferries
+for the Holm and Ness crossings. The plan, the costs and the dates are
+on one page.
+
+Read the plan:
+https://harbourline.example/electric
+
+----------------------------------------------------------------------
+
+WINTER TIMETABLE FROM 5 JANUARY
+
+The Skerry route moves to four sailings a day until March. The Holm
+and Ness crossings keep their summer times.
+
+See the winter timetable:
+https://harbourline.example/timetable
+
+
+THE CREW WHO WILL SAIL THE NEW BOATS FIRST
+
+Six engineers start battery training in spring. We asked them what
+changes on the bridge and below deck.
+
+Meet the crew:
+https://harbourline.example/crew
+
+
+YOUR QUESTIONS, ANSWERED
+
+Will fares change? Will the boats be quieter? Our answers to the
+twelve questions you sent most.
+
+Read the answers:
+https://harbourline.example/questions
+
+----------------------------------------------------------------------
+
+You are receiving The Crossing because you signed up at
+harbourline.example. It comes once a month.
+
+Unsubscribe in one click: {{unsubscribe_url}}
+Choose what you receive: {{preferences_url}}
+
+Harbour Line Ltd, 1 Quay Street, Holm HL1 1AA, United Kingdom

@@ -6,6 +6,8 @@ This is the attention and memory volume of the principles encyclopedia. [seeing.
 
 Evidence grades: **A** measured and replicated · **B** measured but narrow or contested · **C** a maxim from practice · **D** folklore or disproved. Two grades in one entry mean the finding and the popular claim built on it deserve different marks.
 
+**Goes further:** [learning](learning.md) (learning and memory) · [operating](operating.md) (alarm fatigue).
+
 ## Contents
 
 1. Attention: what gets through

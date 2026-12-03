@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en-GB" data-format="a4" data-output="trim" data-content="full" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificate · Northfield School of Conservation</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the size, the colours and the fonts.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a4',      // 'a4' 297 × 210 mm landscape · 'letter' 11 × 8.5 in landscape
+  output: 'trim',    // 'trim' office or laser printing · 'bleed' or 'marks' for the printer
+  content: 'full',   // 'full' everything · 'stock' without the name, date and serial, so the
+                     // stock can be printed (and foiled or embossed) first and names added later
+};
+const TEXT = {
+  issuer: 'Northfield School of Conservation',
+  title: 'Certificate of Completion',
+  presentation: 'This is to certify that',
+  recipient: 'Adaeze Lindqvist-Moreno',   // test with the longest name on the register
+  achievement: 'has completed the course in Paper Conservation: Repair of Bound Volumes, one hundred and twenty hours of supervised bench work,',
+  distinction: 'with distinction',
+  datePlace: 'Edinburgh, 14 November 2026',
+  signer1: ['Dr Morag Elphinstone', 'Director of Programmes'],
+  signer2: ['Callum Ruthven', 'Head of Paper Conservation'],
+  sealRing: 'NORTHFIELD SCHOOL OF CONSERVATION · EDINBURGH · ',
+  serial: 'No. NSC-2026-0417',
+  verify: 'Verify at northfield.example/verify',
+};
+</script>
+<style>
+:root {
+  --ink: #000;            /* text under 12 pt: black, so it can become 100% K */
+  --accent: #23415a;      /* ink blue-grey: the seal ring and the title */
+  --quiet: #555;
+  --stock: #f8f5ee;       /* screen preview only: a cream cotton board */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--@NOTES pdf="certificate.pdf" query="format=letter&output=trim"-->
+<style>
+/*@TOKENS*/
+
+/* ── Formats ────────────────────────────────────────────────────────── */
+@page {
+  size: 297mm 210mm;
+  margin: 0;
+  /* bleed: 3mm;      Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page a4-bleed { size: 303mm 216mm; margin: 0; }
+@page a4-marks { size: 321mm 234mm; margin: 0; }
+@page letter-trim { size: 11in 8.5in; margin: 0; }
+@page letter-bleed { size: 11.25in 8.75in; margin: 0; }
+@page letter-marks { size: 12in 9.5in; margin: 0; }
+[data-format='a4'] { --trim-w: 297mm; --trim-h: 210mm; --bleed: 3mm; --slug: 9mm; --safe: 14mm; }
+[data-format='letter'] { --trim-w: 11in; --trim-h: 8.5in; --bleed: 0.125in; --slug: 0.375in; --safe: 0.55in; }
+[data-format='a4'][data-output='bleed'] .sheet { page: a4-bleed; }
+[data-format='a4'][data-output='marks'] .sheet { page: a4-marks; }
+[data-format='letter'][data-output='trim'] .sheet { page: letter-trim; }
+[data-format='letter'][data-output='bleed'] .sheet { page: letter-bleed; }
+[data-format='letter'][data-output='marks'] .sheet { page: letter-marks; }
+
+/*@CORE*/
+
+/* ── The certificate ────────────────────────────────────────────────────
+   One symmetrical axis and a manuscript block (composition.md, section 13).
+   Wording in the order of stationery-occasions.md, section 8: issuer,
+   title, presentation line, the name (the largest text after the title in
+   rank, here the largest in size), what was achieved, date and place,
+   signatures with printed names, seal, serial number and how to verify.
+   No border: a thin frame near the trim shows every millimetre of cutting
+   drift (print-production.md, section 7). Bottom margin larger than the top
+   keeps the block above the optical centre. */
+:root { --preview-max: 1; }
+.safe {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  justify-items: center;
+  text-align: center;
+  padding-bottom: 4mm;
+}
+.issuer {
+  margin-top: 4mm;
+  font: 600 8.5pt/1 var(--font-sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.issuer::after {
+  content: '';
+  display: block;
+  width: 12mm;
+  margin: 5mm auto 0;
+  border-top: 0.75pt solid var(--accent);
+}
+.title {
+  margin-top: 8mm;
+  font: 400 15pt/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  font-variant-caps: small-caps;
+  color: var(--accent);
+}
+.presentation { margin-top: 10mm; font: italic 12pt/1.3 var(--font-text); color: var(--quiet); }
+.middle { align-self: center; display: grid; justify-items: center; gap: 6mm; }
+.recipient {
+  max-width: 100%;
+  font: italic 400 36pt/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.achievement { max-width: 165mm; font: 12pt/1.45 var(--font-text); text-wrap: balance; }
+.achievement em { font-style: italic; }
+.date-place { font: 10pt/1 var(--font-sans); letter-spacing: 0.04em; font-variant-numeric: lining-nums; }
+
+.signatures {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 34mm 1fr;
+  align-items: end;
+  gap: 0 14mm;
+}
+.signer { display: grid; justify-items: center; }
+.signer .line { width: 62mm; height: 14mm; border-bottom: 0.6pt solid var(--ink); }
+.signer p { margin-top: 2.2mm; font: 9pt/1.35 var(--font-sans); }
+.signer p span + br + span, .signer p :last-child { color: var(--quiet); }
+.seal { width: 34mm; height: 34mm; color: var(--accent); }
+.seal text { font: 600 5.4px var(--font-sans); letter-spacing: 0.9px; fill: currentColor; }
+.serial {
+  position: absolute;
+  left: var(--safe);
+  right: var(--safe);
+  bottom: calc(var(--safe) * 0.45);
+  display: flex;
+  justify-content: space-between;
+  font: 7.5pt/1 var(--font-sans);
+  color: var(--quiet);
+  letter-spacing: 0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media screen {
+  [data-guides='on'] .seal .emboss { stroke: #0a84c6; stroke-dasharray: 1 1.4; stroke-width: 0.3; }
+}
+
+/* Stock printed first, names added later on a laser printer. */
+[data-content='stock'] .variable { visibility: hidden; }
+</style>
+</head>
+<body>
+
+<!--@TOOLBAR title="Certificate" groups="Size:format=a4|A4 landscape,letter|US Letter landscape;Content:content=full|Complete,stock|Stock without names;OUTPUT" note="Solid line: trim. Dashed pink: safe area. Dashed blue circle: where an embossed or foil seal goes."-->
+
+<main class="sheets">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Certificate</p>
+    <section class="sheet" data-name="certificate" aria-label="Certificate">
+      <div class="trim">
+        <div class="safe">
+          <p class="issuer" data-text="issuer"></p>
+          <h1 class="title" data-text="title"></h1>
+          <p class="presentation" data-text="presentation"></p>
+          <div class="middle">
+            <p class="recipient variable" data-text="recipient" data-fit></p>
+            <p class="achievement"><span data-text="achievement"></span> <em data-text="distinction"></em></p>
+            <p class="date-place variable" data-text="datePlace"></p>
+          </div>
+          <div class="signatures">
+            <div class="signer"><div class="line" aria-hidden="true"></div><p data-text="signer1"></p></div>
+            <svg class="seal" viewBox="0 0 100 100" role="img" aria-label="Seal">
+              <defs><path id="ring" d="M50 50m-41 0a41 41 0 1 1 82 0a41 41 0 1 1-82 0"/></defs>
+              <circle cx="50" cy="50" r="48.5" fill="none" stroke="currentColor" stroke-width="0.9"/>
+              <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="0.5"/>
+              <circle class="emboss" cx="50" cy="50" r="31" fill="none"/>
+              <text><textPath href="#ring" textLength="257" lengthAdjust="spacing" data-text="sealRing"></textPath></text>
+            </svg>
+            <div class="signer"><div class="line" aria-hidden="true"></div><p data-text="signer2"></p></div>
+          </div>
+        </div>
+        <p class="serial variable"><span data-text="serial"></span><span data-text="verify"></span></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/*@CORE_JS*/
+</script>
+</body>
+</html>

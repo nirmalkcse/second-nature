@@ -4,6 +4,8 @@
 
 [geometry.md](geometry.md) covers continuous corners, concentricity and optical alignment, and [layout.md](layout.md) section 6 grades proportion, so neither is repeated. This file is about the next step: deciding which shapes belong to a product, generating them from a few numbers, and putting them where they do a job. The generators are in `assets/shapes.js`; the live specimens are in `demo/shapes.html`. Not covered: illustration, icon drawing ([identity.md](identity.md)) and charts ([dataviz.md](dataviz.md)).
 
+**Goes further:** [principles/perceiving](principles/perceiving.md) (size illusions and optical correction).
+
 ## Contents
 
 1. A shape language

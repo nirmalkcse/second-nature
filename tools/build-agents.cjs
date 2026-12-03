@@ -1,7 +1,16 @@
 // Generates the plugin's specialist reviewer agents from one table, so they share a contract.
-// Run from the repository root: node <this file>
+// Run: node tools/build-agents.cjs  (writes the Claude Code build to agents/*.md)
+//
+// The templates are host-neutral: R is the placeholder {{SN}} for the second-nature skill folder.
+// The Claude build expands it to ${CLAUDE_PLUGIN_ROOT}/skills/second-nature. tools/build-adapters.mjs
+// imports this module and writes the Gemini, Codex, Cursor, Copilot and OpenCode variants under dist/.
+// The Claude agents stay in the default agents/ folder: with an explicit "agents" file list in
+// .claude-plugin/plugin.json, `claude plugin details` reported 0 agents (10 with the default folder), so the
+// Gemini extension, which would also read agents/, is assembled from dist/gemini/ instead of the repo root.
 const fs = require('fs');
-const R = '${CLAUDE_PLUGIN_ROOT}/skills/second-nature';
+const path = require('path');
+const { PLACEHOLDER, CLAUDE_SN } = require('./build-commands.cjs');
+const R = PLACEHOLDER;
 
 const CONTRACT = (lens) => `## How to work
 
@@ -212,8 +221,8 @@ const agents = [
   },
 ];
 
-fs.mkdirSync('agents', { recursive: true });
-for (const a of agents) {
+/** The host-neutral body of one agent (everything after the frontmatter), with {{SN}} unexpanded. */
+function renderBody(a) {
   let contract = CONTRACT(a.lens);
   if (a.table) {
     contract = contract
@@ -223,14 +232,7 @@ for (const a of agents) {
       .replace('**Keep.** The strongest decision here, so nobody "fixes" it.\n**Could not judge.** What needs a running build, a real device, real content or a real person.', '**Well supported.** The claims that hold up, in one line.\n**Could not check.** Claims with no source you could find.')
       .replace(/Rules for the table:[\s\S]*$/, 'Rules: most consequential claim first. Quote the claim exactly. Do not grade opinions or taste. Say plainly when you could not find a source at all.');
   }
-  const body = `---
-name: ${a.name}
-description: ${JSON.stringify(a.description)}
-disallowedTools: Write, Edit, NotebookEdit
-color: ${a.color}
----
-
-${a.role}
+  return `${a.role}
 
 ## Read first
 
@@ -244,6 +246,27 @@ ${a.ask.map((q) => `- ${q}`).join('\n')}
 
 ${contract}
 `;
-  fs.writeFileSync(`agents/${a.name}.md`, body);
 }
-console.log(agents.map((a) => a.name).join(', '));
+
+/** The Claude Code agent file. */
+function renderClaude(a) {
+  return `---
+name: ${a.name}
+description: ${JSON.stringify(a.description)}
+disallowedTools: Write, Edit, NotebookEdit
+color: ${a.color}
+---
+
+${renderBody(a).replaceAll(R, CLAUDE_SN)}`;
+}
+
+const CLAUDE_DIR = 'agents';
+
+module.exports = { agents, renderBody, renderClaude, CLAUDE_DIR };
+
+if (require.main === module) {
+  const dir = path.join(__dirname, '..', CLAUDE_DIR);
+  fs.mkdirSync(dir, { recursive: true });
+  for (const a of agents) fs.writeFileSync(path.join(dir, `${a.name}.md`), renderClaude(a));
+  console.log(agents.map((a) => a.name).join(', '));
+}

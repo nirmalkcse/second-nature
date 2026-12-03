@@ -1,12 +1,140 @@
 {
-  "name": "second-nature",
-  "version": "2.0.0",
-  "private": true,
-  "description": "An interface design library for coding agents: skill, references, code, commands and reviewers.",
+  "name": "second-nature-design",
+  "version": "3.0.0-alpha.0",
+  "description": "A design library for people and coding agents: the sn command line, a JavaScript API, tokens, CSS, interaction code, templates, an MCP server and a graded reference library.",
   "type": "module",
   "license": "MIT",
+  "author": "nirmalkcse (https://github.com/nirmalkcse)",
+  "homepage": "https://github.com/nirmalkcse/second-nature#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirmalkcse/second-nature.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nirmalkcse/second-nature/issues"
+  },
+  "keywords": [
+    "design",
+    "design-system",
+    "design-tokens",
+    "ui",
+    "ux",
+    "css",
+    "color",
+    "contrast",
+    "wcag",
+    "apca",
+    "oklch",
+    "palette",
+    "spring",
+    "animation",
+    "motion",
+    "squircle",
+    "typography",
+    "accessibility",
+    "cli",
+    "mcp",
+    "agent-skills",
+    "claude-code"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "sn": "bin/sn.mjs",
+    "second-nature": "bin/sn.mjs"
+  },
+  "main": "./src/index.mjs",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.mjs"
+    },
+    "./color": {
+      "types": "./types/color.d.ts",
+      "default": "./skills/second-nature/assets/color.js"
+    },
+    "./physics": {
+      "types": "./types/physics.d.ts",
+      "default": "./skills/second-nature/assets/physics.js"
+    },
+    "./shapes": {
+      "types": "./types/shapes.d.ts",
+      "default": "./skills/second-nature/assets/shapes.js"
+    },
+    "./squircle": {
+      "types": "./types/squircle.d.ts",
+      "default": "./skills/second-nature/assets/squircle.js"
+    },
+    "./tactile": {
+      "types": "./types/tactile.d.ts",
+      "default": "./skills/second-nature/assets/tactile.js"
+    },
+    "./fidget": {
+      "types": "./types/fidget.d.ts",
+      "default": "./skills/second-nature/assets/fidget.js"
+    },
+    "./micro": {
+      "types": "./types/micro.d.ts",
+      "default": "./skills/second-nature/assets/micro.js"
+    },
+    "./feedback": {
+      "types": "./types/feedback.d.ts",
+      "default": "./skills/second-nature/assets/feedback.js"
+    },
+    "./calendar": {
+      "types": "./types/calendar.d.ts",
+      "default": "./skills/second-nature/assets/calendar.js"
+    },
+    "./scroll": {
+      "types": "./types/scroll.d.ts",
+      "default": "./skills/second-nature/assets/scroll.js"
+    },
+    "./tokens.css": "./skills/second-nature/assets/tokens.css",
+    "./base.css": "./skills/second-nature/assets/base.css",
+    "./kit.css": "./skills/second-nature/assets/kit.css",
+    "./micro.css": "./skills/second-nature/assets/micro.css",
+    "./calendar.css": "./skills/second-nature/assets/calendar.css",
+    "./scroll.css": "./skills/second-nature/assets/scroll.css",
+    "./keywords.css": "./skills/second-nature/assets/keywords.css",
+    "./directions.json": "./skills/second-nature/assets/directions.json",
+    "./formats.json": "./skills/second-nature/assets/formats.json",
+    "./presets.json": "./src/presets.json",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "bin/",
+    "src/",
+    "types/",
+    "skills/second-nature/",
+    "!skills/second-nature/evals/",
+    "agents/",
+    "mcp/",
+    "dist/",
+    "integrations/figma-plugin/",
+    "tools/install.mjs",
+    "tools/build-commands.cjs",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "LICENSE",
+    "README.md",
+    "INVENTORY.md",
+    "AGENTS.md",
+    "skills/audit/",
+    "skills/critique/",
+    "skills/direction/",
+    "skills/effort/",
+    "skills/flow/",
+    "skills/improve/",
+    "skills/palette/"
+  ],
   "scripts": {
-    "test": "node tests/physics.test.mjs && node tests/audit.test.mjs && node tests/craft.test.mjs && node tests/fidget.test.mjs && node tests/direction.test.mjs && node tests/shapes.test.mjs && node tests/tokens.test.mjs && node tests/micro.test.mjs",
+    "test": "node tests/physics.test.mjs && node tests/audit.test.mjs && node tests/craft.test.mjs && node tests/fidget.test.mjs && node tests/direction.test.mjs && node tests/shapes.test.mjs && node tests/tokens.test.mjs && node tests/micro.test.mjs && node tests/adapters.test.mjs && node tests/mcp.test.mjs && node tests/formats.test.mjs && node tests/calendar.test.mjs && node tests/scroll.test.mjs && node tests/improve.test.mjs && node tests/improve-native.test.mjs && node tests/figma-audit.test.mjs && node tests/api.test.mjs && node tests/cli.test.mjs && node tests/shell.test.mjs",
+    "cli:test": "node tests/cli.test.mjs && node tests/api.test.mjs && node tests/shell.test.mjs",
     "demo": "node tools/build-demo.mjs",
     "audit": "node skills/second-nature/scripts/audit.mjs",
     "spring": "node skills/second-nature/scripts/spring.mjs",
@@ -15,6 +143,18 @@
     "mark": "node skills/second-nature/scripts/mark.mjs",
     "direction": "node skills/second-nature/scripts/direction.mjs",
     "tokens": "node skills/second-nature/scripts/tokens.mjs",
-    "library": "node tools/library.mjs"
+    "format": "node skills/second-nature/scripts/format.mjs",
+    "figma-audit": "node skills/second-nature/scripts/figma-audit.mjs",
+    "figma:build": "node integrations/figma-plugin/build.mjs",
+    "figma:check": "node integrations/figma-plugin/build.mjs --check",
+    "library": "node tools/library.mjs",
+    "adapters": "node tools/build-adapters.mjs",
+    "adapters:check": "node tools/build-adapters.mjs --check",
+    "mcp": "node mcp/server.mjs",
+    "sn": "node bin/sn.mjs",
+    "formats:build": "node tools/build-formats.mjs",
+    "templates:build": "node tools/templates-print/build.mjs",
+    "inventory": "node tools/inventory.mjs",
+    "inventory:check": "node tools/inventory.mjs --check"
   }
 }

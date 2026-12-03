@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en-GB" data-format="a4" data-output="trim" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evening opening at Harbour Library · Report</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the cover words, the chart data, size, colours and fonts.
+     The pages themselves are ordinary HTML below; each <section
+     class="sheet"> is one page. A red outline on screen means a page's
+     text no longer fits: move a paragraph to the next page, and update the
+     contents page numbers by hand.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a4',    // 'a4' 210 × 297 mm · 'letter' 8.5 × 11 in
+  output: 'trim',  // 'trim' for screens and office printers · 'bleed' or 'marks' for the printer
+};
+const TEXT = {
+  shortTitle: 'Evening opening at Harbour Library',
+  kicker: 'Report · December 2026',
+  title: 'Evening opening at Harbour Library',
+  answer: 'Opening until 20:00 on weekdays doubled evening visits during a six-month trial. We recommend keeping it, and trying it at Eastgate next.',
+  owner: 'Library Services, Westmere Council',
+  version: 'Version 1.0 · 3 December 2026',
+};
+// Figure 1: visits between 17:00 and 20:00, by month.
+const CHART = {
+  title: 'Figure 1. Evening visits roughly doubled in every month of the trial',
+  unit: 'Visits between 17:00 and 20:00, Monday to Friday',
+  source: 'Source: door counters, April to September 2025 and 2026 (sample figures).',
+  months: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+  series: [
+    { name: '2025, closing at 17:30', values: [610, 580, 540, 500, 520, 600] },
+    { name: '2026, open to 20:00', values: [1180, 1240, 1150, 1020, 1090, 1310] },
+  ],
+};
+</script>
+<style>
+:root {
+  --ink: #000;
+  --accent: #1e5a73;      /* harbour blue: cover, headings, the 2026 series */
+  --muted: #a9b4bb;       /* the comparison series in charts: a grey that prints */
+  --quiet: #4d4d4d;
+  --stock: #fff;          /* screen preview only */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  HOW TO PRINT (tested in Chrome 158 on Windows, December 2026)
+  Chrome or Edge: Print (Ctrl/Cmd+P) → Destination "Save as PDF" → More
+  settings → Margins "None", "Background graphics" on. The page size comes
+  from this file; Chrome rounds it to whole points (within 0.05 mm).
+  Firefox: Print → Save to PDF → Margins "None", "Print backgrounds" on,
+  "Print headers and footers" off (untested in Firefox).
+  Headless, from a terminal (on Windows, the full path to chrome.exe):
+    chrome --headless --no-pdf-header-footer --print-to-pdf=C:\full\path\report.pdf "file:///C:/full/path/to/report.html?format=letter&output=trim"
+  Give --print-to-pdf an absolute path: a bare file name failed with
+  "Access is denied" in testing. The query string overrides SETTINGS, so
+  one file prints every variant.
+
+  COLOUR. Browsers write RGB PDFs. A press wants CMYK or named spot colours,
+  so convert the PDF to the printer's output profile before sending it, and
+  check in the output preview that black text under 12 pt came out as 100% K:
+  references/media/print-production.md, sections 3 to 5 and 14.
+
+  BLEED AND MARKS. CSS Paged Media defines `bleed` and `marks` for @page. As
+  of December 2026 Chromium and Firefox ignore both, so this file builds the
+  bleed into the page size instead (output 'bleed' and 'marks'). Paged-media
+  engines (Prince, WeasyPrint) read them: set output 'trim' and uncomment the
+  two lines in the first @page rule (untested here).
+
+  ACCESSIBLE PDF. Chrome writes a tagged PDF with the document language and
+  the <title> as its title, and real headings become heading tags. The press
+  file and the accessible file are usually two exports: references/media/
+  documents.md, section 11.
+
+  FONTS. The stacks name fonts that ship with Windows, macOS and Linux. The
+  PDF embeds whichever one the machine has, so output differs between
+  machines: install one licensed family and name it first for a controlled
+  result, and check its licence allows embedding for print. Nothing printed
+  uses system-ui: on Apple devices it is San Francisco, licensed for Apple
+  platform interfaces only.
+-->
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Copied from ../../assets/tokens.css so the file stands alone. Only what
+   paper uses: spacing, tracking and the light colours, flattened from
+   translucent black to the solid greys they make on white, because a press
+   PDF has its transparency flattened anyway. --sn-font is used by the screen
+   toolbar only: system-ui resolves to San Francisco on Apple devices, and
+   that licence does not cover print, so nothing printed uses it. */
+:root {
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-radius-sm: 10px;
+  --sn-radius-full: 9999px;
+  --sn-label: #1f1f1f;     /* rgb(0 0 0 / 0.88) on white */
+  --sn-label-2: #525252;   /* rgb(0 0 0 / 0.68) on white */
+  --sn-label-3: #707070;   /* rgb(0 0 0 / 0.56) on white */
+  --sn-separator: #e6e6e6; /* rgb(0 0 0 / 0.1) on white */
+  --sn-bg: #fff;
+  --sn-accent: oklch(0.55 0.2 257);
+  --sn-on-accent: #fff;
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-display: -0.022em;
+  --sn-shadow-2: 0 1px 2px oklch(0.25 0.03 257 / 0.052), 0 6px 16px oklch(0.25 0.03 257 / 0.104);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* ── Formats ────────────────────────────────────────────────────────── */
+@page {
+  size: 210mm 297mm;
+  margin: 0;
+  /* bleed: 3mm;      Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page a4-bleed { size: 216mm 303mm; margin: 0; }
+@page a4-marks { size: 234mm 321mm; margin: 0; }
+@page letter-trim  { size: 8.5in 11in; margin: 0; }
+@page letter-bleed { size: 8.75in 11.25in; margin: 0; }
+@page letter-marks { size: 9.5in 12in; margin: 0; }
+[data-format='a4'] { --trim-w: 210mm; --trim-h: 297mm; --bleed: 3mm; --slug: 9mm; }
+[data-format='letter'] { --trim-w: 8.5in; --trim-h: 11in; --bleed: 0.125in; --slug: 0.375in; }
+[data-format='a4'][data-output='bleed'] .sheet { page: a4-bleed; }
+[data-format='a4'][data-output='marks'] .sheet { page: a4-marks; }
+[data-format='letter'][data-output='trim'] .sheet { page: letter-trim; }
+[data-format='letter'][data-output='bleed'] .sheet { page: letter-bleed; }
+[data-format='letter'][data-output='marks'] .sheet { page: letter-marks; }
+
+/* ── Print core: identical in every template ───────────────────────────
+   .sheet  one physical page: the trim plus whatever the output adds
+   .trim   the cut. Positions inside it are measured from the trim.
+   .bleed  art that runs off the edge: reaches one bleed past the trim
+   .safe   where text and marks live, inset from the trim by --safe
+   .fold   a fold line at --at from the trim's left (.v) or top (.h) */
+html {
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: #fff;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+.sheet {
+  --off: var(--bleed);
+  position: relative;
+  width: calc(var(--trim-w) + 2 * var(--off));
+  height: calc(var(--trim-h) + 2 * var(--off));
+  overflow: hidden;
+  background: #fff;
+}
+[data-output='trim'] .sheet { --off: 0mm; }
+[data-output='marks'] .sheet { --off: calc(var(--bleed) + var(--slug)); }
+.sheet-wrap + .sheet-wrap .sheet { break-before: page; }
+.trim { position: absolute; inset: var(--off); }
+.bleed { position: absolute; inset: calc(-1 * var(--bleed)); }
+.safe { position: absolute; inset: var(--safe); }
+
+/* Crop and fold marks: 0.25 pt, starting one bleed outside the trim
+   (Tradeprint offsets them 3 mm), only for output 'marks'. The script adds
+   them to every sheet. Browsers cannot draw registration colour, so they
+   print in black only. */
+.crop, .slug { display: none; }
+[data-output='marks'] .crop,
+[data-output='marks'] .slug { display: block; }
+.crop { position: absolute; width: 0; height: 0; z-index: 3; }
+.crop::before, .crop::after { content: ''; position: absolute; background: #000; }
+.crop::before { width: 5mm; height: 0.25pt; margin-top: -0.125pt; }
+.crop::after { width: 0.25pt; height: 5mm; margin-left: -0.125pt; }
+.crop.tl { top: 0; left: 0; }
+.crop.tr { top: 0; left: 100%; }
+.crop.bl { top: 100%; left: 0; }
+.crop.br { top: 100%; left: 100%; }
+.crop.tl::before, .crop.bl::before { right: var(--bleed); }
+.crop.tr::before, .crop.br::before { left: var(--bleed); }
+.crop.tl::after, .crop.tr::after { bottom: var(--bleed); }
+.crop.bl::after, .crop.br::after { top: var(--bleed); }
+.fold { position: absolute; z-index: 3; pointer-events: none; }
+.fold.v { top: 0; bottom: 0; left: var(--at); width: 0; }
+.fold.h { left: 0; right: 0; top: var(--at); height: 0; }
+.fold::before, .fold::after { content: ''; position: absolute; display: none; }
+[data-output='marks'] .fold::before,
+[data-output='marks'] .fold::after { display: block; }
+.fold.v::before, .fold.v::after { height: 5mm; border-left: 0.25pt dashed #000; }
+.fold.v::before { bottom: calc(100% + var(--bleed)); }
+.fold.v::after { top: calc(100% + var(--bleed)); }
+.fold.h::before, .fold.h::after { width: 5mm; border-top: 0.25pt dashed #000; }
+.fold.h::before { right: calc(100% + var(--bleed)); }
+.fold.h::after { left: calc(100% + var(--bleed)); }
+.slug {
+  position: absolute;
+  left: 2.5mm;
+  top: calc(100% + var(--bleed) + 1mm);
+  font: 5.5pt/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: #000;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* ── Screen only: pasteboard, guides, toolbar ─────────────────────────── */
+@media screen {
+  html { background: #e8e6e1; }
+  body { min-height: 100dvh; font-family: var(--sn-font); }
+  .sheets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--sn-space-8);
+    padding: var(--sn-space-8) var(--sn-space-4) 64px;
+  }
+  /* The script sets --preview-zoom so the widest sheet fits the window, up to --preview-max. */
+  .sheet-wrap { display: grid; gap: var(--sn-space-2); zoom: var(--preview-zoom, 1); }
+  .sheet-label { font: 500 9px/1.3 var(--sn-font); color: var(--sn-label-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .sheet { background: var(--stock); box-shadow: var(--sn-shadow-2); font-family: var(--font-text); }
+  [data-guides='on'] .trim { outline: 0.5px solid rgb(0 0 0 / 0.7); }
+  [data-guides='on'] .trim::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--off));
+    border: var(--off) solid rgb(232 230 225 / 0.62); /* veils what the knife cuts away */
+    pointer-events: none;
+    z-index: 2;
+  }
+  [data-guides='on'] .safe { outline: 0.5px dashed #c2379a; }
+  [data-guides='on'] .fold.v { border-left: 0.75px dashed #0a84c6; }
+  [data-guides='on'] .fold.h { border-top: 0.75px dashed #0a84c6; }
+  [data-overflow] { outline: 1.5px solid #d0021b !important; outline-offset: -1px; }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sn-space-3) var(--sn-space-6);
+    padding: var(--sn-space-3) var(--sn-space-4);
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--sn-separator);
+    font: 14px/1.35 var(--sn-font);
+    color: var(--sn-label);
+  }
+  .toolbar strong { font-weight: 600; }
+  .toolbar fieldset { display: flex; align-items: center; gap: var(--sn-space-2); margin: 0; padding: 0; border: 0; }
+  .toolbar legend { float: left; margin-right: var(--sn-space-2); color: var(--sn-label-2); }
+  .seg { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: 18px; background: #ececee; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; font-size: 16px; cursor: pointer; }
+  .seg span { display: block; padding: 6px 12px; border-radius: var(--sn-radius-full); color: var(--sn-label-2); white-space: nowrap; }
+  .seg input:checked + span { background: #fff; color: var(--sn-label); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  .seg input:focus-visible + span,
+  .toolbar button:focus-visible,
+  .toolbar .check input:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
+  .toolbar .check { display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--sn-accent); font-size: 16px; }
+  .toolbar button {
+    min-height: 36px;
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-label);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .toolbar button:active { transform: scale(0.97); }
+  .toolbar .note { flex-basis: 100%; max-width: 110ch; color: var(--sn-label-2); font-size: 13px; }
+  .toolbar .note a { text-decoration: underline; }
+  .toolbar [role='status']:empty { display: none; }
+  .toolbar [role='status'] { color: #b0001a; font-weight: 600; }
+}
+@media print {
+  .toolbar, .sheet-label { display: none; }
+  html, body { background: none; }
+}
+
+/* ── The page ───────────────────────────────────────────────────────────
+   Margins by a stated rule, not by eye (editorial.md, section 3;
+   composition.md, section 4): sides and top 20 mm, bottom 1.5 times that,
+   so the block sits above the optical centre. The full ninths canon would
+   give 23 / 47 / 33 / 66 mm on A4: right for a fine edition, too wasteful
+   for a working report. Baseline 14 pt (10 pt body at 140%); the column
+   gutter is one baseline. Six columns: headings and notes hang in the
+   first two, text runs in the last four, about 65 characters a line. */
+:root { --preview-max: 1; --base: 14pt; --top: 20mm; --side: 20mm; --bottom: 30mm; }
+.sheet { counter-increment: folio; }
+main { counter-reset: folio; }
+.page {
+  position: absolute;
+  inset: var(--top) var(--side) var(--bottom);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  column-gap: var(--base);
+  align-content: start;
+  font: 10pt/var(--base) var(--font-text);
+  hyphens: auto;
+}
+@media screen {
+  [data-guides='on'] .page { outline: 0.5px dashed #c2379a; }
+}
+.running {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  top: 10mm;
+  display: flex;
+  justify-content: space-between;
+  font: 7.5pt/1 var(--font-sans);
+  color: var(--quiet);
+  letter-spacing: 0.02em;
+}
+.folio {
+  position: absolute;
+  right: var(--side);
+  bottom: 14mm;
+  font: 600 8pt/1 var(--font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.folio::before { content: counter(folio); }
+
+.page > * { grid-column: 3 / -1; }
+.page > .side, .page > h2 { grid-column: 1 / 3; }
+.page > .wide { grid-column: 1 / -1; }
+h2 {
+  font: 400 15pt/1.15 var(--font-display);
+  color: var(--accent);
+  padding-right: 3mm;
+  text-wrap: balance;
+  break-after: avoid;
+}
+h2 .n { display: block; font: 600 8pt/1 var(--font-sans); letter-spacing: 0.08em; margin-bottom: 2mm; }
+h3 { font: 600 10pt/var(--base) var(--font-sans); margin-top: var(--base); }
+.page p { margin-bottom: calc(var(--base) / 2); text-wrap: pretty; orphans: 2; widows: 2; }
+.page p.lead { font-size: 12pt; line-height: 17pt; }
+.page ul, .page ol { padding-left: 4.5mm; margin-bottom: calc(var(--base) / 2); }
+.page li { margin-bottom: 1.2mm; }
+.side { font: 8pt/1.4 var(--font-sans); color: var(--quiet); padding-right: 3mm; }
+sup { line-height: 0; vertical-align: baseline; }
+sup a { position: relative; top: -0.6em; margin-left: 0.1em; font: 600 6.5pt/0 var(--font-sans); color: var(--accent); }
+.footnotes {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  bottom: calc(var(--bottom) - 2mm);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  column-gap: var(--base);
+  font: 7.5pt/1.4 var(--font-sans);
+  color: var(--quiet);
+}
+.footnotes ol { grid-column: 3 / -1; padding-top: 2mm; border-top: 0.5pt solid #999; list-style: none; padding-left: 0; counter-reset: fn var(--start, 0); }
+.footnotes li { counter-increment: fn; padding-left: 4mm; text-indent: -4mm; margin-bottom: 0.8mm; }
+.footnotes li::before { content: counter(fn) '  '; font-weight: 600; color: var(--accent); }
+
+/* Cover: a field of the accent that bleeds off three edges; the title
+   states the subject and the answer (documents.md, section 5). No folio. */
+.cover { counter-increment: folio; }
+.cover .field { position: absolute; top: calc(-1 * var(--bleed)); left: calc(-1 * var(--bleed)); right: calc(-1 * var(--bleed)); height: calc(52% + var(--bleed)); background: var(--accent); }
+.cover .page { grid-template-rows: auto; color: #fff; }
+.cover .kicker { grid-column: 1 / -1; font: 600 8.5pt/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; }
+.cover h1 { grid-column: 1 / 6; margin-top: 38mm; font: 400 36pt/1.05 var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
+.cover .answer { position: absolute; left: var(--side); right: var(--side); top: calc(52% + 12mm); display: grid; grid-template-columns: repeat(6, 1fr); column-gap: var(--base); }
+.cover .answer p { grid-column: 1 / 6; font: 15pt/1.35 var(--font-text); text-wrap: pretty; }
+.cover .meta { position: absolute; left: var(--side); right: var(--side); bottom: 18mm; font: 8.5pt/1.5 var(--font-sans); color: var(--quiet); }
+
+.contents ol { list-style: none; padding: 0; margin-top: 2mm; }
+.contents li { display: grid; grid-template-columns: 9mm 1fr auto; padding: 2.2mm 0; border-bottom: 0.5pt solid #d0d0d0; font: 11pt/1.3 var(--font-text); }
+.contents li span:first-child, .contents li span:last-child { font: 600 9pt/1.45 var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
+.contents li span:first-child { color: var(--accent); }
+
+figure { margin: calc(var(--base) / 2) 0 var(--base); break-inside: avoid; }
+figure figcaption.title { font: 600 9.5pt/1.35 var(--font-sans); }
+figure .unit, figure .source { font: 7.5pt/1.4 var(--font-sans); color: var(--quiet); }
+figure svg { display: block; width: 100%; height: auto; margin: 2mm 0 1.5mm; overflow: visible; }
+figure svg text { font-family: var(--font-sans); font-size: 7.5px; fill: #333; }
+figure svg .label { font-size: 6.5px; fill: var(--ink); }
+figure svg .axis { stroke: #000; stroke-width: 0.5; }
+figure svg .gridline { stroke: #dcdcdc; stroke-width: 0.4; }
+.legend { display: flex; gap: 5mm; font: 7.5pt/1 var(--font-sans); margin-top: 1.5mm; }
+.legend span::before { content: ''; display: inline-block; width: 2.6mm; height: 2.6mm; margin-right: 1.4mm; vertical-align: -0.3mm; background: var(--c); }
+
+table { width: 100%; border-collapse: collapse; font: 8.5pt/1.35 var(--font-sans); font-variant-numeric: lining-nums tabular-nums; margin: 1.5mm 0 var(--base); }
+caption { caption-side: top; text-align: left; font: 600 9.5pt/1.35 var(--font-sans); padding-bottom: 1.5mm; }
+th, td { padding: 1.4mm 0; border-bottom: 0.5pt solid #d0d0d0; text-align: left; }
+th { font-weight: 600; border-bottom-color: #000; }
+td.num, th.num { text-align: right; }
+tr.total td { border-top: 0.75pt solid #000; border-bottom: 0; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="toolbar" aria-label="Print set-up">
+  <strong>Report</strong>
+  <fieldset>
+    <legend>Size</legend>
+    <div class="seg">
+      <label><input type="radio" name="format" value="a4"><span>A4</span></label>
+      <label><input type="radio" name="format" value="letter"><span>US Letter</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Output</legend>
+    <div class="seg">
+      <label><input type="radio" name="output" value="bleed"><span>Bleed</span></label>
+      <label><input type="radio" name="output" value="marks"><span>Bleed + marks</span></label>
+      <label><input type="radio" name="output" value="trim"><span>Trim only</span></label>
+    </div>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="guides" checked> Guides</label>
+  <button type="button" data-print>Print or save as PDF</button>
+  <p role="status"></p>
+  <p class="note">Dashed pink: the text area (margins 20 / 20 / 30 mm). Folios count from the cover, which carries none. Guides never print. Chrome: Print, Margins None, Background graphics on. The PDF is RGB: convert it to the printer’s CMYK profile before press (<a href="../../references/media/print-production.md">print-production.md</a>, sections 3–5).</p>
+</header>
+
+<main class="sheets">
+
+  <!-- ── 1. Cover ─────────────────────────────────────────────────────── -->
+  <div class="sheet-wrap">
+    <p class="sheet-label">Cover</p>
+    <section class="sheet cover" data-name="cover" aria-label="Cover">
+      <div class="trim">
+        <div class="field" aria-hidden="true"></div>
+        <div class="page">
+          <p class="kicker" data-text="kicker"></p>
+          <h1 data-text="title"></h1>
+        </div>
+        <div class="answer"><p data-text="answer"></p></div>
+        <p class="meta"><span data-text="owner"></span><br><span data-text="version"></span></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── 2. Contents ──────────────────────────────────────────────────── -->
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 2</p>
+    <section class="sheet" data-name="contents" aria-label="Contents">
+      <div class="trim">
+        <p class="running"><span data-text="shortTitle"></span><span>Contents</span></p>
+        <div class="page contents" data-fit>
+          <h2>Contents</h2>
+          <ol>
+            <li><span>1</span><span>Summary</span><span>3</span></li>
+            <li><span>2</span><span>Evening visits doubled</span><span>4</span></li>
+            <li><span>3</span><span>Who came, and why</span><span>5</span></li>
+            <li><span>4</span><span>Recommendations</span><span>5</span></li>
+            <li><span>5</span><span>Method and limits</span><span>6</span></li>
+            <li><span></span><span>Sources</span><span>6</span></li>
+          </ol>
+        </div>
+        <p class="folio"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── 3. Summary ───────────────────────────────────────────────────── -->
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 3</p>
+    <section class="sheet" data-name="summary" aria-label="Summary">
+      <div class="trim">
+        <p class="running"><span data-text="shortTitle"></span><span>1 Summary</span></p>
+        <div class="page" data-fit>
+          <h2><span class="n">1</span>Summary</h2>
+          <div>
+            <p class="lead">The decision: whether to keep Harbour Library open until 20:00 on weekdays when the trial arrangement ends on 31 March 2027, and whether to try the same hours at Eastgate.</p>
+            <h3>We recommend</h3>
+            <p>Keeping the later hours at Harbour permanently, and running a six-month trial at Eastgate from April 2027.</p>
+            <h3>Because</h3>
+            <ul>
+              <li>Evening visits roughly doubled in every month of the trial, from an average of 560 a month to 1,170 (section 2).</li>
+              <li>Most evening visitors came to study or work, and four in ten said they could not have come before 17:30 (section 3).</li>
+              <li>The extra hours cost £41,600 a year in staff time, about £5.70 for each extra visit (the trial’s extra visits, doubled for a year).</li>
+            </ul>
+            <h3>Risks</h3>
+            <p>Visits may fall once the novelty passes; the trial covered spring and summer only. Eastgate’s building has no lift to its upper floor, so evening events there would need the ground floor.</p>
+            <h3>Next step</h3>
+            <p>A decision by the Communities Committee on 21 January 2027, so that the Eastgate rota can be published by 1 March.</p>
+          </div>
+        </div>
+        <p class="folio"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── 4. Findings with a chart ─────────────────────────────────────── -->
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 4</p>
+    <section class="sheet" data-name="findings" aria-label="Section 2">
+      <div class="trim">
+        <p class="running"><span data-text="shortTitle"></span><span>2 Evening visits doubled</span></p>
+        <div class="page" data-fit>
+          <h2><span class="n">2</span>Evening visits doubled</h2>
+          <div>
+            <p>From April to September 2026 the library stayed open until 20:00 on weekdays instead of closing at 17:30. Door counters recorded 6,990 visits after 17:00 in those six months, against 3,350 in the same months of 2025.<sup><a href="#fn1" id="r1">1</a></sup></p>
+            <p>The rise held in every month, including August, when term-time study usually drops. It did not come at the expense of daytime visits, which stayed within 3% of the previous year.</p>
+          </div>
+          <figure class="wide chart" aria-labelledby="fig1">
+            <figcaption class="title" id="fig1" data-text-chart="title"></figcaption>
+            <p class="unit" data-text-chart="unit"></p>
+            <svg viewBox="0 0 400 150" role="img" aria-label=""></svg>
+            <p class="legend"></p>
+            <p class="source" data-text-chart="source"></p>
+          </figure>
+          <p>Evening visitors stayed longer than daytime ones: a median of 74 minutes against 41, from a sample of library card logins on the public computers and study-room bookings.<sup><a href="#fn2" id="r2">2</a></sup> The study rooms were fully booked on 82 of the 126 trial evenings.</p>
+        </div>
+        <div class="footnotes" style="--start: 0"><ol>
+          <li id="fn1">Visits are door-counter entries divided by two, the counter’s own adjustment for people passing in and out. Counters were recalibrated in March 2026.</li>
+          <li id="fn2">Login and booking times measure time on a computer or in a room, not time in the building; they are a lower bound.</li>
+        </ol></div>
+        <p class="folio"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── 5. Findings with a table, and recommendations ────────────────── -->
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 5</p>
+    <section class="sheet" data-name="who came" aria-label="Sections 3 and 4">
+      <div class="trim">
+        <p class="running"><span data-text="shortTitle"></span><span>3 Who came, and why</span></p>
+        <div class="page" data-fit>
+          <h2><span class="n">3</span>Who came, and why</h2>
+          <div>
+            <p>Staff asked every tenth evening visitor one question at the door during two weeks in June: what did you come in for today? 412 people answered.<sup><a href="#fn3" id="r3">3</a></sup></p>
+            <table>
+              <caption>Table 1. Study and work brought more than a third of evening visitors</caption>
+              <thead><tr><th scope="col">Main reason for the visit</th><th scope="col" class="num">People</th><th scope="col" class="num">Share</th></tr></thead>
+              <tbody>
+                <tr><td>Study or work</td><td class="num">157</td><td class="num">38%</td></tr>
+                <tr><td>Borrowing or returning</td><td class="num">111</td><td class="num">27%</td></tr>
+                <tr><td>An event or class</td><td class="num">58</td><td class="num">14%</td></tr>
+                <tr><td>Computers and printing</td><td class="num">49</td><td class="num">12%</td></tr>
+                <tr><td>Something else</td><td class="num">37</td><td class="num">9%</td></tr>
+                <tr class="total"><td>All answers</td><td class="num">412</td><td class="num">100%</td></tr>
+              </tbody>
+            </table>
+            <p>Asked whether they could have come before 17:30, 41% said no, most often because of work or childcare.</p>
+          </div>
+          <h2><span class="n">4</span>Recommendations</h2>
+          <div>
+            <ol>
+              <li>Keep weekday opening until 20:00 at Harbour from April 2027. Owner: Head of Library Services.</li>
+              <li>Trial the same hours at Eastgate for six months from April 2027, with the same counters and door survey so the results compare. Owner: Eastgate branch manager.</li>
+              <li>Report both to the Communities Committee in November 2027, including autumn and winter figures this trial could not measure.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="footnotes" style="--start: 2"><ol>
+          <li id="fn3">One question, read aloud by staff. People who declined (about one in six) are not in the table.</li>
+        </ol></div>
+        <p class="folio"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── 6. Method, sources, colophon ─────────────────────────────────── -->
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 6</p>
+    <section class="sheet" data-name="method" aria-label="Section 5 and sources">
+      <div class="trim">
+        <p class="running"><span data-text="shortTitle"></span><span>5 Method and limits</span></p>
+        <div class="page" data-fit>
+          <h2><span class="n">5</span>Method and limits</h2>
+          <div>
+            <p>Visits come from the two door counters at the main entrance. Time spent comes from computer logins and study-room bookings. Reasons for visiting come from a door survey of one question. Costs are the extra staff hours at the council’s 2026 pay rates, plus heating and lighting estimated from the building’s meter readings.</p>
+            <p>The trial ran in spring and summer, when evenings are light. It cannot show what happens in winter. It also cannot separate the effect of the later hours from the publicity that announced them.</p>
+          </div>
+          <h2>Sources</h2>
+          <div>
+            <ul>
+              <li>Westmere Council, door counter exports, April–September 2025 and 2026.</li>
+              <li>Library management system, computer login and room booking logs, April–September 2026.</li>
+              <li>Harbour Library evening door survey, 8–19 June 2026.</li>
+            </ul>
+          </div>
+          <p class="side">Colophon</p>
+          <p class="side" style="grid-column: 3 / -1">Version 1.0, 3 December 2026. Owner: Library Services, Westmere Council. First version. This is sample content for a template: the organisation, people and figures are illustrative.</p>
+        </div>
+        <p class="folio"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// Figure 1 from CHART: grouped bars from zero, values labelled on the bars,
+// one accent and one grey so it survives greyscale (documents.md, section 4).
+(() => {
+  for (const el of document.querySelectorAll('[data-text-chart]')) el.textContent = CHART[el.dataset.textChart];
+  const svg = document.querySelector('.chart svg');
+  const W = 400, H = 150, left = 26, bottom = 16, top = 8;
+  const max = 1500, ticks = [0, 500, 1000, 1500];
+  const y = (v) => H - bottom - (v / max) * (H - bottom - top);
+  const group = (W - left) / CHART.months.length;
+  const bar = group * 0.32;
+  const colours = ['var(--muted)', 'var(--accent)'];
+  let out = '';
+  for (const t of ticks) out += `<line class="${t ? 'gridline' : 'axis'}" x1="${left}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text x="${left - 4}" y="${y(t) + 2.5}" text-anchor="end">${t.toLocaleString('en-GB')}</text>`;
+  CHART.months.forEach((m, i) => {
+    const x0 = left + i * group + (group - bar * 2 - 2) / 2;
+    CHART.series.forEach((s, j) => {
+      const x = x0 + j * (bar + 2), v = s.values[i];
+      out += `<rect x="${x}" y="${y(v)}" width="${bar}" height="${y(0) - y(v)}" style="fill:${colours[j]}"/>`;
+      out += `<text class="label" x="${x + bar / 2}" y="${y(v) - 2.5}" text-anchor="middle">${v.toLocaleString('en-GB')}</text>`;
+    });
+    out += `<text x="${left + i * group + group / 2}" y="${H - 4}" text-anchor="middle">${m}</text>`;
+  });
+  svg.innerHTML = out;
+  const avg = (s) => Math.round(s.values.reduce((a, b) => a + b, 0) / s.values.length);
+  svg.setAttribute('aria-label', `Bar chart. Average evening visits a month: ${CHART.series.map((s) => `${s.name} ${avg(s)}`).join('; ')}.`);
+  document.querySelector('.chart .legend').innerHTML = CHART.series.map((s, j) => `<span style="--c:${colours[j]}">${s.name}</span>`).join('');
+})();
+/* ── Core: applies SETTINGS and TEXT, adds crop marks and slug lines, runs
+   the screen toolbar and flags text that overflows its box. Identical in
+   every template. ?format=…&output=… in the address overrides SETTINGS,
+   for headless printing. */
+(() => {
+  const root = document.documentElement;
+  const query = new URLSearchParams(location.search);
+  for (const [key, value] of Object.entries(SETTINGS)) root.dataset[key] = query.get(key) ?? value;
+
+  // Words: every [data-text="key"] takes TEXT[key]; an array becomes lines.
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const value = TEXT[el.dataset.text];
+    if (value == null) continue;
+    const lines = Array.isArray(value) ? value : [value];
+    el.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
+    if (el.dataset.href) el.href = el.dataset.href.replace('%s', lines.join(' ').replace(/\s+/g, ''));
+  }
+
+  // Crop marks and a slug line on every sheet (shown for output 'marks' only).
+  const sheets = [...document.querySelectorAll('.sheet')];
+  for (const trim of document.querySelectorAll('.sheet > .trim')) {
+    for (const corner of ['tl', 'tr', 'bl', 'br']) {
+      const mark = document.createElement('span');
+      mark.className = `crop ${corner}`;
+      trim.append(mark);
+    }
+    const slug = document.createElement('p');
+    slug.className = 'slug';
+    slug.setAttribute('aria-hidden', 'true');
+    trim.append(slug);
+  }
+  const label = (name) => document.querySelector(`input[name="${name}"][value="${root.dataset[name]}"] + span`)?.textContent ?? root.dataset[name] ?? '';
+  const writeSlugs = () => {
+    sheets.forEach((sheet, i) => {
+      const slug = sheet.querySelector('.slug');
+      if (slug) slug.textContent = [document.title.split(' · ')[0], sheet.dataset.name, label('format'), `bleed ${getComputedStyle(sheet).getPropertyValue('--bleed').trim()}`, `page ${i + 1} of ${sheets.length}`].filter(Boolean).join(' · ');
+    });
+  };
+
+  // Screen: fit the preview to the window, and outline any [data-fit] box whose text overflows.
+  const fitPreview = () => {
+    const max = parseFloat(getComputedStyle(root).getPropertyValue('--preview-max')) || 1;
+    let widest = 0;
+    for (const wrap of document.querySelectorAll('.sheet-wrap')) {
+      const zoom = parseFloat(getComputedStyle(wrap).zoom) || 1;
+      widest = Math.max(widest, wrap.getBoundingClientRect().width / zoom);
+    }
+    if (widest) root.style.setProperty('--preview-zoom', Math.min(max, (root.clientWidth - 32) / widest).toFixed(3));
+  };
+  const status = document.querySelector('.toolbar [role="status"]');
+  const checkFit = () => {
+    let count = 0;
+    for (const el of document.querySelectorAll('[data-fit]')) {
+      const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      el.toggleAttribute('data-overflow', over);
+      count += over;
+    }
+    if (status) status.textContent = count ? `${count} text ${count === 1 ? 'box overflows' : 'boxes overflow'} (outlined in red): shorten the text or move it on.` : '';
+  };
+  const refresh = () => {
+    writeSlugs();
+    fitPreview();
+    checkFit();
+  };
+
+  for (const input of document.querySelectorAll('.toolbar input[type="radio"]')) {
+    input.checked = root.dataset[input.name] === input.value;
+    input.addEventListener('change', () => {
+      root.dataset[input.name] = input.value;
+      refresh();
+    });
+  }
+  document.querySelector('.toolbar input[name="guides"]')?.addEventListener('change', (e) => {
+    root.dataset.guides = e.target.checked ? 'on' : 'off';
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  addEventListener('resize', fitPreview);
+  refresh();
+  document.fonts.ready.then(refresh);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en-GB" data-format="a4" data-output="bleed" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu · Ferrier’s</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the size, the colours and the fonts. The dishes are below,
+     in the MENU list: name, description, allergen numbers, price.
+     SAMPLE MENU: check every allergen number against your own recipes and
+     suppliers. The 14 allergens are those of Regulation (EU) No 1169/2011,
+     also law in the UK; the rules where you are may add more.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a4',    // 'a4' 210 × 297 mm · 'dl' 99 × 210 mm, the tall third of A4
+  output: 'bleed', // 'bleed' · 'marks' · 'trim'
+};
+const TEXT = {
+  name: 'Ferrier’s',
+  where: 'Quay Street',
+  service: 'Dinner · Thursday 3 December 2026',
+  prices: 'Prices in pounds, including VAT. Service is not added to the bill.',
+  allergenNote: 'Numbers after a dish show the allergens it contains. Tell us about any allergy before you order and we will tell you what can be changed.',
+  pageTwo: 'Pudding and drinks',
+};
+const MENU = [
+  { page: 1, section: 'To start', dishes: [
+    ['Leek and potato soup', 'brown bread, cultured butter', [1, 2, 7], '7'],
+    ['Smoked mackerel', 'pickled beetroot, horseradish cream, rye crisp', [2, 5, 7, 14], '10'],
+    ['Crab on toast', 'brown butter, chives, lemon', [2, 3, 7], '12'],
+    ['Roast squash', 'labneh, hazelnut dukkah, honey', [7, 10, 12], '9', 'v'],
+  ]},
+  { page: 1, section: 'Main', dishes: [
+    ['Hake', 'mussels, cider, leeks, mashed potato', [5, 7, 8, 14], '24'],
+    ['Braised beef shin', 'celeriac purée, red wine, watercress', [1, 7, 14], '26'],
+    ['Pearl barley risotto', 'wild mushrooms, aged hard cheese', [1, 2, 7], '18', 'v'],
+    ['Chicken thigh', 'white beans, salsa verde', [9], '21'],
+  ]},
+  { page: 1, section: 'On the side', dishes: [
+    ['Chips', 'rosemary salt', [], '5', 'vg'],
+    ['Winter greens', 'lemon butter', [7], '5', 'v'],
+  ]},
+  { page: 2, section: 'Pudding', dishes: [
+    ['Treacle tart', 'clotted cream', [2, 4, 7], '8', 'v'],
+    ['Dark chocolate pot', 'shortbread', [2, 4, 7], '8', 'v'],
+    ['Two Scottish cheeses', 'oatcakes, apple chutney', [2, 7, 14], '11', 'v'],
+  ]},
+  { page: 2, section: 'By the glass, 175 ml', dishes: [
+    ['Picpoul de Pinet', 'Languedoc, white', [14], '8'],
+    ['Côtes du Rhône', 'red', [14], '8'],
+    ['Pale ale', 'from a brewery two streets away, 330 ml', [2], '6'],
+    ['Apple and elderflower', 'pressed, still', [], '4', 'vg'],
+  ]},
+];
+const ALLERGENS = ['Celery', 'Cereals with gluten', 'Crustaceans', 'Eggs', 'Fish', 'Lupin', 'Milk', 'Molluscs', 'Mustard', 'Tree nuts', 'Peanuts', 'Sesame', 'Soya', 'Sulphites'];
+</script>
+<style>
+:root {
+  --ink: #000;
+  --accent: #2f5d50;      /* sea green, for the house name and section rules */
+  --quiet: #4d4d4d;
+  --stock: #f6f4ee;       /* screen preview only: an uncoated or synthetic stock */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  HOW TO PRINT (tested in Chrome 158 on Windows, December 2026)
+  Chrome or Edge: Print (Ctrl/Cmd+P) → Destination "Save as PDF" → More
+  settings → Margins "None", "Background graphics" on. The page size comes
+  from this file; Chrome rounds it to whole points (within 0.05 mm).
+  Firefox: Print → Save to PDF → Margins "None", "Print backgrounds" on,
+  "Print headers and footers" off (untested in Firefox).
+  Headless, from a terminal (on Windows, the full path to chrome.exe):
+    chrome --headless --no-pdf-header-footer --print-to-pdf=C:\full\path\menu.pdf "file:///C:/full/path/to/menu.html?format=dl&output=marks"
+  Give --print-to-pdf an absolute path: a bare file name failed with
+  "Access is denied" in testing. The query string overrides SETTINGS, so
+  one file prints every variant.
+
+  COLOUR. Browsers write RGB PDFs. A press wants CMYK or named spot colours,
+  so convert the PDF to the printer's output profile before sending it, and
+  check in the output preview that black text under 12 pt came out as 100% K:
+  references/media/print-production.md, sections 3 to 5 and 14.
+
+  BLEED AND MARKS. CSS Paged Media defines `bleed` and `marks` for @page. As
+  of December 2026 Chromium and Firefox ignore both, so this file builds the
+  bleed into the page size instead (output 'bleed' and 'marks'). Paged-media
+  engines (Prince, WeasyPrint) read them: set output 'trim' and uncomment the
+  two lines in the first @page rule (untested here).
+
+  ACCESSIBLE PDF. Chrome writes a tagged PDF with the document language and
+  the <title> as its title, and real headings become heading tags. The press
+  file and the accessible file are usually two exports: references/media/
+  documents.md, section 11.
+
+  FONTS. The stacks name fonts that ship with Windows, macOS and Linux. The
+  PDF embeds whichever one the machine has, so output differs between
+  machines: install one licensed family and name it first for a controlled
+  result, and check its licence allows embedding for print. Nothing printed
+  uses system-ui: on Apple devices it is San Francisco, licensed for Apple
+  platform interfaces only.
+-->
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Copied from ../../assets/tokens.css so the file stands alone. Only what
+   paper uses: spacing, tracking and the light colours, flattened from
+   translucent black to the solid greys they make on white, because a press
+   PDF has its transparency flattened anyway. --sn-font is used by the screen
+   toolbar only: system-ui resolves to San Francisco on Apple devices, and
+   that licence does not cover print, so nothing printed uses it. */
+:root {
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-radius-sm: 10px;
+  --sn-radius-full: 9999px;
+  --sn-label: #1f1f1f;     /* rgb(0 0 0 / 0.88) on white */
+  --sn-label-2: #525252;   /* rgb(0 0 0 / 0.68) on white */
+  --sn-label-3: #707070;   /* rgb(0 0 0 / 0.56) on white */
+  --sn-separator: #e6e6e6; /* rgb(0 0 0 / 0.1) on white */
+  --sn-bg: #fff;
+  --sn-accent: oklch(0.55 0.2 257);
+  --sn-on-accent: #fff;
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-display: -0.022em;
+  --sn-shadow-2: 0 1px 2px oklch(0.25 0.03 257 / 0.052), 0 6px 16px oklch(0.25 0.03 257 / 0.104);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* ── Formats ────────────────────────────────────────────────────────── */
+@page {
+  size: 216mm 303mm;
+  margin: 0;
+  /* bleed: 3mm;      Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page a4-trim  { size: 210mm 297mm; margin: 0; }
+@page a4-bleed { size: 216mm 303mm; margin: 0; }
+@page a4-marks { size: 234mm 321mm; margin: 0; }
+@page dl-trim  { size: 99mm 210mm; margin: 0; }
+@page dl-bleed { size: 105mm 216mm; margin: 0; }
+@page dl-marks { size: 123mm 234mm; margin: 0; }
+[data-format='a4'] { --trim-w: 210mm; --trim-h: 297mm; --bleed: 3mm; --slug: 9mm; --safe: 16mm; --k: 1.3; --measure: 140mm; }
+[data-format='dl'] { --trim-w: 99mm; --trim-h: 210mm; --bleed: 3mm; --slug: 9mm; --safe: 8mm; --k: 1; --measure: 100%; }
+[data-format='a4'][data-output='trim'] .sheet { page: a4-trim; }
+[data-format='a4'][data-output='bleed'] .sheet { page: a4-bleed; }
+[data-format='a4'][data-output='marks'] .sheet { page: a4-marks; }
+[data-format='dl'][data-output='trim'] .sheet { page: dl-trim; }
+[data-format='dl'][data-output='bleed'] .sheet { page: dl-bleed; }
+[data-format='dl'][data-output='marks'] .sheet { page: dl-marks; }
+
+/* ── Print core: identical in every template ───────────────────────────
+   .sheet  one physical page: the trim plus whatever the output adds
+   .trim   the cut. Positions inside it are measured from the trim.
+   .bleed  art that runs off the edge: reaches one bleed past the trim
+   .safe   where text and marks live, inset from the trim by --safe
+   .fold   a fold line at --at from the trim's left (.v) or top (.h) */
+html {
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: #fff;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+.sheet {
+  --off: var(--bleed);
+  position: relative;
+  width: calc(var(--trim-w) + 2 * var(--off));
+  height: calc(var(--trim-h) + 2 * var(--off));
+  overflow: hidden;
+  background: #fff;
+}
+[data-output='trim'] .sheet { --off: 0mm; }
+[data-output='marks'] .sheet { --off: calc(var(--bleed) + var(--slug)); }
+.sheet-wrap + .sheet-wrap .sheet { break-before: page; }
+.trim { position: absolute; inset: var(--off); }
+.bleed { position: absolute; inset: calc(-1 * var(--bleed)); }
+.safe { position: absolute; inset: var(--safe); }
+
+/* Crop and fold marks: 0.25 pt, starting one bleed outside the trim
+   (Tradeprint offsets them 3 mm), only for output 'marks'. The script adds
+   them to every sheet. Browsers cannot draw registration colour, so they
+   print in black only. */
+.crop, .slug { display: none; }
+[data-output='marks'] .crop,
+[data-output='marks'] .slug { display: block; }
+.crop { position: absolute; width: 0; height: 0; z-index: 3; }
+.crop::before, .crop::after { content: ''; position: absolute; background: #000; }
+.crop::before { width: 5mm; height: 0.25pt; margin-top: -0.125pt; }
+.crop::after { width: 0.25pt; height: 5mm; margin-left: -0.125pt; }
+.crop.tl { top: 0; left: 0; }
+.crop.tr { top: 0; left: 100%; }
+.crop.bl { top: 100%; left: 0; }
+.crop.br { top: 100%; left: 100%; }
+.crop.tl::before, .crop.bl::before { right: var(--bleed); }
+.crop.tr::before, .crop.br::before { left: var(--bleed); }
+.crop.tl::after, .crop.tr::after { bottom: var(--bleed); }
+.crop.bl::after, .crop.br::after { top: var(--bleed); }
+.fold { position: absolute; z-index: 3; pointer-events: none; }
+.fold.v { top: 0; bottom: 0; left: var(--at); width: 0; }
+.fold.h { left: 0; right: 0; top: var(--at); height: 0; }
+.fold::before, .fold::after { content: ''; position: absolute; display: none; }
+[data-output='marks'] .fold::before,
+[data-output='marks'] .fold::after { display: block; }
+.fold.v::before, .fold.v::after { height: 5mm; border-left: 0.25pt dashed #000; }
+.fold.v::before { bottom: calc(100% + var(--bleed)); }
+.fold.v::after { top: calc(100% + var(--bleed)); }
+.fold.h::before, .fold.h::after { width: 5mm; border-top: 0.25pt dashed #000; }
+.fold.h::before { right: calc(100% + var(--bleed)); }
+.fold.h::after { left: calc(100% + var(--bleed)); }
+.slug {
+  position: absolute;
+  left: 2.5mm;
+  top: calc(100% + var(--bleed) + 1mm);
+  font: 5.5pt/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: #000;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* ── Screen only: pasteboard, guides, toolbar ─────────────────────────── */
+@media screen {
+  html { background: #e8e6e1; }
+  body { min-height: 100dvh; font-family: var(--sn-font); }
+  .sheets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--sn-space-8);
+    padding: var(--sn-space-8) var(--sn-space-4) 64px;
+  }
+  /* The script sets --preview-zoom so the widest sheet fits the window, up to --preview-max. */
+  .sheet-wrap { display: grid; gap: var(--sn-space-2); zoom: var(--preview-zoom, 1); }
+  .sheet-label { font: 500 9px/1.3 var(--sn-font); color: var(--sn-label-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .sheet { background: var(--stock); box-shadow: var(--sn-shadow-2); font-family: var(--font-text); }
+  [data-guides='on'] .trim { outline: 0.5px solid rgb(0 0 0 / 0.7); }
+  [data-guides='on'] .trim::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--off));
+    border: var(--off) solid rgb(232 230 225 / 0.62); /* veils what the knife cuts away */
+    pointer-events: none;
+    z-index: 2;
+  }
+  [data-guides='on'] .safe { outline: 0.5px dashed #c2379a; }
+  [data-guides='on'] .fold.v { border-left: 0.75px dashed #0a84c6; }
+  [data-guides='on'] .fold.h { border-top: 0.75px dashed #0a84c6; }
+  [data-overflow] { outline: 1.5px solid #d0021b !important; outline-offset: -1px; }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sn-space-3) var(--sn-space-6);
+    padding: var(--sn-space-3) var(--sn-space-4);
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--sn-separator);
+    font: 14px/1.35 var(--sn-font);
+    color: var(--sn-label);
+  }
+  .toolbar strong { font-weight: 600; }
+  .toolbar fieldset { display: flex; align-items: center; gap: var(--sn-space-2); margin: 0; padding: 0; border: 0; }
+  .toolbar legend { float: left; margin-right: var(--sn-space-2); color: var(--sn-label-2); }
+  .seg { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: 18px; background: #ececee; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; font-size: 16px; cursor: pointer; }
+  .seg span { display: block; padding: 6px 12px; border-radius: var(--sn-radius-full); color: var(--sn-label-2); white-space: nowrap; }
+  .seg input:checked + span { background: #fff; color: var(--sn-label); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  .seg input:focus-visible + span,
+  .toolbar button:focus-visible,
+  .toolbar .check input:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
+  .toolbar .check { display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--sn-accent); font-size: 16px; }
+  .toolbar button {
+    min-height: 36px;
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-label);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .toolbar button:active { transform: scale(0.97); }
+  .toolbar .note { flex-basis: 100%; max-width: 110ch; color: var(--sn-label-2); font-size: 13px; }
+  .toolbar .note a { text-decoration: underline; }
+  .toolbar [role='status']:empty { display: none; }
+  .toolbar [role='status'] { color: #b0001a; font-weight: 600; }
+}
+@media print {
+  .toolbar, .sheet-label { display: none; }
+  html, body { background: none; }
+}
+
+/* ── The menu ───────────────────────────────────────────────────────────
+   Read in dim light by people of every age: body 10 pt at DL and
+   at A4 (13 pt), black on a pale stock (stationery-occasions.md, section 9).
+   Courses in eating order; the price follows the description instead of
+   sitting in a right-hand column, so the eye reads the dish before the
+   price. No dish is boxed or flagged to steer choice. */
+:root { --preview-max: 1.3; }
+.safe { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; }
+.masthead { text-align: center; }
+.masthead h1 { font: 400 calc(30pt * var(--k)) / 1 var(--font-display); letter-spacing: 0.01em; color: var(--accent); }
+.masthead .where { margin-top: calc(1.5mm * var(--k)); font: 600 calc(7pt * var(--k)) / 1 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); }
+.masthead .service { margin-top: calc(5mm * var(--k)); font: italic calc(10pt * var(--k)) / 1.3 var(--font-text); }
+.p2 .masthead h1 { font-size: calc(18pt * var(--k)); }
+
+.courses { width: min(100%, var(--measure)); align-self: start; margin-top: calc(12mm * var(--k)); display: grid; gap: calc(6mm * var(--k)); }
+.course h2 {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin-bottom: calc(2.6mm * var(--k));
+  font: 600 calc(7.5pt * var(--k)) / 1 var(--font-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.course h2::before, .course h2::after { content: ''; flex: 1; border-top: 0.5pt solid currentColor; }
+.course ul { list-style: none; display: grid; gap: calc(2.4mm * var(--k)); }
+.dish { font: calc(10pt * var(--k)) / 1.35 var(--font-text); text-align: center; text-wrap: balance; }
+.dish .name { font-weight: 600; }
+.dish sup { font: calc(6.5pt * var(--k)) / 0 var(--font-sans); letter-spacing: 0.06em; vertical-align: 0.5em; margin-left: 0.25em; }
+.dish .diet { font: italic calc(8.5pt * var(--k)) / 1 var(--font-text); margin-left: 0.3em; }
+.dish .price { font-family: var(--font-sans); font-weight: 600; font-variant-numeric: lining-nums; margin-left: 0.6em; white-space: nowrap; }
+
+.foot { width: min(100%, var(--measure)); text-align: center; font: calc(7.5pt * var(--k)) / 1.45 var(--font-sans); color: var(--quiet); }
+.key { width: min(100%, var(--measure)); }
+.key h2 { font: 600 calc(7.5pt * var(--k)) / 1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); text-align: center; margin-bottom: calc(2.6mm * var(--k)); }
+.key ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8mm calc(4mm * var(--k)); padding: 0; list-style: none; counter-reset: a; font: calc(8.5pt * var(--k)) / 1.35 var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
+.key li { counter-increment: a; }
+.key li::before { content: counter(a); display: inline-block; width: 1.6em; font-weight: 600; }
+.key p { margin-top: calc(2.6mm * var(--k)); text-align: center; font: calc(8pt * var(--k)) / 1.45 var(--font-sans); color: var(--quiet); }
+.p2 .bottom { display: grid; gap: calc(5mm * var(--k)); justify-items: center; }
+</style>
+</head>
+<body>
+
+<header class="toolbar" aria-label="Print set-up">
+  <strong>Menu</strong>
+  <fieldset>
+    <legend>Size</legend>
+    <div class="seg">
+      <label><input type="radio" name="format" value="a4"><span>A4</span></label>
+      <label><input type="radio" name="format" value="dl"><span>DL (tall third of A4)</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Output</legend>
+    <div class="seg">
+      <label><input type="radio" name="output" value="bleed"><span>Bleed</span></label>
+      <label><input type="radio" name="output" value="marks"><span>Bleed + marks</span></label>
+      <label><input type="radio" name="output" value="trim"><span>Trim only</span></label>
+    </div>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="guides" checked> Guides</label>
+  <button type="button" data-print>Print or save as PDF</button>
+  <p role="status"></p>
+  <p class="note">Solid line: trim. Dashed pink: safe area. Page 1 is dinner, page 2 pudding, drinks and the allergen key. Guides never print. Chrome: Print, Margins None, Background graphics on. The PDF is RGB: convert it to the printer’s CMYK profile before press (<a href="../../references/media/print-production.md">print-production.md</a>, sections 3–5).</p>
+</header>
+
+<main class="sheets">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 1</p>
+    <section class="sheet p1" data-name="dinner" aria-label="Menu, page 1">
+      <div class="trim">
+        <div class="safe" data-fit>
+          <header class="masthead">
+            <h1 data-text="name"></h1>
+            <p class="where" data-text="where"></p>
+            <p class="service" data-text="service"></p>
+          </header>
+          <div class="courses" data-page="1"></div>
+          <p class="foot" data-text="prices"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 2</p>
+    <section class="sheet p2" data-name="pudding and drinks" aria-label="Menu, page 2">
+      <div class="trim">
+        <div class="safe" data-fit>
+          <header class="masthead"><h1 data-text="pageTwo"></h1></header>
+          <div class="courses" data-page="2"></div>
+          <div class="bottom">
+            <section class="key">
+              <h2>Allergens</h2>
+              <ol class="allergens"></ol>
+              <p><span data-text="allergenNote"></span><br><i>v</i> vegetarian · <i>vg</i> vegan</p>
+            </section>
+            <p class="foot" data-text="prices"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// Builds the courses from MENU before the core measures anything.
+(() => {
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text != null ? { textContent: text } : {});
+  for (const box of document.querySelectorAll('.courses')) {
+    for (const course of MENU.filter((c) => String(c.page) === box.dataset.page)) {
+      const section = el('section', 'course');
+      section.append(el('h2', null, course.section));
+      const list = el('ul');
+      for (const [name, description, allergens, price, diet] of course.dishes) {
+        const li = el('li', 'dish');
+        li.append(el('span', 'name', name), `, ${description}`);
+        if (diet) li.append(el('span', 'diet', diet));
+        if (allergens.length) {
+          const sup = el('sup', null, allergens.join(' '));
+          sup.setAttribute('aria-label', `allergens ${allergens.map((n) => ALLERGENS[n - 1]).join(', ')}`);
+          li.append(sup);
+        }
+        li.append(el('span', 'price', price));
+        list.append(li);
+      }
+      section.append(list);
+      box.append(section);
+    }
+  }
+  for (const ol of document.querySelectorAll('.allergens')) ol.replaceChildren(...ALLERGENS.map((a) => el('li', null, a)));
+})();
+/* ── Core: applies SETTINGS and TEXT, adds crop marks and slug lines, runs
+   the screen toolbar and flags text that overflows its box. Identical in
+   every template. ?format=…&output=… in the address overrides SETTINGS,
+   for headless printing. */
+(() => {
+  const root = document.documentElement;
+  const query = new URLSearchParams(location.search);
+  for (const [key, value] of Object.entries(SETTINGS)) root.dataset[key] = query.get(key) ?? value;
+
+  // Words: every [data-text="key"] takes TEXT[key]; an array becomes lines.
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const value = TEXT[el.dataset.text];
+    if (value == null) continue;
+    const lines = Array.isArray(value) ? value : [value];
+    el.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
+    if (el.dataset.href) el.href = el.dataset.href.replace('%s', lines.join(' ').replace(/\s+/g, ''));
+  }
+
+  // Crop marks and a slug line on every sheet (shown for output 'marks' only).
+  const sheets = [...document.querySelectorAll('.sheet')];
+  for (const trim of document.querySelectorAll('.sheet > .trim')) {
+    for (const corner of ['tl', 'tr', 'bl', 'br']) {
+      const mark = document.createElement('span');
+      mark.className = `crop ${corner}`;
+      trim.append(mark);
+    }
+    const slug = document.createElement('p');
+    slug.className = 'slug';
+    slug.setAttribute('aria-hidden', 'true');
+    trim.append(slug);
+  }
+  const label = (name) => document.querySelector(`input[name="${name}"][value="${root.dataset[name]}"] + span`)?.textContent ?? root.dataset[name] ?? '';
+  const writeSlugs = () => {
+    sheets.forEach((sheet, i) => {
+      const slug = sheet.querySelector('.slug');
+      if (slug) slug.textContent = [document.title.split(' · ')[0], sheet.dataset.name, label('format'), `bleed ${getComputedStyle(sheet).getPropertyValue('--bleed').trim()}`, `page ${i + 1} of ${sheets.length}`].filter(Boolean).join(' · ');
+    });
+  };
+
+  // Screen: fit the preview to the window, and outline any [data-fit] box whose text overflows.
+  const fitPreview = () => {
+    const max = parseFloat(getComputedStyle(root).getPropertyValue('--preview-max')) || 1;
+    let widest = 0;
+    for (const wrap of document.querySelectorAll('.sheet-wrap')) {
+      const zoom = parseFloat(getComputedStyle(wrap).zoom) || 1;
+      widest = Math.max(widest, wrap.getBoundingClientRect().width / zoom);
+    }
+    if (widest) root.style.setProperty('--preview-zoom', Math.min(max, (root.clientWidth - 32) / widest).toFixed(3));
+  };
+  const status = document.querySelector('.toolbar [role="status"]');
+  const checkFit = () => {
+    let count = 0;
+    for (const el of document.querySelectorAll('[data-fit]')) {
+      const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      el.toggleAttribute('data-overflow', over);
+      count += over;
+    }
+    if (status) status.textContent = count ? `${count} text ${count === 1 ? 'box overflows' : 'boxes overflow'} (outlined in red): shorten the text or move it on.` : '';
+  };
+  const refresh = () => {
+    writeSlugs();
+    fitPreview();
+    checkFit();
+  };
+
+  for (const input of document.querySelectorAll('.toolbar input[type="radio"]')) {
+    input.checked = root.dataset[input.name] === input.value;
+    input.addEventListener('change', () => {
+      root.dataset[input.name] = input.value;
+      refresh();
+    });
+  }
+  document.querySelector('.toolbar input[name="guides"]')?.addEventListener('change', (e) => {
+    root.dataset.guides = e.target.checked ? 'on' : 'off';
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  addEventListener('resize', fitPreview);
+  refresh();
+  document.fonts.ready.then(refresh);
+})();
+</script>
+</body>
+</html>

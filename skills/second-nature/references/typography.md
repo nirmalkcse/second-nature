@@ -4,6 +4,8 @@
 
 [typography-color.md](typography-color.md) has the system fonts, platform sizes, tracking and leading basics and Dynamic Type; [premium.md](premium.md) section 6 has the finishing signals; [originality.md](originality.md) section 6 sets type as the main voice. This file goes deeper on choosing and setting a typeface, and on loading it without harm. Scripts other than Latin are in [internationalization.md](internationalization.md); text size and spacing as access needs are in [accessibility.md](accessibility.md). Support statements are as of December 2026 and say how they were checked.
 
+**Goes further:** [media/editorial](media/editorial.md) (type for long reading in print) · [media/posters-outdoor](media/posters-outdoor.md) (type at a distance) · [disciplines/type-design](disciplines/type-design.md) (lettering, families and licences) · [canon/visual-media-brand](canon/visual-media-brand.md) (type research, verified).
+
 ## Contents
 
 1. Choose by the job

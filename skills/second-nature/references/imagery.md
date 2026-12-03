@@ -4,6 +4,8 @@
 
 [originality.md](originality.md) section 8 states the stance (real before drawn, commit to one hand); [premium.md](premium.md) section 7 has the finishing recipes; [identity.md](identity.md) covers how icons and marks are constructed. This file covers the decisions around the image itself: whether it earns its place, how it is briefed, composed, delivered and described. Animation and 3D as an experience are in [immersion.md](immersion.md) and the build tools in [toolkit.md](toolkit.md); video production is in [video.md](video.md). Support statements are as of December 2026 and say how they were checked.
 
+**Goes further:** [media/photography](media/photography.md) (photography and art direction) · [media/illustration](media/illustration.md) (illustration and AI images) · [media/social](media/social.md) (images for feeds).
+
 ## Contents
 
 1. When an image earns its place
@@ -150,7 +152,7 @@ Image-generation tools are fast and cheap, and they bring specific faults and du
 | --- | --- | --- |
 | Appropriate use | Concept exploration, moodboards, backgrounds and abstract textures where the content is not claimed to be real | The picture claims nothing it cannot support |
 | Inappropriate use | Real people, real places and products as if photographed; testimonials; anything a reader would treat as evidence | It misrepresents and may deceive |
-| Disclosure | Say when an image is generated or substantially edited by AI where a reader could take it as a photograph; follow platform and local rules | Trust; some places already require it (reported; check the rules where you publish) |
+| Disclosure | Say when an image is generated or substantially edited by AI where a reader could take it as a photograph; follow platform and local rules | Trust, and law: the EU AI Act, Article 50, requires disclosure of deepfakes and marking of synthetic content ([media/illustration.md](media/illustration.md) section 9 has the dates and duties) |
 | Artefacts | Inspect hands, teeth, text, symmetry, reflections, shadows direction, repeating patterns, impossible objects | These are common failure points |
 | Text | Do not rely on generated lettering; set text in the layout | Letterforms are often wrong |
 | Rights | Check the tool's terms for commercial use, and the legal position on training data and style imitation in your jurisdiction (unsettled) | Rights and risk differ by tool and place |
@@ -192,7 +194,7 @@ Reserve space with the ratio so that the layout does not move (`aspect-ratio`, o
 | 16:9 | Video, wide heroes | The video standard |
 | 21:9 and wider | Cinematic heroes on wide screens | Crop for phones: show a different frame |
 | 9:16 | Vertical video, stories | Full-screen on phones only |
-| 2:1 | Social share images (about 1200 x 630 px, a common size) | Check each platform's current size |
+| 1.91:1 | Link-preview images (1200 x 630 px, the Open Graph size platforms document) | [media/social.md](media/social.md) has each platform's current size |
 
 - **One ratio per grid of like items:** a mix of ratios in a grid reads as untidy. Use `object-fit: cover` to normalise.
 - **Do not stretch** an image to a ratio; crop it. A stretched image is a visible fault.

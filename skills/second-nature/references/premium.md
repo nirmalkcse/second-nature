@@ -4,7 +4,7 @@
 
 [aesthetics.md](aesthetics.md) holds the evidence for why restraint, order and space read as quality, and the dials this file sets. [materials-depth.md](materials-depth.md) covers elevation levels and translucent chrome, [geometry.md](geometry.md) corners and hairlines, [typography-color.md](typography-color.md) the type scale, and [details.md](details.md) the long catalogue of small things. This file is the surface finish on top of those. It does not cover palette building ([color.md](color.md)) or springs ([motion.md](motion.md)). Support statements are as of December 2026 unless dated. Every snippet was parsed in Chromium 156, where `hanging-punctuation` is the one declaration ignored, and the visual recipes were rendered in both appearances; the print rules were not print-tested.
 
-**Goes further:** [aesthetics](aesthetics.md) (the evidence behind it) · [typography](typography.md) (type in depth) · [imagery](imagery.md) (image treatment) · [microinteractions](microinteractions.md) (the moving details).
+**Goes further:** [aesthetics](aesthetics.md) (the evidence behind it) · [typography](typography.md) (type in depth) · [imagery](imagery.md) (image treatment) · [microinteractions](microinteractions.md) (the moving details) · [media/premium-brands](media/premium-brands.md) (how premium and luxury brands communicate) · [media/presentations](media/presentations.md) (decks that look premium).
 
 ## Contents
 

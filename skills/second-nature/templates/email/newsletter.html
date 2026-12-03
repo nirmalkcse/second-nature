@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en-GB" dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>The Crossing · Issue 12 · Why the Holm boat goes first</title>
+<!--
+  Second Nature · templates/email/newsletter.html (with newsletter.txt, its plain-text part)
+
+  What    A monthly newsletter: masthead, editor's note, three stories, one call to action, footer.
+          Single column, 600 px, fluid below 600. Layout tables, CSS written inline.
+  Fill    Search for EDIT. Every name, address and story here is SAMPLE CONTENT for a fictional
+          ferry operator: replace all of it, and keep newsletter.txt saying the same thing.
+          {{web_version_url}}, {{unsubscribe_url}} and {{preferences_url}} are placeholders: replace
+          them with your sending platform's merge tags.
+  Colour  Light: page #f4f1ea, card #ffffff, text #141414 (18.4:1), secondary #5a564f (7.3:1 on white),
+          accent #b0402a (5.8:1 on white, white on it 5.8:1). Dark (where the client honours it):
+          page #121212, card #1c1c1c, text #f2efe8 (14.8:1), secondary #b9b4aa (8.3:1), accent #e2603f (4.9:1) with #141414 on it (5.2:1).
+          These mirror the --sn-* roles in assets/tokens.css; custom properties are not used because
+          most mail clients drop them.
+  Send    As multipart/alternative with newsletter.txt as the text/plain part. The platform must add
+          List-Unsubscribe and List-Unsubscribe-Post (one-click, RFC 8058) headers: Gmail and Yahoo
+          require them of bulk senders, with SPF, DKIM and DMARC (advertising-email.md, section 11).
+  Inline  Styles that matter are already inline. The <style> block holds only what cannot be inlined
+          (media queries, dark mode, client resets). If you edit classes, run an inliner (your
+          platform's, or the juice package) and keep the <style> block.
+  Test    Untested in mail clients. Before sending, check in a rendering service or real clients,
+          light and dark: classic Outlook for Windows, new Outlook, Gmail (web and app), Apple Mail,
+          iOS Mail, Outlook.com, Yahoo. Keep the file under about 100 KB or Gmail clips the footer.
+  Guide   references/media/advertising-email.md (sections 8 to 11), documents.md (section 9)
+-->
+<!--[if mso]>
+<noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+<style>
+  table, td, th, h1, h2, h3, p, a, span { font-family: Arial, sans-serif !important; }
+  h1, h2 { font-family: Georgia, serif !important; }
+</style>
+<![endif]-->
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+  body { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; border-collapse: collapse; }
+  img { -ms-interpolation-mode: bicubic; border: 0; text-decoration: none; }
+  a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; }
+  u + #body a { color: inherit; text-decoration: none; font: inherit; }
+  #MessageViewBody a { color: inherit; text-decoration: none; font: inherit; }
+
+  /* Phones: the 600 px card becomes the screen width; side padding shrinks from 32 to 20. */
+  @media only screen and (max-width: 620px) {
+    .wrap { width: 100% !important; }
+    .pad { padding-left: 20px !important; padding-right: 20px !important; }
+    .hero-img { width: 100% !important; height: auto !important; }
+    .h1 { font-size: 30px !important; line-height: 36px !important; }
+    .stack { display: block !important; width: 100% !important; text-align: left !important; }
+  }
+
+  /* Dark mode where the client honours it (Apple Mail, iOS Mail, some others). Near-black and
+     near-white, never pure, so clients that invert on their own stay calm too. */
+  @media (prefers-color-scheme: dark) {
+    .bg-page { background-color: #121212 !important; }
+    .bg-card { background-color: #1c1c1c !important; }
+    .ink { color: #f2efe8 !important; }
+    .ink-2 { color: #b9b4aa !important; }
+    .accent { color: #e2603f !important; }
+    .rule { border-color: #3a3833 !important; }
+    .btn-td { background-color: #e2603f !important; }
+    .btn-a { background-color: #e2603f !important; border-color: #e2603f !important; color: #141414 !important; }
+    .alt-bg { background-color: #2a2926 !important; color: #b9b4aa !important; }
+  }
+  /* Outlook.com marks its dark mode with data attributes rather than the media query. */
+  [data-ogsc] .ink { color: #f2efe8 !important; }
+  [data-ogsc] .ink-2 { color: #b9b4aa !important; }
+  [data-ogsc] .accent { color: #e2603f !important; }
+  [data-ogsb] .bg-page { background-color: #121212 !important; }
+  [data-ogsb] .bg-card { background-color: #1c1c1c !important; }
+  [data-ogsb] .btn-td, [data-ogsb] .btn-a { background-color: #e2603f !important; }
+  [data-ogsc] .btn-a { color: #141414 !important; }
+</style>
+</head>
+<body id="body" class="bg-page" style="margin:0; padding:0; background-color:#f4f1ea;">
+<div role="article" aria-roledescription="email" aria-label="The Crossing, issue 12" lang="en-GB" dir="ltr" class="bg-page" style="background-color:#f4f1ea;">
+
+<!-- Preheader: shown after the subject in the inbox, hidden in the message. EDIT: about 40 to 100 characters,
+     written as the second half of the subject line. The run of &zwnj;&nbsp; stops the client pulling body text in after it. -->
+<div style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">Two battery ferries, a new winter timetable, and the crew who will sail them first.&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg-page" style="background-color:#f4f1ea;">
+<tr>
+<td align="center" style="padding:24px 12px 40px;">
+
+  <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="wrap" style="width:600px; max-width:600px;">
+
+    <!-- Above the card: web version. Small but at the 4.5:1 secondary colour. -->
+    <tr>
+      <td class="pad ink-2" align="right" style="padding:0 32px 12px; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:18px; color:#5a564f;">
+        <a href="{{web_version_url}}" class="ink-2" style="color:#5a564f; text-decoration:underline;">View in your browser</a>
+      </td>
+    </tr>
+
+    <!-- Card -->
+    <tr>
+      <td class="bg-card" style="background-color:#ffffff; border-radius:4px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+
+          <!-- Masthead: the wordmark is live text, so it shows with images blocked. EDIT: name, issue, date. -->
+          <tr>
+            <td class="pad" style="padding:32px 32px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="stack ink" valign="bottom" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:18px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; color:#141414;">Harbour Line</td>
+                  <td class="stack ink-2" valign="bottom" align="right" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:18px; color:#5a564f;">Issue 12 · December 2026</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="pad" style="padding:20px 32px 0;">
+              <p class="ink" style="margin:0; font-family:Georgia, 'Times New Roman', serif; font-size:44px; line-height:48px; color:#141414; letter-spacing:-0.5px;">The Crossing</p>
+            </td>
+          </tr>
+          <tr>
+            <td class="pad" style="padding:24px 32px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="rule" style="border-top:1px solid #dcd7cd; font-size:0; line-height:0;">&nbsp;</td></tr></table>
+            </td>
+          </tr>
+
+          <!-- Lead story: the one message of this issue. EDIT. -->
+          <tr>
+            <td class="pad" style="padding:28px 32px 0;">
+              <p class="accent" style="margin:0 0 10px; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:bold; color:#b0402a;">From summer 2028</p>
+              <h1 class="h1 ink" style="margin:0; font-family:Georgia, 'Times New Roman', serif; font-size:34px; line-height:40px; font-weight:normal; color:#141414;">Why the Holm boat goes electric first</h1>
+            </td>
+          </tr>
+          <tr>
+            <td class="pad" style="padding:20px 32px 0;">
+              <!-- Images: export at 2x (1072 px for this 536 px slot) and keep width in the HTML so classic Outlook
+                   does not show it at full size. The alt text is what people see with images blocked: say what the image shows. -->
+              <img src="https://harbourline.example/email/2026-12/holm-quay.jpg" width="536" alt="The Holm ferry at the quay in winter light, cars queuing to board" class="hero-img alt-bg" style="display:block; width:100%; max-width:536px; height:auto; background-color:#ece8df; color:#5a564f; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:15px; line-height:22px;">
+            </td>
+          </tr>
+          <tr>
+            <td class="pad ink" style="padding:20px 32px 0; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#141414;">
+              <p style="margin:0 0 16px;">Our two shortest crossings use 58% of the fleet’s fuel. Each takes under 15 minutes, which is short enough to recharge a battery at the quay while the cars load.</p>
+              <p style="margin:0;">This month the board will decide whether to order two battery ferries for the Holm and Ness crossings. The plan, the costs and the dates are on one page.</p>
+            </td>
+          </tr>
+
+          <!-- The one primary action. Bulletproof: a styled link in a coloured cell. Every client shows it with images off;
+               classic Outlook ignores padding on links, so mso-padding-alt pads the cell there (only the words are clickable in it). -->
+          <tr>
+            <td class="pad" style="padding:28px 32px 0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="btn-td" align="center" bgcolor="#b0402a" style="border-radius:6px; background-color:#b0402a; mso-padding-alt:14px 28px;">
+                    <a href="https://harbourline.example/electric" class="btn-a" style="display:inline-block; padding:14px 28px; border:1px solid #b0402a; border-radius:6px; background-color:#b0402a; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:bold; color:#ffffff; text-decoration:none;">Read the plan</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="pad" style="padding:36px 32px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="rule" style="border-top:1px solid #dcd7cd; font-size:0; line-height:0;">&nbsp;</td></tr></table>
+            </td>
+          </tr>
+
+          <!-- Further items: headline, one or two lines, a text link that says where it goes. EDIT: three to five. -->
+          <tr>
+            <td class="pad" style="padding:28px 32px 0;">
+              <h2 class="ink" style="margin:0 0 8px; font-family:Georgia, 'Times New Roman', serif; font-size:22px; line-height:28px; font-weight:normal; color:#141414;">Winter timetable from 5 January</h2>
+              <p class="ink-2" style="margin:0 0 10px; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#5a564f;">The Skerry route moves to four sailings a day until March. The Holm and Ness crossings keep their summer times.</p>
+              <a href="https://harbourline.example/timetable" class="accent" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; font-weight:bold; color:#b0402a; text-decoration:underline;">See the winter timetable</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="pad" style="padding:28px 32px 0;">
+              <h2 class="ink" style="margin:0 0 8px; font-family:Georgia, 'Times New Roman', serif; font-size:22px; line-height:28px; font-weight:normal; color:#141414;">The crew who will sail the new boats first</h2>
+              <p class="ink-2" style="margin:0 0 10px; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#5a564f;">Six engineers start battery training in spring. We asked them what changes on the bridge and below deck.</p>
+              <a href="https://harbourline.example/crew" class="accent" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; font-weight:bold; color:#b0402a; text-decoration:underline;">Meet the crew</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="pad" style="padding:28px 32px 36px;">
+              <h2 class="ink" style="margin:0 0 8px; font-family:Georgia, 'Times New Roman', serif; font-size:22px; line-height:28px; font-weight:normal; color:#141414;">Your questions, answered</h2>
+              <p class="ink-2" style="margin:0 0 10px; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#5a564f;">Will fares change? Will the boats be quieter? Our answers to the twelve questions you sent most.</p>
+              <a href="https://harbourline.example/questions" class="accent" style="font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; font-weight:bold; color:#b0402a; text-decoration:underline;">Read the answers</a>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+
+    <!-- Footer: why they get this, a one-click unsubscribe as visible as the body text, the postal address.
+         CAN-SPAM requires a valid physical postal address; Gmail and Yahoo require a visible unsubscribe link. EDIT. -->
+    <tr>
+      <td class="pad ink-2" style="padding:28px 32px 0; font-family:'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:22px; color:#5a564f;">
+        <p style="margin:0 0 12px;">You are receiving The Crossing because you signed up at harbourline.example. It comes once a month.</p>
+        <p style="margin:0 0 12px;"><a href="{{unsubscribe_url}}" class="ink" style="color:#141414; font-weight:bold; text-decoration:underline;">Unsubscribe in one click</a> &nbsp;·&nbsp; <a href="{{preferences_url}}" class="ink-2" style="color:#5a564f; text-decoration:underline;">Choose what you receive</a></p>
+        <!-- Fictional address for the sample. Replace with your organisation's real postal address. -->
+        <p style="margin:0;">Harbour Line Ltd, 1 Quay Street, Holm HL1 1AA, United Kingdom</p>
+      </td>
+    </tr>
+
+  </table>
+  <!--[if mso]></td></tr></table><![endif]-->
+
+</td>
+</tr>
+</table>
+</div>
+</body>
+</html>

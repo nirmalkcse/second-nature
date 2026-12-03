@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature — dates and times</title>
+    <meta name="description" content="A calendar, a range picker with presets, segmented date and time fields, a time wheel and a time-zone select from the Second Nature skill, in any locale." />
+    <style>
+      /* @css skills/second-nature/assets/tokens.css */
+      /* @css skills/second-nature/assets/base.css */
+      /* @css skills/second-nature/assets/calendar.css */
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 980px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.hero {
+        display: grid;
+        gap: var(--sn-space-5);
+        padding-block: var(--sn-space-24) var(--sn-space-12);
+      }
+      .hero h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .hero p {
+        max-inline-size: 46ch;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-title-3);
+        line-height: 1.4;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--sn-space-4);
+      }
+      .control {
+        display: grid;
+        gap: var(--sn-space-1);
+      }
+      .label {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        font-weight: 500;
+      }
+      .select {
+        min-block-size: var(--sn-hit);
+        padding-inline: var(--sn-space-3);
+        border: 0;
+        border-radius: var(--sn-radius-sm);
+        background: var(--sn-fill-2);
+        color: var(--sn-label);
+        font: inherit;
+        font-size: max(16px, 1em);
+        max-inline-size: 100%;
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        margin-block-end: var(--sn-space-3);
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      section h2 {
+        font-size: var(--sn-text-large-title);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        max-inline-size: 60ch;
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      .specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: var(--sn-space-4);
+      }
+      .spec {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: var(--sn-space-4);
+        min-inline-size: 0;
+        padding: var(--sn-space-5);
+        border-radius: calc(var(--sn-radius-xl) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: var(--sn-bg-2);
+      }
+      .spec.wide {
+        grid-column: 1 / -1;
+      }
+      .spec h3 {
+        font-size: var(--sn-text-subhead);
+        font-weight: 600;
+      }
+      .stage {
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        gap: var(--sn-space-3);
+        min-inline-size: 0;
+        overflow-x: auto;
+      }
+      .stage.centre {
+        justify-items: center;
+      }
+      .try {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        line-height: 1.45;
+      }
+      .try b {
+        color: var(--sn-label);
+        font-weight: 600;
+      }
+      output {
+        display: block;
+        unicode-bidi: plaintext;
+        color: var(--sn-label-2);
+        font: 500 var(--sn-text-footnote) / 1.4 var(--sn-font-mono);
+        overflow-wrap: anywhere;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sn-space-2) var(--sn-space-4);
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-caption);
+      }
+      .legend s {
+        text-decoration-thickness: 1.5px;
+      }
+      .pair {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-6);
+      }
+      footer {
+        padding-block: var(--sn-space-16) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <h1>Dates and times</h1>
+        <p>A calendar, fields and a wheel that read every locale the way its people write: week start, weekend, field order, clock and digits all come from the browser.</p>
+        <div class="controls">
+          <div class="control">
+            <label class="label" for="locale">Locale</label>
+            <select class="select" id="locale">
+              <option value="en-GB">English (United Kingdom)</option>
+              <option value="en-US">English (United States)</option>
+              <option value="de-DE">Deutsch (Deutschland)</option>
+              <option value="ja-JP">日本語 (日本)</option>
+              <option value="ko-KR">한국어 (대한민국)</option>
+              <option value="ar-EG">العربية (مصر)</option>
+              <option value="he-IL">עברית (ישראל)</option>
+              <option value="fa-IR">فارسی (ایران)</option>
+            </select>
+          </div>
+          <div class="sn-segmented" style="--count: 3" role="radiogroup" aria-label="Theme">
+            <label><input type="radio" name="theme" value="light" />Light</label>
+            <label><input type="radio" name="theme" value="dark" />Dark</label>
+            <label><input type="radio" name="theme" value="auto" checked />System</label>
+          </div>
+        </div>
+      </header>
+
+      <div id="localised">
+        <section aria-labelledby="s1">
+          <div class="eyebrow">Dates</div>
+          <h2 id="s1">Pick a day, or type it.</h2>
+          <p>The grid follows the WAI-ARIA date picker pattern. The fields take typing in the locale's own order, so 03/04 can never be read the wrong way round.</p>
+          <div class="specs">
+            <article class="spec">
+              <h3>Calendar</h3>
+              <div class="stage centre">
+                <div id="calendar" class="loc"></div>
+                <div class="legend" aria-hidden="true"><span>Outlined: today</span><span><s>12</s> struck: booked</span></div>
+                <output id="calendarOut" aria-live="off"></output>
+              </div>
+              <p class="try"><b>Try</b> the arrow keys, Page Up and Page Down, then Shift with them for a year. Booked days stay in the keyboard path and say why they cannot be chosen.</p>
+            </article>
+
+            <article class="spec">
+              <h3>Date field</h3>
+              <div class="stage">
+                <span class="label" id="dueLabel">Delivery date</span>
+                <div id="dateField" class="loc"></div>
+                <span class="label" id="dueHint">Type the date or open the calendar. Weekends are closed.</span>
+                <output id="dateOut"></output>
+              </div>
+              <p class="try"><b>Try</b> typing 9, 3, 2026, or pasting “9 March 2026”. Up and Down step a segment, Backspace steps back through it. 31 February is refused.</p>
+            </article>
+
+            <article class="spec wide">
+              <h3>Date range with presets</h3>
+              <div class="stage">
+                <span class="label" id="rangeLabel">Report period</span>
+                <div id="range" class="loc"></div>
+                <output id="rangeOut"></output>
+              </div>
+              <p class="try"><b>Try</b> a preset: each one shows the dates it means. Or press a start and an end in the calendar; the band follows the pointer and the months stay put between the two presses.</p>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="s2">
+          <div class="eyebrow">Times</div>
+          <h2 id="s2">Type it, or turn it.</h2>
+          <p>The field and the wheel edit the same time. The wheel is native scroll-snap: a trackpad or a finger keeps the platform's own momentum, and each row is a detent.</p>
+          <div class="specs">
+            <article class="spec wide">
+              <h3>Time field and time wheel</h3>
+              <div class="stage">
+                <span class="label" id="alarmLabel">Reminder time</span>
+                <div class="pair">
+                  <div id="timeField" class="loc"></div>
+                  <div id="timeWheel" class="loc"></div>
+                </div>
+                <output id="timeOut"></output>
+              </div>
+              <p class="try"><b>Try</b> typing 9, 4, 5 into the field (and P, on a 12-hour clock), or pasting “21:45”. Flick the wheel, or with a mouse drag it and let go: it carries on, then lands on a five-minute row.</p>
+            </article>
+
+            <article class="spec">
+              <h3>Time zone</h3>
+              <div class="stage">
+                <label class="label" for="zone">Time zone</label>
+                <select class="select" id="zone"></select>
+                <output id="zoneOut"></output>
+              </div>
+              <p class="try"><b>Try</b> typing a city's first letters while the list has focus. The value is an IANA name, never an offset, because an offset changes with daylight saving.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css, calendar.css, physics.js, feedback.js and calendar.js, with nothing else. Booked dates are invented for the demonstration.</footer>
+    </main>
+
+    <script type="module">
+      // @module Physics skills/second-nature/assets/physics.js
+      // @module Feedback skills/second-nature/assets/feedback.js
+      // @module Calendar skills/second-nature/assets/calendar.js
+
+      const { calendarGrid, dateField, dateRangePicker, timeField, timeWheel, timeZoneSelect, todayISO, addDays, addMonths, dayOfWeek, formatDate, formatDateRange, formatTime, nowTime, weekInfo } = Calendar;
+      const $ = (s) => document.querySelector(s);
+      const today = todayISO();
+      // Pretend bookings: three dates a week, so the unavailable state can be seen.
+      const booked = new Set(Array.from({ length: 30 }, (_, i) => addDays(today, 2 + i * 3)).filter((d) => dayOfWeek(d) !== 7));
+      const weekend = (iso, locale) => weekInfo(locale).weekend.includes(dayOfWeek(iso));
+
+      let parts = [];
+      let time = '09:30';
+      function build(locale) {
+        parts.forEach((p) => p.destroy());
+        const rtl = (new Intl.Locale(locale).getTextInfo?.() ?? new Intl.Locale(locale).textInfo)?.direction === 'rtl';
+        // Only the components speak the locale; the explanations around them stay in English.
+        for (const host of document.querySelectorAll('.loc')) {
+          host.dir = rtl ? 'rtl' : 'ltr';
+          host.lang = locale;
+        }
+        const full = (iso) => (iso ? formatDate(iso, locale, { dateStyle: 'full' }) : '—');
+
+        const cal = calendarGrid($('#calendar'), {
+          locale, today, value: addDays(today, 1), min: addMonths(today, -12), max: addMonths(today, 12), weekNumbers: matchMedia('(min-width: 420px)').matches,
+          isUnavailable: (d) => booked.has(d),
+          onChange: (iso) => ($('#calendarOut').textContent = `${iso} · ${full(iso)}`),
+        });
+        $('#calendarOut').textContent = `${cal.value} · ${full(cal.value)}`;
+
+        const field = dateField($('#dateField'), {
+          locale, today, labelledBy: 'dueLabel', describedBy: 'dueHint', min: today, max: addMonths(today, 6), name: 'due',
+          isDisabled: (d) => weekend(d, locale),
+          onChange: (iso, state) => ($('#dateOut').textContent = iso ? `${iso} · ${full(iso)}` : state.reason ? `Not yet valid: ${state.reason}` : 'Empty'),
+        });
+        $('#dateOut').textContent = 'Empty';
+
+        const range = dateRangePicker($('#range'), {
+          locale, today, labelledBy: 'rangeLabel', max: today,
+          onChange: (r, state) => ($('#rangeOut').textContent = r.start && r.end ? `${r.start} → ${r.end} · ${formatDateRange(r, locale, { dateStyle: 'medium' })}` : state.message ?? 'Choose a start and an end'),
+        });
+        $('#rangeOut').textContent = 'Choose a start and an end';
+
+        const show = (t) => ($('#timeOut').textContent = t ? `${t} · ${formatTime(t, locale)}` : 'Empty');
+        let wheel = null;
+        const tf = timeField($('#timeField'), { locale, labelledBy: 'alarmLabel', minuteStep: 5, value: time, onChange: (t) => { if (t) { time = t; wheel.value = t; } show(t); } });
+        wheel = timeWheel($('#timeWheel'), { locale, minuteStep: 5, value: time, label: 'Reminder time, wheel', onChange: (t) => { time = t; tf.value = t; show(t); } });
+        show(time);
+
+        const zoneOut = (z) => ($('#zoneOut').textContent = `${z} · ${nowTime(z)} there now · today is ${formatDate(todayISO(z), locale, { dateStyle: 'medium' })}`);
+        const zone = timeZoneSelect($('#zone'), { locale, onChange: zoneOut });
+        zoneOut(zone.value);
+
+        parts = [cal, field, range, tf, wheel, zone];
+      }
+
+      const locale = $('#locale');
+      const preferred = navigator.languages.find((l) => [...locale.options].some((o) => o.value === l));
+      if (preferred) locale.value = preferred;
+      locale.addEventListener('change', () => build(locale.value));
+      build(locale.value);
+
+      for (const input of document.querySelectorAll('input[name="theme"]')) {
+        input.addEventListener('change', () => {
+          if (input.value === 'auto') document.documentElement.removeAttribute('data-theme');
+          else document.documentElement.dataset.theme = input.value;
+        });
+      }
+    </script>
+  </body>
+</html>

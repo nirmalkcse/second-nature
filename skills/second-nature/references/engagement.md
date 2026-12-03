@@ -4,6 +4,8 @@
 
 [psychology.md](psychology.md) states this library's position in sections 8 and 9; this file is the evidence and the build detail behind it. The anatomy of a tactile control is in [delight.md](delight.md), deceptive flow patterns are in [flows.md](flows.md) section 9, and haptics and sound are in [feedback.md](feedback.md), so none of that is repeated. Not covered: notification delivery, pricing, community features. Encyclopedia entries for the effects named here are in [principles/wanting.md](principles/wanting.md).
 
+**Goes further:** [principles/relating](principles/relating.md) (social and play effects) · [disciplines/games](disciplines/games.md) (game design, without compulsion) · [disciplines/collaboration](disciplines/collaboration.md) (notifications for groups) · [responsibility/ethics](responsibility/ethics.md) (a harms review and the line between persuasion and manipulation).
+
 ## Contents
 
 1. The request, translated

@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en-GB" data-format="a5" data-output="bleed" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flyer · The Mending Table</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the size, the colours and the fonts.
+     The front must work alone: what, when, where, how to come
+     (posters-outdoor.md, section 5). Detail goes on the back.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a5',    // 'a5' 148 × 210 mm · 'a4' 210 × 297 mm · 'letter' 8.5 × 11 in
+  output: 'bleed', // 'bleed' · 'marks' · 'trim'
+};
+const TEXT = {
+  kicker: 'Free · every second Saturday',
+  title: ['The', 'Mending', 'Table'],
+  deck: 'Bring a torn jacket, a wobbly chair or a lamp that flickers. A volunteer repairs it with you and shows you how.',
+  when: ['Saturdays, 10:00–13:00', 'from 9 January 2027'],
+  where: ['Eastgate Community Hall', '12 Mill Road'],
+  action: 'No booking: just come',
+  web: 'eastgate-mending.example',
+  fixHead: 'What we can mend',
+  fix: ['Clothes and bags: seams, zips, holes, buttons', 'Wooden furniture: loose joints, wobbles, drawers', 'Lamps and small electricals, checked for safety first', 'Bicycles: brakes, punctures, gears', 'Books with loose pages or broken spines'],
+  bringHead: 'What to bring',
+  bring: 'The thing itself, any parts that came off, and thread or a spare part if you have one. We have tools, sewing machines and tea.',
+  howHead: 'How it works',
+  how: 'Sign in at the door and wait for a free table, usually under twenty minutes. Repairs are free; a donation tin pays for the hall. If it cannot be mended on the day, we will tell you why and where to take it.',
+  accessHead: 'Access',
+  access: 'Step-free entrance on Mill Road, an accessible toilet and seating while you wait. Ask at the door for a quieter table.',
+  footer: 'Run by volunteers from Eastgate. Want to help? Find us at the hall or online.',
+};
+</script>
+<style>
+:root {
+  --ink: #000;
+  --thread: #d27a1f;      /* the running stitch: ochre thread */
+  --quiet: #4a4a4a;
+  --stock: #f8f7f3;       /* screen preview only: an uncoated 150 g/m² */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  HOW TO PRINT (tested in Chrome 158 on Windows, December 2026)
+  Chrome or Edge: Print (Ctrl/Cmd+P) → Destination "Save as PDF" → More
+  settings → Margins "None", "Background graphics" on. The page size comes
+  from this file; Chrome rounds it to whole points (within 0.05 mm).
+  Firefox: Print → Save to PDF → Margins "None", "Print backgrounds" on,
+  "Print headers and footers" off (untested in Firefox).
+  Headless, from a terminal (on Windows, the full path to chrome.exe):
+    chrome --headless --no-pdf-header-footer --print-to-pdf=C:\full\path\flyer.pdf "file:///C:/full/path/to/flyer.html?format=letter&output=marks"
+  Give --print-to-pdf an absolute path: a bare file name failed with
+  "Access is denied" in testing. The query string overrides SETTINGS, so
+  one file prints every variant.
+
+  COLOUR. Browsers write RGB PDFs. A press wants CMYK or named spot colours,
+  so convert the PDF to the printer's output profile before sending it, and
+  check in the output preview that black text under 12 pt came out as 100% K:
+  references/media/print-production.md, sections 3 to 5 and 14.
+
+  BLEED AND MARKS. CSS Paged Media defines `bleed` and `marks` for @page. As
+  of December 2026 Chromium and Firefox ignore both, so this file builds the
+  bleed into the page size instead (output 'bleed' and 'marks'). Paged-media
+  engines (Prince, WeasyPrint) read them: set output 'trim' and uncomment the
+  two lines in the first @page rule (untested here).
+
+  ACCESSIBLE PDF. Chrome writes a tagged PDF with the document language and
+  the <title> as its title, and real headings become heading tags. The press
+  file and the accessible file are usually two exports: references/media/
+  documents.md, section 11.
+
+  FONTS. The stacks name fonts that ship with Windows, macOS and Linux. The
+  PDF embeds whichever one the machine has, so output differs between
+  machines: install one licensed family and name it first for a controlled
+  result, and check its licence allows embedding for print. Nothing printed
+  uses system-ui: on Apple devices it is San Francisco, licensed for Apple
+  platform interfaces only.
+-->
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Copied from ../../assets/tokens.css so the file stands alone. Only what
+   paper uses: spacing, tracking and the light colours, flattened from
+   translucent black to the solid greys they make on white, because a press
+   PDF has its transparency flattened anyway. --sn-font is used by the screen
+   toolbar only: system-ui resolves to San Francisco on Apple devices, and
+   that licence does not cover print, so nothing printed uses it. */
+:root {
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-radius-sm: 10px;
+  --sn-radius-full: 9999px;
+  --sn-label: #1f1f1f;     /* rgb(0 0 0 / 0.88) on white */
+  --sn-label-2: #525252;   /* rgb(0 0 0 / 0.68) on white */
+  --sn-label-3: #707070;   /* rgb(0 0 0 / 0.56) on white */
+  --sn-separator: #e6e6e6; /* rgb(0 0 0 / 0.1) on white */
+  --sn-bg: #fff;
+  --sn-accent: oklch(0.55 0.2 257);
+  --sn-on-accent: #fff;
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-display: -0.022em;
+  --sn-shadow-2: 0 1px 2px oklch(0.25 0.03 257 / 0.052), 0 6px 16px oklch(0.25 0.03 257 / 0.104);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* ── Formats ────────────────────────────────────────────────────────────
+   A5 and A4 share the √2 ratio, so A4 is the A5 design at 1.414×. Letter
+   is wider and shorter (1:1.294): the grid is in fractions, so check it. */
+@page {
+  size: 154mm 216mm;
+  margin: 0;
+  /* bleed: 3mm;      Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page a5-trim  { size: 148mm 210mm; margin: 0; }
+@page a5-bleed { size: 154mm 216mm; margin: 0; }
+@page a5-marks { size: 172mm 234mm; margin: 0; }
+@page a4-trim  { size: 210mm 297mm; margin: 0; }
+@page a4-bleed { size: 216mm 303mm; margin: 0; }
+@page a4-marks { size: 234mm 321mm; margin: 0; }
+@page letter-trim  { size: 8.5in 11in; margin: 0; }
+@page letter-bleed { size: 8.75in 11.25in; margin: 0; }
+@page letter-marks { size: 9.5in 12in; margin: 0; }
+[data-format='a5'] { --trim-w: 148mm; --trim-h: 210mm; --bleed: 3mm; --slug: 9mm; --safe: 10mm; --k: 1; }
+[data-format='a4'] { --trim-w: 210mm; --trim-h: 297mm; --bleed: 3mm; --slug: 9mm; --safe: 14mm; --k: 1.414; }
+[data-format='letter'] { --trim-w: 8.5in; --trim-h: 11in; --bleed: 0.125in; --slug: 0.375in; --safe: 0.55in; --k: 1.3; }
+[data-format='a5'][data-output='trim'] .sheet { page: a5-trim; }
+[data-format='a5'][data-output='bleed'] .sheet { page: a5-bleed; }
+[data-format='a5'][data-output='marks'] .sheet { page: a5-marks; }
+[data-format='a4'][data-output='trim'] .sheet { page: a4-trim; }
+[data-format='a4'][data-output='bleed'] .sheet { page: a4-bleed; }
+[data-format='a4'][data-output='marks'] .sheet { page: a4-marks; }
+[data-format='letter'][data-output='trim'] .sheet { page: letter-trim; }
+[data-format='letter'][data-output='bleed'] .sheet { page: letter-bleed; }
+[data-format='letter'][data-output='marks'] .sheet { page: letter-marks; }
+
+/* ── Print core: identical in every template ───────────────────────────
+   .sheet  one physical page: the trim plus whatever the output adds
+   .trim   the cut. Positions inside it are measured from the trim.
+   .bleed  art that runs off the edge: reaches one bleed past the trim
+   .safe   where text and marks live, inset from the trim by --safe
+   .fold   a fold line at --at from the trim's left (.v) or top (.h) */
+html {
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: #fff;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+.sheet {
+  --off: var(--bleed);
+  position: relative;
+  width: calc(var(--trim-w) + 2 * var(--off));
+  height: calc(var(--trim-h) + 2 * var(--off));
+  overflow: hidden;
+  background: #fff;
+}
+[data-output='trim'] .sheet { --off: 0mm; }
+[data-output='marks'] .sheet { --off: calc(var(--bleed) + var(--slug)); }
+.sheet-wrap + .sheet-wrap .sheet { break-before: page; }
+.trim { position: absolute; inset: var(--off); }
+.bleed { position: absolute; inset: calc(-1 * var(--bleed)); }
+.safe { position: absolute; inset: var(--safe); }
+
+/* Crop and fold marks: 0.25 pt, starting one bleed outside the trim
+   (Tradeprint offsets them 3 mm), only for output 'marks'. The script adds
+   them to every sheet. Browsers cannot draw registration colour, so they
+   print in black only. */
+.crop, .slug { display: none; }
+[data-output='marks'] .crop,
+[data-output='marks'] .slug { display: block; }
+.crop { position: absolute; width: 0; height: 0; z-index: 3; }
+.crop::before, .crop::after { content: ''; position: absolute; background: #000; }
+.crop::before { width: 5mm; height: 0.25pt; margin-top: -0.125pt; }
+.crop::after { width: 0.25pt; height: 5mm; margin-left: -0.125pt; }
+.crop.tl { top: 0; left: 0; }
+.crop.tr { top: 0; left: 100%; }
+.crop.bl { top: 100%; left: 0; }
+.crop.br { top: 100%; left: 100%; }
+.crop.tl::before, .crop.bl::before { right: var(--bleed); }
+.crop.tr::before, .crop.br::before { left: var(--bleed); }
+.crop.tl::after, .crop.tr::after { bottom: var(--bleed); }
+.crop.bl::after, .crop.br::after { top: var(--bleed); }
+.fold { position: absolute; z-index: 3; pointer-events: none; }
+.fold.v { top: 0; bottom: 0; left: var(--at); width: 0; }
+.fold.h { left: 0; right: 0; top: var(--at); height: 0; }
+.fold::before, .fold::after { content: ''; position: absolute; display: none; }
+[data-output='marks'] .fold::before,
+[data-output='marks'] .fold::after { display: block; }
+.fold.v::before, .fold.v::after { height: 5mm; border-left: 0.25pt dashed #000; }
+.fold.v::before { bottom: calc(100% + var(--bleed)); }
+.fold.v::after { top: calc(100% + var(--bleed)); }
+.fold.h::before, .fold.h::after { width: 5mm; border-top: 0.25pt dashed #000; }
+.fold.h::before { right: calc(100% + var(--bleed)); }
+.fold.h::after { left: calc(100% + var(--bleed)); }
+.slug {
+  position: absolute;
+  left: 2.5mm;
+  top: calc(100% + var(--bleed) + 1mm);
+  font: 5.5pt/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: #000;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* ── Screen only: pasteboard, guides, toolbar ─────────────────────────── */
+@media screen {
+  html { background: #e8e6e1; }
+  body { min-height: 100dvh; font-family: var(--sn-font); }
+  .sheets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--sn-space-8);
+    padding: var(--sn-space-8) var(--sn-space-4) 64px;
+  }
+  /* The script sets --preview-zoom so the widest sheet fits the window, up to --preview-max. */
+  .sheet-wrap { display: grid; gap: var(--sn-space-2); zoom: var(--preview-zoom, 1); }
+  .sheet-label { font: 500 9px/1.3 var(--sn-font); color: var(--sn-label-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .sheet { background: var(--stock); box-shadow: var(--sn-shadow-2); font-family: var(--font-text); }
+  [data-guides='on'] .trim { outline: 0.5px solid rgb(0 0 0 / 0.7); }
+  [data-guides='on'] .trim::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--off));
+    border: var(--off) solid rgb(232 230 225 / 0.62); /* veils what the knife cuts away */
+    pointer-events: none;
+    z-index: 2;
+  }
+  [data-guides='on'] .safe { outline: 0.5px dashed #c2379a; }
+  [data-guides='on'] .fold.v { border-left: 0.75px dashed #0a84c6; }
+  [data-guides='on'] .fold.h { border-top: 0.75px dashed #0a84c6; }
+  [data-overflow] { outline: 1.5px solid #d0021b !important; outline-offset: -1px; }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sn-space-3) var(--sn-space-6);
+    padding: var(--sn-space-3) var(--sn-space-4);
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--sn-separator);
+    font: 14px/1.35 var(--sn-font);
+    color: var(--sn-label);
+  }
+  .toolbar strong { font-weight: 600; }
+  .toolbar fieldset { display: flex; align-items: center; gap: var(--sn-space-2); margin: 0; padding: 0; border: 0; }
+  .toolbar legend { float: left; margin-right: var(--sn-space-2); color: var(--sn-label-2); }
+  .seg { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: 18px; background: #ececee; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; font-size: 16px; cursor: pointer; }
+  .seg span { display: block; padding: 6px 12px; border-radius: var(--sn-radius-full); color: var(--sn-label-2); white-space: nowrap; }
+  .seg input:checked + span { background: #fff; color: var(--sn-label); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  .seg input:focus-visible + span,
+  .toolbar button:focus-visible,
+  .toolbar .check input:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
+  .toolbar .check { display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--sn-accent); font-size: 16px; }
+  .toolbar button {
+    min-height: 36px;
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-label);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .toolbar button:active { transform: scale(0.97); }
+  .toolbar .note { flex-basis: 100%; max-width: 110ch; color: var(--sn-label-2); font-size: 13px; }
+  .toolbar .note a { text-decoration: underline; }
+  .toolbar [role='status']:empty { display: none; }
+  .toolbar [role='status'] { color: #b0001a; font-weight: 600; }
+}
+@media print {
+  .toolbar, .sheet-label { display: none; }
+  html, body { background: none; }
+}
+
+/* ── The flyer ──────────────────────────────────────────────────────────
+   Read at arm's length, often one side up on a table. Front: the title is
+   the one dominant element, the action second; body 9–11 pt at A5
+   (posters-outdoor.md, section 5), scaled by --k for the larger sizes.
+   Grid: 4 columns, 8 rows inside the safe area; text never in the outer
+   10 mm, where cutting drift and thumbs live. */
+:root { --preview-max: 1.2; }
+.stitch { position: absolute; inset: calc(-1 * var(--bleed)); }
+.stitch svg { width: 100%; height: 100%; }
+.stitch path { fill: none; stroke: var(--thread); stroke-width: calc(1.6pt * var(--k)); stroke-dasharray: calc(7pt * var(--k)) calc(4.5pt * var(--k)); stroke-linecap: round; }
+
+.front .safe {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  column-gap: calc(4mm * var(--k));
+}
+.kicker { grid-column: 1 / -1; grid-row: 1; font: 600 calc(7.5pt * var(--k)) / 1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
+.front h1 {
+  grid-column: 1 / -1;
+  grid-row: 2 / 6;
+  align-self: center;
+  font: 400 calc(70pt * var(--k)) / 0.9 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.front h1 span:nth-child(3) { font-style: italic; }
+.deck { grid-column: 1 / 4; grid-row: 6 / 7; align-self: start; font: calc(11pt * var(--k)) / 1.35 var(--font-text); text-wrap: pretty; }
+.facts b, .foot strong { font-weight: 600; white-space: nowrap; }
+.facts {
+  grid-column: 1 / -1;
+  grid-row: 7 / 9;
+  align-self: end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(3mm * var(--k)) calc(4mm * var(--k));
+  padding-top: calc(3mm * var(--k));
+  border-top: 0.75pt solid var(--ink);
+  font: calc(9.5pt * var(--k)) / 1.35 var(--font-sans);
+  font-variant-numeric: lining-nums;
+}
+.facts .when { font-weight: 600; }
+.facts .action { grid-column: 1 / -1; font: 600 calc(13pt * var(--k)) / 1.2 var(--font-sans); }
+.facts .action span { display: block; font-weight: 400; color: var(--quiet); font-size: 0.75em; }
+
+.back .safe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto 1fr auto;
+  gap: calc(6mm * var(--k)) calc(5mm * var(--k));
+  font: calc(9.5pt * var(--k)) / 1.42 var(--font-text);
+  hyphens: auto;
+}
+.back h2 { font: 600 calc(8pt * var(--k)) / 1.2 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: calc(1.6mm * var(--k)); }
+.back .fix { grid-column: 1 / -1; }
+.back .fix ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: calc(1.4mm * var(--k)) calc(5mm * var(--k)); }
+.back .fix li { padding-left: calc(3.2mm * var(--k)); position: relative; }
+.back .fix li::before { content: ''; position: absolute; left: 0; top: 0.68em; width: calc(1.8mm * var(--k)); border-top: 1.2pt dashed var(--thread); }
+.back .foot { grid-column: 1 / -1; grid-row: 4; padding-top: calc(3mm * var(--k)); border-top: 0.75pt solid var(--ink); font: calc(8.5pt * var(--k)) / 1.4 var(--font-sans); color: var(--quiet); }
+.back .foot strong { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="toolbar" aria-label="Print set-up">
+  <strong>Flyer</strong>
+  <fieldset>
+    <legend>Size</legend>
+    <div class="seg">
+      <label><input type="radio" name="format" value="a5"><span>A5</span></label>
+      <label><input type="radio" name="format" value="a4"><span>A4</span></label>
+      <label><input type="radio" name="format" value="letter"><span>US Letter</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Output</legend>
+    <div class="seg">
+      <label><input type="radio" name="output" value="bleed"><span>Bleed</span></label>
+      <label><input type="radio" name="output" value="marks"><span>Bleed + marks</span></label>
+      <label><input type="radio" name="output" value="trim"><span>Trim only</span></label>
+    </div>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="guides" checked> Guides</label>
+  <button type="button" data-print>Print or save as PDF</button>
+  <p role="status"></p>
+  <p class="note">Solid line: trim. Dashed pink: safe area. The stitched line runs into the bleed on purpose. Guides never print. Chrome: Print, Margins None, Background graphics on. The PDF is RGB: convert it to the printer’s CMYK profile before press (<a href="../../references/media/print-production.md">print-production.md</a>, sections 3–5).</p>
+</header>
+
+<main class="sheets">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Front</p>
+    <section class="sheet front" data-name="front" aria-label="Front">
+      <div class="trim">
+        <div class="stitch" aria-hidden="true">
+          <svg viewBox="0 0 100 141" preserveAspectRatio="none"><path d="M-4 81.5 C 20 79, 40 83.5, 62 80.5 S 92 77, 104 79" vector-effect="non-scaling-stroke"/></svg>
+        </div>
+        <div class="safe" data-fit>
+          <p class="kicker" data-text="kicker"></p>
+          <h1 data-text="title"></h1>
+          <p class="deck" data-text="deck"></p>
+          <div class="facts">
+            <p class="when" data-text="when"></p>
+            <p data-text="where"></p>
+            <p class="action"><span data-text="action"></span> <b data-text="web"></b></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet-wrap">
+    <p class="sheet-label">Back</p>
+    <section class="sheet back" data-name="back" aria-label="Back">
+      <div class="trim">
+        <div class="safe" data-fit>
+          <section class="fix"><h2 data-text="fixHead"></h2><ul class="fix-list"></ul></section>
+          <section><h2 data-text="bringHead"></h2><p data-text="bring"></p></section>
+          <section><h2 data-text="howHead"></h2><p data-text="how"></p></section>
+          <section><h2 data-text="accessHead"></h2><p data-text="access"></p></section>
+          <p class="foot"><span data-text="footer"></span> <strong data-text="web"></strong></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ── Core: applies SETTINGS and TEXT, adds crop marks and slug lines, runs
+   the screen toolbar and flags text that overflows its box. Identical in
+   every template. ?format=…&output=… in the address overrides SETTINGS,
+   for headless printing. */
+(() => {
+  const root = document.documentElement;
+  const query = new URLSearchParams(location.search);
+  for (const [key, value] of Object.entries(SETTINGS)) root.dataset[key] = query.get(key) ?? value;
+
+  // Words: every [data-text="key"] takes TEXT[key]; an array becomes lines.
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const value = TEXT[el.dataset.text];
+    if (value == null) continue;
+    const lines = Array.isArray(value) ? value : [value];
+    el.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
+    if (el.dataset.href) el.href = el.dataset.href.replace('%s', lines.join(' ').replace(/\s+/g, ''));
+  }
+
+  // Crop marks and a slug line on every sheet (shown for output 'marks' only).
+  const sheets = [...document.querySelectorAll('.sheet')];
+  for (const trim of document.querySelectorAll('.sheet > .trim')) {
+    for (const corner of ['tl', 'tr', 'bl', 'br']) {
+      const mark = document.createElement('span');
+      mark.className = `crop ${corner}`;
+      trim.append(mark);
+    }
+    const slug = document.createElement('p');
+    slug.className = 'slug';
+    slug.setAttribute('aria-hidden', 'true');
+    trim.append(slug);
+  }
+  const label = (name) => document.querySelector(`input[name="${name}"][value="${root.dataset[name]}"] + span`)?.textContent ?? root.dataset[name] ?? '';
+  const writeSlugs = () => {
+    sheets.forEach((sheet, i) => {
+      const slug = sheet.querySelector('.slug');
+      if (slug) slug.textContent = [document.title.split(' · ')[0], sheet.dataset.name, label('format'), `bleed ${getComputedStyle(sheet).getPropertyValue('--bleed').trim()}`, `page ${i + 1} of ${sheets.length}`].filter(Boolean).join(' · ');
+    });
+  };
+
+  // Screen: fit the preview to the window, and outline any [data-fit] box whose text overflows.
+  const fitPreview = () => {
+    const max = parseFloat(getComputedStyle(root).getPropertyValue('--preview-max')) || 1;
+    let widest = 0;
+    for (const wrap of document.querySelectorAll('.sheet-wrap')) {
+      const zoom = parseFloat(getComputedStyle(wrap).zoom) || 1;
+      widest = Math.max(widest, wrap.getBoundingClientRect().width / zoom);
+    }
+    if (widest) root.style.setProperty('--preview-zoom', Math.min(max, (root.clientWidth - 32) / widest).toFixed(3));
+  };
+  const status = document.querySelector('.toolbar [role="status"]');
+  const checkFit = () => {
+    let count = 0;
+    for (const el of document.querySelectorAll('[data-fit]')) {
+      const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      el.toggleAttribute('data-overflow', over);
+      count += over;
+    }
+    if (status) status.textContent = count ? `${count} text ${count === 1 ? 'box overflows' : 'boxes overflow'} (outlined in red): shorten the text or move it on.` : '';
+  };
+  const refresh = () => {
+    writeSlugs();
+    fitPreview();
+    checkFit();
+  };
+
+  for (const input of document.querySelectorAll('.toolbar input[type="radio"]')) {
+    input.checked = root.dataset[input.name] === input.value;
+    input.addEventListener('change', () => {
+      root.dataset[input.name] = input.value;
+      refresh();
+    });
+  }
+  document.querySelector('.toolbar input[name="guides"]')?.addEventListener('change', (e) => {
+    root.dataset.guides = e.target.checked ? 'on' : 'off';
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  addEventListener('resize', fitPreview);
+  refresh();
+  document.fonts.ready.then(refresh);
+})();
+// Lists in TEXT become real list items, so a screen reader announces them as a list.
+for (const ul of document.querySelectorAll('.fix-list')) ul.replaceChildren(...TEXT.fix.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+// Each title line on its own line.
+for (const h of document.querySelectorAll('.front h1')) h.replaceChildren(...TEXT.title.map((t) => Object.assign(document.createElement('span'), { textContent: t, style: 'display:block' })));
+</script>
+</body>
+</html>

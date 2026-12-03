@@ -4,6 +4,8 @@
 
 [flows.md](flows.md) section 8 lists the principles in eight lines and [guidance.md](guidance.md) section 12 covers suggested next steps. This file is the full craft: which interaction model to choose, how to design input, output, correction and agent work, what to do when the model fails, and what the law now asks you to disclose. The words in these products are in [writing.md](writing.md), trust and mental models in [mental-models.md](mental-models.md), and assistive technology in [accessibility.md](accessibility.md). Model training, prompting and evaluation are out of scope.
 
+**Goes further:** [disciplines/conversation](disciplines/conversation.md) (dialogue design) · [principles/operating](principles/operating.md) (automation and trust calibration) · [principles/meaning](principles/meaning.md) (repair and turn-taking) · [canon/interaction-cognition](canon/interaction-cognition.md) (the papers on automation and explanation).
+
 ## Contents
 
 1. Choosing the interaction model

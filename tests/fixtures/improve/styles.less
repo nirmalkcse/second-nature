@@ -1,0 +1,16 @@
+// Less: variables, mixins and guards stay as they are.
+@radius: 7px;
+.rounded(@r: @radius) { border-radius: @r; }
+
+.panel {
+  .rounded();
+  padding: 11px;
+  color: #c2c2c2;
+  background: #ffffff;
+
+  &:hover when (@mode = light) { background: darken(#fff, 3%); }
+  .title { font-size: 10px; }
+}
+
+.panel-body { transition: all 0.2s; }
+.panel-body:hover { opacity: 0.9; }

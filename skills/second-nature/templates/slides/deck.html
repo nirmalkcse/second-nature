@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where to start with electric ferries · Board read-ahead</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the mode, the colours and the fonts.
+     The words are in the slides themselves: each <section class="slide">
+     below is one page. Every name, figure and date in this file is SAMPLE
+     CONTENT for a fictional ferry operator. Replace all of it.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  mode: 'read',   // 'read'    sent ahead, read on a screen: title 26 pt, body 15 pt, source 10 pt
+                  // 'present' shown in a room or on a call: title 36 pt, body 20 pt, nothing under 14 pt.
+                  //           Lines marked class="read-only" (evidence) are hidden: say them instead.
+};
+</script>
+<style>
+:root {
+  --sn-bg: #fbfaf7;           /* the slide */
+  --sn-bg-2: #f1efe9;         /* panels, the recommended column */
+  --sn-label: #17171a;        /* 17.1:1 on bg */
+  --sn-label-2: #4e4c47;      /* 8.2:1 */
+  --sn-label-3: #6b6862;      /* 5.3:1 on bg, 4.8:1 on bg-2: the smallest text uses this or darker */
+  --sn-separator: #d9d5cc;    /* hairlines; decoration only */
+  --sn-accent: #b0402a;       /* one accent, 5.6:1 on bg: it marks the point of a slide and nothing else */
+  --sn-on-accent: #ffffff;    /* 5.8:1 on accent */
+  --sn-accent-soft: #f3e4dd;
+  --divider-accent: #e2603f;  /* the accent on the dark divider: 5.2:1 on the ink */
+  --chart-muted: #8f8b83;     /* context bars: 3.25:1 on bg, over the 3:1 floor for chart marks (WCAG 2.2, SC 1.4.11) */
+  /* Fonts that ship with Windows and macOS, so a PDF embeds a font you may embed. Not system-ui:
+     on Apple devices it resolves to San Francisco, whose licence does not cover documents.
+     Name a licensed family first for a controlled result. */
+  --font-title: 'Iowan Old Style', Charter, 'Sitka Heading', 'Palatino Linotype', Georgia, serif;
+  --font-text: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  Second Nature · templates/slides/deck.html
+  A consulting-standard deck in one file: 13 layouts on one 12-column grid, 1920 × 1080 px (16:9).
+  1 pt on PowerPoint's 13.333 × 7.5 in widescreen slide = 2 px here (references/media/presentations.md, section 8).
+
+  FILL. Write each title as a full-sentence conclusion, two lines at most (an action title). Read the
+  titles alone, in order: they should give the whole argument. Duplicate a <section> to add a page;
+  page numbers are typed in each footer so they survive printing. Notes go in <aside class="notes">.
+
+  KEYS. Right, Down, Space, PageDown: next. Left, Up, PageUp: previous. Home, End. A number then Enter.
+  N: speaker notes. ?: help. Deep link with #7. Override the mode with ?mode=present.
+
+  EXPORT. Chrome or Edge: Print (Ctrl/Cmd+P), Destination "Save as PDF", Margins "None", "Background
+  graphics" on. Each page is exactly 1920 × 1080 px (20 × 11.25 in), one slide per page.
+  Headless: chrome --headless --no-pdf-header-footer --print-to-pdf=deck.pdf "file:///…/deck.html"
+  A browser PDF is not tagged for screen readers: for a shared, accessible PDF rebuild the final in the
+  slide tool and export with document structure tags, then check it with PAC (presentations.md, section 12).
+-->
+<style>
+/* Grid and type scales. Two scales from presentations.md section 8, converted at 2 px per pt. */
+:root {
+  --sn-font: var(--font-text);
+  --deck-margin: 96px;        /* 5% of 1920: projectors overscan and calls crop the outer edge */
+  --deck-gap: 32px;           /* column gutter */
+  --letterbox: #0e0e0f;       /* around the slide on screen; never printed */
+  --deck-title-font: var(--font-title);
+}
+.deck[data-mode='read'] {
+  --t-hero: 280px; --t-display: 88px; --t-title: 52px; --t-lead: 36px;
+  --t-body: 30px; --t-small: 26px; --t-label: 24px; --t-source: 20px;
+  --title-zone: 184px;
+}
+.deck[data-mode='present'] {
+  --t-hero: 320px; --t-display: 112px; --t-title: 72px; --t-lead: 48px;
+  --t-body: 40px; --t-small: 36px; --t-label: 36px; --t-source: 28px;
+  --title-zone: 216px;
+}
+.deck[data-mode='present'] .read-only { display: none; }
+/* Dense tables tighten in the room rather than shrink their type below the floor. */
+.deck[data-mode='present'] :is(.compare, .data, .steps) :is(th, td) { padding-top: 10px; padding-bottom: 10px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; color-scheme: light; }
+body { margin: 0; background: #e7e4dd; font-family: var(--sn-font); }
+h1, h2, h3, p, ol, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+
+/* ── The slide frame: one grid for every layout ────────────────────────────────────────────── */
+.slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--sn-bg);
+  color: var(--sn-label);
+  font: 400 var(--t-body) / 1.4 var(--sn-font);
+  font-kerning: normal;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 112px var(--title-zone) minmax(0, 1fr) 88px;
+  column-gap: var(--deck-gap);
+  padding: 0 var(--deck-margin) 40px;
+}
+.slide > * { grid-column: 1 / -1; min-width: 0; }
+
+/* Tracker: where this page sits in the storyline. Same place on every page. */
+.tracker {
+  grid-row: 1;
+  align-self: end;
+  padding-bottom: 28px;
+  font-size: var(--t-label);
+  letter-spacing: 0.02em;
+  color: var(--sn-label-3);
+}
+.tracker b { font-weight: 600; color: var(--sn-label); }
+
+/* Action title: a full sentence, two lines at most, identical size and position on every page. */
+.action-title {
+  grid-row: 2;
+  grid-column: 1 / span 10;
+  align-self: start;
+  font: 400 var(--t-title) / 1.14 var(--deck-title-font);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  max-width: 44ch;
+}
+.body { grid-row: 3; min-height: 0; }
+
+/* Footer band: source bottom left, page number bottom right. */
+.source {
+  grid-row: 4;
+  grid-column: 1 / span 10;
+  align-self: end;
+  font-size: var(--t-source);
+  line-height: 1.35;
+  color: var(--sn-label-3);
+  max-width: 120ch;
+}
+.folio {
+  grid-row: 4;
+  grid-column: 12;
+  justify-self: end;
+  align-self: end;
+  font-size: var(--t-source);
+  line-height: 1.35;
+  color: var(--sn-label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow { font-size: var(--t-label); letter-spacing: 0.02em; color: var(--sn-label-3); }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.accent { color: var(--sn-accent); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── 1. Title ─────────────────────────────────────────────────────────────────────────────── */
+.slide--title { grid-template-rows: 112px 1fr auto 88px; }
+.slide--title .brand { grid-row: 1; align-self: end; padding-bottom: 28px; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.04em; }
+.slide--title .brand + .eyebrow { grid-row: 1; grid-column: 7 / -1; justify-self: end; align-self: end; padding-bottom: 28px; }
+.slide--title .cover { grid-row: 3; grid-column: 1 / span 9; padding-bottom: 72px; border-bottom: 1px solid var(--sn-separator); }
+.slide--title h1 { font: 400 var(--t-hero) / 0.98 var(--deck-title-font); font-size: calc(var(--t-display) * 1.45); letter-spacing: -0.022em; text-wrap: balance; }
+.slide--title .cover p { margin-top: 40px; font-size: var(--t-lead); line-height: 1.3; color: var(--sn-label-2); max-width: 34ch; }
+.slide--title .rule { grid-row: 3; grid-column: 1 / span 1; align-self: end; height: 6px; background: var(--sn-accent); margin-bottom: -3px; }
+.slide--title .meta { grid-row: 4; align-self: end; display: flex; gap: 48px; font-size: var(--t-source); color: var(--sn-label-3); }
+
+/* ── 2. Agenda: the key line, one claim per section ───────────────────────────────────────── */
+.agenda { grid-column: 1 / span 10; align-self: start; counter-reset: item; }
+.agenda li {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: baseline;
+  gap: var(--deck-gap);
+  padding: 26px 0;
+  border-top: 1px solid var(--sn-separator);
+}
+.agenda li:last-child { border-bottom: 1px solid var(--sn-separator); }
+.agenda .n { font: 400 var(--t-lead) / 1 var(--deck-title-font); color: var(--sn-accent); }
+.agenda .claim { font-size: var(--t-body); line-height: 1.3; }
+.agenda .claim b { display: block; font-weight: 600; }
+.agenda .claim span { font-size: var(--t-small); color: var(--sn-label-2); }
+.agenda .pages { font-size: var(--t-small); color: var(--sn-label-3); }
+
+/* ── 3. Executive summary: the answer, then three supporting points ───────────────────────── */
+.ask {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  padding: 20px 28px;
+  background: var(--sn-accent-soft);
+  border-left: 6px solid var(--sn-accent);
+  font-size: var(--t-body);
+  line-height: 1.3;
+}
+.ask b { font-weight: 600; white-space: nowrap; }
+.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--deck-gap); margin-top: 48px; }
+.pillars li { border-top: 2px solid var(--sn-label); padding-top: 24px; }
+.pillars h3 { font-size: var(--t-body); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.pillars .n { display: block; margin-bottom: 12px; font-size: var(--t-label); color: var(--sn-label-3); }
+.pillars ul { margin-top: 16px; display: grid; gap: 10px; }
+.pillars ul li { border: 0; padding: 0 0 0 22px; position: relative; font-size: var(--t-small); line-height: 1.35; color: var(--sn-label-2); }
+.pillars ul li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 10px; height: 2px; background: var(--sn-label-3); }
+.risk { margin-top: 40px; font-size: var(--t-small); color: var(--sn-label-2); }
+.risk b { font-weight: 600; color: var(--sn-label); }
+
+/* ── 4. Section divider ───────────────────────────────────────────────────────────────────── */
+.slide--divider { background: var(--sn-label); color: var(--sn-bg); grid-template-rows: 112px 1fr auto 88px; }
+.slide--divider .tracker, .slide--divider .folio, .slide--divider .source { color: #b9b5ad; }
+.slide--divider .tracker b { color: var(--sn-bg); }
+.slide--divider .numeral { grid-row: 2; grid-column: 1 / span 4; align-self: end; font: 400 var(--t-hero) / 0.8 var(--deck-title-font); color: var(--divider-accent); font-variant-numeric: lining-nums; }
+.slide--divider h2 { grid-row: 3; grid-column: 1 / span 9; padding-top: 56px; font: 400 var(--t-display) / 1.06 var(--deck-title-font); letter-spacing: -0.018em; text-wrap: balance; }
+.slide--divider .contents { grid-row: 3; grid-column: 10 / -1; align-self: end; font-size: var(--t-small); line-height: 1.5; color: #d6d2ca; }
+
+/* ── 5. Action title + chart ──────────────────────────────────────────────────────────────── */
+.exhibit { grid-column: 1 / span 9; display: flex; flex-direction: column; min-height: 0; }
+.exhibit .caption { font-size: var(--t-label); color: var(--sn-label-2); margin-bottom: 24px; }
+.exhibit svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--sn-font); fill: var(--sn-label); }
+.chart .cat { font-size: var(--t-label); }
+.chart .val { font-size: var(--t-label); font-variant-numeric: tabular-nums; }
+.chart .bar { fill: var(--chart-muted); }
+.chart .bar--key { fill: var(--sn-accent); }
+.chart .val--key { fill: var(--sn-accent); font-weight: 600; }
+.chart .axis { stroke: var(--sn-label); stroke-width: 2; }
+.chart .bracket { fill: none; stroke: var(--sn-accent); stroke-width: 2; }
+.chart .callout { fill: var(--sn-accent); font-family: var(--deck-title-font); font-size: var(--t-display); }
+.chart .callout-label { font-size: var(--t-label); fill: var(--sn-label-2); }
+.commentary { grid-column: 10 / -1; border-top: 2px solid var(--sn-label); padding-top: 24px; align-self: start; }
+.commentary h3 { font-size: var(--t-label); font-weight: 600; letter-spacing: 0.02em; color: var(--sn-label-2); margin-bottom: 16px; }
+.commentary li { font-size: var(--t-small); line-height: 1.35; padding: 14px 0; border-bottom: 1px solid var(--sn-separator); }
+.split { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+
+/* ── 6. Two columns ───────────────────────────────────────────────────────────────────────── */
+.col { border-top: 2px solid var(--sn-label); padding-top: 24px; }
+.col--a { grid-column: 1 / span 6; }
+.col--b { grid-column: 7 / span 6; }
+.col h3 { font-size: var(--t-lead); font-weight: 600; line-height: 1.2; }
+.col .eyebrow { display: block; margin-bottom: 8px; }
+.col ul { margin-top: 28px; display: grid; gap: 22px; }
+.col li { font-size: var(--t-body); line-height: 1.35; padding-left: 28px; position: relative; max-width: 34ch; }
+.col li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 12px; height: 2px; background: var(--sn-label); }
+.col--b li::before { background: var(--sn-label-3); }
+
+/* ── 7. Comparison table ──────────────────────────────────────────────────────────────────── */
+.compare { width: 100%; border-collapse: collapse; font-size: var(--t-small); line-height: 1.3; }
+.compare th, .compare td { padding: 18px 24px; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--sn-separator); }
+.compare thead th { font-size: var(--t-small); font-weight: 600; vertical-align: bottom; border-bottom: 2px solid var(--sn-label); }
+.compare thead th span { display: block; font-weight: 400; font-size: var(--t-label); color: var(--sn-label-3); }
+.compare tbody th { font-weight: 400; color: var(--sn-label-2); width: 22%; }
+.compare td.n { font-variant-numeric: tabular-nums; }
+.compare .pick { background: var(--sn-bg-2); }
+.compare thead .pick { box-shadow: inset 0 6px 0 var(--sn-accent); }
+.compare .tag { display: block; margin-bottom: 10px; font-size: var(--t-label); font-weight: 600; color: var(--sn-accent); }
+.compare td.pick { font-weight: 600; }
+
+/* ── 8. Quote ─────────────────────────────────────────────────────────────────────────────── */
+.slide--quote .quote { grid-row: 2 / 4; grid-column: 2 / span 9; align-self: center; }
+.slide--quote blockquote p { font: 400 var(--t-display) / 1.12 var(--deck-title-font); letter-spacing: -0.015em; text-wrap: balance; text-indent: -0.42em; }
+.slide--quote figcaption { margin-top: 48px; font-size: var(--t-body); color: var(--sn-label-2); }
+.slide--quote figcaption b { font-weight: 600; color: var(--sn-label); }
+.slide--quote .mark { grid-row: 2; grid-column: 1; align-self: start; height: 6px; background: var(--sn-accent); margin-top: 32px; }
+
+/* ── 9. Big number ────────────────────────────────────────────────────────────────────────── */
+.big { grid-column: 1 / span 12; display: grid; grid-template-columns: subgrid; align-items: end; align-self: center; }
+.big .figure { grid-column: 1 / span 7; font: 600 var(--t-hero) / 0.82 var(--sn-font); letter-spacing: -0.045em; color: var(--sn-accent); font-variant-numeric: lining-nums tabular-nums; }
+.big .figure small { font-size: 0.38em; letter-spacing: -0.02em; font-weight: 500; margin-left: 0.08em; }
+.big .what { grid-column: 8 / span 5; padding-bottom: 12px; border-left: 2px solid var(--sn-label); padding-left: 32px; }
+.big .what p { font-size: var(--t-lead); line-height: 1.25; }
+.big .what p + p { margin-top: 20px; font-size: var(--t-small); color: var(--sn-label-2); line-height: 1.4; }
+
+/* ── 10. Timeline ─────────────────────────────────────────────────────────────────────────── */
+.timeline { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--deck-gap); align-self: center; position: relative; }
+.timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 76px; height: 2px; background: var(--sn-separator); }
+.timeline li { position: relative; padding-top: 112px; }
+.timeline .when { position: absolute; top: 0; left: 0; font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.timeline li::before { content: ''; position: absolute; top: 66px; left: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--sn-bg); border: 2px solid var(--sn-label); }
+.timeline li.now::before { background: var(--sn-accent); border-color: var(--sn-accent); }
+.timeline li.now .when { color: var(--sn-accent); }
+.timeline h3 { font-size: var(--t-body); font-weight: 600; line-height: 1.25; max-width: 18ch; }
+.timeline p { margin-top: 12px; font-size: var(--t-small); line-height: 1.35; color: var(--sn-label-2); max-width: 24ch; }
+
+/* ── 11. Team ─────────────────────────────────────────────────────────────────────────────── */
+.team { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--deck-gap); align-self: start; }
+.team li { border-top: 2px solid var(--sn-label); padding-top: 28px; }
+.team .initials {
+  display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%;
+  background: var(--sn-bg-2); color: var(--sn-label-2); font: 400 var(--t-lead) / 1 var(--deck-title-font);
+  margin-bottom: 32px; overflow: hidden;
+}
+.team .initials img { width: 100%; height: 100%; object-fit: cover; }
+.team .role { font-size: var(--t-label); color: var(--sn-label-3); letter-spacing: 0.02em; }
+.team h3 { margin-top: 6px; font-size: var(--t-body); font-weight: 600; line-height: 1.25; }
+.team p { margin-top: 14px; font-size: var(--t-small); line-height: 1.35; color: var(--sn-label-2); max-width: 24ch; }
+
+/* ── 12. Next steps ───────────────────────────────────────────────────────────────────────── */
+.steps { width: 100%; border-collapse: collapse; font-size: var(--t-small); line-height: 1.3; margin-top: 40px; }
+.steps th, .steps td { text-align: left; padding: 20px 24px 20px 0; border-bottom: 1px solid var(--sn-separator); vertical-align: baseline; }
+.steps thead th { font-size: var(--t-label); font-weight: 600; color: var(--sn-label-3); border-bottom: 2px solid var(--sn-label); }
+.steps td:first-child { width: 64px; color: var(--sn-label-3); font-variant-numeric: tabular-nums; }
+.steps td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ── 13. Appendix ─────────────────────────────────────────────────────────────────────────── */
+.slide--appendix .tracker b { color: var(--sn-label-2); }
+.data { width: 100%; border-collapse: collapse; font-size: var(--t-label); line-height: 1.3; }
+.data caption { caption-side: top; text-align: left; font-size: var(--t-label); color: var(--sn-label-2); padding-bottom: 20px; }
+.data th, .data td { padding: 14px 20px; border-bottom: 1px solid var(--sn-separator); text-align: right; font-variant-numeric: tabular-nums; }
+.data th:first-child, .data td:first-child { text-align: left; padding-left: 0; }
+.data thead th { font-weight: 600; vertical-align: bottom; border-bottom: 2px solid var(--sn-label); }
+.data tfoot td { font-weight: 600; border-top: 2px solid var(--sn-label); border-bottom: 0; }
+
+/* Speaker notes live inside each slide and are never drawn on it. */
+.notes { display: none; }
+
+/* ── Presenting: one slide at a time, scaled to fit (added by the script) ─────────────────── */
+.deck.is-presenting { position: fixed; inset: 0; background: var(--letterbox); overflow: hidden; }
+.deck.is-presenting .stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  transform-origin: 50% 50%;
+}
+.deck.is-presenting .slide {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden;
+  /* Fade through the background, never a dissolve of two slides: the old one leaves, then the new one arrives. */
+  transition: opacity 110ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), visibility 0s 110ms;
+}
+.deck.is-presenting .slide.is-current {
+  opacity: 1; visibility: visible;
+  transition: opacity 160ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 110ms, visibility 0s 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck.is-presenting .slide { transition-duration: 0s, 0s; transition-delay: 0s, 0s; }
+  .deck.is-presenting .slide.is-current { transition: opacity 120ms ease-out; }
+}
+
+/* Without the script (or before it runs): slides stack, so the file still reads top to bottom. */
+.deck:not(.is-presenting) .stage { display: grid; gap: 48px; padding: 48px; justify-content: center; }
+.deck:not(.is-presenting) .slide { box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 40px rgb(0 0 0 / 0.12); }
+
+/* Screen-only controls */
+.ui { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; z-index: 10; opacity: 0; transition: opacity 160ms ease-out; }
+.deck.show-ui .ui, .ui:focus-within { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .ui:hover { opacity: 1; } }
+.ui button {
+  min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: 22px;
+  background: rgb(255 255 255 / 0.12); color: #f2f0eb; font: 500 15px/1 var(--sn-font);
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease-out, transform 100ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) { .ui button:hover { background: rgb(255 255 255 / 0.2); } }
+.ui button:active { transform: scale(0.96); background: rgb(255 255 255 / 0.26); }
+.ui button:focus-visible, .help button:focus-visible { outline: 2px solid #f2f0eb; outline-offset: 2px; }
+.ui .count { min-width: 88px; text-align: center; color: #c9c5bd; font: 500 15px/1 var(--sn-font); font-variant-numeric: tabular-nums; }
+
+.notes-panel {
+  position: fixed; left: 16px; right: 16px; bottom: 76px; max-height: 38vh; overflow: auto; overscroll-behavior: contain;
+  padding: 20px 24px; border-radius: 14px; background: rgb(24 24 26 / 0.94); color: #f2f0eb;
+  font: 400 18px/1.5 var(--sn-font); z-index: 9; box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
+}
+.notes-panel h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #b9b5ad; margin-bottom: 8px; }
+.notes-panel p + p { margin-top: 8px; }
+@media (prefers-reduced-transparency: reduce) { .notes-panel { background: #18181a; } }
+
+.help { border: 0; border-radius: 14px; padding: 28px 32px; max-width: 520px; background: #18181a; color: #f2f0eb; font: 400 17px/1.5 var(--sn-font); }
+.help::backdrop { background: rgb(0 0 0 / 0.5); }
+.help h2 { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+.help dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; }
+.help dt { font-weight: 600; white-space: nowrap; }
+.help dd { color: #c9c5bd; }
+.help button { margin-top: 24px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #f2f0eb; color: #18181a; font: 600 16px/1 var(--sn-font); cursor: pointer; }
+
+/* ── Print: one slide per page at exactly 1920 × 1080 px (20 × 11.25 in) ─────────────────── */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { background: none; }
+  .deck, .deck.is-presenting { position: static; background: none; overflow: visible; }
+  .deck .stage, .deck.is-presenting .stage { position: static; transform: none; width: auto; height: auto; display: block; padding: 0; }
+  .deck .slide, .deck.is-presenting .slide {
+    position: relative; opacity: 1; visibility: visible; transition: none; box-shadow: none;
+    break-after: page; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .deck .slide:last-child { break-after: auto; page-break-after: auto; }
+  .ui, .notes-panel, .help, .live { display: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="deck" data-mode="read" aria-label="Slide deck">
+<div class="stage">
+
+<!-- ═══ 1 · Title ═══════════════════════════════════════════════════════════════════════════ -->
+<section class="slide slide--title" aria-labelledby="s1-title" data-title="Title">
+  <p class="brand">HARBOUR LINE</p>
+  <p class="eyebrow">Board read-ahead · Version 1.0</p>
+  <div class="cover">
+    <h1 id="s1-title">Where to start with electric ferries</h1>
+    <p>Recommendation and plan for the Holm and Ness crossings</p>
+  </div>
+  <div class="rule" aria-hidden="true"></div>
+  <p class="meta"><span>Prepared for the board, 3 December 2026</span><span>Owner: Strategy team</span><span>Sample content: every name, figure and date is illustrative</span></p>
+  <aside class="notes">
+    <p>Open with the decision, not the history: the board is being asked to fund design and tender for two battery ferries. [30 s]</p>
+    <p>Transition: "Here is the answer on one page."</p>
+  </aside>
+</section>
+
+<!-- ═══ 2 · Agenda: the key line as claims ═════════════════════════════════════════════════ -->
+<section class="slide" aria-labelledby="s2-title" data-title="Agenda">
+  <p class="tracker">Contents</p>
+  <h2 class="action-title" id="s2-title">Four claims carry the recommendation; each section proves one</h2>
+  <ol class="agenda body">
+    <li><span class="n">1</span><span class="claim"><b>Two short crossings burn most of the fuel</b><span>Where the energy bill sits today</span></span><span class="pages num">4–5</span></li>
+    <li><span class="n">2</span><span class="claim"><b>Battery power suits the short crossings now</b><span>What works on which route</span></span><span class="pages num">6</span></li>
+    <li><span class="n">3</span><span class="claim"><b>Two electric vessels pay back fastest</b><span>Three options compared</span></span><span class="pages num">7–9</span></li>
+    <li><span class="n">4</span><span class="claim"><b>Ordering in March puts both routes on battery by summer 2028</b><span>Plan, team and next steps</span></span><span class="pages num">10–12</span></li>
+  </ol>
+  <p class="folio">2</p>
+  <aside class="notes"><p>Read the four bold lines aloud: together they are the argument. The appendix (A1) holds the route data. [30 s]</p></aside>
+</section>
+
+<!-- ═══ 3 · Executive summary: answer first, three supporting points ═══════════════════════ -->
+<section class="slide" aria-labelledby="s3-title" data-title="Executive summary">
+  <p class="tracker"><b>Executive summary</b></p>
+  <h2 class="action-title" id="s3-title">Electrify the two short crossings first: it saves about £1.7m a year and pays back in eight years</h2>
+  <div class="body">
+    <p class="ask"><b>Decision requested</b><span>Approve £0.6m for design and tender, so both vessels can be ordered in March 2027.</span></p>
+    <ol class="pillars">
+      <li>
+        <span class="n">1</span>
+        <h3>The short crossings are where the fuel goes</h3>
+        <ul class="read-only">
+          <li>Holm and Ness take 58% of fuel spend and carry 34% of passengers</li>
+          <li>30,300 crossings a year, each under 15 minutes</li>
+        </ul>
+      </li>
+      <li>
+        <span class="n">2</span>
+        <h3>Battery ferries suit them now</h3>
+        <ul class="read-only">
+          <li>Each crossing is short enough to recharge at the berth while loading</li>
+          <li>On the long routes, battery weight would cost car-deck space</li>
+        </ul>
+      </li>
+      <li>
+        <span class="n">3</span>
+        <h3>Two new electric vessels pay back fastest</h3>
+        <ul class="read-only">
+          <li>£14m capital, £1.7m saved a year: payback 8.2 years</li>
+          <li>Hybrid retrofit 11.3 years; whole fleet 14.8 years</li>
+        </ul>
+      </li>
+    </ol>
+    <p class="risk read-only"><b>Main risk:</b> the grid connection at Ness quay. The network operator's answer is due in January 2027.</p>
+  </div>
+  <p class="source">Source: Harbour Line fuel ledger 2025/26; team analysis. Sample data.</p>
+  <p class="folio">3</p>
+  <aside class="notes">
+    <p>If the board reads one page, it is this one. Say the decision first, then the three reasons in order.</p>
+    <p>Number not to misquote: payback is 8.2 years on capital of £14m, not on the £0.6m asked for today. [1 min]</p>
+  </aside>
+</section>
+
+<!-- ═══ 4 · Section divider ════════════════════════════════════════════════════════════════ -->
+<section class="slide slide--divider" aria-labelledby="s4-title" data-title="Section 1">
+  <p class="tracker"><b>1 · Where the fuel goes</b></p>
+  <p class="numeral" aria-hidden="true">01</p>
+  <h2 id="s4-title"><span class="visually-hidden">Section 1: </span>Two short crossings burn most of the fuel</h2>
+  <p class="contents">Fuel spend by route, p. 5<br>What works where, p. 6</p>
+  <p class="folio">4</p>
+  <aside class="notes"><p>Pause here. Section 1 is the diagnosis. [10 s]</p></aside>
+</section>
+
+<!-- ═══ 5 · Action title + chart ═══════════════════════════════════════════════════════════ -->
+<section class="slide" aria-labelledby="s5-title" data-title="Chart">
+  <p class="tracker"><b>1 · Where the fuel goes</b> · 2 · What works where · 3 · Options · 4 · Plan</p>
+  <h2 class="action-title" id="s5-title">The Holm and Ness crossings account for 58% of the fleet's fuel spend</h2>
+  <div class="body split">
+    <figure class="exhibit">
+      <figcaption class="caption">Annual fuel spend by route, £ million, financial year 2025/26</figcaption>
+      <!-- The chart: one highlighted comparison (the two short crossings) in the accent; the rest in grey.
+           Bars start at zero. To change data: bar width = value ÷ 1.5 × 560; move the label to bar end + 16. -->
+      <svg class="chart" viewBox="0 0 1288 560" role="img" aria-labelledby="s5-chart-t s5-chart-d">
+        <title id="s5-chart-t">Fuel spend by route: the Holm and Ness crossings together take 58%</title>
+        <desc id="s5-chart-d">Holm crossing £1.42m, Ness crossing £1.18m, Skerry route £0.86m, North route £0.71m, Loop route £0.31m. Total £4.48m.</desc>
+        <g class="cats">
+          <text class="cat" x="0" y="62">Holm crossing</text>
+          <text class="cat" x="0" y="166">Ness crossing</text>
+          <text class="cat" x="0" y="270">Skerry route</text>
+          <text class="cat" x="0" y="374">North route</text>
+          <text class="cat" x="0" y="478">Loop route</text>
+        </g>
+        <rect class="bar bar--key" x="300" y="20" width="530" height="64"/>
+        <rect class="bar bar--key" x="300" y="124" width="441" height="64"/>
+        <rect class="bar" x="300" y="228" width="321" height="64"/>
+        <rect class="bar" x="300" y="332" width="265" height="64"/>
+        <rect class="bar" x="300" y="436" width="116" height="64"/>
+        <line class="axis" x1="300" y1="4" x2="300" y2="516"/>
+        <text class="val val--key" x="846" y="62">£1.42m</text>
+        <text class="val val--key" x="757" y="166">£1.18m</text>
+        <text class="val" x="637" y="270">£0.86m</text>
+        <text class="val" x="581" y="374">£0.71m</text>
+        <text class="val" x="432" y="478">£0.31m</text>
+        <path class="bracket" d="M 990 20 H 1006 V 188 H 990"/>
+        <text class="callout" x="1032" y="122">58%</text>
+        <text class="callout-label" x="1032" y="162">of fuel spend</text>
+      </svg>
+    </figure>
+    <div class="commentary read-only">
+      <h3>What this shows</h3>
+      <ul>
+        <li>The two shortest routes cost more in fuel than the other three together.</li>
+        <li>They run 30,300 crossings a year: frequent stops, frequent charging.</li>
+        <li>Full route data: appendix A1.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">Source: Harbour Line fuel ledger, April 2025 to March 2026; team analysis. Sample data.</p>
+  <p class="folio">5</p>
+  <aside class="notes">
+    <p>Point at the two red bars only. The grey bars are context.</p>
+    <p>Number not to misquote: 58% is £2.60m of £4.48m. Transition: "So where can batteries do the work?" [1 min]</p>
+  </aside>
+</section>
+
+<!-- ═══ 6 · Action title + two columns ═════════════════════════════════════════════════════ -->
+<section class="slide" aria-labelledby="s6-title" data-title="Two columns">
+  <p class="tracker">1 · Where the fuel goes · <b>2 · What works where</b> · 3 · Options · 4 · Plan</p>
+  <h2 class="action-title" id="s6-title">Battery power fits the short crossings today; the long routes need a hybrid for now</h2>
+  <div class="body split">
+    <div class="col col--a">
+      <span class="eyebrow">Holm and Ness · 12 to 15 minutes</span>
+      <h3>Battery-electric</h3>
+      <ul>
+        <li>Recharge at the berth during each 10-minute turnaround</li>
+        <li>One battery set covers a crossing with reserve to spare</li>
+        <li>Shore charging needed at three quays</li>
+      </ul>
+    </div>
+    <div class="col col--b">
+      <span class="eyebrow">Skerry, North and Loop · 35 to 70 minutes</span>
+      <h3>Hybrid retrofit, review in 2030</h3>
+      <ul>
+        <li>Battery mass for a 70-minute crossing would cost car-deck space</li>
+        <li>A hybrid cuts fuel at berth and in harbour</li>
+        <li>Revisit when the vessels reach mid-life refit</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">Source: naval architect's feasibility note, November 2026. Sample data.</p>
+  <p class="folio">6</p>
+  <aside class="notes"><p>The contrast is the point: same technology, different answer by crossing length. [1 min]</p></aside>
+</section>
+
+<!-- ═══ 7 · Comparison table ═══════════════════════════════════════════════════════════════ -->
+<section class="slide" aria-labelledby="s7-title" data-title="Comparison">
+  <p class="tracker">1 · Where the fuel goes · 2 · What works where · <b>3 · Options</b> · 4 · Plan</p>
+  <h2 class="action-title" id="s7-title">Two new electric vessels return the investment fastest, at a delivery risk we can manage</h2>
+  <div class="body">
+    <table class="compare" aria-labelledby="s7-title">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Criterion</span></th>
+          <th scope="col">A · Hybrid retrofit<span>All five vessels</span></th>
+          <th scope="col" class="pick"><span class="tag">Recommended</span>B · Two electric vessels<span>Holm and Ness</span></th>
+          <th scope="col">C · Electric fleet<span>All five routes</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Capital cost</th><td class="n">£9.0m</td><td class="n pick">£14.0m</td><td class="n">£46.0m</td></tr>
+        <tr><th scope="row">Energy saving a year</th><td class="n">£0.8m</td><td class="n pick">£1.7m</td><td class="n">£3.1m</td></tr>
+        <tr><th scope="row">Simple payback</th><td class="n">11.3 years</td><td class="n pick">8.2 years</td><td class="n">14.8 years</td></tr>
+        <tr><th scope="row">In service by</th><td>Spring 2028</td><td class="pick">Summer 2028</td><td>2031</td></tr>
+        <tr><th scope="row">Delivery risk</th><td>Low: proven kit</td><td class="pick">Medium: one grid connection</td><td>High: four grid connections</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="source">Source: shipyard budget quotes, October 2026; energy prices at 2026 tariffs; team analysis. Payback = capital ÷ annual saving, undiscounted. Sample data.</p>
+  <p class="folio">7</p>
+  <aside class="notes"><p>Read across the payback row. Option C saves the most money a year but takes longest to repay and carries four grid risks. [1 min]</p></aside>
+</section>
+
+<!-- ═══ 8 · Quote ══════════════════════════════════════════════════════════════════════════ -->
+<section class="slide slide--quote" aria-labelledby="s8-title" data-title="Quote">
+  <p class="tracker">1 · Where the fuel goes · 2 · What works where · <b>3 · Options</b> · 4 · Plan</p>
+  <h2 class="visually-hidden" id="s8-title">The crews who run the short crossings see the case every day</h2>
+  <div class="mark" aria-hidden="true"></div>
+  <figure class="quote">
+    <!-- Use a real quote, with the speaker's permission and their own words. Never compose one. -->
+    <blockquote><p>“We refuel the Holm boat more than any other, and it never sails out of sight of the quay.”</p></blockquote>
+    <figcaption><b>Chief engineer, Holm crossing</b> · Crew interview, October 2026 · Sample quote</figcaption>
+  </figure>
+  <p class="folio">8</p>
+  <aside class="notes"><p>Let the quote land; do not read it twice. Its heading for screen readers states the claim it supports. [20 s]</p></aside>
+</section>
+
+<!-- ═══ 9 · Big number ═════════════════════════════════════════════════════════════════════ -->
+<section class="slide" aria-labelledby="s9-title" data-title="Big number">
+  <p class="tracker">1 · Where the fuel goes · 2 · What works where · <b>3 · Options</b> · 4 · Plan</p>
+  <h2 class="action-title" id="s9-title">Running the short crossings on battery would cut the energy bill by about £1.7m a year</h2>
+  <div class="body big">
+    <p class="figure num">£1.7<small>m</small></p>
+    <div class="what">
+      <p>Estimated net energy saving a year, from summer 2028</p>
+      <p class="read-only">Fuel today on Holm and Ness, £2.60m, less electricity for the same crossings, £0.90m at 2026 tariffs.</p>
+    </div>
+  </div>
+  <p class="source">Source: fuel ledger 2025/26; electricity at the 2026 commercial tariff; team estimate. Sample data.</p>
+  <p class="folio">9</p>
+  <aside class="notes"><p>It is an estimate: say "about". It moves with the electricity tariff, roughly £0.1m for every 10% change. [40 s]</p></aside>
+</section>
+
+<!-- ═══ 10 · Timeline ══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" aria-labelledby="s10-title" data-title="Timeline">
+  <p class="tracker">1 · Where the fuel goes · 2 · What works where · 3 · Options · <b>4 · Plan</b></p>
+  <h2 class="action-title" id="s10-title">Ordering in March 2027 puts both crossings on battery by summer 2028</h2>
+  <ol class="body timeline">
+    <li class="now"><span class="when">March 2027</span><h3>Board approves the order</h3><p>Design and tender complete; shipyard selected</p></li>
+    <li><span class="when">Q3 2027</span><h3>Shore charging built</h3><p>Holm, Ness and Kirk quays; Ness grid connection</p></li>
+    <li><span class="when">Q2 2028</span><h3>First vessel delivered</h3><p>Sea trials and crew training on the Holm crossing</p></li>
+    <li><span class="when">Summer 2028</span><h3>Both crossings electric</h3><p>Diesel vessels move to reserve</p></li>
+  </ol>
+  <p class="source">Source: shipyard indicative build slots, October 2026. Sample data.</p>
+  <p class="folio">10</p>
+  <aside class="notes"><p>The only date the board controls is the first one. Every later date slips one for one with it. [40 s]</p></aside>
+</section>
+
+<!-- ═══ 11 · Team ══════════════════════════════════════════════════════════════════════════ -->
+<section class="slide" aria-labelledby="s11-title" data-title="Team">
+  <p class="tracker">1 · Where the fuel goes · 2 · What works where · 3 · Options · <b>4 · Plan</b></p>
+  <h2 class="action-title" id="s11-title">One accountable lead and three owners will run the programme</h2>
+  <ul class="body team">
+    <!-- Replace the initials with a photograph: <span class="initials"><img src="…" alt=""></span> (decorative: the name is beside it). -->
+    <li><span class="initials" aria-hidden="true">NS</span><p class="role">Programme lead</p><h3>Name Surname</h3><p>Accountable for budget, dates and the board report</p></li>
+    <li><span class="initials" aria-hidden="true">NS</span><p class="role">Technical owner</p><h3>Name Surname</h3><p>Vessel specification and the shipyard contract</p></li>
+    <li><span class="initials" aria-hidden="true">NS</span><p class="role">Shore and grid</p><h3>Name Surname</h3><p>Charging works and the network operator</p></li>
+    <li><span class="initials" aria-hidden="true">NS</span><p class="role">Crew and service</p><h3>Name Surname</h3><p>Training, timetable and passenger notices</p></li>
+  </ul>
+  <p class="folio">11</p>
+  <aside class="notes"><p>Name the people who will do the work, not the sponsors. [30 s]</p></aside>
+</section>
+
+<!-- ═══ 12 · Next steps ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" aria-labelledby="s12-title" data-title="Next steps">
+  <p class="tracker">1 · Where the fuel goes · 2 · What works where · 3 · Options · <b>4 · Plan</b></p>
+  <h2 class="action-title" id="s12-title">Approving £0.6m today keeps the March order date</h2>
+  <div class="body">
+    <p class="ask"><b>Decision today</b><span>Approve £0.6m for design and tender (option B).</span></p>
+    <table class="steps">
+      <thead><tr><th scope="col"><span class="visually-hidden">Step</span></th><th scope="col">Action</th><th scope="col">Owner</th><th scope="col">By</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Issue the tender to three shipyards</td><td>Technical owner</td><td class="date">15 January 2027</td></tr>
+        <tr><td>2</td><td>Confirm the Ness grid connection offer</td><td>Shore and grid</td><td class="date">31 January 2027</td></tr>
+        <tr><td>3</td><td>Return to the board with the shipyard and final price</td><td>Programme lead</td><td class="date">4 March 2027</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="folio">12</p>
+  <aside class="notes"><p>End on the decision, then stop talking. Questions go to the appendix. [30 s]</p></aside>
+</section>
+
+<!-- ═══ A1 · Appendix ══════════════════════════════════════════════════════════════════════ -->
+<section class="slide slide--appendix" aria-labelledby="sA1-title" data-title="Appendix A1">
+  <p class="tracker"><b>Appendix</b></p>
+  <h2 class="action-title" id="sA1-title">Route data behind the fuel-share analysis</h2>
+  <div class="body">
+    <table class="data" aria-labelledby="sA1-title">
+      <caption class="read-only">Five routes, financial year 2025/26</caption>
+      <thead>
+        <tr><th scope="col">Route</th><th scope="col">Crossing, minutes</th><th scope="col">Crossings a year</th><th scope="col">Passengers, thousands</th><th scope="col">Fuel spend, £m</th><th scope="col">Share of fuel, %</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Holm crossing</td><td>12</td><td>16,400</td><td>212</td><td>1.42</td><td>31.7</td></tr>
+        <tr><td>Ness crossing</td><td>15</td><td>13,900</td><td>176</td><td>1.18</td><td>26.3</td></tr>
+        <tr><td>Skerry route</td><td>55</td><td>4,100</td><td>301</td><td>0.86</td><td>19.2</td></tr>
+        <tr><td>North route</td><td>70</td><td>3,000</td><td>268</td><td>0.71</td><td>15.8</td></tr>
+        <tr><td>Loop route</td><td>35</td><td>2,600</td><td>183</td><td>0.31</td><td>6.9</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td>Total</td><td>–</td><td>40,000</td><td>1,140</td><td>4.48</td><td>100.0</td></tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="source">Source: Harbour Line fuel ledger and ticketing system, April 2025 to March 2026. Shares do not sum to 100.0 because of rounding. Sample data.</p>
+  <p class="folio">A1</p>
+  <aside class="notes"><p>Backup only. No new claims live in the appendix.</p></aside>
+</section>
+
+</div>
+
+<!-- Screen-only controls. Hidden in print. -->
+<div class="ui" role="toolbar" aria-label="Deck controls">
+  <button type="button" data-act="prev" aria-label="Previous slide">←</button>
+  <span class="count" aria-hidden="true"></span>
+  <button type="button" data-act="next" aria-label="Next slide">→</button>
+  <button type="button" data-act="notes" aria-pressed="false">Notes</button>
+  <button type="button" data-act="help" aria-label="Keyboard shortcuts">?</button>
+</div>
+<section class="notes-panel" aria-label="Speaker notes" hidden></section>
+<p class="live visually-hidden" aria-live="polite"></p>
+<dialog class="help" aria-labelledby="help-title">
+  <h2 id="help-title">Keyboard</h2>
+  <dl>
+    <dt>→ ↓ Space</dt><dd>Next slide</dd>
+    <dt>← ↑ Shift Space</dt><dd>Previous slide</dd>
+    <dt>Home / End</dt><dd>First / last slide</dd>
+    <dt>7 then Enter</dt><dd>Go to slide 7</dd>
+    <dt>N</dt><dd>Show or hide speaker notes</dd>
+    <dt>Ctrl P / ⌘ P</dt><dd>Print or save as PDF, one slide per page</dd>
+  </dl>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+</main>
+
+<script type="module">
+// Presenting: one slide at a time, scaled to the window, with keyboard navigation and notes.
+// Without this script the slides stack and the file still reads top to bottom.
+const deck = document.querySelector('.deck');
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode') ?? SETTINGS.mode;
+if (mode === 'read' || mode === 'present') deck.dataset.mode = mode;
+const slides = [...deck.querySelectorAll('.slide')];
+const count = deck.querySelector('.ui .count');
+const notesPanel = deck.querySelector('.notes-panel');
+const notesButton = deck.querySelector('[data-act="notes"]');
+const live = deck.querySelector('.live');
+const help = deck.querySelector('.help');
+let current = 0;
+let typed = '';
+let typedTimer = 0;
+
+const titleOf = (slide) => (slide.querySelector('h1, h2')?.textContent ?? '').trim();
+const folioOf = (slide, i) => slide.querySelector('.folio')?.textContent.trim() || String(i + 1);
+
+function fit() {
+  const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  deck.style.setProperty('--scale', String(scale));
+}
+
+function renderNotes() {
+  const notes = slides[current].querySelector('.notes');
+  notesPanel.replaceChildren();
+  const heading = document.createElement('h2');
+  heading.textContent = `Notes · slide ${current + 1} of ${slides.length}`;
+  notesPanel.append(heading);
+  if (notes) for (const p of notes.children) notesPanel.append(p.cloneNode(true));
+  else notesPanel.append(Object.assign(document.createElement('p'), { textContent: 'No notes for this slide.' }));
+}
+
+function go(index, { announce = true } = {}) {
+  const next = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((slide, i) => {
+    const on = i === next;
+    slide.classList.toggle('is-current', on);
+    slide.inert = !on;                       // keeps focus and the screen reader on the visible slide
+    slide.setAttribute('aria-hidden', String(!on));
+  });
+  current = next;
+  count.textContent = `${current + 1} / ${slides.length}`;
+  history.replaceState(null, '', `#${current + 1}`);
+  if (!notesPanel.hidden) renderNotes();
+  if (announce) live.textContent = `Slide ${current + 1} of ${slides.length}: ${titleOf(slides[current])}`;
+}
+
+function toggleNotes(force) {
+  const show = force ?? notesPanel.hidden;
+  notesPanel.hidden = !show;
+  notesButton.setAttribute('aria-pressed', String(show));
+  if (show) renderNotes();
+}
+
+function onKey(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;   // leave browser shortcuts alone (print, zoom)
+  if (help.open) return;
+  const k = event.key;
+  if (/^[0-9]$/.test(k)) {
+    typed = (typed + k).slice(-3);
+    count.textContent = `Go to ${typed}…`;
+    clearTimeout(typedTimer);
+    typedTimer = setTimeout(() => { typed = ''; go(current, { announce: false }); }, 2500);
+    event.preventDefault();
+    return;
+  }
+  if (k === 'Enter' && typed) { go(Number(typed) - 1); typed = ''; clearTimeout(typedTimer); event.preventDefault(); return; }
+  if (event.target.closest?.('button, a, input, textarea, select') && (k === 'Enter' || k === ' ')) return;
+  const map = {
+    ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': event.shiftKey ? -1 : 1,
+    ArrowLeft: -1, ArrowUp: -1, PageUp: -1,
+  };
+  if (k in map) { go(current + map[k]); event.preventDefault(); return; }
+  if (k === 'Home') { go(0); event.preventDefault(); return; }
+  if (k === 'End') { go(slides.length - 1); event.preventDefault(); return; }
+  if (k === 'n' || k === 'N') { toggleNotes(); event.preventDefault(); return; }
+  if (k === '?') { help.showModal(); event.preventDefault(); return; }
+  if (k === 'Escape') { typed = ''; toggleNotes(false); go(current, { announce: false }); }
+}
+
+deck.classList.add('is-presenting');
+fit();
+const fromHash = Number(location.hash.slice(1));
+go(Number.isInteger(fromHash) && fromHash > 0 ? fromHash - 1 : 0, { announce: false });
+window.addEventListener('resize', fit);
+window.addEventListener('hashchange', () => {
+  const n = Number(location.hash.slice(1));
+  if (Number.isInteger(n) && n > 0 && n - 1 !== current) go(n - 1);
+});
+document.addEventListener('keydown', onKey);
+deck.querySelector('.ui').addEventListener('click', (event) => {
+  const act = event.target.closest('button')?.dataset.act;
+  if (act === 'prev') go(current - 1);
+  if (act === 'next') go(current + 1);
+  if (act === 'notes') toggleNotes();
+  if (act === 'help') help.showModal();
+});
+
+// Show the controls briefly when the pointer moves; keyboard focus shows them through :focus-within.
+let uiTimer = 0;
+document.addEventListener('pointermove', () => {
+  deck.classList.add('show-ui');
+  clearTimeout(uiTimer);
+  uiTimer = setTimeout(() => deck.classList.remove('show-ui'), 1800);
+});
+
+// Printing shows every slide; restore the presenting view afterwards.
+window.addEventListener('beforeprint', () => slides.forEach((s) => { s.inert = false; s.removeAttribute('aria-hidden'); }));
+window.addEventListener('afterprint', () => go(current, { announce: false }));
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+/**
+ * second-nature · keywords.css
+ *
+ * Attribute keywords: the most used treatments as words in one data-sn attribute, so markup can say
+ * what it wants without a class per recipe. Several combine with spaces:
+ *
+ *   <button data-sn="press">Save</button>
+ *   <article data-sn="lift squircle" style="--r: 20px">…</article>
+ *   <nav data-sn="glass">…</nav>
+ *   <section data-sn="reveal">…</section>
+ *
+ * Requires tokens.css. Load after kit.css (and after micro.css if you use it). Everything sits in
+ * @layer sn.keywords, so a project's unlayered styles still win. These are aliases of rules that
+ * already exist as classes, not new designs: where a class exists, it is named, and the class
+ * stays the reference.
+ *
+ *   press     Sinks on the way down, springs back on release (the press of base.css .sn-button and
+ *             micro.css .sn-m-press). Large surfaces: data-sn="press large" sinks half as far.
+ *   lift      For a card that is a link: on hover (fine pointers only) it rises 2 px with a softer,
+ *             larger shadow; pressed, it settles back. Hover never sticks on touch.
+ *   glass     Translucent material for chrome that floats over moving content (base.css .sn-material).
+ *             Solid under reduced transparency and increased contrast, through the tokens.
+ *   reveal    Arrives from slightly lower and smaller with a fade, never from nothing (base.css
+ *             .sn-enter). Uses @starting-style: no script; where unsupported it simply appears.
+ *   squircle  Continuous corners where the browser can draw them, ordinary ones elsewhere (base.css
+ *             .sn-squircle). Set the radius you mean with --r.
+ *   capsule   Fully rounded ends, for standalone controls in a touch layout.
+ *   measure   Running text held to the reading measure (--sn-measure, 65ch) with balanced wrapping.
+ *
+ * Reduced motion: every distance is multiplied by --sn-motion (0 under prefers-reduced-motion), and
+ * the spring tokens become short ease-out curves there, so state still changes and still fades.
+ * Support, as of December 2026: @starting-style and corner-shape are progressive (see base.css and
+ * kit.css headers for the engines); every keyword works without them.
+ */
+
+@layer sn.keywords {
+  /* ── press ─────────────────────────────────────────────────────────── */
+  [data-sn~='press'] {
+    --_sink: 0.03;
+    transition:
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro),
+      opacity var(--sn-dur-fast) var(--sn-ease-out);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  [data-sn~='press'][data-sn~='large'] {
+    --_sink: 0.015;
+  }
+  [data-sn~='press']:active {
+    scale: calc(1 - var(--_sink) * var(--sn-motion));
+    opacity: calc(0.86 + 0.14 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+    transition-timing-function: var(--sn-ease-out);
+  }
+
+  /* ── lift ──────────────────────────────────────────────────────────── */
+  [data-sn~='lift'] {
+    box-shadow: var(--sn-shadow-1);
+    transition:
+      translate var(--sn-spring-swift-duration) var(--sn-spring-swift),
+      box-shadow var(--sn-dur-base) var(--sn-ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-sn~='lift']:hover {
+      translate: 0 calc(-2px * var(--sn-motion));
+      box-shadow: var(--sn-shadow-3);
+    }
+  }
+  [data-sn~='lift']:active {
+    translate: 0 0;
+    box-shadow: var(--sn-shadow-1);
+    transition-duration: var(--sn-dur-instant);
+  }
+
+  /* ── glass ─────────────────────────────────────────────────────────── */
+  [data-sn~='glass'] {
+    background: var(--sn-material);
+    -webkit-backdrop-filter: var(--sn-material-filter);
+    backdrop-filter: var(--sn-material-filter);
+    box-shadow: var(--sn-edge), var(--sn-edge-top), var(--sn-shadow-3);
+  }
+
+  /* ── reveal ────────────────────────────────────────────────────────── */
+  [data-sn~='reveal'] {
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      translate var(--sn-spring-swift-duration) var(--sn-spring-swift),
+      scale var(--sn-spring-swift-duration) var(--sn-spring-swift);
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(8px * var(--sn-motion));
+      scale: calc(1 - 0.04 * var(--sn-motion));
+    }
+  }
+
+  /* ── squircle and capsule ──────────────────────────────────────────── */
+  [data-sn~='squircle'] {
+    border-radius: calc(var(--r, var(--sn-radius-lg)) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+  }
+  [data-sn~='capsule'] {
+    border-radius: var(--sn-radius-full);
+  }
+
+  /* ── measure ───────────────────────────────────────────────────────── */
+  [data-sn~='measure'] {
+    max-inline-size: var(--sn-measure);
+    text-wrap: pretty;
+  }
+  [data-sn~='measure'] :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  /* The tokens already take distance and overshoot out under reduced motion; this keeps the
+     press from changing size at all for people who asked for less movement. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-sn~='press']:active {
+      scale: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+    [data-sn~='lift']:hover {
+      translate: 0 0;
+    }
+  }
+}

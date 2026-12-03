@@ -1,0 +1,695 @@
+/**
+ * second-nature · calendar.css
+ *
+ * The look of calendar.js: the month grid, segmented date and time fields, the popover, the
+ * range picker with presets and the time wheel. Requires tokens.css (base.css for the focus
+ * outline it assumes). Everything sits in @layer sn.calendar. Class prefixes: sn-cal-, sn-dtfield-,
+ * sn-seg, sn-daterange-, sn-preset, sn-wheel-.
+ *
+ * House rules, as in micro.css:
+ *   - Transitions name their properties (colours, opacity, translate, scale); durations and
+ *     curves are tokens; there is no ease-in.
+ *   - Hover lives inside (hover: hover) and (pointer: fine); touch gets the pressed state.
+ *   - Distances are multiplied by --sn-motion, so under reduced motion a month change only
+ *     fades and the wheel is flat.
+ *   - No state is colour alone: selected is a filled shape, today an outline, unavailable a
+ *     strike-through, outside the month a lighter weight, and every one has an ARIA attribute.
+ *
+ * Sizes: a day cell is 40 px (Material 3 date cell 40 dp; selection.md §2) and grows to
+ * --sn-hit (44 px) on a coarse pointer. The wheel row is 36 px, 40 px on touch (estimate).
+ *
+ * Support, as of December 2026: @starting-style and transition-behavior in all engines
+ * (carried from kit.css); scroll-driven animations (the wheel's curvature) in Chrome 115,
+ * Safari 26 and Firefox 159 per MDN browser-compat-data read on 3 December 2026; elsewhere
+ * the wheel is flat with a fade. Checked in Chromium only.
+ */
+
+@layer sn.calendar {
+  :root {
+    --sn-cal-cell: 40px;
+    --sn-wheel-item: 36px;
+    --sn-cal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  }
+  @media (any-pointer: coarse) {
+    :root {
+      /* 44 px where it fits; on a 375 px phone seven columns and their margins need it a little
+         smaller, and 11vw still leaves every day above 40 px (WCAG 2.2 asks for 24). */
+      --sn-cal-cell: clamp(36px, 11vw, var(--sn-hit));
+      --sn-wheel-item: 40px;
+    }
+  }
+
+  /* Read by screen readers, not drawn: live regions and the grid's name. */
+  .sn-cal-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sn-cal-icon {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── Month grid ────────────────────────────────────────────────────────
+     Markup: <div></div> handed to calendarGrid(). It builds the rest. */
+  .sn-cal {
+    --_dir: 1;
+    position: relative;
+    display: inline-grid;
+    color: var(--sn-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .sn-cal:dir(rtl) {
+    --_dir: -1;
+  }
+  .sn-cal-nav {
+    position: absolute;
+    inset-block-start: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: var(--sn-cal-cell);
+    block-size: var(--sn-cal-cell);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: transparent;
+    color: var(--sn-label-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-cal-nav[data-dir='previous'] {
+    inset-inline-start: 0;
+  }
+  .sn-cal-nav[data-dir='next'] {
+    inset-inline-end: 0;
+  }
+  .sn-cal-nav:dir(rtl) .sn-cal-icon {
+    scale: -1 1;
+  }
+  .sn-cal-nav:active {
+    scale: calc(1 - 0.08 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+  }
+  .sn-cal-nav[aria-disabled='true'] {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  .sn-cal-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sn-space-8);
+  }
+  .sn-cal-month {
+    display: grid;
+    align-content: start;
+    gap: var(--sn-space-2);
+  }
+  /* A month change: the new month slides 16 px in the direction of travel and fades in.
+     --sn-motion is 0 under reduced motion, so then it only fades. */
+  .sn-cal-months[data-turn] .sn-cal-month {
+    animation: sn-cal-turn var(--sn-dur-base) var(--sn-ease-out) both;
+  }
+  .sn-cal-months[data-turn='previous'] {
+    --_turn: -1;
+  }
+  .sn-cal-months[data-turn='next'] {
+    --_turn: 1;
+  }
+  @keyframes sn-cal-turn {
+    from {
+      opacity: 0;
+      translate: calc(16px * var(--_turn, 1) * var(--_dir) * var(--sn-motion)) 0;
+    }
+  }
+
+  .sn-cal-caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-1);
+    min-block-size: var(--sn-cal-cell);
+    padding-inline: var(--sn-cal-cell);
+    font-size: var(--sn-text-subhead);
+    font-weight: 600;
+  }
+  .sn-cal-title {
+    white-space: nowrap;
+  }
+  .sn-cal-pick {
+    position: relative;
+    display: inline-grid;
+  }
+  .sn-cal-pick::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 6px;
+    margin-block: auto;
+    inline-size: 10px;
+    block-size: 10px;
+    background: currentColor;
+    opacity: 0.55;
+    mask: var(--sn-cal-chevron) center / contain no-repeat;
+    pointer-events: none;
+  }
+  .sn-cal-select {
+    appearance: none;
+    padding-block: 6px;
+    padding-inline: 8px 22px;
+    border: 0;
+    border-radius: var(--sn-radius-xs);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: max(16px, 1em);
+    cursor: pointer;
+    transition: background-color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+
+  .sn-cal-grid {
+    border-collapse: separate;
+    border-spacing: 0 2px;
+  }
+  .sn-cal-grid th {
+    inline-size: var(--sn-cal-cell);
+    block-size: 28px;
+    padding: 0;
+    color: var(--sn-label-3);
+    font-size: var(--sn-text-caption);
+    font-weight: 500;
+    text-align: center;
+  }
+  .sn-cal-grid td {
+    position: relative;
+    padding: 0;
+    text-align: center;
+  }
+  .sn-cal-grid td[data-date] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sn-cal-day {
+    display: grid;
+    place-items: center;
+    inline-size: var(--sn-cal-cell);
+    block-size: var(--sn-cal-cell);
+    border-radius: var(--sn-radius-full);
+    font-size: var(--sn-text-subhead);
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  /* The ring goes round the day's circle, not the square cell. */
+  .sn-cal-grid td:focus-visible {
+    outline: none;
+  }
+  .sn-cal-grid td:focus-visible .sn-cal-day {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  .sn-cal-grid td:active .sn-cal-day {
+    scale: calc(1 - 0.08 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+  }
+  .sn-cal-grid td[data-weekend] .sn-cal-day,
+  .sn-cal-grid th[data-weekend] {
+    color: var(--sn-label-2);
+  }
+  .sn-cal-grid td[data-outside] .sn-cal-day {
+    color: var(--sn-label-3);
+    font-weight: 400;
+  }
+  /* Today: an outline, and the accent in the number. */
+  .sn-cal-grid td[aria-current='date'] .sn-cal-day {
+    box-shadow: inset 0 0 0 1.5px var(--sn-accent);
+    color: var(--sn-accent-text);
+    font-weight: 650;
+  }
+  /* Selected: a filled circle. In a range, the ends are filled and the days between sit on a band. */
+  .sn-cal-grid td[aria-selected='true']:not([data-range='middle']) .sn-cal-day,
+  .sn-cal-grid td[data-preview]:is([data-range='start'], [data-range='single']) .sn-cal-day {
+    background: var(--sn-accent);
+    color: var(--sn-on-accent);
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .sn-cal-grid td[data-range] {
+    background: var(--sn-accent-soft);
+  }
+  .sn-cal-grid td[data-range='start'],
+  .sn-cal-grid td[data-range='single'],
+  .sn-cal-grid td[data-range]:first-of-type {
+    border-start-start-radius: var(--sn-radius-full);
+    border-end-start-radius: var(--sn-radius-full);
+  }
+  .sn-cal-grid td[data-range='end'],
+  .sn-cal-grid td[data-range='single'],
+  .sn-cal-grid td[data-range]:last-child {
+    border-start-end-radius: var(--sn-radius-full);
+    border-end-end-radius: var(--sn-radius-full);
+  }
+  .sn-cal-grid td[data-range='single'] {
+    background: transparent;
+  }
+  /* The preview band, while the end is being chosen: lighter, the hovered end outlined. */
+  .sn-cal-grid td[data-preview] {
+    background: var(--sn-fill-2);
+  }
+  .sn-cal-grid td[data-preview][data-range='end'] .sn-cal-day {
+    box-shadow: inset 0 0 0 1.5px var(--sn-accent);
+  }
+  /* Cannot be chosen. Out of bounds is faint; unavailable is struck through, so it never relies on grey alone. */
+  .sn-cal-grid td[aria-disabled='true'] {
+    cursor: default;
+  }
+  .sn-cal-grid td[aria-disabled='true'] .sn-cal-day {
+    color: var(--sn-label-4);
+  }
+  .sn-cal-grid td[data-unavailable] .sn-cal-day {
+    color: var(--sn-label-3);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+  .sn-cal-grid .sn-cal-wk {
+    inline-size: 32px;
+    color: var(--sn-label-3);
+    font-size: var(--sn-text-caption);
+    font-weight: 500;
+  }
+  .sn-cal-skip:not(:focus-visible) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sn-cal-skip:focus-visible {
+    justify-self: center;
+    margin-block-start: var(--sn-space-2);
+    padding: var(--sn-space-2) var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-fill-1);
+    color: var(--sn-label);
+    font: inherit;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sn-cal-nav:not([aria-disabled='true']):hover,
+    .sn-cal-select:hover {
+      background: var(--sn-fill-2);
+    }
+    .sn-cal-grid td[data-date]:not([aria-disabled='true'], [aria-selected='true'], [data-preview]):hover .sn-cal-day {
+      background: var(--sn-fill-1);
+    }
+  }
+
+  /* ── Segmented fields ──────────────────────────────────────────────────
+     Markup: <div></div> handed to dateField() or timeField(); a visible label elsewhere,
+     passed as labelledBy. The focused segment fills with the accent: one strong mark. */
+  .sn-dtfield {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-block-size: var(--sn-hit);
+    padding-inline: var(--sn-space-3) var(--sn-space-1);
+    border-radius: calc(var(--sn-radius-sm) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    background: var(--sn-bg-3);
+    box-shadow: inset 0 0 0 1px var(--sn-separator);
+    color: var(--sn-label);
+    font-size: max(16px, 1em);
+    font-variant-numeric: tabular-nums;
+    transition: box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-dtfield:focus-within {
+    box-shadow: inset 0 0 0 1.5px var(--sn-accent);
+  }
+  .sn-dtfield[data-invalid] {
+    box-shadow: inset 0 0 0 1.5px var(--sn-danger);
+  }
+  .sn-dtfield-segments {
+    display: inline-flex;
+    align-items: baseline;
+    flex: 1;
+    unicode-bidi: isolate;
+  }
+  .sn-seg {
+    display: inline-block;
+    min-inline-size: var(--_width, 2ch);
+    padding: 2px 2px;
+    border-radius: var(--sn-radius-xs);
+    caret-color: transparent;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    transition:
+      background-color var(--sn-dur-instant) var(--sn-ease-out),
+      color var(--sn-dur-instant) var(--sn-ease-out);
+  }
+  /* A one-digit hour sits against its colon: '9:30', not '9 :30'. */
+  .sn-seg[data-type='hour'] {
+    text-align: end;
+  }
+  .sn-seg[data-placeholder] {
+    color: var(--sn-label-3);
+  }
+  .sn-seg:focus {
+    outline: none;
+    background: var(--sn-accent);
+    color: var(--sn-on-accent);
+  }
+  .sn-seg-literal {
+    padding-inline: 1px;
+    color: var(--sn-label-3);
+  }
+  .sn-dtfield-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sn-radius-xs);
+    background: transparent;
+    color: var(--sn-label-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-dtfield-button:active {
+    scale: calc(1 - 0.08 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+  }
+  .sn-dtfield-button[data-kind='clear'] {
+    visibility: hidden;
+  }
+  .sn-dtfield[data-filled] .sn-dtfield-button[data-kind='clear'] {
+    visibility: visible;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sn-dtfield-button:hover {
+      background: var(--sn-fill-2);
+      color: var(--sn-label);
+    }
+  }
+
+  /* ── Popover ───────────────────────────────────────────────────────────
+     Below the field, placed by calendar.js through --_x and --_y. On narrow screens a sheet
+     along the bottom edge, in reach of the thumb. It enters in 160 ms and leaves the same way. */
+  .sn-cal-popover {
+    position: fixed;
+    inset: auto;
+    top: var(--_y, 25%);
+    left: var(--_x, 8px);
+    z-index: var(--sn-z-overlay);
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: calc(100dvh - 16px);
+    margin: 0;
+    padding: var(--sn-space-4);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: calc(var(--sn-radius-lg) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    background: var(--sn-bg-3);
+    box-shadow: var(--sn-edge), var(--sn-shadow-3);
+    color: var(--sn-label);
+    opacity: 0;
+    translate: 0 calc(-6px * var(--sn-motion));
+    scale: calc(1 - 0.02 * var(--sn-motion));
+    transform-origin: top;
+    transition:
+      opacity var(--sn-dur-fast) var(--sn-ease-out),
+      translate var(--sn-spring-swift-duration) var(--sn-spring-swift),
+      scale var(--sn-spring-swift-duration) var(--sn-spring-swift),
+      display var(--sn-dur-fast) allow-discrete,
+      overlay var(--sn-dur-fast) allow-discrete;
+  }
+  .sn-cal-popover:popover-open,
+  .sn-cal-popover[data-open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  @starting-style {
+    .sn-cal-popover:popover-open,
+    .sn-cal-popover[data-open] {
+      opacity: 0;
+      translate: 0 calc(-6px * var(--sn-motion));
+      scale: calc(1 - 0.02 * var(--sn-motion));
+    }
+  }
+  @media (max-width: 519px) {
+    .sn-cal-popover {
+      top: auto;
+      right: 8px;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      left: 8px;
+      inline-size: auto; /* the popover UA style is fit-content */
+      border-radius: calc(var(--sn-radius-xl) * var(--sn-corner-scale));
+      translate: 0 calc(24px * var(--sn-motion));
+      scale: 1;
+    }
+    @starting-style {
+      .sn-cal-popover:popover-open,
+      .sn-cal-popover[data-open] {
+        translate: 0 calc(24px * var(--sn-motion));
+        scale: 1;
+      }
+    }
+    .sn-cal-popover .sn-cal {
+      display: grid;
+      justify-content: center;
+    }
+  }
+
+  /* ── Range picker ──────────────────────────────────────────────────────
+     Markup: <div></div> handed to dateRangePicker(). */
+  .sn-daterange {
+    display: inline-grid;
+  }
+  .sn-daterange-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--sn-space-2);
+  }
+  .sn-daterange-field {
+    display: grid;
+    gap: var(--sn-space-1);
+  }
+  .sn-daterange-label {
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    font-weight: 500;
+  }
+  .sn-daterange-dash {
+    padding-block-end: var(--sn-space-3);
+    color: var(--sn-label-3);
+  }
+  .sn-daterange-fields > .sn-dtfield-button {
+    inline-size: var(--sn-hit);
+    block-size: var(--sn-hit);
+    border-radius: calc(var(--sn-radius-sm) * var(--sn-corner-scale));
+    background: var(--sn-fill-2);
+  }
+  .sn-daterange-panel {
+    display: flex;
+    gap: var(--sn-space-4);
+  }
+  .sn-daterange-main {
+    display: grid;
+    gap: var(--sn-space-2);
+  }
+  .sn-presets {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-inline-size: 168px;
+    padding-inline-end: var(--sn-space-4);
+    border-inline-end: 1px solid var(--sn-separator);
+  }
+  .sn-preset {
+    display: grid;
+    gap: 1px;
+    padding: var(--sn-space-2) var(--sn-space-3);
+    border: 0;
+    border-radius: var(--sn-radius-xs);
+    background: transparent;
+    color: var(--sn-label);
+    font: inherit;
+    font-size: var(--sn-text-subhead);
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-preset-dates {
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .sn-preset[aria-pressed='true'] {
+    background: var(--sn-accent-soft);
+    color: var(--sn-accent-text);
+    font-weight: 600;
+  }
+  .sn-preset:active {
+    background: var(--sn-fill-1);
+  }
+  .sn-daterange-summary {
+    min-block-size: 1.4em;
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    text-align: center;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sn-preset:not([aria-pressed='true']):hover {
+      background: var(--sn-fill-2);
+    }
+  }
+  @media (max-width: 639px) {
+    .sn-daterange-panel {
+      flex-direction: column;
+    }
+    .sn-presets {
+      display: flex;
+      gap: var(--sn-space-2);
+      min-inline-size: 0;
+      padding: 0 0 var(--sn-space-3);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--sn-separator);
+    }
+    .sn-preset {
+      flex: none;
+      background: var(--sn-fill-2);
+    }
+  }
+
+  /* ── Time wheel ────────────────────────────────────────────────────────
+     Markup: <div></div> handed to timeWheel(). Five rows show; the middle one, under the
+     lens, is the value. Native scroll-snap supplies momentum and detents. */
+  .sn-wheel {
+    --_rows: 5;
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+    block-size: calc(var(--sn-wheel-item) * var(--_rows));
+    padding-inline: var(--sn-space-2);
+    isolation: isolate;
+    border-radius: calc(var(--sn-radius-lg) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    background: var(--sn-bg-2);
+    color: var(--sn-label);
+    font-size: var(--sn-text-title-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .sn-wheel::before {
+    content: '';
+    position: absolute;
+    inset-inline: var(--sn-space-2);
+    inset-block-start: calc(50% - var(--sn-wheel-item) / 2);
+    z-index: -1;
+    block-size: var(--sn-wheel-item);
+    border-radius: var(--sn-radius-sm);
+    background: var(--sn-fill-1);
+    pointer-events: none;
+  }
+  .sn-wheel-col {
+    block-size: 100%;
+    padding-block: calc(var(--sn-wheel-item) * (var(--_rows) - 1) / 2);
+    padding-inline: var(--sn-space-3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    perspective: 480px;
+    mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .sn-wheel-col::-webkit-scrollbar {
+    display: none;
+  }
+  .sn-wheel-col[data-dragging] {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+  .sn-wheel-col:focus-visible {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: -2px;
+    border-radius: var(--sn-radius-sm);
+  }
+  .sn-wheel-item {
+    display: grid;
+    place-items: center;
+    block-size: var(--sn-wheel-item);
+    min-inline-size: 2ch;
+    scroll-snap-align: center;
+    color: var(--sn-label-3);
+    transition: color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-wheel-item[data-selected] {
+    color: var(--sn-label);
+    font-weight: 600;
+  }
+  /* The drum's curvature: each row tilts as it moves away from the middle, driven by its own
+     position in the scroller, so it runs off the main thread. Flat under reduced motion. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sn-wheel-item {
+        animation: sn-wheel-tilt linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes sn-wheel-tilt {
+    from {
+      transform: rotateX(-58deg);
+      opacity: 0.4;
+    }
+    50% {
+      transform: rotateX(0deg);
+      opacity: 1;
+    }
+    to {
+      transform: rotateX(58deg);
+      opacity: 0.4;
+    }
+  }
+
+  /* Forced colours: give the filled states a system outline, since fills are dropped. */
+  @media (forced-colors: active) {
+    .sn-cal-grid td[aria-selected='true'] .sn-cal-day,
+    .sn-seg:focus,
+    .sn-preset[aria-pressed='true'] {
+      outline: 2px solid Highlight;
+    }
+  }
+}

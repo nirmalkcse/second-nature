@@ -6,7 +6,7 @@ People can tell when a physical product took shortcuts: a door that rattles, a s
 
 Most of these will never be mentioned by anyone. That is the point.
 
-**Goes further:** [premium](premium.md) (surfaces, light and finish) · [microinteractions](microinteractions.md) (the small answers) · [writing](writing.md) (micro-copy) · [typography](typography.md) (micro-typography).
+**Goes further:** [premium](premium.md) (surfaces, light and finish) · [microinteractions](microinteractions.md) (the small answers) · [writing](writing.md) (micro-copy) · [typography](typography.md) (micro-typography) · [disciplines/content-strategy](disciplines/content-strategy.md) (designing with real content).
 
 ## Contents
 

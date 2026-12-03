@@ -12,3 +12,5 @@ Arguments: $ARGUMENTS
 - Nothing: ask what the product is and who it is for.
 
 A direction is a starting commitment, not a skin. Whatever is chosen, keep navigation, forms and affordances conventional.
+
+Paths: if a path above still begins with a literal dollar sign and braces, your host did not fill it in. The folder it means is `second-nature`, beside this skill's own folder; if that is missing too, use the tools of the `second-nature` MCP server instead (`library_read`, `audit`, `improve`, `palette`, `tokens`, `effort`, `direction`).

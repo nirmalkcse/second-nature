@@ -4,6 +4,8 @@
 
 [psychology.md](psychology.md) grades the popular laws of attention, memory and choice. This file covers one judgement, "that looks good", and what moves it. [color.md](color.md), [layout.md](layout.md) and [geometry.md](geometry.md) build the things the dials control, [originality.md](originality.md) sets the point of view, and [premium.md](premium.md) holds the CSS that carries a setting out. Not covered here: art criticism, brand strategy, and motion values (see [motion.md](motion.md)).
 
+**Goes further:** [principles/judging](principles/judging.md) (pragmatic and hedonic quality).
+
 ## Contents
 
 1. What this evidence can decide

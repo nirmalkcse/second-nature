@@ -1,0 +1,157 @@
+/**
+ * second-nature · the library API (Node 20+, ES modules, no dependencies).
+ *
+ *   import { palette, contrast, spring, preset, theme, format } from 'second-nature-design';
+ *
+ *   palette('#D11F41')                 a checked light and dark palette, as hex, with its CSS
+ *   checkContrast('#6b7280', '#fff')   ratio, APCA Lc, level and which uses pass
+ *   spring('snappy') · springCSS(0.35) a spring with its settle time, and as a CSS transition value
+ *   preset('calm') · theme({ preset: 'calm' })   a named starting point, and the stylesheet for it
+ *   await format('a4') · await canvas('a4', { as: 'svg' })   format specs and exact-size canvases
+ *   await audit(['src'])               the machine-detectable tells, as data
+ *
+ * Every function that takes a colour accepts #rgb, #rrggbb, "oklch(L C H)", white, black or an
+ * { l, c, h } object. Problems the caller can fix throw SecondNatureError with a stable `code`
+ * and a `hint`. Browser modules (tactile, fidget, micro, physics, feedback, calendar, scroll, color,
+ * shapes, squircle) are subpaths: 'second-nature-design/tactile' and so on, and the stylesheets are
+ * 'second-nature-design/tokens.css' and friends.
+ *
+ * The arithmetic lives in skills/second-nature/assets and scripts; this file names it and checks
+ * its inputs. It adds no second implementation.
+ */
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { existsSync } from 'node:fs';
+import { ASSETS, SKILL, ROOT, SecondNatureError, version as packageVersion, runScript, usageError, parseScriptJSON, optional, envError } from './core.mjs';
+
+export { SecondNatureError };
+/** The package version, e.g. "3.0.0-alpha.0". */
+export const version = packageVersion();
+
+/* ── colour ─────────────────────────────────────────────────────────────── */
+export { palette, scale, contrast, apca, checkContrast, level as contrastLevel, onColor, ensureContrast, harmony, hex, SCHEMES, readColour as parseColour, color } from './colour.mjs';
+
+/* ── tokens ─────────────────────────────────────────────────────────────── */
+import * as tokenScript from '../skills/second-nature/scripts/tokens.mjs';
+import { readColour } from './colour.mjs';
+
+/**
+ * Token formats tokens() can write, read from scripts/tokens.mjs's own usage line, so a format the
+ * script gains appears here without a change.
+ */
+export const TOKEN_FORMATS = Object.freeze((tokenScript.run([]).match(/--format ([\w|-]+)/)?.[1] || '').split('|').filter(Boolean));
+
+/**
+ * Design tokens from one accent colour, by scripts/tokens.mjs, which owns the formats and their
+ * validation. Text formats (css, tailwind, swift, android, scss, less, js, ts, react-native, flutter,
+ * compose) return a string; JSON formats (dtcg, resolver, json, tokens-studio, style-dictionary)
+ * return an object. style-dictionary returns a map of file path to content; nothing is written.
+ */
+export function tokens(accent, { format = 'css', prefix, status = true, mode, srgb = false, hex: asHex = false, dtcg = false, packageName } = {}) {
+  if (format !== 'resolver') readColour(accent, 'accent');
+  const argv = [...(format !== 'resolver' ? [String(accent)] : []), '--format', String(format),
+    ...(prefix !== undefined ? ['--prefix', prefix] : []), ...(status ? [] : ['--no-status']), ...(mode ? ['--mode', mode] : []),
+    ...(srgb ? ['--srgb'] : []), ...(asHex ? ['--hex'] : []), ...(dtcg ? ['--dtcg'] : []), ...(packageName ? ['--package', packageName] : [])];
+  let text;
+  try { text = tokenScript.run(argv); } catch (e) { throw usageError(e.message, `Formats: ${TOKEN_FORMATS.join(', ')}.`); }
+  if (/^[[{]/.test(text.trim())) { try { return JSON.parse(text); } catch { /* a text format that starts with a brace */ } }
+  return text;
+}
+
+/** Non-colour scales as DTCG tokens: space, radius, type, or motion (durations, easings, springs). */
+export function scaleTokens(kind) {
+  const argv = ['--scale', String(kind)];
+  try { return JSON.parse(tokenScript.run(argv)); } catch (e) { throw usageError(e.message, 'Scales: space, radius, type, motion.'); }
+}
+
+/* ── motion ─────────────────────────────────────────────────────────────── */
+export { spring, springCSS, springCurve, rubberBand, rubberBandClamp, momentum, SPRINGS, physics } from './motion.mjs';
+import * as physicsModule from '../skills/second-nature/assets/physics.js';
+/** Commit on intent: (distance + lookahead × velocity) / track, 0 to 1 and beyond. */
+export const projectedProgress = physicsModule.projectedProgress;
+/** The point in `points` nearest `value`: pick a snap point from a projected landing. */
+export const nearest = physicsModule.nearest;
+
+/* ── geometry ───────────────────────────────────────────────────────────── */
+import * as squircleModule from '../skills/second-nature/assets/squircle.js';
+export * as shapes from '../skills/second-nature/assets/shapes.js';
+export { squircleModule as squircles };
+
+/** SVG path data for a rectangle with continuous (squircle) corners. Sizes in px; smoothing 0 to 1. */
+export function squircle(width, height, radius, smoothing = 0.6) {
+  if (![width, height].every((n) => n > 0) || !(radius >= 0)) throw usageError('squircle() needs a positive width and height and a radius of 0 or more.');
+  return squircleModule.continuousCornerPath(width, height, radius, smoothing);
+}
+/** Inner radius for a shape nested `gap` px inside one of `outer` px: outer − gap, never below `minimum`. */
+export const concentric = (outer, gap, minimum = 0) => squircleModule.concentricRadius(outer, gap, minimum);
+
+/* ── directions, presets, themes ────────────────────────────────────────── */
+export { directions, deal, directionCSS, direction, dateSeed } from './directions.mjs';
+export { preset, presets, theme, initPlan } from './theme.mjs';
+
+/* ── effort and marks ───────────────────────────────────────────────────── */
+export { effort, mark } from './effort.mjs';
+
+/* ── formats, templates, render ─────────────────────────────────────────── */
+export { format, formats, formatList, convertFormat, canvas, pageSize } from './formats.mjs';
+export { templates, templateFields, fillTemplate } from './templates.mjs';
+export { render, renderPlan, findBrowser } from './render.mjs';
+
+/* ── the library ────────────────────────────────────────────────────────── */
+export { searchLibrary as library, principle, principles, rubric, mediumFromFile } from './library.mjs';
+
+/* ── review ─────────────────────────────────────────────────────────────── */
+
+/**
+ * Scan files and folders for the machine-detectable tells (scripts/audit.mjs). Resolves to
+ * { scanned, counts, findings: [{ rule, severity, file, line, excerpt, title, why, fix }] }.
+ * `strict` only changes `exitCode` (1 when something breaks trust or feels cheap).
+ */
+export async function audit(paths, { strict = false, all = true, cwd = process.cwd() } = {}) {
+  const list = Array.isArray(paths) ? paths : [paths];
+  if (!list.length || list.some((x) => typeof x !== 'string' || !x)) throw usageError('audit() needs one or more paths.');
+  const r = await runScript('audit.mjs', [...list, '--json', ...(strict ? ['--strict'] : []), ...(all ? ['--all'] : [])], { cwd });
+  return { ...parseScriptJSON('audit.mjs', r.stdout), exitCode: r.status };
+}
+
+/**
+ * Find (and, with write: true, fix) what makes existing UI code feel unfinished, with
+ * scripts/improve.mjs over files and folders. Resolves to its JSON report (schemaVersion 1: score,
+ * summary, files, findings, notes) plus exitCode (0 nothing found, 1 findings). write keeps a .bak
+ * beside each changed file unless backup is false. Throws ENOSCRIPT when this copy has no improve script.
+ */
+export async function improve(paths, { write = false, backup = true, only, skip, audit: withAudit = true, cwd = process.cwd() } = {}) {
+  const list = Array.isArray(paths) ? paths : [paths];
+  if (!list.length || list.some((x) => typeof x !== 'string' || !x)) throw usageError('improve() needs one or more paths.');
+  if (!optional('scripts', 'improve.mjs')) throw envError('scripts/improve.mjs is not part of this copy of Second Nature.', 'Update the package.', 'ENOSCRIPT');
+  const args = [...list, '--json', ...(write ? ['--write', '--yes'] : []), ...(write && !backup ? ['--no-backup'] : []),
+    ...(only?.length ? ['--only', only.join(',')] : []), ...(skip?.length ? ['--skip', skip.join(',')] : []), ...(withAudit ? [] : ['--no-audit'])];
+  const r = await runScript('improve.mjs', args, { cwd });
+  if (r.status === 2) throw usageError((r.stderr || r.stdout).trim().split('\n')[0]);
+  return { ...parseScriptJSON('improve.mjs', r.stdout), exitCode: r.status };
+}
+
+const engineFile = optional('scripts', 'improve', 'engine.mjs');
+const engine = engineFile ? await import(pathToFileURL(engineFile).href) : null;
+
+/**
+ * The improve engine on one text, in memory: findings, the fixed text (output), its unified diff
+ * and a score from 0 to 100. Pure: reads and writes no files. `file` picks the reader by extension.
+ */
+export function improveText(source, { file = 'input.css', reader, only, skip } = {}) {
+  if (typeof source !== 'string') throw usageError('improveText() needs the source as a string.');
+  if (!engine) throw envError('scripts/improve/engine.mjs is not part of this copy of Second Nature.', 'Update the package.', 'ENOSCRIPT');
+  try { return engine.improve(source, { file, reader, only, skip }); } catch (e) { throw usageError(e.message); }
+}
+
+/* ── files ──────────────────────────────────────────────────────────────── */
+
+/** Absolute path of a file in the package's assets folder (tokens.css, physics.js, …), or throw. */
+export function assetPath(name) {
+  const p = join(ASSETS, String(name));
+  if (String(name).includes('..') || !existsSync(p)) throw usageError(`No asset "${name}".`, 'Assets live in skills/second-nature/assets/.');
+  return p;
+}
+
+/** Where the package and its skill live on disk. */
+export const paths = Object.freeze({ root: ROOT, skill: SKILL, assets: ASSETS });

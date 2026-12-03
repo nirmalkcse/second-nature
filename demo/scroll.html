@@ -1,0 +1,3304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature — scrolling</title>
+    <meta name="description" content="Native scrolling, kept native: a 10,000-row virtual list, a snap carousel, a folding large title, pull to refresh and a frame monitor, from the Second Nature skill." />
+    <style>
+      /**
+ * second-nature · tokens.css
+ *
+ * One scale for each thing, used everywhere. Consistency is not a style: it is
+ * what lets a person learn an interface once.
+ *
+ * Every value here is a starting point. Keep the structure (one spacing scale,
+ * one radius scale, semantic colours, role-based motion); swap the values for
+ * the product's own brand. If the project already has tokens, map these names
+ * onto them instead of adding a second system.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Space · 4pt base ───────────────────────────────────────────────────
+     Spacing carries meaning: closer means related. Use the small steps inside
+     a component, the large ones between groups, and let the jumps be obvious. */
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-5: 20px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-space-10: 40px;
+  --sn-space-12: 48px;
+  --sn-space-16: 64px;
+  --sn-space-20: 80px;
+  --sn-space-24: 96px;
+  --sn-space-32: 128px;
+
+  /* Page gutters and the measure for running text. */
+  --sn-gutter: clamp(16px, 5vw, 48px);
+  --sn-measure: 65ch;
+  --sn-content: 980px;
+  --sn-wide: 1240px;
+
+  /* Smallest thing a finger can reliably hit. Visual size may be smaller;
+     the hit area may not. */
+  --sn-hit: 44px;
+
+  /* ── Shape ──────────────────────────────────────────────────────────────
+     Three kinds of corner: fixed (these), capsule (--sn-radius-full), and
+     concentric: inner = outer − gap. Never the same radius on a parent and
+     the child it pads. */
+  --sn-radius-xs: 6px;
+  --sn-radius-sm: 10px;
+  --sn-radius-md: 14px;
+  --sn-radius-lg: 20px;
+  --sn-radius-xl: 28px;
+  --sn-radius-2xl: 38px;
+  --sn-radius-full: 9999px;
+
+  /* Continuous corners where the browser can draw them (see @supports below).
+     Elsewhere these resolve to an ordinary circular corner of the same size. */
+  --sn-corner-shape: round;
+  --sn-corner-scale: 1;
+
+  /* ── Type ───────────────────────────────────────────────────────────────
+     The system font is the one the person already reads all day, tuned for
+     their screen. Reach past it only with a reason. */
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-display: system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-rounded: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --sn-font-serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --sn-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  /* Size / line-height / tracking travel together. Bigger text: tighter
+     leading, tighter tracking. Smaller text: the opposite. */
+  --sn-text-caption: 0.75rem;
+  --sn-text-footnote: 0.8125rem;
+  --sn-text-subhead: 0.9375rem;
+  --sn-text-body: 1.0625rem;
+  --sn-text-title-3: 1.25rem;
+  --sn-text-title-2: 1.375rem;
+  --sn-text-title-1: 1.75rem;
+  --sn-text-large-title: 2.125rem;
+  --sn-text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --sn-text-hero: clamp(3rem, 1.2rem + 7.2vw, 6.5rem);
+
+  --sn-leading-tight: 1.07;
+  --sn-leading-snug: 1.2;
+  --sn-leading-body: 1.47;
+
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-body: 0;
+  --sn-tracking-title: -0.01em;
+  --sn-tracking-display: -0.022em;
+
+  /* ── Colour · semantic, never literal ───────────────────────────────────
+     Name colours for what they mean. A component asks for "label", not
+     "#1d1d1f", so light, dark and high-contrast all come for free. */
+  --sn-bg: light-dark(#ffffff, #000000);
+  --sn-bg-2: light-dark(#f4f4f6, #151517);
+  --sn-bg-3: light-dark(#ffffff, #222225);
+
+  --sn-label: light-dark(rgb(0 0 0 / 0.88), rgb(255 255 255 / 0.93));
+  /* Three strengths that carry text: each meets 4.5:1 on bg, bg-2 and bg-3 in both
+     appearances (measured: about 17:1, 7.5:1 and 4.8:1). label-4 does not: it is for
+     decoration and disabled states only. */
+  --sn-label-2: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.64));
+  --sn-label-3: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.5));
+  --sn-label-4: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.22));
+
+  --sn-fill-1: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.15));
+  --sn-fill-2: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+  --sn-fill-3: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
+
+  --sn-separator: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+
+  /* One accent. It means "you can act here" and nothing else. */
+  --sn-accent: light-dark(oklch(0.55 0.2 257), oklch(0.7 0.16 255));
+  /* The label on a solid accent. Dark mode uses a lighter accent, so its label is dark: white on it measures 2.7:1. */
+  --sn-on-accent: light-dark(#ffffff, oklch(0.16 0.02 257));
+  --sn-accent-soft: color-mix(in oklch, var(--sn-accent) 14%, transparent);
+
+  --sn-success: light-dark(oklch(0.6 0.16 150), oklch(0.76 0.19 150));
+  --sn-warning: light-dark(oklch(0.68 0.16 65), oklch(0.8 0.15 75));
+  --sn-danger: light-dark(oklch(0.58 0.22 27), oklch(0.7 0.19 25));
+
+  /* The same four as words. Each is tuned to be a fill, and a fill is too light for
+     small text on a light surface: the accent reaches 4.5:1 only on a white page,
+     success measures 3.7:1 and warning 3.0:1. These pull each toward black until it
+     carries text on every surface and on a filled control. In the dark appearance
+     the fills already do, so the value repeats. They follow a changed accent. */
+  --sn-accent-text: light-dark(color-mix(in oklch, var(--sn-accent) 87%, black), var(--sn-accent));
+  --sn-success-text: light-dark(color-mix(in oklch, var(--sn-success) 75%, black), var(--sn-success));
+  --sn-warning-text: light-dark(color-mix(in oklch, var(--sn-warning) 70%, black), var(--sn-warning));
+  --sn-danger-text: light-dark(color-mix(in oklch, var(--sn-danger) 86%, black), var(--sn-danger));
+
+  /* ── Depth ──────────────────────────────────────────────────────────────
+     Shadows come in layers: a tight one for contact, a wide one for ambient
+     light. Higher things cast softer, larger shadows. */
+  /* The hue shadows lean toward in light appearances. Set it to the accent's hue. */
+  --sn-shadow-hue: 257;
+  --sn-shadow-1: 0 1px 1px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 1px 3px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.078), rgb(0 0 0 / 0.4));
+  --sn-shadow-2: 0 1px 2px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.104), rgb(0 0 0 / 0.45));
+  --sn-shadow-3: 0 2px 6px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 16px 40px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.156), rgb(0 0 0 / 0.55));
+  --sn-shadow-4: 0 4px 12px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.065), rgb(0 0 0 / 0.35)), 0 32px 80px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.234), rgb(0 0 0 / 0.65));
+
+  /* In the dark, shadows barely show: an edge of light does the lifting. */
+  --sn-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.12));
+  --sn-edge-top: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+
+  /* Materials: translucent layers for chrome that floats over content. */
+  --sn-material-thin: light-dark(rgb(255 255 255 / 0.55), rgb(40 40 44 / 0.5));
+  --sn-material: light-dark(rgb(255 255 255 / 0.72), rgb(32 32 36 / 0.7));
+  --sn-material-thick: light-dark(rgb(255 255 255 / 0.86), rgb(28 28 31 / 0.86));
+  --sn-material-filter: blur(24px) saturate(180%);
+  --sn-scrim: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.56));
+
+  /* For shapes an outline cannot follow (a group focused through :has). A solid ring with a gap:
+     the earlier 38% tint measured under 2:1 against the page, and a focus indicator needs 3:1. */
+  --sn-focus-ring: 0 0 0 2px var(--sn-bg), 0 0 0 4px var(--sn-accent);
+
+  --sn-z-raised: 1;
+  --sn-z-sticky: 100;
+  --sn-z-overlay: 1000;
+  --sn-z-modal: 1100;
+  --sn-z-toast: 1200;
+
+  /* ── Motion ─────────────────────────────────────────────────────────────
+     Role-based. Pick by what is happening, not by how it looks:
+       press / hover feedback       → instant, fast
+       menus, popovers, tabs        → swift spring
+       sheets, pages, big surfaces  → smooth spring
+       anything a gesture released  → JS spring with the gesture's velocity
+     Entering things decelerate (ease-out). Nothing in an interface should
+     ever start slowly, so there is no ease-in token. */
+  --sn-dur-instant: 100ms;
+  --sn-dur-fast: 160ms;
+  --sn-dur-base: 240ms;
+  --sn-dur-slow: 360ms;
+  --sn-dur-slower: 500ms;
+
+  --sn-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sn-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --sn-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Springs baked into linear() so they run off the main thread.
+     Regenerate with: node scripts/spring.mjs --tokens */
+  --sn-spring-micro: linear(0, 0.0281 2.78%, 0.0952 5.56%, 0.1821 8.33%, 0.3699 13.89%, 0.4584 16.67%, 0.5393 19.44%, 0.6114 22.22%, 0.6745 25%, 0.729 27.78%, 0.7756 30.56%, 0.815 33.33%, 0.8481 36.11%, 0.8986 41.67%, 0.9331 47.22%, 0.9563 52.78%, 0.9716 58.33%, 0.9906 72.22%, 1);
+  --sn-spring-micro-duration: 296ms;
+  --sn-spring-swift: linear(0, 0.0136 1.89%, 0.0484 3.77%, 0.0974 5.66%, 0.1552 7.55%, 0.3452 13.21%, 0.4656 16.98%, 0.5719 20.75%, 0.6189 22.64%, 0.7009 26.42%, 0.7676 30.19%, 0.821 33.96%, 0.8631 37.74%, 0.8959 41.51%, 0.9317 47.17%, 0.9556 52.83%, 0.9713 58.49%, 0.9842 66.04%, 0.9914 73.58%, 1);
+  --sn-spring-swift-duration: 442ms;
+  --sn-spring-smooth: linear(0, 0.0051 1.12%, 0.0189 2.25%, 0.0397 3.37%, 0.0965 5.62%, 0.1659 7.87%, 0.3552 13.48%, 0.4627 16.85%, 0.5589 20.22%, 0.6422 23.6%, 0.7125 26.97%, 0.7709 30.34%, 0.8186 33.71%, 0.8572 37.08%, 0.897 41.57%, 0.9263 46.07%, 0.9519 51.69%, 0.9715 58.43%, 0.9832 65.17%, 0.9918 74.16%, 1);
+  --sn-spring-smooth-duration: 737ms;
+  --sn-spring-snappy: linear(0, 0.0052 1.19%, 0.0195 2.38%, 0.0413 3.57%, 0.1018 5.95%, 0.1773 8.33%, 0.4297 15.48%, 0.5094 17.86%, 0.6177 21.43%, 0.6812 23.81%, 0.7374 26.19%, 0.8083 29.76%, 0.8644 33.33%, 0.9076 36.9%, 0.9399 40.48%, 0.9696 45.24%, 0.988 50%, 0.9984 54.76%, 1.0063 66.67%, 1);
+  --sn-spring-snappy-duration: 700ms;
+  --sn-spring-bouncy: linear(0, 0.0052 1.01%, 0.0197 2.02%, 0.0421 3.03%, 0.0712 4.04%, 0.1056 5.05%, 0.1445 6.06%, 0.2313 8.08%, 0.4674 13.13%, 0.6011 16.16%, 0.7187 19.19%, 0.7863 21.21%, 0.8448 23.23%, 0.9159 26.26%, 0.9684 29.29%, 1.0047 32.32%, 1.0214 34.34%, 1.0373 37.37%, 1.046 42.42%, 1.0415 47.47%, 1.0133 61.62%, 1.0023 70.71%, 0.998 82.83%, 1);
+  --sn-spring-bouncy-duration: 821ms;
+  --sn-spring-release: linear(0, 0.008 1.54%, 0.0298 3.08%, 0.0624 4.62%, 0.1034 6.15%, 0.2017 9.23%, 0.421 15.38%, 0.5257 18.46%, 0.621 21.54%, 0.7048 24.62%, 0.7763 27.69%, 0.8358 30.77%, 0.8841 33.85%, 0.9381 38.46%, 0.9637 41.54%, 0.9898 46.15%, 1.0049 50.77%, 1.0124 55.38%, 1.0147 64.62%, 1);
+  --sn-spring-release-duration: 542ms;
+
+  /* Multiply distances by this. Under reduced motion it becomes 0: things
+     still fade, they just stop travelling. */
+  --sn-motion: 1;
+}
+
+/* An explicit theme switch wins over the OS setting. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Continuous corners: fitted so the corner reads as round as the circular one
+   it replaces (max deviation ≈ 1% of the radius from an iOS-style corner). */
+@supports (corner-shape: superellipse(1.8)) {
+  :root {
+    --sn-corner-shape: superellipse(1.8);
+    --sn-corner-scale: 1.6;
+  }
+}
+
+/* Reduced motion is not "no feedback". Keep colour and opacity changes, drop
+   travel and overshoot, and shorten what remains. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sn-motion: 0;
+    --sn-dur-base: 160ms;
+    --sn-dur-slow: 200ms;
+    --sn-dur-slower: 200ms;
+    --sn-spring-micro: ease-out;
+    --sn-spring-micro-duration: 120ms;
+    --sn-spring-swift: ease-out;
+    --sn-spring-swift-duration: 160ms;
+    --sn-spring-smooth: ease-out;
+    --sn-spring-smooth-duration: 200ms;
+    --sn-spring-snappy: ease-out;
+    --sn-spring-snappy-duration: 200ms;
+    --sn-spring-bouncy: ease-out;
+    --sn-spring-bouncy-duration: 200ms;
+    --sn-spring-release: ease-out;
+    --sn-spring-release-duration: 200ms;
+  }
+}
+
+/* People who ask for less transparency get solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sn-material-thin: var(--sn-bg-2);
+    --sn-material: var(--sn-bg-2);
+    --sn-material-thick: var(--sn-bg-2);
+    --sn-material-filter: none;
+  }
+}
+
+/* People who ask for more contrast get firmer text, edges and separators. */
+@media (prefers-contrast: more) {
+  :root {
+    --sn-label-2: light-dark(rgb(0 0 0 / 0.8), rgb(255 255 255 / 0.86));
+    --sn-label-3: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.72));
+    --sn-separator: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.5));
+    --sn-edge: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.6));
+    --sn-material-thin: var(--sn-bg);
+    --sn-material: var(--sn-bg);
+    --sn-material-thick: var(--sn-bg);
+    --sn-material-filter: none;
+  }
+}
+
+      /**
+ * second-nature · base.css
+ *
+ * The floor, plus a handful of primitives that show the rules at work.
+ * Requires tokens.css. Everything is in @layer so a project's own styles
+ * always win without a specificity fight.
+ *
+ * This is a reference implementation, not a component library: read it for
+ * the decisions (each has its reason beside it), then build with the
+ * project's own stack.
+ */
+
+@layer sn.base, sn.components;
+
+@layer sn.base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%; /* no surprise font inflation in landscape */
+    -webkit-tap-highlight-color: transparent; /* we provide our own press state */
+    -webkit-font-smoothing: antialiased;
+    scrollbar-gutter: stable; /* content doesn't jump when a scrollbar appears */
+  }
+
+  body {
+    margin: 0;
+    background: var(--sn-bg);
+    color: var(--sn-label);
+    font: 400 var(--sn-text-body) / var(--sn-leading-body) var(--sn-font);
+    letter-spacing: var(--sn-tracking-body);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-family: var(--sn-font-display);
+    font-weight: 600;
+    line-height: var(--sn-leading-snug);
+    letter-spacing: var(--sn-tracking-title);
+    text-wrap: balance; /* no orphaned last word in a headline */
+  }
+
+  p {
+    margin: 0;
+    max-inline-size: var(--sn-measure);
+    text-wrap: pretty;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  /* Controls are things you press, not text you select or zoom. */
+  button,
+  [role='button'],
+  summary,
+  label {
+    touch-action: manipulation; /* no 300ms double-tap wait */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  /* Below 16px, iOS zooms the page on focus and never zooms back. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  /* Focus is feedback for the keyboard. Show it only when the keyboard is in
+     use, and make it unmistakable when it is. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    /* An outline follows the corner radius, survives overflow clipping and forced colours,
+       and at 2px solid accent it clears 3:1 against the page in both appearances. */
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  /* Kerning and ligatures matter on large type; page-wide the setting costs layout time on long text. */
+  h1,
+  h2,
+  h3 {
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--sn-accent) 28%, transparent);
+  }
+
+  /* Numbers that change should not make their neighbours dance. */
+  .sn-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sn-sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer sn.components {
+  /* ── Continuous corner ─────────────────────────────────────────────────
+     Set --r to the radius you mean. Where the browser supports
+     corner-shape you get a continuous corner of the same perceived
+     roundness; elsewhere, an ordinary one. */
+  .sn-squircle {
+    border-radius: calc(var(--r, var(--sn-radius-lg)) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+  }
+
+  /* ── Surface ───────────────────────────────────────────────────────── */
+  .sn-surface {
+    --r: var(--sn-radius-lg);
+    background: var(--sn-bg-3);
+    border-radius: calc(var(--r) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    box-shadow: var(--sn-edge), var(--sn-shadow-2);
+  }
+
+  /* ── Material: chrome that floats above content ────────────────────────
+     Use for bars, sheets and popovers, never for the content itself and
+     never stacked on another material. */
+  .sn-material {
+    background: var(--sn-material);
+    -webkit-backdrop-filter: var(--sn-material-filter);
+    backdrop-filter: var(--sn-material-filter);
+    box-shadow: var(--sn-edge), var(--sn-edge-top), var(--sn-shadow-3);
+  }
+
+  /* ── Button ────────────────────────────────────────────────────────────
+     Answers on the way down, not on the way up. The press is fast
+     (the finger is waiting); the release is a spring (the finger is gone). */
+  .sn-button {
+    --r: var(--sn-radius-full);
+    --_bg: var(--sn-fill-1);
+    --_fg: var(--sn-label);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-2);
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-5);
+    border: 0;
+    border-radius: var(--r);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-weight: 590;
+    font-size: var(--sn-text-body);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform var(--sn-spring-micro-duration) var(--sn-spring-micro),
+      filter var(--sn-dur-fast) var(--sn-ease-out),
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-button:active {
+    transform: scale(0.97);
+    filter: brightness(0.92);
+    transition-duration: var(--sn-dur-instant);
+    transition-timing-function: var(--sn-ease-out);
+  }
+  .sn-button[data-variant='primary'] {
+    --_bg: var(--sn-accent);
+    --_fg: var(--sn-on-accent);
+  }
+  .sn-button[data-variant='tinted'] {
+    --_bg: var(--sn-accent-soft);
+    --_fg: var(--sn-accent-text);
+  }
+  .sn-button[data-variant='plain'] {
+    --_bg: transparent;
+    --_fg: var(--sn-accent-text);
+  }
+  .sn-button[data-size='small'] {
+    min-block-size: 32px;
+    padding: 0 var(--sn-space-3);
+    font-size: var(--sn-text-subhead);
+  }
+  /* A small button still gets a full-size target. */
+  .sn-button[data-size='small']::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .sn-button:disabled,
+  .sn-button[aria-disabled='true'] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Hover exists only where a pointer can hover. On touch it would stick. */
+  @media (hover: hover) and (pointer: fine) {
+    .sn-button:hover:not(:active) {
+      filter: brightness(1.06);
+    }
+  }
+
+  /* ── Switch ────────────────────────────────────────────────────────────
+     <input type="checkbox" class="sn-switch" role="switch">
+     The thumb stretches toward where it is going while held, then springs. */
+  .sn-switch {
+    --w: 51px;
+    --h: 31px;
+    --pad: 2px;
+    appearance: none;
+    position: relative;
+    flex: none;
+    inline-size: var(--w);
+    block-size: var(--h);
+    margin: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-fill-1);
+    cursor: pointer;
+    transition: background-color var(--sn-dur-base) var(--sn-ease-out);
+  }
+  .sn-switch::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--pad);
+    inset-inline-start: var(--pad);
+    inline-size: calc(var(--h) - var(--pad) * 2);
+    border-radius: var(--sn-radius-full);
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.04),
+      0 3px 8px rgb(0 0 0 / 0.15),
+      0 3px 1px rgb(0 0 0 / 0.06);
+    transition:
+      translate var(--sn-spring-snappy-duration) var(--sn-spring-snappy),
+      /* The one layout property animated here, on a 27px pseudo-element with no children:
+         scaling it instead would turn the thumb's round ends into ellipses. */
+      inline-size var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .sn-switch:disabled:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2);
+  }
+  .sn-switch:checked {
+    background: var(--sn-success);
+  }
+  .sn-switch:checked::before {
+    translate: calc(var(--w) - var(--h)) 0;
+  }
+  .sn-switch:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2 + 6px);
+  }
+  .sn-switch:checked:active::before {
+    translate: calc(var(--w) - var(--h) - 6px) 0;
+  }
+  /* A switch is 31px tall; its target is not. */
+  .sn-switch::after {
+    content: '';
+    position: absolute;
+    inset: -7px -4px;
+  }
+
+  /* ── Segmented control ─────────────────────────────────────────────────
+     <div class="sn-segmented" style="--count: 3">
+       <label><input type="radio" name="x" checked>Day</label> …
+     </div>
+     One thumb slides between options: the selection is an object that moves,
+     not a highlight that teleports. Pure CSS up to six options. */
+  .sn-segmented {
+    --count: 2;
+    --active: 0;
+    --pad: 2px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    padding: var(--pad);
+    border-radius: calc(var(--sn-radius-sm) + var(--pad));
+    background: var(--sn-fill-1);
+  }
+  .sn-segmented::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--pad);
+    inset-inline-start: var(--pad);
+    inline-size: calc((100% - var(--pad) * 2) / var(--count));
+    border-radius: var(--sn-radius-sm); /* concentric: outer − padding */
+    background: var(--sn-bg-3);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.04),
+      0 3px 8px rgb(0 0 0 / 0.12),
+      0 3px 1px rgb(0 0 0 / 0.04);
+    translate: calc(var(--active) * 100%) 0;
+    transition: translate var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-segmented:has(label:nth-child(2) input:checked) {
+    --active: 1;
+  }
+  .sn-segmented:has(label:nth-child(3) input:checked) {
+    --active: 2;
+  }
+  .sn-segmented:has(label:nth-child(4) input:checked) {
+    --active: 3;
+  }
+  .sn-segmented:has(label:nth-child(5) input:checked) {
+    --active: 4;
+  }
+  .sn-segmented:has(label:nth-child(6) input:checked) {
+    --active: 5;
+  }
+  .sn-segmented label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 32px;
+    padding: 0 var(--sn-space-3);
+    font-size: var(--sn-text-footnote);
+    font-weight: 500;
+    color: var(--sn-label);
+    cursor: pointer;
+    transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-segmented label:active {
+    opacity: 0.6;
+  }
+  .sn-segmented label:has(input:checked) {
+    font-weight: 600;
+  }
+  .sn-segmented input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: inherit;
+  }
+  .sn-segmented:has(input:focus-visible) {
+    box-shadow: var(--sn-focus-ring);
+  }
+  .sn-segmented label:has(input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Forced colours remove backgrounds and shadows, so state has to be redrawn in system colours. */
+  @media (forced-colors: active) {
+    .sn-switch {
+      border: 1px solid ButtonText;
+      background: ButtonFace;
+    }
+    .sn-switch::before {
+      background: ButtonText;
+      box-shadow: none;
+    }
+    .sn-switch:checked {
+      background: Highlight;
+    }
+    .sn-switch:checked::before {
+      background: HighlightText;
+    }
+    .sn-segmented {
+      border: 1px solid ButtonText;
+    }
+    .sn-segmented::before {
+      background: Highlight;
+      box-shadow: none;
+    }
+    .sn-segmented label:has(input:checked) {
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .sn-segmented:has(input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  /* ── Inset grouped list ────────────────────────────────────────────────
+     Separators start where the text starts, not at the icon: the eye follows
+     the text column, so the line belongs to it. */
+  .sn-list {
+    --r: var(--sn-radius-lg);
+    --inset: var(--sn-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--sn-bg-3);
+    border-radius: var(--r);
+    overflow: clip;
+  }
+  .sn-list > * {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sn-space-3);
+    min-block-size: var(--sn-hit);
+    padding: var(--sn-space-3) var(--sn-space-4);
+  }
+  .sn-list > * + *::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--inset) 0;
+    block-size: 1px;
+    background: var(--sn-separator);
+    transform: scaleY(0.5); /* a hairline: one device pixel on 2x screens */
+    transform-origin: top;
+  }
+
+  /* ── Text field ────────────────────────────────────────────────────── */
+  .sn-field {
+    inline-size: 100%;
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-md);
+    background: var(--sn-fill-2);
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-field::placeholder {
+    color: var(--sn-label-3);
+  }
+  .sn-field:focus-visible {
+    background: var(--sn-bg-3);
+  }
+
+  /* ── Skeleton ──────────────────────────────────────────────────────────
+     A placeholder shaped like what is coming. Calmer than a spinner, and it
+     means nothing moves when the content lands. */
+  .sn-skeleton {
+    border-radius: var(--sn-radius-xs);
+    background: var(--sn-fill-1);
+    animation: sn-breathe 1.6s var(--sn-ease-in-out) infinite alternate;
+  }
+  @keyframes sn-breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  /* ── Entrance ──────────────────────────────────────────────────────────
+     Things arrive from somewhere: slightly smaller, slightly lower, never
+     from nothing. Uses @starting-style, so no JavaScript and no flash. */
+  .sn-enter {
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      transform var(--sn-spring-swift-duration) var(--sn-spring-swift);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(calc(8px * var(--sn-motion))) scale(calc(1 - 0.04 * var(--sn-motion)));
+    }
+  }
+}
+
+      /**
+ * second-nature · scroll.css
+ *
+ * The look of scroll.js: a virtualised list, a snap carousel, a large title that folds into
+ * the bar, and pull to refresh. Requires tokens.css. Everything sits in @layer sn.scroll.
+ * Class prefixes: sn-vlist-, sn-carousel-, sn-largetitle-, sn-ptr-.
+ *
+ * Native scrolling stays native. Nothing here sets scroll-behavior (it changes only
+ * programmatic scrolls, and scroll.js passes behaviour per call instead, gated by reduced
+ * motion), and nothing hides the scrollbar of a scroller a person must find. The carousel
+ * hides its own, because it has buttons and dots.
+ *
+ * The folding title is a scroll-driven animation on transform and opacity, so it runs off the
+ * main thread where the browser has them (Chrome 115, Safari 26, Firefox 159: MDN
+ * browser-compat-data, read 3 December 2026). Elsewhere scroll.js sets --sn-collapse (0 to 1)
+ * and the [data-fallback] rules below read it. Under reduced motion the title fades without
+ * moving. Checked in Chromium only.
+ */
+
+@layer sn.scroll {
+  /* ── Virtualised list ──────────────────────────────────────────────────
+     Markup: <div class="sn-vlist" style="block-size: 480px"></div>, handed to virtualList().
+     Rows are absolutely placed and moved with transforms, which scroll anchoring ignores, so
+     the list anchors itself and switches the browser's off here. */
+  .sn-vlist {
+    position: relative;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    contain: content;
+  }
+  .sn-vlist-inner {
+    position: relative;
+    inline-size: 100%;
+  }
+  .sn-vlist-row {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    box-sizing: border-box;
+  }
+  .sn-vlist-row:focus-visible {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: -2px;
+  }
+
+  /* ── Snap carousel ─────────────────────────────────────────────────────
+     Markup: <div class="sn-carousel"> slides… </div>, plus buttons and a dot container
+     handed to snapCarousel(). Each slide snaps its start edge to the track's padding edge. */
+  .sn-carousel {
+    --sn-carousel-inset: var(--sn-space-4);
+    display: flex;
+    min-inline-size: 0; /* as a grid or flex item, never wider than its track: it scrolls instead */
+    gap: var(--sn-space-4);
+    padding-inline: var(--sn-carousel-inset);
+    scroll-padding-inline: var(--sn-carousel-inset);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .sn-carousel::-webkit-scrollbar {
+    display: none;
+  }
+  .sn-carousel > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .sn-carousel:focus-visible {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  .sn-carousel-dots {
+    display: flex;
+    justify-content: center;
+  }
+  /* A 24 px target (WCAG 2.2, SC 2.5.8) around an 8 px dot. The current one is larger and
+     solid, so position is not told by colour alone. */
+  .sn-carousel-dot {
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sn-carousel-dot::before {
+    content: '';
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-label-3);
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-carousel-dot[aria-current='true']::before {
+    background: var(--sn-label);
+    scale: 1.35;
+  }
+  .sn-carousel-nav[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* ── Large title that folds into the bar ───────────────────────────────
+     Markup: see collapsingHeader() in scroll.js. The bar is sticky; its material and hairline
+     arrive in the last 40% of the fold, together with the small title. */
+  .sn-largetitle {
+    --sn-collapse: 0;
+    --sn-collapse-distance: 52px;
+  }
+  .sn-largetitle-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--sn-z-sticky);
+    display: grid;
+    place-items: center;
+    block-size: var(--sn-hit);
+    isolation: isolate;
+  }
+  .sn-largetitle-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sn-material);
+    -webkit-backdrop-filter: var(--sn-material-filter);
+    backdrop-filter: var(--sn-material-filter);
+    box-shadow: inset 0 -0.5px 0 var(--sn-separator);
+    opacity: 0;
+  }
+  .sn-largetitle-small {
+    font-size: var(--sn-text-subhead);
+    font-weight: 600;
+    opacity: 0;
+  }
+  .sn-largetitle-title {
+    padding-inline: var(--sn-gutter);
+    font-size: var(--sn-text-large-title);
+    font-weight: 700;
+    line-height: var(--sn-leading-tight);
+    letter-spacing: var(--sn-tracking-display);
+    transform-origin: 0 100%;
+  }
+  .sn-largetitle-title:dir(rtl) {
+    transform-origin: 100% 100%;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .sn-largetitle-title {
+      animation: sn-largetitle-fold linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0px var(--sn-collapse-distance);
+    }
+    .sn-largetitle-small,
+    .sn-largetitle-bar::before {
+      animation: sn-largetitle-arrive linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: calc(var(--sn-collapse-distance) * 0.6) var(--sn-collapse-distance);
+    }
+  }
+  @keyframes sn-largetitle-fold {
+    to {
+      opacity: 0;
+      translate: 0 calc(-8px * var(--sn-motion));
+      scale: calc(1 - 0.1 * var(--sn-motion));
+    }
+  }
+  @keyframes sn-largetitle-arrive {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* Without scroll-driven animations: the same picture from --sn-collapse, set by scroll.js. */
+  .sn-largetitle[data-fallback] .sn-largetitle-title {
+    opacity: calc(1 - var(--sn-collapse));
+    translate: 0 calc(-8px * var(--sn-collapse) * var(--sn-motion));
+    scale: calc(1 - 0.1 * var(--sn-collapse) * var(--sn-motion));
+  }
+  .sn-largetitle[data-fallback] .sn-largetitle-small,
+  .sn-largetitle[data-fallback] .sn-largetitle-bar::before {
+    opacity: clamp(0, (var(--sn-collapse) - 0.6) / 0.4, 1);
+  }
+
+  /* ── Pull to refresh ───────────────────────────────────────────────────
+     Markup: a scroller handed to pullToRefresh(); it wraps the children in .sn-ptr-content and
+     adds the indicator. At the top, touch-action hands downward drags to the script and keeps
+     upward ones native. The content follows the finger with no transition, then springs back. */
+  .sn-ptr {
+    --sn-pull: 0px;
+    --sn-pull-progress: 0;
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .sn-ptr[data-at-top] {
+    touch-action: pan-x pan-down;
+  }
+  .sn-ptr-indicator {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-2);
+    block-size: 64px;
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    opacity: var(--sn-pull-progress);
+    pointer-events: none;
+  }
+  .sn-ptr-glyph {
+    inline-size: 20px;
+    block-size: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sn-ptr-arrow {
+    transform-origin: center;
+    transform-box: fill-box;
+    transition: rotate var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-ptr[data-state='armed'] .sn-ptr-arrow {
+    rotate: 180deg;
+  }
+  .sn-ptr-spinner {
+    display: none;
+    stroke-dasharray: 0.7 0.3;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .sn-ptr:is([data-state='refreshing'], [data-state='done']) .sn-ptr-arrow {
+    display: none;
+  }
+  .sn-ptr[data-state='refreshing'] .sn-ptr-spinner {
+    display: inline;
+    animation: sn-ptr-spin 800ms linear infinite;
+  }
+  .sn-ptr-content {
+    translate: 0 var(--sn-pull);
+    transition: translate var(--sn-spring-smooth-duration) var(--sn-spring-smooth);
+  }
+  .sn-ptr:is([data-state='pulling'], [data-state='armed']) .sn-ptr-content {
+    transition: none;
+  }
+  @keyframes sn-ptr-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* A still ring and the word "Refreshing" say the same without spinning. */
+    .sn-ptr[data-state='refreshing'] .sn-ptr-spinner {
+      animation: none;
+    }
+  }
+}
+
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 980px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.hero {
+        display: grid;
+        gap: var(--sn-space-5);
+        padding-block: var(--sn-space-24) var(--sn-space-12);
+      }
+      .hero h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .hero p {
+        max-inline-size: 46ch;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-title-3);
+        line-height: 1.4;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-4);
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        margin-block-end: var(--sn-space-3);
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      section h2 {
+        font-size: var(--sn-text-large-title);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        max-inline-size: 60ch;
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      .specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        gap: var(--sn-space-4);
+      }
+      .spec {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: var(--sn-space-4);
+        min-inline-size: 0;
+        padding: var(--sn-space-5);
+        border-radius: calc(var(--sn-radius-xl) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: var(--sn-bg-2);
+      }
+      .spec.wide {
+        grid-column: 1 / -1;
+      }
+      .spec h3 {
+        font-size: var(--sn-text-subhead);
+        font-weight: 600;
+      }
+      .stage {
+        display: grid;
+        gap: var(--sn-space-3);
+        min-inline-size: 0;
+      }
+      .try {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        line-height: 1.45;
+      }
+      .try b {
+        color: var(--sn-label);
+        font-weight: 600;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sn-space-2);
+        min-block-size: var(--sn-hit);
+        padding: 0 var(--sn-space-5);
+        border: 0;
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-fill-1);
+        color: var(--sn-label);
+        font: inherit;
+        font-size: var(--sn-text-subhead);
+        font-weight: 590;
+        white-space: nowrap;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        inline-size: var(--sn-hit);
+        block-size: var(--sn-hit);
+        padding: 0;
+        border: 0;
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-fill-1);
+        color: var(--sn-label);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .icon {
+        inline-size: 20px;
+        block-size: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .icon-btn:dir(rtl) .icon {
+        scale: -1 1;
+      }
+      .field {
+        inline-size: 8em;
+        min-block-size: var(--sn-hit);
+        padding-inline: var(--sn-space-3);
+        border: 0;
+        border-radius: var(--sn-radius-sm);
+        background: var(--sn-bg-3);
+        box-shadow: inset 0 0 0 1px var(--sn-separator);
+        color: var(--sn-label);
+        font: inherit;
+        font-size: max(16px, 1em);
+        font-variant-numeric: tabular-nums;
+      }
+      .row-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--sn-space-3);
+      }
+      .label {
+        display: grid;
+        gap: var(--sn-space-1);
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        font-weight: 500;
+      }
+
+      /* Frame monitor badge */
+      .meter {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--sn-space-1) var(--sn-space-3);
+        min-block-size: var(--sn-hit);
+        padding: var(--sn-space-2) var(--sn-space-4);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-bg-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .meter b {
+        font-size: var(--sn-text-title-3);
+        font-weight: 650;
+      }
+      .meter span {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+      }
+
+      /* A phone-sized scroller for the in-context examples */
+      .phone {
+        block-size: 440px;
+        border-radius: calc(var(--sn-radius-xl) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: var(--sn-bg);
+        box-shadow: var(--sn-edge), var(--sn-shadow-1);
+      }
+      .phone.scroller {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .rows {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .rows li,
+      .sn-vlist-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: var(--sn-space-1) var(--sn-space-3);
+        padding: var(--sn-space-3) var(--sn-space-4);
+        border-block-end: 1px solid var(--sn-separator);
+      }
+      .sn-vlist-row {
+        background: var(--sn-bg);
+      }
+      .row-title {
+        min-inline-size: 0;
+        overflow: hidden;
+        font-weight: 550;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .row-meta {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        font-variant-numeric: tabular-nums;
+      }
+      .row-body {
+        grid-column: 1 / -1;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-subhead);
+      }
+      .vlist {
+        block-size: 440px;
+        border-radius: var(--sn-radius-lg);
+        background: var(--sn-bg);
+        box-shadow: var(--sn-edge), var(--sn-shadow-1);
+      }
+
+      /* Carousel slides */
+      .slide {
+        display: grid;
+        align-content: end;
+        gap: var(--sn-space-1);
+        inline-size: min(78%, 300px);
+        aspect-ratio: 4 / 5;
+        padding: var(--sn-space-5);
+        border-radius: calc(var(--sn-radius-lg) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: oklch(0.47 0.09 var(--h)); /* white text on it measures above 4.5:1 */
+        color: #fff;
+      }
+      .slide b {
+        font-size: var(--sn-text-title-2);
+        letter-spacing: var(--sn-tracking-title);
+      }
+      .slide span {
+        font-size: var(--sn-text-subhead);
+        opacity: 0.9;
+      }
+      .carousel-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+      }
+      .carousel-bar .nav {
+        display: flex;
+        gap: var(--sn-space-2);
+      }
+      .carousel-wrap {
+        min-inline-size: 0;
+        margin-inline: calc(var(--sn-space-5) * -1);
+      }
+      .spec > * {
+        min-inline-size: 0;
+      }
+
+      .sn-largetitle-title {
+        padding-block: var(--sn-space-1) var(--sn-space-3);
+        padding-inline: var(--sn-space-4);
+      }
+      footer {
+        padding-block: var(--sn-space-16) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+      <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+    </svg>
+    <main>
+      <header class="hero">
+        <h1>Scrolling, left alone</h1>
+        <p>The browser scrolls; this page only adds what scrolling lacks. No wheel is intercepted and no scroll-behavior is set, so momentum, rubber-banding and the display's full refresh rate stay yours.</p>
+        <div class="controls">
+          <div class="meter" role="group" aria-label="Frame monitor">
+            <b id="hz">– Hz</b>
+            <span id="late">measuring…</span>
+          </div>
+          <button class="btn" type="button" id="monitor" aria-pressed="true">Pause monitor</button>
+          <div class="sn-segmented" style="--count: 3" role="radiogroup" aria-label="Theme">
+            <label><input type="radio" name="theme" value="light" />Light</label>
+            <label><input type="radio" name="theme" value="dark" />Dark</label>
+            <label><input type="radio" name="theme" value="auto" checked />System</label>
+          </div>
+        </div>
+      </header>
+
+      <section aria-labelledby="s1">
+        <div class="eyebrow">Long lists</div>
+        <h2 id="s1">Ten thousand rows, thirty in the page.</h2>
+        <p>Only the rows in view exist, plus a few either side. Screen readers still hear “row 4,021 of 10,000”, and the focused row is never recycled.</p>
+        <div class="specs">
+          <article class="spec">
+            <h3>Fixed rows</h3>
+            <div class="stage">
+              <div class="vlist" id="fixed"></div>
+              <div class="row-line">
+                <label class="label">Row<input class="field" id="jump" type="number" inputmode="numeric" min="1" max="10000" value="5000" /></label>
+                <button class="btn" type="button" id="go">Go to row</button>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> Tab into the list, then Up, Down, Page Down, Home and End. Scroll far away and Tab back: focus is where you left it.</p>
+          </article>
+          <article class="spec">
+            <h3>Rows that measure themselves</h3>
+            <div class="stage">
+              <div class="vlist" id="variable"></div>
+              <span class="row-meta" id="variableInfo"></span>
+            </div>
+            <p class="try"><b>Try</b> scrolling up from the middle. Rows are drawn at a guessed height and measured as they appear; when a row above you turns out taller, the list shifts by the difference, so the line you are reading stays still.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="s2">
+        <div class="eyebrow">Paging</div>
+        <h2 id="s2">Slides that snap natively.</h2>
+        <p>Scroll-snap does the momentum and the landing. The buttons and dots move one slide; nothing turns by itself.</p>
+        <div class="specs">
+          <article class="spec wide">
+            <div class="carousel-bar">
+              <h3 id="roomsLabel">Rooms in Lisbon</h3>
+              <div class="nav">
+                <button class="icon-btn sn-carousel-nav" type="button" id="prev" aria-label="Previous slide"><svg class="icon" aria-hidden="true"><use href="#i-back" /></svg></button>
+                <button class="icon-btn sn-carousel-nav" type="button" id="next" aria-label="Next slide"><svg class="icon" aria-hidden="true"><use href="#i-forward" /></svg></button>
+              </div>
+            </div>
+            <div class="carousel-wrap">
+              <div id="carousel">
+                <div class="slide" style="--h: 30"><b>Alfama</b><span>Two rooms · from €118 a night</span></div>
+                <div class="slide" style="--h: 70"><b>Baixa</b><span>One room · from €96 a night</span></div>
+                <div class="slide" style="--h: 150"><b>Belém</b><span>Garden flat · from €140 a night</span></div>
+                <div class="slide" style="--h: 200"><b>Chiado</b><span>Studio · from €104 a night</span></div>
+                <div class="slide" style="--h: 250"><b>Graça</b><span>Terrace · from €122 a night</span></div>
+                <div class="slide" style="--h: 300"><b>Príncipe Real</b><span>Loft · from €156 a night</span></div>
+                <div class="slide" style="--h: 350"><b>Campo de Ourique</b><span>Two rooms · from €110 a night</span></div>
+              </div>
+            </div>
+            <div class="sn-carousel-dots" id="dots"></div>
+            <p class="try"><b>Try</b> a trackpad swipe, the buttons, or focus the row and use the arrow keys: the browser scrolls and the snap lands each slide.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="s3">
+        <div class="eyebrow">Headers and refresh</div>
+        <h2 id="s3">Tied to the finger, not to a timer.</h2>
+        <p>The large title folds as the content scrolls under it, through a scroll-driven animation that runs off the main thread. Pulling down at the top refreshes on touch; the button does it for everyone.</p>
+        <div class="specs">
+          <article class="spec">
+            <h3>Folding large title</h3>
+            <div class="stage">
+              <div class="phone scroller" id="titleScroller">
+                <div id="titleView">
+                  <div class="sn-largetitle-bar"><span class="sn-largetitle-small" aria-hidden="true">Inbox</span></div>
+                  <h4 class="sn-largetitle-title">Inbox</h4>
+                  <ul class="rows" id="inbox"></ul>
+                </div>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> scrolling a little and stopping halfway: the title settles open or folded. With reduced motion on, it fades without moving and does not settle.</p>
+          </article>
+          <article class="spec">
+            <h3>Pull to refresh</h3>
+            <div class="stage">
+              <div class="phone" id="feed">
+                <ul class="rows" id="feedRows"></ul>
+              </div>
+              <div><button class="btn" type="button" id="refresh">Refresh</button></div>
+            </div>
+            <p class="try"><b>Try</b> on a phone, pull the list down from the top past the turn of the arrow and let go. Anywhere, the Refresh button does the same.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css, scroll.css, physics.js, feedback.js and scroll.js, with nothing else. The rows, rooms and messages are invented; the refresh is a timer.</footer>
+    </main>
+
+    <script type="module">
+      const Physics = (() => {
+/**
+ * second-nature · physics.js
+ *
+ * Zero-dependency motion physics for interfaces that behave like objects:
+ * springs you can interrupt, momentum you can project, edges that resist.
+ *
+ * ES module. The maths runs anywhere (browser, Node, workers);
+ * `animate`, `decay` and `draggable` need a DOM-like clock or element.
+ *
+ * Units: positions in px (or any unit), velocities in units PER SECOND,
+ * durations in seconds unless a name says `Ms`.
+ */
+
+const TAU = Math.PI * 2;
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 1. Spring parameters
+ *
+ * Designers think in two numbers: how long it takes and how much it bounces.
+ * Physics engines think in mass, stiffness and damping. These convert.
+ * (Same parameterisation as SwiftUI's Spring(duration:bounce:), mass = 1.)
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {number} duration  Perceptual duration in seconds. Not the settle time:
+ *                           a spring has no fixed end, it just gets close.
+ * @param {number} bounce    0 = no overshoot (critically damped). 0.15 = a little,
+ *                           0.3 = clearly bouncy. Above ~0.4 looks like a toy.
+ *                           Negative values over-damp (slower, flatter).
+ */
+function springFromBounce(duration = 0.5, bounce = 0) {
+  const d = Math.max(duration, 0.01);
+  const b = clamp(bounce, -0.99, 0.99);
+  const stiffness = (TAU / d) ** 2;
+  const dampingRatio = b >= 0 ? 1 - b : 1 / (1 + b);
+  const damping = dampingRatio * 2 * Math.sqrt(stiffness);
+  return { mass: 1, stiffness, damping, dampingRatio, duration: d, bounce: b };
+}
+
+/** The other direction: physical parameters → duration / bounce. */
+function springFromPhysical({ mass = 1, stiffness = 100, damping = 10 } = {}) {
+  const dampingRatio = damping / (2 * Math.sqrt(stiffness * mass));
+  const duration = TAU / Math.sqrt(stiffness / mass);
+  const bounce = dampingRatio <= 1 ? 1 - dampingRatio : 1 / dampingRatio - 1;
+  return { mass, stiffness, damping, dampingRatio, duration, bounce };
+}
+
+/**
+ * Named springs. `smooth`, `snappy`, `bouncy` and `interactive` mirror the
+ * SwiftUI presets; the rest are role-based starting points. Tune by feel.
+ */
+const SPRINGS = Object.freeze({
+  micro: springFromBounce(0.2, 0), // press release, toggle thumbs, hover-out
+  swift: springFromBounce(0.3, 0), // menus, popovers, tabs, small state changes
+  smooth: springFromBounce(0.5, 0), // sheets, page-level moves, large surfaces
+  snappy: springFromBounce(0.5, 0.15), // general purpose with a hint of life
+  bouncy: springFromBounce(0.5, 0.3), // playful, rare, small elements only
+  release: springFromBounce(0.4, 0.2), // after a drag or flick: momentum earned it
+  interactive: springFromBounce(0.15, 0.14), // chasing a target that keeps moving
+});
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 2. Closed-form spring solver
+ *
+ * Exact at any t, so frame rate never changes the motion and an interrupted
+ * animation can restart from precisely where (and how fast) it was.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * State of a spring at time t.
+ * @returns {{ value: number, velocity: number }}
+ */
+function springAt(t, { from = 0, to = 1, velocity = 0, spring = SPRINGS.smooth } = {}) {
+  const { mass, stiffness, damping } = spring;
+  const w0 = Math.sqrt(stiffness / mass);
+  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  const x0 = from - to;
+  const v0 = velocity;
+  let x;
+  let v;
+
+  if (zeta < 1 - 1e-6) {
+    const wd = w0 * Math.sqrt(1 - zeta * zeta);
+    const a = zeta * w0;
+    const B = (v0 + a * x0) / wd;
+    const e = Math.exp(-a * t);
+    const cos = Math.cos(wd * t);
+    const sin = Math.sin(wd * t);
+    x = e * (x0 * cos + B * sin);
+    v = e * ((B * wd - a * x0) * cos - (a * B + x0 * wd) * sin);
+  } else if (zeta <= 1 + 1e-6) {
+    const B = v0 + w0 * x0;
+    const e = Math.exp(-w0 * t);
+    x = (x0 + B * t) * e;
+    v = (B - w0 * (x0 + B * t)) * e;
+  } else {
+    const s = Math.sqrt(zeta * zeta - 1);
+    const r1 = -w0 * (zeta - s);
+    const r2 = -w0 * (zeta + s);
+    const c1 = (v0 - r2 * x0) / (r1 - r2);
+    const c2 = x0 - c1;
+    const e1 = Math.exp(r1 * t);
+    const e2 = Math.exp(r2 * t);
+    x = c1 * e1 + c2 * e2;
+    v = c1 * r1 * e1 + c2 * r2 * e2;
+  }
+  return { value: to + x, velocity: v };
+}
+
+/**
+ * Seconds until the spring stays within `restDelta` of the target.
+ * Useful for CSS durations; never gate user input on it.
+ */
+function settleTime({ from = 0, to = 1, velocity = 0, spring = SPRINGS.smooth, restDelta } = {}) {
+  const span = Math.abs(to - from) || 1;
+  const delta = restDelta ?? span * 0.001;
+  const step = 1 / 240;
+  let lastOutside = 0;
+  for (let t = 0; t <= 10; t += step) {
+    const s = springAt(t, { from, to, velocity, spring });
+    if (Math.abs(s.value - to) > delta) lastOutside = t;
+    else if (t - lastOutside > 0.1) break;
+  }
+  return lastOutside + step;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 3. Springs as CSS: bake a spring into a linear() easing
+ *
+ * For motion that has a fixed start and end and never needs a gesture's
+ * velocity. Runs off the main thread, so it stays smooth under load.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @returns {{ easing: string, durationMs: number }}
+ *   e.g. `transition: transform ${durationMs}ms ${easing}`
+ */
+function springToCSS(spring = SPRINGS.smooth, { tolerance = 0.0025 } = {}) {
+  const total = settleTime({ from: 0, to: 1, spring, restDelta: 0.001 });
+  const n = Math.max(24, Math.ceil(total * 120));
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const p = i / n;
+    pts.push([p, springAt(p * total, { from: 0, to: 1, spring }).value]);
+  }
+  pts[pts.length - 1][1] = 1;
+  const kept = simplify(pts, tolerance);
+  const body = kept
+    .map(([p, v], i) => {
+      const val = round(v, 4);
+      if (i === 0 || i === kept.length - 1) return `${val}`;
+      return `${val} ${round(p * 100, 2)}%`;
+    })
+    .join(', ');
+  return { easing: `linear(${body})`, durationMs: Math.round(total * 1000) };
+}
+
+function round(v, places) {
+  const f = 10 ** places;
+  return Math.round(v * f) / f;
+}
+
+/** Ramer–Douglas–Peucker: keep only the points that shape the curve. */
+function simplify(points, tolerance) {
+  if (points.length <= 2) return points;
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const stack = [[0, points.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    const [x1, y1] = points[a];
+    const [x2, y2] = points[b];
+    let worst = 0;
+    let index = -1;
+    for (let i = a + 1; i < b; i++) {
+      const [x, y] = points[i];
+      const onLine = y1 + ((y2 - y1) * (x - x1)) / (x2 - x1 || 1);
+      const d = Math.abs(y - onLine);
+      if (d > worst) {
+        worst = d;
+        index = i;
+      }
+    }
+    if (worst > tolerance && index > 0) {
+      keep[index] = 1;
+      stack.push([a, index], [index, b]);
+    }
+  }
+  return points.filter((_, i) => keep[i]);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 4. Edges and momentum
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Rubber-banding: the further you pull past an edge, the less it follows.
+ * It approaches `dimension` but never reaches it, so it always gives a little.
+ *
+ * @param {number} overshoot   distance past the edge (signed)
+ * @param {number} dimension   size of the view along this axis
+ * @param {number} coefficient 0.55 is the classic scroll-view feel
+ */
+function rubberband(overshoot, dimension, coefficient = 0.55) {
+  if (!(dimension > 0) || overshoot === 0) return 0;
+  const x = Math.abs(overshoot);
+  return Math.sign(overshoot) * (1 - 1 / ((x * coefficient) / dimension + 1)) * dimension;
+}
+
+/** Follow 1:1 inside [min, max]; resist progressively outside it. */
+function rubberbandClamp(value, min, max, dimension = max - min, coefficient = 0.55) {
+  const dim = dimension > 0 ? dimension : 1;
+  if (value < min) return min - rubberband(min - value, dim, coefficient);
+  if (value > max) return max + rubberband(value - max, dim, coefficient);
+  return value;
+}
+
+/** Fraction of velocity kept per millisecond, as scroll views define it. */
+const DECELERATION = Object.freeze({ normal: 0.998, fast: 0.99 });
+
+/**
+ * How far momentum will carry something released at `velocity` (units/s).
+ * Decide where a flick lands from this, not from where the finger let go.
+ */
+function project(velocity, decelerationRate = DECELERATION.normal) {
+  return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate);
+}
+
+/** State of a free glide (inertial scrolling) at time t. */
+function decayAt(t, { from = 0, velocity = 0, decelerationRate = DECELERATION.normal } = {}) {
+  const k = Math.log(decelerationRate) * 1000; // per second, negative
+  const e = Math.exp(k * t);
+  return { value: from + (velocity * (e - 1)) / k, velocity: velocity * e };
+}
+
+/** The value in `points` closest to `value`. */
+function nearest(points, value) {
+  let best = points[0];
+  for (const p of points) if (Math.abs(p - value) < Math.abs(best - value)) best = p;
+  return best;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 5. Velocity tracking
+ *
+ * Release velocity comes from the last ~100ms of movement, not the whole
+ * gesture and not the last two samples (which are noise).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+class VelocityTracker {
+  constructor({ windowMs = 100, staleMs = 60 } = {}) {
+    this.windowMs = windowMs;
+    this.staleMs = staleMs;
+    this.samples = [];
+  }
+
+  reset() {
+    this.samples.length = 0;
+  }
+
+  /** @param {number} value position  @param {number} timeMs timestamp (event.timeStamp) */
+  add(value, timeMs = now()) {
+    const s = this.samples;
+    s.push(value, timeMs);
+    while (s.length > 4 && timeMs - s[1] > this.windowMs) s.splice(0, 2);
+  }
+
+  /**
+   * Units per second. Returns 0 if the pointer rested before lifting,
+   * because a paused finger is a decision to drop, not to throw.
+   */
+  velocity(atMs = now()) {
+    const s = this.samples;
+    if (s.length < 4) return 0;
+    const lastT = s[s.length - 1];
+    if (atMs - lastT > this.staleMs) return 0;
+    const dt = lastT - s[1];
+    if (dt <= 0) return 0;
+    return ((s[s.length - 2] - s[0]) / dt) * 1000;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 6. Animation drivers (interruptible by construction)
+ * ──────────────────────────────────────────────────────────────────────── */
+
+const hasWindow = typeof window !== 'undefined';
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const raf = (fn) => (hasWindow && window.requestAnimationFrame ? window.requestAnimationFrame(fn) : setTimeout(() => fn(now()), 1000 / 60));
+const caf = (id) => (hasWindow && window.cancelAnimationFrame ? window.cancelAnimationFrame(id) : clearTimeout(id));
+
+function prefersReducedMotion() {
+  return hasWindow && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Drive a value with a spring.
+ *
+ *   const a = animate({ from: 0, to: 300, velocity: 1200, onUpdate: v => … });
+ *   a.retarget(0);   // changes its mind mid-flight, keeps its velocity
+ *   a.stop();        // returns { value, velocity } so a drag can take over
+ *
+ * Under prefers-reduced-motion the spring loses its bounce: the element still
+ * arrives where physics says it should, without the overshoot.
+ */
+function animate({
+  from = 0,
+  to = 1,
+  velocity = 0,
+  spring = SPRINGS.smooth,
+  onUpdate = () => {},
+  onComplete = () => {},
+  restDelta = 0.05,
+  restSpeed = 2,
+  respectReducedMotion = true,
+} = {}) {
+  let s = spring;
+  if (respectReducedMotion && prefersReducedMotion() && s.bounce > 0) s = springFromBounce(s.duration, 0);
+
+  let origin = from;
+  let target = to;
+  let v0 = velocity;
+  let t0 = now();
+  let current = { value: from, velocity };
+  let frame = 0;
+  let done = false;
+  let resolve;
+  const finished = new Promise((r) => (resolve = r));
+
+  const tick = () => {
+    if (done) return;
+    const t = (now() - t0) / 1000;
+    current = springAt(t, { from: origin, to: target, velocity: v0, spring: s });
+    const resting = Math.abs(current.value - target) <= restDelta && Math.abs(current.velocity) <= restSpeed;
+    if (resting) {
+      current = { value: target, velocity: 0 };
+      done = true;
+      onUpdate(target, 0);
+      onComplete(target);
+      resolve(true);
+      return;
+    }
+    onUpdate(current.value, current.velocity);
+    frame = raf(tick);
+  };
+  frame = raf(tick);
+
+  const sync = () => {
+    if (!done) current = springAt((now() - t0) / 1000, { from: origin, to: target, velocity: v0, spring: s });
+    return current;
+  };
+
+  return {
+    finished,
+    get value() {
+      return sync().value;
+    },
+    get velocity() {
+      return sync().velocity;
+    },
+    get target() {
+      return target;
+    },
+    get done() {
+      return done;
+    },
+    /** Head somewhere else without losing momentum. */
+    retarget(newTo, { velocity: newVelocity, spring: newSpring } = {}) {
+      const live = sync();
+      origin = live.value;
+      v0 = newVelocity ?? live.velocity;
+      target = newTo;
+      t0 = now();
+      if (newSpring) s = newSpring;
+      if (done) {
+        done = false;
+        frame = raf(tick);
+      }
+      return this;
+    },
+    /** Freeze where it is. Hand the returned state to whatever takes over. */
+    stop() {
+      const live = sync();
+      if (!done) {
+        done = true;
+        caf(frame);
+        resolve(false);
+      }
+      return live;
+    },
+  };
+}
+
+/**
+ * Glide with momentum, then settle. If the glide would leave [min, max] it
+ * hands its remaining velocity to a spring pulling back to the edge, which is
+ * the bounce you feel at the end of a scroll.
+ */
+function decay({
+  from = 0,
+  velocity = 0,
+  decelerationRate = DECELERATION.normal,
+  min = -Infinity,
+  max = Infinity,
+  edgeSpring = SPRINGS.release,
+  onUpdate = () => {},
+  onComplete = () => {},
+  restSpeed = 4,
+} = {}) {
+  const t0 = now();
+  let current = { value: from, velocity };
+  let frame = 0;
+  let done = false;
+  let handoff = null;
+
+  const tick = () => {
+    if (done) return;
+    current = decayAt((now() - t0) / 1000, { from, velocity, decelerationRate });
+    const edge = current.value < min ? min : current.value > max ? max : null;
+    if (edge !== null) {
+      handoff = animate({ from: current.value, to: edge, velocity: current.velocity, spring: edgeSpring, onUpdate, onComplete });
+      return;
+    }
+    onUpdate(current.value, current.velocity);
+    if (Math.abs(current.velocity) < restSpeed) {
+      done = true;
+      onComplete(current.value);
+      return;
+    }
+    frame = raf(tick);
+  };
+  frame = raf(tick);
+
+  return {
+    get value() {
+      return handoff ? handoff.value : current.value;
+    },
+    get velocity() {
+      return handoff ? handoff.velocity : current.velocity;
+    },
+    stop() {
+      if (handoff) return handoff.stop();
+      done = true;
+      caf(frame);
+      return current;
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 7. draggable(): the two-phase gesture in one place
+ *
+ *   Finger down → the element IS the finger. No easing, no spring, 1:1.
+ *   Finger up   → physics finishes the thought, starting at release velocity.
+ *
+ * Handles: grab offset, catch-mid-flight, tap-vs-drag slop, pointer capture,
+ * second-finger protection, rubber-banding, momentum projection, snapping,
+ * and swallowing the click that would otherwise follow a drag.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {HTMLElement} el
+ * @param {object} o
+ * @param {'x'|'y'} [o.axis='y']
+ * @param {[number, number]|(() => [number, number])} [o.bounds]  resting range; outside it rubber-bands.
+ *        Pass a function when the range depends on layout, so it survives a resize.
+ * @param {number[]|(() => number[])|null} [o.snap]  rest only on these values
+ * @param {number} [o.initial=0]
+ * @param {number} [o.slop=4]                px of movement before a press becomes a drag
+ * @param {object} [o.spring]                spring used after release
+ * @param {HTMLElement} [o.handle=el]        element that receives the pointer
+ * @param {(value:number, state:{dragging:boolean, velocity:number})=>void} [o.onUpdate]
+ * @param {(e:{value:number, velocity:number, projected:number, target:number})=>number|void} [o.onRelease]
+ *        return a number to override where it settles
+ * @param {(target:number)=>void} [o.onSettle]
+ */
+function draggable(el, o = {}) {
+  const axis = o.axis ?? 'y';
+  const read = (v, fallback) => (typeof v === 'function' ? v() : v) ?? fallback;
+  const bounds = () => read(o.bounds, [-Infinity, Infinity]);
+  const handle = o.handle ?? el;
+  const slop = o.slop ?? 4;
+  const spring = o.spring ?? SPRINGS.release;
+  const render =
+    o.render ??
+    ((v) => {
+      el.style.transform = axis === 'y' ? `translate3d(0, ${v}px, 0)` : `translate3d(${v}px, 0, 0)`;
+    });
+  const tracker = new VelocityTracker();
+  const coord = (e) => (axis === 'y' ? e.clientY : e.clientX);
+  const dimension = () => {
+    const r = el.getBoundingClientRect();
+    return (axis === 'y' ? r.height : r.width) || 1;
+  };
+
+  let value = o.initial ?? 0;
+  let anim = null;
+  let pointerId = null;
+  let dragging = false;
+  let caught = false;
+  let startPointer = 0;
+  let startValue = 0;
+  let suppressClick = false;
+
+  const emit = (v, state) => {
+    value = v;
+    render(v);
+    o.onUpdate?.(v, state);
+  };
+  emit(value, { dragging: false, velocity: 0 });
+
+  const animateTo = (target, { velocity = 0, spring: sp = spring } = {}) => {
+    anim?.stop();
+    anim = animate({
+      from: value,
+      to: target,
+      velocity,
+      spring: sp,
+      onUpdate: (v, vel) => emit(v, { dragging: false, velocity: vel }),
+      onComplete: (t) => o.onSettle?.(t),
+    });
+    return anim;
+  };
+
+  const onDown = (e) => {
+    if (pointerId !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    pointerId = e.pointerId;
+    // Catch it mid-flight: whatever it was doing, it stops being told what to do.
+    caught = !!anim && !anim.done;
+    if (caught) value = anim.stop().value;
+    dragging = false;
+    startPointer = coord(e);
+    startValue = value;
+    tracker.reset();
+    tracker.add(coord(e), e.timeStamp);
+  };
+
+  const onMove = (e) => {
+    if (e.pointerId !== pointerId) return;
+    const p = coord(e);
+    if (!dragging) {
+      if (Math.abs(p - startPointer) < slop) return;
+      dragging = true;
+      startPointer = p; // re-base so crossing the slop doesn't jump
+      startValue = value;
+      try {
+        handle.setPointerCapture(pointerId);
+      } catch {}
+      o.onStart?.();
+    }
+    tracker.add(p, e.timeStamp);
+    const raw = startValue + (p - startPointer);
+    const [min, max] = bounds();
+    emit(rubberbandClamp(raw, min, max, dimension()), { dragging: true, velocity: tracker.velocity(e.timeStamp) });
+  };
+
+  const onUp = (e) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    if (!dragging) {
+      // Caught mid-flight and let go without moving: don't leave it stranded between stops.
+      if (caught) settle(0);
+      caught = false;
+      return;
+    }
+    dragging = false;
+    caught = false;
+    suppressClick = true;
+    setTimeout(() => (suppressClick = false), 0);
+    settle(tracker.velocity(e.timeStamp));
+  };
+
+  const settle = (velocity) => {
+    const projected = value + project(velocity);
+    const snap = read(o.snap, null);
+    const [min, max] = bounds();
+    let target = snap?.length ? nearest(snap, projected) : clamp(projected, min, max);
+    const override = o.onRelease?.({ value, velocity, projected, target });
+    if (typeof override === 'number') target = override;
+    animateTo(target, { velocity });
+  };
+
+  const onClick = (e) => {
+    if (!suppressClick) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  handle.style.touchAction = o.touchAction ?? (axis === 'y' ? 'pan-x' : 'pan-y');
+  handle.addEventListener('pointerdown', onDown);
+  handle.addEventListener('pointermove', onMove);
+  handle.addEventListener('pointerup', onUp);
+  handle.addEventListener('pointercancel', onUp);
+  handle.addEventListener('click', onClick, true);
+
+  return {
+    get value() {
+      return value;
+    },
+    get dragging() {
+      return dragging;
+    },
+    /** Move programmatically (a button press): no velocity, so no bounce. */
+    animateTo,
+    set(v) {
+      anim?.stop();
+      emit(v, { dragging: false, velocity: 0 });
+    },
+    destroy() {
+      anim?.stop();
+      handle.removeEventListener('pointerdown', onDown);
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+      handle.removeEventListener('click', onClick, true);
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 8. Deciding on intent, not position
+ *
+ * A gesture ends where the finger stopped; the person meant where it was
+ * going. Commit on the projection.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Where a slider/swipe would be a moment after release, as a 0–1 fraction of
+ * its track:  (distance + lookahead × speed) ÷ track
+ *
+ * Compare the result against a commit threshold. A slow, deliberate drag has
+ * to physically reach it; a confident flick gets there on momentum. Raise the
+ * threshold for consequential actions (≈0.85 for "power off"), lower it for
+ * harmless ones (≈0.5).
+ */
+function projectedProgress(distance, velocity, track, lookahead = 0.3) {
+  if (!(track > 0)) return 0;
+  return (distance + lookahead * velocity) / track;
+}
+
+/**
+ * A threshold that learns from hesitation. While `dwelling` is true it moves
+ * a fraction of the way toward `ceiling` on every update; otherwise it falls
+ * back toward `floor`. Use it when one gesture has two meanings separated by
+ * a pause (flick = go home, pause = show switcher): the longer someone
+ * lingers, the more clearly they mean the second, so the easier it gets.
+ */
+function adaptiveThreshold({ floor = 51, ceiling = 134, rate = 0.2 } = {}) {
+  let value = floor;
+  return {
+    get value() {
+      return value;
+    },
+    update(dwelling) {
+      value += ((dwelling ? ceiling : floor) - value) * rate;
+      return value;
+    },
+    reset() {
+      value = floor;
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 9. Calm readouts
+ *
+ * Raw measurements are noisy: they jitter, dip and recover. A number on
+ * screen that does the same reads as a broken product. Filter what is
+ * displayed so it moves in small, orderly steps, and (where the truth only
+ * goes one way) never backtracks.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {object} o
+ * @param {number} [o.maxChange=1]      largest step the displayed value may take
+ * @param {number} [o.intervalMs=1000]  at most one step per interval
+ * @param {'down'|'up'|null} [o.monotonic=null]  refuse to move the other way
+ * @returns {(raw:number, nowMs?:number)=>number} feed it raw values, show its output
+ */
+function displayFilter({ maxChange = 1, intervalMs = 1000, monotonic = null } = {}) {
+  let shown;
+  let lastStep = -Infinity;
+  return (raw, t = now()) => {
+    if (shown === undefined) {
+      shown = raw;
+      lastStep = t;
+      return shown;
+    }
+    if (t - lastStep < intervalMs) return shown;
+    let delta = clamp(raw - shown, -maxChange, maxChange);
+    if (monotonic === 'down' && delta > 0) delta = 0;
+    if (monotonic === 'up' && delta < 0) delta = 0;
+    if (delta !== 0) {
+      shown += delta;
+      lastStep = t;
+    }
+    return shown;
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 10. Idle motion that looks alive: jiggle
+ *
+ * One looping animation on every element looks like a machine, because
+ * everything moves in step. Life comes from three things:
+ *   1. several independent motions (x, y, tilt) on slightly different clocks,
+ *      so the combination takes many minutes to repeat;
+ *   2. a random starting point per element, so no two are ever in sync;
+ *   3. tilt divided by the element's size, so a big tile moves its edges
+ *      about as far as a small one instead of swinging wildly.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/** Half-periods in ms. Close to one another, deliberately not equal. */
+const JIGGLE = Object.freeze({ xMs: 134, yMs: 142, tiltMs: 128, shift: 0.4, tiltDeg: 1.72 });
+
+/**
+ * Start jiggling an element (edit mode, "something here can be rearranged").
+ * Runs on the compositor via the Web Animations API.
+ *
+ * @param {Element} el
+ * @param {object} [o]
+ * @param {number} [o.size=1]      size in grid units; tilt is divided by it
+ * @param {number} [o.amount=1]    overall intensity
+ * @returns {() => void} stop
+ */
+function jiggle(el, { size = 1, amount = 1 } = {}) {
+  if (typeof el?.animate !== 'function' || prefersReducedMotion()) return () => {};
+  const phase = () => -Math.random() * 1000; // negative delay = start mid-cycle
+  const base = { direction: 'alternate', iterations: Infinity, easing: 'ease-in-out', composite: 'add' };
+  const shift = JIGGLE.shift * amount;
+  const tilt = (JIGGLE.tiltDeg * amount) / Math.max(size, 1);
+  const running = [
+    el.animate({ translate: [`${-shift}px 0`, `${shift}px 0`] }, { ...base, duration: JIGGLE.xMs, delay: phase() }),
+    el.animate({ translate: [`0 ${-shift}px`, `0 ${shift}px`] }, { ...base, duration: JIGGLE.yMs, delay: phase() }),
+    el.animate({ rotate: [`${-tilt}deg`, `${tilt}deg`] }, { ...base, duration: JIGGLE.tiltMs, delay: phase() }),
+  ];
+  return () => running.forEach((a) => a.cancel());
+}
+
+return { springFromBounce, springFromPhysical, SPRINGS, springAt, settleTime, springToCSS, rubberband, rubberbandClamp, DECELERATION, project, decayAt, nearest, VelocityTracker, prefersReducedMotion, animate, decay, draggable, projectedProgress, adaptiveThreshold, displayFilter, JIGGLE, jiggle };
+})();
+      const Feedback = (() => {
+/**
+ * second-nature · feedback.js
+ *
+ * One vocabulary of feedback, three senses.
+ *
+ *   feedback.play('selection')   // a detent: picker tick, segment change
+ *   feedback.play('light')       // impact: a small thing lands
+ *   feedback.play('success')     // notification: a task finished well
+ *
+ * Haptics play where the platform exposes them: the Vibration API, which as of
+ * December 2026 is in Chromium browsers only (Chrome, Edge, Opera, Samsung
+ * Internet; in practice Android phones). Firefox removed it in version 129 and
+ * Safari never shipped it, so on iOS and in Firefox the same call falls
+ * back to sound if you have enabled it, and the visual response you built
+ * carries the rest. Sound is OFF by default: a web page that makes noise
+ * uninvited has broken trust before it has earned any.
+ *
+ * The names follow Apple's feedback generators so one design language maps
+ * across platforms:
+ *   selection                       → UISelectionFeedbackGenerator
+ *   light · medium · heavy · soft · rigid → UIImpactFeedbackGenerator
+ *   success · warning · error       → UINotificationFeedbackGenerator
+ */
+
+/** vibrate: ms or [on, off, on…]. tone: [frequency Hz, duration s, gain 0–1, delay s][] */
+const VOCABULARY = {
+  selection: { vibrate: 6, tones: [[1800, 0.012, 0.35, 0]] },
+  light: { vibrate: 10, tones: [[1250, 0.018, 0.45, 0]] },
+  medium: { vibrate: 16, tones: [[880, 0.026, 0.6, 0]] },
+  heavy: { vibrate: 28, tones: [[520, 0.04, 0.8, 0]] },
+  soft: { vibrate: 14, tones: [[620, 0.05, 0.4, 0]] },
+  rigid: { vibrate: 8, tones: [[2200, 0.01, 0.55, 0]] },
+  success: {
+    vibrate: [10, 70, 18],
+    tones: [
+      [880, 0.07, 0.5, 0],
+      [1320, 0.11, 0.5, 0.085],
+    ],
+  },
+  warning: {
+    vibrate: [16, 110, 16],
+    tones: [
+      [740, 0.08, 0.5, 0],
+      [740, 0.08, 0.5, 0.13],
+    ],
+  },
+  error: {
+    vibrate: [24, 60, 24, 60, 32],
+    tones: [
+      [520, 0.07, 0.6, 0],
+      [390, 0.14, 0.6, 0.09],
+    ],
+  },
+};
+
+function createFeedback(options = {}) {
+  const config = { haptics: true, sound: false, volume: 0.5, minIntervalMs: 28, ...options };
+  let ctx = null;
+  let lastAt = 0;
+
+  const audio = () => {
+    if (typeof window === 'undefined') return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) ctx = new AC({ latencyHint: 'interactive' });
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  };
+
+  const tone = (ac, [frequency, duration, gain, delay]) => {
+    const t = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const amp = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(frequency, t);
+    // A click, not a beep: instant attack, exponential fall, slight pitch drop.
+    osc.frequency.exponentialRampToValueAtTime(frequency * 0.86, t + duration);
+    const peak = Math.max(0.0001, gain * config.volume * 0.12);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(peak, t + 0.002);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(amp).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  };
+
+  return {
+    /** Names you can play. */
+    types: Object.keys(VOCABULARY),
+
+    configure(next) {
+      Object.assign(config, next);
+      return this;
+    },
+
+    get config() {
+      return { ...config };
+    },
+
+    /**
+     * Fire on the frame the visual change happens, from inside the user's
+     * gesture handler: late feedback reads as a different event.
+     */
+    play(type = 'light') {
+      const entry = VOCABULARY[type];
+      if (!entry) return false;
+
+      // Rapid ticks blur into a buzz; drop the ones nobody could tell apart.
+      const t = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (t - lastAt < config.minIntervalMs) return false;
+      lastAt = t;
+
+      let played = false;
+      // Browsers only allow vibration after the person has interacted with the page.
+      const active = typeof navigator !== 'undefined' && (navigator.userActivation ? navigator.userActivation.hasBeenActive : true);
+      if (config.haptics && active && typeof navigator.vibrate === 'function') {
+        try {
+          played = navigator.vibrate(entry.vibrate) || played;
+        } catch {}
+      }
+      if (config.sound) {
+        const ac = audio();
+        if (ac) {
+          for (const spec of entry.tones) tone(ac, spec);
+          played = true;
+        }
+      }
+      return played;
+    },
+  };
+}
+
+/** A shared instance for the common case. */
+const feedback = createFeedback();
+
+/**
+ * Controller rumble for games and TV interfaces (Gamepad API).
+ * `weak` is the high-frequency motor (texture, UI ticks), `strong` the
+ * low-frequency one (impacts). Keep UI rumble short and weak; save strong for
+ * things that would be heavy in the world.
+ */
+function rumble(gamepad, { durationMs = 30, weak = 0.4, strong = 0 } = {}) {
+  const actuator = gamepad?.vibrationActuator;
+  if (!actuator?.playEffect) return Promise.resolve(false);
+  return actuator
+    .playEffect('dual-rumble', { duration: durationMs, weakMagnitude: weak, strongMagnitude: strong })
+    .then(() => true)
+    .catch(() => false);
+}
+
+return { createFeedback, feedback, rumble };
+})();
+      const Scroll = (() => {
+/**
+ * second-nature · scroll.js
+ *
+ * Scrolling that stays native: the platform keeps its own inertia, rubber-banding, scroll
+ * anchoring and assistive-technology support, and this file only adds what scrolling lacks.
+ * Styles are in scroll.css. Built on physics.js and feedback.js. Zero other dependencies.
+ *
+ *   virtualList(el, { count, itemSize | estimateSize, render })   10,000 rows, about 30 in the DOM; focus and position kept
+ *   snapCarousel(track, { prev, next, indicators })               scroll-snap slides with buttons, dots and native keys
+ *   collapsingHeader(header, { distance })                        a large title that folds into the bar as the page scrolls
+ *   pullToRefresh(el, { onRefresh, button })                      touch pull with resistance, and a button for everyone else
+ *   rememberScroll(el, key)                                       save and restore a scroll position across navigations
+ *   frameMonitor({ onUpdate })                                    measured refresh rate and late frames, for development
+ *
+ * What this file never does, and why:
+ *   - It never sets `scroll-behavior` and never intercepts wheel or touch events to fake
+ *     smoothness. `scroll-behavior: smooth` changes only programmatic and navigation scrolls,
+ *     never the wheel, touch or the scrollbar, and the browser picks its duration and easing
+ *     (MDN, scroll-behavior). Scripted "smooth scroll" replaces native scrolling instead: the
+ *     best-known library, Lenis (README, version 1.3.30), states its own limits, among them a
+ *     60 fps cap in Safari (30 fps in Low Power Mode), no smoothing over iframes, extra set-up for
+ *     nested scrollers and no CSS scroll-snap. On a 120 Hz display that is half the frames the
+ *     native scroll would have drawn, plus a script between the finger and the page.
+ *     Programmatic scrolls here pass `behavior` per call: 'smooth', or 'auto' under
+ *     prefers-reduced-motion.
+ *   - Every scroll, wheel and touch listener is passive. A listener that might cancel the event
+ *     makes the browser wait for it before scrolling; a passive one cannot cancel it, so the
+ *     scroll starts at once (MDN, addEventListener).
+ *   - Work driven by scroll position is batched into one requestAnimationFrame, and motion is
+ *     timed from the frame's own timestamp, which all callbacks in a frame share (MDN,
+ *     requestAnimationFrame). Where CSS can do the work (scroll-snap, scroll-driven animations),
+ *     CSS does it.
+ *
+ * Browser support, as of December 2026 (MDN browser-compat-data, read 3 December 2026):
+ * scroll-driven animations in Chrome 115, Safari 26, Firefox 159 (a script stands in elsewhere);
+ * scrollend in Chrome 114, Firefox 109, Safari 26.2 (a timer stands in elsewhere). Scroll
+ * anchoring is Baseline 2026 (MDN, via research J). The long-animation-frame entry type used by
+ * frameMonitor() is Chromium only (not re-checked); without it the monitor counts late frames alone.
+ *
+ * The pure helpers at the top have no DOM and are tested in tests/scroll.test.mjs.
+ * Checked in Chromium on a desktop only: pull to refresh and the carousel on real phones are untested.
+ */
+
+const { prefersReducedMotion, rubberband } = Physics;
+const { feedback: defaultFeedback } = Feedback;
+const hasDOM = typeof document !== 'undefined';
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+/* ── Pure helpers (no DOM; tested in tests/scroll.test.mjs) ──────────────── */
+
+/**
+ * Which rows of a fixed-height list to draw. `end` is exclusive. `first` and `last` are the
+ * rows actually in view; `overscan` rows either side are drawn too, so a fast scroll does not
+ * show blank space before the next frame fills it.
+ *   fixedWindow({ scrollTop: 1000, viewport: 400, itemSize: 40, count: 10000, overscan: 5 })
+ *   → { start: 20, end: 40, first: 25, last: 34, offset: 800, total: 400000 }
+ */
+function fixedWindow({ scrollTop, viewport, itemSize, count, overscan = 6 }) {
+  if (!(count > 0) || !(itemSize > 0)) return { start: 0, end: 0, first: 0, last: -1, offset: 0, total: 0 };
+  const top = clamp(scrollTop, 0, Math.max(0, count * itemSize - viewport));
+  const first = clamp(Math.floor(top / itemSize), 0, count - 1);
+  const last = clamp(Math.ceil((top + viewport) / itemSize) - 1, first, count - 1);
+  const start = Math.max(0, first - overscan);
+  return { start, end: Math.min(count, last + 1 + overscan), first, last, offset: start * itemSize, total: count * itemSize };
+}
+
+/** Running offsets: result[i] is where row i starts, result[n] the total height. */
+function prefixSums(sizes) {
+  const out = new Float64Array(sizes.length + 1);
+  for (let i = 0; i < sizes.length; i++) out[i + 1] = out[i] + sizes[i];
+  return out;
+}
+
+/** The row under a position: the largest i with offsets[i] <= y. Binary search, O(log n). */
+function indexAt(offsets, y) {
+  const n = offsets.length - 1;
+  if (n <= 0) return 0;
+  let lo = 0;
+  let hi = n - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (offsets[mid] <= y) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+/** fixedWindow() for rows of different heights, from prefixSums() offsets. */
+function variableWindow({ scrollTop, viewport, offsets, overscan = 6 }) {
+  const count = offsets.length - 1;
+  if (count <= 0) return { start: 0, end: 0, first: 0, last: -1, offset: 0, total: 0 };
+  const total = offsets[count];
+  const top = clamp(scrollTop, 0, Math.max(0, total - viewport));
+  const first = indexAt(offsets, top);
+  const last = Math.max(first, indexAt(offsets, Math.max(top, top + viewport - 0.5)));
+  const start = Math.max(0, first - overscan);
+  return { start, end: Math.min(count, last + 1 + overscan), first, last, offset: offsets[start], total };
+}
+
+/**
+ * Heights of rows that are measured as they appear. Unmeasured rows count at `estimate`.
+ * set() returns how far the row's bottom edge moved, so a list can keep what the person is
+ * reading still when a row above it turns out taller or shorter than guessed.
+ */
+class SizeCache {
+  constructor(count, estimate = 48) {
+    this.estimate = estimate;
+    this.sizes = new Float64Array(count).fill(estimate);
+    this.dirty = true;
+    this._offsets = null;
+  }
+  get count() {
+    return this.sizes.length;
+  }
+  get offsets() {
+    if (this.dirty) {
+      this._offsets = prefixSums(this.sizes);
+      this.dirty = false;
+    }
+    return this._offsets;
+  }
+  get total() {
+    return this.offsets[this.count];
+  }
+  get(i) {
+    return this.sizes[i];
+  }
+  /** Record a measured height; returns the change in px (0 when nothing changed). */
+  set(i, size) {
+    const delta = size - this.sizes[i];
+    if (Math.abs(delta) < 0.5) return 0;
+    this.sizes[i] = size;
+    this.dirty = true;
+    return delta;
+  }
+  /** Grow or shrink the list, keeping known heights. */
+  resize(count) {
+    const next = new Float64Array(count).fill(this.estimate);
+    next.set(this.sizes.subarray(0, Math.min(count, this.sizes.length)));
+    this.sizes = next;
+    this.dirty = true;
+  }
+}
+
+/**
+ * How far to move scrollTop after rows were measured, so the row at `anchor` stays where the
+ * person sees it: the sum of the changes above it. Browsers do this themselves for ordinary
+ * content (scroll anchoring); a virtual list positions rows with transforms, which anchoring
+ * ignores, so it does it here and opts out of the browser's with overflow-anchor: none.
+ *   anchorShift([[2, +20], [7, -4], [30, +10]], 10) → 16
+ */
+function anchorShift(changes, anchor) {
+  let shift = 0;
+  for (const [index, delta] of changes) if (index < anchor) shift += delta;
+  return shift;
+}
+
+/** The scrollTop that brings row [top, top + size) into a viewport, or null if it is already in. */
+function revealOffset(top, size, scrollTop, viewport, align = 'auto') {
+  if (align === 'start') return top;
+  if (align === 'center') return top - (viewport - size) / 2;
+  if (align === 'end') return top + size - viewport;
+  if (top < scrollTop) return top;
+  if (top + size > scrollTop + viewport) return top + size - viewport;
+  return null;
+}
+
+/** The index of the snap position nearest `value`. */
+function nearestIndex(positions, value) {
+  let best = 0;
+  for (let i = 1; i < positions.length; i++) if (Math.abs(positions[i] - value) < Math.abs(positions[best] - value)) best = i;
+  return best;
+}
+
+/** How far a header has collapsed: 0 open, 1 folded, over `distance` px of scroll. */
+function collapseProgress(scrollTop, distance) {
+  return distance > 0 ? clamp(scrollTop / distance, 0, 1) : scrollTop > 0 ? 1 : 0;
+}
+
+/**
+ * Where a collapsing header should come to rest when scrolling stops between open and folded:
+ * the nearer end, or null when it is already at one (or past the header).
+ */
+function settleTarget(scrollTop, distance) {
+  if (scrollTop <= 0 || scrollTop >= distance) return null;
+  return scrollTop < distance / 2 ? 0 : distance;
+}
+
+/**
+ * The pull a person sees for a finger travel of `dy`: 1:1 up to `threshold`, then resisting,
+ * so it always gives a little and never runs away (rubberband() from physics.js).
+ *   pullDistance(40, 64) → 40      pullDistance(200, 64) → about 111
+ */
+function pullDistance(dy, threshold = 64, range = threshold * 2) {
+  if (dy <= 0) return 0;
+  return dy <= threshold ? dy : threshold + rubberband(dy - threshold, range);
+}
+
+/** Common display refresh rates, in Hz (24 for ProMotion's floor, WWDC21 10147; 144 per MDN). */
+const REFRESH_RATES = Object.freeze([24, 30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 240]);
+
+/** A measured frame interval to the nearest common refresh rate, if within 4%; otherwise the measured rate. */
+function nominalRate(intervalMs) {
+  if (!(intervalMs > 0)) return 0;
+  const hz = 1000 / intervalMs;
+  const near = REFRESH_RATES.reduce((a, b) => (Math.abs(b - hz) < Math.abs(a - hz) ? b : a));
+  return Math.abs(near - hz) / near <= 0.04 ? near : Math.round(hz);
+}
+
+/**
+ * What a run of frame intervals (ms between requestAnimationFrame timestamps) says.
+ * The display's rate comes from the median interval, which ignores the slow frames being
+ * counted. A frame is late when it took more than 1.5 budgets, so at least one refresh went
+ * by with nothing new; `dropped` estimates how many refreshes were missed in all.
+ *   frameStats([8.3, 8.4, 8.3, 25, 8.3]) → { hz: 120, late: 1, dropped: 2, … }
+ */
+function frameStats(intervals) {
+  const list = intervals.filter((x) => x > 0);
+  if (!list.length) return { hz: 0, measuredHz: 0, fps: 0, frames: 0, late: 0, dropped: 0, worstMs: 0, medianMs: 0, budgetMs: 0 };
+  const sorted = [...list].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  const medianMs = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const hz = nominalRate(medianMs);
+  const budgetMs = hz ? 1000 / hz : medianMs;
+  let late = 0;
+  let dropped = 0;
+  for (const x of list) {
+    if (x > budgetMs * 1.5) late++;
+    dropped += Math.max(0, Math.round(x / budgetMs) - 1);
+  }
+  const sum = list.reduce((a, b) => a + b, 0);
+  return { hz, measuredHz: 1000 / medianMs, fps: (list.length * 1000) / sum, frames: list.length, late, dropped, worstMs: sorted[sorted.length - 1], medianMs, budgetMs };
+}
+
+/** A saved scroll position, checked: { top, left } or null for anything else. */
+function readScrollRecord(text) {
+  try {
+    const v = JSON.parse(text);
+    return Number.isFinite(v?.top) && Number.isFinite(v?.left) ? { top: v.top, left: v.left, ...(Number.isInteger(v.index) ? { index: v.index, offset: Number(v.offset) || 0 } : {}) } : null;
+  } catch {
+    return null;
+  }
+}
+
+/* ── Shared plumbing ─────────────────────────────────────────────────────── */
+
+const PASSIVE = { passive: true };
+function listen(target, handlers, options) {
+  for (const [type, fn] of Object.entries(handlers)) target.addEventListener(type, fn, options);
+  return () => {
+    for (const [type, fn] of Object.entries(handlers)) target.removeEventListener(type, fn, options);
+  };
+}
+const behaviour = () => (prefersReducedMotion() ? 'auto' : 'smooth');
+const isRTL = (el) => getComputedStyle(el).direction === 'rtl';
+
+/** Run `fn` at most once a frame, with the frame's timestamp. */
+function perFrame(fn) {
+  let id = 0;
+  const run = (t) => {
+    id = 0;
+    fn(t);
+  };
+  const schedule = () => {
+    if (!id) id = requestAnimationFrame(run);
+  };
+  schedule.cancel = () => {
+    cancelAnimationFrame(id);
+    id = 0;
+  };
+  return schedule;
+}
+
+/** Call `fn` when scrolling on `target` stops: scrollend where it exists, otherwise a quiet 120 ms. */
+function onScrollEnd(target, fn) {
+  if ('onscrollend' in window) return listen(target, { scrollend: fn });
+  let timer = 0;
+  const off = listen(target, { scroll: () => { clearTimeout(timer); timer = setTimeout(fn, 120); } }, PASSIVE);
+  return () => {
+    clearTimeout(timer);
+    off();
+  };
+}
+
+let liveRegion = null;
+function announce(message) {
+  if (!hasDOM) return;
+  if (!liveRegion?.isConnected) {
+    liveRegion = document.createElement('div');
+    liveRegion.className = 'sn-scroll-sr';
+    liveRegion.setAttribute('role', 'status');
+    liveRegion.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+    document.body.append(liveRegion);
+  }
+  const region = liveRegion;
+  region.textContent = '';
+  requestAnimationFrame(() => {
+    region.textContent = message;
+  });
+}
+
+/* ── virtualList ─────────────────────────────────────────────────────────── */
+
+/**
+ * A long list that draws only the rows in view, plus `overscan` either side.
+ *
+ *   virtualList(el, { count: 10000, itemSize: 56, render: (i, row) => { row.textContent = names[i]; } })
+ *   virtualList(el, { count, estimateSize: 72, render })     rows measure themselves
+ *
+ * `el` is the scroller: give it a height (scroll.css: .sn-vlist). Rows are role="listitem" with
+ * aria-posinset and aria-setsize, so a screen reader hears "row 4,021 of 10,000" although only
+ * thirty exist. One row is in the tab order; Up and Down, Page Up and Down, Home and End move
+ * through all of them, and the focused row is never recycled, so focus survives any scroll.
+ * Variable rows are measured with ResizeObserver; when a row above the first visible one
+ * changes height, scrollTop moves by the difference, so the content under the eye stays put.
+ * `render(i, row)` fills a row; rows are reused, so it must set everything it uses.
+ */
+function virtualList(el, { count, itemSize = 0, estimateSize = 48, overscan = 6, render, label = null, onActivate = null } = {}) {
+  const fixed = itemSize > 0;
+  let n = count;
+  const sizes = fixed ? null : new SizeCache(n, estimateSize);
+  const before = { className: el.className, children: [...el.childNodes], label: el.getAttribute('aria-label') };
+  el.classList.add('sn-vlist');
+  const inner = document.createElement('div');
+  inner.className = 'sn-vlist-inner';
+  inner.setAttribute('role', 'list');
+  if (label) inner.setAttribute('aria-label', label);
+  el.replaceChildren(inner);
+
+  const rows = new Map(); // index → node
+  const pool = [];
+  let active = 0;
+  let windowNow = { start: 0, end: 0, first: 0, last: -1 };
+  const topOf = (i) => (fixed ? i * itemSize : sizes.offsets[i]);
+  const sizeOf = (i) => (fixed ? itemSize : sizes.get(i));
+  const total = () => (fixed ? n * itemSize : sizes.total);
+
+  const measure = fixed
+    ? null
+    : new ResizeObserver((entries) => {
+        const changes = [];
+        for (const entry of entries) {
+          const i = Number(entry.target.dataset.index);
+          if (!(i < n)) continue;
+          const h = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
+          const d = sizes.set(i, h);
+          if (d) changes.push([i, d]);
+        }
+        if (!changes.length) return;
+        const shift = anchorShift(changes, windowNow.first);
+        if (shift && el.scrollTop > 0) el.scrollTop += shift; // keep what is being read in place
+        update();
+      });
+
+  function place(node, i) {
+    node.style.transform = `translateY(${topOf(i)}px)`;
+    node.tabIndex = i === active ? 0 : -1;
+  }
+  function insertInOrder(node, i) {
+    // Insert without moving existing rows, so the focused one is never detached.
+    let after = null;
+    for (const child of inner.children) {
+      if (Number(child.dataset.index) > i) {
+        after = child;
+        break;
+      }
+    }
+    inner.insertBefore(node, after);
+  }
+  function update() {
+    const w = fixed
+      ? fixedWindow({ scrollTop: el.scrollTop, viewport: el.clientHeight, itemSize, count: n, overscan })
+      : variableWindow({ scrollTop: el.scrollTop, viewport: el.clientHeight, offsets: sizes.offsets, overscan });
+    windowNow = w;
+    inner.style.blockSize = `${total()}px`;
+    const focusedRow = inner.contains(document.activeElement) ? document.activeElement.closest('.sn-vlist-row') : null;
+    const focused = focusedRow ? Number(focusedRow.dataset.index) : null;
+    for (const [i, node] of rows) {
+      if ((i < w.start || i >= w.end) && i !== focused) {
+        rows.delete(i);
+        measure?.unobserve(node);
+        node.remove();
+        pool.push(node);
+      }
+    }
+    for (let i = w.start; i < w.end; i++) {
+      let node = rows.get(i);
+      if (!node) {
+        node = pool.pop() ?? document.createElement('div');
+        node.className = 'sn-vlist-row';
+        node.setAttribute('role', 'listitem');
+        node.dataset.index = String(i);
+        node.setAttribute('aria-posinset', String(i + 1));
+        node.setAttribute('aria-setsize', String(n));
+        if (fixed) node.style.blockSize = `${itemSize}px`;
+        render(i, node);
+        insertInOrder(node, i);
+        rows.set(i, node);
+        measure?.observe(node);
+      }
+      place(node, i);
+    }
+    if (focused !== null && rows.has(focused)) place(rows.get(focused), focused);
+  }
+  const schedule = perFrame(update);
+
+  function scrollToIndex(i, { align = 'auto', behavior = 'auto' } = {}) {
+    const index = clamp(i, 0, n - 1);
+    const target = revealOffset(topOf(index), sizeOf(index), el.scrollTop, el.clientHeight, align);
+    if (target !== null) el.scrollTo({ top: target, behavior: behavior === 'smooth' ? behaviour() : 'auto' });
+    update();
+  }
+  function focusIndex(i) {
+    const index = clamp(i, 0, n - 1);
+    const previous = rows.get(active);
+    active = index;
+    if (previous) previous.tabIndex = -1;
+    scrollToIndex(index);
+    rows.get(index)?.focus({ preventScroll: true });
+  }
+
+  const offs = [
+    listen(el, { scroll: schedule }, PASSIVE),
+    listen(inner, {
+      focusin: (e) => {
+        const row = e.target.closest?.('.sn-vlist-row');
+        if (!row) return;
+        const i = Number(row.dataset.index);
+        if (i !== active) {
+          rows.get(active)?.setAttribute('tabindex', '-1');
+          active = i;
+          row.tabIndex = 0;
+        }
+      },
+      keydown: (e) => {
+        if (!e.target.classList?.contains('sn-vlist-row')) return;
+        const page = Math.max(1, windowNow.last - windowNow.first);
+        const to = { ArrowDown: active + 1, ArrowUp: active - 1, PageDown: active + page, PageUp: active - page, Home: 0, End: n - 1 }[e.key];
+        if (to !== undefined) {
+          e.preventDefault();
+          focusIndex(to);
+        } else if ((e.key === 'Enter' || e.key === ' ') && onActivate) {
+          e.preventDefault();
+          onActivate(active, rows.get(active));
+        }
+      },
+      click: (e) => {
+        const row = e.target.closest?.('.sn-vlist-row');
+        if (row && onActivate) onActivate(Number(row.dataset.index), row);
+      },
+    }),
+  ];
+  const resize = new ResizeObserver(schedule);
+  resize.observe(el);
+  update();
+
+  return {
+    scrollToIndex,
+    focusIndex,
+    get range() {
+      return { first: windowNow.first, last: windowNow.last };
+    },
+    /** Where the reading position is, as a row and an offset into it: restorable after heights change. */
+    get anchor() {
+      const i = windowNow.first;
+      return { index: i, offset: el.scrollTop - topOf(i) };
+    },
+    scrollToAnchor({ index, offset = 0 }) {
+      el.scrollTop = topOf(clamp(index, 0, n - 1)) + offset;
+      update();
+    },
+    /** New data: a new count, and every drawn row rendered again. */
+    refresh({ count: next = n } = {}) {
+      n = next;
+      sizes?.resize(n);
+      active = clamp(active, 0, Math.max(0, n - 1));
+      for (const [i, node] of rows) {
+        if (i < n) {
+          node.setAttribute('aria-setsize', String(n));
+          render(i, node);
+        }
+      }
+      update();
+    },
+    destroy() {
+      schedule.cancel();
+      offs.forEach((off) => off());
+      measure?.disconnect();
+      resize.disconnect();
+      el.className = before.className;
+      el.replaceChildren(...before.children);
+    },
+  };
+}
+
+/* ── snapCarousel ────────────────────────────────────────────────────────── */
+
+/**
+ * A row of slides on native scroll-snap. The browser does the scrolling, the momentum and the
+ * snapping; this adds previous and next buttons, indicator dots, the slide semantics and the
+ * current position.
+ *
+ *   snapCarousel(track, { prev: prevButton, next: nextButton, indicators: dotsContainer, label: 'Featured rooms' })
+ *
+ * `track` is the scroller; its children are the slides (scroll.css: .sn-carousel). Slides get
+ * role="group", aria-roledescription="slide" and a name "3 of 8" (WAI-ARIA APG carousel). The
+ * track is focusable, so arrow keys scroll it natively and the snap lands on the next slide;
+ * nothing is intercepted. The buttons move one slide, smoothly unless reduced motion is set, and
+ * are marked aria-disabled at the ends rather than disabled, so focus is never lost. Nothing
+ * rotates by itself.
+ */
+function snapCarousel(track, { prev = null, next = null, indicators = null, label = null, labels = {}, onChange = () => {} } = {}) {
+  const L = { slide: (i, n) => `${i} of ${n}`, goTo: (i, n) => `Slide ${i} of ${n}`, carousel: 'carousel', slideRole: 'slide', ...labels };
+  const slides = [...track.children];
+  const saved = ['tabindex', 'aria-label', 'aria-roledescription', 'role'].map((a) => [a, track.getAttribute(a)]);
+  track.classList.add('sn-carousel');
+  track.setAttribute('role', 'region');
+  track.setAttribute('aria-roledescription', L.carousel);
+  if (label) track.setAttribute('aria-label', label);
+  if (!track.hasAttribute('tabindex')) track.tabIndex = 0;
+  slides.forEach((s, i) => {
+    s.setAttribute('role', 'group');
+    s.setAttribute('aria-roledescription', L.slideRole);
+    s.setAttribute('aria-label', L.slide(i + 1, slides.length));
+  });
+
+  let current = -1;
+  const dots = indicators
+    ? slides.map((_, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sn-carousel-dot';
+        b.setAttribute('aria-label', L.goTo(i + 1, slides.length));
+        b.addEventListener('click', () => go(i));
+        indicators.append(b);
+        return b;
+      })
+    : [];
+
+  const padStart = () => parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+  const startEdge = (rect, rtl) => (rtl ? -rect.right : rect.left);
+  function measure() {
+    const rtl = isRTL(track);
+    const base = startEdge(track.getBoundingClientRect(), rtl) + padStart();
+    return slides.map((s) => startEdge(s.getBoundingClientRect(), rtl) - base);
+  }
+  function go(i) {
+    const index = clamp(i, 0, slides.length - 1);
+    const offsets = measure();
+    track.scrollBy({ left: isRTL(track) ? -offsets[index] : offsets[index], behavior: behaviour() });
+  }
+  function sync() {
+    const offsets = measure();
+    const index = nearestIndex(offsets, 0);
+    const max = track.scrollWidth - track.clientWidth;
+    const atStart = Math.abs(track.scrollLeft) <= 1;
+    const atEnd = Math.abs(track.scrollLeft) >= max - 1;
+    prev?.setAttribute('aria-disabled', String(atStart));
+    next?.setAttribute('aria-disabled', String(atEnd));
+    // At the very end, the last slide may not reach the start edge: it is still the current one.
+    const shown = atEnd && max > 0 ? slides.length - 1 : index;
+    if (shown === current) return;
+    current = shown;
+    dots.forEach((d, i) => (i === shown ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    onChange(shown);
+  }
+  const schedule = perFrame(sync);
+  const step = (delta) => (e) => {
+    if (e.currentTarget.getAttribute('aria-disabled') === 'true') return;
+    go(current + delta);
+  };
+  const offs = [listen(track, { scroll: schedule }, PASSIVE)];
+  if (prev) offs.push(listen(prev, { click: step(-1) }));
+  if (next) offs.push(listen(next, { click: step(1) }));
+  const resize = new ResizeObserver(schedule);
+  resize.observe(track);
+  sync();
+
+  return {
+    go,
+    get index() {
+      return current;
+    },
+    destroy() {
+      schedule.cancel();
+      offs.forEach((off) => off());
+      resize.disconnect();
+      dots.forEach((d) => d.remove());
+      for (const [a, v] of saved) v === null ? track.removeAttribute(a) : track.setAttribute(a, v);
+      track.classList.remove('sn-carousel');
+    },
+  };
+}
+
+/* ── collapsingHeader ────────────────────────────────────────────────────── */
+
+/**
+ * A large title that folds into the bar as content scrolls under it, tied to the scroll
+ * position rather than played on a timer. scroll.css drives it with a scroll-driven animation
+ * where the browser has them (off the main thread); elsewhere this sets --sn-collapse (0 to 1)
+ * from a passive scroll listener. When scrolling stops halfway, it settles open or folded
+ * (iOS-style; Apple's behaviour was not re-read for this file); not under reduced motion.
+ *
+ *   collapsingHeader(view, { distance: 52 })
+ *
+ * `view` holds the bar, the title and the content that scrolls under them, so the bar can
+ * stay stuck to the top for the whole length of the content (scroll.css: .sn-largetitle):
+ *   <div class="sn-largetitle">
+ *     <div class="sn-largetitle-bar"><span class="sn-largetitle-small" aria-hidden="true">Inbox</span></div>
+ *     <h1 class="sn-largetitle-title">Inbox</h1>
+ *     …content…
+ *   </div>
+ * The h1 stays the heading throughout; the small copy is decoration.
+ * `scroller`: the scrolling element, or null for the page.
+ */
+function collapsingHeader(header, { scroller = null, distance = 52, settle = true } = {}) {
+  header.classList.add('sn-largetitle');
+  header.style.setProperty('--sn-collapse-distance', `${distance}px`);
+  const source = scroller ?? document.scrollingElement;
+  const target = scroller ?? document;
+  const native = typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline: scroll()');
+  const offs = [];
+  let schedule = null;
+  if (!native) {
+    header.dataset.fallback = '';
+    schedule = perFrame(() => header.style.setProperty('--sn-collapse', collapseProgress(source.scrollTop, distance).toFixed(3)));
+    offs.push(listen(target, { scroll: schedule }, PASSIVE));
+    schedule();
+  }
+  if (settle) {
+    offs.push(
+      onScrollEnd(target, () => {
+        if (prefersReducedMotion()) return;
+        const to = settleTarget(source.scrollTop, distance);
+        if (to !== null) source.scrollTo({ top: to, behavior: 'smooth' });
+      }),
+    );
+  }
+  return {
+    destroy() {
+      schedule?.cancel();
+      offs.forEach((off) => off());
+      header.classList.remove('sn-largetitle');
+      delete header.dataset.fallback;
+      header.style.removeProperty('--sn-collapse');
+      header.style.removeProperty('--sn-collapse-distance');
+    },
+  };
+}
+
+/* ── pullToRefresh ───────────────────────────────────────────────────────── */
+
+/**
+ * Pull down at the top of a scroller to refresh: 1:1 to the threshold, resisting beyond it,
+ * a haptic as it arms, refresh on release (gestures.md §8). Touch only; the `button` you pass
+ * does the same for mouse, keyboard and switch users, and is not optional in spirit.
+ *
+ *   pullToRefresh(list, { onRefresh: () => fetchNew(), button: refreshButton })
+ *
+ * No touch event is ever cancelled. While the scroller is at its top, scroll.css sets
+ * `touch-action: pan-x pan-down` on it, so the browser keeps every upward drag (scrolling down)
+ * and hands the downward one to this code as pointer events; once scrolled, touch-action is
+ * normal again. `onRefresh` returns a promise; the indicator spins until it settles.
+ * Untested on real phones; whether iOS Safari honours the directional pan values was not
+ * checked, and where it does not, the button is the way.
+ */
+function pullToRefresh(el, { onRefresh = async () => {}, threshold = 64, button = null, labels = {}, feedback = defaultFeedback } = {}) {
+  const L = { pull: 'Pull to refresh', release: 'Release to refresh', refreshing: 'Refreshing', done: 'Up to date', ...labels };
+  const children = [...el.childNodes];
+  el.classList.add('sn-ptr');
+  const indicator = document.createElement('div');
+  indicator.className = 'sn-ptr-indicator';
+  indicator.setAttribute('aria-hidden', 'true');
+  indicator.innerHTML = '<svg class="sn-ptr-glyph" viewBox="0 0 24 24"><path class="sn-ptr-arrow" d="M12 5v13M6.5 12.5L12 18l5.5-5.5"/><circle class="sn-ptr-spinner" cx="12" cy="12" r="8" pathLength="1"/></svg><span class="sn-ptr-label"></span>';
+  const content = document.createElement('div');
+  content.className = 'sn-ptr-content';
+  content.append(...children);
+  el.replaceChildren(indicator, content);
+  const text = indicator.querySelector('.sn-ptr-label');
+
+  let state = 'idle';
+  let from = null;
+  const set = (next, pull = 0) => {
+    state = next;
+    el.dataset.state = next;
+    el.style.setProperty('--sn-pull', `${pull.toFixed(1)}px`);
+    el.style.setProperty('--sn-pull-progress', Math.min(1, pull / threshold).toFixed(3));
+    text.textContent = { idle: L.pull, pulling: L.pull, armed: L.release, refreshing: L.refreshing, done: L.done }[next];
+  };
+  const atTop = () => el.scrollTop <= 0;
+  const markTop = () => el.toggleAttribute('data-at-top', atTop());
+
+  async function refresh() {
+    if (state === 'refreshing') return;
+    set('refreshing', threshold);
+    el.setAttribute('aria-busy', 'true');
+    button?.setAttribute('aria-disabled', 'true');
+    announce(L.refreshing);
+    try {
+      await onRefresh();
+      set('done', threshold);
+      feedback.play('success');
+      announce(L.done);
+      await new Promise((r) => setTimeout(r, 600));
+    } finally {
+      el.removeAttribute('aria-busy');
+      button?.removeAttribute('aria-disabled');
+      set('idle', 0);
+    }
+  }
+
+  const offs = [
+    listen(el, { scroll: markTop }, PASSIVE),
+    listen(el, {
+      pointerdown: (e) => {
+        if (e.pointerType !== 'touch' || state !== 'idle' || !atTop()) return;
+        from = e.clientY;
+      },
+      pointermove: (e) => {
+        if (from === null) return;
+        const pull = pullDistance(e.clientY - from, threshold);
+        if (pull <= 0) return set('idle', 0);
+        const armed = pull >= threshold;
+        if (armed !== (state === 'armed')) feedback.play(armed ? 'rigid' : 'light');
+        set(armed ? 'armed' : 'pulling', pull);
+      },
+      pointerup: () => {
+        if (from === null) return;
+        from = null;
+        if (state === 'armed') refresh();
+        else set('idle', 0);
+      },
+      pointercancel: () => {
+        from = null;
+        if (state === 'pulling' || state === 'armed') set('idle', 0);
+      },
+    }),
+  ];
+  if (button) offs.push(listen(button, { click: () => button.getAttribute('aria-disabled') !== 'true' && refresh() }));
+  markTop();
+  set('idle', 0);
+
+  return {
+    refresh,
+    get state() {
+      return state;
+    },
+    destroy() {
+      offs.forEach((off) => off());
+      el.classList.remove('sn-ptr');
+      el.removeAttribute('data-state');
+      el.removeAttribute('data-at-top');
+      el.replaceChildren(...children);
+    },
+  };
+}
+
+/* ── rememberScroll ──────────────────────────────────────────────────────── */
+
+/**
+ * Keep a scroll position across reloads and back-and-forward navigations, for a scroller the
+ * browser does not restore itself (an inner panel, or a page whose content arrives late).
+ * Saves to sessionStorage on scroll (debounced) and on pagehide; restore() puts it back, once
+ * the content it refers to exists. Pass a virtual list as `list` to save the first row and the
+ * offset into it instead of pixels, which survives rows being measured differently next time.
+ * Storage can be blocked (private modes): then it does nothing, quietly.
+ *
+ *   const memory = rememberScroll(panel, 'orders');  …render…  memory.restore();
+ */
+function rememberScroll(el, key, { list = null, storage = null } = {}) {
+  const store = (() => {
+    try {
+      return storage ?? window.sessionStorage;
+    } catch {
+      return null;
+    }
+  })();
+  const id = `sn-scroll:${key}`;
+  const node = el === window || el === document ? document.scrollingElement : el;
+  let timer = 0;
+  const save = () => {
+    clearTimeout(timer);
+    const record = { top: node.scrollTop, left: node.scrollLeft, ...(list ? list.anchor : {}) };
+    try {
+      store?.setItem(id, JSON.stringify(record));
+    } catch {
+      /* storage full or blocked: nothing to do */
+    }
+  };
+  const target = node === document.scrollingElement ? window : node;
+  const offs = [
+    listen(target, { scroll: () => { clearTimeout(timer); timer = setTimeout(save, 150); } }, PASSIVE),
+    listen(window, { pagehide: save }),
+  ];
+  return {
+    save,
+    restore() {
+      let record = null;
+      try {
+        record = readScrollRecord(store?.getItem(id));
+      } catch {
+        record = null;
+      }
+      if (!record) return false;
+      if (list && record.index !== undefined) list.scrollToAnchor(record);
+      else node.scrollTo({ top: record.top, left: record.left, behavior: 'auto' });
+      return true;
+    },
+    forget() {
+      try {
+        store?.removeItem(id);
+      } catch {
+        /* ignore */
+      }
+    },
+    destroy() {
+      clearTimeout(timer);
+      offs.forEach((off) => off());
+    },
+  };
+}
+
+/* ── frameMonitor ────────────────────────────────────────────────────────── */
+
+/**
+ * For development: how often the display refreshes and how many frames came late, measured
+ * from requestAnimationFrame's own timestamps (MDN: every callback in a frame shares one).
+ * Reports every `windowMs` through `onUpdate(stats)` (see frameStats()), plus `loaf`, the count
+ * of long animation frames over 50 ms where the browser reports them (Chromium).
+ *
+ *   const monitor = frameMonitor({ onUpdate: (s) => (badge.textContent = `${s.hz} Hz · ${s.late} late`) });
+ *
+ * It keeps a frame loop running, which costs battery: never ship it switched on. A hidden tab
+ * pauses requestAnimationFrame (MDN), and the gap is not counted. Many displays lower their
+ * rate when nothing moves (ProMotion goes down to 24 Hz: WWDC21 10147), and Low Power Mode or
+ * "Limit Frame Rate" caps them at 60, so read the figure while something is moving.
+ */
+function frameMonitor({ onUpdate = () => {}, windowMs = 1000 } = {}) {
+  let id = 0;
+  let last = null;
+  let since = null;
+  let intervals = [];
+  let loaf = 0;
+  let observer = null;
+  if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('long-animation-frame')) {
+    observer = new PerformanceObserver((list) => {
+      loaf += list.getEntries().length;
+    });
+  }
+  const tick = (t) => {
+    if (last !== null) intervals.push(t - last);
+    last = t;
+    since ??= t;
+    if (t - since >= windowMs) {
+      onUpdate({ ...frameStats(intervals), loaf: observer ? loaf : null });
+      intervals = [];
+      loaf = 0;
+      since = t;
+    }
+    id = requestAnimationFrame(tick);
+  };
+  const hidden = () => {
+    if (document.hidden) {
+      last = null;
+      since = null;
+      intervals = [];
+    }
+  };
+  const api = {
+    start() {
+      if (id) return api;
+      observer?.observe({ type: 'long-animation-frame', buffered: false });
+      document.addEventListener('visibilitychange', hidden);
+      id = requestAnimationFrame(tick);
+      return api;
+    },
+    stop() {
+      cancelAnimationFrame(id);
+      id = 0;
+      last = since = null;
+      intervals = [];
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', hidden);
+      return api;
+    },
+    get running() {
+      return id !== 0;
+    },
+    destroy() {
+      api.stop();
+    },
+  };
+  return api.start();
+}
+
+return { fixedWindow, prefixSums, indexAt, variableWindow, SizeCache, anchorShift, revealOffset, nearestIndex, collapseProgress, settleTarget, pullDistance, REFRESH_RATES, nominalRate, frameStats, readScrollRecord, virtualList, snapCarousel, collapsingHeader, pullToRefresh, rememberScroll, frameMonitor };
+})();
+
+      const { virtualList, snapCarousel, collapsingHeader, pullToRefresh, frameMonitor } = Scroll;
+      const $ = (s) => document.querySelector(s);
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const number = new Intl.NumberFormat();
+      const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' });
+      const CITIES = ['Lisbon', 'Porto', 'Faro', 'Braga', 'Coimbra', 'Évora', 'Aveiro', 'Sintra'];
+      const WORDS = 'the courier left the parcel with a neighbour on the second floor because nobody answered and asked for a signature next time please'.split(' ');
+      const rowParts = (row) => {
+        if (!row.firstChild) {
+          row.innerHTML = '<span class="row-title"></span><span class="row-meta"></span><span class="row-body"></span>';
+        }
+        return row.children;
+      };
+
+      /* Frame monitor */
+      const monitor = frameMonitor({
+        onUpdate: (s) => {
+          $('#hz').textContent = `${s.hz} Hz`;
+          $('#late').textContent = `${s.late} late of ${s.frames} frames${s.loaf !== null ? ` · ${s.loaf} long animation frames` : ''} · worst ${s.worstMs.toFixed(1)} ms`;
+        },
+      });
+      $('#monitor').addEventListener('click', (e) => {
+        const on = !monitor.running;
+        if (on) monitor.start();
+        else monitor.stop();
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+        e.currentTarget.textContent = on ? 'Pause monitor' : 'Resume monitor';
+        if (!on) $('#late').textContent = 'paused';
+      });
+
+      /* Virtual lists */
+      const fixed = virtualList($('#fixed'), {
+        count: 10000, itemSize: 64, label: 'Orders',
+        render: (i, row) => {
+          const [title, meta, body] = rowParts(row);
+          title.textContent = `Order ${number.format(20000 + i)} · ${CITIES[i % CITIES.length]}`;
+          meta.textContent = money.format(((i * 7919) % 20000) / 100 + 9);
+          body.textContent = '';
+          body.hidden = true;
+        },
+      });
+      $('#go').addEventListener('click', () => fixed.focusIndex(Number($('#jump').value) - 1));
+
+      const variable = virtualList($('#variable'), {
+        count: 10000, estimateSize: 88, label: 'Delivery notes',
+        render: (i, row) => {
+          const [title, meta, body] = rowParts(row);
+          title.textContent = `Note ${number.format(i + 1)}`;
+          meta.textContent = `${(i % 12) + 1}:${String((i * 7) % 60).padStart(2, '0')}`;
+          body.hidden = false;
+          body.textContent = WORDS.slice(0, 4 + ((i * 13) % (WORDS.length - 4))).join(' ');
+        },
+      });
+      $('#variable').addEventListener('scroll', () => {
+        const { first, last } = variable.range;
+        $('#variableInfo').textContent = `Rows ${number.format(first + 1)} to ${number.format(last + 1)} of 10,000 in view`;
+      }, { passive: true });
+      $('#variableInfo').textContent = 'Rows 1 onwards of 10,000';
+
+      /* Carousel */
+      snapCarousel($('#carousel'), { prev: $('#prev'), next: $('#next'), indicators: $('#dots'), label: 'Rooms in Lisbon' });
+
+      /* Folding title */
+      $('#inbox').innerHTML = Array.from({ length: 24 }, (_, i) => `<li><span class="row-title">${['Ana', 'Rui', 'Inês', 'Tiago', 'Marta', 'João'][i % 6]} · ${CITIES[i % CITIES.length]}</span><span class="row-meta">${9 + (i % 9)}:${String((i * 11) % 60).padStart(2, '0')}</span></li>`).join('');
+      collapsingHeader($('#titleView'), { scroller: $('#titleScroller'), distance: 52 });
+
+      /* Pull to refresh */
+      let latest = 2041;
+      const feedRow = (n, when) => `<li><span class="row-title">Order ${n} arrived</span><span class="row-meta">${when}</span></li>`;
+      $('#feedRows').innerHTML = Array.from({ length: 14 }, (_, i) => feedRow(latest - i, `${i + 2} min ago`)).join('');
+      pullToRefresh($('#feed'), {
+        button: $('#refresh'),
+        onRefresh: async () => {
+          await wait(1200);
+          latest += 1;
+          $('#feedRows').insertAdjacentHTML('afterbegin', feedRow(latest, 'just now'));
+        },
+      });
+
+      for (const input of document.querySelectorAll('input[name="theme"]')) {
+        input.addEventListener('change', () => {
+          if (input.value === 'auto') document.documentElement.removeAttribute('data-theme');
+          else document.documentElement.dataset.theme = input.value;
+        });
+      }
+    </script>
+  </body>
+</html>

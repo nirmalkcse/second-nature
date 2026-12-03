@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Templates · Second Nature</title>
+<!--
+  Second Nature · templates/index.html
+  One gallery for every template folder. Open it from disk; the previews are the real files, loaded live.
+  How to fill and export each one: README.md in this folder.
+-->
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   The subset of ../assets/tokens.css this page uses, copied so it stands alone.
+   This is a screen page, so it follows light and dark. */
+:root {
+  color-scheme: light dark;
+  --sn-space-1: 4px; --sn-space-2: 8px; --sn-space-3: 12px; --sn-space-4: 16px; --sn-space-6: 24px;
+  --sn-space-8: 32px; --sn-space-12: 48px; --sn-space-16: 64px; --sn-space-24: 96px;
+  --sn-gutter: clamp(16px, 5vw, 48px);
+  --sn-wide: 1240px;
+  --sn-radius-xs: 6px; --sn-radius-sm: 10px; --sn-radius-md: 14px; --sn-radius-full: 9999px;
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-serif: 'Iowan Old Style', Charter, 'Sitka Heading', 'Palatino Linotype', Georgia, serif;
+  --sn-bg: light-dark(#f7f5f0, #111110);
+  --sn-bg-2: light-dark(#ffffff, #1b1b1a);
+  --sn-label: light-dark(rgb(0 0 0 / 0.88), rgb(255 255 255 / 0.93));
+  --sn-label-2: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.64));
+  --sn-label-3: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.5));
+  --sn-separator: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+  --sn-accent: light-dark(#a33b26, #e2603f);   /* the templates' own accent: 5.9:1 and 5.3:1 on the page */
+  --sn-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12));
+  --sn-shadow-2: 0 1px 2px light-dark(rgb(30 20 10 / 0.05), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(rgb(30 20 10 / 0.08), rgb(0 0 0 / 0.45));
+  --sn-dur-fast: 160ms;
+  --sn-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-contrast: more) {
+  :root { --sn-label-2: light-dark(rgb(0 0 0 / 0.8), rgb(255 255 255 / 0.86)); --sn-separator: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.5)); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--sn-bg); color: var(--sn-label); font: 400 1.0625rem/1.47 var(--sn-font); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 3px; border-radius: 2px; }
+
+.page { max-width: var(--sn-wide); margin: 0 auto; padding: var(--sn-space-16) var(--sn-gutter) var(--sn-space-24); padding-left: max(var(--sn-gutter), env(safe-area-inset-left)); padding-right: max(var(--sn-gutter), env(safe-area-inset-right)); }
+
+.masthead { display: grid; gap: var(--sn-space-4); padding-bottom: var(--sn-space-12); border-bottom: 1px solid var(--sn-separator); }
+.masthead .kicker { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sn-label-2); }
+.masthead h1 { font: 400 clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem) / 1.02 var(--sn-font-serif); letter-spacing: -0.022em; text-wrap: balance; }
+.masthead p { max-width: 62ch; color: var(--sn-label-2); text-wrap: pretty; }
+.jump { display: flex; flex-wrap: wrap; gap: var(--sn-space-2); margin-top: var(--sn-space-2); }
+.jump a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sn-space-4);
+  border-radius: var(--sn-radius-full); background: var(--sn-bg-2); box-shadow: var(--sn-edge);
+  font-size: 0.9375rem; text-decoration: none; touch-action: manipulation;
+  transition: background-color var(--sn-dur-fast) var(--sn-ease-out);
+}
+.jump a span { margin-left: var(--sn-space-2); color: var(--sn-label-3); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .jump a:hover { background: light-dark(#efece5, #262624); } }
+.jump a:active { background: light-dark(#e8e4db, #2e2e2b); }
+
+.group { padding-top: var(--sn-space-16); scroll-margin-top: var(--sn-space-8); }
+.group-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sn-space-6) var(--sn-space-12); align-items: baseline; margin-bottom: var(--sn-space-8); }
+.group-head h2 { font: 400 1.75rem/1.15 var(--sn-font-serif); letter-spacing: -0.01em; }
+.group-head h2 a { text-decoration: none; }
+.group-head p { color: var(--sn-label-2); font-size: 0.9375rem; max-width: 60ch; }
+.group-head code, .doc code { font: 0.875em/1 ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace; }
+@media (max-width: 760px) { .group-head { grid-template-columns: 1fr; } }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sn-space-8) var(--sn-space-6); }
+.grid--wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+
+.card { display: grid; gap: var(--sn-space-3); align-content: start; }
+.card a.open { text-decoration: none; display: grid; gap: var(--sn-space-3); border-radius: var(--sn-radius-sm); touch-action: manipulation; }
+.preview {
+  position: relative; overflow: hidden; border-radius: var(--sn-radius-xs);
+  background: var(--sn-bg-2); box-shadow: var(--sn-shadow-2), var(--sn-edge);
+  aspect-ratio: var(--ratio, 4 / 3);
+  transition: box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+}
+.preview iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
+.preview .fallback {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: var(--sn-space-4);
+  font: 400 1.25rem/1.2 var(--sn-font-serif); color: var(--sn-label-3); text-align: center;
+}
+.preview.is-loaded .fallback { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card a.open:hover .preview { box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 16px 40px rgb(0 0 0 / 0.14), var(--sn-edge); }
+  .card a.open:hover h3 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+}
+.card h3 { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.card .size { font-size: 0.8125rem; color: var(--sn-label-3); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.card .what { font-size: 0.9375rem; color: var(--sn-label-2); text-wrap: pretty; }
+
+/* Print and documents: no live preview, a measured spec instead. */
+.spec {
+  display: grid; align-content: space-between; gap: var(--sn-space-6); min-height: 168px;
+  padding: var(--sn-space-6); border-radius: var(--sn-radius-xs); background: var(--sn-bg-2); box-shadow: var(--sn-edge);
+  transition: box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+}
+.spec .sheet { width: var(--sw); height: var(--sh); background: var(--sn-bg); box-shadow: inset 0 0 0 1px var(--sn-separator); }
+@media (hover: hover) and (pointer: fine) { .card a.open:hover .spec { box-shadow: var(--sn-shadow-2), var(--sn-edge); } }
+
+.docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); border-top: 1px solid var(--sn-separator); }
+.doc a { display: grid; gap: var(--sn-space-1); min-height: 100%; padding: var(--sn-space-6) var(--sn-space-6) var(--sn-space-6) 0; border-bottom: 1px solid var(--sn-separator); text-decoration: none; touch-action: manipulation; }
+.doc h3 { font-size: 1rem; font-weight: 600; }
+.doc p { font-size: 0.9375rem; color: var(--sn-label-2); }
+.doc .file { font-size: 0.8125rem; color: var(--sn-label-3); }
+@media (hover: hover) and (pointer: fine) { .doc a:hover h3 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
+
+.foot { margin-top: var(--sn-space-24); padding-top: var(--sn-space-6); border-top: 1px solid var(--sn-separator); font-size: 0.875rem; color: var(--sn-label-2); display: flex; flex-wrap: wrap; gap: var(--sn-space-2) var(--sn-space-6); justify-content: space-between; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jump a, .preview, .spec { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="masthead">
+    <p class="kicker">Second Nature · Templates</p>
+    <h1>Ready to fill, sized to the pixel, honest by default</h1>
+    <p>Every template here is one file that works on its own: open it, change the block marked EDIT HERE, and export. Sample content belongs to fictional organisations and is marked as sample; replace all of it. How to fill and export each one is in <a href="README.md">README.md</a>.</p>
+    <nav class="jump" aria-label="Template groups">
+      <a href="#slides">Slides<span>1</span></a>
+      <a href="#social">Social<span>6</span></a>
+      <a href="#email">Email<span>1</span></a>
+      <a href="#print">Print<span>11</span></a>
+      <a href="#docs">Documents<span>7</span></a>
+    </nav>
+  </header>
+
+  <!-- ═══ Slides ═══ -->
+  <section class="group" id="slides" aria-labelledby="h-slides">
+    <div class="group-head">
+      <h2 id="h-slides">Slides</h2>
+      <p>A consulting-standard deck on one 12-column grid: action titles, an executive summary in pyramid order, a real chart, speaker notes on <kbd>N</kbd>. Print to PDF for one slide per page at exactly 1920 × 1080.</p>
+    </div>
+    <ul class="grid grid--wide">
+      <li class="card">
+        <a class="open" href="slides/deck.html">
+          <div class="preview" style="--ratio: 16 / 9" data-src="slides/deck.html#5" data-w="1920" data-h="1080"><span class="fallback">Deck</span></div>
+          <h3>Slide deck</h3>
+        </a>
+        <p class="size">1920 × 1080 px · 16:9 · 13 layouts · read and present modes</p>
+        <p class="what">Title, agenda, executive summary, divider, chart, two columns, comparison, quote, big number, timeline, team, next steps, appendix.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ═══ Social ═══ -->
+  <section class="group" id="social" aria-labelledby="h-social">
+    <div class="group-head">
+      <h2 id="h-social">Social</h2>
+      <p>Exact pixel canvases with screen-only safe zones (press <kbd>S</kbd>) and previews at the size people see them. Export at device scale factor 1 with <code>?export</code> on the address.</p>
+    </div>
+    <ul class="grid">
+      <li class="card">
+        <a class="open" href="social/square-1080.html">
+          <div class="preview" style="--ratio: 1" data-src="social/square-1080.html?export" data-w="1080" data-h="1080"><span class="fallback">Square</span></div>
+          <h3>Square post</h3>
+        </a>
+        <p class="size">1080 × 1080 px · 1:1</p>
+        <p class="what">One statement set large, one supporting line, the brand.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="social/portrait-1080x1350.html">
+          <div class="preview" style="--ratio: 4 / 5" data-src="social/portrait-1080x1350.html?export" data-w="1080" data-h="1350"><span class="fallback">Portrait</span></div>
+          <h3>Portrait post</h3>
+        </a>
+        <p class="size">1080 × 1350 px · 4:5</p>
+        <p class="what">One number, what it means, a share bar and its source.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="social/story-1080x1920.html">
+          <div class="preview" style="--ratio: 9 / 16" data-src="social/story-1080x1920.html?export" data-w="1080" data-h="1920"><span class="fallback">Story</span></div>
+          <h3>Story</h3>
+        </a>
+        <p class="size">1080 × 1920 px · 9:16</p>
+        <p class="what">Every word inside the strictest of the Instagram and Pinterest safe zones.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="social/carousel.html">
+          <div class="preview" style="--ratio: 4 / 5" data-src="social/carousel.html?export&amp;card=1" data-w="1080" data-h="1350"><span class="fallback">Carousel</span></div>
+          <h3>Carousel</h3>
+        </a>
+        <p class="size">5 × 1080 × 1350 px · 4:5</p>
+        <p class="what">Hook, three points, payoff, on one strip so a line crosses every gutter.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="social/youtube-thumbnail.html">
+          <div class="preview" style="--ratio: 16 / 9" data-src="social/youtube-thumbnail.html?export" data-w="1280" data-h="720"><span class="fallback">Thumbnail</span></div>
+          <h3>YouTube thumbnail</h3>
+        </a>
+        <p class="size">1280 × 720 or 3840 × 2160 px · 16:9</p>
+        <p class="what">Three words or fewer in the centre 4:5, checked at 168 px wide.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="social/link-preview.html">
+          <div class="preview" style="--ratio: 1200 / 630" data-src="social/link-preview.html?export" data-w="1200" data-h="630"><span class="fallback">Link preview</span></div>
+          <h3>Link preview</h3>
+        </a>
+        <p class="size">1200 × 630 px · 1.91:1</p>
+        <p class="what">The <code>og:image</code> shown when a page is shared.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ═══ Email ═══ -->
+  <section class="group" id="email" aria-labelledby="h-email">
+    <div class="group-head">
+      <h2 id="h-email">Email</h2>
+      <p>Table layout, 600 px, styles inline, a bulletproof button, dark-mode handling, a preheader and a written plain-text part. Untested in mail clients: run it through a rendering service before sending.</p>
+    </div>
+    <ul class="grid">
+      <li class="card">
+        <a class="open" href="email/newsletter.html">
+          <div class="preview" style="--ratio: 3 / 4" data-src="email/newsletter.html" data-w="680" data-h="907"><span class="fallback">Newsletter</span></div>
+          <h3>Newsletter</h3>
+        </a>
+        <p class="size">600 px body · HTML and <a href="email/newsletter.txt">plain text</a></p>
+        <p class="what">Masthead, lead story with one call to action, three items, an unsubscribe as visible as the body.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ═══ Print ═══ -->
+  <section class="group" id="print" aria-labelledby="h-print">
+    <div class="group-head">
+      <h2 id="h-print"><a href="print/index.html">Print</a></h2>
+      <p>Trim, bleed and safe area built in, crop marks on request, metric and US sizes. Print to PDF from Chrome with margins set to None, then convert to the printer's CMYK profile. The <a href="print/index.html">print gallery</a> shows each one in full.</p>
+    </div>
+    <ul class="grid">
+      <li class="card"><a class="open" href="print/business-card.html"><div class="spec"><span class="sheet" style="--sw: 85px; --sh: 55px"></span><h3>Business card</h3></div></a><p class="size">85 × 55 mm or 3.5 × 2 in</p></li>
+      <li class="card"><a class="open" href="print/letterhead-a4.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Letterhead, A4</h3></div></a><p class="size">210 × 297 mm</p></li>
+      <li class="card"><a class="open" href="print/letterhead-letter.html"><div class="spec"><span class="sheet" style="--sw: 43px; --sh: 56px"></span><h3>Letterhead, US Letter</h3></div></a><p class="size">8.5 × 11 in</p></li>
+      <li class="card"><a class="open" href="print/report.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Report</h3></div></a><p class="size">A4 or US Letter</p></li>
+      <li class="card"><a class="open" href="print/cv.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>CV</h3></div></a><p class="size">A4 or US Letter</p></li>
+      <li class="card"><a class="open" href="print/certificate.html"><div class="spec"><span class="sheet" style="--sw: 59px; --sh: 42px"></span><h3>Certificate</h3></div></a><p class="size">297 × 210 mm or 11 × 8.5 in, landscape</p></li>
+      <li class="card"><a class="open" href="print/invitation.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Invitation</h3></div></a><p class="size">Folded A6, A5 or 5 × 7 in</p></li>
+      <li class="card"><a class="open" href="print/greeting-card.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Greeting card</h3></div></a><p class="size">Folded A6, A5 or 5 × 7 in</p></li>
+      <li class="card"><a class="open" href="print/flyer.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Flyer</h3></div></a><p class="size">A5, A4 or US Letter</p></li>
+      <li class="card"><a class="open" href="print/menu.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Menu</h3></div></a><p class="size">A4 or DL (99 × 210 mm)</p></li>
+      <li class="card"><a class="open" href="print/poster.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Poster</h3></div></a><p class="size">A2 or 18 × 24 in</p></li>
+    </ul>
+  </section>
+
+  <!-- ═══ Documents ═══ -->
+  <section class="group" id="docs" aria-labelledby="h-docs">
+    <div class="group-head">
+      <h2 id="h-docs">Documents</h2>
+      <p>Markdown skeletons to copy and fill. Every bracket is a field; guidance sits in comments that disappear when the file is rendered.</p>
+    </div>
+    <ul class="docs">
+      <li class="doc"><a href="docs/brief-design.md"><h3>Design brief</h3><p>Problem, audience, one proposition, the evidence behind it, formats with dated specs.</p><span class="file">docs/brief-design.md</span></a></li>
+      <li class="doc"><a href="docs/brief-brand.md"><h3>Brand identity brief</h3><p>Positioning, poles, the category, a distinctive-assets audit, the touchpoint inventory.</p><span class="file">docs/brief-brand.md</span></a></li>
+      <li class="doc"><a href="docs/case-study.md"><h3>Case study</h3><p>Problem, your exact role, the decisions, and outcomes with baseline, period and method.</p><span class="file">docs/case-study.md</span></a></li>
+      <li class="doc"><a href="docs/proposal.md"><h3>Proposal</h3><p>A one-page summary, phases, your commitments and theirs, three priced options, exclusions.</p><span class="file">docs/proposal.md</span></a></li>
+      <li class="doc"><a href="docs/report-outline.md"><h3>Report outline</h3><p>Answer first: a stand-alone summary, findings as claims, figures that state their point.</p><span class="file">docs/report-outline.md</span></a></li>
+      <li class="doc"><a href="docs/brand-book-outline.md"><h3>Brand book outline</h3><p>Every section a stranger needs to build from without asking, with governance and a changelog.</p><span class="file">docs/brand-book-outline.md</span></a></li>
+      <li class="doc"><a href="docs/handoff-checklist.md"><h3>Handoff checklist</h3><p>Formats by destination, naming, colour profiles, fonts and licences, sources and rights.</p><span class="file">docs/handoff-checklist.md</span></a></li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>Specs as of 3 December 2026. Platforms and printers change them: check the source on the day of production.</p>
+    <p><a href="README.md">README: fill and export each template</a></p>
+  </footer>
+</main>
+
+<script type="module">
+// Live previews: each [data-src] gets the real file in an iframe at its natural size, scaled to the card.
+// Loaded only when near the screen, hidden from assistive technology (the card's own text names it).
+const previews = [...document.querySelectorAll('.preview[data-src]')];
+const fit = (box) => {
+  const frame = box.querySelector('iframe');
+  if (frame) frame.style.transform = `scale(${box.clientWidth / Number(box.dataset.w)})`;
+};
+const load = (box) => {
+  const frame = document.createElement('iframe');
+  frame.src = box.dataset.src;
+  frame.width = box.dataset.w;
+  frame.height = box.dataset.h;
+  frame.tabIndex = -1;
+  frame.title = '';
+  frame.setAttribute('aria-hidden', 'true');
+  frame.setAttribute('loading', 'lazy');
+  frame.addEventListener('load', () => box.classList.add('is-loaded'), { once: true });
+  box.append(frame);
+  fit(box);
+};
+const seen = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    seen.unobserve(entry.target);
+    load(entry.target);
+  }
+}, { rootMargin: '400px 0px' });
+const resized = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target)));
+for (const box of previews) {
+  seen.observe(box);
+  resized.observe(box);
+}
+</script>
+</body>
+</html>

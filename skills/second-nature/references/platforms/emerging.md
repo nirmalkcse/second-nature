@@ -6,6 +6,8 @@ These surfaces break assumptions that phone and web design never has to question
 
 Numbers are labelled documented (the platform's own guidance, read December 2026), convention, estimate or derived. Head-mounted, car and wearable guidance changes quickly: check the current page before relying on a figure.
 
+**Goes further:** [disciplines/vehicles-wearables](../disciplines/vehicles-wearables.md) (cars, watches, glasses and hearables) · [disciplines/ergonomics](../disciplines/ergonomics.md) (the body) · [disciplines/conversation](../disciplines/conversation.md) (voice).
+
 ## Contents
 
 1. What changes when the screen is not a rectangle in your hand

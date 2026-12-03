@@ -4,6 +4,8 @@
 
 [simplicity.md](simplicity.md) section 8 gives the five-line rule for words and [originality.md](originality.md) section 9 the test for brand copy. This file is the full craft: every kind of text from a button to a billing page, with a good and a bad example of each. Field validation behaviour is in [components/forms.md](components/forms.md), alerts and toasts in [components/feedback.md](components/feedback.md), reading in other languages in [internationalization.md](internationalization.md), and text for assistive technology in [accessibility.md](accessibility.md). Words inside AI products have their own file: [ai-interfaces.md](ai-interfaces.md).
 
+**Goes further:** [media/documents](media/documents.md) (reports, case studies, CVs) · [media/advertising-email](media/advertising-email.md) (ad and email copy) · [foundations/brand-strategy](foundations/brand-strategy.md) (voice and verbal identity) · [principles/meaning](principles/meaning.md) (conversation and politeness, graded).
+
 ## Contents
 
 1. Why words are design

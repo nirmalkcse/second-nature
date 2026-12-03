@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carousel · 5 × 1080 × 1350</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the ground and the colours.
+     Everything below the second line of ═ is the template itself.
+     Every name and figure here is SAMPLE CONTENT for a fictional ferry
+     operator: replace all of it.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  ground: 'paper',     // 'paper' · 'ink' · 'accent'
+  safeZones: false,    // true shows the guides on screen; they never export
+};
+const TEXT = {
+  brand: 'Harbour Line',
+  hookKicker: 'A short explainer',
+  hook: 'Where does a ferry\u2019s fuel actually go?',     // a specific promise, not "Swipe"
+  p1Title: 'Short crossings, many times a day',
+  p1Body: 'Holm takes 12 minutes and sails 16,400 times a year: more often than our three long routes put together.',
+  p2Title: 'Every stop is a chance to charge',
+  p2Body: 'A 10-minute turnaround at the quay recharges the battery while the cars load.',
+  p3Title: 'Long routes wait, for now',
+  p3Body: 'On a 70-minute crossing, the battery\u2019s weight would take space from the car deck.',
+  payoff: 'Two crossings, 58% of our fuel. Both go electric in 2028.',
+  cta: 'Read the plan: harbourline.example/electric',
+  source: 'Sample data.',
+};
+</script>
+<style>
+:root {
+  /* One palette for the whole social set. Contrast measured with assets/color.js. */
+  --paper: #f4f1ea;          /* ground, light */
+  --ink: #141414;            /* 16.3:1 on paper */
+  --ink-2: #5a564f;          /* secondary text on paper: 6.5:1 */
+  --paper-2: #b9b4aa;        /* secondary text on ink: 8.9:1 */
+  --accent: #b0402a;         /* one accent, 5.2:1 on paper: safe for words and marks */
+  --accent-on-ink: #e2603f;  /* the accent on the ink ground: 5.2:1 */
+  --on-accent: #fbf7f0;      /* text on the accent ground: 5.4:1 */
+  --rule: #8f8b83;           /* lines and marks on paper: 3.0:1, the floor for graphics */
+  --rule-on-ink: #6b665e;    /* lines and marks on ink: 3.2:1 */
+  /* Fonts that ship with Windows and macOS. Not system-ui: on Apple devices it is San Francisco,
+     whose licence does not cover artwork. Name a licensed brand family first for a controlled result. */
+  --font-display: 'Iowan Old Style', Charter, 'Sitka Heading', 'Palatino Linotype', Georgia, serif;
+  --font-text: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  Second Nature · templates/social/carousel.html
+  A five-card carousel at 1080 × 1350 px (4:5): hook, three points, payoff. The cards sit edge to edge on
+  one strip, so the route line crosses every gutter and invites the swipe (social.md, section 4).
+  To add or remove a card: copy a <section class="card">, set the strip width (--cards) and renumber.
+
+  HOW TO EXPORT
+  The canvas is exactly 1080 × 1350 per card (the strip is 5400 × 1350) CSS px. Export it at device scale factor 1, so one CSS
+  pixel is one image pixel, and as sRGB PNG (or JPG for photographs).
+  Command line (Chrome or Edge; ?export hides the toolbar and pins the canvas to the corner):
+    chrome --headless --hide-scrollbars --force-device-scale-factor=1 --window-size=1080,1350 --screenshot=card-1.png "file:///…/carousel.html?export"
+  One card at a time: add &card=2 (…&card=5) to the address and repeat the command for each.
+  Playwright: page.setViewportSize({ width: 1080, height: 1350 }) at deviceScaleFactor 1, then
+    await page.locator('.card:nth-of-type(1)').screenshot({ path: 'card-1.png' })
+  Once the Second Nature package ships its CLI, `sn render` will do the same (planned, not yet available).
+
+  CHECK BEFORE POSTING (references/media/social.md)
+  Safe zones on (press S): no word or logo in the shaded area. Look at the previews beside the
+  canvas: the subject and the main line must read at those sizes. Write the words that matter in the
+  caption and the alt text as well; text inside an image cannot be read aloud, translated or searched.
+  Card 1 must work alone: most people see only it, in the feed and on the profile grid.
+-->
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Copied from ../../assets/tokens.css so the file stands alone: spacing and
+   the colours the screen toolbar uses, flattened to solid values. The artwork
+   itself uses the palette in the EDIT HERE block, with one fixed appearance:
+   an exported image has no dark mode. */
+:root {
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-radius-full: 9999px;
+  --sn-label: #1f1f1f;
+  --sn-label-2: #525252;
+  --sn-separator: #e6e6e6;
+  --sn-accent: oklch(0.55 0.2 257);
+  --sn-shadow-2: 0 1px 2px oklch(0.25 0.03 257 / 0.052), 0 6px 16px oklch(0.25 0.03 257 / 0.104);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+}
+/* ── Social core: identical in every social template ───────────────────
+   .canvas        the artwork at its exact pixel size; the only thing exported
+   .safe-overlay  screen-only guides: platform safe zones and crops
+   .thumbs        screen-only previews at the size people will see it
+   Export mode (?export in the address) hides everything but the canvas and
+   pins it to the top-left corner at 100%, for a screenshot. */
+[data-ground='paper'] .canvas { --ground: var(--paper); --fg: var(--ink); --fg-2: var(--ink-2); --hi: var(--accent); --line: var(--rule); }
+[data-ground='ink'] .canvas { --ground: var(--ink); --fg: var(--paper); --fg-2: var(--paper-2); --hi: var(--accent-on-ink); --line: var(--rule-on-ink); }
+[data-ground='accent'] .canvas { --ground: var(--accent); --fg: var(--on-accent); --fg-2: var(--on-accent); --hi: var(--on-accent); --line: var(--on-accent); }
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: #e8e6e1;
+}
+body { margin: 0; font-family: var(--sn-font); }
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, p, ul, ol, li, figure, blockquote { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--sn-space-8);
+  padding: var(--sn-space-8) var(--sn-space-4) 64px;
+}
+/* The script sets --preview-zoom so the canvas fits the window on screen. Export mode resets it to 1. */
+.canvas-wrap { display: grid; gap: var(--sn-space-2); zoom: var(--preview-zoom, 1); }
+.canvas-label, .thumb-label { font: 500 13px/1.3 var(--sn-font); color: var(--sn-label-2); letter-spacing: 0.02em; }
+.canvas {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  box-shadow: var(--sn-shadow-2);
+}
+.num { font-variant-numeric: lining-nums tabular-nums; }
+
+/* Safe zones: hatched where text and logos must not go, a solid line around where they may, dashed crops. */
+.safe-overlay { display: none; position: absolute; inset: 0; z-index: 50; pointer-events: none; font: 600 22px/1.2 var(--sn-font); }
+.show-safe .safe-overlay { display: block; }
+.zone { position: absolute; top: var(--t, 0); right: var(--r, 0); bottom: var(--b, 0); left: var(--l, 0); }
+.zone.keep {
+  outline: 2px solid #e0187a;
+  box-shadow: 0 0 0 4000px rgb(224 24 122 / 0.16);
+}
+.zone.crop { outline: 3px dashed #0a84c6; }
+.zone.badge { background: repeating-linear-gradient(45deg, rgb(224 24 122 / 0.28) 0 6px, transparent 6px 14px); outline: 2px solid #e0187a; }
+.zone > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: 0 -100%;
+  max-width: 100%;
+  padding: 4px 10px;
+  color: #fff;
+  background: #e0187a;
+  white-space: nowrap;
+}
+.zone.crop > span { background: #0a84c6; top: auto; bottom: 0; translate: 0 100%; }
+.zone.badge > span { translate: 0 0; top: auto; bottom: 100%; right: 0; left: auto; }
+[data-overflow] { outline: 3px solid #d0021b !important; outline-offset: 2px; }
+
+/* Previews at the size people see the post. Clones of the canvas, hidden from assistive technology. */
+.thumbs { display: grid; gap: var(--sn-space-6); align-content: start; }
+.thumb { display: grid; gap: var(--sn-space-2); justify-items: start; }
+.thumb-window { overflow: hidden; box-shadow: var(--sn-shadow-2); background: #fff; display: grid; place-items: center; }
+.thumb-window .canvas { box-shadow: none; flex: none; }
+.thumb-window .safe-overlay { display: none; }
+
+@media screen {
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sn-space-3) var(--sn-space-6);
+    padding: var(--sn-space-3) var(--sn-space-4);
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--sn-separator);
+    font: 14px/1.35 var(--sn-font);
+    color: var(--sn-label);
+  }
+  .toolbar strong { font-weight: 600; }
+  .toolbar fieldset { display: flex; align-items: center; gap: var(--sn-space-2); margin: 0; padding: 0; border: 0; }
+  .toolbar legend { float: left; margin-right: var(--sn-space-2); color: var(--sn-label-2); }
+  .seg { display: inline-flex; padding: 2px; border-radius: var(--sn-radius-full); background: #ececee; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; font-size: 16px; cursor: pointer; }
+  .seg span { display: block; padding: 6px 12px; border-radius: var(--sn-radius-full); color: var(--sn-label-2); transition: background-color 120ms ease-out, color 120ms ease-out; }
+  .seg input:checked + span { background: #fff; color: var(--sn-label); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  .seg input:focus-visible + span,
+  .toolbar .check input:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
+  .toolbar .check { display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--sn-accent); font-size: 16px; }
+  .toolbar .note { flex-basis: 100%; color: var(--sn-label-2); font-size: 13px; }
+  .toolbar .note a { color: inherit; }
+  .toolbar code { font: 12px/1.3 var(--sn-font-mono); }
+  .toolbar [role='status']:empty { display: none; }
+  .toolbar [role='status'] { color: #b0001a; font-weight: 600; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg span { transition: none; }
+}
+@media print {
+  .toolbar, .thumbs, .canvas-label, .safe-overlay { display: none !important; }
+}
+[data-export] { background: none; }
+[data-export] .toolbar, [data-export] .thumbs, [data-export] .canvas-label, [data-export] .safe-overlay { display: none !important; }
+[data-export] .stage { display: block; padding: 0; }
+[data-export] .canvas-wrap { zoom: 1; display: block; }
+[data-export] .canvas { box-shadow: none; }
+
+/* ── This template ────────────────────────────────────────────────────── */
+.canvas { --cards: 5; --w: calc(var(--cards) * 1080px); --h: 1350px; }
+.card { position: absolute; top: 0; width: 1080px; height: 1350px; padding: 104px 96px 96px; display: grid; grid-template-rows: auto 1fr auto; }
+.card:nth-of-type(1) { left: 0; } .card:nth-of-type(2) { left: 1080px; } .card:nth-of-type(3) { left: 2160px; }
+.card:nth-of-type(4) { left: 3240px; } .card:nth-of-type(5) { left: 4320px; }
+/* Fixed positions on every card: brand top left, count top right. Only the words change. */
+.top { display: flex; justify-content: space-between; align-items: baseline; font-size: 24px; line-height: 1.2; }
+.brand { font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.count { color: var(--fg-2); }
+.words { align-self: start; margin-top: 120px; }
+.kicker { font-size: 30px; font-weight: 600; color: var(--hi); }
+.hook { margin-top: 24px; max-height: 476px; overflow: hidden; font: 400 116px/1.02 var(--font-display); letter-spacing: -0.024em; text-wrap: balance; }
+.n { display: block; font: 400 88px/1 var(--font-display); color: var(--hi); }
+.point { margin-top: 40px; max-height: 236px; overflow: hidden; font: 400 76px/1.04 var(--font-display); letter-spacing: -0.018em; text-wrap: balance; }
+.detail { margin-top: 32px; max-width: 24ch; max-height: 192px; overflow: hidden; font-size: 36px; line-height: 1.33; color: var(--fg-2); text-wrap: pretty; }
+.payoff { max-height: 400px; overflow: hidden; font: 400 92px/1.04 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.cta { align-self: end; padding-top: 24px; border-top: 2px solid var(--line); font-size: 30px; font-weight: 600; }
+.small { margin-top: 12px; font-size: 22px; color: var(--fg-2); }
+/* The route: one line across all five cards, under the words. */
+.strip-route { position: absolute; left: 0; top: 0; width: var(--w); height: 1350px; overflow: visible; pointer-events: none; }
+.strip-route path { fill: none; stroke: var(--hi); stroke-width: 6; stroke-linecap: round; }
+.strip-route circle { fill: var(--fg); }
+/* Export one card: ?export&card=3 shows only that slice of the strip, at the corner. */
+[data-export][data-card] .canvas-wrap { width: 1080px; height: 1350px; overflow: hidden; }
+[data-export][data-card] .canvas { translate: calc((var(--card-index) - 1) * -1080px) 0; }
+</style>
+</head>
+<body>
+
+<header class="toolbar" aria-label="Canvas set-up">
+  <strong>Carousel</strong>
+  <fieldset>
+    <legend>Ground</legend>
+    <div class="seg">
+      <label><input type="radio" name="ground" value="paper"><span>Paper</span></label>
+      <label><input type="radio" name="ground" value="ink"><span>Ink</span></label>
+      <label><input type="radio" name="ground" value="accent"><span>Accent</span></label>
+    </div>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="safeZones"> Safe zones <kbd>S</kbd></label>
+  <p role="status"></p>
+  <p class="note">Pink: keep text and logos inside the line. Blue dashed on card 1: the 3:4 profile-grid crop (reported). Every card takes the ratio of the first (reported). Export at device scale factor 1 with <code>?export</code> on the address (commands at the top of this file). Specs as of 3 December 2026: <a href="../../references/media/social.md">social.md</a>, section 10.</p>
+</header>
+
+<main class="stage">
+  <div class="canvas-wrap">
+    <p class="canvas-label">Strip · five cards of 1080 × 1350 px, edge to edge</p>
+    <section class="canvas" data-w="5400" data-h="1350" data-wide aria-label="Carousel, five cards">
+      <svg class="strip-route" viewBox="0 0 5400 1350" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 96 1120 C 520 1120, 760 980, 1180 1000 S 1900 1160, 2300 1080 S 3000 940, 3420 1010 S 4140 1150, 4560 1060 S 4900 980, 4984 1000" />
+        <circle cx="96" cy="1120" r="14" /><circle cx="4984" cy="1000" r="14" />
+      </svg>
+      <section class="card" aria-label="Card 1 of 5">
+        <div class="top"><p class="brand" data-text="brand">Harbour Line</p><p class="count num">1/5</p></div>
+        <div class="words">
+          <p class="kicker" data-text="hookKicker">A short explainer</p>
+          <h1 class="hook" data-text="hook" data-fit>Where does a ferry’s fuel actually go?</h1>
+        </div>
+      </section>
+      <section class="card" aria-label="Card 2 of 5">
+        <div class="top"><p class="brand" data-text="brand">Harbour Line</p><p class="count num">2/5</p></div>
+        <div class="words"><span class="n" aria-hidden="true">1</span><h2 class="point" data-text="p1Title" data-fit>Short crossings, many times a day</h2><p class="detail" data-text="p1Body" data-fit>Holm takes 12 minutes and sails 16,400 times a year: more often than our three long routes put together.</p></div>
+      </section>
+      <section class="card" aria-label="Card 3 of 5">
+        <div class="top"><p class="brand" data-text="brand">Harbour Line</p><p class="count num">3/5</p></div>
+        <div class="words"><span class="n" aria-hidden="true">2</span><h2 class="point" data-text="p2Title" data-fit>Every stop is a chance to charge</h2><p class="detail" data-text="p2Body" data-fit>A 10-minute turnaround at the quay recharges the battery while the cars load.</p></div>
+      </section>
+      <section class="card" aria-label="Card 4 of 5">
+        <div class="top"><p class="brand" data-text="brand">Harbour Line</p><p class="count num">4/5</p></div>
+        <div class="words"><span class="n" aria-hidden="true">3</span><h2 class="point" data-text="p3Title" data-fit>Long routes wait, for now</h2><p class="detail" data-text="p3Body" data-fit>On a 70-minute crossing, the battery’s weight would take space from the car deck.</p></div>
+      </section>
+      <section class="card" aria-label="Card 5 of 5">
+        <div class="top"><p class="brand" data-text="brand">Harbour Line</p><p class="count num">5/5</p></div>
+        <div class="words"><h2 class="payoff" data-text="payoff" data-fit>Two crossings, 58% of our fuel. Both go electric in 2028.</h2></div>
+        <div><p class="cta" data-text="cta">Read the plan: harbourline.example/electric</p><p class="small" data-text="source">Sample data.</p></div>
+      </section>
+      <div class="safe-overlay" aria-hidden="true">
+        <div class="zone crop" style="--l: 34px; --r: 4354px;"><span>Grid 3:4 (reported)</span></div>
+        <div class="zone keep" style="--t: 96px; --b: 96px; --l: 96px; --r: 4416px;"><span>Card 1</span></div>
+        <div class="zone keep" style="--t: 96px; --b: 96px; --l: 1176px; --r: 3336px;"><span>Card 2</span></div>
+        <div class="zone keep" style="--t: 96px; --b: 96px; --l: 2256px; --r: 2256px;"><span>Card 3</span></div>
+        <div class="zone keep" style="--t: 96px; --b: 96px; --l: 3336px; --r: 1176px;"><span>Card 4</span></div>
+        <div class="zone keep" style="--t: 96px; --b: 96px; --l: 4416px; --r: 96px;"><span>Card 5</span></div>
+      </div>
+    </section>
+  </div>
+  <aside class="thumbs" aria-label="Previews at viewing size">
+    <div class="thumb" data-width="300" data-of="1080" data-ratio="4/5" data-align="start"><p class="thumb-label">Feed · card 1 at 300 px</p></div>
+    <div class="thumb" data-width="124" data-of="1012" data-ratio="3/4" data-offset="34" data-align="start"><p class="thumb-label">Profile grid · card 1, 3:4 (estimate)</p></div>
+  </aside>
+</main>
+<script>
+/* ── Core: applies SETTINGS and TEXT, draws the previews, runs the screen
+   toolbar and flags text that overflows its box. Identical in every social
+   template. ?ground=ink&safeZones=on in the address overrides SETTINGS;
+   ?export hides everything but the canvas, for a screenshot. */
+(() => {
+  const root = document.documentElement;
+  const query = new URLSearchParams(location.search);
+  const on = (v) => v === true || v === 'true' || v === 'on' || v === '1';
+  for (const [key, value] of Object.entries(SETTINGS)) {
+    const v = query.get(key) ?? value;
+    if (key === 'safeZones') root.classList.toggle('show-safe', on(v));
+    else root.dataset[key] = String(v);
+  }
+  if (query.has('export')) {
+    root.dataset.export = '';
+    root.classList.remove('show-safe');
+  }
+
+  // Words: every [data-text="key"] takes TEXT[key]; an array becomes lines.
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const value = TEXT[el.dataset.text];
+    if (value == null) continue;
+    const lines = Array.isArray(value) ? value : [value];
+    el.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
+  }
+
+  const canvas = document.querySelector('.canvas');
+  const ratio = (s) => { const [a, b] = String(s).split('/').map(Number); return b ? a / b : a; };
+
+  // Previews: a clone of the canvas at the width people see it, optionally cropped to a ratio.
+  const drawThumbs = () => {
+    for (const thumb of document.querySelectorAll('.thumb')) {
+      const src = document.querySelector(thumb.dataset.source || '.canvas');
+      const width = Number(thumb.dataset.width);
+      const of = Number(thumb.dataset.of || canvas.dataset.w);
+      const zoom = width / of;
+      const height = thumb.dataset.ratio ? width / ratio(thumb.dataset.ratio) : Number(canvas.dataset.h) * zoom;
+      let win = thumb.querySelector('.thumb-window');
+      if (!win) {
+        win = document.createElement('div');
+        win.className = 'thumb-window';
+        win.inert = true;
+        win.setAttribute('aria-hidden', 'true');
+        thumb.prepend(win);
+      }
+      const clone = src.cloneNode(true);
+      for (const el of [clone, ...clone.querySelectorAll('[id]')]) el.removeAttribute('id');
+      clone.style.zoom = String(zoom);
+      const shift = document.createElement('div');                // data-offset: natural px to skip on the left
+      shift.style.translate = `${-Number(thumb.dataset.offset || 0) * zoom}px 0`;
+      shift.append(clone);
+      win.style.width = `${width}px`;
+      win.style.height = `${Math.round(height)}px`;
+      win.style.placeItems = thumb.dataset.align === 'start' ? 'start' : 'center';
+      win.replaceChildren(shift);
+    }
+  };
+
+  // Screen: fit the canvas to the window (never above 100%).
+  const fitPreview = () => {
+    if ('export' in root.dataset) return;
+    const size = parseFloat(getComputedStyle(canvas).zoom) || 1;
+    const natural = Number(canvas.dataset.w) * size;
+    const thumbs = document.querySelector('.thumbs');
+    const beside = thumbs && !canvas.hasAttribute('data-wide') && root.clientWidth > 1180 ? thumbs.getBoundingClientRect().width + 32 : 0;
+    root.style.setProperty('--preview-zoom', Math.min(1, (root.clientWidth - 32 - beside) / natural).toFixed(3));
+  };
+
+  // Outline any [data-fit] box whose text overflows, and say so in the toolbar.
+  const status = document.querySelector('.toolbar [role="status"]');
+  const checkFit = () => {
+    let count = 0;
+    for (const el of canvas.querySelectorAll('[data-fit]')) {
+      const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      el.toggleAttribute('data-overflow', over);
+      count += over;
+    }
+    if (status) status.textContent = count ? `${count} text ${count === 1 ? 'box overflows' : 'boxes overflow'} (outlined in red): shorten the text.` : '';
+  };
+
+  const refresh = () => {
+    checkFit();
+    drawThumbs();
+    fitPreview();
+  };
+
+  for (const input of document.querySelectorAll('.toolbar input[type="radio"]')) {
+    input.checked = root.dataset[input.name] === input.value;
+    input.addEventListener('change', () => {
+      root.dataset[input.name] = input.value;
+      refresh();
+    });
+  }
+  const safeBox = document.querySelector('.toolbar input[name="safeZones"]');
+  const setSafe = (show) => {
+    root.classList.toggle('show-safe', show);
+    if (safeBox) safeBox.checked = show;
+  };
+  if (safeBox) {
+    safeBox.checked = root.classList.contains('show-safe');
+    safeBox.addEventListener('change', () => setSafe(safeBox.checked));
+  }
+  addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('input, textarea, select')) return;
+    if (event.key === 's' || event.key === 'S') setSafe(!root.classList.contains('show-safe'));
+  });
+  addEventListener('resize', fitPreview);
+  refresh();
+  document.fonts.ready.then(refresh);
+})();
+</script>
+<script>
+/* ?export&card=n shows card n alone at the corner. */
+(() => {
+  const root = document.documentElement;
+  const card = Number(new URLSearchParams(location.search).get('card'));
+  if ('export' in root.dataset && card >= 1 && card <= 5) {
+    root.dataset.card = String(card);
+    root.style.setProperty('--card-index', card);
+  }
+})();
+</script>
+</body>
+</html>

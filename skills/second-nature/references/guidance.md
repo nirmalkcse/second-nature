@@ -4,6 +4,8 @@
 
 [flows.md](flows.md) derives the sequence from the job and lists its rules in a line each. [disclosure.md](disclosure.md) decides what is shown at all, and [psychology.md](psychology.md) section 6 holds the evidence on deciding. This file is about pacing: the evidence for one thing at a time, where it stops applying, and the forms guidance takes. Field-level form design is in [components/forms.md](components/forms.md), generated and agentic flows in [ai-interfaces.md](ai-interfaces.md), and the model being taught in [mental-models.md](mental-models.md).
 
+**Goes further:** [principles/learning](principles/learning.md) (learning effects, graded) · [disciplines/learning](disciplines/learning.md) (onboarding and help) · [disciplines/conversation](disciplines/conversation.md) (guidance in dialogue).
+
 ## Contents
 
 1. One thing at a time: the evidence and its limits

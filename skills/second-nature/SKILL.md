@@ -1,17 +1,17 @@
 ---
 name: second-nature
-description: Design, build, animate, polish and review interfaces that feel like second nature - the craft behind Apple's platforms (simplicity, physics-based motion, continuous geometry, haptic-grade feedback, low cognitive load, zero lag) plus design psychology, colour theory, layout, component choice, UX flows, tactile delight, logos and icons, and avoiding generic AI-looking design - as concrete rules, numbers, tokens and code. Use for ANY interface or visual-identity work on any stack - web, iOS, macOS, Android, React Native, Flutter, desktop, console, TV, games. Trigger when someone asks to design, build, restyle, animate or review a UI, a flow, a palette, a logo or an icon; says Apple-like, premium, polished, native, smooth, minimal, intuitive, delightful or original; mentions springs, gestures, haptics, squircles, tokens or typography; or says something feels cheap, generic, cluttered or janky. Also use when a UI is requested with no quality bar stated, because this skill is the quality bar.
+description: "Design, build, improve and review anything visual: interfaces on any stack, and identity, print, editorial, packaging, signage, presentations, documents, social media, ads, email, photography, illustration and motion, with the craft behind Apple's platforms (simplicity, physics-based motion, continuous geometry, haptic-grade feedback, low cognitive load, zero lag). Gives graded rules from design research, exact format specs, tokens for every stack, templates, components (calendars, pickers, smooth scrolling) and tools that measure and fix. Use for ANY design task; when someone asks to design, build, restyle, animate, critique or fix a screen, a flow, a deck, a poster, a logo, a brand or a palette; says Apple-like, premium, polished, minimal, intuitive, original or on-brand; mentions springs, haptics, tokens, grids or typography; or says something feels cheap, generic, cluttered or janky. Also use when design is requested with no quality bar stated, because this skill is the quality bar."
 ---
 
 # Second Nature
 
-An interface has succeeded when people stop noticing it. They reach, it responds, the thing they wanted happens, and at no point did they think about the software. This skill is how to build that on purpose.
+A design has succeeded when people stop noticing it and simply get what they came for: the screen answers before they wonder, the poster reads in a second, the deck makes its point on the first slide, the brand is recognised before the name. This skill is how to build that on purpose, for anything that is designed.
 
-It distils how Apple's platforms earn that feeling (the Human Interface Guidelines, two decades of WWDC design talks, and what the shipping systems actually do) into decisions you can make and defend, plus tokens, physics code and checks you can use directly. It applies to any platform and any stack.
+It distils how the best work earns that feeling (Apple's platforms and design talks, the studios and brand builders whose work lasts, and the research on how people see, decide and act) into decisions you can make and defend, plus tokens, code, templates, format specifications and tools that measure. It applies to any medium, any platform and any stack.
 
 ## How to hold this skill
 
-**Principles, not costume.** The goal is an interface that behaves with this level of care, not one that looks like an Apple product. Keep the project's own brand, design system and platform conventions; apply these rules inside them. Do not reproduce Apple's trademarks, app icons or wallpapers, do not ship the San Francisco fonts outside Apple platforms (their licence forbids it; `system-ui` resolves to them where it is allowed), and do not imitate Liquid Glass on a product that has no reason to be made of glass. An Android app should feel like the best Android app, a Windows app like it belongs on Windows.
+**Principles, not costume.** The goal is work made with this level of care, not one that looks like an Apple product. Keep the project's own brand, design system and platform conventions; apply these rules inside them. Do not reproduce Apple's trademarks, app icons or wallpapers, do not ship the San Francisco fonts outside Apple platforms (their licence forbids it; `system-ui` resolves to them where it is allowed), and do not imitate Liquid Glass on a product that has no reason to be made of glass. An Android app should feel like the best Android app, a Windows app like it belongs on Windows.
 
 **Match the effort to the request.** A one-line fix to a button needs one rule from here, not a redesign. A new product surface deserves the whole loop below. Read what already exists before changing anything: existing tokens, components and motion values outrank the defaults in this skill.
 
@@ -28,26 +28,44 @@ Reading everything is the expensive mistake. In testing, agents that opened a do
 | The task | Read beyond this file |
 | --- | --- |
 | A tweak, a fix, a question | Nothing |
-| Repairing or reviewing existing UI | Nothing. Run `scripts/audit.mjs` and work from the tells below. For a scored critique: [critique.md](references/critique.md) |
+| Improving existing UI, in any stack | Run `scripts/improve.mjs <paths> --diff` (CSS, SCSS, Less, HTML, React, Vue, Svelte, Angular, Tailwind), then [improve.md](references/improve.md). For a scored critique: [critique.md](references/critique.md) |
+| Grading finished work in any medium | [rubrics.md](references/rubrics.md) |
+| Starting a deliverable from nothing | Its procedure in [workflows.md](references/workflows.md); exact size, bleed and safe area from `scripts/format.mjs <words>`; a starting file in `templates/` |
 | A page or a screen | Nothing, or its anatomy: [marketing](references/screens/marketing.md) · [product](references/screens/product.md) · [commerce](references/screens/commerce.md) |
-| One component, built completely | Its entry in [actions](references/components/actions.md) · [selection](references/components/selection.md) · [forms](references/components/forms.md) · [navigation](references/components/navigation.md) · [overlays](references/components/overlays.md) · [data](references/components/data.md) · [feedback](references/components/feedback.md) · [content](references/components/content.md). Unsure which control: [components.md](references/components.md) |
+| One component, built completely | Its entry in [actions](references/components/actions.md) · [selection](references/components/selection.md) · [forms](references/components/forms.md) · [navigation](references/components/navigation.md) · [overlays](references/components/overlays.md) · [data](references/components/data.md) · [feedback](references/components/feedback.md) · [content](references/components/content.md). Unsure which, or whether it exists: [inventory](references/components/inventory.md) |
+| A calendar, date, range or time picker | [dates-times.md](references/components/dates-times.md); `assets/calendar.js` |
+| Long lists, carousels, headers that collapse, scrolling that must feel smooth | [scrolling.md](references/scrolling.md); `assets/scroll.js` |
 | Something dragged, swiped, flicked or snapped | [gestures.md](references/gestures.md) |
 | A small state change that should feel right | [microinteractions.md](references/microinteractions.md); copy from `assets/micro.css` |
 | A sign-up, checkout, onboarding or any multi-step task | [flows.md](references/flows.md); [guidance.md](references/guidance.md) for pacing one decision at a time |
 | Where things live and how people find them | [navigation.md](references/navigation.md); what to show first: [disclosure.md](references/disclosure.md) |
 | A palette, a theme, dark mode | Run `scripts/palette.mjs`; [color.md](references/color.md) only for a question it does not answer |
-| Choosing and setting type | [typography.md](references/typography.md) |
-| A page that must not look templated | [originality.md](references/originality.md), then `node scripts/direction.mjs deal` |
-| Making it feel expensive, calm, finished | [premium.md](references/premium.md) |
+| Choosing and setting type | [typography.md](references/typography.md); custom lettering and licences: [type-design](references/disciplines/type-design.md) |
+| Form, composition and grids in any medium | [form](references/foundations/form.md) · [composition](references/foundations/composition.md) |
+| A concept, a direction, work that must not look templated | [creativity](references/foundations/creativity.md) · [originality.md](references/originality.md), then `node scripts/direction.mjs deal` |
+| Making it feel expensive, calm, finished | [premium.md](references/premium.md); premium and luxury brands: [premium-brands](references/media/premium-brands.md) |
 | A logo, an app icon, an icon set, a favicon | [identity.md](references/identity.md) |
+| A brand: positioning, guidelines, what it means | [brand-strategy](references/foundations/brand-strategy.md) · [brand-guidelines](references/media/brand-guidelines.md) · [meaning](references/foundations/meaning.md) |
+| A deck, a pitch, a board presentation | [presentations](references/media/presentations.md); `templates/slides/deck.html` |
+| A report, case study, proposal, CV, PDF | [documents](references/media/documents.md); `templates/docs/`, `templates/print/report.html` |
+| Anything printed: cards, stationery, invitations, certificates, menus | [stationery-occasions](references/media/stationery-occasions.md) · [print-production](references/media/print-production.md); `templates/print/` |
+| Books, magazines, brochures, annual reports | [editorial](references/media/editorial.md) |
+| Posters, banners, billboards | [posters-outdoor](references/media/posters-outdoor.md) |
+| Packaging, labels, merchandise | [packaging](references/media/packaging.md) |
+| Signs, wayfinding, exhibitions | [environmental](references/media/environmental.md) |
+| Social posts, thumbnails, ads, email | [social](references/media/social.md) · [advertising-email](references/media/advertising-email.md); `templates/social/`, `templates/email/` |
+| Photography, illustration, AI images, motion graphics | [photography](references/media/photography.md) · [illustration](references/media/illustration.md) · [motion-graphics](references/media/motion-graphics.md) |
 | A control that is a pleasure to operate; an easter egg | [delight.md](references/delight.md); `assets/tactile.js`, `assets/fidget.js` |
 | Charts, tables of numbers, a dashboard | [dataviz.md](references/dataviz.md) |
-| A product with a model in it: chat, copilot, agent | [ai-interfaces.md](references/ai-interfaces.md) |
+| A product with a model in it: chat, copilot, agent | [ai-interfaces.md](references/ai-interfaces.md); dialogue: [conversation](references/disciplines/conversation.md) |
+| Services, systems, groups, games, learning, content, vehicles and wearables | The file in [disciplines/](references/INDEX.md) for it |
 | The words | [writing.md](references/writing.md) |
 | Checking that everyone can use it | [accessibility.md](references/accessibility.md); other languages and scripts: [internationalization.md](references/internationalization.md) |
+| Ethics, privacy, sustainability, children, older people, cultures | The file in [responsibility/](references/INDEX.md) for it |
 | A scroll-told page, 3D, a product film | [immersion.md](references/immersion.md) · [video.md](references/video.md) |
-| A design system, tokens, a Figma handoff | [systems.md](references/systems.md) · [figma.md](references/figma.md); `scripts/tokens.mjs` |
-| Justifying a decision with research | One entry from [principles/INDEX.md](references/principles/INDEX.md): 240 named effects, each graded |
+| A design system, tokens, a Figma file, a particular stack | [systems.md](references/systems.md) · [figma.md](references/figma.md) · [stacks.md](references/stacks.md); `scripts/tokens.mjs`, `scripts/figma-audit.mjs` |
+| Research, testing, numbers, leading a team, handing work over | [methods](references/methods.md) · [quantitative-ux](references/quantitative-ux.md) · [leadership](references/leadership.md) · [briefs-handoff](references/briefs-handoff.md) |
+| Justifying a decision with research | One entry from [principles/INDEX.md](references/principles/INDEX.md): 568 named effects, each graded |
 | Anything else | [references/INDEX.md](references/INDEX.md) lists every file in one line |
 
 - **Open a file to answer a question you can state** ("how should a sheet decide where to land?"), never to be thorough.
@@ -168,7 +186,7 @@ Starting points with a provenance. Tune by feel, then keep them as tokens.
 | Stagger | 30–80 ms between items, whole group done in ≤ 300 ms |
 | Enter from | scale ≥ 0.9 with opacity 0. Never from scale 0: nothing appears from nothing |
 | Rubber band | `(1 − 1 / (x·0.55/d + 1)) · d` — follows less the further you pull, never beyond `d` |
-| Momentum | rest ≈ position + velocity × 0.5 (deceleration 0.998 per ms; 0.99 for a tighter stop) |
+| Momentum | rest ≈ position + velocity × 0.5 (deceleration about 0.998 per ms, 0.99 for a tighter stop: reported from UIScrollView, not published by Apple) |
 | Commit | projected = (distance + 0.3 s × velocity) ÷ track; commit at 0.5 (harmless) to 0.85 (consequential) |
 | Continuous corner | curve begins ≈ 1.6 × r from the corner; CSS `superellipse(1.8)` at radius × 1.6 |
 | Concentric | inner radius = outer radius − gap |
@@ -201,6 +219,14 @@ Use these instead of re-deriving them. Paths are relative to this file. Open one
 | `scripts/effort.mjs` | `node scripts/effort.mjs --compare "M P B M P B" "M K"` times two flows with the Keystroke-Level Model; `--fitts`, `--hick`, `--steer` for single targets, menus and tracks. |
 | `scripts/mark.mjs` | `grid` draws a construction grid with keylines for a logo, app icon or 24-unit icon; `check logo.svg` tests an SVG against the authoring rules; `kit` prints the icon markup and manifest a site needs. |
 | `scripts/audit.mjs` | `node scripts/audit.mjs <dir>` scans a codebase for the tells below, and for marks of generic design, and reports `file:line` with the reason and the fix. Run it in step 8 and at the start of any review. |
+| `scripts/improve.mjs` | `node scripts/improve.mjs <paths> --diff` finds what makes existing UI feel unfinished in CSS, SCSS, Less, HTML, JSX/TSX, Vue, Svelte, Angular and Tailwind, and fixes what is safe (contrast, focus, reduced motion, transitions, leading, measure, spacing, tokens, zoom). `--write --yes` applies; everything else is a suggestion with its reason. |
+| `assets/calendar.js` · `calendar.css` | Dates as ISO strings in every locale: `calendarGrid`, `dateField`, `dateRangePicker` with presets, `timeField`, `timeWheel`, `timeZoneSelect`, plus pure date helpers. Keyboard, screen reader and right-to-left handled. |
+| `assets/scroll.js` · `scroll.css` | Scrolling that stays native: `virtualList` (thousands of rows), `snapCarousel`, `collapsingHeader`, `pullToRefresh`, `rememberScroll`, `frameMonitor` (measured refresh rate and long frames). Never hijacks the wheel. |
+| `assets/keywords.css` | The most used treatments as words in one attribute: `data-sn="press glass reveal lift squircle"`. |
+| `assets/formats.json` · `scripts/format.mjs` | 312 formats (paper, cards, posters, slides, social, ads, email, app stores, video) with size, bleed, safe area, colour and source. `node scripts/format.mjs "instagram story"`; `--svg` writes a canvas with trim, bleed and safe guides; `--css` an `@page` rule. |
+| `scripts/figma-audit.mjs` | Audits a Figma file from JSON the person exported: contrast, small text, sprawl of sizes and colours, off-scale gaps, touch targets, unbound fills. |
+| `templates/` | Ready-to-fill files: print (business card, letterheads, certificate, invitation, greeting card, poster, flyer, menu, CV, report), an HTML slide deck, social posts, an email, and Markdown kits (briefs, case study, proposal, brand book, handoff). |
+| `sn` (npm package `second-nature-design`) | The same tools as one command line (`sn palette`, `sn format`, `sn improve`, `sn new`, `sn render` and more) and as importable functions. `INVENTORY.md` at the repository root lists everything. |
 
 When the project already has a motion library, a token system or a component kit, map these onto it. Copy the code in only when there is nothing to map onto.
 
@@ -248,6 +274,17 @@ continuousCornerPath(width, height, radius)         // SVG path data; concentric
 
 // feedback.js
 feedback.play('selection' | 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error')
+
+// calendar.js: dates are 'YYYY-MM-DD', times 'HH:mm'; each widget returns { destroy() } and more
+calendarGrid(el, { value, min, max, mode: 'single' | 'range', locale, onChange })
+dateField(el, { value, locale, onChange }) · dateRangePicker(el, { presets, onChange })
+timeField(el, { value, locale, onChange }) · timeWheel(el, { value, step, onChange }) · timeZoneSelect(select, { value })
+monthGrid(year, month, { firstDay }) · weekInfo(locale) · parseDate(text, locale) · formatDate(iso, locale) · addMonths(iso, n)
+
+// scroll.js
+virtualList(el, { count, itemSize | estimateSize, render }) · snapCarousel(track, { prev, next, indicators })
+collapsingHeader(header, { distance }) · pullToRefresh(el, { onRefresh, button }) · rememberScroll(el, key)
+frameMonitor({ onUpdate })                         // { fps, rate, longFrames } for development
 ```
 
 Token names follow one pattern: `--sn-space-*`, `--sn-radius-*`, `--sn-text-*`, `--sn-label` (`-2`, `-3`, `-4`), `--sn-bg` (`-2`, `-3`), `--sn-fill-*`, `--sn-separator`, `--sn-accent`, `--sn-shadow-*`, `--sn-material`, `--sn-dur-*`, `--sn-ease-out`, `--sn-spring-*` with a matching `-duration`, and `--sn-motion` (1, or 0 under reduced motion: multiply distances by it).
@@ -283,7 +320,7 @@ Things that make an interface read as unfinished within a second. Fix these befo
 
 ## Reviewing existing work
 
-Run `scripts/audit.mjs` first, then read the UI against the eight questions. Report in a table, most damaging first, and say what you could not judge from code:
+Run `scripts/improve.mjs --diff` (it includes the audit) first, then read the work against the eight questions. For work that is not code (a deck, a poster, a brand), grade it with the rubric for its medium in [rubrics.md](references/rubrics.md). Report in a table, most damaging first, and say what you could not judge from code:
 
 | Where | What | Why it matters | Change to |
 | --- | --- | --- | --- |

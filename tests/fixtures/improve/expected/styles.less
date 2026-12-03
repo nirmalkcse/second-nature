@@ -1,0 +1,27 @@
+// Less: variables, mixins and guards stay as they are.
+@radius: 7px;
+.rounded(@r: @radius) { border-radius: @r; }
+
+.panel {
+  .rounded();
+  padding: 12px;
+  color: #757575;
+  background: #ffffff;
+
+  &:hover when (@mode = light) { background: darken(#fff, 3%); }
+  .title { font-size: 10px; }
+}
+
+.panel-body { transition: opacity 0.2s; }
+.panel-body:hover { opacity: 0.9; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

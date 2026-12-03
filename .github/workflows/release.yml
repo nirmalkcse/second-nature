@@ -1,0 +1,48 @@
+# Publish to npm with provenance, only from a version tag (v3.0.0, v3.0.0-alpha.1, …) and only
+# with the repository secret NPM_TOKEN. Pre-releases go to the "next" dist-tag, never "latest".
+# Nothing here runs on a branch push or a pull request.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  id-token: write # npm provenance: lets npm verify this workflow built the package
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: The tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${version}." >&2
+            exit 1
+          fi
+      - name: Tests
+        run: npm test
+      - name: Generated files are up to date
+        run: npm run adapters:check
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "The NPM_TOKEN repository secret is not set; nothing published." >&2
+            exit 1
+          fi
+          version="$(node -p "require('./package.json').version")"
+          case "${version}" in
+            *-*) npm publish --provenance --access public --tag next ;;
+            *)   npm publish --provenance --access public ;;
+          esac

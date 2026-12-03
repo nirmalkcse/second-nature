@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB" data-format="eu" data-output="bleed" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business card · Marrow Lane Bindery</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the size, the colours and the fonts.
+     Everything below the second line of ═ is the template itself.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'eu',    // 'eu' 85 × 55 mm, 3 mm bleed · 'us' 3.5 × 2 in, 0.125 in bleed
+  output: 'bleed', // 'bleed' trim plus bleed, what most printers ask for
+                   // 'marks' bleed plus crop marks and a slug line
+                   // 'trim'  exact trim, no bleed (office printer, proof by email)
+};
+const TEXT = {
+  studio: 'Marrow Lane Bindery',
+  name: 'Tamsin Achterberg',
+  role: 'Book conservator',
+  phone: '+44 117 496 0372',          // an Ofcom drama number: replace it
+  email: 'tamsin@marrowlane.example',
+  web: 'marrowlane.example',
+  address: ['4 Tanner’s Court', 'Marrow Lane, Bristol'],
+  backLine: 'Conservation and fine binding',
+};
+</script>
+<style>
+:root {
+  --ink: #000;            /* text under 12 pt: black, so it can become 100% K */
+  --accent: #7b2d26;      /* one brand colour: madder brown, like the bookcloth */
+  --on-accent: #fff;      /* white = unprinted paper, knocked out of the accent */
+  --stock: #f7f4ee;       /* screen preview only: the colour of the card stock.
+                             Paper colour comes from the stock, never from ink. */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--@NOTES pdf="card.pdf" query="format=us&output=marks"-->
+<style>
+/*@TOKENS*/
+
+/* ── Formats ────────────────────────────────────────────────────────────
+   @page size cannot read custom properties, so each format and output has
+   a named page; the rule at the bottom picks one. The unnamed @page is the
+   default (eu, bleed) for any engine without named pages. */
+@page {
+  size: 91mm 61mm;
+  margin: 0;
+  /* bleed: 3mm;      Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page eu-trim  { size: 85mm 55mm; margin: 0; }
+@page eu-bleed { size: 91mm 61mm; margin: 0; }
+@page eu-marks { size: 109mm 79mm; margin: 0; }
+@page us-trim  { size: 3.5in 2in; margin: 0; }
+@page us-bleed { size: 3.75in 2.25in; margin: 0; }
+@page us-marks { size: 4.5in 3in; margin: 0; }
+
+[data-format='eu'] { --trim-w: 85mm; --trim-h: 55mm; --bleed: 3mm; --slug: 9mm; --safe: 5mm; }
+[data-format='us'] { --trim-w: 3.5in; --trim-h: 2in; --bleed: 0.125in; --slug: 0.375in; --safe: 0.1875in; }
+[data-format='eu'][data-output='trim'] .sheet { page: eu-trim; }
+[data-format='eu'][data-output='bleed'] .sheet { page: eu-bleed; }
+[data-format='eu'][data-output='marks'] .sheet { page: eu-marks; }
+[data-format='us'][data-output='trim'] .sheet { page: us-trim; }
+[data-format='us'][data-output='bleed'] .sheet { page: us-bleed; }
+[data-format='us'][data-output='marks'] .sheet { page: us-marks; }
+
+/*@CORE*/
+
+/* ── The card ─────────────────────────────────────────────────────────── */
+:root { --preview-max: 2; }
+.front .safe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  column-gap: 4mm;
+}
+.studio {
+  grid-column: 1 / 2;
+  font: 600 6.5pt/1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.front .mark { grid-column: 2; justify-self: end; width: 5mm; height: 5mm; color: var(--accent); }
+.person { grid-column: 1 / -1; align-self: center; }
+.person h1 {
+  font: 500 12pt/1.1 var(--font-display);
+  letter-spacing: -0.005em;
+}
+.person p { margin-top: 1.2mm; font: italic 8pt/1.2 var(--font-text); color: var(--sn-label-2); }
+.contact {
+  font: 7.25pt/1.42 var(--font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.contact a { color: inherit; text-decoration: none; }
+.back .bleed { background: var(--accent); }
+.back .safe {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3.2mm;
+  color: var(--on-accent);
+}
+.back .mark { width: 11mm; height: 11mm; }
+.back .safe p { font: 500 8pt/1 var(--font-sans); letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+
+<!--@TOOLBAR title="Business card" groups="Size:format=eu|85 × 55 mm,us|3.5 × 2 in;OUTPUT" note="Solid line: trim. Dashed: safe area, 5 mm. Veiled: bleed, cut away."-->
+
+<main class="sheets">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Front</p>
+    <section class="sheet front" data-name="front" aria-label="Front">
+      <div class="trim">
+        <div class="safe">
+          <p class="studio" data-text="studio"></p>
+          <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M21 3h-10a2 2 0 0 0 0 4h10M21 10h-10a2 2 0 0 0 0 4h10M21 17h-10a2 2 0 0 0 0 4h10M4 2.5v19M4 5h5M4 12h5M4 19h5"/>
+          </svg>
+          <div class="person">
+            <h1 data-text="name"></h1>
+            <p data-text="role"></p>
+          </div>
+          <p class="contact"><span data-text="phone"></span><br><a data-text="email" data-href="mailto:%s"></a></p>
+          <p class="contact"><a data-text="web" data-href="https://%s"></a><br><span data-text="address"></span></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet-wrap">
+    <p class="sheet-label">Back</p>
+    <section class="sheet back" data-name="back" aria-label="Back">
+      <div class="trim">
+        <div class="bleed"></div>
+        <div class="safe">
+          <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" role="img" aria-label="Marrow Lane Bindery">
+            <path d="M21 3h-10a2 2 0 0 0 0 4h10M21 10h-10a2 2 0 0 0 0 4h10M21 17h-10a2 2 0 0 0 0 4h10M4 2.5v19M4 5h5M4 12h5M4 19h5"/>
+          </svg>
+          <p data-text="backLine"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/*@CORE_JS*/
+</script>
+</body>
+</html>

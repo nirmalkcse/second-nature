@@ -1,0 +1,36 @@
+<!--
+  HOW TO PRINT (tested in Chrome 158 on Windows, December 2026)
+  Chrome or Edge: Print (Ctrl/Cmd+P) → Destination "Save as PDF" → More
+  settings → Margins "None", "Background graphics" on. The page size comes
+  from this file; Chrome rounds it to whole points (within 0.05 mm).
+  Firefox: Print → Save to PDF → Margins "None", "Print backgrounds" on,
+  "Print headers and footers" off (untested in Firefox).
+  Headless, from a terminal (on Windows, the full path to chrome.exe):
+    chrome --headless --no-pdf-header-footer --print-to-pdf=C:\full\path\{{PDF}} "file:///C:/full/path/to/{{FILE}}?{{QUERY}}"
+  Give --print-to-pdf an absolute path: a bare file name failed with
+  "Access is denied" in testing. The query string overrides SETTINGS, so
+  one file prints every variant.
+
+  COLOUR. Browsers write RGB PDFs. A press wants CMYK or named spot colours,
+  so convert the PDF to the printer's output profile before sending it, and
+  check in the output preview that black text under 12 pt came out as 100% K:
+  references/media/print-production.md, sections 3 to 5 and 14.
+
+{{BLEED}}  BLEED AND MARKS. CSS Paged Media defines `bleed` and `marks` for @page. As
+  of December 2026 Chromium and Firefox ignore both, so this file builds the
+  bleed into the page size instead (output 'bleed' and 'marks'). Paged-media
+  engines (Prince, WeasyPrint) read them: set output 'trim' and uncomment the
+  two lines in the first @page rule (untested here).{{/BLEED}}
+
+  ACCESSIBLE PDF. Chrome writes a tagged PDF with the document language and
+  the <title> as its title, and real headings become heading tags. The press
+  file and the accessible file are usually two exports: references/media/
+  documents.md, section 11.
+
+  FONTS. The stacks name fonts that ship with Windows, macOS and Linux. The
+  PDF embeds whichever one the machine has, so output differs between
+  machines: install one licensed family and name it first for a controlled
+  result, and check its licence allows embedding for print. Nothing printed
+  uses system-ui: on Apple devices it is San Francisco, licensed for Apple
+  platform interfaces only.
+-->

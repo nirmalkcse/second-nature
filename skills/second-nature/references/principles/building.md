@@ -6,6 +6,8 @@ This is the engineering and process volume of the principles encyclopedia. Most 
 
 Evidence grades: **A** measured and replicated · **B** measured but narrow or contested · **C** a maxim from practice · **D** folklore or disproved. Two grades in one entry mean the finding and the popular claim built on it deserve different marks.
 
+**Goes further:** [designing](designing.md) (design method) · [sustaining](sustaining.md) (systems and practice).
+
 ## Contents
 
 1. Complexity, and where it goes

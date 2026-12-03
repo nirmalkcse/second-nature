@@ -4,6 +4,8 @@
 
 A page anatomy is a starting structure: it records what visitors of that kind of page nearly always need, in the order they need it. It is not a template. Start from the visitor's job ([flows.md §1](../flows.md)), keep the parts the job needs, and let the content's shape decide the layout ([originality.md §7](../originality.md)). The product screens are in [product.md](product.md) and the shop screens in [commerce.md](commerce.md). Section sizes are in [layout.md §10](../layout.md), components in [components.md](../components.md), and the tells that make a page generic in [originality.md §10](../originality.md). Not covered: copywriting method ([writing.md](../writing.md)) and visual direction ([directions.md](../directions.md)).
 
+**Goes further:** [responsibility/privacy-security](../responsibility/privacy-security.md) (cookie and consent design).
+
 ## Contents
 
 1. How to read an entry

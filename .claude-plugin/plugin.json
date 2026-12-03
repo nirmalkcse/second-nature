@@ -1,7 +1,7 @@
 {
   "name": "second-nature",
-  "description": "An interface design library for coding agents: a lean skill for building interfaces that feel like second nature, a 78-file reference library (psychology, 240 graded principles, components, screens, colour, type, motion, accessibility), working code, six slash commands and ten specialist reviewer agents.",
-  "version": "2.0.0",
+  "description": "A design library for coding agents: a lean skill for interfaces that feel like second nature and for design of every kind (visual identity, print, presentations, social media, photography), a graded reference library (psychology, principles, components, screens, colour, type, motion, accessibility), working code, six slash commands and ten specialist reviewer agents.",
+  "version": "3.0.0-alpha.0",
   "author": {
     "name": "nirmalkcse",
     "url": "https://github.com/nirmalkcse"

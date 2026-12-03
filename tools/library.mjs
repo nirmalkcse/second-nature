@@ -38,16 +38,21 @@ export function describe(path) {
 
 /** The parts of the library, in reading order. A file not listed here lands in "Unsorted" and fails lint. */
 export const PARTS = [
+  ['Foundations: mindset, form and meaning for any medium', ['foundations/mindset', 'foundations/creativity', 'foundations/form', 'foundations/composition', 'foundations/meaning', 'foundations/brand-strategy']],
   ['The eight pillars', ['simplicity', 'motion', 'gestures', 'geometry', 'feedback', 'consistency', 'cognition', 'details', 'performance']],
   ['People: how they see, think, decide and feel', ['perception', 'psychology', 'mental-models', 'aesthetics', 'engagement', 'effort', 'accessibility', 'internationalization']],
-  ['Principles: an encyclopedia', ['principles/INDEX', 'principles/seeing', 'principles/attending-remembering', 'principles/deciding', 'principles/wanting', 'principles/acting', 'principles/composing', 'principles/building']],
+  ['Principles: an encyclopedia', ['principles/INDEX', 'principles/seeing', 'principles/attending-remembering', 'principles/deciding', 'principles/wanting', 'principles/acting', 'principles/composing', 'principles/building', 'principles/perceiving', 'principles/colour-light', 'principles/learning', 'principles/judging', 'principles/interacting', 'principles/operating', 'principles/relating', 'principles/informing', 'principles/meaning', 'principles/designing', 'principles/sustaining', 'principles/creating', 'principles/persuading-images']],
   ['Visual craft', ['typography-color', 'typography', 'color', 'layout', 'shape', 'materials-depth', 'premium', 'imagery', 'dataviz', 'identity', 'originality', 'directions']],
-  ['Interaction craft', ['microinteractions', 'delight', 'sensory', 'immersion', 'motion-recipes', 'performance-recipes']],
+  ['Interaction craft', ['microinteractions', 'scrolling', 'delight', 'sensory', 'immersion', 'motion-recipes', 'performance-recipes']],
   ['Structure: flows, navigation and words', ['flows', 'navigation', 'disclosure', 'guidance', 'writing', 'ai-interfaces']],
-  ['Components', ['components', 'components/actions', 'components/selection', 'components/forms', 'components/navigation', 'components/overlays', 'components/data', 'components/feedback', 'components/content']],
+  ['Components', ['components', 'components/inventory', 'components/actions', 'components/selection', 'components/dates-times', 'components/forms', 'components/navigation', 'components/overlays', 'components/data', 'components/feedback', 'components/content']],
+  ['Media: designing anything', ['media/print-production', 'media/stationery-occasions', 'media/editorial', 'media/posters-outdoor', 'media/packaging', 'media/environmental', 'media/presentations', 'media/documents', 'media/social', 'media/advertising-email', 'media/photography', 'media/illustration', 'media/motion-graphics', 'media/brand-guidelines', 'media/premium-brands']],
   ['Screens', ['screens/marketing', 'screens/product', 'screens/commerce']],
   ['Platforms', ['platforms/web', 'platforms/apple', 'platforms/cross-platform', 'platforms/games-consoles-os', 'platforms/emerging']],
-  ['Practice', ['studio', 'research', 'critique', 'review', 'systems', 'figma', 'toolkit', 'video']],
+  ['Practice', ['workflows', 'stacks', 'improve', 'briefs-handoff', 'methods', 'rubrics', 'studio', 'research', 'quantitative-ux', 'critique', 'review', 'systems', 'figma', 'toolkit', 'video', 'leadership']],
+  ['Disciplines', ['disciplines/service', 'disciplines/systems-thinking', 'disciplines/games', 'disciplines/conversation', 'disciplines/learning', 'disciplines/content-strategy', 'disciplines/collaboration', 'disciplines/ergonomics', 'disciplines/vehicles-wearables', 'disciplines/type-design', 'disciplines/drawing']],
+  ['Responsibility', ['responsibility/ethics', 'responsibility/sustainability', 'responsibility/privacy-security', 'responsibility/people-cultures']],
+  ['Research canon: the papers', ['canon/interaction-cognition', 'canon/visual-media-brand']],
   ['Where it comes from', ['apple-craft', 'apple-lineage', 'sources']],
 ];
 
@@ -68,7 +73,7 @@ export function lint(file, all) {
   if (!d.title) problems.push('no # title');
   if (!d.purpose && !generated) problems.push('no italic purpose line under the title');
   if (!generated && !d.sections.some((s) => /^Contents$/i.test(s))) problems.push('no "## Contents" section');
-  if (d.lines > 380) problems.push(`${d.lines} lines: over the 380 ceiling`);
+  if (d.lines > 380 && !generated) problems.push(`${d.lines} lines: over the 380 ceiling`);
   // links
   const prose = d.text.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
   for (const m of prose.matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {

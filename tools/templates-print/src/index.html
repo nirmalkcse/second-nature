@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print templates · Second Nature</title>
+<!--
+  The gallery of print templates. Each template is one self-contained HTML
+  file: open it, edit the block at the top, print it to PDF. Light only:
+  these are pages about paper.
+-->
+<style>
+/*@TOKENS*/
+
+:root {
+  --ink: #111;
+  --paper: #fbfaf7;
+  --rule: #dcd9d2;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: #f1efea;
+}
+body { margin: 0; color: var(--ink); font: 16px/1.5 var(--sn-font); }
+a { color: inherit; touch-action: manipulation; }
+a:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 56px 16px 80px; }
+header { max-width: 68ch; margin-bottom: 48px; }
+h1 { margin: 0 0 12px; font: 400 clamp(2rem, 1.4rem + 2.4vw, 3rem)/1.08 var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
+header p { margin: 0 0 12px; color: var(--sn-label-2); text-wrap: pretty; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.card { display: grid; grid-template-rows: auto 1fr; background: var(--paper); border-radius: 14px; box-shadow: var(--sn-shadow-1, 0 1px 2px rgb(0 0 0 / 0.06)); overflow: hidden; }
+.card > a { display: grid; gap: 4px; padding: 20px 20px 16px; text-decoration: none; }
+.shapes { display: flex; align-items: flex-end; gap: 10px; height: 64px; margin-bottom: 12px; }
+/* Each outline is one format at its true proportion (not to scale with the others). */
+.shapes span { display: block; height: 64px; aspect-ratio: var(--r); background: #fff; border: 1px solid var(--rule); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.card h2 { margin: 0; font: 400 1.375rem/1.2 var(--font-display); }
+.card .sizes { margin: 0; font-size: 14px; color: var(--sn-label-2); font-variant-numeric: lining-nums; }
+.card .what { margin: 0; padding: 0 20px 20px; font-size: 14px; color: var(--sn-label-2); text-wrap: pretty; }
+@media (hover: hover) and (pointer: fine) {
+  .card > a:hover h2 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+}
+
+section.how { margin-top: 64px; max-width: 76ch; }
+section.how h2 { font: 400 1.75rem/1.2 var(--font-display); margin: 0 0 16px; }
+section.how h3 { font-size: 1rem; margin: 28px 0 8px; }
+section.how p, section.how li { color: var(--sn-label); }
+section.how ol { padding-left: 20px; }
+pre { margin: 8px 0 12px; padding: 14px 16px; overflow-x: auto; background: #fff; border: 1px solid var(--rule); border-radius: 10px; font: 13px/1.5 ui-monospace, 'Cascadia Code', Consolas, monospace; }
+code { font: 0.875em ui-monospace, 'Cascadia Code', Consolas, monospace; }
+.mark { font-size: 13px; color: var(--sn-label-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Print templates</h1>
+    <p>Each one is a single HTML file: open it in a browser, change the words, colours and fonts in the block at the top, and print it to PDF at the exact trim size, with bleed and crop marks when the printer wants them. Bleed, safe areas and folds show on screen and never print.</p>
+    <p>The guides behind them: <a href="../../references/media/print-production.md">print production</a>, <a href="../../references/media/stationery-occasions.md">stationery and occasions</a>, <a href="../../references/media/posters-outdoor.md">posters</a>, <a href="../../references/media/editorial.md">editorial</a> and <a href="../../references/media/documents.md">documents</a>.</p>
+  </header>
+
+  <ul class="grid">
+    <li class="card"><a href="business-card.html"><div class="shapes" aria-hidden="true"><span style="--h:55;--r:85/55"></span><span style="--h:50.8;--r:88.9/50.8"></span></div><h2>Business card</h2><p class="sizes">85 × 55 mm · 3.5 × 2 in · front and back</p></a><p class="what">3 mm (0.125 in) bleed, 5 mm safe area, a full-bleed back.</p></li>
+    <li class="card"><a href="letterhead-a4.html"><div class="shapes" aria-hidden="true"><span style="--h:297;--r:210/297"></span></div><h2>Letterhead A4</h2><p class="sizes">210 × 297 mm · letter and continuation sheet</p></a><p class="what">DIN 5008 Form B window, fold and hole marks, UK company details. Prints blank stationery for the press too.</p></li>
+    <li class="card"><a href="letterhead-letter.html"><div class="shapes" aria-hidden="true"><span style="--h:279.4;--r:215.9/279.4"></span></div><h2>Letterhead US Letter</h2><p class="sizes">8.5 × 11 in · letter and continuation sheet</p></a><p class="what">Address placed for a common #10 window envelope, letter-fold marks.</p></li>
+    <li class="card"><a href="certificate.html"><div class="shapes" aria-hidden="true"><span style="--h:210;--r:297/210"></span><span style="--h:215.9;--r:279.4/215.9"></span></div><h2>Certificate</h2><p class="sizes">A4 and US Letter, landscape</p></a><p class="what">Wording in the guide’s order, signature lines, a seal ring, a serial number and a verification line. Prints the stock without names, for adding them later.</p></li>
+    <li class="card"><a href="invitation.html"><div class="shapes" aria-hidden="true"><span style="--h:148;--r:210/148"></span><span style="--h:210;--r:297/210"></span><span style="--h:177.8;--r:254/177.8"></span></div><h2>Invitation</h2><p class="sizes">Folded A6, A5 and 5 × 7 in</p></a><p class="what">Formal wording in order, a one-ink design, outside and inside spreads with fold marks.</p></li>
+    <li class="card"><a href="greeting-card.html"><div class="shapes" aria-hidden="true"><span style="--h:148;--r:210/148"></span><span style="--h:210;--r:297/210"></span><span style="--h:177.8;--r:254/177.8"></span></div><h2>Greeting card</h2><p class="sizes">Folded A6, A5 and 5 × 7 in</p></a><p class="what">A generated pattern front that bleeds off three edges, a message panel and a retail back with a barcode box.</p></li>
+    <li class="card"><a href="poster.html"><div class="shapes" aria-hidden="true"><span style="--h:594;--r:420/594"></span><span style="--h:609.6;--r:457.2/609.6"></span></div><h2>Poster</h2><p class="sizes">A2 · 18 × 24 in</p></a><p class="what">A 6 × 10 modular grid, one dominant drawing, type sized from the viewing distance.</p></li>
+    <li class="card"><a href="flyer.html"><div class="shapes" aria-hidden="true"><span style="--h:210;--r:148/210"></span><span style="--h:297;--r:210/297"></span><span style="--h:279.4;--r:215.9/279.4"></span></div><h2>Flyer</h2><p class="sizes">A5 · A4 · US Letter, two sides</p></a><p class="what">A front that works alone (what, when, where, how), the detail on the back.</p></li>
+    <li class="card"><a href="menu.html"><div class="shapes" aria-hidden="true"><span style="--h:297;--r:210/297"></span><span style="--h:210;--r:99/210"></span></div><h2>Menu</h2><p class="sizes">A4 · DL (99 × 210 mm), two pages</p></a><p class="what">Dishes from a data list, prices after descriptions, the 14 allergens keyed.</p></li>
+    <li class="card"><a href="cv.html"><div class="shapes" aria-hidden="true"><span style="--h:297;--r:210/297"></span><span style="--h:279.4;--r:215.9/279.4"></span></div><h2>CV</h2><p class="sizes">A4 · US Letter, flowing pages</p></a><p class="what">One column for applicant tracking systems, two for paper. Real text throughout.</p></li>
+    <li class="card"><a href="report.html"><div class="shapes" aria-hidden="true"><span style="--h:297;--r:210/297"></span><span style="--h:279.4;--r:215.9/279.4"></span></div><h2>Report</h2><p class="sizes">A4 · US Letter, six pages</p></a><p class="what">Cover, contents, running heads, folios, a chart drawn from data, a table and footnotes.</p></li>
+  </ul>
+
+  <section class="how">
+    <h2>How to print</h2>
+    <h3>Chrome or Edge</h3>
+    <ol>
+      <li>Open the template and choose the size and output in its toolbar.</li>
+      <li>Print (Ctrl+P, or Cmd+P on a Mac), destination <b>Save as PDF</b>.</li>
+      <li>Under More settings: Margins <b>None</b>, <b>Background graphics</b> on. The paper size comes from the file.</li>
+    </ol>
+    <h3>Firefox</h3>
+    <p>Print, Save to PDF, Margins None, Print backgrounds on, Print headers and footers off. <span class="mark">Untested.</span></p>
+    <h3>From a terminal</h3>
+    <p>Headless Chrome prints without the dialog. The query string sets the template’s options, so one file prints every variant. This exact command was run on Windows with Chrome 158 in December 2026:</p>
+    <pre>"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless --no-pdf-header-footer --print-to-pdf=C:\Users\you\Desktop\card.pdf "file:///C:/path/to/templates/print/business-card.html?format=us&amp;output=marks"</pre>
+    <p>Give <code>--print-to-pdf</code> an absolute path: with a bare file name Chrome refused to write (“Access is denied”). The result was two pages of 114.3 × 76.2 mm, the 3.5 × 2 in card plus bleed and crop marks. The same flags on macOS and Linux <span class="mark">(untested)</span>:</p>
+    <pre>"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf="$PWD/card.pdf" "file:///path/to/business-card.html?format=eu&amp;output=bleed"
+google-chrome --headless --no-pdf-header-footer --print-to-pdf="$PWD/card.pdf" "file:///path/to/business-card.html"</pre>
+    <h3>Output</h3>
+    <ul>
+      <li><b>Bleed</b>: the trim plus 3 mm (0.125 in) on every side. What most online printers ask for.</li>
+      <li><b>Bleed + marks</b>: adds crop marks, fold marks and a slug line with the size, outside the bleed.</li>
+      <li><b>Trim only</b>: the exact size, for office printers and PDFs sent by email.</li>
+    </ul>
+    <h3>Before it goes to press</h3>
+    <p>Browsers write RGB PDFs. Convert the PDF to the printer’s CMYK output profile (or keep named spot colours), and check in the output preview that black text under 12 pt is 100% K. The steps, profiles and ink limits are in <a href="../../references/media/print-production.md">print-production.md</a>, sections 3 to 5 and 14. Chrome writes a tagged PDF with the page language and title; the press file and the accessible file are usually two exports.</p>
+  </section>
+</div>
+</body>
+</html>

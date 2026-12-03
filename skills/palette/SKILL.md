@@ -13,3 +13,5 @@ Arguments: $ARGUMENTS
 - No arguments: ask for the colour, and where it comes from. A palette should start from something true about the product, not from a category habit.
 
 The reasoning is in `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/color.md`. Read it only if a question comes up that the script's output does not answer.
+
+Paths: if a path above still begins with a literal dollar sign and braces, your host did not fill it in. The folder it means is `second-nature`, beside this skill's own folder; if that is missing too, use the tools of the `second-nature` MCP server instead (`library_read`, `audit`, `improve`, `palette`, `tokens`, `effort`, `direction`).

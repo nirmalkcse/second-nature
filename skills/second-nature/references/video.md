@@ -4,6 +4,8 @@
 
 [toolkit.md](toolkit.md), sections 6 and 7, lists the tools and their licences in one line each; this file is how to use them together, from script to embedded file. [imagery.md](imagery.md) covers still media and [immersion.md](immersion.md) the scroll scenes a film can play inside. [motion.md](motion.md) supplies the easing and timing, [accessibility.md](accessibility.md) the wider rules, and [screens/marketing.md](screens/marketing.md) where a film sits on a page. This file does not cover live streaming, long-form editing in a graphical editor, or colour grading of camera footage. Versions and licences below were checked on 3 December 2026 against the projects' own pages and package registries. Commands and APIs marked "from memory" were not checked this session.
 
+**Goes further:** [media/motion-graphics](media/motion-graphics.md) (titles, captions and loudness) · [media/social](media/social.md) (short video for feeds).
+
 ## Contents
 
 1. Choosing the tool by the job

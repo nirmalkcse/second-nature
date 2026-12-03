@@ -4,7 +4,7 @@
 
 The finish people admire in Apple's products is less a style than a set of working habits: many options, concrete demos, one decider, obsessive iteration, and care for parts nobody sees. This file separates what Apple has said on record from what outsiders have reported, and from folklore, then turns the habits into a method. [apple-lineage.md](apple-lineage.md) has the history and the sources for the interface behaviours.
 
-**Goes further:** [apple-craft](apple-craft.md) (an annotated index of Apple's design talks and documented practice) · [critique](critique.md) (frameworks and a scorecard) · [research](research.md) (testing with people).
+**Goes further:** [apple-craft](apple-craft.md) (an annotated index of Apple's design talks and documented practice) · [critique](critique.md) (frameworks and a scorecard) · [research](research.md) (testing with people) · [foundations/mindset](foundations/mindset.md) (the standards behind the habits) · [workflows](workflows.md) (end-to-end procedures per discipline) · [leadership](leadership.md) (running a design team).
 
 ## Contents
 
@@ -41,7 +41,7 @@ The honest summary: the documented tools are grids and keylines, concentric and 
 
 **1. Start from the experience and work back to the technology.** Decide what the person should be able to do and feel, then find the way to build it. A feature that exists because it was possible shows.
 
-**2. Make many, keep one.** Ten genuinely different options before narrowing to three and then one. The first idea is rarely wrong and almost never best. Different means different in kind, not ten colours of one layout.
+**2. Make many, keep one.** Ten genuinely different options before narrowing to three and then one (reported of Apple by Lopp 2008; section 1). The first idea is rarely wrong and almost never best. Different means different in kind, not ten colours of one layout.
 
 **3. Decide over demos.** A working demo ends debates that words prolong. Build the smallest thing that can be tried, try it, and react to what it is, not what it was meant to be. Kocienda's seven elements of the work: inspiration, collaboration, craft, diligence, decisiveness, taste, empathy.
 

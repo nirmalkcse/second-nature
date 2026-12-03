@@ -4,6 +4,8 @@
 
 Internationalisation (i18n) is the engineering that makes translation and regional adaptation possible; localisation (l10n) is the translation and adaptation itself. This file covers the first and the design decisions that decide whether the second is cheap. It sits beside [typography.md](typography.md) for fonts and scripts, [writing.md](writing.md) for source-language copy, [accessibility.md](accessibility.md) for the `lang` attribute and screen readers, [color.md §11](color.md) for what colour means, and [layout.md](layout.md) for the grid. Not covered: how to run a translation vendor, or legal requirements for a market.
 
+**Goes further:** [components/dates-times](components/dates-times.md) (dates, times and calendars by locale) · [foundations/meaning](foundations/meaning.md) (meaning across cultures) · [disciplines/type-design](disciplines/type-design.md) (type for many scripts) · [responsibility/people-cultures](responsibility/people-cultures.md) (culture beyond translation).
+
 ## Contents
 
 1. Designing for translation

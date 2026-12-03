@@ -6,6 +6,8 @@ This is the action volume of the principles encyclopedia. [seeing.md](seeing.md)
 
 Evidence grades: **A** measured and replicated · **B** measured but narrow or contested · **C** a maxim from practice · **D** folklore or disproved. Two grades in one entry mean the finding and the popular claim built on it deserve different marks.
 
+**Goes further:** [interacting](interacting.md) (interaction theory) · [operating](operating.md) (automation surprise).
+
 ## Contents
 
 1. Movement: reaching, steering and the hand

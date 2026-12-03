@@ -6,6 +6,8 @@ This is the judgement and persuasion volume of the principles encyclopedia. [att
 
 Evidence grades: **A** measured and replicated · **B** measured but narrow or contested · **C** a maxim from practice · **D** folklore or disproved. Two grades in one entry mean the finding and the popular claim built on it deserve different marks. For persuasion principles, **Use it to** gives the honest use and **Misuse** names the deceptive pattern so it can be recognised and refused. Legal references are as of December 2026: check the status before relying on one.
 
+**Goes further:** [judging](judging.md) (judgement and motivation) · [informing](informing.md) (information scent) · [designing](designing.md) (escalation of commitment).
+
 ## Contents
 
 1. How choices get made

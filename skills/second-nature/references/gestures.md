@@ -4,7 +4,7 @@
 
 Direct manipulation is the strongest illusion an interface can create: the feeling that you are moving the thing itself rather than asking a computer to move it. It is also the easiest to break. A few milliseconds of lag, a drag that eases, a release that ignores how fast you were moving, and the object turns back into a picture.
 
-**Goes further:** [mental-models](mental-models.md) (which gestures are learned and which are physical) · [components/overlays](components/overlays.md) (sheets and drawers as components) · [motion-recipes](motion-recipes.md) (sheet and swipe recipes) · [principles/acting](principles/acting.md) (the motor laws).
+**Goes further:** [mental-models](mental-models.md) (which gestures are learned and which are physical) · [components/overlays](components/overlays.md) (sheets and drawers as components) · [motion-recipes](motion-recipes.md) (sheet and swipe recipes) · [principles/acting](principles/acting.md) (the motor laws) · [scrolling](scrolling.md) (scrolling that stays native).
 
 ## Contents
 

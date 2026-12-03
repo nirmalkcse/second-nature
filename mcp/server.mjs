@@ -1,0 +1,551 @@
+#!/usr/bin/env node
+/**
+ * second-nature · mcp/server.mjs — the Second Nature design library as an MCP server.
+ *
+ *   node mcp/server.mjs          stdio, newline-delimited JSON-RPC 2.0; logs go to stderr only
+ *
+ * No dependencies. Answers both MCP protocol eras:
+ *   legacy (2025-11-25 and earlier): initialize -> notifications/initialized -> requests; ping
+ *   modern (2026-07-28): no handshake; server/discover; each request carries
+ *     params._meta["io.modelcontextprotocol/protocolVersion"], and every result gets resultType: "complete".
+ *
+ * Tools: skill_instructions, library_index, library_read, library_search, and one tool per script
+ * (see SCRIPT_TOOLS: adding a script means adding one row there). Prompts: the commands in tools/build-commands.cjs.
+ * Resources: sn://skill/SKILL.md and sn://references/<path> for every reference file.
+ *
+ * Scripts run in a child process (execFile with this Node binary and a timeout), so a script's
+ * process.exit cannot stop the server. The library is found from this file's own location, never from
+ * a host variable. Paths a client passes are confined: library paths to the skill folder, audit and
+ * mark paths to the server's working directory (where the client started it, normally the project).
+ */
+import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { join, resolve, relative, isAbsolute, sep } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const HERE = fileURLToPath(new URL('.', import.meta.url));
+const SKILL = resolve(HERE, '..', 'skills', 'second-nature');
+const REFS = join(SKILL, 'references');
+const SCRIPTS = join(SKILL, 'scripts');
+const PKG = (() => { try { return JSON.parse(readFileSync(resolve(HERE, '..', 'package.json'), 'utf8')); } catch { return {}; } })();
+const VERSION = PKG.version || '0.0.0';
+const TIMEOUT_MS = Number(process.env.SECOND_NATURE_TIMEOUT_MS) || 30000;
+const MAX_BYTES = 512 * 1024;
+
+const MODERN = '2026-07-28';
+const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+const SUPPORTED = [MODERN, ...LEGACY];
+const META_VERSION = 'io.modelcontextprotocol/protocolVersion';
+const SERVER_INFO = { name: 'second-nature', title: 'Second Nature', version: VERSION };
+
+const INSTRUCTIONS = 'Second Nature is a design library: interfaces on any platform, visual identity, print, presentations, social media and photography. Call skill_instructions before designing or reviewing anything visual, use library_index and library_read for depth on one topic, and use the script tools (palette, contrast, tokens, spring, effort, direction, audit, improve, mark) to measure instead of guessing.';
+
+const log = (...a) => process.stderr.write(`[second-nature] ${a.join(' ')}\n`);
+
+// ------------------------------------------------------------------ errors
+
+class RpcError extends Error {
+  constructor(code, message, data) { super(message); this.code = code; this.data = data; }
+}
+const invalid = (msg) => new RpcError(-32602, msg);
+/** A failure the model can act on: returned as a tool result with isError, not a protocol error. */
+class ToolError extends Error {}
+
+// ------------------------------------------------------------------ paths
+
+const toPosix = (p) => p.split(sep).join('/');
+
+/** Resolve a client path inside base, or throw. Rejects absolute paths, drive letters, '..' and NUL. */
+export function confine(base, input, what = 'path') {
+  if (typeof input !== 'string' || !input.trim()) throw new ToolError(`${what} must be a non-empty string.`);
+  if (input.includes('\0')) throw new ToolError(`${what} contains a NUL byte.`);
+  const norm = input.replace(/\\/g, '/');
+  if (isAbsolute(input) || norm.startsWith('/') || /^[A-Za-z]:/.test(norm) || norm.startsWith('//')) {
+    throw new ToolError(`${what} must be relative (got "${input}").`);
+  }
+  if (norm.split('/').includes('..')) throw new ToolError(`${what} may not contain "..".`);
+  const full = resolve(base, norm);
+  const rel = relative(base, full);
+  if (rel.startsWith('..') || isAbsolute(rel)) throw new ToolError(`${what} is outside the allowed folder.`);
+  if (existsSync(full)) {
+    const real = realpathSync(full);
+    const realBase = realpathSync(base);
+    const r = relative(realBase, real);
+    if (r.startsWith('..') || isAbsolute(r)) throw new ToolError(`${what} leads outside the allowed folder.`);
+  }
+  return full;
+}
+
+/** A path under the skill: "color.md" and "principles/INDEX.md" are under references/; "references/…", "assets/…", "scripts/…" and "SKILL.md" are from the skill root. */
+function libraryPath(input) {
+  const norm = String(input ?? '').replace(/\\/g, '/').replace(/^\.\//, '');
+  const fromRoot = norm === 'SKILL.md' || /^(references|assets|scripts)\//.test(norm);
+  return fromRoot ? confine(SKILL, norm, 'path') : confine(REFS, norm, 'path');
+}
+
+function listFiles(dir, filter = () => true) {
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir).sort()) {
+    const p = join(dir, entry);
+    const st = statSync(p);
+    if (st.isDirectory()) out.push(...listFiles(p, filter));
+    else if (filter(p)) out.push(p);
+  }
+  return out;
+}
+const referenceFiles = () => listFiles(REFS, (p) => p.endsWith('.md'));
+
+function readText(path) {
+  const st = statSync(path);
+  if (!st.isFile()) throw new ToolError('Not a file.');
+  if (st.size > MAX_BYTES) throw new ToolError(`File is larger than ${MAX_BYTES} bytes.`);
+  return readFileSync(path, 'utf8');
+}
+
+// ------------------------------------------------------------------ running scripts
+
+function runScript(script, args) {
+  const file = join(SCRIPTS, script);
+  if (!existsSync(file)) throw new ToolError(`Script ${script} is not installed with this copy of Second Nature.`);
+  return new Promise((done) => {
+    execFile(process.execPath, [file, ...args], {
+      cwd: process.cwd(), timeout: TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024, windowsHide: true, encoding: 'utf8',
+    }, (error, stdout, stderr) => {
+      const code = error ? (typeof error.code === 'number' ? error.code : null) : 0;
+      const timedOut = Boolean(error && (error.killed || error.signal) && code === null);
+      done({ code, timedOut, stdout: stdout || '', stderr: stderr || '', message: error && code === null && !timedOut ? error.message : '' });
+    });
+  });
+}
+
+// ------------------------------------------------------------------ schema helpers
+
+const S = {
+  str: (description, extra = {}) => ({ type: 'string', description, ...extra }),
+  bool: (description) => ({ type: 'boolean', description }),
+  num: (description, extra = {}) => ({ type: 'number', description, ...extra }),
+  int: (description, extra = {}) => ({ type: 'integer', description, ...extra }),
+  arr: (description, items = { type: 'string' }, extra = {}) => ({ type: 'array', description, items, ...extra }),
+  obj: (properties, required = []) => ({ type: 'object', properties, ...(required.length && { required }), additionalProperties: false }),
+};
+const COLOUR = 'A colour: #rgb, #rrggbb or "oklch(L C H)", e.g. "#D11F41" or "oklch(56% 0.2 18)".';
+const has = (a, k) => a[k] !== undefined && a[k] !== null;
+const need = (a, k) => { if (!has(a, k) || a[k] === '') throw invalid(`Missing required argument "${k}".`); return a[k]; };
+const posNum = (v, k) => { const n = Number(v); if (!Number.isFinite(n) || n <= 0) throw invalid(`"${k}" must be a positive number.`); return String(n); };
+const anyNum = (v, k) => { const n = Number(v); if (!Number.isFinite(n)) throw invalid(`"${k}" must be a number.`); return String(n); };
+const noFlag = (v, k) => { if (typeof v === 'string' && v.startsWith('--')) throw invalid(`"${k}" may not start with "--".`); return v; };
+
+// ------------------------------------------------------------------ the script tools (one table)
+// Each row: name, title, script, description, inputSchema built from the script's real flags, args(a) -> argv,
+// and optionally okCodes (exit codes that are a verdict rather than a failure) with what they mean.
+
+const SCHEMES = ['monochrome', 'analogous', 'complementary', 'split-complementary', 'triadic', 'tetradic'];
+const FORMATS = ['dtcg', 'resolver', 'css', 'tailwind', 'swift', 'android', 'json'];
+const PRESETS = ['micro', 'swift', 'smooth', 'snappy', 'bouncy', 'release', 'interactive'];
+
+export const SCRIPT_TOOLS = [
+  {
+    name: 'palette', title: 'Palette from one colour', script: 'palette.mjs',
+    description: 'Build a contrast-checked light and dark palette (neutral, accent and status scales) from one colour, as CSS custom properties or JSON, or list the hues of a colour scheme. Runs scripts/palette.mjs.',
+    inputSchema: S.obj({
+      colour: S.str(COLOUR),
+      scheme: S.str('Instead of a palette, the hues of a scheme from this colour.', { enum: SCHEMES }),
+      json: S.bool('Return the palette as JSON instead of CSS.'),
+      prefix: S.str('Custom property prefix (default "sn").'),
+      neutral_chroma: S.num('Chroma of the tinted neutrals (default 0.012).', { minimum: 0 }),
+      no_status: S.bool('Leave out the success, warning and danger scales.'),
+    }, ['colour']),
+    args: (a) => [noFlag(need(a, 'colour'), 'colour'),
+      ...(has(a, 'scheme') ? ['--scheme', a.scheme] : []), ...(a.json ? ['--json'] : []),
+      ...(has(a, 'prefix') ? ['--prefix', noFlag(a.prefix, 'prefix')] : []),
+      ...(has(a, 'neutral_chroma') ? ['--neutral-chroma', anyNum(a.neutral_chroma, 'neutral_chroma')] : []),
+      ...(a.no_status ? ['--no-status'] : [])],
+    okCodes: { 1: 'At least one check failed without advice; see the FAIL lines.' },
+  },
+  {
+    name: 'contrast', title: 'Contrast of one pair', script: 'palette.mjs',
+    description: 'Measure one text and background pair: WCAG 2 ratio, APCA Lc, and what the pair is good for. Runs scripts/palette.mjs --check.',
+    inputSchema: S.obj({ text: S.str(`Text colour. ${COLOUR}`), background: S.str(`Background colour. ${COLOUR}`) }, ['text', 'background']),
+    args: (a) => ['--check', noFlag(need(a, 'text'), 'text'), noFlag(need(a, 'background'), 'background')],
+    okCodes: { 1: 'The pair is below 4.5:1, so it fails WCAG AA for body text.' },
+  },
+  {
+    name: 'tokens', title: 'Design tokens', script: 'tokens.mjs',
+    description: 'Turn one colour into design tokens in the format a platform reads (W3C DTCG JSON, a DTCG resolver, CSS with light-dark(), a Tailwind v4 theme, SwiftUI, Android colors.xml, plain JSON), or export the space, radius or type scale as DTCG tokens. Runs scripts/tokens.mjs.',
+    inputSchema: S.obj({
+      colour: S.str(`Accent colour; required for every format except "resolver". ${COLOUR}`),
+      format: S.str('Output format. Give this or "scale".', { enum: FORMATS }),
+      scale: S.str('Instead of colour tokens, one of this library\'s non-colour scales as DTCG dimension tokens.', { enum: ['space', 'radius', 'type'] }),
+      mode: S.str('dtcg only: a core-spec file for one mode (default: both modes in one file).', { enum: ['light', 'dark'] }),
+      prefix: S.str('Name prefix for css, tailwind, swift and android.'),
+      no_status: S.bool('Leave out the status colours.'),
+      srgb: S.bool('dtcg only: colour objects in sRGB instead of OKLCH (Figma reads sRGB and HSL only).'),
+      hex: S.bool('dtcg only: colours as hex strings, for tools that predate the colour object.'),
+    }),
+    args: (a) => {
+      if (has(a, 'scale')) return ['--scale', a.scale];
+      const format = need(a, 'format');
+      if (format !== 'resolver') need(a, 'colour');
+      return [...(has(a, 'colour') ? [noFlag(a.colour, 'colour')] : []), '--format', format,
+        ...(has(a, 'mode') ? ['--mode', a.mode] : []), ...(has(a, 'prefix') ? ['--prefix', noFlag(a.prefix, 'prefix')] : []),
+        ...(a.no_status ? ['--no-status'] : []), ...(a.srgb ? ['--srgb'] : []), ...(a.hex ? ['--hex'] : [])];
+    },
+  },
+  {
+    name: 'audit', title: 'Audit code for design tells', script: 'audit.mjs',
+    description: 'Scan CSS, SCSS, Less, HTML, JS/TS, JSX/TSX, Vue, Svelte and Astro for the machine-detectable tells of an unfinished or generic interface, each with the reason and the fix. It cannot judge feel, hierarchy or taste. Runs scripts/audit.mjs. Paths are relative to the project folder the server was started in.',
+    inputSchema: S.obj({
+      paths: S.arr('Files or folders to scan, relative to the project folder.', { type: 'string' }, { minItems: 1 }),
+      json: S.bool('Machine-readable output.'),
+      strict: S.bool('Exit status 1 if anything breaks trust or feels cheap (reported in the result, not as an error).'),
+      all: S.bool('List every occurrence (default: 5 per rule).'),
+    }, ['paths']),
+    args: (a) => {
+      const paths = need(a, 'paths');
+      if (!Array.isArray(paths) || !paths.length) throw invalid('"paths" must be a non-empty array.');
+      const base = process.cwd();
+      return [...paths.map((p) => confine(base, p, 'audit path')), ...(a.json ? ['--json'] : []), ...(a.strict ? ['--strict'] : []), ...(a.all ? ['--all'] : [])];
+    },
+    okCodes: { 1: 'Strict mode: something breaks trust or feels cheap.' },
+  },
+  {
+    name: 'improve', title: 'Improve existing UI code', script: 'improve.mjs',
+    description: 'Find what makes an existing interface feel unfinished and produce the safe fixes: contrast moved along its own hue, a :focus-visible ring, a reduced-motion guard, named transitions, leading, measure, spacing snapped to the scale, Tailwind class swaps. Reads CSS, SCSS, Less, HTML, Vue, Svelte, Angular, JSX/TSX (className, style objects, styled-components) and Tailwind class lists, and merges the audit tells. Everything else comes back as a suggestion with the library section that explains it. This tool never writes files: request diff and apply it with your own edit tools. Runs scripts/improve.mjs. Paths are relative to the project folder the server was started in.',
+    inputSchema: S.obj({
+      paths: S.arr('Files or folders to improve, relative to the project folder. Required unless rules is true.', { type: 'string' }, { minItems: 1 }),
+      diff: S.bool('Return the automatic fixes as a unified diff (applies with git apply or patch -p1). Nothing is written.'),
+      json: S.bool('Machine-readable output (schemaVersion 1); with diff, each file carries its diff.'),
+      all: S.bool('List every occurrence (default: 5 per rule).'),
+      only: S.arr('Run only these rule ids ("audit" or "audit/<id>" for the merged audit tells).', { type: 'string', pattern: '^[a-z][a-z0-9/-]*$' }, { minItems: 1 }),
+      skip: S.arr('Leave out these rule ids ("audit" leaves out every merged audit tell).', { type: 'string', pattern: '^[a-z][a-z0-9/-]*$' }, { minItems: 1 }),
+      no_audit: S.bool('Do not merge the tells from scripts/audit.mjs.'),
+      rules: S.bool('List every rule (id, severity, whether it auto-fixes, the library section) instead of scanning.'),
+    }),
+    args: (a) => {
+      const ids = (k) => {
+        if (!has(a, k)) return [];
+        if (!Array.isArray(a[k]) || !a[k].length || a[k].some((s) => typeof s !== 'string' || !/^[a-z][a-z0-9/-]*$/.test(s))) throw invalid(`"${k}" must be a non-empty array of rule ids.`);
+        return [`--${k}`, a[k].join(',')];
+      };
+      if (a.rules) return ['--rules', ...(a.json ? ['--json'] : [])];
+      const paths = need(a, 'paths');
+      if (!Array.isArray(paths) || !paths.length) throw invalid('"paths" must be a non-empty array.');
+      const base = process.cwd();
+      return [...paths.map((p) => confine(base, p, 'improve path')), ...(a.diff ? ['--diff'] : []), ...(a.json ? ['--json'] : []), ...(a.all ? ['--all'] : []),
+        ...ids('only'), ...ids('skip'), ...(a.no_audit ? ['--no-audit'] : [])];
+    },
+    okCodes: { 1: 'Findings were reported; with diff, the automatic fixes are in the output.' },
+  },
+  {
+    name: 'direction', title: 'Aesthetic directions', script: 'direction.mjs',
+    description: 'List, show or deal fully specified aesthetic directions (type, palette, shape, motion, layout), so a design starts from a point of view. Same seed, same deal. Runs scripts/direction.mjs.',
+    inputSchema: S.obj({
+      action: S.str('list: every direction in one line. show: one direction in full. deal: directions that differ in kind.', { enum: ['list', 'show', 'deal'] }),
+      id: S.str('show only: the direction id (from list).'),
+      css: S.bool('show only: a :root block of token overrides, palette and font stacks.'),
+      json: S.bool('Data instead of text.'),
+      seed: S.int('deal only: seed (default: today as YYYYMMDD).'),
+      avoid: S.arr('deal only: direction ids to leave out.'),
+      count: S.int('deal only: how many (default 3).', { minimum: 1 }),
+    }, ['action']),
+    args: (a) => {
+      const action = need(a, 'action');
+      const out = [action];
+      if (action === 'show') out.push(noFlag(need(a, 'id'), 'id'));
+      if (a.css) out.push('--css');
+      if (a.json) out.push('--json');
+      if (has(a, 'seed')) out.push('--seed', anyNum(a.seed, 'seed'));
+      if (has(a, 'avoid')) { if (!Array.isArray(a.avoid)) throw invalid('"avoid" must be an array.'); out.push('--avoid', a.avoid.map(String).join(',')); }
+      if (has(a, 'count')) out.push('--count', posNum(a.count, 'count'));
+      return out;
+    },
+  },
+  {
+    name: 'effort', title: 'Effort of a task', script: 'effort.mjs',
+    description: 'Put a number on what a design asks of a person. Give exactly one of: sequence (Keystroke-Level Model operators: K key 0.20 s, P point 1.10 s, B click 0.20 s, H move hand 0.40 s, M think 1.35 s, T tap 0.45 s, S scroll 0.70 s, W<n> wait n s; repeat with *n, e.g. "M P B M H K*12"), compare (two sequences), fitts, hick or steer. Predicts practised, error-free use: trust comparisons, not absolute times. Runs scripts/effort.mjs.',
+    inputSchema: S.obj({
+      sequence: S.str('One sequence of operators.'),
+      compare: S.arr('Two sequences, A then B.', { type: 'string' }, { minItems: 2, maxItems: 2 }),
+      fitts: S.obj({ distance: S.num('Distance to the target in px.', { exclusiveMinimum: 0 }), width: S.num('Target width in px.', { exclusiveMinimum: 0 }), touch: S.bool('Touch constants instead of pointer.') }, ['distance', 'width']),
+      hick: S.int('Time to choose among this many familiar, equally likely options.', { minimum: 1 }),
+      steer: S.obj({ length: S.num('Tunnel length in px.', { exclusiveMinimum: 0 }), width: S.num('Tunnel width in px.', { exclusiveMinimum: 0 }) }, ['length', 'width']),
+    }),
+    args: (a) => {
+      const given = ['sequence', 'compare', 'fitts', 'hick', 'steer'].filter((k) => has(a, k));
+      if (given.length !== 1) throw invalid('Give exactly one of sequence, compare, fitts, hick or steer.');
+      const k = given[0];
+      if (k === 'sequence') return [noFlag(String(a.sequence), 'sequence')];
+      if (k === 'compare') { if (!Array.isArray(a.compare) || a.compare.length !== 2) throw invalid('"compare" needs two sequences.'); return ['--compare', ...a.compare.map((s, i) => noFlag(String(s), `compare[${i}]`))]; }
+      if (k === 'fitts') return ['--fitts', posNum(a.fitts.distance, 'fitts.distance'), posNum(a.fitts.width, 'fitts.width'), ...(a.fitts.touch ? ['--touch'] : [])];
+      if (k === 'hick') return ['--hick', posNum(a.hick, 'hick')];
+      return ['--steer', posNum(a.steer.length, 'steer.length'), posNum(a.steer.width, 'steer.width')];
+    },
+  },
+  {
+    name: 'spring', title: 'Spring for every platform', script: 'spring.mjs',
+    description: 'Describe one spring and get ready-to-paste code for CSS, Motion, SwiftUI, UIKit, Reanimated, Compose and Flutter, with its real settle time. Give a preset, or duration and bounce, or stiffness and damping (and mass); or tokens for CSS custom properties of every preset. Runs scripts/spring.mjs.',
+    inputSchema: S.obj({
+      preset: S.str('A named spring.', { enum: PRESETS }),
+      duration: S.num('Perceived duration in seconds (with bounce; default 0.5).', { exclusiveMinimum: 0 }),
+      bounce: S.num('Bounce from -1 to 1 (default 0).', { minimum: -1, maximum: 1 }),
+      stiffness: S.num('Physical stiffness (with damping and mass).', { exclusiveMinimum: 0 }),
+      damping: S.num('Physical damping (default 10).', { minimum: 0 }),
+      mass: S.num('Physical mass (default 1).', { exclusiveMinimum: 0 }),
+      tokens: S.bool('CSS custom properties for every preset.'),
+    }),
+    args: (a) => {
+      if (a.tokens) return ['--tokens'];
+      if (has(a, 'preset')) return ['--preset', a.preset];
+      if (has(a, 'stiffness')) return ['--stiffness', posNum(a.stiffness, 'stiffness'), ...(has(a, 'damping') ? ['--damping', anyNum(a.damping, 'damping')] : []), ...(has(a, 'mass') ? ['--mass', posNum(a.mass, 'mass')] : [])];
+      return [...(has(a, 'duration') ? ['--duration', posNum(a.duration, 'duration')] : []), ...(has(a, 'bounce') ? ['--bounce', anyNum(a.bounce, 'bounce')] : [])];
+    },
+  },
+  {
+    name: 'mark', title: 'Logo and icon tools', script: 'mark.mjs',
+    description: 'For logos, app icons and icon sets: grid returns an SVG construction grid (1024 canvas, or a 24-unit interface icon grid with icon), check tests SVG files against the authoring rules, kit returns the markup and manifest a site needs for its icons. Runs scripts/mark.mjs.',
+    inputSchema: S.obj({
+      action: S.str('grid, check or kit.', { enum: ['grid', 'check', 'kit'] }),
+      icon: S.bool('grid only: the 24-unit interface icon grid.'),
+      files: S.arr('check only: SVG files, relative to the project folder.', { type: 'string' }, { minItems: 1 }),
+    }, ['action']),
+    args: (a) => {
+      const action = need(a, 'action');
+      if (action === 'grid') return ['grid', ...(a.icon ? ['--icon'] : [])];
+      if (action === 'kit') return ['kit'];
+      const files = need(a, 'files');
+      if (!Array.isArray(files) || !files.length) throw invalid('"files" must be a non-empty array.');
+      return ['check', ...files.map((f) => confine(process.cwd(), f, 'file'))];
+    },
+    okCodes: { 1: 'At least one file failed a check.' },
+  },
+];
+
+// ------------------------------------------------------------------ the library tools
+
+const LIBRARY_TOOLS = [
+  {
+    name: 'skill_instructions', title: 'Second Nature: how to work',
+    description: 'The Second Nature skill itself (SKILL.md): how to approach design work, the floor every result must meet, the numbers, the decisions and the tells. Read it before designing or reviewing anything visual, on hosts without Agent Skills.',
+    inputSchema: S.obj({}),
+    run: () => {
+      const text = readText(join(SKILL, 'SKILL.md'));
+      return `${text}\n\n---\nServed by the second-nature MCP server. Files this mentions under references/, assets/ or scripts/ can be read with library_read (e.g. "references/color.md"), and the scripts run as the tools palette, contrast, tokens, spring, effort, direction, audit, improve and mark.`;
+    },
+  },
+  {
+    name: 'library_index', title: 'Library index',
+    description: 'The map of the reference library (references/INDEX.md): which file answers which question. Read it, then open one file with library_read.',
+    inputSchema: S.obj({}),
+    run: () => readText(join(REFS, 'INDEX.md')),
+  },
+  {
+    name: 'library_read', title: 'Read a library file',
+    description: 'Read one file of the library. A bare path is under references/ ("color.md", "principles/INDEX.md"); a path starting "references/", "assets/" or "scripts/", or "SKILL.md", is from the skill folder. Each reference opens with a contents list: read only the sections you need.',
+    inputSchema: S.obj({ path: S.str('Relative path, e.g. "color.md" or "references/screens/INDEX.md".') }, ['path']),
+    run: (a) => {
+      const file = libraryPath(need(a, 'path'));
+      if (!existsSync(file)) throw new ToolError(`No such file: ${a.path}. Call library_index for the list.`);
+      return readText(file);
+    },
+  },
+  {
+    name: 'library_search', title: 'Search the library',
+    description: 'Case-insensitive text search across SKILL.md and every reference file. Returns path:line: text for each matching line.',
+    inputSchema: S.obj({ query: S.str('Text to find (2 characters or more).', { minLength: 2 }), limit: S.int('Most lines to return (default 20, at most 200).', { minimum: 1, maximum: 200 }) }, ['query']),
+    run: (a) => {
+      const query = String(need(a, 'query')).toLowerCase();
+      if (query.length < 2) throw invalid('"query" needs 2 characters or more.');
+      const limit = Math.min(200, Math.max(1, Number(a.limit) || 20));
+      const hits = [];
+      for (const file of [join(SKILL, 'SKILL.md'), ...referenceFiles()]) {
+        const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+        for (let i = 0; i < lines.length && hits.length < limit; i++) {
+          if (lines[i].toLowerCase().includes(query)) hits.push(`${toPosix(relative(SKILL, file))}:${i + 1}: ${lines[i].trim().slice(0, 240)}`);
+        }
+        if (hits.length >= limit) break;
+      }
+      return hits.length ? hits.join('\n') : `No line contains "${a.query}". Try a shorter or different word, or library_index.`;
+    },
+  },
+];
+
+const TOOLS = [...LIBRARY_TOOLS, ...SCRIPT_TOOLS];
+
+async function callTool(name, args = {}) {
+  const tool = TOOLS.find((t) => t.name === name);
+  if (!tool) throw invalid(`Unknown tool: ${name}`);
+  if (args === null || typeof args !== 'object' || Array.isArray(args)) throw invalid('Tool arguments must be an object.');
+  try {
+    if (tool.run) return { content: [{ type: 'text', text: tool.run(args) }], isError: false };
+    const argv = tool.args(args);
+    const r = await runScript(tool.script, argv);
+    if (r.timedOut) return { content: [{ type: 'text', text: `${tool.script} did not finish within ${TIMEOUT_MS / 1000} s.` }], isError: true };
+    const out = [r.stdout.trimEnd(), r.stderr.trim() && `stderr:\n${r.stderr.trim()}`].filter(Boolean).join('\n\n');
+    if (r.code === 0) return { content: [{ type: 'text', text: out || '(no output)' }], isError: false };
+    const verdict = tool.okCodes?.[r.code];
+    if (verdict) return { content: [{ type: 'text', text: `${out}\n\nExit status ${r.code}: ${verdict}` }], isError: false };
+    return { content: [{ type: 'text', text: `${tool.script} failed (exit status ${r.code ?? 'unknown'}). ${r.message}\n${out}`.trim() }], isError: true };
+  } catch (error) {
+    if (error instanceof RpcError) throw error;
+    return { content: [{ type: 'text', text: error.message }], isError: true };
+  }
+}
+
+// ------------------------------------------------------------------ prompts (the commands)
+
+let COMMANDS = null;
+function commands() {
+  if (COMMANDS) return COMMANDS;
+  COMMANDS = {};
+  try {
+    const cmds = require('../tools/build-commands.cjs');
+    const target = {
+      ...cmds.TARGETS.skills,
+      sn: toPosix(SKILL),
+      note: 'If you cannot run commands, use the tools of this MCP server instead: palette, contrast, tokens, effort, direction, spring, audit, improve and mark run the same scripts, and library_read opens any file named here.',
+    };
+    for (const [name, c] of Object.entries(cmds.commands)) {
+      COMMANDS[name] = { description: c.description, hint: c.hint, render: (input) => `${cmds.expand(c.body, { ...target, args: input })}\n\n${target.note}` };
+    }
+  } catch (error) {
+    log('commands unavailable:', error.message); // a copy without tools/ still serves tools and resources
+  }
+  return COMMANDS;
+}
+
+function listPrompts() {
+  return Object.entries(commands()).map(([name, c]) => ({
+    name, title: `Second Nature: ${name}`, description: c.description,
+    arguments: [{ name: 'input', description: c.hint, required: false }],
+  }));
+}
+
+function getPrompt(name, args = {}) {
+  const c = commands()[name];
+  if (!c) throw invalid(`Unknown prompt: ${name}`);
+  const input = typeof args?.input === 'string' ? args.input : '';
+  return { description: c.description, messages: [{ role: 'user', content: { type: 'text', text: c.render(input) } }] };
+}
+
+// ------------------------------------------------------------------ resources
+
+function listResources() {
+  return [
+    { uri: 'sn://skill/SKILL.md', name: 'SKILL.md', title: 'Second Nature skill', description: 'The working set: the floor, the numbers, the tells.', mimeType: 'text/markdown' },
+    ...referenceFiles().map((p) => {
+      const rel = toPosix(relative(REFS, p));
+      return { uri: `sn://references/${rel}`, name: rel, mimeType: 'text/markdown' };
+    }),
+  ];
+}
+
+function readResource(uri) {
+  if (typeof uri !== 'string') throw invalid('"uri" must be a string.');
+  let file;
+  try {
+    if (uri === 'sn://skill/SKILL.md') file = join(SKILL, 'SKILL.md');
+    else if (uri.startsWith('sn://references/')) file = confine(REFS, decodeURIComponent(uri.slice('sn://references/'.length)), 'uri');
+    else throw new ToolError('Unknown resource.');
+    if (!existsSync(file)) throw new ToolError('Unknown resource.');
+    return { contents: [{ uri, mimeType: 'text/markdown', text: readText(file) }] };
+  } catch (error) {
+    if (error instanceof RpcError) throw error;
+    throw new RpcError(-32002, `Resource not found: ${uri}`, { uri, reason: error.message });
+  }
+}
+
+// ------------------------------------------------------------------ dispatch
+
+const CAPABILITIES = { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { subscribe: false, listChanged: false } };
+
+async function dispatch(method, params) {
+  switch (method) {
+    case 'initialize': {
+      const requested = params?.protocolVersion;
+      const protocolVersion = LEGACY.includes(requested) ? requested : LEGACY[0];
+      return { protocolVersion, capabilities: CAPABILITIES, serverInfo: SERVER_INFO, instructions: INSTRUCTIONS };
+    }
+    case 'server/discover':
+      return { supportedVersions: SUPPORTED, capabilities: CAPABILITIES, _meta: { 'io.modelcontextprotocol/serverInfo': SERVER_INFO }, instructions: INSTRUCTIONS };
+    case 'ping': return {};
+    case 'tools/list': return { tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema })) };
+    case 'tools/call': {
+      if (!params || typeof params.name !== 'string') throw invalid('tools/call needs params.name.');
+      return callTool(params.name, params.arguments ?? {});
+    }
+    case 'prompts/list': return { prompts: listPrompts() };
+    case 'prompts/get': {
+      if (!params || typeof params.name !== 'string') throw invalid('prompts/get needs params.name.');
+      return getPrompt(params.name, params.arguments);
+    }
+    case 'resources/list': return { resources: listResources() };
+    case 'resources/templates/list': return { resourceTemplates: [] };
+    case 'resources/read': return readResource(params?.uri);
+    case 'logging/setLevel': return {};
+    case 'completion/complete': return { completion: { values: [], hasMore: false } };
+    default: throw new RpcError(-32601, `Method not found: ${method}`);
+  }
+}
+
+function send(message) { process.stdout.write(`${JSON.stringify(message)}\n`); }
+
+async function handle(msg) {
+  if (msg === null || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0') {
+    send({ jsonrpc: '2.0', id: msg?.id ?? null, error: { code: -32600, message: 'Invalid request.' } });
+    return;
+  }
+  const isRequest = Object.prototype.hasOwnProperty.call(msg, 'id') && msg.method !== undefined;
+  if (!isRequest) return; // notifications (initialized, cancelled, ...) and stray responses need no reply
+  const { id, method, params } = msg;
+  const version = params?._meta?.[META_VERSION];
+  const modern = version !== undefined;
+  try {
+    if (modern && !SUPPORTED.includes(version)) throw new RpcError(-32022, `Unsupported protocol version: ${version}`, { supported: SUPPORTED, requested: version });
+    if (typeof method !== 'string') throw new RpcError(-32600, 'Invalid request: method must be a string.');
+    const result = await dispatch(method, params);
+    send({ jsonrpc: '2.0', id, result: modern ? { resultType: 'complete', ...result } : result });
+  } catch (error) {
+    if (error instanceof RpcError) send({ jsonrpc: '2.0', id, error: { code: error.code, message: error.message, ...(error.data !== undefined && { data: error.data }) } });
+    else {
+      log('internal error:', error.stack || error.message);
+      send({ jsonrpc: '2.0', id, error: { code: -32603, message: 'Internal error.' } });
+    }
+  }
+}
+
+// ------------------------------------------------------------------ stdio
+
+function start() {
+  if (!existsSync(join(SKILL, 'SKILL.md'))) log(`warning: no skill found at ${SKILL}`);
+  let buffer = '';
+  const pending = new Set();
+  const track = (p) => { pending.add(p); p.finally(() => pending.delete(p)); };
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', (chunk) => {
+    buffer += chunk;
+    let nl;
+    while ((nl = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, nl).replace(/\r$/, '');
+      buffer = buffer.slice(nl + 1);
+      if (!line.trim()) continue;
+      let msg;
+      try { msg = JSON.parse(line); } catch {
+        send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error.' } });
+        continue;
+      }
+      for (const m of Array.isArray(msg) ? msg : [msg]) track(handle(m));
+    }
+  });
+  process.stdin.on('end', async () => {
+    await Promise.allSettled([...pending]);
+    process.exit(0);
+  });
+  log(`ready (version ${VERSION}, protocol ${SUPPORTED.join(', ')})`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) start();
+
+export { TOOLS, dispatch, callTool, SKILL };

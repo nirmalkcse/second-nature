@@ -14,3 +14,5 @@ Operators: K key 0.20 s · P point 1.10 s · B click 0.20 s · H move hand betwe
 - A description of a task instead of a sequence: write the sequence for the current design from the code or the description, state your assumptions, then propose a cheaper one and compare.
 
 These predict practised, error-free use: trust the comparison, not the absolute figure. Thinking dominates, so look for a decision to remove (a default, a remembered choice, a clearer label) before a click. `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/effort.md` has the techniques.
+
+Paths: if a path above still begins with a literal dollar sign and braces, your host did not fill it in. The folder it means is `second-nature`, beside this skill's own folder; if that is missing too, use the tools of the `second-nature` MCP server instead (`library_read`, `audit`, `improve`, `palette`, `tokens`, `effort`, `direction`).

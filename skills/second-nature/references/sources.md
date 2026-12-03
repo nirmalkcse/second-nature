@@ -4,7 +4,7 @@
 
 Read this when someone asks where a rule comes from, wants further reading, or needs a claim checked. It is not needed to do design work. Titles, authors and years were checked where possible in December 2026; a few years are approximate and are marked "c.". [apple-lineage.md](apple-lineage.md) lists the Apple-specific sources in more detail.
 
-**Goes further:** [principles/INDEX](principles/INDEX.md) (each named effect with its origin and grade) · [apple-craft](apple-craft.md) (Apple's sessions and documented practice).
+**Goes further:** [principles/INDEX](principles/INDEX.md) (each named effect with its origin and grade) · [apple-craft](apple-craft.md) (Apple's sessions and documented practice) · [canon/interaction-cognition](canon/interaction-cognition.md) (papers on interaction and cognition) · [canon/visual-media-brand](canon/visual-media-brand.md) (papers on visuals, media and brands).
 
 ## Contents
 

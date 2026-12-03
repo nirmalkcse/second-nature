@@ -4,7 +4,7 @@
 
 [critique.md](critique.md) has the scoring frameworks; this file is the procedure.
 
-**Goes further:** [accessibility](accessibility.md) (a twenty-minute manual test) · [research](research.md) (heuristic evaluation and its limits).
+**Goes further:** [accessibility](accessibility.md) (a twenty-minute manual test) · [research](research.md) (heuristic evaluation and its limits) · [rubrics](rubrics.md) (acceptance rubrics per medium) · [improve](improve.md) (fixing what the review finds).
 
 ## Contents
 

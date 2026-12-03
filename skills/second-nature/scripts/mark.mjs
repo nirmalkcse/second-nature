@@ -144,4 +144,5 @@ function main(argv) {
   }
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) main(process.argv.slice(2));
+// Run the command line only when this file is the entry script, not when it is imported.
+if (typeof process !== 'undefined' && process.argv?.[1] && (await import('node:url')).pathToFileURL(process.argv[1]).href === import.meta.url) main(process.argv.slice(2));

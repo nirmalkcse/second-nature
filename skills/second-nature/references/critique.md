@@ -4,6 +4,8 @@
 
 [review.md](review.md) finds defects and ranks them; this file judges whether the work is good for what it is for, and gives a scorecard to do it with. [studio.md §6](studio.md) holds the quick nine-question critique, [research.md](research.md) the measuring, and [originality.md](originality.md) the tells of generic work. Not covered: running a usability study (research.md) or the fixes themselves (the file for each pillar).
 
+**Goes further:** [rubrics](rubrics.md) (acceptance rubrics per medium) · [foundations/mindset](foundations/mindset.md) (judgement and taste) · [foundations/creativity](foundations/creativity.md) (judging ideas) · [quantitative-ux](quantitative-ux.md) (metrics such as HEART, measured properly).
+
 ## Contents
 
 1. Review, critique and evaluation

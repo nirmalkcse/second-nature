@@ -1,0 +1,268 @@
+/**
+ * second-nature · scroll.css
+ *
+ * The look of scroll.js: a virtualised list, a snap carousel, a large title that folds into
+ * the bar, and pull to refresh. Requires tokens.css. Everything sits in @layer sn.scroll.
+ * Class prefixes: sn-vlist-, sn-carousel-, sn-largetitle-, sn-ptr-.
+ *
+ * Native scrolling stays native. Nothing here sets scroll-behavior (it changes only
+ * programmatic scrolls, and scroll.js passes behaviour per call instead, gated by reduced
+ * motion), and nothing hides the scrollbar of a scroller a person must find. The carousel
+ * hides its own, because it has buttons and dots.
+ *
+ * The folding title is a scroll-driven animation on transform and opacity, so it runs off the
+ * main thread where the browser has them (Chrome 115, Safari 26, Firefox 159: MDN
+ * browser-compat-data, read 3 December 2026). Elsewhere scroll.js sets --sn-collapse (0 to 1)
+ * and the [data-fallback] rules below read it. Under reduced motion the title fades without
+ * moving. Checked in Chromium only.
+ */
+
+@layer sn.scroll {
+  /* ── Virtualised list ──────────────────────────────────────────────────
+     Markup: <div class="sn-vlist" style="block-size: 480px"></div>, handed to virtualList().
+     Rows are absolutely placed and moved with transforms, which scroll anchoring ignores, so
+     the list anchors itself and switches the browser's off here. */
+  .sn-vlist {
+    position: relative;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    contain: content;
+  }
+  .sn-vlist-inner {
+    position: relative;
+    inline-size: 100%;
+  }
+  .sn-vlist-row {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    box-sizing: border-box;
+  }
+  .sn-vlist-row:focus-visible {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: -2px;
+  }
+
+  /* ── Snap carousel ─────────────────────────────────────────────────────
+     Markup: <div class="sn-carousel"> slides… </div>, plus buttons and a dot container
+     handed to snapCarousel(). Each slide snaps its start edge to the track's padding edge. */
+  .sn-carousel {
+    --sn-carousel-inset: var(--sn-space-4);
+    display: flex;
+    min-inline-size: 0; /* as a grid or flex item, never wider than its track: it scrolls instead */
+    gap: var(--sn-space-4);
+    padding-inline: var(--sn-carousel-inset);
+    scroll-padding-inline: var(--sn-carousel-inset);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .sn-carousel::-webkit-scrollbar {
+    display: none;
+  }
+  .sn-carousel > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .sn-carousel:focus-visible {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  .sn-carousel-dots {
+    display: flex;
+    justify-content: center;
+  }
+  /* A 24 px target (WCAG 2.2, SC 2.5.8) around an 8 px dot. The current one is larger and
+     solid, so position is not told by colour alone. */
+  .sn-carousel-dot {
+    display: grid;
+    place-items: center;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sn-carousel-dot::before {
+    content: '';
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-label-3);
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-carousel-dot[aria-current='true']::before {
+    background: var(--sn-label);
+    scale: 1.35;
+  }
+  .sn-carousel-nav[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* ── Large title that folds into the bar ───────────────────────────────
+     Markup: see collapsingHeader() in scroll.js. The bar is sticky; its material and hairline
+     arrive in the last 40% of the fold, together with the small title. */
+  .sn-largetitle {
+    --sn-collapse: 0;
+    --sn-collapse-distance: 52px;
+  }
+  .sn-largetitle-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--sn-z-sticky);
+    display: grid;
+    place-items: center;
+    block-size: var(--sn-hit);
+    isolation: isolate;
+  }
+  .sn-largetitle-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sn-material);
+    -webkit-backdrop-filter: var(--sn-material-filter);
+    backdrop-filter: var(--sn-material-filter);
+    box-shadow: inset 0 -0.5px 0 var(--sn-separator);
+    opacity: 0;
+  }
+  .sn-largetitle-small {
+    font-size: var(--sn-text-subhead);
+    font-weight: 600;
+    opacity: 0;
+  }
+  .sn-largetitle-title {
+    padding-inline: var(--sn-gutter);
+    font-size: var(--sn-text-large-title);
+    font-weight: 700;
+    line-height: var(--sn-leading-tight);
+    letter-spacing: var(--sn-tracking-display);
+    transform-origin: 0 100%;
+  }
+  .sn-largetitle-title:dir(rtl) {
+    transform-origin: 100% 100%;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .sn-largetitle-title {
+      animation: sn-largetitle-fold linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0px var(--sn-collapse-distance);
+    }
+    .sn-largetitle-small,
+    .sn-largetitle-bar::before {
+      animation: sn-largetitle-arrive linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: calc(var(--sn-collapse-distance) * 0.6) var(--sn-collapse-distance);
+    }
+  }
+  @keyframes sn-largetitle-fold {
+    to {
+      opacity: 0;
+      translate: 0 calc(-8px * var(--sn-motion));
+      scale: calc(1 - 0.1 * var(--sn-motion));
+    }
+  }
+  @keyframes sn-largetitle-arrive {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* Without scroll-driven animations: the same picture from --sn-collapse, set by scroll.js. */
+  .sn-largetitle[data-fallback] .sn-largetitle-title {
+    opacity: calc(1 - var(--sn-collapse));
+    translate: 0 calc(-8px * var(--sn-collapse) * var(--sn-motion));
+    scale: calc(1 - 0.1 * var(--sn-collapse) * var(--sn-motion));
+  }
+  .sn-largetitle[data-fallback] .sn-largetitle-small,
+  .sn-largetitle[data-fallback] .sn-largetitle-bar::before {
+    opacity: clamp(0, (var(--sn-collapse) - 0.6) / 0.4, 1);
+  }
+
+  /* ── Pull to refresh ───────────────────────────────────────────────────
+     Markup: a scroller handed to pullToRefresh(); it wraps the children in .sn-ptr-content and
+     adds the indicator. At the top, touch-action hands downward drags to the script and keeps
+     upward ones native. The content follows the finger with no transition, then springs back. */
+  .sn-ptr {
+    --sn-pull: 0px;
+    --sn-pull-progress: 0;
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .sn-ptr[data-at-top] {
+    touch-action: pan-x pan-down;
+  }
+  .sn-ptr-indicator {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-2);
+    block-size: 64px;
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    opacity: var(--sn-pull-progress);
+    pointer-events: none;
+  }
+  .sn-ptr-glyph {
+    inline-size: 20px;
+    block-size: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sn-ptr-arrow {
+    transform-origin: center;
+    transform-box: fill-box;
+    transition: rotate var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-ptr[data-state='armed'] .sn-ptr-arrow {
+    rotate: 180deg;
+  }
+  .sn-ptr-spinner {
+    display: none;
+    stroke-dasharray: 0.7 0.3;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .sn-ptr:is([data-state='refreshing'], [data-state='done']) .sn-ptr-arrow {
+    display: none;
+  }
+  .sn-ptr[data-state='refreshing'] .sn-ptr-spinner {
+    display: inline;
+    animation: sn-ptr-spin 800ms linear infinite;
+  }
+  .sn-ptr-content {
+    translate: 0 var(--sn-pull);
+    transition: translate var(--sn-spring-smooth-duration) var(--sn-spring-smooth);
+  }
+  .sn-ptr:is([data-state='pulling'], [data-state='armed']) .sn-ptr-content {
+    transition: none;
+  }
+  @keyframes sn-ptr-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* A still ring and the word "Refreshing" say the same without spinning. */
+    .sn-ptr[data-state='refreshing'] .sn-ptr-spinner {
+      animation: none;
+    }
+  }
+}

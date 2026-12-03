@@ -4,6 +4,8 @@
 
 This file is the method behind the accessibility floor in `SKILL.md`. [cognition.md §12](cognition.md) gives the argument that accessibility and low cognitive load are one problem, [color.md §10](color.md) the colour-vision rules, [perception.md §13](perception.md) the body numbers, and [components.md](components.md) with the files in `components/` the keyboard and ARIA detail of each control: this file links to those and does not repeat them. Not covered: language and script ([internationalization.md](internationalization.md)), and legal advice.
 
+**Goes further:** [media/documents](media/documents.md) (accessible PDF and documents) · [media/environmental](media/environmental.md) (signs, tactile lettering and Braille) · [responsibility/people-cultures](responsibility/people-cultures.md) (older adults and children).
+
 ## Contents
 
 1. Who this is for

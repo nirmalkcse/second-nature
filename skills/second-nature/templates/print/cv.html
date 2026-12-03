@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en-GB" data-format="a4" data-layout="one" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mara Okonedo · CV</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: name, contact, size, layout, colours and fonts. The rest of
+     the CV is ordinary HTML further down (EDIT marks it): one <article> per
+     job. Name the PDF Firstname-Lastname-CV-2026.pdf (documents.md, s. 8).
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a4',    // 'a4' · 'letter'
+  layout: 'one',   // 'one' one column: send this to job portals and applicant tracking systems
+                   // 'two' a side column for skills and education: for printing and handing over
+};
+const TEXT = {
+  name: 'Mara Okonedo',
+  headline: 'Senior product designer',
+  location: 'London, UK',
+  email: 'mara.okonedo@mail.example',
+  phone: '+44 20 7946 0581',
+  web: 'maraokonedo.example',
+};
+</script>
+<style>
+:root {
+  --ink: #000;
+  --accent: #3b3b8f;      /* indigo: the name and the section rules, nothing else */
+  --quiet: #4d4d4d;
+  --stock: #fff;          /* screen preview only */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  HOW TO PRINT (tested in Chrome 158 on Windows, December 2026)
+  Chrome or Edge: Print (Ctrl/Cmd+P) → Destination "Save as PDF" → More
+  settings → Margins "None", "Background graphics" on. The page size comes
+  from this file; Chrome rounds it to whole points (within 0.05 mm).
+  Firefox: Print → Save to PDF → Margins "None", "Print backgrounds" on,
+  "Print headers and footers" off (untested in Firefox).
+  Headless, from a terminal (on Windows, the full path to chrome.exe):
+    chrome --headless --no-pdf-header-footer --print-to-pdf=C:\full\path\Mara-Okonedo-CV-2026.pdf "file:///C:/full/path/to/cv.html?format=letter&layout=one"
+  Give --print-to-pdf an absolute path: a bare file name failed with
+  "Access is denied" in testing. The query string overrides SETTINGS, so
+  one file prints every variant.
+
+  COLOUR. Browsers write RGB PDFs. A press wants CMYK or named spot colours,
+  so convert the PDF to the printer's output profile before sending it, and
+  check in the output preview that black text under 12 pt came out as 100% K:
+  references/media/print-production.md, sections 3 to 5 and 14.
+
+  BLEED. None: this document goes to office printers or travels as a PDF,
+  so the page is the trim size and the margins keep everything clear.
+
+  ACCESSIBLE PDF. Chrome writes a tagged PDF with the document language and
+  the <title> as its title, and real headings become heading tags. The press
+  file and the accessible file are usually two exports: references/media/
+  documents.md, section 11.
+
+  FONTS. The stacks name fonts that ship with Windows, macOS and Linux. The
+  PDF embeds whichever one the machine has, so output differs between
+  machines: install one licensed family and name it first for a controlled
+  result, and check its licence allows embedding for print. Nothing printed
+  uses system-ui: on Apple devices it is San Francisco, licensed for Apple
+  platform interfaces only.
+-->
+<!--
+  ATS. This CV flows across pages like a document instead of sitting on
+  fixed sheets, so it never clips. Everything a parser needs is real text
+  in the body: the name and contact details are not in a header or footer,
+  there are no tables, text boxes, images of text or skill bars, headings
+  are the standard ones (Experience, Education, Skills), and headings carry
+  no letter-spacing (see the note at .cv h2) (Greenhouse, as summarised in
+  references/media/documents.md, section 8). Check the PDF by selecting
+  all its text and pasting it into a plain text editor: it should read in
+  order. Page numbers use CSS page-margin boxes: they printed in Chrome 158
+  (support reported from Chromium 131); browsers without them print none.
+-->
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Copied from ../../assets/tokens.css so the file stands alone. Only what
+   paper uses: spacing, tracking and the light colours, flattened from
+   translucent black to the solid greys they make on white, because a press
+   PDF has its transparency flattened anyway. --sn-font is used by the screen
+   toolbar only: system-ui resolves to San Francisco on Apple devices, and
+   that licence does not cover print, so nothing printed uses it. */
+:root {
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-radius-sm: 10px;
+  --sn-radius-full: 9999px;
+  --sn-label: #1f1f1f;     /* rgb(0 0 0 / 0.88) on white */
+  --sn-label-2: #525252;   /* rgb(0 0 0 / 0.68) on white */
+  --sn-label-3: #707070;   /* rgb(0 0 0 / 0.56) on white */
+  --sn-separator: #e6e6e6; /* rgb(0 0 0 / 0.1) on white */
+  --sn-bg: #fff;
+  --sn-accent: oklch(0.55 0.2 257);
+  --sn-on-accent: #fff;
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-display: -0.022em;
+  --sn-shadow-2: 0 1px 2px oklch(0.25 0.03 257 / 0.052), 0 6px 16px oklch(0.25 0.03 257 / 0.104);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* ── Formats ────────────────────────────────────────────────────────────
+   Margins 18 mm at the sides, the bottom larger than the top (composition.md,
+   section 4); generous enough for any office printer. */
+@page {
+  size: 210mm 297mm;
+  margin: 16mm 18mm 20mm;
+  @bottom-right { content: counter(page) ' / ' counter(pages); font: 7.5pt 'Avenir Next', 'Segoe UI', Arial, sans-serif; color: #666; }
+}
+@page letter {
+  size: 8.5in 11in;
+  margin: 0.65in 0.75in 0.8in;
+  @bottom-right { content: counter(page) ' / ' counter(pages); font: 7.5pt 'Avenir Next', 'Segoe UI', Arial, sans-serif; color: #666; }
+}
+[data-format='a4'] { --page-w: 210mm; --m-top: 16mm; --m-side: 18mm; --m-bottom: 20mm; }
+[data-format='letter'] { --page-w: 8.5in; --m-top: 0.65in; --m-side: 0.75in; --m-bottom: 0.8in; }
+[data-format='letter'] .cv { page: letter; }
+
+/* ── Print core: identical in every template ───────────────────────────
+   .sheet  one physical page: the trim plus whatever the output adds
+   .trim   the cut. Positions inside it are measured from the trim.
+   .bleed  art that runs off the edge: reaches one bleed past the trim
+   .safe   where text and marks live, inset from the trim by --safe
+   .fold   a fold line at --at from the trim's left (.v) or top (.h) */
+html {
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: #fff;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+.sheet {
+  --off: var(--bleed);
+  position: relative;
+  width: calc(var(--trim-w) + 2 * var(--off));
+  height: calc(var(--trim-h) + 2 * var(--off));
+  overflow: hidden;
+  background: #fff;
+}
+[data-output='trim'] .sheet { --off: 0mm; }
+[data-output='marks'] .sheet { --off: calc(var(--bleed) + var(--slug)); }
+.sheet-wrap + .sheet-wrap .sheet { break-before: page; }
+.trim { position: absolute; inset: var(--off); }
+.bleed { position: absolute; inset: calc(-1 * var(--bleed)); }
+.safe { position: absolute; inset: var(--safe); }
+
+/* Crop and fold marks: 0.25 pt, starting one bleed outside the trim
+   (Tradeprint offsets them 3 mm), only for output 'marks'. The script adds
+   them to every sheet. Browsers cannot draw registration colour, so they
+   print in black only. */
+.crop, .slug { display: none; }
+[data-output='marks'] .crop,
+[data-output='marks'] .slug { display: block; }
+.crop { position: absolute; width: 0; height: 0; z-index: 3; }
+.crop::before, .crop::after { content: ''; position: absolute; background: #000; }
+.crop::before { width: 5mm; height: 0.25pt; margin-top: -0.125pt; }
+.crop::after { width: 0.25pt; height: 5mm; margin-left: -0.125pt; }
+.crop.tl { top: 0; left: 0; }
+.crop.tr { top: 0; left: 100%; }
+.crop.bl { top: 100%; left: 0; }
+.crop.br { top: 100%; left: 100%; }
+.crop.tl::before, .crop.bl::before { right: var(--bleed); }
+.crop.tr::before, .crop.br::before { left: var(--bleed); }
+.crop.tl::after, .crop.tr::after { bottom: var(--bleed); }
+.crop.bl::after, .crop.br::after { top: var(--bleed); }
+.fold { position: absolute; z-index: 3; pointer-events: none; }
+.fold.v { top: 0; bottom: 0; left: var(--at); width: 0; }
+.fold.h { left: 0; right: 0; top: var(--at); height: 0; }
+.fold::before, .fold::after { content: ''; position: absolute; display: none; }
+[data-output='marks'] .fold::before,
+[data-output='marks'] .fold::after { display: block; }
+.fold.v::before, .fold.v::after { height: 5mm; border-left: 0.25pt dashed #000; }
+.fold.v::before { bottom: calc(100% + var(--bleed)); }
+.fold.v::after { top: calc(100% + var(--bleed)); }
+.fold.h::before, .fold.h::after { width: 5mm; border-top: 0.25pt dashed #000; }
+.fold.h::before { right: calc(100% + var(--bleed)); }
+.fold.h::after { left: calc(100% + var(--bleed)); }
+.slug {
+  position: absolute;
+  left: 2.5mm;
+  top: calc(100% + var(--bleed) + 1mm);
+  font: 5.5pt/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: #000;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* ── Screen only: pasteboard, guides, toolbar ─────────────────────────── */
+@media screen {
+  html { background: #e8e6e1; }
+  body { min-height: 100dvh; font-family: var(--sn-font); }
+  .sheets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--sn-space-8);
+    padding: var(--sn-space-8) var(--sn-space-4) 64px;
+  }
+  /* The script sets --preview-zoom so the widest sheet fits the window, up to --preview-max. */
+  .sheet-wrap { display: grid; gap: var(--sn-space-2); zoom: var(--preview-zoom, 1); }
+  .sheet-label { font: 500 9px/1.3 var(--sn-font); color: var(--sn-label-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .sheet { background: var(--stock); box-shadow: var(--sn-shadow-2); font-family: var(--font-text); }
+  [data-guides='on'] .trim { outline: 0.5px solid rgb(0 0 0 / 0.7); }
+  [data-guides='on'] .trim::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--off));
+    border: var(--off) solid rgb(232 230 225 / 0.62); /* veils what the knife cuts away */
+    pointer-events: none;
+    z-index: 2;
+  }
+  [data-guides='on'] .safe { outline: 0.5px dashed #c2379a; }
+  [data-guides='on'] .fold.v { border-left: 0.75px dashed #0a84c6; }
+  [data-guides='on'] .fold.h { border-top: 0.75px dashed #0a84c6; }
+  [data-overflow] { outline: 1.5px solid #d0021b !important; outline-offset: -1px; }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sn-space-3) var(--sn-space-6);
+    padding: var(--sn-space-3) var(--sn-space-4);
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--sn-separator);
+    font: 14px/1.35 var(--sn-font);
+    color: var(--sn-label);
+  }
+  .toolbar strong { font-weight: 600; }
+  .toolbar fieldset { display: flex; align-items: center; gap: var(--sn-space-2); margin: 0; padding: 0; border: 0; }
+  .toolbar legend { float: left; margin-right: var(--sn-space-2); color: var(--sn-label-2); }
+  .seg { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: 18px; background: #ececee; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; font-size: 16px; cursor: pointer; }
+  .seg span { display: block; padding: 6px 12px; border-radius: var(--sn-radius-full); color: var(--sn-label-2); white-space: nowrap; }
+  .seg input:checked + span { background: #fff; color: var(--sn-label); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  .seg input:focus-visible + span,
+  .toolbar button:focus-visible,
+  .toolbar .check input:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
+  .toolbar .check { display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--sn-accent); font-size: 16px; }
+  .toolbar button {
+    min-height: 36px;
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-label);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .toolbar button:active { transform: scale(0.97); }
+  .toolbar .note { flex-basis: 100%; max-width: 110ch; color: var(--sn-label-2); font-size: 13px; }
+  .toolbar .note a { text-decoration: underline; }
+  .toolbar [role='status']:empty { display: none; }
+  .toolbar [role='status'] { color: #b0001a; font-weight: 600; }
+}
+@media print {
+  .toolbar, .sheet-label { display: none; }
+  html, body { background: none; }
+}
+
+/* ── The CV ─────────────────────────────────────────────────────────────
+   One family pair: serif for reading, sans for labels. Body 10 pt, name
+   22 pt, three levels only: name, section, job (documents.md, section 8).
+   Job title, employer and dates line up so they scan as a column. */
+.cv { font: 10pt/1.42 var(--font-text); color: var(--ink); hyphens: manual; }
+.cv header { margin-bottom: 7mm; }
+.cv h1 { font: 400 22pt/1.05 var(--font-display); letter-spacing: -0.01em; color: var(--accent); }
+.cv .headline { margin-top: 1.5mm; font: italic 11.5pt/1.3 var(--font-text); }
+.cv .contact { margin-top: 3mm; display: flex; flex-wrap: wrap; gap: 0 5mm; font: 8.5pt/1.5 var(--font-sans); font-variant-numeric: lining-nums; }
+.cv h2 {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin: 0 0 3mm;
+  font: 600 9.5pt/1 var(--font-sans);
+  /* No letter-spacing and no capitals by CSS: in testing, PyMuPDF read Chrome's
+     tracked headings back as "P RO F I L E", the spaced letters parsers fail
+     on (pdftotext read them correctly). Plain words read correctly in both. */
+  color: var(--accent);
+  break-after: avoid;
+}
+.cv h2::after { content: ''; flex: 1; border-top: 0.5pt solid currentColor; }
+.cv section { margin-bottom: 6mm; }
+.cv .summary p { max-width: 150mm; }
+.job { margin-bottom: 4.5mm; break-inside: avoid; }
+.job h3 { display: grid; grid-template-columns: 1fr auto; gap: 4mm; font: 600 10pt/1.35 var(--font-sans); }
+.job h3 .dates { font-weight: 400; color: var(--quiet); font-variant-numeric: lining-nums tabular-nums; }
+.job .org { font-style: italic; color: var(--quiet); margin-bottom: 1.2mm; }
+.job ul { padding-left: 4mm; margin: 0; }
+.job li { margin-bottom: 0.8mm; padding-left: 1mm; }
+.job li::marker { content: '–'; color: var(--quiet); }
+.skills ul, .education ul { list-style: none; padding: 0; margin: 0; }
+.skills li { margin-bottom: 1mm; }
+.skills li b, .education b { font-weight: 600; font-family: var(--font-sans); font-size: 9pt; }
+.education li { margin-bottom: 2mm; break-inside: avoid; }
+p, li { orphans: 2; widows: 2; }
+
+/* Two columns for paper: the side column holds skills and education. The
+   reading order in the file stays the same, so the PDF still reads top to
+   bottom, but parsers may interleave the columns: send 'one' to portals. */
+[data-layout='two'] .cv { display: grid; grid-template-columns: 1fr 52mm; column-gap: 9mm; align-items: start; }
+[data-layout='two'] .cv header,
+[data-layout='two'] .cv .summary { grid-column: 1 / -1; }
+[data-layout='two'] .cv .experience { grid-column: 1; grid-row: 3 / span 3; }
+[data-layout='two'] .cv .skills,
+[data-layout='two'] .cv .education,
+[data-layout='two'] .cv .more { grid-column: 2; }
+[data-layout='two'] .job h3 { grid-template-columns: 1fr; gap: 0; }
+
+@media screen {
+  .doc { display: flex; justify-content: center; padding: var(--sn-space-8) var(--sn-space-4) 64px; }
+  .cv {
+    width: min(100%, var(--page-w));
+    padding: var(--m-top) var(--m-side) var(--m-bottom);
+    background: var(--stock);
+    box-shadow: var(--sn-shadow-2);
+  }
+  [data-guides='on'] .cv { outline: 0.5px dashed #c2379a; outline-offset: calc(-1 * var(--m-side)); }
+}
+@media screen and (max-width: 600px) {
+  .cv { padding: 20px; }
+  [data-layout='two'] .cv { display: block; }
+}
+</style>
+</head>
+<body>
+
+<header class="toolbar" aria-label="Print set-up">
+  <strong>CV</strong>
+  <fieldset>
+    <legend>Size</legend>
+    <div class="seg">
+      <label><input type="radio" name="format" value="a4"><span>A4</span></label>
+      <label><input type="radio" name="format" value="letter"><span>US Letter</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Layout</legend>
+    <div class="seg">
+      <label><input type="radio" name="layout" value="one"><span>One column (ATS)</span></label>
+      <label><input type="radio" name="layout" value="two"><span>Two columns (print)</span></label>
+    </div>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="guides" checked> Guides</label>
+  <button type="button" data-print>Print or save as PDF</button>
+  <p role="status"></p>
+  <p class="note">Dashed pink: the margins. Pages break where the browser breaks them; a job never splits across pages. Guides never print. Chrome: Print, Margins None, Background graphics on. The PDF is RGB: convert it to the printer’s CMYK profile before press (<a href="../../references/media/print-production.md">print-production.md</a>, sections 3–5).</p>
+</header>
+
+<main class="doc">
+  <div class="cv">
+    <header>
+      <h1 data-text="name"></h1>
+      <p class="headline" data-text="headline"></p>
+      <p class="contact">
+        <span data-text="location"></span>
+        <a data-text="email" data-href="mailto:%s"></a>
+        <span data-text="phone"></span>
+        <a data-text="web" data-href="https://%s"></a>
+      </p>
+    </header>
+
+    <!-- EDIT: everything below is the CV. Keep the section headings. -->
+    <section class="summary">
+      <h2>Profile</h2>
+      <p>Product designer with nine years in logistics and public-service software. I work best on dense, operational tools where a clearer screen saves someone an hour a week, and I run my own research to find out which screen that is.</p>
+    </section>
+
+    <section class="experience">
+      <h2>Experience</h2>
+      <article class="job">
+        <h3><span>Senior product designer</span><span class="dates">2022 – present</span></h3>
+        <p class="org">Halyard Freight, London · booking software for 1,400 shipping firms</p>
+        <ul>
+          <li>Redesigned the booking flow with the support team; failed bookings fell from 6.1% to 2.4% in the six months after launch, measured in product analytics.</li>
+          <li>Set up a monthly round of five customer interviews that the whole product team now joins.</li>
+          <li>Built the design system’s data table and form components, used in 38 screens.</li>
+        </ul>
+      </article>
+      <article class="job">
+        <h3><span>Product designer</span><span class="dates">2019 – 2022</span></h3>
+        <p class="org">Northfield Council digital team, Leeds</p>
+        <ul>
+          <li>Led design for the online council-tax account; calls to the contact centre about balances dropped by about a third in the first year (council figures, not isolated from other changes).</li>
+          <li>Tested every release with residents using screen readers and magnifiers; the service passed its accessibility audit with no critical issues.</li>
+        </ul>
+      </article>
+      <article class="job">
+        <h3><span>Designer</span><span class="dates">2016 – 2019</span></h3>
+        <p class="org">Tallow &amp; Finch, Manchester · a six-person design studio</p>
+        <ul>
+          <li>Designed websites and printed reports for charities and arts organisations, from brief to press.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="skills">
+      <h2>Skills</h2>
+      <ul>
+        <li><b>Design</b> Interaction design, design systems, prototyping, information design</li>
+        <li><b>Research</b> Interviews, usability testing, service blueprints, analytics</li>
+        <li><b>Tools</b> Figma, HTML and CSS, SQL for product analytics</li>
+        <li><b>Languages</b> English (native), Yoruba (conversational), French (working)</li>
+      </ul>
+    </section>
+
+    <section class="education">
+      <h2>Education</h2>
+      <ul>
+        <li><b>BA (Hons) Graphic Communication</b><br>Kingsmead College, 2012 – 2015</li>
+        <li><b>Certificate in Service Design</b><br>Short course, 2020</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ── Core: applies SETTINGS and TEXT, adds crop marks and slug lines, runs
+   the screen toolbar and flags text that overflows its box. Identical in
+   every template. ?format=…&output=… in the address overrides SETTINGS,
+   for headless printing. */
+(() => {
+  const root = document.documentElement;
+  const query = new URLSearchParams(location.search);
+  for (const [key, value] of Object.entries(SETTINGS)) root.dataset[key] = query.get(key) ?? value;
+
+  // Words: every [data-text="key"] takes TEXT[key]; an array becomes lines.
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const value = TEXT[el.dataset.text];
+    if (value == null) continue;
+    const lines = Array.isArray(value) ? value : [value];
+    el.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
+    if (el.dataset.href) el.href = el.dataset.href.replace('%s', lines.join(' ').replace(/\s+/g, ''));
+  }
+
+  // Crop marks and a slug line on every sheet (shown for output 'marks' only).
+  const sheets = [...document.querySelectorAll('.sheet')];
+  for (const trim of document.querySelectorAll('.sheet > .trim')) {
+    for (const corner of ['tl', 'tr', 'bl', 'br']) {
+      const mark = document.createElement('span');
+      mark.className = `crop ${corner}`;
+      trim.append(mark);
+    }
+    const slug = document.createElement('p');
+    slug.className = 'slug';
+    slug.setAttribute('aria-hidden', 'true');
+    trim.append(slug);
+  }
+  const label = (name) => document.querySelector(`input[name="${name}"][value="${root.dataset[name]}"] + span`)?.textContent ?? root.dataset[name] ?? '';
+  const writeSlugs = () => {
+    sheets.forEach((sheet, i) => {
+      const slug = sheet.querySelector('.slug');
+      if (slug) slug.textContent = [document.title.split(' · ')[0], sheet.dataset.name, label('format'), `bleed ${getComputedStyle(sheet).getPropertyValue('--bleed').trim()}`, `page ${i + 1} of ${sheets.length}`].filter(Boolean).join(' · ');
+    });
+  };
+
+  // Screen: fit the preview to the window, and outline any [data-fit] box whose text overflows.
+  const fitPreview = () => {
+    const max = parseFloat(getComputedStyle(root).getPropertyValue('--preview-max')) || 1;
+    let widest = 0;
+    for (const wrap of document.querySelectorAll('.sheet-wrap')) {
+      const zoom = parseFloat(getComputedStyle(wrap).zoom) || 1;
+      widest = Math.max(widest, wrap.getBoundingClientRect().width / zoom);
+    }
+    if (widest) root.style.setProperty('--preview-zoom', Math.min(max, (root.clientWidth - 32) / widest).toFixed(3));
+  };
+  const status = document.querySelector('.toolbar [role="status"]');
+  const checkFit = () => {
+    let count = 0;
+    for (const el of document.querySelectorAll('[data-fit]')) {
+      const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      el.toggleAttribute('data-overflow', over);
+      count += over;
+    }
+    if (status) status.textContent = count ? `${count} text ${count === 1 ? 'box overflows' : 'boxes overflow'} (outlined in red): shorten the text or move it on.` : '';
+  };
+  const refresh = () => {
+    writeSlugs();
+    fitPreview();
+    checkFit();
+  };
+
+  for (const input of document.querySelectorAll('.toolbar input[type="radio"]')) {
+    input.checked = root.dataset[input.name] === input.value;
+    input.addEventListener('change', () => {
+      root.dataset[input.name] = input.value;
+      refresh();
+    });
+  }
+  document.querySelector('.toolbar input[name="guides"]')?.addEventListener('change', (e) => {
+    root.dataset.guides = e.target.checked ? 'on' : 'off';
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  addEventListener('resize', fitPreview);
+  refresh();
+  document.fonts.ready.then(refresh);
+})();
+</script>
+</body>
+</html>

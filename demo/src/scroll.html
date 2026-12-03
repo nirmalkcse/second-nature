@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature — scrolling</title>
+    <meta name="description" content="Native scrolling, kept native: a 10,000-row virtual list, a snap carousel, a folding large title, pull to refresh and a frame monitor, from the Second Nature skill." />
+    <style>
+      /* @css skills/second-nature/assets/tokens.css */
+      /* @css skills/second-nature/assets/base.css */
+      /* @css skills/second-nature/assets/scroll.css */
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 980px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.hero {
+        display: grid;
+        gap: var(--sn-space-5);
+        padding-block: var(--sn-space-24) var(--sn-space-12);
+      }
+      .hero h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .hero p {
+        max-inline-size: 46ch;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-title-3);
+        line-height: 1.4;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-4);
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        margin-block-end: var(--sn-space-3);
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      section h2 {
+        font-size: var(--sn-text-large-title);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        max-inline-size: 60ch;
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      .specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        gap: var(--sn-space-4);
+      }
+      .spec {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: var(--sn-space-4);
+        min-inline-size: 0;
+        padding: var(--sn-space-5);
+        border-radius: calc(var(--sn-radius-xl) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: var(--sn-bg-2);
+      }
+      .spec.wide {
+        grid-column: 1 / -1;
+      }
+      .spec h3 {
+        font-size: var(--sn-text-subhead);
+        font-weight: 600;
+      }
+      .stage {
+        display: grid;
+        gap: var(--sn-space-3);
+        min-inline-size: 0;
+      }
+      .try {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        line-height: 1.45;
+      }
+      .try b {
+        color: var(--sn-label);
+        font-weight: 600;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sn-space-2);
+        min-block-size: var(--sn-hit);
+        padding: 0 var(--sn-space-5);
+        border: 0;
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-fill-1);
+        color: var(--sn-label);
+        font: inherit;
+        font-size: var(--sn-text-subhead);
+        font-weight: 590;
+        white-space: nowrap;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        inline-size: var(--sn-hit);
+        block-size: var(--sn-hit);
+        padding: 0;
+        border: 0;
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-fill-1);
+        color: var(--sn-label);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .icon {
+        inline-size: 20px;
+        block-size: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .icon-btn:dir(rtl) .icon {
+        scale: -1 1;
+      }
+      .field {
+        inline-size: 8em;
+        min-block-size: var(--sn-hit);
+        padding-inline: var(--sn-space-3);
+        border: 0;
+        border-radius: var(--sn-radius-sm);
+        background: var(--sn-bg-3);
+        box-shadow: inset 0 0 0 1px var(--sn-separator);
+        color: var(--sn-label);
+        font: inherit;
+        font-size: max(16px, 1em);
+        font-variant-numeric: tabular-nums;
+      }
+      .row-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--sn-space-3);
+      }
+      .label {
+        display: grid;
+        gap: var(--sn-space-1);
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        font-weight: 500;
+      }
+
+      /* Frame monitor badge */
+      .meter {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--sn-space-1) var(--sn-space-3);
+        min-block-size: var(--sn-hit);
+        padding: var(--sn-space-2) var(--sn-space-4);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-bg-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .meter b {
+        font-size: var(--sn-text-title-3);
+        font-weight: 650;
+      }
+      .meter span {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+      }
+
+      /* A phone-sized scroller for the in-context examples */
+      .phone {
+        block-size: 440px;
+        border-radius: calc(var(--sn-radius-xl) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: var(--sn-bg);
+        box-shadow: var(--sn-edge), var(--sn-shadow-1);
+      }
+      .phone.scroller {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .rows {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .rows li,
+      .sn-vlist-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: var(--sn-space-1) var(--sn-space-3);
+        padding: var(--sn-space-3) var(--sn-space-4);
+        border-block-end: 1px solid var(--sn-separator);
+      }
+      .sn-vlist-row {
+        background: var(--sn-bg);
+      }
+      .row-title {
+        min-inline-size: 0;
+        overflow: hidden;
+        font-weight: 550;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .row-meta {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        font-variant-numeric: tabular-nums;
+      }
+      .row-body {
+        grid-column: 1 / -1;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-subhead);
+      }
+      .vlist {
+        block-size: 440px;
+        border-radius: var(--sn-radius-lg);
+        background: var(--sn-bg);
+        box-shadow: var(--sn-edge), var(--sn-shadow-1);
+      }
+
+      /* Carousel slides */
+      .slide {
+        display: grid;
+        align-content: end;
+        gap: var(--sn-space-1);
+        inline-size: min(78%, 300px);
+        aspect-ratio: 4 / 5;
+        padding: var(--sn-space-5);
+        border-radius: calc(var(--sn-radius-lg) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: oklch(0.47 0.09 var(--h)); /* white text on it measures above 4.5:1 */
+        color: #fff;
+      }
+      .slide b {
+        font-size: var(--sn-text-title-2);
+        letter-spacing: var(--sn-tracking-title);
+      }
+      .slide span {
+        font-size: var(--sn-text-subhead);
+        opacity: 0.9;
+      }
+      .carousel-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+      }
+      .carousel-bar .nav {
+        display: flex;
+        gap: var(--sn-space-2);
+      }
+      .carousel-wrap {
+        min-inline-size: 0;
+        margin-inline: calc(var(--sn-space-5) * -1);
+      }
+      .spec > * {
+        min-inline-size: 0;
+      }
+
+      .sn-largetitle-title {
+        padding-block: var(--sn-space-1) var(--sn-space-3);
+        padding-inline: var(--sn-space-4);
+      }
+      footer {
+        padding-block: var(--sn-space-16) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+      <symbol id="i-forward" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+    </svg>
+    <main>
+      <header class="hero">
+        <h1>Scrolling, left alone</h1>
+        <p>The browser scrolls; this page only adds what scrolling lacks. No wheel is intercepted and no scroll-behavior is set, so momentum, rubber-banding and the display's full refresh rate stay yours.</p>
+        <div class="controls">
+          <div class="meter" role="group" aria-label="Frame monitor">
+            <b id="hz">– Hz</b>
+            <span id="late">measuring…</span>
+          </div>
+          <button class="btn" type="button" id="monitor" aria-pressed="true">Pause monitor</button>
+          <div class="sn-segmented" style="--count: 3" role="radiogroup" aria-label="Theme">
+            <label><input type="radio" name="theme" value="light" />Light</label>
+            <label><input type="radio" name="theme" value="dark" />Dark</label>
+            <label><input type="radio" name="theme" value="auto" checked />System</label>
+          </div>
+        </div>
+      </header>
+
+      <section aria-labelledby="s1">
+        <div class="eyebrow">Long lists</div>
+        <h2 id="s1">Ten thousand rows, thirty in the page.</h2>
+        <p>Only the rows in view exist, plus a few either side. Screen readers still hear “row 4,021 of 10,000”, and the focused row is never recycled.</p>
+        <div class="specs">
+          <article class="spec">
+            <h3>Fixed rows</h3>
+            <div class="stage">
+              <div class="vlist" id="fixed"></div>
+              <div class="row-line">
+                <label class="label">Row<input class="field" id="jump" type="number" inputmode="numeric" min="1" max="10000" value="5000" /></label>
+                <button class="btn" type="button" id="go">Go to row</button>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> Tab into the list, then Up, Down, Page Down, Home and End. Scroll far away and Tab back: focus is where you left it.</p>
+          </article>
+          <article class="spec">
+            <h3>Rows that measure themselves</h3>
+            <div class="stage">
+              <div class="vlist" id="variable"></div>
+              <span class="row-meta" id="variableInfo"></span>
+            </div>
+            <p class="try"><b>Try</b> scrolling up from the middle. Rows are drawn at a guessed height and measured as they appear; when a row above you turns out taller, the list shifts by the difference, so the line you are reading stays still.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="s2">
+        <div class="eyebrow">Paging</div>
+        <h2 id="s2">Slides that snap natively.</h2>
+        <p>Scroll-snap does the momentum and the landing. The buttons and dots move one slide; nothing turns by itself.</p>
+        <div class="specs">
+          <article class="spec wide">
+            <div class="carousel-bar">
+              <h3 id="roomsLabel">Rooms in Lisbon</h3>
+              <div class="nav">
+                <button class="icon-btn sn-carousel-nav" type="button" id="prev" aria-label="Previous slide"><svg class="icon" aria-hidden="true"><use href="#i-back" /></svg></button>
+                <button class="icon-btn sn-carousel-nav" type="button" id="next" aria-label="Next slide"><svg class="icon" aria-hidden="true"><use href="#i-forward" /></svg></button>
+              </div>
+            </div>
+            <div class="carousel-wrap">
+              <div id="carousel">
+                <div class="slide" style="--h: 30"><b>Alfama</b><span>Two rooms · from €118 a night</span></div>
+                <div class="slide" style="--h: 70"><b>Baixa</b><span>One room · from €96 a night</span></div>
+                <div class="slide" style="--h: 150"><b>Belém</b><span>Garden flat · from €140 a night</span></div>
+                <div class="slide" style="--h: 200"><b>Chiado</b><span>Studio · from €104 a night</span></div>
+                <div class="slide" style="--h: 250"><b>Graça</b><span>Terrace · from €122 a night</span></div>
+                <div class="slide" style="--h: 300"><b>Príncipe Real</b><span>Loft · from €156 a night</span></div>
+                <div class="slide" style="--h: 350"><b>Campo de Ourique</b><span>Two rooms · from €110 a night</span></div>
+              </div>
+            </div>
+            <div class="sn-carousel-dots" id="dots"></div>
+            <p class="try"><b>Try</b> a trackpad swipe, the buttons, or focus the row and use the arrow keys: the browser scrolls and the snap lands each slide.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="s3">
+        <div class="eyebrow">Headers and refresh</div>
+        <h2 id="s3">Tied to the finger, not to a timer.</h2>
+        <p>The large title folds as the content scrolls under it, through a scroll-driven animation that runs off the main thread. Pulling down at the top refreshes on touch; the button does it for everyone.</p>
+        <div class="specs">
+          <article class="spec">
+            <h3>Folding large title</h3>
+            <div class="stage">
+              <div class="phone scroller" id="titleScroller">
+                <div id="titleView">
+                  <div class="sn-largetitle-bar"><span class="sn-largetitle-small" aria-hidden="true">Inbox</span></div>
+                  <h4 class="sn-largetitle-title">Inbox</h4>
+                  <ul class="rows" id="inbox"></ul>
+                </div>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> scrolling a little and stopping halfway: the title settles open or folded. With reduced motion on, it fades without moving and does not settle.</p>
+          </article>
+          <article class="spec">
+            <h3>Pull to refresh</h3>
+            <div class="stage">
+              <div class="phone" id="feed">
+                <ul class="rows" id="feedRows"></ul>
+              </div>
+              <div><button class="btn" type="button" id="refresh">Refresh</button></div>
+            </div>
+            <p class="try"><b>Try</b> on a phone, pull the list down from the top past the turn of the arrow and let go. Anywhere, the Refresh button does the same.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css, scroll.css, physics.js, feedback.js and scroll.js, with nothing else. The rows, rooms and messages are invented; the refresh is a timer.</footer>
+    </main>
+
+    <script type="module">
+      // @module Physics skills/second-nature/assets/physics.js
+      // @module Feedback skills/second-nature/assets/feedback.js
+      // @module Scroll skills/second-nature/assets/scroll.js
+
+      const { virtualList, snapCarousel, collapsingHeader, pullToRefresh, frameMonitor } = Scroll;
+      const $ = (s) => document.querySelector(s);
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const number = new Intl.NumberFormat();
+      const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' });
+      const CITIES = ['Lisbon', 'Porto', 'Faro', 'Braga', 'Coimbra', 'Évora', 'Aveiro', 'Sintra'];
+      const WORDS = 'the courier left the parcel with a neighbour on the second floor because nobody answered and asked for a signature next time please'.split(' ');
+      const rowParts = (row) => {
+        if (!row.firstChild) {
+          row.innerHTML = '<span class="row-title"></span><span class="row-meta"></span><span class="row-body"></span>';
+        }
+        return row.children;
+      };
+
+      /* Frame monitor */
+      const monitor = frameMonitor({
+        onUpdate: (s) => {
+          $('#hz').textContent = `${s.hz} Hz`;
+          $('#late').textContent = `${s.late} late of ${s.frames} frames${s.loaf !== null ? ` · ${s.loaf} long animation frames` : ''} · worst ${s.worstMs.toFixed(1)} ms`;
+        },
+      });
+      $('#monitor').addEventListener('click', (e) => {
+        const on = !monitor.running;
+        if (on) monitor.start();
+        else monitor.stop();
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+        e.currentTarget.textContent = on ? 'Pause monitor' : 'Resume monitor';
+        if (!on) $('#late').textContent = 'paused';
+      });
+
+      /* Virtual lists */
+      const fixed = virtualList($('#fixed'), {
+        count: 10000, itemSize: 64, label: 'Orders',
+        render: (i, row) => {
+          const [title, meta, body] = rowParts(row);
+          title.textContent = `Order ${number.format(20000 + i)} · ${CITIES[i % CITIES.length]}`;
+          meta.textContent = money.format(((i * 7919) % 20000) / 100 + 9);
+          body.textContent = '';
+          body.hidden = true;
+        },
+      });
+      $('#go').addEventListener('click', () => fixed.focusIndex(Number($('#jump').value) - 1));
+
+      const variable = virtualList($('#variable'), {
+        count: 10000, estimateSize: 88, label: 'Delivery notes',
+        render: (i, row) => {
+          const [title, meta, body] = rowParts(row);
+          title.textContent = `Note ${number.format(i + 1)}`;
+          meta.textContent = `${(i % 12) + 1}:${String((i * 7) % 60).padStart(2, '0')}`;
+          body.hidden = false;
+          body.textContent = WORDS.slice(0, 4 + ((i * 13) % (WORDS.length - 4))).join(' ');
+        },
+      });
+      $('#variable').addEventListener('scroll', () => {
+        const { first, last } = variable.range;
+        $('#variableInfo').textContent = `Rows ${number.format(first + 1)} to ${number.format(last + 1)} of 10,000 in view`;
+      }, { passive: true });
+      $('#variableInfo').textContent = 'Rows 1 onwards of 10,000';
+
+      /* Carousel */
+      snapCarousel($('#carousel'), { prev: $('#prev'), next: $('#next'), indicators: $('#dots'), label: 'Rooms in Lisbon' });
+
+      /* Folding title */
+      $('#inbox').innerHTML = Array.from({ length: 24 }, (_, i) => `<li><span class="row-title">${['Ana', 'Rui', 'Inês', 'Tiago', 'Marta', 'João'][i % 6]} · ${CITIES[i % CITIES.length]}</span><span class="row-meta">${9 + (i % 9)}:${String((i * 11) % 60).padStart(2, '0')}</span></li>`).join('');
+      collapsingHeader($('#titleView'), { scroller: $('#titleScroller'), distance: 52 });
+
+      /* Pull to refresh */
+      let latest = 2041;
+      const feedRow = (n, when) => `<li><span class="row-title">Order ${n} arrived</span><span class="row-meta">${when}</span></li>`;
+      $('#feedRows').innerHTML = Array.from({ length: 14 }, (_, i) => feedRow(latest - i, `${i + 2} min ago`)).join('');
+      pullToRefresh($('#feed'), {
+        button: $('#refresh'),
+        onRefresh: async () => {
+          await wait(1200);
+          latest += 1;
+          $('#feedRows').insertAdjacentHTML('afterbegin', feedRow(latest, 'just now'));
+        },
+      });
+
+      for (const input of document.querySelectorAll('input[name="theme"]')) {
+        input.addEventListener('change', () => {
+          if (input.value === 'auto') document.documentElement.removeAttribute('data-theme');
+          else document.documentElement.dataset.theme = input.value;
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-GB" data-format="a5" data-output="bleed" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flyer · The Mending Table</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the size, the colours and the fonts.
+     The front must work alone: what, when, where, how to come
+     (posters-outdoor.md, section 5). Detail goes on the back.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a5',    // 'a5' 148 × 210 mm · 'a4' 210 × 297 mm · 'letter' 8.5 × 11 in
+  output: 'bleed', // 'bleed' · 'marks' · 'trim'
+};
+const TEXT = {
+  kicker: 'Free · every second Saturday',
+  title: ['The', 'Mending', 'Table'],
+  deck: 'Bring a torn jacket, a wobbly chair or a lamp that flickers. A volunteer repairs it with you and shows you how.',
+  when: ['Saturdays, 10:00–13:00', 'from 9 January 2027'],
+  where: ['Eastgate Community Hall', '12 Mill Road'],
+  action: 'No booking: just come',
+  web: 'eastgate-mending.example',
+  fixHead: 'What we can mend',
+  fix: ['Clothes and bags: seams, zips, holes, buttons', 'Wooden furniture: loose joints, wobbles, drawers', 'Lamps and small electricals, checked for safety first', 'Bicycles: brakes, punctures, gears', 'Books with loose pages or broken spines'],
+  bringHead: 'What to bring',
+  bring: 'The thing itself, any parts that came off, and thread or a spare part if you have one. We have tools, sewing machines and tea.',
+  howHead: 'How it works',
+  how: 'Sign in at the door and wait for a free table, usually under twenty minutes. Repairs are free; a donation tin pays for the hall. If it cannot be mended on the day, we will tell you why and where to take it.',
+  accessHead: 'Access',
+  access: 'Step-free entrance on Mill Road, an accessible toilet and seating while you wait. Ask at the door for a quieter table.',
+  footer: 'Run by volunteers from Eastgate. Want to help? Find us at the hall or online.',
+};
+</script>
+<style>
+:root {
+  --ink: #000;
+  --thread: #d27a1f;      /* the running stitch: ochre thread */
+  --quiet: #4a4a4a;
+  --stock: #f8f7f3;       /* screen preview only: an uncoated 150 g/m² */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--@NOTES pdf="flyer.pdf" query="format=letter&output=marks"-->
+<style>
+/*@TOKENS*/
+
+/* ── Formats ────────────────────────────────────────────────────────────
+   A5 and A4 share the √2 ratio, so A4 is the A5 design at 1.414×. Letter
+   is wider and shorter (1:1.294): the grid is in fractions, so check it. */
+@page {
+  size: 154mm 216mm;
+  margin: 0;
+  /* bleed: 3mm;      Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page a5-trim  { size: 148mm 210mm; margin: 0; }
+@page a5-bleed { size: 154mm 216mm; margin: 0; }
+@page a5-marks { size: 172mm 234mm; margin: 0; }
+@page a4-trim  { size: 210mm 297mm; margin: 0; }
+@page a4-bleed { size: 216mm 303mm; margin: 0; }
+@page a4-marks { size: 234mm 321mm; margin: 0; }
+@page letter-trim  { size: 8.5in 11in; margin: 0; }
+@page letter-bleed { size: 8.75in 11.25in; margin: 0; }
+@page letter-marks { size: 9.5in 12in; margin: 0; }
+[data-format='a5'] { --trim-w: 148mm; --trim-h: 210mm; --bleed: 3mm; --slug: 9mm; --safe: 10mm; --k: 1; }
+[data-format='a4'] { --trim-w: 210mm; --trim-h: 297mm; --bleed: 3mm; --slug: 9mm; --safe: 14mm; --k: 1.414; }
+[data-format='letter'] { --trim-w: 8.5in; --trim-h: 11in; --bleed: 0.125in; --slug: 0.375in; --safe: 0.55in; --k: 1.3; }
+[data-format='a5'][data-output='trim'] .sheet { page: a5-trim; }
+[data-format='a5'][data-output='bleed'] .sheet { page: a5-bleed; }
+[data-format='a5'][data-output='marks'] .sheet { page: a5-marks; }
+[data-format='a4'][data-output='trim'] .sheet { page: a4-trim; }
+[data-format='a4'][data-output='bleed'] .sheet { page: a4-bleed; }
+[data-format='a4'][data-output='marks'] .sheet { page: a4-marks; }
+[data-format='letter'][data-output='trim'] .sheet { page: letter-trim; }
+[data-format='letter'][data-output='bleed'] .sheet { page: letter-bleed; }
+[data-format='letter'][data-output='marks'] .sheet { page: letter-marks; }
+
+/*@CORE*/
+
+/* ── The flyer ──────────────────────────────────────────────────────────
+   Read at arm's length, often one side up on a table. Front: the title is
+   the one dominant element, the action second; body 9–11 pt at A5
+   (posters-outdoor.md, section 5), scaled by --k for the larger sizes.
+   Grid: 4 columns, 8 rows inside the safe area; text never in the outer
+   10 mm, where cutting drift and thumbs live. */
+:root { --preview-max: 1.2; }
+.stitch { position: absolute; inset: calc(-1 * var(--bleed)); }
+.stitch svg { width: 100%; height: 100%; }
+.stitch path { fill: none; stroke: var(--thread); stroke-width: calc(1.6pt * var(--k)); stroke-dasharray: calc(7pt * var(--k)) calc(4.5pt * var(--k)); stroke-linecap: round; }
+
+.front .safe {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  column-gap: calc(4mm * var(--k));
+}
+.kicker { grid-column: 1 / -1; grid-row: 1; font: 600 calc(7.5pt * var(--k)) / 1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
+.front h1 {
+  grid-column: 1 / -1;
+  grid-row: 2 / 6;
+  align-self: center;
+  font: 400 calc(70pt * var(--k)) / 0.9 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.front h1 span:nth-child(3) { font-style: italic; }
+.deck { grid-column: 1 / 4; grid-row: 6 / 7; align-self: start; font: calc(11pt * var(--k)) / 1.35 var(--font-text); text-wrap: pretty; }
+.facts b, .foot strong { font-weight: 600; white-space: nowrap; }
+.facts {
+  grid-column: 1 / -1;
+  grid-row: 7 / 9;
+  align-self: end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(3mm * var(--k)) calc(4mm * var(--k));
+  padding-top: calc(3mm * var(--k));
+  border-top: 0.75pt solid var(--ink);
+  font: calc(9.5pt * var(--k)) / 1.35 var(--font-sans);
+  font-variant-numeric: lining-nums;
+}
+.facts .when { font-weight: 600; }
+.facts .action { grid-column: 1 / -1; font: 600 calc(13pt * var(--k)) / 1.2 var(--font-sans); }
+.facts .action span { display: block; font-weight: 400; color: var(--quiet); font-size: 0.75em; }
+
+.back .safe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto 1fr auto;
+  gap: calc(6mm * var(--k)) calc(5mm * var(--k));
+  font: calc(9.5pt * var(--k)) / 1.42 var(--font-text);
+  hyphens: auto;
+}
+.back h2 { font: 600 calc(8pt * var(--k)) / 1.2 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: calc(1.6mm * var(--k)); }
+.back .fix { grid-column: 1 / -1; }
+.back .fix ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: calc(1.4mm * var(--k)) calc(5mm * var(--k)); }
+.back .fix li { padding-left: calc(3.2mm * var(--k)); position: relative; }
+.back .fix li::before { content: ''; position: absolute; left: 0; top: 0.68em; width: calc(1.8mm * var(--k)); border-top: 1.2pt dashed var(--thread); }
+.back .foot { grid-column: 1 / -1; grid-row: 4; padding-top: calc(3mm * var(--k)); border-top: 0.75pt solid var(--ink); font: calc(8.5pt * var(--k)) / 1.4 var(--font-sans); color: var(--quiet); }
+.back .foot strong { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!--@TOOLBAR title="Flyer" groups="Size:format=a5|A5,a4|A4,letter|US Letter;OUTPUT" note="Solid line: trim. Dashed pink: safe area. The stitched line runs into the bleed on purpose."-->
+
+<main class="sheets">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Front</p>
+    <section class="sheet front" data-name="front" aria-label="Front">
+      <div class="trim">
+        <div class="stitch" aria-hidden="true">
+          <svg viewBox="0 0 100 141" preserveAspectRatio="none"><path d="M-4 81.5 C 20 79, 40 83.5, 62 80.5 S 92 77, 104 79" vector-effect="non-scaling-stroke"/></svg>
+        </div>
+        <div class="safe" data-fit>
+          <p class="kicker" data-text="kicker"></p>
+          <h1 data-text="title"></h1>
+          <p class="deck" data-text="deck"></p>
+          <div class="facts">
+            <p class="when" data-text="when"></p>
+            <p data-text="where"></p>
+            <p class="action"><span data-text="action"></span> <b data-text="web"></b></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet-wrap">
+    <p class="sheet-label">Back</p>
+    <section class="sheet back" data-name="back" aria-label="Back">
+      <div class="trim">
+        <div class="safe" data-fit>
+          <section class="fix"><h2 data-text="fixHead"></h2><ul class="fix-list"></ul></section>
+          <section><h2 data-text="bringHead"></h2><p data-text="bring"></p></section>
+          <section><h2 data-text="howHead"></h2><p data-text="how"></p></section>
+          <section><h2 data-text="accessHead"></h2><p data-text="access"></p></section>
+          <p class="foot"><span data-text="footer"></span> <strong data-text="web"></strong></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/*@CORE_JS*/
+// Lists in TEXT become real list items, so a screen reader announces them as a list.
+for (const ul of document.querySelectorAll('.fix-list')) ul.replaceChildren(...TEXT.fix.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+// Each title line on its own line.
+for (const h of document.querySelectorAll('.front h1')) h.replaceChildren(...TEXT.title.map((t) => Object.assign(document.createElement('span'), { textContent: t, style: 'display:block' })));
+</script>
+</body>
+</html>

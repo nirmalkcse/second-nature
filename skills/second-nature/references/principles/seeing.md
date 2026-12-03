@@ -6,6 +6,8 @@ This is the perception volume of the principles encyclopedia. [attending-remembe
 
 Evidence grades: **A** measured and replicated · **B** measured but narrow or contested · **C** a maxim from practice · **D** folklore or disproved. Two grades in one entry mean the finding and the popular claim built on it deserve different marks.
 
+**Goes further:** [perceiving](perceiving.md) (more perception entries) · [informing](informing.md) (data display).
+
 ## Contents
 
 1. Grouping: what belongs with what

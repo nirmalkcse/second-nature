@@ -4,6 +4,8 @@
 
 [aesthetics.md](aesthetics.md), section 10, says what calm is and why; [motion.md](motion.md) and [performance.md](performance.md) hold the values and the budgets; [toolkit.md](toolkit.md) says which library and what the platform does natively, and its support table is not repeated here. [sensory.md](sensory.md) covers sound and touch, [imagery.md](imagery.md) the media itself, [video.md](video.md) making the film that a scroll scene plays, and [platforms/emerging.md](platforms/emerging.md) spatial computing. This file is the craft of sustained absorption on a screen. It does not cover game interfaces or full VR. Support statements are as of December 2026 and were taken from [toolkit.md](toolkit.md) unless dated; the code was not run.
 
+**Goes further:** [principles/judging](principles/judging.md) (presence).
+
 ## Contents
 
 1. What immersion is

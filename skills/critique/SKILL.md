@@ -9,7 +9,7 @@ Critique this: $ARGUMENTS
 
 If nothing was given, ask what to review (a path, a running URL, a screenshot, or a description) and stop.
 
-A full critique runs several reviewer agents in parallel, so it costs several times a normal review. Say so in one line before starting, and offer the cheaper options: `/second-nature:audit` for the machine-detectable tells, or a single lens by name.
+A full critique runs several reviewers, so it costs several times a normal review. Say so in one line before starting, and offer the cheaper options: `/second-nature:audit` for the machine-detectable tells, or a single lens by name.
 
 ## 1. Establish the target
 
@@ -46,3 +46,5 @@ If these agent types are not available (the skill is installed without the plugi
 5. **Not assessed:** what needs a real device, real content or real people.
 
 Then ask whether to fix the Breaks-trust items now. Do not start fixing unasked.
+
+Paths: if a path above still begins with a literal dollar sign and braces, your host did not fill it in. The folder it means is `second-nature`, beside this skill's own folder; if that is missing too, use the tools of the `second-nature` MCP server instead (`library_read`, `audit`, `improve`, `palette`, `tokens`, `effort`, `direction`).

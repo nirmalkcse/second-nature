@@ -4,6 +4,8 @@
 
 Components that show collections (tables, stat tiles, filters) are built in [components/data.md](components/data.md); this file decides what to plot and how it should look. Colour mechanics are in [color.md](color.md) and the type scale in [typography.md](typography.md), locale-correct numbers in [internationalization.md](internationalization.md), accessibility in general in [accessibility.md](accessibility.md), and calm refresh in [feedback.md §10](feedback.md). Not covered: statistical method, mapping cartography in depth, and 3D scientific visualisation.
 
+**Goes further:** [media/presentations](media/presentations.md) (charts on slides) · [principles/informing](principles/informing.md) (data display principles, graded) · [media/premium-brands](media/premium-brands.md) (honest charts in finance) · [canon/visual-media-brand](canon/visual-media-brand.md) (the visualisation papers).
+
 ## Contents
 
 1. How to read this file

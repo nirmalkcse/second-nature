@@ -1,0 +1,16 @@
+/* A project that has tokens: literal values that equal one become var(), near ones snap to one. */
+:root {
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-radius-sm: 10px;
+  --brand: #1f6feb;
+}
+
+.chip {
+  padding: 8px 15px;
+  border-radius: 10px;
+  color: #1f6feb;
+  margin: 16px;
+}

@@ -4,7 +4,7 @@
 
 A language model's first idea for a page is the average of every page it has seen. That average is recognisable within a second, and it reads as "nobody decided anything here". This file is the method for deciding.
 
-**Goes further:** [directions](directions.md) (sixteen directions, fully specified, and how to deal them) · [aesthetics](aesthetics.md) (why things look good) · [premium](premium.md) (finish) · [imagery](imagery.md) (art direction) · [writing](writing.md) (voice) · [screens/marketing](screens/marketing.md) (page structures that are not the template).
+**Goes further:** [directions](directions.md) (sixteen directions, fully specified, and how to deal them) · [aesthetics](aesthetics.md) (why things look good) · [premium](premium.md) (finish) · [imagery](imagery.md) (art direction) · [writing](writing.md) (voice) · [screens/marketing](screens/marketing.md) (page structures that are not the template) · [foundations/creativity](foundations/creativity.md) (creative methods with evidence) · [foundations/brand-strategy](foundations/brand-strategy.md) (distinctiveness as strategy) · [principles/creating](principles/creating.md) (creativity research, graded).
 
 ## Contents
 

@@ -4,7 +4,7 @@
 
 [typography-color.md](typography-color.md) covers semantic naming, the single accent and the light/dark table. This file is the theory and the method behind them, and `assets/color.js` with `scripts/palette.mjs` is the working implementation.
 
-**Goes further:** [aesthetics](aesthetics.md) (colour preference and harmony evidence) · [dataviz](dataviz.md) (colour for data) · [accessibility](accessibility.md) (contrast rules exactly) · [systems](systems.md) (colour as tokens across platforms).
+**Goes further:** [aesthetics](aesthetics.md) (colour preference and harmony evidence) · [dataviz](dataviz.md) (colour for data) · [accessibility](accessibility.md) (contrast rules exactly) · [systems](systems.md) (colour as tokens across platforms) · [media/print-production](media/print-production.md) (colour on paper: ink, profiles, proofs) · [foundations/meaning](foundations/meaning.md) (what colours mean, with the evidence) · [principles/colour-light](principles/colour-light.md) (more colour and light effects, graded) · [canon/visual-media-brand](canon/visual-media-brand.md) (colour research, verified).
 
 ## Contents
 
@@ -132,7 +132,7 @@ Also: contrast needs rise as type gets smaller and thinner. A hairline font at 1
 | Helmholtz–Kohlrausch | Saturated colours look brighter than their measured lightness, most for blue and magenta | A saturated chip is visually heavier than its `L` says: reduce it slightly |
 | Bezold–Brücke, Abney | Hue appears to shift as brightness changes or white is added | Tune each step of a scale by eye after generating it |
 | Chromatic adaptation | The eye normalises to the surrounding white | Night modes and warm displays shift everything; tinted neutrals still read as neutral |
-| Purkinje shift | In dim light, reds darken and blue-greens brighten | In an interface meant for the dark, do not rely on red for brightness |
+| Purkinje shift | When the whole scene is dim (night driving, a dark cabin, a sign at night), reds darken and blue-greens brighten | Where the surroundings are dark, do not rely on red for brightness; a dark theme in a lit room does not trigger it |
 | Halation | Bright text on pure black blooms, worse with astigmatism | Off-white on near-black for long reading |
 | Chromostereopsis | Saturated red and blue appear at different depths and shimmer | Never place them against each other |
 | Vibration | Two saturated hues of equal lightness flicker at their boundary | Separate them in lightness, or put a neutral between |

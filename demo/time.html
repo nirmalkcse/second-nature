@@ -1,0 +1,4772 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature — dates and times</title>
+    <meta name="description" content="A calendar, a range picker with presets, segmented date and time fields, a time wheel and a time-zone select from the Second Nature skill, in any locale." />
+    <style>
+      /**
+ * second-nature · tokens.css
+ *
+ * One scale for each thing, used everywhere. Consistency is not a style: it is
+ * what lets a person learn an interface once.
+ *
+ * Every value here is a starting point. Keep the structure (one spacing scale,
+ * one radius scale, semantic colours, role-based motion); swap the values for
+ * the product's own brand. If the project already has tokens, map these names
+ * onto them instead of adding a second system.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Space · 4pt base ───────────────────────────────────────────────────
+     Spacing carries meaning: closer means related. Use the small steps inside
+     a component, the large ones between groups, and let the jumps be obvious. */
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-5: 20px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-space-10: 40px;
+  --sn-space-12: 48px;
+  --sn-space-16: 64px;
+  --sn-space-20: 80px;
+  --sn-space-24: 96px;
+  --sn-space-32: 128px;
+
+  /* Page gutters and the measure for running text. */
+  --sn-gutter: clamp(16px, 5vw, 48px);
+  --sn-measure: 65ch;
+  --sn-content: 980px;
+  --sn-wide: 1240px;
+
+  /* Smallest thing a finger can reliably hit. Visual size may be smaller;
+     the hit area may not. */
+  --sn-hit: 44px;
+
+  /* ── Shape ──────────────────────────────────────────────────────────────
+     Three kinds of corner: fixed (these), capsule (--sn-radius-full), and
+     concentric: inner = outer − gap. Never the same radius on a parent and
+     the child it pads. */
+  --sn-radius-xs: 6px;
+  --sn-radius-sm: 10px;
+  --sn-radius-md: 14px;
+  --sn-radius-lg: 20px;
+  --sn-radius-xl: 28px;
+  --sn-radius-2xl: 38px;
+  --sn-radius-full: 9999px;
+
+  /* Continuous corners where the browser can draw them (see @supports below).
+     Elsewhere these resolve to an ordinary circular corner of the same size. */
+  --sn-corner-shape: round;
+  --sn-corner-scale: 1;
+
+  /* ── Type ───────────────────────────────────────────────────────────────
+     The system font is the one the person already reads all day, tuned for
+     their screen. Reach past it only with a reason. */
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-display: system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-rounded: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --sn-font-serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --sn-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  /* Size / line-height / tracking travel together. Bigger text: tighter
+     leading, tighter tracking. Smaller text: the opposite. */
+  --sn-text-caption: 0.75rem;
+  --sn-text-footnote: 0.8125rem;
+  --sn-text-subhead: 0.9375rem;
+  --sn-text-body: 1.0625rem;
+  --sn-text-title-3: 1.25rem;
+  --sn-text-title-2: 1.375rem;
+  --sn-text-title-1: 1.75rem;
+  --sn-text-large-title: 2.125rem;
+  --sn-text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --sn-text-hero: clamp(3rem, 1.2rem + 7.2vw, 6.5rem);
+
+  --sn-leading-tight: 1.07;
+  --sn-leading-snug: 1.2;
+  --sn-leading-body: 1.47;
+
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-body: 0;
+  --sn-tracking-title: -0.01em;
+  --sn-tracking-display: -0.022em;
+
+  /* ── Colour · semantic, never literal ───────────────────────────────────
+     Name colours for what they mean. A component asks for "label", not
+     "#1d1d1f", so light, dark and high-contrast all come for free. */
+  --sn-bg: light-dark(#ffffff, #000000);
+  --sn-bg-2: light-dark(#f4f4f6, #151517);
+  --sn-bg-3: light-dark(#ffffff, #222225);
+
+  --sn-label: light-dark(rgb(0 0 0 / 0.88), rgb(255 255 255 / 0.93));
+  /* Three strengths that carry text: each meets 4.5:1 on bg, bg-2 and bg-3 in both
+     appearances (measured: about 17:1, 7.5:1 and 4.8:1). label-4 does not: it is for
+     decoration and disabled states only. */
+  --sn-label-2: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.64));
+  --sn-label-3: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.5));
+  --sn-label-4: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.22));
+
+  --sn-fill-1: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.15));
+  --sn-fill-2: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+  --sn-fill-3: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
+
+  --sn-separator: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+
+  /* One accent. It means "you can act here" and nothing else. */
+  --sn-accent: light-dark(oklch(0.55 0.2 257), oklch(0.7 0.16 255));
+  /* The label on a solid accent. Dark mode uses a lighter accent, so its label is dark: white on it measures 2.7:1. */
+  --sn-on-accent: light-dark(#ffffff, oklch(0.16 0.02 257));
+  --sn-accent-soft: color-mix(in oklch, var(--sn-accent) 14%, transparent);
+
+  --sn-success: light-dark(oklch(0.6 0.16 150), oklch(0.76 0.19 150));
+  --sn-warning: light-dark(oklch(0.68 0.16 65), oklch(0.8 0.15 75));
+  --sn-danger: light-dark(oklch(0.58 0.22 27), oklch(0.7 0.19 25));
+
+  /* The same four as words. Each is tuned to be a fill, and a fill is too light for
+     small text on a light surface: the accent reaches 4.5:1 only on a white page,
+     success measures 3.7:1 and warning 3.0:1. These pull each toward black until it
+     carries text on every surface and on a filled control. In the dark appearance
+     the fills already do, so the value repeats. They follow a changed accent. */
+  --sn-accent-text: light-dark(color-mix(in oklch, var(--sn-accent) 87%, black), var(--sn-accent));
+  --sn-success-text: light-dark(color-mix(in oklch, var(--sn-success) 75%, black), var(--sn-success));
+  --sn-warning-text: light-dark(color-mix(in oklch, var(--sn-warning) 70%, black), var(--sn-warning));
+  --sn-danger-text: light-dark(color-mix(in oklch, var(--sn-danger) 86%, black), var(--sn-danger));
+
+  /* ── Depth ──────────────────────────────────────────────────────────────
+     Shadows come in layers: a tight one for contact, a wide one for ambient
+     light. Higher things cast softer, larger shadows. */
+  /* The hue shadows lean toward in light appearances. Set it to the accent's hue. */
+  --sn-shadow-hue: 257;
+  --sn-shadow-1: 0 1px 1px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 1px 3px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.078), rgb(0 0 0 / 0.4));
+  --sn-shadow-2: 0 1px 2px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.104), rgb(0 0 0 / 0.45));
+  --sn-shadow-3: 0 2px 6px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 16px 40px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.156), rgb(0 0 0 / 0.55));
+  --sn-shadow-4: 0 4px 12px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.065), rgb(0 0 0 / 0.35)), 0 32px 80px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.234), rgb(0 0 0 / 0.65));
+
+  /* In the dark, shadows barely show: an edge of light does the lifting. */
+  --sn-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.12));
+  --sn-edge-top: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+
+  /* Materials: translucent layers for chrome that floats over content. */
+  --sn-material-thin: light-dark(rgb(255 255 255 / 0.55), rgb(40 40 44 / 0.5));
+  --sn-material: light-dark(rgb(255 255 255 / 0.72), rgb(32 32 36 / 0.7));
+  --sn-material-thick: light-dark(rgb(255 255 255 / 0.86), rgb(28 28 31 / 0.86));
+  --sn-material-filter: blur(24px) saturate(180%);
+  --sn-scrim: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.56));
+
+  /* For shapes an outline cannot follow (a group focused through :has). A solid ring with a gap:
+     the earlier 38% tint measured under 2:1 against the page, and a focus indicator needs 3:1. */
+  --sn-focus-ring: 0 0 0 2px var(--sn-bg), 0 0 0 4px var(--sn-accent);
+
+  --sn-z-raised: 1;
+  --sn-z-sticky: 100;
+  --sn-z-overlay: 1000;
+  --sn-z-modal: 1100;
+  --sn-z-toast: 1200;
+
+  /* ── Motion ─────────────────────────────────────────────────────────────
+     Role-based. Pick by what is happening, not by how it looks:
+       press / hover feedback       → instant, fast
+       menus, popovers, tabs        → swift spring
+       sheets, pages, big surfaces  → smooth spring
+       anything a gesture released  → JS spring with the gesture's velocity
+     Entering things decelerate (ease-out). Nothing in an interface should
+     ever start slowly, so there is no ease-in token. */
+  --sn-dur-instant: 100ms;
+  --sn-dur-fast: 160ms;
+  --sn-dur-base: 240ms;
+  --sn-dur-slow: 360ms;
+  --sn-dur-slower: 500ms;
+
+  --sn-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sn-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --sn-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Springs baked into linear() so they run off the main thread.
+     Regenerate with: node scripts/spring.mjs --tokens */
+  --sn-spring-micro: linear(0, 0.0281 2.78%, 0.0952 5.56%, 0.1821 8.33%, 0.3699 13.89%, 0.4584 16.67%, 0.5393 19.44%, 0.6114 22.22%, 0.6745 25%, 0.729 27.78%, 0.7756 30.56%, 0.815 33.33%, 0.8481 36.11%, 0.8986 41.67%, 0.9331 47.22%, 0.9563 52.78%, 0.9716 58.33%, 0.9906 72.22%, 1);
+  --sn-spring-micro-duration: 296ms;
+  --sn-spring-swift: linear(0, 0.0136 1.89%, 0.0484 3.77%, 0.0974 5.66%, 0.1552 7.55%, 0.3452 13.21%, 0.4656 16.98%, 0.5719 20.75%, 0.6189 22.64%, 0.7009 26.42%, 0.7676 30.19%, 0.821 33.96%, 0.8631 37.74%, 0.8959 41.51%, 0.9317 47.17%, 0.9556 52.83%, 0.9713 58.49%, 0.9842 66.04%, 0.9914 73.58%, 1);
+  --sn-spring-swift-duration: 442ms;
+  --sn-spring-smooth: linear(0, 0.0051 1.12%, 0.0189 2.25%, 0.0397 3.37%, 0.0965 5.62%, 0.1659 7.87%, 0.3552 13.48%, 0.4627 16.85%, 0.5589 20.22%, 0.6422 23.6%, 0.7125 26.97%, 0.7709 30.34%, 0.8186 33.71%, 0.8572 37.08%, 0.897 41.57%, 0.9263 46.07%, 0.9519 51.69%, 0.9715 58.43%, 0.9832 65.17%, 0.9918 74.16%, 1);
+  --sn-spring-smooth-duration: 737ms;
+  --sn-spring-snappy: linear(0, 0.0052 1.19%, 0.0195 2.38%, 0.0413 3.57%, 0.1018 5.95%, 0.1773 8.33%, 0.4297 15.48%, 0.5094 17.86%, 0.6177 21.43%, 0.6812 23.81%, 0.7374 26.19%, 0.8083 29.76%, 0.8644 33.33%, 0.9076 36.9%, 0.9399 40.48%, 0.9696 45.24%, 0.988 50%, 0.9984 54.76%, 1.0063 66.67%, 1);
+  --sn-spring-snappy-duration: 700ms;
+  --sn-spring-bouncy: linear(0, 0.0052 1.01%, 0.0197 2.02%, 0.0421 3.03%, 0.0712 4.04%, 0.1056 5.05%, 0.1445 6.06%, 0.2313 8.08%, 0.4674 13.13%, 0.6011 16.16%, 0.7187 19.19%, 0.7863 21.21%, 0.8448 23.23%, 0.9159 26.26%, 0.9684 29.29%, 1.0047 32.32%, 1.0214 34.34%, 1.0373 37.37%, 1.046 42.42%, 1.0415 47.47%, 1.0133 61.62%, 1.0023 70.71%, 0.998 82.83%, 1);
+  --sn-spring-bouncy-duration: 821ms;
+  --sn-spring-release: linear(0, 0.008 1.54%, 0.0298 3.08%, 0.0624 4.62%, 0.1034 6.15%, 0.2017 9.23%, 0.421 15.38%, 0.5257 18.46%, 0.621 21.54%, 0.7048 24.62%, 0.7763 27.69%, 0.8358 30.77%, 0.8841 33.85%, 0.9381 38.46%, 0.9637 41.54%, 0.9898 46.15%, 1.0049 50.77%, 1.0124 55.38%, 1.0147 64.62%, 1);
+  --sn-spring-release-duration: 542ms;
+
+  /* Multiply distances by this. Under reduced motion it becomes 0: things
+     still fade, they just stop travelling. */
+  --sn-motion: 1;
+}
+
+/* An explicit theme switch wins over the OS setting. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Continuous corners: fitted so the corner reads as round as the circular one
+   it replaces (max deviation ≈ 1% of the radius from an iOS-style corner). */
+@supports (corner-shape: superellipse(1.8)) {
+  :root {
+    --sn-corner-shape: superellipse(1.8);
+    --sn-corner-scale: 1.6;
+  }
+}
+
+/* Reduced motion is not "no feedback". Keep colour and opacity changes, drop
+   travel and overshoot, and shorten what remains. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sn-motion: 0;
+    --sn-dur-base: 160ms;
+    --sn-dur-slow: 200ms;
+    --sn-dur-slower: 200ms;
+    --sn-spring-micro: ease-out;
+    --sn-spring-micro-duration: 120ms;
+    --sn-spring-swift: ease-out;
+    --sn-spring-swift-duration: 160ms;
+    --sn-spring-smooth: ease-out;
+    --sn-spring-smooth-duration: 200ms;
+    --sn-spring-snappy: ease-out;
+    --sn-spring-snappy-duration: 200ms;
+    --sn-spring-bouncy: ease-out;
+    --sn-spring-bouncy-duration: 200ms;
+    --sn-spring-release: ease-out;
+    --sn-spring-release-duration: 200ms;
+  }
+}
+
+/* People who ask for less transparency get solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sn-material-thin: var(--sn-bg-2);
+    --sn-material: var(--sn-bg-2);
+    --sn-material-thick: var(--sn-bg-2);
+    --sn-material-filter: none;
+  }
+}
+
+/* People who ask for more contrast get firmer text, edges and separators. */
+@media (prefers-contrast: more) {
+  :root {
+    --sn-label-2: light-dark(rgb(0 0 0 / 0.8), rgb(255 255 255 / 0.86));
+    --sn-label-3: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.72));
+    --sn-separator: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.5));
+    --sn-edge: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.6));
+    --sn-material-thin: var(--sn-bg);
+    --sn-material: var(--sn-bg);
+    --sn-material-thick: var(--sn-bg);
+    --sn-material-filter: none;
+  }
+}
+
+      /**
+ * second-nature · base.css
+ *
+ * The floor, plus a handful of primitives that show the rules at work.
+ * Requires tokens.css. Everything is in @layer so a project's own styles
+ * always win without a specificity fight.
+ *
+ * This is a reference implementation, not a component library: read it for
+ * the decisions (each has its reason beside it), then build with the
+ * project's own stack.
+ */
+
+@layer sn.base, sn.components;
+
+@layer sn.base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%; /* no surprise font inflation in landscape */
+    -webkit-tap-highlight-color: transparent; /* we provide our own press state */
+    -webkit-font-smoothing: antialiased;
+    scrollbar-gutter: stable; /* content doesn't jump when a scrollbar appears */
+  }
+
+  body {
+    margin: 0;
+    background: var(--sn-bg);
+    color: var(--sn-label);
+    font: 400 var(--sn-text-body) / var(--sn-leading-body) var(--sn-font);
+    letter-spacing: var(--sn-tracking-body);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-family: var(--sn-font-display);
+    font-weight: 600;
+    line-height: var(--sn-leading-snug);
+    letter-spacing: var(--sn-tracking-title);
+    text-wrap: balance; /* no orphaned last word in a headline */
+  }
+
+  p {
+    margin: 0;
+    max-inline-size: var(--sn-measure);
+    text-wrap: pretty;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  /* Controls are things you press, not text you select or zoom. */
+  button,
+  [role='button'],
+  summary,
+  label {
+    touch-action: manipulation; /* no 300ms double-tap wait */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  /* Below 16px, iOS zooms the page on focus and never zooms back. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  /* Focus is feedback for the keyboard. Show it only when the keyboard is in
+     use, and make it unmistakable when it is. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    /* An outline follows the corner radius, survives overflow clipping and forced colours,
+       and at 2px solid accent it clears 3:1 against the page in both appearances. */
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  /* Kerning and ligatures matter on large type; page-wide the setting costs layout time on long text. */
+  h1,
+  h2,
+  h3 {
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--sn-accent) 28%, transparent);
+  }
+
+  /* Numbers that change should not make their neighbours dance. */
+  .sn-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sn-sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer sn.components {
+  /* ── Continuous corner ─────────────────────────────────────────────────
+     Set --r to the radius you mean. Where the browser supports
+     corner-shape you get a continuous corner of the same perceived
+     roundness; elsewhere, an ordinary one. */
+  .sn-squircle {
+    border-radius: calc(var(--r, var(--sn-radius-lg)) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+  }
+
+  /* ── Surface ───────────────────────────────────────────────────────── */
+  .sn-surface {
+    --r: var(--sn-radius-lg);
+    background: var(--sn-bg-3);
+    border-radius: calc(var(--r) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    box-shadow: var(--sn-edge), var(--sn-shadow-2);
+  }
+
+  /* ── Material: chrome that floats above content ────────────────────────
+     Use for bars, sheets and popovers, never for the content itself and
+     never stacked on another material. */
+  .sn-material {
+    background: var(--sn-material);
+    -webkit-backdrop-filter: var(--sn-material-filter);
+    backdrop-filter: var(--sn-material-filter);
+    box-shadow: var(--sn-edge), var(--sn-edge-top), var(--sn-shadow-3);
+  }
+
+  /* ── Button ────────────────────────────────────────────────────────────
+     Answers on the way down, not on the way up. The press is fast
+     (the finger is waiting); the release is a spring (the finger is gone). */
+  .sn-button {
+    --r: var(--sn-radius-full);
+    --_bg: var(--sn-fill-1);
+    --_fg: var(--sn-label);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-2);
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-5);
+    border: 0;
+    border-radius: var(--r);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-weight: 590;
+    font-size: var(--sn-text-body);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform var(--sn-spring-micro-duration) var(--sn-spring-micro),
+      filter var(--sn-dur-fast) var(--sn-ease-out),
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-button:active {
+    transform: scale(0.97);
+    filter: brightness(0.92);
+    transition-duration: var(--sn-dur-instant);
+    transition-timing-function: var(--sn-ease-out);
+  }
+  .sn-button[data-variant='primary'] {
+    --_bg: var(--sn-accent);
+    --_fg: var(--sn-on-accent);
+  }
+  .sn-button[data-variant='tinted'] {
+    --_bg: var(--sn-accent-soft);
+    --_fg: var(--sn-accent-text);
+  }
+  .sn-button[data-variant='plain'] {
+    --_bg: transparent;
+    --_fg: var(--sn-accent-text);
+  }
+  .sn-button[data-size='small'] {
+    min-block-size: 32px;
+    padding: 0 var(--sn-space-3);
+    font-size: var(--sn-text-subhead);
+  }
+  /* A small button still gets a full-size target. */
+  .sn-button[data-size='small']::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .sn-button:disabled,
+  .sn-button[aria-disabled='true'] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Hover exists only where a pointer can hover. On touch it would stick. */
+  @media (hover: hover) and (pointer: fine) {
+    .sn-button:hover:not(:active) {
+      filter: brightness(1.06);
+    }
+  }
+
+  /* ── Switch ────────────────────────────────────────────────────────────
+     <input type="checkbox" class="sn-switch" role="switch">
+     The thumb stretches toward where it is going while held, then springs. */
+  .sn-switch {
+    --w: 51px;
+    --h: 31px;
+    --pad: 2px;
+    appearance: none;
+    position: relative;
+    flex: none;
+    inline-size: var(--w);
+    block-size: var(--h);
+    margin: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-fill-1);
+    cursor: pointer;
+    transition: background-color var(--sn-dur-base) var(--sn-ease-out);
+  }
+  .sn-switch::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--pad);
+    inset-inline-start: var(--pad);
+    inline-size: calc(var(--h) - var(--pad) * 2);
+    border-radius: var(--sn-radius-full);
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.04),
+      0 3px 8px rgb(0 0 0 / 0.15),
+      0 3px 1px rgb(0 0 0 / 0.06);
+    transition:
+      translate var(--sn-spring-snappy-duration) var(--sn-spring-snappy),
+      /* The one layout property animated here, on a 27px pseudo-element with no children:
+         scaling it instead would turn the thumb's round ends into ellipses. */
+      inline-size var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .sn-switch:disabled:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2);
+  }
+  .sn-switch:checked {
+    background: var(--sn-success);
+  }
+  .sn-switch:checked::before {
+    translate: calc(var(--w) - var(--h)) 0;
+  }
+  .sn-switch:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2 + 6px);
+  }
+  .sn-switch:checked:active::before {
+    translate: calc(var(--w) - var(--h) - 6px) 0;
+  }
+  /* A switch is 31px tall; its target is not. */
+  .sn-switch::after {
+    content: '';
+    position: absolute;
+    inset: -7px -4px;
+  }
+
+  /* ── Segmented control ─────────────────────────────────────────────────
+     <div class="sn-segmented" style="--count: 3">
+       <label><input type="radio" name="x" checked>Day</label> …
+     </div>
+     One thumb slides between options: the selection is an object that moves,
+     not a highlight that teleports. Pure CSS up to six options. */
+  .sn-segmented {
+    --count: 2;
+    --active: 0;
+    --pad: 2px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    padding: var(--pad);
+    border-radius: calc(var(--sn-radius-sm) + var(--pad));
+    background: var(--sn-fill-1);
+  }
+  .sn-segmented::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--pad);
+    inset-inline-start: var(--pad);
+    inline-size: calc((100% - var(--pad) * 2) / var(--count));
+    border-radius: var(--sn-radius-sm); /* concentric: outer − padding */
+    background: var(--sn-bg-3);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.04),
+      0 3px 8px rgb(0 0 0 / 0.12),
+      0 3px 1px rgb(0 0 0 / 0.04);
+    translate: calc(var(--active) * 100%) 0;
+    transition: translate var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-segmented:has(label:nth-child(2) input:checked) {
+    --active: 1;
+  }
+  .sn-segmented:has(label:nth-child(3) input:checked) {
+    --active: 2;
+  }
+  .sn-segmented:has(label:nth-child(4) input:checked) {
+    --active: 3;
+  }
+  .sn-segmented:has(label:nth-child(5) input:checked) {
+    --active: 4;
+  }
+  .sn-segmented:has(label:nth-child(6) input:checked) {
+    --active: 5;
+  }
+  .sn-segmented label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 32px;
+    padding: 0 var(--sn-space-3);
+    font-size: var(--sn-text-footnote);
+    font-weight: 500;
+    color: var(--sn-label);
+    cursor: pointer;
+    transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-segmented label:active {
+    opacity: 0.6;
+  }
+  .sn-segmented label:has(input:checked) {
+    font-weight: 600;
+  }
+  .sn-segmented input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: inherit;
+  }
+  .sn-segmented:has(input:focus-visible) {
+    box-shadow: var(--sn-focus-ring);
+  }
+  .sn-segmented label:has(input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Forced colours remove backgrounds and shadows, so state has to be redrawn in system colours. */
+  @media (forced-colors: active) {
+    .sn-switch {
+      border: 1px solid ButtonText;
+      background: ButtonFace;
+    }
+    .sn-switch::before {
+      background: ButtonText;
+      box-shadow: none;
+    }
+    .sn-switch:checked {
+      background: Highlight;
+    }
+    .sn-switch:checked::before {
+      background: HighlightText;
+    }
+    .sn-segmented {
+      border: 1px solid ButtonText;
+    }
+    .sn-segmented::before {
+      background: Highlight;
+      box-shadow: none;
+    }
+    .sn-segmented label:has(input:checked) {
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .sn-segmented:has(input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  /* ── Inset grouped list ────────────────────────────────────────────────
+     Separators start where the text starts, not at the icon: the eye follows
+     the text column, so the line belongs to it. */
+  .sn-list {
+    --r: var(--sn-radius-lg);
+    --inset: var(--sn-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--sn-bg-3);
+    border-radius: var(--r);
+    overflow: clip;
+  }
+  .sn-list > * {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sn-space-3);
+    min-block-size: var(--sn-hit);
+    padding: var(--sn-space-3) var(--sn-space-4);
+  }
+  .sn-list > * + *::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--inset) 0;
+    block-size: 1px;
+    background: var(--sn-separator);
+    transform: scaleY(0.5); /* a hairline: one device pixel on 2x screens */
+    transform-origin: top;
+  }
+
+  /* ── Text field ────────────────────────────────────────────────────── */
+  .sn-field {
+    inline-size: 100%;
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-md);
+    background: var(--sn-fill-2);
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-field::placeholder {
+    color: var(--sn-label-3);
+  }
+  .sn-field:focus-visible {
+    background: var(--sn-bg-3);
+  }
+
+  /* ── Skeleton ──────────────────────────────────────────────────────────
+     A placeholder shaped like what is coming. Calmer than a spinner, and it
+     means nothing moves when the content lands. */
+  .sn-skeleton {
+    border-radius: var(--sn-radius-xs);
+    background: var(--sn-fill-1);
+    animation: sn-breathe 1.6s var(--sn-ease-in-out) infinite alternate;
+  }
+  @keyframes sn-breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  /* ── Entrance ──────────────────────────────────────────────────────────
+     Things arrive from somewhere: slightly smaller, slightly lower, never
+     from nothing. Uses @starting-style, so no JavaScript and no flash. */
+  .sn-enter {
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      transform var(--sn-spring-swift-duration) var(--sn-spring-swift);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(calc(8px * var(--sn-motion))) scale(calc(1 - 0.04 * var(--sn-motion)));
+    }
+  }
+}
+
+      /**
+ * second-nature · calendar.css
+ *
+ * The look of calendar.js: the month grid, segmented date and time fields, the popover, the
+ * range picker with presets and the time wheel. Requires tokens.css (base.css for the focus
+ * outline it assumes). Everything sits in @layer sn.calendar. Class prefixes: sn-cal-, sn-dtfield-,
+ * sn-seg, sn-daterange-, sn-preset, sn-wheel-.
+ *
+ * House rules, as in micro.css:
+ *   - Transitions name their properties (colours, opacity, translate, scale); durations and
+ *     curves are tokens; there is no ease-in.
+ *   - Hover lives inside (hover: hover) and (pointer: fine); touch gets the pressed state.
+ *   - Distances are multiplied by --sn-motion, so under reduced motion a month change only
+ *     fades and the wheel is flat.
+ *   - No state is colour alone: selected is a filled shape, today an outline, unavailable a
+ *     strike-through, outside the month a lighter weight, and every one has an ARIA attribute.
+ *
+ * Sizes: a day cell is 40 px (Material 3 date cell 40 dp; selection.md §2) and grows to
+ * --sn-hit (44 px) on a coarse pointer. The wheel row is 36 px, 40 px on touch (estimate).
+ *
+ * Support, as of December 2026: @starting-style and transition-behavior in all engines
+ * (carried from kit.css); scroll-driven animations (the wheel's curvature) in Chrome 115,
+ * Safari 26 and Firefox 159 per MDN browser-compat-data read on 3 December 2026; elsewhere
+ * the wheel is flat with a fade. Checked in Chromium only.
+ */
+
+@layer sn.calendar {
+  :root {
+    --sn-cal-cell: 40px;
+    --sn-wheel-item: 36px;
+    --sn-cal-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  }
+  @media (any-pointer: coarse) {
+    :root {
+      /* 44 px where it fits; on a 375 px phone seven columns and their margins need it a little
+         smaller, and 11vw still leaves every day above 40 px (WCAG 2.2 asks for 24). */
+      --sn-cal-cell: clamp(36px, 11vw, var(--sn-hit));
+      --sn-wheel-item: 40px;
+    }
+  }
+
+  /* Read by screen readers, not drawn: live regions and the grid's name. */
+  .sn-cal-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sn-cal-icon {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── Month grid ────────────────────────────────────────────────────────
+     Markup: <div></div> handed to calendarGrid(). It builds the rest. */
+  .sn-cal {
+    --_dir: 1;
+    position: relative;
+    display: inline-grid;
+    color: var(--sn-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .sn-cal:dir(rtl) {
+    --_dir: -1;
+  }
+  .sn-cal-nav {
+    position: absolute;
+    inset-block-start: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: var(--sn-cal-cell);
+    block-size: var(--sn-cal-cell);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: transparent;
+    color: var(--sn-label-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-cal-nav[data-dir='previous'] {
+    inset-inline-start: 0;
+  }
+  .sn-cal-nav[data-dir='next'] {
+    inset-inline-end: 0;
+  }
+  .sn-cal-nav:dir(rtl) .sn-cal-icon {
+    scale: -1 1;
+  }
+  .sn-cal-nav:active {
+    scale: calc(1 - 0.08 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+  }
+  .sn-cal-nav[aria-disabled='true'] {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  .sn-cal-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sn-space-8);
+  }
+  .sn-cal-month {
+    display: grid;
+    align-content: start;
+    gap: var(--sn-space-2);
+  }
+  /* A month change: the new month slides 16 px in the direction of travel and fades in.
+     --sn-motion is 0 under reduced motion, so then it only fades. */
+  .sn-cal-months[data-turn] .sn-cal-month {
+    animation: sn-cal-turn var(--sn-dur-base) var(--sn-ease-out) both;
+  }
+  .sn-cal-months[data-turn='previous'] {
+    --_turn: -1;
+  }
+  .sn-cal-months[data-turn='next'] {
+    --_turn: 1;
+  }
+  @keyframes sn-cal-turn {
+    from {
+      opacity: 0;
+      translate: calc(16px * var(--_turn, 1) * var(--_dir) * var(--sn-motion)) 0;
+    }
+  }
+
+  .sn-cal-caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-1);
+    min-block-size: var(--sn-cal-cell);
+    padding-inline: var(--sn-cal-cell);
+    font-size: var(--sn-text-subhead);
+    font-weight: 600;
+  }
+  .sn-cal-title {
+    white-space: nowrap;
+  }
+  .sn-cal-pick {
+    position: relative;
+    display: inline-grid;
+  }
+  .sn-cal-pick::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 6px;
+    margin-block: auto;
+    inline-size: 10px;
+    block-size: 10px;
+    background: currentColor;
+    opacity: 0.55;
+    mask: var(--sn-cal-chevron) center / contain no-repeat;
+    pointer-events: none;
+  }
+  .sn-cal-select {
+    appearance: none;
+    padding-block: 6px;
+    padding-inline: 8px 22px;
+    border: 0;
+    border-radius: var(--sn-radius-xs);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: max(16px, 1em);
+    cursor: pointer;
+    transition: background-color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+
+  .sn-cal-grid {
+    border-collapse: separate;
+    border-spacing: 0 2px;
+  }
+  .sn-cal-grid th {
+    inline-size: var(--sn-cal-cell);
+    block-size: 28px;
+    padding: 0;
+    color: var(--sn-label-3);
+    font-size: var(--sn-text-caption);
+    font-weight: 500;
+    text-align: center;
+  }
+  .sn-cal-grid td {
+    position: relative;
+    padding: 0;
+    text-align: center;
+  }
+  .sn-cal-grid td[data-date] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sn-cal-day {
+    display: grid;
+    place-items: center;
+    inline-size: var(--sn-cal-cell);
+    block-size: var(--sn-cal-cell);
+    border-radius: var(--sn-radius-full);
+    font-size: var(--sn-text-subhead);
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  /* The ring goes round the day's circle, not the square cell. */
+  .sn-cal-grid td:focus-visible {
+    outline: none;
+  }
+  .sn-cal-grid td:focus-visible .sn-cal-day {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  .sn-cal-grid td:active .sn-cal-day {
+    scale: calc(1 - 0.08 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+  }
+  .sn-cal-grid td[data-weekend] .sn-cal-day,
+  .sn-cal-grid th[data-weekend] {
+    color: var(--sn-label-2);
+  }
+  .sn-cal-grid td[data-outside] .sn-cal-day {
+    color: var(--sn-label-3);
+    font-weight: 400;
+  }
+  /* Today: an outline, and the accent in the number. */
+  .sn-cal-grid td[aria-current='date'] .sn-cal-day {
+    box-shadow: inset 0 0 0 1.5px var(--sn-accent);
+    color: var(--sn-accent-text);
+    font-weight: 650;
+  }
+  /* Selected: a filled circle. In a range, the ends are filled and the days between sit on a band. */
+  .sn-cal-grid td[aria-selected='true']:not([data-range='middle']) .sn-cal-day,
+  .sn-cal-grid td[data-preview]:is([data-range='start'], [data-range='single']) .sn-cal-day {
+    background: var(--sn-accent);
+    color: var(--sn-on-accent);
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .sn-cal-grid td[data-range] {
+    background: var(--sn-accent-soft);
+  }
+  .sn-cal-grid td[data-range='start'],
+  .sn-cal-grid td[data-range='single'],
+  .sn-cal-grid td[data-range]:first-of-type {
+    border-start-start-radius: var(--sn-radius-full);
+    border-end-start-radius: var(--sn-radius-full);
+  }
+  .sn-cal-grid td[data-range='end'],
+  .sn-cal-grid td[data-range='single'],
+  .sn-cal-grid td[data-range]:last-child {
+    border-start-end-radius: var(--sn-radius-full);
+    border-end-end-radius: var(--sn-radius-full);
+  }
+  .sn-cal-grid td[data-range='single'] {
+    background: transparent;
+  }
+  /* The preview band, while the end is being chosen: lighter, the hovered end outlined. */
+  .sn-cal-grid td[data-preview] {
+    background: var(--sn-fill-2);
+  }
+  .sn-cal-grid td[data-preview][data-range='end'] .sn-cal-day {
+    box-shadow: inset 0 0 0 1.5px var(--sn-accent);
+  }
+  /* Cannot be chosen. Out of bounds is faint; unavailable is struck through, so it never relies on grey alone. */
+  .sn-cal-grid td[aria-disabled='true'] {
+    cursor: default;
+  }
+  .sn-cal-grid td[aria-disabled='true'] .sn-cal-day {
+    color: var(--sn-label-4);
+  }
+  .sn-cal-grid td[data-unavailable] .sn-cal-day {
+    color: var(--sn-label-3);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+  .sn-cal-grid .sn-cal-wk {
+    inline-size: 32px;
+    color: var(--sn-label-3);
+    font-size: var(--sn-text-caption);
+    font-weight: 500;
+  }
+  .sn-cal-skip:not(:focus-visible) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sn-cal-skip:focus-visible {
+    justify-self: center;
+    margin-block-start: var(--sn-space-2);
+    padding: var(--sn-space-2) var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-fill-1);
+    color: var(--sn-label);
+    font: inherit;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sn-cal-nav:not([aria-disabled='true']):hover,
+    .sn-cal-select:hover {
+      background: var(--sn-fill-2);
+    }
+    .sn-cal-grid td[data-date]:not([aria-disabled='true'], [aria-selected='true'], [data-preview]):hover .sn-cal-day {
+      background: var(--sn-fill-1);
+    }
+  }
+
+  /* ── Segmented fields ──────────────────────────────────────────────────
+     Markup: <div></div> handed to dateField() or timeField(); a visible label elsewhere,
+     passed as labelledBy. The focused segment fills with the accent: one strong mark. */
+  .sn-dtfield {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-block-size: var(--sn-hit);
+    padding-inline: var(--sn-space-3) var(--sn-space-1);
+    border-radius: calc(var(--sn-radius-sm) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    background: var(--sn-bg-3);
+    box-shadow: inset 0 0 0 1px var(--sn-separator);
+    color: var(--sn-label);
+    font-size: max(16px, 1em);
+    font-variant-numeric: tabular-nums;
+    transition: box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-dtfield:focus-within {
+    box-shadow: inset 0 0 0 1.5px var(--sn-accent);
+  }
+  .sn-dtfield[data-invalid] {
+    box-shadow: inset 0 0 0 1.5px var(--sn-danger);
+  }
+  .sn-dtfield-segments {
+    display: inline-flex;
+    align-items: baseline;
+    flex: 1;
+    unicode-bidi: isolate;
+  }
+  .sn-seg {
+    display: inline-block;
+    min-inline-size: var(--_width, 2ch);
+    padding: 2px 2px;
+    border-radius: var(--sn-radius-xs);
+    caret-color: transparent;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    transition:
+      background-color var(--sn-dur-instant) var(--sn-ease-out),
+      color var(--sn-dur-instant) var(--sn-ease-out);
+  }
+  /* A one-digit hour sits against its colon: '9:30', not '9 :30'. */
+  .sn-seg[data-type='hour'] {
+    text-align: end;
+  }
+  .sn-seg[data-placeholder] {
+    color: var(--sn-label-3);
+  }
+  .sn-seg:focus {
+    outline: none;
+    background: var(--sn-accent);
+    color: var(--sn-on-accent);
+  }
+  .sn-seg-literal {
+    padding-inline: 1px;
+    color: var(--sn-label-3);
+  }
+  .sn-dtfield-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sn-radius-xs);
+    background: transparent;
+    color: var(--sn-label-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-dtfield-button:active {
+    scale: calc(1 - 0.08 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+  }
+  .sn-dtfield-button[data-kind='clear'] {
+    visibility: hidden;
+  }
+  .sn-dtfield[data-filled] .sn-dtfield-button[data-kind='clear'] {
+    visibility: visible;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sn-dtfield-button:hover {
+      background: var(--sn-fill-2);
+      color: var(--sn-label);
+    }
+  }
+
+  /* ── Popover ───────────────────────────────────────────────────────────
+     Below the field, placed by calendar.js through --_x and --_y. On narrow screens a sheet
+     along the bottom edge, in reach of the thumb. It enters in 160 ms and leaves the same way. */
+  .sn-cal-popover {
+    position: fixed;
+    inset: auto;
+    top: var(--_y, 25%);
+    left: var(--_x, 8px);
+    z-index: var(--sn-z-overlay);
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: calc(100dvh - 16px);
+    margin: 0;
+    padding: var(--sn-space-4);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: calc(var(--sn-radius-lg) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    background: var(--sn-bg-3);
+    box-shadow: var(--sn-edge), var(--sn-shadow-3);
+    color: var(--sn-label);
+    opacity: 0;
+    translate: 0 calc(-6px * var(--sn-motion));
+    scale: calc(1 - 0.02 * var(--sn-motion));
+    transform-origin: top;
+    transition:
+      opacity var(--sn-dur-fast) var(--sn-ease-out),
+      translate var(--sn-spring-swift-duration) var(--sn-spring-swift),
+      scale var(--sn-spring-swift-duration) var(--sn-spring-swift),
+      display var(--sn-dur-fast) allow-discrete,
+      overlay var(--sn-dur-fast) allow-discrete;
+  }
+  .sn-cal-popover:popover-open,
+  .sn-cal-popover[data-open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  @starting-style {
+    .sn-cal-popover:popover-open,
+    .sn-cal-popover[data-open] {
+      opacity: 0;
+      translate: 0 calc(-6px * var(--sn-motion));
+      scale: calc(1 - 0.02 * var(--sn-motion));
+    }
+  }
+  @media (max-width: 519px) {
+    .sn-cal-popover {
+      top: auto;
+      right: 8px;
+      bottom: max(8px, env(safe-area-inset-bottom));
+      left: 8px;
+      inline-size: auto; /* the popover UA style is fit-content */
+      border-radius: calc(var(--sn-radius-xl) * var(--sn-corner-scale));
+      translate: 0 calc(24px * var(--sn-motion));
+      scale: 1;
+    }
+    @starting-style {
+      .sn-cal-popover:popover-open,
+      .sn-cal-popover[data-open] {
+        translate: 0 calc(24px * var(--sn-motion));
+        scale: 1;
+      }
+    }
+    .sn-cal-popover .sn-cal {
+      display: grid;
+      justify-content: center;
+    }
+  }
+
+  /* ── Range picker ──────────────────────────────────────────────────────
+     Markup: <div></div> handed to dateRangePicker(). */
+  .sn-daterange {
+    display: inline-grid;
+  }
+  .sn-daterange-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--sn-space-2);
+  }
+  .sn-daterange-field {
+    display: grid;
+    gap: var(--sn-space-1);
+  }
+  .sn-daterange-label {
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    font-weight: 500;
+  }
+  .sn-daterange-dash {
+    padding-block-end: var(--sn-space-3);
+    color: var(--sn-label-3);
+  }
+  .sn-daterange-fields > .sn-dtfield-button {
+    inline-size: var(--sn-hit);
+    block-size: var(--sn-hit);
+    border-radius: calc(var(--sn-radius-sm) * var(--sn-corner-scale));
+    background: var(--sn-fill-2);
+  }
+  .sn-daterange-panel {
+    display: flex;
+    gap: var(--sn-space-4);
+  }
+  .sn-daterange-main {
+    display: grid;
+    gap: var(--sn-space-2);
+  }
+  .sn-presets {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-inline-size: 168px;
+    padding-inline-end: var(--sn-space-4);
+    border-inline-end: 1px solid var(--sn-separator);
+  }
+  .sn-preset {
+    display: grid;
+    gap: 1px;
+    padding: var(--sn-space-2) var(--sn-space-3);
+    border: 0;
+    border-radius: var(--sn-radius-xs);
+    background: transparent;
+    color: var(--sn-label);
+    font: inherit;
+    font-size: var(--sn-text-subhead);
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-preset-dates {
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .sn-preset[aria-pressed='true'] {
+    background: var(--sn-accent-soft);
+    color: var(--sn-accent-text);
+    font-weight: 600;
+  }
+  .sn-preset:active {
+    background: var(--sn-fill-1);
+  }
+  .sn-daterange-summary {
+    min-block-size: 1.4em;
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    text-align: center;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sn-preset:not([aria-pressed='true']):hover {
+      background: var(--sn-fill-2);
+    }
+  }
+  @media (max-width: 639px) {
+    .sn-daterange-panel {
+      flex-direction: column;
+    }
+    .sn-presets {
+      display: flex;
+      gap: var(--sn-space-2);
+      min-inline-size: 0;
+      padding: 0 0 var(--sn-space-3);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--sn-separator);
+    }
+    .sn-preset {
+      flex: none;
+      background: var(--sn-fill-2);
+    }
+  }
+
+  /* ── Time wheel ────────────────────────────────────────────────────────
+     Markup: <div></div> handed to timeWheel(). Five rows show; the middle one, under the
+     lens, is the value. Native scroll-snap supplies momentum and detents. */
+  .sn-wheel {
+    --_rows: 5;
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+    block-size: calc(var(--sn-wheel-item) * var(--_rows));
+    padding-inline: var(--sn-space-2);
+    isolation: isolate;
+    border-radius: calc(var(--sn-radius-lg) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    background: var(--sn-bg-2);
+    color: var(--sn-label);
+    font-size: var(--sn-text-title-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .sn-wheel::before {
+    content: '';
+    position: absolute;
+    inset-inline: var(--sn-space-2);
+    inset-block-start: calc(50% - var(--sn-wheel-item) / 2);
+    z-index: -1;
+    block-size: var(--sn-wheel-item);
+    border-radius: var(--sn-radius-sm);
+    background: var(--sn-fill-1);
+    pointer-events: none;
+  }
+  .sn-wheel-col {
+    block-size: 100%;
+    padding-block: calc(var(--sn-wheel-item) * (var(--_rows) - 1) / 2);
+    padding-inline: var(--sn-space-3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    perspective: 480px;
+    mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .sn-wheel-col::-webkit-scrollbar {
+    display: none;
+  }
+  .sn-wheel-col[data-dragging] {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+  .sn-wheel-col:focus-visible {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: -2px;
+    border-radius: var(--sn-radius-sm);
+  }
+  .sn-wheel-item {
+    display: grid;
+    place-items: center;
+    block-size: var(--sn-wheel-item);
+    min-inline-size: 2ch;
+    scroll-snap-align: center;
+    color: var(--sn-label-3);
+    transition: color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-wheel-item[data-selected] {
+    color: var(--sn-label);
+    font-weight: 600;
+  }
+  /* The drum's curvature: each row tilts as it moves away from the middle, driven by its own
+     position in the scroller, so it runs off the main thread. Flat under reduced motion. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sn-wheel-item {
+        animation: sn-wheel-tilt linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes sn-wheel-tilt {
+    from {
+      transform: rotateX(-58deg);
+      opacity: 0.4;
+    }
+    50% {
+      transform: rotateX(0deg);
+      opacity: 1;
+    }
+    to {
+      transform: rotateX(58deg);
+      opacity: 0.4;
+    }
+  }
+
+  /* Forced colours: give the filled states a system outline, since fills are dropped. */
+  @media (forced-colors: active) {
+    .sn-cal-grid td[aria-selected='true'] .sn-cal-day,
+    .sn-seg:focus,
+    .sn-preset[aria-pressed='true'] {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 980px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.hero {
+        display: grid;
+        gap: var(--sn-space-5);
+        padding-block: var(--sn-space-24) var(--sn-space-12);
+      }
+      .hero h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .hero p {
+        max-inline-size: 46ch;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-title-3);
+        line-height: 1.4;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: var(--sn-space-4);
+      }
+      .control {
+        display: grid;
+        gap: var(--sn-space-1);
+      }
+      .label {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        font-weight: 500;
+      }
+      .select {
+        min-block-size: var(--sn-hit);
+        padding-inline: var(--sn-space-3);
+        border: 0;
+        border-radius: var(--sn-radius-sm);
+        background: var(--sn-fill-2);
+        color: var(--sn-label);
+        font: inherit;
+        font-size: max(16px, 1em);
+        max-inline-size: 100%;
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        margin-block-end: var(--sn-space-3);
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      section h2 {
+        font-size: var(--sn-text-large-title);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        max-inline-size: 60ch;
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      .specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: var(--sn-space-4);
+      }
+      .spec {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: var(--sn-space-4);
+        min-inline-size: 0;
+        padding: var(--sn-space-5);
+        border-radius: calc(var(--sn-radius-xl) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: var(--sn-bg-2);
+      }
+      .spec.wide {
+        grid-column: 1 / -1;
+      }
+      .spec h3 {
+        font-size: var(--sn-text-subhead);
+        font-weight: 600;
+      }
+      .stage {
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        gap: var(--sn-space-3);
+        min-inline-size: 0;
+        overflow-x: auto;
+      }
+      .stage.centre {
+        justify-items: center;
+      }
+      .try {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        line-height: 1.45;
+      }
+      .try b {
+        color: var(--sn-label);
+        font-weight: 600;
+      }
+      output {
+        display: block;
+        unicode-bidi: plaintext;
+        color: var(--sn-label-2);
+        font: 500 var(--sn-text-footnote) / 1.4 var(--sn-font-mono);
+        overflow-wrap: anywhere;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sn-space-2) var(--sn-space-4);
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-caption);
+      }
+      .legend s {
+        text-decoration-thickness: 1.5px;
+      }
+      .pair {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-6);
+      }
+      footer {
+        padding-block: var(--sn-space-16) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <h1>Dates and times</h1>
+        <p>A calendar, fields and a wheel that read every locale the way its people write: week start, weekend, field order, clock and digits all come from the browser.</p>
+        <div class="controls">
+          <div class="control">
+            <label class="label" for="locale">Locale</label>
+            <select class="select" id="locale">
+              <option value="en-GB">English (United Kingdom)</option>
+              <option value="en-US">English (United States)</option>
+              <option value="de-DE">Deutsch (Deutschland)</option>
+              <option value="ja-JP">日本語 (日本)</option>
+              <option value="ko-KR">한국어 (대한민국)</option>
+              <option value="ar-EG">العربية (مصر)</option>
+              <option value="he-IL">עברית (ישראל)</option>
+              <option value="fa-IR">فارسی (ایران)</option>
+            </select>
+          </div>
+          <div class="sn-segmented" style="--count: 3" role="radiogroup" aria-label="Theme">
+            <label><input type="radio" name="theme" value="light" />Light</label>
+            <label><input type="radio" name="theme" value="dark" />Dark</label>
+            <label><input type="radio" name="theme" value="auto" checked />System</label>
+          </div>
+        </div>
+      </header>
+
+      <div id="localised">
+        <section aria-labelledby="s1">
+          <div class="eyebrow">Dates</div>
+          <h2 id="s1">Pick a day, or type it.</h2>
+          <p>The grid follows the WAI-ARIA date picker pattern. The fields take typing in the locale's own order, so 03/04 can never be read the wrong way round.</p>
+          <div class="specs">
+            <article class="spec">
+              <h3>Calendar</h3>
+              <div class="stage centre">
+                <div id="calendar" class="loc"></div>
+                <div class="legend" aria-hidden="true"><span>Outlined: today</span><span><s>12</s> struck: booked</span></div>
+                <output id="calendarOut" aria-live="off"></output>
+              </div>
+              <p class="try"><b>Try</b> the arrow keys, Page Up and Page Down, then Shift with them for a year. Booked days stay in the keyboard path and say why they cannot be chosen.</p>
+            </article>
+
+            <article class="spec">
+              <h3>Date field</h3>
+              <div class="stage">
+                <span class="label" id="dueLabel">Delivery date</span>
+                <div id="dateField" class="loc"></div>
+                <span class="label" id="dueHint">Type the date or open the calendar. Weekends are closed.</span>
+                <output id="dateOut"></output>
+              </div>
+              <p class="try"><b>Try</b> typing 9, 3, 2026, or pasting “9 March 2026”. Up and Down step a segment, Backspace steps back through it. 31 February is refused.</p>
+            </article>
+
+            <article class="spec wide">
+              <h3>Date range with presets</h3>
+              <div class="stage">
+                <span class="label" id="rangeLabel">Report period</span>
+                <div id="range" class="loc"></div>
+                <output id="rangeOut"></output>
+              </div>
+              <p class="try"><b>Try</b> a preset: each one shows the dates it means. Or press a start and an end in the calendar; the band follows the pointer and the months stay put between the two presses.</p>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="s2">
+          <div class="eyebrow">Times</div>
+          <h2 id="s2">Type it, or turn it.</h2>
+          <p>The field and the wheel edit the same time. The wheel is native scroll-snap: a trackpad or a finger keeps the platform's own momentum, and each row is a detent.</p>
+          <div class="specs">
+            <article class="spec wide">
+              <h3>Time field and time wheel</h3>
+              <div class="stage">
+                <span class="label" id="alarmLabel">Reminder time</span>
+                <div class="pair">
+                  <div id="timeField" class="loc"></div>
+                  <div id="timeWheel" class="loc"></div>
+                </div>
+                <output id="timeOut"></output>
+              </div>
+              <p class="try"><b>Try</b> typing 9, 4, 5 into the field (and P, on a 12-hour clock), or pasting “21:45”. Flick the wheel, or with a mouse drag it and let go: it carries on, then lands on a five-minute row.</p>
+            </article>
+
+            <article class="spec">
+              <h3>Time zone</h3>
+              <div class="stage">
+                <label class="label" for="zone">Time zone</label>
+                <select class="select" id="zone"></select>
+                <output id="zoneOut"></output>
+              </div>
+              <p class="try"><b>Try</b> typing a city's first letters while the list has focus. The value is an IANA name, never an offset, because an offset changes with daylight saving.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css, calendar.css, physics.js, feedback.js and calendar.js, with nothing else. Booked dates are invented for the demonstration.</footer>
+    </main>
+
+    <script type="module">
+      const Physics = (() => {
+/**
+ * second-nature · physics.js
+ *
+ * Zero-dependency motion physics for interfaces that behave like objects:
+ * springs you can interrupt, momentum you can project, edges that resist.
+ *
+ * ES module. The maths runs anywhere (browser, Node, workers);
+ * `animate`, `decay` and `draggable` need a DOM-like clock or element.
+ *
+ * Units: positions in px (or any unit), velocities in units PER SECOND,
+ * durations in seconds unless a name says `Ms`.
+ */
+
+const TAU = Math.PI * 2;
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 1. Spring parameters
+ *
+ * Designers think in two numbers: how long it takes and how much it bounces.
+ * Physics engines think in mass, stiffness and damping. These convert.
+ * (Same parameterisation as SwiftUI's Spring(duration:bounce:), mass = 1.)
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {number} duration  Perceptual duration in seconds. Not the settle time:
+ *                           a spring has no fixed end, it just gets close.
+ * @param {number} bounce    0 = no overshoot (critically damped). 0.15 = a little,
+ *                           0.3 = clearly bouncy. Above ~0.4 looks like a toy.
+ *                           Negative values over-damp (slower, flatter).
+ */
+function springFromBounce(duration = 0.5, bounce = 0) {
+  const d = Math.max(duration, 0.01);
+  const b = clamp(bounce, -0.99, 0.99);
+  const stiffness = (TAU / d) ** 2;
+  const dampingRatio = b >= 0 ? 1 - b : 1 / (1 + b);
+  const damping = dampingRatio * 2 * Math.sqrt(stiffness);
+  return { mass: 1, stiffness, damping, dampingRatio, duration: d, bounce: b };
+}
+
+/** The other direction: physical parameters → duration / bounce. */
+function springFromPhysical({ mass = 1, stiffness = 100, damping = 10 } = {}) {
+  const dampingRatio = damping / (2 * Math.sqrt(stiffness * mass));
+  const duration = TAU / Math.sqrt(stiffness / mass);
+  const bounce = dampingRatio <= 1 ? 1 - dampingRatio : 1 / dampingRatio - 1;
+  return { mass, stiffness, damping, dampingRatio, duration, bounce };
+}
+
+/**
+ * Named springs. `smooth`, `snappy`, `bouncy` and `interactive` mirror the
+ * SwiftUI presets; the rest are role-based starting points. Tune by feel.
+ */
+const SPRINGS = Object.freeze({
+  micro: springFromBounce(0.2, 0), // press release, toggle thumbs, hover-out
+  swift: springFromBounce(0.3, 0), // menus, popovers, tabs, small state changes
+  smooth: springFromBounce(0.5, 0), // sheets, page-level moves, large surfaces
+  snappy: springFromBounce(0.5, 0.15), // general purpose with a hint of life
+  bouncy: springFromBounce(0.5, 0.3), // playful, rare, small elements only
+  release: springFromBounce(0.4, 0.2), // after a drag or flick: momentum earned it
+  interactive: springFromBounce(0.15, 0.14), // chasing a target that keeps moving
+});
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 2. Closed-form spring solver
+ *
+ * Exact at any t, so frame rate never changes the motion and an interrupted
+ * animation can restart from precisely where (and how fast) it was.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * State of a spring at time t.
+ * @returns {{ value: number, velocity: number }}
+ */
+function springAt(t, { from = 0, to = 1, velocity = 0, spring = SPRINGS.smooth } = {}) {
+  const { mass, stiffness, damping } = spring;
+  const w0 = Math.sqrt(stiffness / mass);
+  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  const x0 = from - to;
+  const v0 = velocity;
+  let x;
+  let v;
+
+  if (zeta < 1 - 1e-6) {
+    const wd = w0 * Math.sqrt(1 - zeta * zeta);
+    const a = zeta * w0;
+    const B = (v0 + a * x0) / wd;
+    const e = Math.exp(-a * t);
+    const cos = Math.cos(wd * t);
+    const sin = Math.sin(wd * t);
+    x = e * (x0 * cos + B * sin);
+    v = e * ((B * wd - a * x0) * cos - (a * B + x0 * wd) * sin);
+  } else if (zeta <= 1 + 1e-6) {
+    const B = v0 + w0 * x0;
+    const e = Math.exp(-w0 * t);
+    x = (x0 + B * t) * e;
+    v = (B - w0 * (x0 + B * t)) * e;
+  } else {
+    const s = Math.sqrt(zeta * zeta - 1);
+    const r1 = -w0 * (zeta - s);
+    const r2 = -w0 * (zeta + s);
+    const c1 = (v0 - r2 * x0) / (r1 - r2);
+    const c2 = x0 - c1;
+    const e1 = Math.exp(r1 * t);
+    const e2 = Math.exp(r2 * t);
+    x = c1 * e1 + c2 * e2;
+    v = c1 * r1 * e1 + c2 * r2 * e2;
+  }
+  return { value: to + x, velocity: v };
+}
+
+/**
+ * Seconds until the spring stays within `restDelta` of the target.
+ * Useful for CSS durations; never gate user input on it.
+ */
+function settleTime({ from = 0, to = 1, velocity = 0, spring = SPRINGS.smooth, restDelta } = {}) {
+  const span = Math.abs(to - from) || 1;
+  const delta = restDelta ?? span * 0.001;
+  const step = 1 / 240;
+  let lastOutside = 0;
+  for (let t = 0; t <= 10; t += step) {
+    const s = springAt(t, { from, to, velocity, spring });
+    if (Math.abs(s.value - to) > delta) lastOutside = t;
+    else if (t - lastOutside > 0.1) break;
+  }
+  return lastOutside + step;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 3. Springs as CSS: bake a spring into a linear() easing
+ *
+ * For motion that has a fixed start and end and never needs a gesture's
+ * velocity. Runs off the main thread, so it stays smooth under load.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @returns {{ easing: string, durationMs: number }}
+ *   e.g. `transition: transform ${durationMs}ms ${easing}`
+ */
+function springToCSS(spring = SPRINGS.smooth, { tolerance = 0.0025 } = {}) {
+  const total = settleTime({ from: 0, to: 1, spring, restDelta: 0.001 });
+  const n = Math.max(24, Math.ceil(total * 120));
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const p = i / n;
+    pts.push([p, springAt(p * total, { from: 0, to: 1, spring }).value]);
+  }
+  pts[pts.length - 1][1] = 1;
+  const kept = simplify(pts, tolerance);
+  const body = kept
+    .map(([p, v], i) => {
+      const val = round(v, 4);
+      if (i === 0 || i === kept.length - 1) return `${val}`;
+      return `${val} ${round(p * 100, 2)}%`;
+    })
+    .join(', ');
+  return { easing: `linear(${body})`, durationMs: Math.round(total * 1000) };
+}
+
+function round(v, places) {
+  const f = 10 ** places;
+  return Math.round(v * f) / f;
+}
+
+/** Ramer–Douglas–Peucker: keep only the points that shape the curve. */
+function simplify(points, tolerance) {
+  if (points.length <= 2) return points;
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const stack = [[0, points.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    const [x1, y1] = points[a];
+    const [x2, y2] = points[b];
+    let worst = 0;
+    let index = -1;
+    for (let i = a + 1; i < b; i++) {
+      const [x, y] = points[i];
+      const onLine = y1 + ((y2 - y1) * (x - x1)) / (x2 - x1 || 1);
+      const d = Math.abs(y - onLine);
+      if (d > worst) {
+        worst = d;
+        index = i;
+      }
+    }
+    if (worst > tolerance && index > 0) {
+      keep[index] = 1;
+      stack.push([a, index], [index, b]);
+    }
+  }
+  return points.filter((_, i) => keep[i]);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 4. Edges and momentum
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Rubber-banding: the further you pull past an edge, the less it follows.
+ * It approaches `dimension` but never reaches it, so it always gives a little.
+ *
+ * @param {number} overshoot   distance past the edge (signed)
+ * @param {number} dimension   size of the view along this axis
+ * @param {number} coefficient 0.55 is the classic scroll-view feel
+ */
+function rubberband(overshoot, dimension, coefficient = 0.55) {
+  if (!(dimension > 0) || overshoot === 0) return 0;
+  const x = Math.abs(overshoot);
+  return Math.sign(overshoot) * (1 - 1 / ((x * coefficient) / dimension + 1)) * dimension;
+}
+
+/** Follow 1:1 inside [min, max]; resist progressively outside it. */
+function rubberbandClamp(value, min, max, dimension = max - min, coefficient = 0.55) {
+  const dim = dimension > 0 ? dimension : 1;
+  if (value < min) return min - rubberband(min - value, dim, coefficient);
+  if (value > max) return max + rubberband(value - max, dim, coefficient);
+  return value;
+}
+
+/** Fraction of velocity kept per millisecond, as scroll views define it. */
+const DECELERATION = Object.freeze({ normal: 0.998, fast: 0.99 });
+
+/**
+ * How far momentum will carry something released at `velocity` (units/s).
+ * Decide where a flick lands from this, not from where the finger let go.
+ */
+function project(velocity, decelerationRate = DECELERATION.normal) {
+  return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate);
+}
+
+/** State of a free glide (inertial scrolling) at time t. */
+function decayAt(t, { from = 0, velocity = 0, decelerationRate = DECELERATION.normal } = {}) {
+  const k = Math.log(decelerationRate) * 1000; // per second, negative
+  const e = Math.exp(k * t);
+  return { value: from + (velocity * (e - 1)) / k, velocity: velocity * e };
+}
+
+/** The value in `points` closest to `value`. */
+function nearest(points, value) {
+  let best = points[0];
+  for (const p of points) if (Math.abs(p - value) < Math.abs(best - value)) best = p;
+  return best;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 5. Velocity tracking
+ *
+ * Release velocity comes from the last ~100ms of movement, not the whole
+ * gesture and not the last two samples (which are noise).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+class VelocityTracker {
+  constructor({ windowMs = 100, staleMs = 60 } = {}) {
+    this.windowMs = windowMs;
+    this.staleMs = staleMs;
+    this.samples = [];
+  }
+
+  reset() {
+    this.samples.length = 0;
+  }
+
+  /** @param {number} value position  @param {number} timeMs timestamp (event.timeStamp) */
+  add(value, timeMs = now()) {
+    const s = this.samples;
+    s.push(value, timeMs);
+    while (s.length > 4 && timeMs - s[1] > this.windowMs) s.splice(0, 2);
+  }
+
+  /**
+   * Units per second. Returns 0 if the pointer rested before lifting,
+   * because a paused finger is a decision to drop, not to throw.
+   */
+  velocity(atMs = now()) {
+    const s = this.samples;
+    if (s.length < 4) return 0;
+    const lastT = s[s.length - 1];
+    if (atMs - lastT > this.staleMs) return 0;
+    const dt = lastT - s[1];
+    if (dt <= 0) return 0;
+    return ((s[s.length - 2] - s[0]) / dt) * 1000;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 6. Animation drivers (interruptible by construction)
+ * ──────────────────────────────────────────────────────────────────────── */
+
+const hasWindow = typeof window !== 'undefined';
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const raf = (fn) => (hasWindow && window.requestAnimationFrame ? window.requestAnimationFrame(fn) : setTimeout(() => fn(now()), 1000 / 60));
+const caf = (id) => (hasWindow && window.cancelAnimationFrame ? window.cancelAnimationFrame(id) : clearTimeout(id));
+
+function prefersReducedMotion() {
+  return hasWindow && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Drive a value with a spring.
+ *
+ *   const a = animate({ from: 0, to: 300, velocity: 1200, onUpdate: v => … });
+ *   a.retarget(0);   // changes its mind mid-flight, keeps its velocity
+ *   a.stop();        // returns { value, velocity } so a drag can take over
+ *
+ * Under prefers-reduced-motion the spring loses its bounce: the element still
+ * arrives where physics says it should, without the overshoot.
+ */
+function animate({
+  from = 0,
+  to = 1,
+  velocity = 0,
+  spring = SPRINGS.smooth,
+  onUpdate = () => {},
+  onComplete = () => {},
+  restDelta = 0.05,
+  restSpeed = 2,
+  respectReducedMotion = true,
+} = {}) {
+  let s = spring;
+  if (respectReducedMotion && prefersReducedMotion() && s.bounce > 0) s = springFromBounce(s.duration, 0);
+
+  let origin = from;
+  let target = to;
+  let v0 = velocity;
+  let t0 = now();
+  let current = { value: from, velocity };
+  let frame = 0;
+  let done = false;
+  let resolve;
+  const finished = new Promise((r) => (resolve = r));
+
+  const tick = () => {
+    if (done) return;
+    const t = (now() - t0) / 1000;
+    current = springAt(t, { from: origin, to: target, velocity: v0, spring: s });
+    const resting = Math.abs(current.value - target) <= restDelta && Math.abs(current.velocity) <= restSpeed;
+    if (resting) {
+      current = { value: target, velocity: 0 };
+      done = true;
+      onUpdate(target, 0);
+      onComplete(target);
+      resolve(true);
+      return;
+    }
+    onUpdate(current.value, current.velocity);
+    frame = raf(tick);
+  };
+  frame = raf(tick);
+
+  const sync = () => {
+    if (!done) current = springAt((now() - t0) / 1000, { from: origin, to: target, velocity: v0, spring: s });
+    return current;
+  };
+
+  return {
+    finished,
+    get value() {
+      return sync().value;
+    },
+    get velocity() {
+      return sync().velocity;
+    },
+    get target() {
+      return target;
+    },
+    get done() {
+      return done;
+    },
+    /** Head somewhere else without losing momentum. */
+    retarget(newTo, { velocity: newVelocity, spring: newSpring } = {}) {
+      const live = sync();
+      origin = live.value;
+      v0 = newVelocity ?? live.velocity;
+      target = newTo;
+      t0 = now();
+      if (newSpring) s = newSpring;
+      if (done) {
+        done = false;
+        frame = raf(tick);
+      }
+      return this;
+    },
+    /** Freeze where it is. Hand the returned state to whatever takes over. */
+    stop() {
+      const live = sync();
+      if (!done) {
+        done = true;
+        caf(frame);
+        resolve(false);
+      }
+      return live;
+    },
+  };
+}
+
+/**
+ * Glide with momentum, then settle. If the glide would leave [min, max] it
+ * hands its remaining velocity to a spring pulling back to the edge, which is
+ * the bounce you feel at the end of a scroll.
+ */
+function decay({
+  from = 0,
+  velocity = 0,
+  decelerationRate = DECELERATION.normal,
+  min = -Infinity,
+  max = Infinity,
+  edgeSpring = SPRINGS.release,
+  onUpdate = () => {},
+  onComplete = () => {},
+  restSpeed = 4,
+} = {}) {
+  const t0 = now();
+  let current = { value: from, velocity };
+  let frame = 0;
+  let done = false;
+  let handoff = null;
+
+  const tick = () => {
+    if (done) return;
+    current = decayAt((now() - t0) / 1000, { from, velocity, decelerationRate });
+    const edge = current.value < min ? min : current.value > max ? max : null;
+    if (edge !== null) {
+      handoff = animate({ from: current.value, to: edge, velocity: current.velocity, spring: edgeSpring, onUpdate, onComplete });
+      return;
+    }
+    onUpdate(current.value, current.velocity);
+    if (Math.abs(current.velocity) < restSpeed) {
+      done = true;
+      onComplete(current.value);
+      return;
+    }
+    frame = raf(tick);
+  };
+  frame = raf(tick);
+
+  return {
+    get value() {
+      return handoff ? handoff.value : current.value;
+    },
+    get velocity() {
+      return handoff ? handoff.velocity : current.velocity;
+    },
+    stop() {
+      if (handoff) return handoff.stop();
+      done = true;
+      caf(frame);
+      return current;
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 7. draggable(): the two-phase gesture in one place
+ *
+ *   Finger down → the element IS the finger. No easing, no spring, 1:1.
+ *   Finger up   → physics finishes the thought, starting at release velocity.
+ *
+ * Handles: grab offset, catch-mid-flight, tap-vs-drag slop, pointer capture,
+ * second-finger protection, rubber-banding, momentum projection, snapping,
+ * and swallowing the click that would otherwise follow a drag.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {HTMLElement} el
+ * @param {object} o
+ * @param {'x'|'y'} [o.axis='y']
+ * @param {[number, number]|(() => [number, number])} [o.bounds]  resting range; outside it rubber-bands.
+ *        Pass a function when the range depends on layout, so it survives a resize.
+ * @param {number[]|(() => number[])|null} [o.snap]  rest only on these values
+ * @param {number} [o.initial=0]
+ * @param {number} [o.slop=4]                px of movement before a press becomes a drag
+ * @param {object} [o.spring]                spring used after release
+ * @param {HTMLElement} [o.handle=el]        element that receives the pointer
+ * @param {(value:number, state:{dragging:boolean, velocity:number})=>void} [o.onUpdate]
+ * @param {(e:{value:number, velocity:number, projected:number, target:number})=>number|void} [o.onRelease]
+ *        return a number to override where it settles
+ * @param {(target:number)=>void} [o.onSettle]
+ */
+function draggable(el, o = {}) {
+  const axis = o.axis ?? 'y';
+  const read = (v, fallback) => (typeof v === 'function' ? v() : v) ?? fallback;
+  const bounds = () => read(o.bounds, [-Infinity, Infinity]);
+  const handle = o.handle ?? el;
+  const slop = o.slop ?? 4;
+  const spring = o.spring ?? SPRINGS.release;
+  const render =
+    o.render ??
+    ((v) => {
+      el.style.transform = axis === 'y' ? `translate3d(0, ${v}px, 0)` : `translate3d(${v}px, 0, 0)`;
+    });
+  const tracker = new VelocityTracker();
+  const coord = (e) => (axis === 'y' ? e.clientY : e.clientX);
+  const dimension = () => {
+    const r = el.getBoundingClientRect();
+    return (axis === 'y' ? r.height : r.width) || 1;
+  };
+
+  let value = o.initial ?? 0;
+  let anim = null;
+  let pointerId = null;
+  let dragging = false;
+  let caught = false;
+  let startPointer = 0;
+  let startValue = 0;
+  let suppressClick = false;
+
+  const emit = (v, state) => {
+    value = v;
+    render(v);
+    o.onUpdate?.(v, state);
+  };
+  emit(value, { dragging: false, velocity: 0 });
+
+  const animateTo = (target, { velocity = 0, spring: sp = spring } = {}) => {
+    anim?.stop();
+    anim = animate({
+      from: value,
+      to: target,
+      velocity,
+      spring: sp,
+      onUpdate: (v, vel) => emit(v, { dragging: false, velocity: vel }),
+      onComplete: (t) => o.onSettle?.(t),
+    });
+    return anim;
+  };
+
+  const onDown = (e) => {
+    if (pointerId !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    pointerId = e.pointerId;
+    // Catch it mid-flight: whatever it was doing, it stops being told what to do.
+    caught = !!anim && !anim.done;
+    if (caught) value = anim.stop().value;
+    dragging = false;
+    startPointer = coord(e);
+    startValue = value;
+    tracker.reset();
+    tracker.add(coord(e), e.timeStamp);
+  };
+
+  const onMove = (e) => {
+    if (e.pointerId !== pointerId) return;
+    const p = coord(e);
+    if (!dragging) {
+      if (Math.abs(p - startPointer) < slop) return;
+      dragging = true;
+      startPointer = p; // re-base so crossing the slop doesn't jump
+      startValue = value;
+      try {
+        handle.setPointerCapture(pointerId);
+      } catch {}
+      o.onStart?.();
+    }
+    tracker.add(p, e.timeStamp);
+    const raw = startValue + (p - startPointer);
+    const [min, max] = bounds();
+    emit(rubberbandClamp(raw, min, max, dimension()), { dragging: true, velocity: tracker.velocity(e.timeStamp) });
+  };
+
+  const onUp = (e) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    if (!dragging) {
+      // Caught mid-flight and let go without moving: don't leave it stranded between stops.
+      if (caught) settle(0);
+      caught = false;
+      return;
+    }
+    dragging = false;
+    caught = false;
+    suppressClick = true;
+    setTimeout(() => (suppressClick = false), 0);
+    settle(tracker.velocity(e.timeStamp));
+  };
+
+  const settle = (velocity) => {
+    const projected = value + project(velocity);
+    const snap = read(o.snap, null);
+    const [min, max] = bounds();
+    let target = snap?.length ? nearest(snap, projected) : clamp(projected, min, max);
+    const override = o.onRelease?.({ value, velocity, projected, target });
+    if (typeof override === 'number') target = override;
+    animateTo(target, { velocity });
+  };
+
+  const onClick = (e) => {
+    if (!suppressClick) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  handle.style.touchAction = o.touchAction ?? (axis === 'y' ? 'pan-x' : 'pan-y');
+  handle.addEventListener('pointerdown', onDown);
+  handle.addEventListener('pointermove', onMove);
+  handle.addEventListener('pointerup', onUp);
+  handle.addEventListener('pointercancel', onUp);
+  handle.addEventListener('click', onClick, true);
+
+  return {
+    get value() {
+      return value;
+    },
+    get dragging() {
+      return dragging;
+    },
+    /** Move programmatically (a button press): no velocity, so no bounce. */
+    animateTo,
+    set(v) {
+      anim?.stop();
+      emit(v, { dragging: false, velocity: 0 });
+    },
+    destroy() {
+      anim?.stop();
+      handle.removeEventListener('pointerdown', onDown);
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+      handle.removeEventListener('click', onClick, true);
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 8. Deciding on intent, not position
+ *
+ * A gesture ends where the finger stopped; the person meant where it was
+ * going. Commit on the projection.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Where a slider/swipe would be a moment after release, as a 0–1 fraction of
+ * its track:  (distance + lookahead × speed) ÷ track
+ *
+ * Compare the result against a commit threshold. A slow, deliberate drag has
+ * to physically reach it; a confident flick gets there on momentum. Raise the
+ * threshold for consequential actions (≈0.85 for "power off"), lower it for
+ * harmless ones (≈0.5).
+ */
+function projectedProgress(distance, velocity, track, lookahead = 0.3) {
+  if (!(track > 0)) return 0;
+  return (distance + lookahead * velocity) / track;
+}
+
+/**
+ * A threshold that learns from hesitation. While `dwelling` is true it moves
+ * a fraction of the way toward `ceiling` on every update; otherwise it falls
+ * back toward `floor`. Use it when one gesture has two meanings separated by
+ * a pause (flick = go home, pause = show switcher): the longer someone
+ * lingers, the more clearly they mean the second, so the easier it gets.
+ */
+function adaptiveThreshold({ floor = 51, ceiling = 134, rate = 0.2 } = {}) {
+  let value = floor;
+  return {
+    get value() {
+      return value;
+    },
+    update(dwelling) {
+      value += ((dwelling ? ceiling : floor) - value) * rate;
+      return value;
+    },
+    reset() {
+      value = floor;
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 9. Calm readouts
+ *
+ * Raw measurements are noisy: they jitter, dip and recover. A number on
+ * screen that does the same reads as a broken product. Filter what is
+ * displayed so it moves in small, orderly steps, and (where the truth only
+ * goes one way) never backtracks.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {object} o
+ * @param {number} [o.maxChange=1]      largest step the displayed value may take
+ * @param {number} [o.intervalMs=1000]  at most one step per interval
+ * @param {'down'|'up'|null} [o.monotonic=null]  refuse to move the other way
+ * @returns {(raw:number, nowMs?:number)=>number} feed it raw values, show its output
+ */
+function displayFilter({ maxChange = 1, intervalMs = 1000, monotonic = null } = {}) {
+  let shown;
+  let lastStep = -Infinity;
+  return (raw, t = now()) => {
+    if (shown === undefined) {
+      shown = raw;
+      lastStep = t;
+      return shown;
+    }
+    if (t - lastStep < intervalMs) return shown;
+    let delta = clamp(raw - shown, -maxChange, maxChange);
+    if (monotonic === 'down' && delta > 0) delta = 0;
+    if (monotonic === 'up' && delta < 0) delta = 0;
+    if (delta !== 0) {
+      shown += delta;
+      lastStep = t;
+    }
+    return shown;
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 10. Idle motion that looks alive: jiggle
+ *
+ * One looping animation on every element looks like a machine, because
+ * everything moves in step. Life comes from three things:
+ *   1. several independent motions (x, y, tilt) on slightly different clocks,
+ *      so the combination takes many minutes to repeat;
+ *   2. a random starting point per element, so no two are ever in sync;
+ *   3. tilt divided by the element's size, so a big tile moves its edges
+ *      about as far as a small one instead of swinging wildly.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/** Half-periods in ms. Close to one another, deliberately not equal. */
+const JIGGLE = Object.freeze({ xMs: 134, yMs: 142, tiltMs: 128, shift: 0.4, tiltDeg: 1.72 });
+
+/**
+ * Start jiggling an element (edit mode, "something here can be rearranged").
+ * Runs on the compositor via the Web Animations API.
+ *
+ * @param {Element} el
+ * @param {object} [o]
+ * @param {number} [o.size=1]      size in grid units; tilt is divided by it
+ * @param {number} [o.amount=1]    overall intensity
+ * @returns {() => void} stop
+ */
+function jiggle(el, { size = 1, amount = 1 } = {}) {
+  if (typeof el?.animate !== 'function' || prefersReducedMotion()) return () => {};
+  const phase = () => -Math.random() * 1000; // negative delay = start mid-cycle
+  const base = { direction: 'alternate', iterations: Infinity, easing: 'ease-in-out', composite: 'add' };
+  const shift = JIGGLE.shift * amount;
+  const tilt = (JIGGLE.tiltDeg * amount) / Math.max(size, 1);
+  const running = [
+    el.animate({ translate: [`${-shift}px 0`, `${shift}px 0`] }, { ...base, duration: JIGGLE.xMs, delay: phase() }),
+    el.animate({ translate: [`0 ${-shift}px`, `0 ${shift}px`] }, { ...base, duration: JIGGLE.yMs, delay: phase() }),
+    el.animate({ rotate: [`${-tilt}deg`, `${tilt}deg`] }, { ...base, duration: JIGGLE.tiltMs, delay: phase() }),
+  ];
+  return () => running.forEach((a) => a.cancel());
+}
+
+return { springFromBounce, springFromPhysical, SPRINGS, springAt, settleTime, springToCSS, rubberband, rubberbandClamp, DECELERATION, project, decayAt, nearest, VelocityTracker, prefersReducedMotion, animate, decay, draggable, projectedProgress, adaptiveThreshold, displayFilter, JIGGLE, jiggle };
+})();
+      const Feedback = (() => {
+/**
+ * second-nature · feedback.js
+ *
+ * One vocabulary of feedback, three senses.
+ *
+ *   feedback.play('selection')   // a detent: picker tick, segment change
+ *   feedback.play('light')       // impact: a small thing lands
+ *   feedback.play('success')     // notification: a task finished well
+ *
+ * Haptics play where the platform exposes them: the Vibration API, which as of
+ * December 2026 is in Chromium browsers only (Chrome, Edge, Opera, Samsung
+ * Internet; in practice Android phones). Firefox removed it in version 129 and
+ * Safari never shipped it, so on iOS and in Firefox the same call falls
+ * back to sound if you have enabled it, and the visual response you built
+ * carries the rest. Sound is OFF by default: a web page that makes noise
+ * uninvited has broken trust before it has earned any.
+ *
+ * The names follow Apple's feedback generators so one design language maps
+ * across platforms:
+ *   selection                       → UISelectionFeedbackGenerator
+ *   light · medium · heavy · soft · rigid → UIImpactFeedbackGenerator
+ *   success · warning · error       → UINotificationFeedbackGenerator
+ */
+
+/** vibrate: ms or [on, off, on…]. tone: [frequency Hz, duration s, gain 0–1, delay s][] */
+const VOCABULARY = {
+  selection: { vibrate: 6, tones: [[1800, 0.012, 0.35, 0]] },
+  light: { vibrate: 10, tones: [[1250, 0.018, 0.45, 0]] },
+  medium: { vibrate: 16, tones: [[880, 0.026, 0.6, 0]] },
+  heavy: { vibrate: 28, tones: [[520, 0.04, 0.8, 0]] },
+  soft: { vibrate: 14, tones: [[620, 0.05, 0.4, 0]] },
+  rigid: { vibrate: 8, tones: [[2200, 0.01, 0.55, 0]] },
+  success: {
+    vibrate: [10, 70, 18],
+    tones: [
+      [880, 0.07, 0.5, 0],
+      [1320, 0.11, 0.5, 0.085],
+    ],
+  },
+  warning: {
+    vibrate: [16, 110, 16],
+    tones: [
+      [740, 0.08, 0.5, 0],
+      [740, 0.08, 0.5, 0.13],
+    ],
+  },
+  error: {
+    vibrate: [24, 60, 24, 60, 32],
+    tones: [
+      [520, 0.07, 0.6, 0],
+      [390, 0.14, 0.6, 0.09],
+    ],
+  },
+};
+
+function createFeedback(options = {}) {
+  const config = { haptics: true, sound: false, volume: 0.5, minIntervalMs: 28, ...options };
+  let ctx = null;
+  let lastAt = 0;
+
+  const audio = () => {
+    if (typeof window === 'undefined') return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) ctx = new AC({ latencyHint: 'interactive' });
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  };
+
+  const tone = (ac, [frequency, duration, gain, delay]) => {
+    const t = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const amp = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(frequency, t);
+    // A click, not a beep: instant attack, exponential fall, slight pitch drop.
+    osc.frequency.exponentialRampToValueAtTime(frequency * 0.86, t + duration);
+    const peak = Math.max(0.0001, gain * config.volume * 0.12);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(peak, t + 0.002);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(amp).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  };
+
+  return {
+    /** Names you can play. */
+    types: Object.keys(VOCABULARY),
+
+    configure(next) {
+      Object.assign(config, next);
+      return this;
+    },
+
+    get config() {
+      return { ...config };
+    },
+
+    /**
+     * Fire on the frame the visual change happens, from inside the user's
+     * gesture handler: late feedback reads as a different event.
+     */
+    play(type = 'light') {
+      const entry = VOCABULARY[type];
+      if (!entry) return false;
+
+      // Rapid ticks blur into a buzz; drop the ones nobody could tell apart.
+      const t = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (t - lastAt < config.minIntervalMs) return false;
+      lastAt = t;
+
+      let played = false;
+      // Browsers only allow vibration after the person has interacted with the page.
+      const active = typeof navigator !== 'undefined' && (navigator.userActivation ? navigator.userActivation.hasBeenActive : true);
+      if (config.haptics && active && typeof navigator.vibrate === 'function') {
+        try {
+          played = navigator.vibrate(entry.vibrate) || played;
+        } catch {}
+      }
+      if (config.sound) {
+        const ac = audio();
+        if (ac) {
+          for (const spec of entry.tones) tone(ac, spec);
+          played = true;
+        }
+      }
+      return played;
+    },
+  };
+}
+
+/** A shared instance for the common case. */
+const feedback = createFeedback();
+
+/**
+ * Controller rumble for games and TV interfaces (Gamepad API).
+ * `weak` is the high-frequency motor (texture, UI ticks), `strong` the
+ * low-frequency one (impacts). Keep UI rumble short and weak; save strong for
+ * things that would be heavy in the world.
+ */
+function rumble(gamepad, { durationMs = 30, weak = 0.4, strong = 0 } = {}) {
+  const actuator = gamepad?.vibrationActuator;
+  if (!actuator?.playEffect) return Promise.resolve(false);
+  return actuator
+    .playEffect('dual-rumble', { duration: durationMs, weakMagnitude: weak, strongMagnitude: strong })
+    .then(() => true)
+    .catch(() => false);
+}
+
+return { createFeedback, feedback, rumble };
+})();
+      const Calendar = (() => {
+/**
+ * second-nature · calendar.js
+ *
+ * Dates and times that every locale reads correctly: a month grid, segmented date and time
+ * fields, a range picker with presets, a time wheel and a time-zone select. Styles are in
+ * calendar.css; the reasoning is in references/components/selection.md §6.
+ * Built on physics.js and feedback.js. Zero other dependencies.
+ *
+ *   calendarGrid(el, { mode, months, min, max })     the APG date grid: single, range or multiple
+ *   dateField(el, { locale, value })                 day, month and year segments in locale order, with a popover calendar
+ *   dateRangePicker(el, { presets })                 two fields, presets that show their dates, two months
+ *   timeField(el, { hourCycle, seconds })            hour, minute, second and AM/PM segments
+ *   timeWheel(el, { minuteStep })                    a scroll-snap drum: momentum, detents, keyboard
+ *   timeZoneSelect(select)                           a native select of IANA zones with their offsets
+ *
+ * Why plain strings. A value is 'YYYY-MM-DD' for a date and 'HH:mm' (or 'HH:mm:ss') for a time,
+ * never a Date. A Date is an instant: a birthday or a booked night stored as midnight UTC renders
+ * as the day before anywhere west of Greenwich, and date arithmetic through local midnights breaks
+ * on the days daylight saving starts or ends. So every helper here counts whole days on the
+ * proleptic Gregorian calendar with integer arithmetic (Hinnant's days-from-civil), and Intl is
+ * only ever asked to format, always in UTC. A meeting that needs a zone carries one beside it.
+ *
+ * Temporal (Temporal.PlainDate, PlainTime, ZonedDateTime) is the platform's answer to the same
+ * problem. As of December 2026 it reached TC39 Stage 4 in March 2026 and shipped in Firefox 139
+ * and Chrome 144, but not in stable Safari, and MDN marks it "Limited availability" (reported:
+ * web search results and MDN read on 3 December 2026, see research J). These strings map one to
+ * one onto Temporal.PlainDate.from() and PlainTime.from(), so moving later is a find-and-replace.
+ *
+ * Locale data comes from Intl: first day of week and weekend from Intl.Locale#getWeekInfo()
+ * (Baseline since July 2026; older engines had a weekInfo getter, and a table generated from CLDR
+ * covers the rest), field order and hour cycle from DateTimeFormat#formatToParts, digits from
+ * NumberFormat, field names from DisplayNames. Visible words that Intl cannot produce ("Previous
+ * month", "Last 7 days") are English defaults: pass `labels` to translate them.
+ * The grid is Gregorian. Intl is always asked for calendar 'gregory', so fa-IR or th-TH read
+ * Gregorian dates in their own words and digits rather than a Persian or Buddhist label on a
+ * Gregorian grid. For other calendar systems use a library that models them (React Aria's
+ * @internationalized/date has 13, per research J).
+ *
+ * Every component:
+ *   - follows the WAI-ARIA APG (grid, spinbutton, dialog), with a polite live region for outcomes
+ *   - mirrors arrow keys and motion in right-to-left text
+ *   - keeps state changes and drops travel under prefers-reduced-motion
+ *   - returns { …, destroy() }
+ *
+ * Browser support, as of December 2026 (MDN browser-compat-data, read 3 December 2026): the
+ * popover attribute in all engines (Chrome 114, Firefox 125, Safari 17; a fallback is built in);
+ * scrollend in Chrome 114, Firefox 109, Safari 26.2 (a timer stands in elsewhere);
+ * scroll-driven animations, used for the wheel's curvature, in Chrome 115, Safari 26,
+ * Firefox 159 (flat wheel elsewhere). Intl.supportedValuesOf and DisplayNames: not re-checked.
+ *
+ * The pure helpers at the top have no DOM and are tested in tests/calendar.test.mjs.
+ * The components were checked in Chromium only; see the demo, demo/src/time.html.
+ */
+
+const { prefersReducedMotion, VelocityTracker, project } = Physics;
+const { feedback: defaultFeedback } = Feedback;
+const hasDOM = typeof document !== 'undefined';
+
+/* ── Pure helpers: days (no DOM; tested in tests/calendar.test.mjs) ──────── */
+
+const pad = (n, width = 2) => String(n).padStart(width, '0');
+const div = (a, b) => Math.floor(a / b);
+
+/** True in a Gregorian leap year. */
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+/** 28 to 31. `month` is 1–12. */
+function daysInMonth(year, month) {
+  return month === 2 ? (isLeapYear(year) ? 29 : 28) : [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+}
+
+/** 'YYYY-MM-DD' from parts. Years 0–9999 only, as ISO 8601 basic strings allow. */
+function toISODate(year, month, day) {
+  return `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
+}
+
+/** { year, month, day } from 'YYYY-MM-DD', or null if it is not a real date. */
+function parseISODate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? ''));
+  if (!m) return null;
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null;
+  return { year, month, day };
+}
+
+/** Days since 1970-01-01 (Hinnant, "chrono-compatible low-level date algorithms"). No Date, no zone. */
+function toDayNumber(iso) {
+  const p = typeof iso === 'string' ? parseISODate(iso) : iso;
+  if (!p) return NaN;
+  const y = p.year - (p.month <= 2 ? 1 : 0);
+  const era = div(y, 400);
+  const yoe = y - era * 400;
+  const doy = div(153 * ((p.month + 9) % 12) + 2, 5) + p.day - 1;
+  const doe = yoe * 365 + div(yoe, 4) - div(yoe, 100) + doy;
+  return era * 146097 + doe - 719468;
+}
+
+/** 'YYYY-MM-DD' from days since 1970-01-01. */
+function fromDayNumber(days) {
+  const z = days + 719468;
+  const era = div(z, 146097);
+  const doe = z - era * 146097;
+  const yoe = div(doe - div(doe, 1460) + div(doe, 36524) - div(doe, 146096), 365);
+  const doy = doe - (365 * yoe + div(yoe, 4) - div(yoe, 100));
+  const mp = div(5 * doy + 2, 153);
+  const day = doy - div(153 * mp + 2, 5) + 1;
+  const month = mp < 10 ? mp + 3 : mp - 9;
+  return toISODate(yoe + era * 400 + (month <= 2 ? 1 : 0), month, day);
+}
+
+/** ISO weekday: 1 Monday … 7 Sunday. */
+function dayOfWeek(iso) {
+  return ((((toDayNumber(iso) + 3) % 7) + 7) % 7) + 1;
+}
+
+/** Whole days later (negative for earlier). Daylight saving cannot touch it: there is no clock. */
+function addDays(iso, days) {
+  return fromDayNumber(toDayNumber(iso) + days);
+}
+
+/**
+ * Months later, keeping the day where it exists and otherwise taking the month's last day:
+ * 31 January + 1 month is 28 or 29 February, as the APG grid's Page Down and Temporal's
+ * default 'constrain' both do.
+ */
+function addMonths(iso, months) {
+  const p = parseISODate(iso);
+  const index = p.year * 12 + (p.month - 1) + months;
+  const year = div(index, 12);
+  const month = index - year * 12 + 1;
+  return toISODate(year, month, Math.min(p.day, daysInMonth(year, month)));
+}
+
+/** Years later, with the same clamping: 29 February + 1 year is 28 February. */
+function addYears(iso, years) {
+  return addMonths(iso, years * 12);
+}
+
+/** −1, 0 or 1. Null sorts first. */
+function compareDates(a, b) {
+  if (a === b) return 0;
+  if (a == null) return -1;
+  if (b == null) return 1;
+  return Math.sign(toDayNumber(a) - toDayNumber(b));
+}
+
+/** Whole days from a to b (b − a). */
+function daysBetween(a, b) {
+  return toDayNumber(b) - toDayNumber(a);
+}
+
+/** The date, moved inside [min, max]; either bound may be null. */
+function clampDate(iso, min, max) {
+  if (min && compareDates(iso, min) < 0) return min;
+  if (max && compareDates(iso, max) > 0) return max;
+  return iso;
+}
+
+/** 'YYYY-MM-01' of the month that holds `iso`. */
+function startOfMonth(iso) {
+  return `${iso.slice(0, 8)}01`;
+}
+
+/** The last day of the month that holds `iso`. */
+function endOfMonth(iso) {
+  const p = parseISODate(iso);
+  return toISODate(p.year, p.month, daysInMonth(p.year, p.month));
+}
+
+/** The first day of the week holding `iso`, for a week that starts on `firstDay` (1–7). */
+function startOfWeek(iso, firstDay = 1) {
+  return addDays(iso, -((dayOfWeek(iso) - firstDay + 7) % 7));
+}
+
+/** Months from a to b, ignoring days: 2026-01-31 → 2026-02-01 is 1. */
+function monthsBetween(a, b) {
+  const p = parseISODate(a);
+  const q = parseISODate(b);
+  return (q.year - p.year) * 12 + (q.month - p.month);
+}
+
+/**
+ * ISO 8601 week: weeks start on Monday and week 1 is the one that holds the year's first
+ * Thursday, so 1 January can belong to the previous year's week 52 or 53.
+ *   isoWeek('2021-01-03') → { year: 2020, week: 53 }
+ */
+function isoWeek(iso) {
+  const days = toDayNumber(iso);
+  const thursday = days - (dayOfWeek(iso) - 1) + 3;
+  const year = Number(fromDayNumber(thursday).slice(0, 4));
+  return { year, week: div(thursday - toDayNumber(toISODate(year, 1, 1)), 7) + 1 };
+}
+
+/**
+ * A start and an end in order, whichever was picked first.
+ *   normaliseRange('2026-03-20', '2026-03-09') → { start: '2026-03-09', end: '2026-03-20' }
+ * A missing end makes a one-day range only if `single` is true; otherwise end stays null.
+ */
+function normaliseRange(a, b, { single = false } = {}) {
+  if (!a && !b) return { start: null, end: null };
+  if (!a || !b) {
+    const only = a ?? b;
+    return { start: only, end: single ? only : null };
+  }
+  return compareDates(a, b) <= 0 ? { start: a, end: b } : { start: b, end: a };
+}
+
+/** True when `iso` is inside the range, ends included. */
+function inRange(iso, range) {
+  if (!range?.start || !range?.end) return false;
+  return compareDates(iso, range.start) >= 0 && compareDates(iso, range.end) <= 0;
+}
+
+/** Number of days a range covers, ends included. */
+function rangeLength(range) {
+  return range?.start && range?.end ? daysBetween(range.start, range.end) + 1 : 0;
+}
+
+/** True when any date in the range makes `predicate` true. */
+function rangeContains(range, predicate) {
+  if (!range?.start || !range?.end) return false;
+  for (let d = toDayNumber(range.start), last = toDayNumber(range.end); d <= last; d++) if (predicate(fromDayNumber(d))) return true;
+  return false;
+}
+
+/**
+ * Why a date cannot be chosen, or null if it can.
+ *   'before-min' | 'after-max' | 'disabled' | 'unavailable'
+ * `isDisabled` is for dates that do not apply (Sundays for a courier); `isUnavailable` for dates
+ * that would apply but are taken (a booked night). Both stay focusable in the grid and are
+ * announced, so the person learns why rather than meeting a gap.
+ */
+function dateStatus(iso, { min = null, max = null, isDisabled = null, isUnavailable = null } = {}) {
+  if (min && compareDates(iso, min) < 0) return 'before-min';
+  if (max && compareDates(iso, max) > 0) return 'after-max';
+  if (isDisabled?.(iso)) return 'disabled';
+  if (isUnavailable?.(iso)) return 'unavailable';
+  return null;
+}
+
+/**
+ * The weeks to draw for one month: six rows of seven ISO dates, starting on `firstDay`
+ * (1 Monday … 7 Sunday). Six rows always, so the grid never changes height between months
+ * (convention). Each row carries the ISO week of its Monday: whatever day the row starts on,
+ * the Monday's week holds at least four of the row's seven days, so it is the honest label.
+ *   monthGrid(2026, 3, { firstDay: 1 })[0] → { week: 9, days: ['2026-02-23', …, '2026-03-01'] }
+ */
+function monthGrid(year, month, { firstDay = 1, rows = 6 } = {}) {
+  const first = toISODate(year, month, 1);
+  const start = toDayNumber(startOfWeek(first, firstDay));
+  const count = rows ?? Math.ceil(((dayOfWeek(first) - firstDay + 7) % 7 + daysInMonth(year, month)) / 7);
+  const weeks = [];
+  for (let r = 0; r < count; r++) {
+    const days = [];
+    for (let c = 0; c < 7; c++) days.push(fromDayNumber(start + r * 7 + c));
+    const monday = days.find((d) => dayOfWeek(d) === 1);
+    weeks.push({ week: isoWeek(monday).week, days });
+  }
+  return weeks;
+}
+
+/* ── Pure helpers: locale ────────────────────────────────────────────────── */
+
+/**
+ * CLDR week data for engines without getWeekInfo(). Regions not listed start on Monday and rest
+ * on Saturday and Sunday. Generated on 3 December 2026 from ICU in Node 26.13 by asking
+ * new Intl.Locale('und-XX').getWeekInfo() for every region, deprecated codes dropped.
+ */
+const FIRST_DAY = {
+  7: 'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW',
+  6: 'AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY',
+  5: 'MV',
+};
+const WEEKEND = { '5,6': 'BH DZ EG IL IQ JO KW LY OM QA SA SD SY YE', '4,5': 'AF', '5': 'IR', '7': 'IN UG' };
+
+function regionOf(locale) {
+  try {
+    const l = new Intl.Locale(locale ?? Intl.DateTimeFormat().resolvedOptions().locale);
+    return l.region ?? l.maximize().region ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * { firstDay: 1–7, weekend: [1–7…] } for a locale, from Intl where the engine has it.
+ * Shade weekends from `weekend`: Friday and Saturday in much of the Arab world, Friday alone
+ * in Iran, Sunday alone in India (CLDR). A region override counts: 'en-US-u-rg-gbzzzz' starts
+ * on Monday. Pass `fallback: true` to read the table even where Intl has the data (tests).
+ */
+function weekInfo(locale, { fallback = false } = {}) {
+  if (!fallback) {
+    try {
+      const l = new Intl.Locale(locale ?? Intl.DateTimeFormat().resolvedOptions().locale);
+      const info = typeof l.getWeekInfo === 'function' ? l.getWeekInfo() : l.weekInfo;
+      if (info?.firstDay) return { firstDay: info.firstDay, weekend: [...(info.weekend ?? [6, 7])] };
+    } catch {
+      /* fall through to the table */
+    }
+  }
+  let region = null;
+  try {
+    const l = new Intl.Locale(locale ?? 'und');
+    const rg = l.toString().match(/-u-(?:[a-z0-9]{2,8}-)*?rg-([a-z]{2})zzzz/i);
+    region = rg ? rg[1].toUpperCase() : regionOf(locale);
+  } catch {
+    region = null;
+  }
+  const has = (list) => region && list.split(' ').includes(region);
+  const firstDay = Number(Object.keys(FIRST_DAY).find((d) => has(FIRST_DAY[d])) ?? 1);
+  const weekend = Object.keys(WEEKEND).find((w) => has(WEEKEND[w]));
+  return { firstDay, weekend: weekend ? weekend.split(',').map(Number) : [6, 7] };
+}
+
+/** A Date at UTC midnight for an ISO date, years below 100 included (Date.UTC would add 1900). */
+function utc(iso, hours = 0, minutes = 0, seconds = 0) {
+  const p = parseISODate(iso);
+  const d = new Date(Date.UTC(2000, 0, 1, hours, minutes, seconds));
+  d.setUTCFullYear(p.year, p.month - 1, p.day);
+  return d;
+}
+
+const formatters = new Map();
+function dtf(locale, options) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  if (!formatters.has(key)) formatters.set(key, new Intl.DateTimeFormat(locale, { timeZone: 'UTC', calendar: 'gregory', ...options }));
+  return formatters.get(key);
+}
+
+/**
+ * A date in words or digits for a locale. Formatting happens in UTC on purpose: the string is
+ * a calendar date, and no zone may move it.
+ *   formatDate('2026-03-09', 'en-GB', { dateStyle: 'full' }) → 'Monday, 9 March 2026'
+ */
+function formatDate(iso, locale, options = { dateStyle: 'medium' }) {
+  return dtf(locale, options).format(utc(iso));
+}
+
+/**
+ * A range, with the repeated parts said once: '9 – 15 Mar 2026' (en-GB, medium).
+ * Falls back to two dates joined by an en dash where formatRange is missing.
+ */
+function formatDateRange(range, locale, options = { dateStyle: 'medium' }) {
+  if (!range?.start) return '';
+  if (!range.end) return formatDate(range.start, locale, options);
+  const f = dtf(locale, options);
+  return typeof f.formatRange === 'function' ? f.formatRange(utc(range.start), utc(range.end)) : `${f.format(utc(range.start))} – ${f.format(utc(range.end))}`;
+}
+
+/** Weekday names in grid order, starting on `firstDay`. width: 'narrow' | 'short' | 'long'. */
+function weekdayNames(locale, { firstDay = 1, width = 'short' } = {}) {
+  // 2024-01-01 was a Monday.
+  return Array.from({ length: 7 }, (_, i) => formatDate(toISODate(2024, 1, ((firstDay - 1 + i) % 7) + 1), locale, { weekday: width }));
+}
+
+/** Month names, January first. width: 'long' | 'short' | 'narrow'. Standalone forms, for headings. */
+function monthNames(locale, { width = 'long' } = {}) {
+  return Array.from({ length: 12 }, (_, i) => formatDate(toISODate(2024, i + 1, 1), locale, { month: width }));
+}
+
+/**
+ * The order a locale writes a numeric date in, and the separator it uses.
+ *   dateOrder('en-US') → { order: ['month', 'day', 'year'], separator: '/' }
+ *   dateOrder('ja-JP') → { order: ['year', 'month', 'day'], separator: '/' }
+ */
+function dateOrder(locale) {
+  const parts = dtf(locale, { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(utc('2026-03-09'));
+  const order = parts.filter((p) => p.type === 'day' || p.type === 'month' || p.type === 'year').map((p) => p.type);
+  const literal = parts.find((p) => p.type === 'literal');
+  return { order, separator: literal ? literal.value.replace(/[‎‏؜]/g, '') : '/' };
+}
+
+/** Convert any script's decimal digits (Arabic-Indic, Persian, Devanagari, full-width…) to ASCII. */
+function asciiDigits(text) {
+  return String(text ?? '').replace(/\p{Nd}/gu, (ch) => {
+    const code = ch.codePointAt(0);
+    let zero = code;
+    while (zero > code - 9 && /\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero--;
+    return String(code - zero);
+  });
+}
+
+/**
+ * A two-digit year to four, in the window 80 years back and 19 ahead of `reference`
+ * (the sliding window CLDR's parsers use; convention). In 2026: '45' → 2045, '46' → 1946.
+ */
+function expandYear(twoDigits, reference) {
+  let year = div(reference, 100) * 100 + twoDigits;
+  if (year > reference + 19) year -= 100;
+  else if (year <= reference - 81) year += 100;
+  return year;
+}
+
+const fold = (s) => s.normalize('NFKD').replace(/\p{M}/gu, '').replace(/\./g, '').toLowerCase();
+
+/**
+ * Read a typed date the way the locale writes it, tolerantly: any separator, with or without
+ * leading zeros, two- or four-digit years, month names in the locale or in English, local
+ * digits, and ISO 'YYYY-MM-DD' everywhere (NN/g, Li 2017: accept any separator, ignore leading
+ * zeros). Returns 'YYYY-MM-DD', or null when the text is not a real date.
+ *   parseDate('9/3/26', 'en-GB')        → '2026-03-09'
+ *   parseDate('3/9/2026', 'en-US')      → '2026-03-09'
+ *   parseDate('9. März 2026', 'de-DE')  → '2026-03-09'
+ *   parseDate('2026年3月9日', 'ja-JP')   → '2026-03-09'
+ * A missing year means `referenceYear` (default: this year).
+ */
+function parseDate(text, locale, { referenceYear = new Date().getFullYear() } = {}) {
+  const source = asciiDigits(text).trim();
+  if (!source) return null;
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(source);
+  if (iso) return checked(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+
+  const { order } = dateOrder(locale);
+  const tokens = source.match(/\d+|\p{L}+/gu) ?? [];
+  const numbers = tokens.filter((t) => /^\d+$/.test(t));
+  const words = tokens.filter((t) => !/^\d+$/.test(t)).map(fold);
+
+  // A month written as a word.
+  let month = null;
+  if (words.length) {
+    const lists = [monthNames(locale), monthNames(locale, { width: 'short' }), monthNames('en'), monthNames('en', { width: 'short' })].map((l) => l.map(fold));
+    for (const w of words) {
+      if (w.length < 3) continue;
+      for (const list of lists) {
+        const i = list.findIndex((name) => name === w || (name.startsWith(w) && w.length >= 3));
+        if (i >= 0) {
+          month = i + 1;
+          break;
+        }
+      }
+      if (month) break;
+    }
+  }
+
+  const year4 = (t) => (t.length <= 2 ? expandYear(Number(t), referenceYear) : Number(t));
+  if (month) {
+    if (numbers.length === 1) return checked(referenceYear, month, Number(numbers[0]));
+    if (numbers.length !== 2) return null;
+    const [a, b] = numbers;
+    if (a.length >= 3 || Number(a) > 31) return checked(year4(a), month, Number(b));
+    if (b.length >= 3 || Number(b) > 31) return checked(year4(b), month, Number(a));
+    const dayFirst = order.indexOf('day') < order.indexOf('year');
+    return dayFirst ? checked(year4(b), month, Number(a)) : checked(year4(a), month, Number(b));
+  }
+
+  let parts = numbers;
+  if (parts.length === 1 && parts[0].length === 8) {
+    // '09032026': widths follow the locale's order.
+    const s = parts[0];
+    let at = 0;
+    parts = order.map((type) => {
+      const w = type === 'year' ? 4 : 2;
+      const piece = s.slice(at, at + w);
+      at += w;
+      return piece;
+    });
+  }
+  if (parts.length === 3) {
+    // A four-digit first field is year-first whatever the locale: 2026/03/09 is never ambiguous.
+    const fields = parts[0].length === 4 ? ['year', 'month', 'day'] : order;
+    const v = Object.fromEntries(fields.map((f, i) => [f, parts[i]]));
+    return checked(year4(v.year), Number(v.month), Number(v.day));
+  }
+  if (parts.length === 2) {
+    const fields = order.filter((f) => f !== 'year');
+    const v = Object.fromEntries(fields.map((f, i) => [f, parts[i]]));
+    return checked(referenceYear, Number(v.month), Number(v.day));
+  }
+  return null;
+}
+
+function checked(year, month, day) {
+  if (!(year >= 1 && year <= 9999 && month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month))) return null;
+  return toISODate(year, month, day);
+}
+
+/* ── Pure helpers: times and zones ───────────────────────────────────────── */
+
+/** { hour, minute, second } from 'HH:mm' or 'HH:mm:ss', or null. */
+function parseISOTime(iso) {
+  const m = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(String(iso ?? ''));
+  if (!m) return null;
+  const [hour, minute, second] = [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)];
+  return hour < 24 && minute < 60 && second < 60 ? { hour, minute, second } : null;
+}
+
+/** 'HH:mm', or 'HH:mm:ss' when `seconds` is true. */
+function toISOTime(hour, minute, second = 0, { seconds = false } = {}) {
+  return `${pad(hour)}:${pad(minute)}${seconds ? `:${pad(second)}` : ''}`;
+}
+
+/** Minutes later on a 24-hour clock face, wrapping past midnight. A plain time has no zone, so no DST. */
+function addMinutes(time, minutes) {
+  const t = parseISOTime(time);
+  const total = (((t.hour * 60 + t.minute + minutes) % 1440) + 1440) % 1440;
+  return toISOTime(div(total, 60), total % 60, t.second, { seconds: time.length > 5 });
+}
+
+/** The nearest multiple of `step` minutes (which should divide 60: Apple HIG, Pickers). */
+function roundMinutes(time, step = 5, mode = 'nearest') {
+  const t = parseISOTime(time);
+  const total = t.hour * 60 + t.minute;
+  const fn = mode === 'up' ? Math.ceil : mode === 'down' ? Math.floor : Math.round;
+  return addMinutes('00:00', fn(total / step) * step);
+}
+
+/** 'h11' | 'h12' | 'h23' | 'h24': the locale's own clock (en-US h12, en-GB h23, ko-KR h12). */
+function hourCycle(locale) {
+  return dtf(locale, { hour: 'numeric' }).resolvedOptions().hourCycle ?? (dtf(locale, { hour: 'numeric' }).resolvedOptions().hour12 ? 'h12' : 'h23');
+}
+
+/** True for the 12-hour cycles. */
+const is12Hour = (cycle) => cycle === 'h12' || cycle === 'h11';
+
+/** The hour as a clock with this cycle shows it: 0 → 12 on h12, 0 → 24 on h24. */
+function displayHour(hour24, cycle) {
+  if (cycle === 'h12') return hour24 % 12 || 12;
+  if (cycle === 'h11') return hour24 % 12;
+  if (cycle === 'h24') return hour24 || 24;
+  return hour24;
+}
+
+/** Back to 0–23 from a displayed hour and, on 12-hour cycles, the period (0 AM, 1 PM). */
+function toHour24(shown, cycle, period = 0) {
+  if (cycle === 'h12') return (shown % 12) + period * 12;
+  if (cycle === 'h11') return shown + period * 12;
+  if (cycle === 'h24') return shown % 24;
+  return shown;
+}
+
+/** The words a locale uses for AM and PM: ['AM', 'PM'] in en-US, ['午前', '午後'] in ja-JP. */
+function dayPeriods(locale) {
+  return [9, 21].map((h) => dtf(locale, { hour: 'numeric', hourCycle: 'h12' }).formatToParts(new Date(Date.UTC(2000, 0, 1, h))).find((p) => p.type === 'dayPeriod')?.value ?? (h < 12 ? 'AM' : 'PM'));
+}
+
+/**
+ * The order of a time's fields in a locale, for a clock with this cycle.
+ *   timeOrder('en-US') → ['hour', 'minute', 'dayPeriod']
+ *   timeOrder('ko-KR') → ['dayPeriod', 'hour', 'minute']
+ */
+function timeOrder(locale, { cycle = hourCycle(locale), seconds = false } = {}) {
+  const parts = dtf(locale, { hour: 'numeric', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}), hourCycle: cycle }).formatToParts(new Date(Date.UTC(2000, 0, 1, 21, 5, 7)));
+  const order = parts.filter((p) => ['hour', 'minute', 'second', 'dayPeriod'].includes(p.type)).map((p) => p.type);
+  if (is12Hour(cycle) && !order.includes('dayPeriod')) order.push('dayPeriod');
+  return order;
+}
+
+/** A time for a locale: formatTime('21:30', 'en-US') → '9:30 PM'. */
+function formatTime(time, locale, { cycle, seconds = time?.length > 5 } = {}) {
+  const t = parseISOTime(time);
+  return dtf(locale, { hour: 'numeric', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}), ...(cycle ? { hourCycle: cycle } : {}) }).format(new Date(Date.UTC(2000, 0, 1, t.hour, t.minute, t.second)));
+}
+
+/**
+ * Read a typed time tolerantly: '9', '930', '9:30', '0930', '9p', '9.30pm', '21h30', '12am',
+ * the locale's own AM and PM words and local digits. Returns 'HH:mm' (or with seconds), or null.
+ *   parseTime('9p') → '21:00'      parseTime('12am') → '00:00'      parseTime('930') → '09:30'
+ */
+function parseTime(text, locale = 'en', { seconds = false } = {}) {
+  let source = fold(asciiDigits(text)).trim();
+  if (!source) return null;
+  let period = null;
+  const [am, pm] = dayPeriods(locale).map(fold);
+  for (const [word, value] of [[pm, 1], [am, 0], ['pm', 1], ['am', 0], ['p', 1], ['a', 0]]) {
+    if (word && source.includes(word)) {
+      period = value;
+      source = source.replace(word, ' ');
+      break;
+    }
+  }
+  const numbers = source.match(/\d+/g) ?? [];
+  let hour;
+  let minute = 0;
+  let second = 0;
+  if (numbers.length === 1) {
+    const s = numbers[0];
+    if (s.length <= 2) hour = Number(s);
+    else if (s.length <= 4) [hour, minute] = [Number(s.slice(0, -2)), Number(s.slice(-2))];
+    else if (s.length <= 6) [hour, minute, second] = [Number(s.slice(0, -4)), Number(s.slice(-4, -2)), Number(s.slice(-2))];
+    else return null;
+  } else if (numbers.length >= 2 && numbers.length <= 3) {
+    [hour, minute, second = 0] = numbers.map(Number);
+  } else return null;
+  if (period !== null) {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + period * 12;
+  }
+  if (hour === 24 && minute === 0 && second === 0) hour = 0;
+  if (!(hour >= 0 && hour < 24 && minute >= 0 && minute < 60 && second >= 0 && second < 60)) return null;
+  return toISOTime(hour, minute, second, { seconds });
+}
+
+/** Today as 'YYYY-MM-DD' in a time zone (default: the device's). */
+function todayISO(timeZone, now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const get = (t) => Number(asciiDigits(parts.find((p) => p.type === t).value));
+  return toISODate(get('year'), get('month'), get('day'));
+}
+
+/** The time now as 'HH:mm' in a time zone. */
+function nowTime(timeZone, now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+  const get = (t) => Number(asciiDigits(parts.find((p) => p.type === t).value));
+  return toISOTime(get('hour') % 24, get('minute'));
+}
+
+/** A zone's offset from UTC in minutes at an instant: zoneOffset('Asia/Kolkata') → 330. */
+function zoneOffset(timeZone, at = new Date()) {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' }).formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
+  const m = /([+\-−])(\d{1,2})(?::?(\d{2}))?/.exec(name);
+  if (!m) return 0;
+  return (m[1] === '+' ? 1 : -1) * (Number(m[2]) * 60 + Number(m[3] ?? 0));
+}
+
+/** 'UTC+05:30', 'UTC−03:00' (a true minus sign), 'UTC'. */
+function formatOffset(minutes) {
+  if (!minutes) return 'UTC';
+  const a = Math.abs(minutes);
+  return `UTC${minutes > 0 ? '+' : '−'}${pad(div(a, 60))}:${pad(a % 60)}`;
+}
+
+/** Every IANA zone the engine knows, or the device's zone and UTC where it cannot list them. */
+function timeZones() {
+  if (typeof Intl.supportedValuesOf === 'function') {
+    try {
+      return Intl.supportedValuesOf('timeZone');
+    } catch {
+      /* fall through */
+    }
+  }
+  return [...new Set([Intl.DateTimeFormat().resolvedOptions().timeZone, 'UTC'])];
+}
+
+/**
+ * Range presets computed from `today`, each with the dates it produces, so the list can show
+ * them (a preset that hides its dates is a common mistake: selection.md §6). "Last 7 days"
+ * ends today and includes it, seven days in all (convention: say so in the interface).
+ */
+function rangePresets(today, { firstDay = 1, labels = {} } = {}) {
+  const l = { today: 'Today', yesterday: 'Yesterday', last7: 'Last 7 days', last30: 'Last 30 days', thisWeek: 'This week', thisMonth: 'This month', lastMonth: 'Last month', ...labels };
+  const lastMonth = addMonths(today, -1);
+  return [
+    { id: 'today', label: l.today, start: today, end: today },
+    { id: 'last7', label: l.last7, start: addDays(today, -6), end: today },
+    { id: 'last30', label: l.last30, start: addDays(today, -29), end: today },
+    { id: 'thisWeek', label: l.thisWeek, start: startOfWeek(today, firstDay), end: addDays(startOfWeek(today, firstDay), 6) },
+    { id: 'thisMonth', label: l.thisMonth, start: startOfMonth(today), end: endOfMonth(today) },
+    { id: 'lastMonth', label: l.lastMonth, start: startOfMonth(lastMonth), end: endOfMonth(lastMonth) },
+  ];
+}
+
+/* ── Pure helpers: segments ──────────────────────────────────────────────── */
+
+/**
+ * One digit typed into a numeric segment. Returns the new text, its value, and whether focus
+ * should move on: when the segment is full, or when no further digit could keep it in range
+ * (typing 4 into a month cannot become 40, so it is April and the cursor moves on).
+ *   typeDigit('', '4', { max: 12, digits: 2 })  → { text: '4', value: 4, advance: true }
+ *   typeDigit('1', '2', { max: 12, digits: 2 }) → { text: '12', value: 12, advance: true }
+ *   typeDigit('1', '3', { max: 12, digits: 2 }) → { text: '3', value: 3, advance: true }
+ */
+function typeDigit(buffer, digit, { max, digits = String(max).length } = {}) {
+  let text = buffer.length >= digits ? digit : buffer + digit;
+  if (Number(text) > max) text = digit;
+  const value = Number(text);
+  return { text, value, advance: text.length >= digits || value * 10 > max };
+}
+
+/** Step a segment by `delta`, wrapping inside [min, max]. An empty segment starts at `start`. */
+function stepValue(value, delta, { min, max, start = min, wrap = true } = {}) {
+  if (value == null) return start;
+  const span = max - min + 1;
+  const next = value + delta;
+  if (!wrap) return Math.min(max, Math.max(min, next));
+  return ((((next - min) % span) + span) % span) + min;
+}
+
+/* ── Shared plumbing ─────────────────────────────────────────────────────── */
+
+let uidCount = 0;
+const uid = (prefix) => `${prefix}-${++uidCount}`;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const isRTL = (el) => getComputedStyle(el).direction === 'rtl';
+const defaultLocale = () => new Intl.DateTimeFormat().resolvedOptions().locale;
+
+/** A small element builder: h('button', { type: 'button', class: 'x', text: 'Go' }, child…). */
+function h(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  node.append(...children.filter((c) => c != null));
+  return node;
+}
+
+function svg(path) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 16 16');
+  s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('class', 'sn-cal-icon');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', path);
+  s.append(p);
+  return s;
+}
+const ICON = {
+  back: 'M10 3.5L5.5 8l4.5 4.5',
+  forward: 'M6 3.5L10.5 8 6 12.5',
+  calendar: 'M2.75 4.25h10.5v9H2.75zM2.75 7h10.5M5.5 2.5v3M10.5 2.5v3',
+  clear: 'M5 5l6 6M11 5l-6 6',
+};
+
+function listen(target, handlers, options) {
+  for (const [type, fn] of Object.entries(handlers)) target.addEventListener(type, fn, options);
+  return () => {
+    for (const [type, fn] of Object.entries(handlers)) target.removeEventListener(type, fn, options);
+  };
+}
+
+/** Remember an element's children, classes and attributes; the returned function puts them back. */
+function keep(el, attributes) {
+  const children = [...el.childNodes];
+  const className = el.className;
+  const saved = attributes.map((n) => [n, el.getAttribute(n)]);
+  return () => {
+    el.replaceChildren(...children);
+    el.className = className;
+    for (const [n, v] of saved) v === null ? el.removeAttribute(n) : el.setAttribute(n, v);
+  };
+}
+
+/** A polite live region owned by one component: outcomes only, never a running commentary. */
+function liveRegion(host) {
+  const region = h('div', { class: 'sn-cal-sr', role: 'status', 'aria-live': 'polite' });
+  host.append(region);
+  return (message) => {
+    region.textContent = '';
+    requestAnimationFrame(() => {
+      region.textContent = message;
+    });
+  };
+}
+
+/** The localised name of a date or time field ('Day', 'Tag', '日'), with an English fallback. */
+function fieldName(locale, field, fallback) {
+  try {
+    const name = new Intl.DisplayNames(locale, { type: 'dateTimeField' }).of(field);
+    return name ? name[0].toLocaleUpperCase(locale) + name.slice(1) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** Fields and the literals between them, in the order a locale writes them. */
+function fieldLayout(parts, types) {
+  const out = [];
+  let gap = '';
+  for (const p of parts) {
+    if (types.includes(p.type)) {
+      if (out.length) out.push({ literal: gap.replace(/[‎‏؜]/g, '') || ' ' });
+      out.push({ type: p.type });
+      gap = '';
+    } else gap += p.value;
+  }
+  return out;
+}
+
+const motionBehaviour = () => (prefersReducedMotion() ? 'auto' : 'smooth');
+
+/* ── Popover: the native popover attribute, with a fallback ──────────────── */
+
+const popoverSupported = hasDOM && typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
+
+/**
+ * Anchor `panel` to `anchor`, opened by `button`. Native popover="auto" gives light dismiss,
+ * Escape and focus return for free; where it is missing, the same is done by hand. The panel
+ * sits below the anchor, flips above when there is no room, and stays inside the viewport.
+ * calendar.css turns it into a sheet along the bottom edge on narrow screens.
+ */
+function attachPopover(button, panel, anchor, { label, onOpen = () => {}, onClose = () => {} } = {}) {
+  panel.id ||= uid('sn-pop');
+  panel.classList.add('sn-cal-popover');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', label);
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-controls', panel.id);
+  button.setAttribute('aria-expanded', 'false');
+  let open = false;
+  let width = 320;
+
+  const place = () => {
+    const r = anchor.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    width = panel.offsetWidth || width;
+    const height = panel.offsetHeight;
+    let x = isRTL(anchor) ? r.right - width : r.left;
+    x = clamp(x, 8, Math.max(8, vw - width - 8));
+    let y = r.bottom + 8;
+    if (height && y + height > vh - 8 && r.top - 8 - height >= 8) y = r.top - 8 - height;
+    panel.style.setProperty('--_x', `${Math.round(x)}px`);
+    panel.style.setProperty('--_y', `${Math.round(y)}px`);
+  };
+  const passive = { passive: true, capture: true };
+  const opened = () => {
+    open = true;
+    button.setAttribute('aria-expanded', 'true');
+    place();
+    window.addEventListener('resize', place, passive);
+    window.addEventListener('scroll', place, passive);
+    onOpen();
+  };
+  const closed = () => {
+    open = false;
+    button.setAttribute('aria-expanded', 'false');
+    // Focus left inside a hidden panel is lost focus: give it back to the button (APG dialog).
+    const active = document.activeElement;
+    if (!active || active === document.body || panel.contains(active)) button.focus({ preventScroll: true });
+    window.removeEventListener('resize', place, passive);
+    window.removeEventListener('scroll', place, passive);
+    onClose();
+  };
+
+  let off;
+  if (popoverSupported) {
+    panel.popover = 'auto';
+    button.popoverTargetElement = panel;
+    off = listen(panel, {
+      beforetoggle: (e) => e.newState === 'open' && place(), // from the anchor alone: no frame in the wrong place
+      toggle: (e) => (e.newState === 'open' ? opened() : closed()),
+    });
+  } else {
+    panel.hidden = true;
+    const offButton = listen(button, { click: () => (open ? hide() : show()) });
+    const offDoc = listen(document, { pointerdown: (e) => open && !panel.contains(e.target) && !button.contains(e.target) && hide() }, true);
+    const offKey = listen(panel, {
+      keydown: (e) => {
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        hide();
+        button.focus();
+      },
+    });
+    off = () => {
+      offButton();
+      offDoc();
+      offKey();
+    };
+  }
+
+  function show() {
+    if (open) return;
+    if (popoverSupported) panel.showPopover();
+    else {
+      panel.hidden = false;
+      panel.dataset.open = '';
+      opened();
+    }
+  }
+  function hide() {
+    if (!open) return;
+    if (popoverSupported) panel.hidePopover();
+    else {
+      panel.hidden = true;
+      delete panel.dataset.open;
+      closed();
+    }
+  }
+  return {
+    show,
+    hide,
+    get open() {
+      return open;
+    },
+    destroy() {
+      hide();
+      off();
+      if (popoverSupported) button.popoverTargetElement = null;
+    },
+  };
+}
+
+/* ── calendarGrid ────────────────────────────────────────────────────────── */
+
+/**
+ * The month grid, after the WAI-ARIA APG date picker: a table with role "grid", one cell in the
+ * tab order, the full date as each cell's name, aria-selected on the chosen dates and
+ * aria-current="date" on today.
+ *
+ *   const cal = calendarGrid(el, { mode: 'range', months: 2, min: '2026-01-01', onChange: (range) => … });
+ *
+ * mode       'single' (value: ISO) · 'range' (value: { start, end }) · 'multiple' (value: ISO[])
+ * months     how many months side by side; they stay put while a range is being chosen (NN/g)
+ * min, max   ISO bounds; dates outside are announced and cannot be chosen, and focus stops at them
+ * isDisabled(iso)     dates that do not apply; isUnavailable(iso): taken, announced as unavailable
+ * allowUnavailableInRange   false: a range may not cross an unavailable date
+ * weekNumbers         an ISO week column, as row headers rather than extra tab stops
+ * labels     { previous, next, unavailable, rangeStart, chooseEnd, rangeBlocked, month, year, week }
+ *
+ * Keyboard (APG): arrows move by day and week (mirrored in right-to-left text), Home and End go
+ * to the ends of the week, Page Up and Page Down change month, with Shift the year, Enter or
+ * Space chooses. The month and year selects jump. A month change slides 16 px and fades, scaled
+ * by --sn-motion, so under reduced motion it only fades.
+ */
+function calendarGrid(el, {
+  locale = defaultLocale(), mode = 'single', value = null, months = 1, min = null, max = null,
+  isDisabled = null, isUnavailable = null, allowUnavailableInRange = false, today = todayISO(),
+  view = null, firstDay = null, weekNumbers = false, weekdayWidth = 'narrow', outsideDays = months === 1,
+  jump = true, years = null, labels = {}, feedback = defaultFeedback, onChange = () => {}, onFocusDate = () => {},
+} = {}) {
+  const L = {
+    previous: 'Previous month', next: 'Next month', unavailable: 'unavailable', rangeStart: 'Start date', chooseEnd: 'Choose an end date.',
+    rangeBlocked: 'That range includes a date that cannot be chosen. Choose another end date.', selected: 'Selected',
+    month: fieldName(locale, 'month', 'Month'), year: fieldName(locale, 'year', 'Year'), week: fieldName(locale, 'weekOfYear', 'Week'), weekShort: 'Wk',
+    ...labels,
+  };
+  const info = weekInfo(locale);
+  const fd = firstDay ?? info.firstDay;
+  const constraints = { min, max, isDisabled, isUnavailable };
+  const number = new Intl.NumberFormat(locale, { useGrouping: false });
+  const fullDate = (iso) => formatDate(iso, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const restore = keep(el, ['data-mode']);
+
+  // State
+  let single = mode === 'single' ? value : null;
+  let range = mode === 'range' ? normaliseRange(value?.start, value?.end) : { start: null, end: null };
+  const multiple = new Set(mode === 'multiple' ? value ?? [] : []);
+  let anchor = null; // range mode: the start, while the end is being chosen
+  let preview = null;
+  const firstSelected = () => single ?? range.start ?? [...multiple].sort()[0] ?? null;
+  let focusDate = clampDate(firstSelected() ?? today, min, max);
+  // The first visible month, kept so that no visible month lies wholly outside [min, max]
+  // (with a max of today, two months show last month and this one, not this one and the next).
+  const fitView = (iso) => {
+    let m = startOfMonth(iso);
+    if (max && compareDates(m, startOfMonth(addMonths(max, -(months - 1)))) > 0) m = startOfMonth(addMonths(max, -(months - 1)));
+    if (min && compareDates(m, startOfMonth(min)) < 0) m = startOfMonth(min);
+    return m;
+  };
+  let viewMonth = fitView(view ?? focusDate);
+  let cells = [];
+
+  // Skeleton
+  el.classList.add('sn-cal');
+  el.dataset.mode = mode;
+  const prev = h('button', { type: 'button', class: 'sn-cal-nav', 'data-dir': 'previous', 'aria-label': L.previous }, svg(ICON.back));
+  const next = h('button', { type: 'button', class: 'sn-cal-nav', 'data-dir': 'next', 'aria-label': L.next }, svg(ICON.forward));
+  const box = h('div', { class: 'sn-cal-months' });
+  // For touch screen readers that swipe through the grid: a way forward after the last date (React Aria blog).
+  const skip = h('button', { type: 'button', class: 'sn-cal-skip', text: L.next });
+  el.replaceChildren(prev, next, box, skip);
+  const say = liveRegion(el);
+
+  const lastVisible = () => endOfMonth(addMonths(viewMonth, months - 1));
+  const visible = (iso) => compareDates(iso, viewMonth) >= 0 && compareDates(iso, lastVisible()) <= 0;
+  const titles = () => Array.from({ length: months }, (_, i) => formatDate(addMonths(viewMonth, i), locale, { month: 'long', year: 'numeric' })).join(', ');
+
+  function yearSpan() {
+    const t = Number(today.slice(0, 4));
+    const v = Number(viewMonth.slice(0, 4));
+    const lo = years?.[0] ?? (min ? Number(min.slice(0, 4)) : Math.min(v, t - 100));
+    const hi = years?.[1] ?? (max ? Number(max.slice(0, 4)) : Math.max(v, t + 20));
+    return [Math.min(lo, v), Math.max(hi, v)];
+  }
+
+  function caption(monthStart, index, labelId) {
+    const title = formatDate(monthStart, locale, { month: 'long', year: 'numeric' });
+    if (index > 0 || !jump) return h('div', { class: 'sn-cal-caption' }, h('div', { class: 'sn-cal-title', id: labelId, text: title }));
+    const p = parseISODate(monthStart);
+    const monthSelect = h('select', { class: 'sn-cal-select', 'aria-label': L.month, 'data-part': 'month' });
+    monthNames(locale).forEach((name, i) => monthSelect.append(h('option', { value: i + 1, text: name, selected: i + 1 === p.month })));
+    const yearSelect = h('select', { class: 'sn-cal-select', 'aria-label': L.year, 'data-part': 'year' });
+    const [lo, hi] = yearSpan();
+    for (let y = lo; y <= hi; y++) yearSelect.append(h('option', { value: y, text: number.format(y), selected: y === p.year }));
+    // The grid is named by the hidden title; the selects are named by their own labels.
+    const pick = (select) => h('span', { class: 'sn-cal-pick' }, select);
+    return h('div', { class: 'sn-cal-caption' }, h('span', { class: 'sn-cal-sr', id: labelId, text: title }), pick(monthSelect), pick(yearSelect));
+  }
+
+  function monthTable(monthStart, labelId) {
+    const p = parseISODate(monthStart);
+    const table = h('table', { role: 'grid', class: 'sn-cal-grid', 'aria-labelledby': labelId });
+    const headRow = h('tr');
+    if (weekNumbers) headRow.append(h('th', { scope: 'col', class: 'sn-cal-wk', abbr: L.week, text: L.weekShort }));
+    const short = weekdayNames(locale, { firstDay: fd, width: weekdayWidth });
+    const long = weekdayNames(locale, { firstDay: fd, width: 'long' });
+    short.forEach((name, i) => headRow.append(h('th', { scope: 'col', abbr: long[i], 'data-weekend': info.weekend.includes(((fd - 1 + i) % 7) + 1), text: name })));
+    const body = h('tbody');
+    for (const { week, days } of monthGrid(p.year, p.month, { firstDay: fd })) {
+      const row = h('tr');
+      if (weekNumbers) row.append(h('th', { scope: 'row', class: 'sn-cal-wk', 'aria-label': `${L.week} ${number.format(week)}`, text: number.format(week) }));
+      for (const iso of days) {
+        const outside = iso.slice(0, 7) !== monthStart.slice(0, 7);
+        if (outside && !outsideDays) {
+          row.append(h('td', { 'data-empty': true }));
+          continue;
+        }
+        const cell = h('td', { 'data-date': iso, 'data-outside': outside, 'data-weekend': info.weekend.includes(dayOfWeek(iso)), tabindex: '-1' },
+          h('span', { class: 'sn-cal-day', text: number.format(Number(iso.slice(8))) }));
+        cell._label = fullDate(iso);
+        cells.push(cell);
+        row.append(cell);
+      }
+      body.append(row);
+    }
+    table.append(h('thead', {}, headRow), body);
+    return table;
+  }
+
+  function render(turn = null) {
+    cells = [];
+    if (turn) box.dataset.turn = turn;
+    else delete box.dataset.turn;
+    const blocks = [];
+    for (let i = 0; i < months; i++) {
+      const m = addMonths(viewMonth, i);
+      const labelId = uid('sn-cal-title');
+      blocks.push(h('div', { class: 'sn-cal-month' }, caption(m, i, labelId), monthTable(m, labelId)));
+    }
+    box.replaceChildren(...blocks);
+    prev.setAttribute('aria-disabled', String(!!min && compareDates(addDays(viewMonth, -1), min) < 0));
+    next.setAttribute('aria-disabled', String(!!max && compareDates(addDays(lastVisible(), 1), max) > 0));
+    paint();
+  }
+
+  /** States only: cheap enough for every hover. */
+  function paint() {
+    const band = anchor ? (preview && compareDates(preview, anchor) >= 0 ? { start: anchor, end: preview } : { start: anchor, end: anchor }) : range;
+    for (const cell of cells) {
+      const iso = cell.dataset.date;
+      const status = dateStatus(iso, constraints);
+      const outside = cell.hasAttribute('data-outside');
+      let selected = false;
+      let place = null;
+      if (mode === 'single') selected = iso === single;
+      else if (mode === 'multiple') selected = multiple.has(iso);
+      else if (band.start && band.end && inRange(iso, band)) {
+        selected = !anchor;
+        place = band.start === band.end ? 'single' : iso === band.start ? 'start' : iso === band.end ? 'end' : 'middle';
+      } else if (anchor && iso === anchor) place = 'single';
+      cell.toggleAttribute('aria-selected', false);
+      if (selected) cell.setAttribute('aria-selected', 'true');
+      cell.toggleAttribute('data-preview', !!anchor && !!place);
+      if (place) cell.dataset.range = place;
+      else delete cell.dataset.range;
+      if (status) cell.setAttribute('aria-disabled', 'true');
+      else cell.removeAttribute('aria-disabled');
+      cell.toggleAttribute('data-unavailable', status === 'unavailable');
+      if (iso === today) cell.setAttribute('aria-current', 'date');
+      cell.tabIndex = iso === focusDate && !outside ? 0 : -1;
+      cell.setAttribute('aria-label', status === 'unavailable' ? `${cell._label}, ${L.unavailable}` : cell._label);
+    }
+  }
+
+  const cellFor = (iso) => cells.find((c) => c.dataset.date === iso && !c.hasAttribute('data-outside'));
+
+  function setView(monthStart, { announce: speak = false } = {}) {
+    const target = fitView(monthStart);
+    if (target === viewMonth) return;
+    const turn = compareDates(target, viewMonth) > 0 ? 'next' : 'previous';
+    viewMonth = target;
+    render(turn);
+    if (speak) say(titles());
+  }
+
+  function moveFocus(iso, { focus = true } = {}) {
+    const target = clampDate(iso, min, max);
+    if (!visible(target)) setView(compareDates(target, viewMonth) < 0 ? target : addMonths(target, -(months - 1)), { announce: true });
+    focusDate = target;
+    if (anchor) preview = target;
+    paint();
+    if (focus) cellFor(target)?.focus();
+    onFocusDate(target);
+  }
+
+  function choose(iso) {
+    const status = dateStatus(iso, constraints);
+    const name = cellFor(iso)?._label ?? fullDate(iso);
+    if (status) {
+      say(status === 'unavailable' ? `${name}, ${L.unavailable}` : name);
+      return;
+    }
+    if (mode === 'single') {
+      single = iso;
+      say(`${L.selected}: ${name}`);
+      paint();
+      feedback.play('selection');
+      onChange(single);
+      return;
+    }
+    if (mode === 'multiple') {
+      if (multiple.has(iso)) multiple.delete(iso);
+      else multiple.add(iso);
+      paint();
+      feedback.play('selection');
+      onChange([...multiple].sort());
+      return;
+    }
+    // Range. A press before the start becomes the new start (selection.md §6, convention).
+    if (!anchor || compareDates(iso, anchor) < 0) {
+      anchor = iso;
+      preview = iso;
+      range = { start: iso, end: null };
+      say(`${L.rangeStart}: ${name}. ${L.chooseEnd}`);
+      paint();
+      feedback.play('selection');
+      onChange({ ...range });
+      return;
+    }
+    const picked = normaliseRange(anchor, iso);
+    if (!allowUnavailableInRange && rangeContains(picked, (d) => dateStatus(d, constraints))) {
+      say(L.rangeBlocked);
+      feedback.play('warning');
+      return;
+    }
+    range = picked;
+    anchor = preview = null;
+    paint();
+    feedback.play('selection');
+    say(`${L.selected}: ${formatDateRange(range, locale, { dateStyle: 'long' })}`);
+    onChange({ ...range });
+  }
+
+  const keys = (e) => {
+    const cell = e.target.closest?.('td[data-date]');
+    if (!cell) return;
+    const along = isRTL(el) ? -1 : 1;
+    const moves = {
+      ArrowRight: () => addDays(focusDate, along),
+      ArrowLeft: () => addDays(focusDate, -along),
+      ArrowDown: () => addDays(focusDate, 7),
+      ArrowUp: () => addDays(focusDate, -7),
+      Home: () => startOfWeek(focusDate, fd),
+      End: () => addDays(startOfWeek(focusDate, fd), 6),
+      PageUp: () => (e.shiftKey ? addYears(focusDate, -1) : addMonths(focusDate, -1)),
+      PageDown: () => (e.shiftKey ? addYears(focusDate, 1) : addMonths(focusDate, 1)),
+    };
+    if (moves[e.key]) {
+      e.preventDefault();
+      moveFocus(moves[e.key]());
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      choose(focusDate);
+    } else if (e.key === 'Escape' && anchor) {
+      // Abandon a half-chosen range without closing whatever holds the grid.
+      e.stopPropagation();
+      anchor = preview = null;
+      range = { start: null, end: null };
+      paint();
+    }
+  };
+  const click = (e) => {
+    const cell = e.target.closest?.('td[data-date]');
+    if (!cell) return;
+    moveFocus(cell.dataset.date, { focus: true });
+    choose(cell.dataset.date);
+  };
+  const over = (e) => {
+    if (!anchor) return;
+    const cell = e.target.closest?.('td[data-date]');
+    if (!cell || cell.dataset.date === preview) return;
+    preview = cell.dataset.date;
+    paint();
+  };
+  const leave = () => {
+    if (!anchor) return;
+    preview = focusDate;
+    paint();
+  };
+  const jumpTo = (e) => {
+    const part = e.target.dataset?.part;
+    if (!part) return;
+    const p = parseISODate(viewMonth);
+    const m = part === 'month' ? Number(e.target.value) : p.month;
+    const y = part === 'year' ? Number(e.target.value) : p.year;
+    const target = toISODate(y, m, 1);
+    focusDate = clampDate(toISODate(y, m, Math.min(Number(focusDate.slice(8)), daysInMonth(y, m))), min, max);
+    setView(target);
+    box.querySelector(`select[data-part="${part}"]`)?.focus(); // the select was rebuilt; keep the person in it
+  };
+  const turnPage = (delta) => {
+    if ((delta < 0 ? prev : next).getAttribute('aria-disabled') === 'true') return;
+    focusDate = clampDate(addMonths(focusDate, delta), min, max);
+    setView(addMonths(viewMonth, delta), { announce: true });
+    paint();
+  };
+
+  const offs = [
+    listen(box, { keydown: keys, click, pointerover: over, pointerleave: leave, change: jumpTo }),
+    listen(prev, { click: () => turnPage(-1) }),
+    listen(next, { click: () => turnPage(1) }),
+    listen(skip, { click: () => turnPage(1) }),
+  ];
+  render();
+
+  return {
+    get value() {
+      if (mode === 'single') return single;
+      if (mode === 'multiple') return [...multiple].sort();
+      return { ...range };
+    },
+    set value(v) {
+      anchor = preview = null;
+      if (mode === 'single') single = v ?? null;
+      else if (mode === 'multiple') {
+        multiple.clear();
+        for (const d of v ?? []) multiple.add(d);
+      } else range = normaliseRange(v?.start, v?.end);
+      const first = firstSelected();
+      if (first) focusDate = clampDate(first, min, max);
+      paint();
+    },
+    get view() {
+      return viewMonth;
+    },
+    /** Show the month holding `iso` (the first of several months). */
+    setView(iso) {
+      focusDate = clampDate(iso, min, max);
+      setView(iso);
+      paint();
+    },
+    get focusedDate() {
+      return focusDate;
+    },
+    focus() {
+      if (!visible(focusDate)) setView(focusDate);
+      cellFor(focusDate)?.focus();
+    },
+    destroy() {
+      offs.forEach((off) => off());
+      restore();
+    },
+  };
+}
+
+/* ── Segments: the engine under dateField and timeField ──────────────────── */
+
+/**
+ * Focusable spinbutton segments, one per field, in a role="group". Each segment is
+ * contenteditable with inputmode="numeric" so a phone shows its number pad; every edit is
+ * intercepted in beforeinput, so the segment only ever shows what the field allows.
+ * Typing fills a segment and moves on (inside one control, as React Aria and the native date
+ * input do; never between separate inputs: GOV.UK). Arrows step, Page Up and Down take big
+ * steps, Home and End go to the ends, Backspace deletes a digit and then steps back.
+ * Separators (/ . - : space) move on. A paste is handed to the owner to parse whole.
+ */
+function segments(group, layout, specs, { locale, emptyText = 'Empty', onInput, onPaste }) {
+  const values = {};
+  const buffers = {};
+  const nodes = [];
+  const order = [];
+  for (const item of layout) {
+    if (item.literal != null) {
+      group.append(h('span', { class: 'sn-seg-literal', 'aria-hidden': 'true', text: item.literal }));
+      continue;
+    }
+    const spec = specs[item.type];
+    values[item.type] = null;
+    buffers[item.type] = '';
+    const node = h('span', {
+      class: 'sn-seg', role: 'spinbutton', tabindex: '0', contenteditable: 'true', inputmode: spec.numeric === false ? 'text' : 'numeric',
+      spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off', enterkeyhint: 'next', 'aria-label': spec.label, 'data-type': item.type,
+      'aria-valuemin': spec.min, 'aria-valuemax': typeof spec.max === 'function' ? spec.max(values) : spec.max,
+    });
+    node.style.setProperty('--_width', `${spec.width ?? spec.digits}ch`);
+    nodes.push(node);
+    order.push(item.type);
+    group.append(node);
+  }
+
+  const maxOf = (type) => (typeof specs[type].max === 'function' ? specs[type].max(values) : specs[type].max);
+  const show = (type) => {
+    const node = nodes[order.indexOf(type)];
+    const v = values[type];
+    const spec = specs[type];
+    const typing = buffers[type];
+    node.textContent = v == null ? spec.placeholder : typing && spec.typed ? spec.typed(typing) : spec.format(v);
+    node.toggleAttribute('data-placeholder', v == null);
+    node.setAttribute('aria-valuemax', maxOf(type));
+    if (v == null) {
+      node.removeAttribute('aria-valuenow');
+      node.setAttribute('aria-valuetext', emptyText);
+    } else {
+      node.setAttribute('aria-valuenow', v);
+      node.setAttribute('aria-valuetext', spec.text ? spec.text(v) : spec.format(v));
+    }
+  };
+  const showAll = () => order.forEach(show);
+  const changed = () => {
+    showAll();
+    onInput({ ...values });
+  };
+  const focusAt = (i) => nodes[clamp(i, 0, nodes.length - 1)]?.focus();
+  const finish = (type) => {
+    if (!buffers[type]) return;
+    const spec = specs[type];
+    if (spec.complete) values[type] = spec.complete(buffers[type], values[type]);
+    if (values[type] != null && values[type] < spec.min) values[type] = spec.min;
+    buffers[type] = '';
+  };
+
+  const typeChar = (i, ch) => {
+    const type = order[i];
+    const spec = specs[type];
+    if (spec.letters) {
+      const v = spec.letters(ch);
+      if (v != null) {
+        values[type] = v;
+        changed();
+        focusAt(i + 1);
+        return Math.min(i + 1, nodes.length - 1);
+      }
+      return i;
+    }
+    if (/\d/.test(ch)) {
+      const r = typeDigit(buffers[type], ch, { max: maxOf(type), digits: spec.digits });
+      buffers[type] = r.text;
+      values[type] = r.value;
+      changed();
+      if (r.advance && i < nodes.length - 1) {
+        finish(type);
+        changed();
+        focusAt(i + 1);
+        return i + 1;
+      }
+    } else if (/[\s/.\-:,]/.test(ch) && values[type] != null) {
+      finish(type);
+      changed();
+      focusAt(i + 1);
+      return Math.min(i + 1, nodes.length - 1);
+    }
+    return i;
+  };
+  const step = (i, delta, size = 'one') => {
+    const type = order[i];
+    const spec = specs[type];
+    finish(type);
+    const lo = spec.min;
+    const hi = maxOf(type);
+    let v = values[type];
+    if (size === 'home') v = lo;
+    else if (size === 'end') v = hi;
+    else if (v == null) v = typeof spec.start === 'function' ? spec.start() : spec.start ?? lo;
+    else {
+      const unit = spec.step ?? 1;
+      const by = size === 'page' ? spec.page ?? unit * 10 : unit;
+      // A single step lands on multiples of the step, as a stepped minute field should.
+      const n = size === 'one' && by > 1 && v % by !== 0 ? (delta > 0 ? Math.ceil(v / by) : Math.floor(v / by)) * by : v + delta * by;
+      v = stepValue(n, 0, { min: lo, max: hi });
+    }
+    values[type] = clamp(v, lo, hi);
+    changed();
+  };
+
+  const offs = nodes.map((node, i) =>
+    listen(node, {
+      beforeinput: (e) => {
+        e.preventDefault();
+        const type = order[i];
+        if (e.inputType.startsWith('delete')) {
+          if (buffers[type].length > 1) {
+            buffers[type] = buffers[type].slice(0, -1);
+            values[type] = Number(buffers[type]);
+          } else if (values[type] != null) {
+            buffers[type] = '';
+            values[type] = null;
+          } else {
+            focusAt(i - 1);
+            return;
+          }
+          changed();
+          return;
+        }
+        let at = i; // several characters at once (an IME, autofill) flow on into the next segments
+        for (const ch of asciiDigits(e.data ?? '')) at = typeChar(at, ch);
+      },
+      // Some virtual keyboards edit through composition, which beforeinput cannot cancel: take the last character and redraw (untested on Android).
+      input: () => {
+        const ch = asciiDigits(node.textContent).slice(-1);
+        show(order[i]);
+        if (ch) typeChar(i, ch);
+      },
+      keydown: (e) => {
+        const along = isRTL(group) ? -1 : 1;
+        const act = {
+          ArrowUp: () => step(i, 1),
+          ArrowDown: () => step(i, -1),
+          PageUp: () => step(i, 1, 'page'),
+          PageDown: () => step(i, -1, 'page'),
+          Home: () => step(i, -1, 'home'),
+          End: () => step(i, 1, 'end'),
+          ArrowRight: () => focusAt(i + along),
+          ArrowLeft: () => focusAt(i - along),
+        }[e.key];
+        if (act) {
+          e.preventDefault();
+          act();
+        } else if (e.key === 'Enter') e.preventDefault();
+      },
+      blur: () => {
+        if (buffers[order[i]]) {
+          finish(order[i]);
+          changed();
+        }
+      },
+    }),
+  );
+  const offPaste = listen(group, {
+    paste: (e) => {
+      const text = e.clipboardData?.getData('text') ?? '';
+      if (!text) return;
+      e.preventDefault();
+      onPaste(text);
+    },
+  });
+
+  return {
+    nodes,
+    values,
+    set(next) {
+      for (const type of order) {
+        values[type] = next?.[type] ?? null;
+        buffers[type] = '';
+      }
+      showAll();
+    },
+    focus(which = 'first') {
+      const i = which === 'empty' ? Math.max(0, order.findIndex((t) => values[t] == null)) : 0;
+      focusAt(i);
+    },
+    destroy() {
+      offs.forEach((off) => off());
+      offPaste();
+    },
+    refresh: showAll,
+  };
+}
+
+/** The clear and calendar buttons share one look. */
+const fieldButton = (kind, label) => h('button', { type: 'button', class: 'sn-dtfield-button', 'data-kind': kind, 'aria-label': label }, svg(ICON[kind]));
+
+/* ── dateField ───────────────────────────────────────────────────────────── */
+
+/**
+ * A segmented date input: day, month and year in the locale's order, so "03/04" can never be
+ * read the wrong way (React Aria), with a calendar in a popover for dates near today.
+ *
+ *   dateField(el, { locale: 'en-GB', labelledBy: 'dob-label', name: 'dob', onChange: (iso, state) => … })
+ *
+ * `onChange(iso | null, { complete, valid, reason })`: reason is 'incomplete', 'invalid' (31 February,
+ * GOV.UK: "must be a real date"), 'before-min', 'after-max', 'disabled' or 'unavailable'. The field
+ * marks itself aria-invalid; the words of the error belong to the form (forms.md).
+ * Paste a whole date in any form parseDate() reads. `picker: false` leaves the calendar out
+ * (a birth date is typed: NN/g). `name` adds a hidden input carrying the ISO value.
+ */
+function dateField(el, {
+  locale = defaultLocale(), value = null, min = null, max = null, isDisabled = null, isUnavailable = null, today = todayISO(),
+  name = null, label = null, labelledBy = null, describedBy = null, placeholders = {}, picker = true, clearable = true,
+  calendar = {}, labels = {}, feedback = defaultFeedback, onChange = () => {},
+} = {}) {
+  const L = { choose: 'Choose date', clear: 'Clear date', empty: 'Empty', dialog: 'Choose date', ...labels };
+  const restore = keep(el, ['role', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid', 'data-invalid']);
+  const ph = { day: 'dd', month: 'mm', year: 'yyyy', ...placeholders };
+  const two = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+  const four = new Intl.NumberFormat(locale, { minimumIntegerDigits: 4, useGrouping: false });
+  const plain = new Intl.NumberFormat(locale, { useGrouping: false });
+  const names = monthNames(locale);
+  const t = parseISODate(today);
+  const specs = {
+    day: { label: fieldName(locale, 'day', 'Day'), min: 1, digits: 2, placeholder: ph.day, start: () => t.day, page: 7, format: (v) => two.format(v),
+      max: (v) => (v.month ? daysInMonth(v.year ?? 2000, v.month) : 31) },
+    month: { label: fieldName(locale, 'month', 'Month'), min: 1, max: 12, digits: 2, placeholder: ph.month, start: () => t.month, page: 3, format: (v) => two.format(v), text: (v) => names[v - 1] },
+    year: { label: fieldName(locale, 'year', 'Year'), min: 1, max: 9999, digits: 4, width: 4.5, placeholder: ph.year, start: () => t.year, page: 10,
+      format: (v) => four.format(v), typed: (s) => plain.format(Number(s)), text: (v) => plain.format(v),
+      complete: (s, v) => (s.length <= 2 ? expandYear(Number(s), t.year) : v) },
+  };
+
+  el.classList.add('sn-dtfield', 'sn-datefield');
+  const group = h('div', { class: 'sn-dtfield-segments', role: 'group', 'aria-label': labelledBy ? null : label ?? fieldName(locale, 'day', 'Date'), 'aria-labelledby': labelledBy, 'aria-describedby': describedBy });
+  el.replaceChildren(group);
+  const layout = fieldLayout(new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC', calendar: 'gregory' }).formatToParts(Date.UTC(2026, 2, 9)), ['day', 'month', 'year']);
+  const say = liveRegion(el);
+
+  let current = null;
+  let lastState = null;
+  let ready = false; // the starting value is not a change
+  const hidden = name ? h('input', { type: 'hidden', name }) : null;
+  if (hidden) el.append(hidden);
+
+  const evaluate = (v) => {
+    const complete = v.day != null && v.month != null && v.year != null;
+    const iso = complete ? checked(v.year, v.month, v.day) : null;
+    const reason = !complete ? (v.day == null && v.month == null && v.year == null ? null : 'incomplete') : !iso ? 'invalid' : dateStatus(iso, { min, max, isDisabled, isUnavailable });
+    const valid = !reason;
+    const show = complete && !valid;
+    group.toggleAttribute('aria-invalid', false);
+    if (show) group.setAttribute('aria-invalid', 'true');
+    el.toggleAttribute('data-invalid', show);
+    el.toggleAttribute('data-filled', v.day != null || v.month != null || v.year != null);
+    const next = valid ? iso : null;
+    const key = `${next}|${reason}`;
+    current = next;
+    if (hidden) hidden.value = next ?? '';
+    if (button) button.setAttribute('aria-label', next ? `${L.choose}, ${formatDate(next, locale, { dateStyle: 'full' })}` : L.choose);
+    if (key !== lastState) {
+      lastState = key;
+      if (ready) onChange(next, { complete, valid, reason });
+    }
+  };
+  const seg = segments(group, layout, specs, {
+    locale, emptyText: L.empty, onInput: evaluate,
+    onPaste: (text) => {
+      const iso = parseDate(text, locale, { referenceYear: t.year });
+      if (!iso) return;
+      setValue(iso);
+      say(formatDate(iso, locale, { dateStyle: 'full' }));
+    },
+  });
+  function setValue(iso) {
+    const p = parseISODate(iso);
+    seg.set(p ? { day: p.day, month: p.month, year: p.year } : null);
+    evaluate(seg.values);
+  }
+
+  let clearButton = null;
+  if (clearable) {
+    clearButton = fieldButton('clear', L.clear);
+    clearButton.addEventListener('click', () => {
+      setValue(null);
+      seg.focus();
+      say(L.empty);
+    });
+    el.append(clearButton);
+  }
+
+  let button = null;
+  let pop = null;
+  let cal = null;
+  if (picker) {
+    button = fieldButton('calendar', L.choose);
+    const panel = h('div', { class: 'sn-cal-panel' });
+    el.append(button, panel);
+    pop = attachPopover(button, panel, el, {
+      label: L.dialog,
+      onOpen: () => {
+        cal ??= calendarGrid(panel, {
+          locale, min, max, isDisabled, isUnavailable, today, feedback, ...calendar, mode: 'single', value: current,
+          onChange: (iso) => {
+            setValue(iso);
+            pop.hide();
+            button.focus();
+          },
+        });
+        cal.value = current;
+        cal.setView(current ?? clampDate(today, min, max));
+        cal.focus();
+      },
+    });
+  }
+  setValue(value);
+  ready = true;
+
+  return {
+    get value() {
+      return current;
+    },
+    set value(iso) {
+      setValue(iso);
+    },
+    /** Mark the field invalid for a reason the form knows (an end before a start). */
+    set invalid(on) {
+      group.toggleAttribute('aria-invalid', false);
+      if (on) group.setAttribute('aria-invalid', 'true');
+      el.toggleAttribute('data-invalid', !!on);
+    },
+    clear() {
+      setValue(null);
+    },
+    focus() {
+      seg.focus('empty');
+    },
+    open() {
+      pop?.show();
+    },
+    close() {
+      pop?.hide();
+    },
+    destroy() {
+      pop?.destroy();
+      cal?.destroy();
+      seg.destroy();
+      restore();
+      el.classList.remove('sn-dtfield', 'sn-datefield');
+    },
+  };
+}
+
+/* ── dateRangePicker ─────────────────────────────────────────────────────── */
+
+/**
+ * A start field, an end field and one popover holding presets beside a two-month calendar
+ * (one month below 640 px). Each preset shows the dates it produces. The calendar closes once
+ * the end is chosen (Carbon) and the months do not move between the two presses (NN/g).
+ *
+ *   dateRangePicker(el, { locale, labelledBy, value: { start, end }, onChange: (range, state) => … })
+ *
+ * `presets`: false for none, or an array of { id, label, start, end }; the default comes from
+ * rangePresets(today). `labels` translates every visible word.
+ */
+function dateRangePicker(el, {
+  locale = defaultLocale(), value = null, min = null, max = null, isDisabled = null, isUnavailable = null, today = todayISO(),
+  labelledBy = null, label = null, names = {}, presets = null, months = 2, labels = {}, feedback = defaultFeedback, onChange = () => {},
+} = {}) {
+  const L = { start: 'Start date', end: 'End date', chooseEnd: 'Choose an end date.', choose: 'Choose dates', dialog: 'Choose dates', presets: 'Quick ranges', custom: 'Custom range', order: 'The end date is before the start date.', ...labels };
+  const restore = keep(el, ['role', 'aria-label', 'aria-labelledby']);
+  const info = weekInfo(locale);
+  // Presets are cut to [min, max] ("This week" becomes week to date when max is today); one wholly outside them is dropped.
+  const list = (presets === false ? [] : presets ?? rangePresets(today, { firstDay: info.firstDay, labels }))
+    .filter((p) => !(min && compareDates(p.end, min) < 0) && !(max && compareDates(p.start, max) > 0))
+    .map((p) => ({ ...p, start: clampDate(p.start, min, max), end: clampDate(p.end, min, max) }));
+  el.classList.add('sn-daterange');
+  el.setAttribute('role', 'group');
+  if (labelledBy) el.setAttribute('aria-labelledby', labelledBy);
+  else el.setAttribute('aria-label', label ?? L.choose);
+
+  const startEl = h('div');
+  const endEl = h('div');
+  const button = fieldButton('calendar', L.choose);
+  const presetBox = h('div', { class: 'sn-presets', role: 'group', 'aria-label': L.presets });
+  const calBox = h('div', { class: 'sn-daterange-calendar' });
+  const summary = h('p', { class: 'sn-daterange-summary', 'aria-live': 'polite' });
+  const panel = h('div', { class: 'sn-cal-panel sn-daterange-panel' }, ...(list.length ? [presetBox] : []), h('div', { class: 'sn-daterange-main' }, calBox, summary));
+  const startLabel = uid('sn-range-start');
+  const endLabel = uid('sn-range-end');
+  const labelled = (id, text, field) => h('div', { class: 'sn-daterange-field' }, h('span', { class: 'sn-daterange-label', id, text }), field);
+  el.replaceChildren(h('div', { class: 'sn-daterange-fields' }, labelled(startLabel, L.start, startEl), h('span', { class: 'sn-daterange-dash', 'aria-hidden': 'true', text: '–' }), labelled(endLabel, L.end, endEl), button), panel);
+
+  let range = normaliseRange(value?.start, value?.end);
+  let quiet = false;
+  const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 639px)') : null;
+  const common = { locale, min, max, isDisabled, isUnavailable, today, feedback, picker: false, clearable: false };
+  const start = dateField(startEl, { ...common, labelledBy: startLabel, name: names.start, value: range.start, onChange: () => fromFields() });
+  const end = dateField(endEl, { ...common, labelledBy: endLabel, name: names.end, value: range.end, onChange: () => fromFields() });
+
+  const presetButtons = list.map((p) => {
+    const b = h('button', { type: 'button', class: 'sn-preset', 'aria-pressed': 'false', 'data-id': p.id },
+      h('span', { class: 'sn-preset-label', text: p.label }), h('span', { class: 'sn-preset-dates', text: formatDateRange(p, locale, { day: 'numeric', month: 'short' }) }));
+    b.addEventListener('click', () => {
+      set(p);
+      cal?.setView(p.start);
+      pop.hide();
+      button.focus();
+    });
+    presetBox.append(b);
+    return b;
+  });
+
+  function reflect() {
+    for (const b of presetButtons) {
+      const p = list.find((x) => x.id === b.dataset.id);
+      b.setAttribute('aria-pressed', String(p.start === range.start && p.end === range.end));
+    }
+    summary.textContent = range.start && range.end ? formatDateRange(range, locale, { dateStyle: 'medium' }) : range.start ? L.chooseEnd : '';
+    button.setAttribute('aria-label', range.start && range.end ? `${L.choose}, ${formatDateRange(range, locale, { dateStyle: 'long' })}` : L.choose);
+  }
+  function set(next, { fromCalendar = false } = {}) {
+    range = { start: next.start ?? null, end: next.end ?? null };
+    quiet = true;
+    start.value = range.start;
+    end.value = range.end;
+    quiet = false;
+    start.invalid = false;
+    end.invalid = false;
+    if (cal && !fromCalendar) cal.value = range;
+    reflect();
+    onChange({ ...range }, { valid: !!(range.start && range.end) });
+  }
+  function fromFields() {
+    if (quiet) return;
+    const s = start.value;
+    const e = end.value;
+    const backwards = s && e && compareDates(s, e) > 0;
+    end.invalid = backwards;
+    range = { start: s, end: backwards ? null : e };
+    if (cal) cal.value = range;
+    reflect();
+    onChange({ ...range }, { valid: !!(s && e && !backwards), reason: backwards ? 'order' : null, message: backwards ? L.order : null });
+  }
+
+  let cal = null;
+  let calMonths = 0;
+  const pop = attachPopover(button, panel, el, {
+    label: L.dialog,
+    onOpen: () => {
+      const want = narrow?.matches ? 1 : months;
+      if (!cal || want !== calMonths) {
+        cal?.destroy();
+        calMonths = want;
+        cal = calendarGrid(calBox, {
+          locale, min, max, isDisabled, isUnavailable, today, feedback, mode: 'range', months: want, value: range, labels,
+          onChange: (r) => {
+            set(r, { fromCalendar: true });
+            if (r.start && r.end) {
+              pop.hide();
+              button.focus();
+            }
+          },
+        });
+      }
+      cal.value = range;
+      cal.setView(range.start ?? clampDate(today, min, max));
+      cal.focus();
+    },
+  });
+  reflect();
+
+  return {
+    get value() {
+      return { ...range };
+    },
+    set value(r) {
+      set(normaliseRange(r?.start, r?.end));
+    },
+    open: () => pop.show(),
+    close: () => pop.hide(),
+    destroy() {
+      pop.destroy();
+      cal?.destroy();
+      start.destroy();
+      end.destroy();
+      restore();
+      el.classList.remove('sn-daterange');
+    },
+  };
+}
+
+/* ── timeField ───────────────────────────────────────────────────────────── */
+
+function clockSetup(locale, cycleOption, seconds) {
+  const cycle = cycleOption === 12 ? 'h12' : cycleOption === 24 ? 'h23' : cycleOption ?? hourCycle(locale);
+  return { cycle, twelve: is12Hour(cycle), order: timeOrder(locale, { cycle, seconds }), periods: dayPeriods(locale) };
+}
+
+/**
+ * Hours, minutes, optional seconds and, on a 12-hour clock, an AM/PM segment, in the locale's
+ * order ('오후 9:30' in Korean puts the period first). The clock follows the locale unless
+ * `hourCycle` is 12 or 24. `minuteStep` sets the arrow step (it should divide 60: Apple HIG).
+ * Typing 'a' or 'p', or the first letter of the locale's own words, sets the period. Paste
+ * reads '9:30pm', '2130', '9p' and the like through parseTime().
+ *
+ *   timeField(el, { locale, labelledBy, minuteStep: 15, onChange: (time) => … })   // 'HH:mm' or null
+ */
+function timeField(el, {
+  locale = defaultLocale(), value = null, hourCycle: cycleOption = null, seconds = false, minuteStep = 1, name = null,
+  label = null, labelledBy = null, describedBy = null, placeholders = {}, clearable = true, labels = {}, onChange = () => {},
+} = {}) {
+  const L = { clear: 'Clear time', empty: 'Empty', ...labels };
+  const restore = keep(el, []);
+  const { cycle, twelve, order, periods } = clockSetup(locale, cycleOption, seconds);
+  const two = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+  const plain = new Intl.NumberFormat(locale, { useGrouping: false });
+  const ph = { hour: '––', minute: '––', second: '––', dayPeriod: '––', ...placeholders };
+  const hourMin = cycle === 'h12' ? 1 : cycle === 'h24' ? 1 : 0;
+  const hourMax = cycle === 'h12' ? 12 : cycle === 'h11' ? 11 : cycle === 'h24' ? 24 : 23;
+  const folded = periods.map(fold);
+  const now = parseISOTime(nowTime()) ?? { hour: 9, minute: 0 };
+  const specs = {
+    hour: { label: fieldName(locale, 'hour', 'Hour'), min: hourMin, max: hourMax, digits: 2, placeholder: ph.hour, page: 3, start: () => displayHour(now.hour, cycle),
+      format: (v) => (twelve ? plain.format(v) : two.format(v)) },
+    minute: { label: fieldName(locale, 'minute', 'Minute'), min: 0, max: 59, digits: 2, step: minuteStep, page: 15, placeholder: ph.minute, start: 0, format: (v) => two.format(v) },
+    second: { label: fieldName(locale, 'second', 'Second'), min: 0, max: 59, digits: 2, page: 15, placeholder: ph.second, start: 0, format: (v) => two.format(v) },
+    dayPeriod: { label: fieldName(locale, 'dayPeriod', 'AM/PM'), min: 0, max: 1, digits: 1, numeric: false, placeholder: ph.dayPeriod, start: () => (now.hour >= 12 ? 1 : 0),
+      width: Math.max(2, ...periods.map((p) => p.length)) + 0.5, format: (v) => periods[v],
+      letters: (ch) => {
+        const c = fold(ch);
+        if (folded[0].startsWith(c) && !folded[1].startsWith(c)) return 0;
+        if (folded[1].startsWith(c) && !folded[0].startsWith(c)) return 1;
+        return c === 'a' ? 0 : c === 'p' ? 1 : null;
+      } },
+  };
+
+  el.classList.add('sn-dtfield', 'sn-timefield');
+  const group = h('div', { class: 'sn-dtfield-segments', role: 'group', 'aria-label': labelledBy ? null : label ?? fieldName(locale, 'hour', 'Time'), 'aria-labelledby': labelledBy, 'aria-describedby': describedBy });
+  el.replaceChildren(group);
+  const parts = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}), hourCycle: cycle, timeZone: 'UTC' }).formatToParts(Date.UTC(2000, 0, 1, 21, 5, 7));
+  let layout = fieldLayout(parts, order);
+  if (twelve && !layout.some((x) => x.type === 'dayPeriod')) layout = [...layout, { literal: ' ' }, { type: 'dayPeriod' }];
+  const hidden = name ? h('input', { type: 'hidden', name }) : null;
+  if (hidden) el.append(hidden);
+  let current = null;
+  let last;
+  let ready = false; // the starting value is not a change
+
+  const evaluate = (v) => {
+    const needed = ['hour', 'minute', ...(seconds ? ['second'] : []), ...(twelve ? ['dayPeriod'] : [])];
+    const complete = needed.every((k) => v[k] != null);
+    const iso = complete ? toISOTime(toHour24(v.hour, cycle, v.dayPeriod ?? 0), v.minute, v.second ?? 0, { seconds }) : null;
+    el.toggleAttribute('data-filled', needed.some((k) => v[k] != null));
+    current = iso;
+    if (hidden) hidden.value = iso ?? '';
+    if (iso !== last) {
+      last = iso;
+      if (ready) onChange(iso, { complete });
+    }
+  };
+  const seg = segments(group, layout, specs, {
+    locale, emptyText: L.empty, onInput: evaluate,
+    onPaste: (text) => {
+      const iso = parseTime(text, locale, { seconds });
+      if (iso) setValue(iso);
+    },
+  });
+  function setValue(iso) {
+    const t = parseISOTime(iso);
+    seg.set(t ? { hour: displayHour(t.hour, cycle), minute: t.minute, second: t.second, dayPeriod: t.hour >= 12 ? 1 : 0 } : null);
+    evaluate(seg.values);
+  }
+  if (clearable) {
+    const clear = fieldButton('clear', L.clear);
+    clear.addEventListener('click', () => {
+      setValue(null);
+      seg.focus();
+    });
+    el.append(clear);
+  }
+  setValue(value);
+  ready = true;
+
+  return {
+    get value() {
+      return current;
+    },
+    set value(iso) {
+      setValue(iso);
+    },
+    clear: () => setValue(null),
+    focus: () => seg.focus('empty'),
+    destroy() {
+      seg.destroy();
+      restore();
+      el.classList.remove('sn-dtfield', 'sn-timefield');
+    },
+  };
+}
+
+/* ── timeWheel ───────────────────────────────────────────────────────────── */
+
+/**
+ * The drum picker: one native scroll-snap column per field, so touch and trackpad keep the
+ * platform's own momentum and every item is a detent. A mouse can drag it too; the release is
+ * projected with physics.js and lands on an item. Each detent ticks through feedback.js.
+ *
+ *   timeWheel(el, { locale, value: '09:30', minuteStep: 5, label: 'Alarm', onChange: (time) => … })
+ *
+ * Semantics: each column is a role="spinbutton" with its value as text, the drum items hidden
+ * from assistive technology. A listbox per column (the other option J names) would make a screen
+ * reader list sixty minutes; a spinbutton says one value and steps. Keys: Up and Down step,
+ * Page Up and Down move five, Home and End go to the ends, digits jump ('4', '45'), A or P sets
+ * the period. Pair it with timeField: a wheel alone is never the only input (selection.md §6).
+ * The curvature is a CSS scroll-driven animation (calendar.css); under reduced motion the drum
+ * is flat and moves without smooth scrolling. Columns stop at their ends; they do not loop.
+ */
+function timeWheel(el, {
+  locale = defaultLocale(), value = '09:00', hourCycle: cycleOption = null, minuteStep = 1, label = null,
+  labels = {}, feedback = defaultFeedback, onChange = () => {},
+} = {}) {
+  const restore = keep(el, ['role', 'aria-label']);
+  const { cycle, twelve, order, periods } = clockSetup(locale, cycleOption, false);
+  const two = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+  const plain = new Intl.NumberFormat(locale, { useGrouping: false });
+  const names = { hour: fieldName(locale, 'hour', 'Hour'), minute: fieldName(locale, 'minute', 'Minute'), dayPeriod: fieldName(locale, 'dayPeriod', 'AM/PM'), ...labels };
+  el.classList.add('sn-wheel');
+  el.setAttribute('role', 'group');
+  el.setAttribute('aria-label', label ?? fieldName(locale, 'hour', 'Time'));
+
+  const hourItems = twelve
+    ? Array.from({ length: 12 }, (_, i) => ({ value: i, shown: displayHour(i, cycle), text: plain.format(displayHour(i, cycle)) }))
+    : Array.from({ length: 24 }, (_, i) => ({ value: i, shown: i, text: two.format(i) }));
+  const minuteItems = Array.from({ length: Math.ceil(60 / minuteStep) }, (_, i) => ({ value: i * minuteStep, shown: i * minuteStep, text: two.format(i * minuteStep) }));
+  const periodItems = periods.map((p, i) => ({ value: i, shown: i, text: p }));
+  const itemsFor = { hour: hourItems, minute: minuteItems, dayPeriod: periodItems };
+
+  const reduced = prefersReducedMotion();
+  const columns = [];
+  const offs = [];
+  let lastTime = null;
+
+  const time = () => {
+    const get = (type) => columns.find((c) => c.type === type);
+    const hour = get('hour').items[get('hour').index].value + (twelve ? get('dayPeriod').index * 12 : 0);
+    return toISOTime(hour, get('minute').items[get('minute').index].value);
+  };
+  let ready = false; // the first placement is not a change
+  const emit = () => {
+    const t = time();
+    if (t === lastTime) return;
+    lastTime = t;
+    if (ready) onChange(t);
+  };
+
+  for (const type of order.filter((t) => t !== 'second')) {
+    const items = itemsFor[type];
+    const col = h('div', {
+      class: 'sn-wheel-col', role: 'spinbutton', tabindex: '0', 'aria-label': names[type], 'data-type': type,
+      'aria-valuemin': items[0].shown, 'aria-valuemax': items[items.length - 1].shown,
+    });
+    const nodes = items.map((it) => h('div', { class: 'sn-wheel-item', 'aria-hidden': 'true', text: it.text }));
+    col.append(...nodes);
+    el.append(col);
+    const c = { type, col, items, nodes, index: 0, shown: -1, frame: 0, timer: 0, typed: '', typedAt: 0 };
+    columns.push(c);
+
+    const itemSize = () => nodes[0].offsetHeight || 36; // layout size: the tilt transform must not shrink it
+    const mark = (i) => {
+      if (i === c.shown) return;
+      if (c.shown >= 0) {
+        nodes[c.shown]?.removeAttribute('data-selected');
+        feedback.play('selection'); // one tick per detent passed
+      }
+      c.shown = i;
+      nodes[i].setAttribute('data-selected', '');
+    };
+    const commit = (i) => {
+      c.index = clamp(i, 0, items.length - 1);
+      col.setAttribute('aria-valuenow', items[c.index].shown);
+      col.setAttribute('aria-valuetext', items[c.index].text);
+      emit();
+    };
+    // A scroll this code started has already committed its value; only one the hand started
+    // (wheel, touch, trackpad, drag) is read back from the position where it stops.
+    c.pending = null;
+    const settle = () => {
+      clearTimeout(c.timer);
+      delete col.dataset.dragging;
+      const index = clamp(Math.round(col.scrollTop / itemSize()), 0, items.length - 1);
+      if (c.pending !== null) {
+        if (index === c.pending) c.pending = null;
+        return;
+      }
+      commit(index);
+    };
+    c.goTo = (i, { animate = true } = {}) => {
+      const target = clamp(i, 0, items.length - 1);
+      const still = Math.abs(col.scrollTop - target * itemSize()) < 1; // no scroll, so no scrollend will come
+      c.pending = still ? null : target;
+      if (still) delete col.dataset.dragging;
+      const smooth = animate && !reduced;
+      col.scrollTo({ top: target * itemSize(), behavior: smooth ? 'smooth' : 'auto' });
+      if (!smooth) mark(target); // a smooth scroll marks each detent as it passes it
+      commit(target);
+    };
+
+    // Passive: reading the position never delays the scroll.
+    const onScroll = () => {
+      if (!c.frame) {
+        c.frame = requestAnimationFrame(() => {
+          c.frame = 0;
+          mark(clamp(Math.round(col.scrollTop / itemSize()), 0, items.length - 1));
+        });
+      }
+      if (!('onscrollend' in col)) {
+        clearTimeout(c.timer);
+        c.timer = setTimeout(() => !drag && settle(), 140);
+      }
+    };
+
+    const keys = (e) => {
+      const move = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+      if (move !== undefined) {
+        e.preventDefault();
+        c.goTo(c.index + move);
+      } else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        c.goTo(e.key === 'Home' ? 0 : items.length - 1);
+      } else if (type === 'dayPeriod' && /^[a-z]$/i.test(e.key)) {
+        const k = fold(e.key);
+        const i = periods.map(fold).findIndex((p) => p.startsWith(k));
+        if (i >= 0 || k === 'a' || k === 'p') c.goTo(i >= 0 ? i : k === 'a' ? 0 : 1);
+      } else if (/^\d$/.test(e.key)) {
+        const at = e.timeStamp;
+        c.typed = at - c.typedAt < 900 ? c.typed + e.key : e.key;
+        c.typedAt = at;
+        const n = Number(c.typed);
+        let best = 0;
+        items.forEach((it, i) => {
+          if (Math.abs(it.shown - n) < Math.abs(items[best].shown - n)) best = i;
+        });
+        c.goTo(best);
+      }
+    };
+
+    // A mouse cannot flick a scroller: drag it by hand, project the release, land on an item.
+    const tracker = new VelocityTracker();
+    let drag = null;
+    const down = (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { y: e.clientY, top: col.scrollTop, moved: false };
+      tracker.reset();
+      tracker.add(col.scrollTop, e.timeStamp);
+      col.setPointerCapture?.(e.pointerId);
+    };
+    const move = (e) => {
+      if (!drag) return;
+      const dy = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(dy) < 4) return;
+      drag.moved = true;
+      col.dataset.dragging = ''; // calendar.css lifts the snap while the hand holds it
+      col.scrollTop = drag.top - dy;
+      tracker.add(col.scrollTop, e.timeStamp);
+    };
+    const up = (e) => {
+      if (!drag) return;
+      const { moved } = drag;
+      drag = null;
+      if (!moved) {
+        const node = e.target.closest?.('.sn-wheel-item');
+        if (node) c.goTo(nodes.indexOf(node));
+        return;
+      }
+      const landing = col.scrollTop + (reduced ? 0 : project(tracker.velocity(e.timeStamp)));
+      c.goTo(Math.round(landing / itemSize()));
+    };
+    const hand = () => {
+      c.pending = null;
+    };
+    offs.push(listen(col, { scroll: onScroll, wheel: hand, touchstart: hand }, { passive: true }));
+    offs.push(listen(col, { scrollend: () => !drag && settle(), keydown: keys, pointerdown: down, pointermove: move, pointerup: up, pointercancel: up }));
+  }
+
+  const setValue = (iso, { animate = false } = {}) => {
+    const t = parseISOTime(iso) ?? { hour: 9, minute: 0 };
+    for (const c of columns) {
+      if (c.type === 'hour') c.goTo(twelve ? t.hour % 12 : t.hour, { animate });
+      if (c.type === 'minute') c.goTo(Math.min(c.items.length - 1, Math.round(t.minute / minuteStep)), { animate });
+      if (c.type === 'dayPeriod') c.goTo(t.hour >= 12 ? 1 : 0, { animate });
+    }
+  };
+  setValue(value); // reads layout once, so the item height is known; the first mark does not tick
+  ready = true;
+
+  return {
+    get value() {
+      return lastTime ?? value;
+    },
+    /** Turn to a time without reporting it back: onChange is for the person's changes. */
+    set value(iso) {
+      ready = false;
+      setValue(iso, { animate: true });
+      ready = true;
+    },
+    destroy() {
+      offs.forEach((off) => off());
+      columns.forEach((c) => cancelAnimationFrame(c.frame));
+      restore();
+      el.classList.remove('sn-wheel');
+    },
+  };
+}
+
+/* ── timeZoneSelect ──────────────────────────────────────────────────────── */
+
+/**
+ * Fill a native <select> with every IANA zone the engine knows, grouped by area, each with its
+ * offset now ('Kolkata (UTC+05:30)'). Native, so type-ahead, the phone's own picker and
+ * assistive technology all work. Values are IANA names, never offsets: an offset changes with
+ * daylight saving and a name does not. Area and city names are the English IANA identifiers.
+ * Where Intl cannot list zones it offers the device's zone and UTC.
+ *
+ *   timeZoneSelect(select, { value: 'Europe/London', onChange: (zone) => … })
+ */
+function timeZoneSelect(select, { value = Intl.DateTimeFormat().resolvedOptions().timeZone, locale = defaultLocale(), at = new Date(), onChange = () => {} } = {}) {
+  const before = [...select.childNodes];
+  const collator = new Intl.Collator(locale);
+  const zones = timeZones();
+  if (value && !zones.includes(value)) zones.push(value);
+  const groups = new Map();
+  const loose = [];
+  for (const zone of zones) {
+    const parts = zone.split('/');
+    const option = h('option', { value: zone, text: `${parts[parts.length - 1].replace(/_/g, ' ')} (${formatOffset(zoneOffset(zone, at))})`, selected: zone === value });
+    if (parts.length === 1) loose.push(option);
+    else {
+      if (!groups.has(parts[0])) groups.set(parts[0], []);
+      groups.get(parts[0]).push(option);
+    }
+  }
+  const byText = (a, b) => collator.compare(a.textContent, b.textContent);
+  const fragment = document.createDocumentFragment();
+  loose.sort(byText).forEach((o) => fragment.append(o));
+  for (const area of [...groups.keys()].sort(collator.compare)) fragment.append(h('optgroup', { label: area }, ...groups.get(area).sort(byText)));
+  select.replaceChildren(fragment);
+  select.value = value;
+  const off = listen(select, { change: () => onChange(select.value) });
+  return {
+    get value() {
+      return select.value;
+    },
+    destroy() {
+      off();
+      select.replaceChildren(...before);
+    },
+  };
+}
+
+return { isLeapYear, daysInMonth, toISODate, parseISODate, toDayNumber, fromDayNumber, dayOfWeek, addDays, addMonths, addYears, compareDates, daysBetween, clampDate, startOfMonth, endOfMonth, startOfWeek, monthsBetween, isoWeek, normaliseRange, inRange, rangeLength, rangeContains, dateStatus, monthGrid, weekInfo, formatDate, formatDateRange, weekdayNames, monthNames, dateOrder, asciiDigits, expandYear, parseDate, parseISOTime, toISOTime, addMinutes, roundMinutes, hourCycle, is12Hour, displayHour, toHour24, dayPeriods, timeOrder, formatTime, parseTime, todayISO, nowTime, zoneOffset, formatOffset, timeZones, rangePresets, typeDigit, stepValue, calendarGrid, dateField, dateRangePicker, timeField, timeWheel, timeZoneSelect };
+})();
+
+      const { calendarGrid, dateField, dateRangePicker, timeField, timeWheel, timeZoneSelect, todayISO, addDays, addMonths, dayOfWeek, formatDate, formatDateRange, formatTime, nowTime, weekInfo } = Calendar;
+      const $ = (s) => document.querySelector(s);
+      const today = todayISO();
+      // Pretend bookings: three dates a week, so the unavailable state can be seen.
+      const booked = new Set(Array.from({ length: 30 }, (_, i) => addDays(today, 2 + i * 3)).filter((d) => dayOfWeek(d) !== 7));
+      const weekend = (iso, locale) => weekInfo(locale).weekend.includes(dayOfWeek(iso));
+
+      let parts = [];
+      let time = '09:30';
+      function build(locale) {
+        parts.forEach((p) => p.destroy());
+        const rtl = (new Intl.Locale(locale).getTextInfo?.() ?? new Intl.Locale(locale).textInfo)?.direction === 'rtl';
+        // Only the components speak the locale; the explanations around them stay in English.
+        for (const host of document.querySelectorAll('.loc')) {
+          host.dir = rtl ? 'rtl' : 'ltr';
+          host.lang = locale;
+        }
+        const full = (iso) => (iso ? formatDate(iso, locale, { dateStyle: 'full' }) : '—');
+
+        const cal = calendarGrid($('#calendar'), {
+          locale, today, value: addDays(today, 1), min: addMonths(today, -12), max: addMonths(today, 12), weekNumbers: matchMedia('(min-width: 420px)').matches,
+          isUnavailable: (d) => booked.has(d),
+          onChange: (iso) => ($('#calendarOut').textContent = `${iso} · ${full(iso)}`),
+        });
+        $('#calendarOut').textContent = `${cal.value} · ${full(cal.value)}`;
+
+        const field = dateField($('#dateField'), {
+          locale, today, labelledBy: 'dueLabel', describedBy: 'dueHint', min: today, max: addMonths(today, 6), name: 'due',
+          isDisabled: (d) => weekend(d, locale),
+          onChange: (iso, state) => ($('#dateOut').textContent = iso ? `${iso} · ${full(iso)}` : state.reason ? `Not yet valid: ${state.reason}` : 'Empty'),
+        });
+        $('#dateOut').textContent = 'Empty';
+
+        const range = dateRangePicker($('#range'), {
+          locale, today, labelledBy: 'rangeLabel', max: today,
+          onChange: (r, state) => ($('#rangeOut').textContent = r.start && r.end ? `${r.start} → ${r.end} · ${formatDateRange(r, locale, { dateStyle: 'medium' })}` : state.message ?? 'Choose a start and an end'),
+        });
+        $('#rangeOut').textContent = 'Choose a start and an end';
+
+        const show = (t) => ($('#timeOut').textContent = t ? `${t} · ${formatTime(t, locale)}` : 'Empty');
+        let wheel = null;
+        const tf = timeField($('#timeField'), { locale, labelledBy: 'alarmLabel', minuteStep: 5, value: time, onChange: (t) => { if (t) { time = t; wheel.value = t; } show(t); } });
+        wheel = timeWheel($('#timeWheel'), { locale, minuteStep: 5, value: time, label: 'Reminder time, wheel', onChange: (t) => { time = t; tf.value = t; show(t); } });
+        show(time);
+
+        const zoneOut = (z) => ($('#zoneOut').textContent = `${z} · ${nowTime(z)} there now · today is ${formatDate(todayISO(z), locale, { dateStyle: 'medium' })}`);
+        const zone = timeZoneSelect($('#zone'), { locale, onChange: zoneOut });
+        zoneOut(zone.value);
+
+        parts = [cal, field, range, tf, wheel, zone];
+      }
+
+      const locale = $('#locale');
+      const preferred = navigator.languages.find((l) => [...locale.options].some((o) => o.value === l));
+      if (preferred) locale.value = preferred;
+      locale.addEventListener('change', () => build(locale.value));
+      build(locale.value);
+
+      for (const input of document.querySelectorAll('input[name="theme"]')) {
+        input.addEventListener('change', () => {
+          if (input.value === 'auto') document.documentElement.removeAttribute('data-theme');
+          else document.documentElement.dataset.theme = input.value;
+        });
+      }
+    </script>
+  </body>
+</html>

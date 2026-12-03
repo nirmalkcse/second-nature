@@ -1,0 +1,3 @@
+/* Not valid CSS: the first block never closes. Nothing here may be edited. */
+.a { color: #999; background: #fff; transition: all 1s;
+.b { padding: 13px; outline: none }

@@ -1,0 +1,43 @@
+# Tests, generated-file freshness and the package contents, on every push and pull request.
+# Zero dependencies: there is nothing to install, so no lockfile and no cache.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Tests
+        run: npm test
+      - name: Generated files are up to date
+        run: npm run adapters:check
+      - name: Package contents
+        run: npm pack --dry-run
+      - name: The command line runs from its bin entry
+        shell: bash
+        run: |
+          node bin/sn.mjs --version
+          node bin/sn.mjs palette "#D11F41" --json > /dev/null
+          NO_COLOR=1 node bin/sn.mjs doctor

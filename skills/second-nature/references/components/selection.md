@@ -4,6 +4,8 @@
 
 [components.md §2](../components.md) says which selection control fits a situation; this file builds the one chosen. Press and drag behaviour come from [feedback.md](../feedback.md) and [gestures.md](../gestures.md), and the sibling encyclopedias are [actions.md](actions.md) and [forms.md](forms.md), which holds labels, hints, errors and validation for every control here. Not covered: the popover and dialog surfaces these controls open in ([overlays.md](overlays.md)).
 
+**Goes further:** [dates-times](dates-times.md) (date, range and time pickers in depth).
+
 ## Contents
 
 1. How to read an entry

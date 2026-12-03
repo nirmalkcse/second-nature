@@ -4,6 +4,8 @@
 
 [flows.md §10](flows.md) lists the measures of a flow, [critique.md](critique.md) covers expert judgement, and [navigation.md §16](navigation.md) the structure tests (card sort, tree test, first click). This file is the general method: choosing, running, analysing and reporting. [psychology.md](psychology.md) holds the evidence behind the design laws and [accessibility.md](accessibility.md) the standards. Not covered: market research, pricing studies and legal compliance.
 
+**Goes further:** [methods](methods.md) (the method toolbox) · [quantitative-ux](quantitative-ux.md) (sample sizes and statistics) · [canon/interaction-cognition](canon/interaction-cognition.md) (landmark papers, verified).
+
 ## Contents
 
 1. Choosing a method by the question
@@ -142,7 +144,7 @@ NN/g recommends five participants for a typical qualitative study of one user gr
 | --- | --- | --- |
 | **SUS** (System Usability Scale, Brooke 1996) | 10 statements, 5-point agreement | Odd items: response minus 1. Even items: 5 minus response. Sum, times 2.5, for 0 to 100. The average across about 500 studies is 68; above 80.3 is the top 10% (an "A") and below 51 the bottom 15% ("F") (MeasuringU). It is not a percentage |
 | **SEQ** (Single Ease Question) | One item after a task: "Overall, how difficult or easy was the task?", 7 points | The average is about 5.5 (Sauro; the figure used in [flows.md §10](flows.md)) |
-| **UMUX-Lite** | Two 7-point items on whether the product meets requirements and is easy to use | Can be mapped to SUS-like scores; short enough for a product (from memory) |
+| **UMUX-Lite** | Two 7-point items on whether the product meets requirements and is easy to use | Short enough for a product; score it on a 0 to 100 scale ([quantitative-ux.md](quantitative-ux.md) has the scoring and its sources) |
 | **NPS** | "How likely are you to recommend…", 0 to 10; promoters 9 to 10 minus detractors 0 to 6 | See critique below |
 | **CSAT** | "How satisfied were you with…", often 1 to 5 | Share answering 4 or 5; tied to a moment, not a product |
 
@@ -184,7 +186,7 @@ A controlled experiment (A/B test) randomly assigns people to variants and compa
 - **Hypothesis in one sentence:** "Replacing the five-step form with a single page will raise completion rate because it removes three transitions."
 - **One primary metric,** chosen before the test, that the change is meant to move. Add **guardrail metrics** that must not get worse: errors, load time, support contacts, refunds, accessibility complaints.
 - **Randomise by person,** not by session or page view, so a person sees one variant.
-- **Sample size and power.** Choose the smallest effect worth acting on (the minimum detectable effect), the baseline rate and the variance, and compute n before starting. A rule of thumb for 80% power and a 5% significance level is n ≈ 16σ² / δ² per variant, where σ² is the variance and δ the difference to detect (Kohavi et al.; van Belle; from memory). Detecting a 1% relative change on a small rate needs many thousands per variant.
+- **Sample size and power.** Choose the smallest effect worth acting on (the minimum detectable effect), the baseline rate and the variance, and compute n before starting. A rule of thumb for 80% power and a 5% significance level is n ≈ 16σ² / δ² per variant, where σ² is the variance and δ the difference to detect (van Belle, *Statistical Rules of Thumb*; Kohavi et al.; worked through in [quantitative-ux.md](quantitative-ux.md)). Detecting a 1% relative change on a small rate needs many thousands per variant.
 - **Run whole weeks,** at least one, to cover the weekly cycle, and until the planned size.
 
 **Where tests go wrong**

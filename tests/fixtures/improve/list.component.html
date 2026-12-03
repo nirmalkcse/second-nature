@@ -1,0 +1,9 @@
+<ul class="list">
+  @for (item of items; track item.id) {
+    <li class="px-[11px] text-stone-400 bg-white" [class.active]="item.id === selected">{{ item.name }}</li>
+  }
+  @if (items.length < 1) {
+    <li class="empty" (click)="reload()">Nothing here yet</li>
+  }
+</ul>
+<input [(ngModel)]="query" placeholder="Filter">

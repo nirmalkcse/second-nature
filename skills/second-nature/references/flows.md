@@ -4,7 +4,7 @@
 
 A beautiful screen in the wrong place in a flow is wasted. This file is how to derive the flow, write it down, and apply what is known about the common ones.
 
-**Goes further:** [guidance](guidance.md) (pacing one decision at a time) · [navigation](navigation.md) (structure and wayfinding) · [screens/product](screens/product.md) (what goes on each screen) · [screens/commerce](screens/commerce.md) (checkout and its evidence) · [ai-interfaces](ai-interfaces.md) (flows with a model in them) · [research](research.md) (finding out whether it works).
+**Goes further:** [guidance](guidance.md) (pacing one decision at a time) · [navigation](navigation.md) (structure and wayfinding) · [screens/product](screens/product.md) (what goes on each screen) · [screens/commerce](screens/commerce.md) (checkout and its evidence) · [ai-interfaces](ai-interfaces.md) (flows with a model in them) · [research](research.md) (finding out whether it works) · [disciplines/service](disciplines/service.md) (the service behind the flow) · [responsibility/ethics](responsibility/ethics.md) (deceptive patterns and the regulators) · [responsibility/privacy-security](responsibility/privacy-security.md) (consent and sign-in done right).
 
 ## Contents
 

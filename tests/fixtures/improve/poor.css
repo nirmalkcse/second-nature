@@ -1,0 +1,64 @@
+/* A deliberately poor stylesheet. Every block is something improve.mjs should catch. */
+body {
+  font-family: Inter, sans-serif;
+  background: #ffffff;
+  color: #333;
+  line-height: 1.2;
+}
+
+.badge {
+  background: #6366f1;
+  color: #ffffff;
+  padding: 3px 9px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.muted {
+  color: #a3a3a3;
+  background-color: #fafafa;
+}
+
+.btn {
+  display: inline-flex;
+  padding: 13px 22px;
+  border-radius: 7px;
+  background: #4f46e5;
+  color: #fff;
+  transition: all .25s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+}
+.btn:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+}
+.btn:focus { outline: none; }
+
+.icon-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.card {
+  padding: 18px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  transition: height .3s;
+}
+.card-title { font-size: 22px; color: #111; }
+.text-body { color: #333333; }
+.text-soft { color: #343434; }
+
+.article p {
+  max-width: 960px;
+  font-size: 14px;
+}
+
+.modal { z-index: 9999; border-radius: 16px; box-shadow: 0 20px 25px rgba(0, 0, 0, .2); }
+.toast { z-index: 99999; border-radius: 10px; box-shadow: 0 10px 15px rgba(0, 0, 0, .1); animation: slide-in .4s ease-out; }
+@keyframes slide-in { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.footer { color: #999999; font-size: 12px; }

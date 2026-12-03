@@ -4,7 +4,7 @@
 
 A mark is the smallest piece of design a product has and the one seen most. It has its own rules, and most of them are about what happens at 16 pixels. `scripts/mark.mjs` draws the construction grids and checks an SVG against the rules here.
 
-**Goes further:** [shape](shape.md) (generated shapes for marks and systems) · [directions](directions.md) (the identity around the mark) · [imagery](imagery.md) (icons, illustration and photography in use).
+**Goes further:** [shape](shape.md) (generated shapes for marks and systems) · [directions](directions.md) (the identity around the mark) · [imagery](imagery.md) (icons, illustration and photography in use) · [media/brand-guidelines](media/brand-guidelines.md) (the brand book around the mark) · [foundations/brand-strategy](foundations/brand-strategy.md) (the strategy a mark serves) · [disciplines/type-design](disciplines/type-design.md) (logotype lettering and type licensing) · [media/illustration](media/illustration.md) (icon sets and pictograms) · [media/print-production](media/print-production.md) (print values for the mark).
 
 ## Contents
 
@@ -93,7 +93,7 @@ Grids give consistency; the eye gives the final answer. Where they disagree, the
 
 - **Build from few elements:** one stroke weight, one or two radii, a small set of angles (45°, 60°, 90°). Repetition of the same curve is what makes a mark feel inevitable.
 - **Keylines.** A square, a circle and two rectangles of equal visual weight inside the canvas. A square mark fills the square; a round one fills the larger circle; a wide one the wide rectangle. That way a set of different shapes looks one size. `node scripts/mark.mjs grid` draws them.
-- **Overshoot.** Round and pointed shapes extend 1–3% past the lines flat shapes sit on, or they look small.
+- **Overshoot.** Round and pointed shapes extend past the lines flat shapes sit on, commonly about 1–3% of the height (convention; type designers often cite up to about 2%), or they look small.
 - **Optical centre.** Centre by visual mass, not by bounding box. A triangle sits toward its point; a lone shape sits slightly above centre.
 - **Stroke contrast.** Horizontal strokes look heavier than vertical ones of the same width: thin them slightly. Curves look thinner than straights: thicken slightly.
 - **Joins.** Where strokes meet at a sharp angle, ink gathers visually. Open the join a little (an ink trap) for small sizes.

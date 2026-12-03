@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "about": "Six one-word starting points. Each sets the accent and how it is used, the neutral tint, the type pairing, the radius scale, density, the spring and the motion character, as --sn-* overrides on top of tokens.css. Type uses system stacks only, so nothing needs a download or a licence; for a named typeface, open the direction each preset is based on (sn direction show <id>). Every accent passes the palette checks in assets/color.js in light and dark (tested in tests/api.test.mjs).",
+  "presets": {
+    "calm": {
+      "name": "Calm",
+      "inOneLine": "A tool that gets out of the way: one muted accent, soft surfaces, nothing that moves unprompted.",
+      "direction": "calm-utility",
+      "accent": "oklch(0.52 0.09 205)",
+      "accentStrategy": "One low-chroma accent, kept for the single thing a person can act on in each view.",
+      "neutralChroma": 0.008,
+      "type": { "pairing": "System sans for display and text; one family, weight carries the hierarchy.", "display": "system", "text": "system" },
+      "radius": "medium: 6, 8, 10, 14, 18, 24 px",
+      "density": "medium: the 4 pt space scale as shipped; groups separated by space before lines",
+      "spring": { "preset": "swift", "duration": 0.3, "bounce": 0 },
+      "motion": "Short, damped, and only on change. Fades and small slides; nothing overshoots.",
+      "rationale": "Bounce 0 because nothing pushed these surfaces, and overshoot belongs only where the person supplied the energy (SKILL.md, Bounce or not); a muted accent keeps one colour meaning 'act here' (SKILL.md, the floor). Based on the calm-utility direction.",
+      "tokens": {
+        "--sn-radius-xs": "6px", "--sn-radius-sm": "8px", "--sn-radius-md": "10px", "--sn-radius-lg": "14px", "--sn-radius-xl": "18px", "--sn-radius-2xl": "24px",
+        "--sn-dur-base": "200ms"
+      }
+    },
+    "precise": {
+      "name": "Precise",
+      "inOneLine": "Exactness as the promise: a strict grid, small radii, tabular figures and a single signal colour.",
+      "direction": "swiss-grid",
+      "accent": "oklch(0.5 0.17 262)",
+      "accentStrategy": "One saturated signal colour, used as a signal only: the primary action and the current state.",
+      "neutralChroma": 0.004,
+      "type": { "pairing": "System grotesque with tight display tracking; monospace for figures and code.", "display": "system", "text": "system", "mono": "system-mono" },
+      "radius": "small: 2, 3, 4, 6, 8, 10 px",
+      "density": "medium, held by alignment: an 8 px rhythm and visible columns",
+      "spring": { "preset": "swift", "duration": 0.25, "bounce": 0 },
+      "motion": "Things slide along grid lines and stop; no overshoot, no decoration.",
+      "rationale": "Small radii and no overshoot let alignment carry the structure, which is the systematic kind in assets/directions.json (swiss-grid); tabular figures stop changing numbers from jittering (SKILL.md, the tells).",
+      "tokens": {
+        "--sn-radius-xs": "2px", "--sn-radius-sm": "3px", "--sn-radius-md": "4px", "--sn-radius-lg": "6px", "--sn-radius-xl": "8px", "--sn-radius-2xl": "10px",
+        "--sn-tracking-display": "-0.03em",
+        "--sn-dur-base": "180ms"
+      }
+    },
+    "editorial": {
+      "name": "Editorial",
+      "inOneLine": "Reading first: a serif that holds long text, a capped measure, rules instead of cards.",
+      "direction": "broadsheet",
+      "accent": "oklch(0.45 0.16 28)",
+      "accentStrategy": "A deep ink red for links and the one action; images, not colour, carry the page.",
+      "neutralChroma": 0.008,
+      "type": { "pairing": "Serif display over a system sans for interface text; the serif carries the voice.", "display": "system-serif", "text": "system" },
+      "radius": "almost none: 0, 2, 2, 2, 4, 4 px",
+      "density": "dense in text, generous in margins: body at 1.125 rem on a 62 ch measure",
+      "spring": { "preset": "smooth", "duration": 0.5, "bounce": 0 },
+      "motion": "Slow, still reveals: a photograph settles; text never slides.",
+      "rationale": "The measure stays inside 45 to 75 characters and leading opens for long reading (SKILL.md, numbers that matter); near-square corners and rules follow the broadsheet direction, where structure is composed rather than boxed.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "2px", "--sn-radius-md": "2px", "--sn-radius-lg": "2px", "--sn-radius-xl": "4px", "--sn-radius-2xl": "4px",
+        "--sn-measure": "62ch", "--sn-leading-body": "1.55", "--sn-text-body": "1.125rem", "--sn-tracking-display": "-0.025em",
+        "--sn-dur-base": "280ms"
+      }
+    },
+    "playful": {
+      "name": "Playful",
+      "inOneLine": "Surfaces that feel pressable: large concentric radii, a rounded face, and a little spring earned by touch.",
+      "direction": "soft-tactile",
+      "accent": "oklch(0.55 0.22 330)",
+      "accentStrategy": "One bright accent for the primary action; secondary colour lives in illustration, never in controls.",
+      "neutralChroma": 0.012,
+      "type": { "pairing": "Rounded system face for display, system sans for text.", "display": "system-rounded", "text": "system" },
+      "radius": "large: 10, 14, 18, 26, 34, 44 px; nested radii concentric",
+      "density": "low to medium: 48 px hit areas and generous padding",
+      "spring": { "preset": "release", "duration": 0.4, "bounce": 0.2 },
+      "motion": "Presses sink and return with a small overshoot; the bounce comes from the person's input, never from decoration.",
+      "rationale": "Bounce stays at 0.2, inside the 0.15 to 0.3 band the library allows after a gesture and under the 0.4 point where it reads as a toy (SKILL.md, numbers that matter); radii and hit size follow the soft-tactile direction.",
+      "tokens": {
+        "--sn-radius-xs": "10px", "--sn-radius-sm": "14px", "--sn-radius-md": "18px", "--sn-radius-lg": "26px", "--sn-radius-xl": "34px", "--sn-radius-2xl": "44px",
+        "--sn-hit": "48px"
+      }
+    },
+    "luxury": {
+      "name": "Luxury",
+      "inOneLine": "Vast space, small precise type, near-monochrome, and motion slow enough to feel unhurried.",
+      "direction": "luxury-minimal",
+      "accent": "oklch(0.45 0.05 60)",
+      "accentStrategy": "A near-neutral bronze, used so sparingly that the one accented thing is the event.",
+      "neutralChroma": 0.004,
+      "type": { "pairing": "High-contrast serif display, small system sans for text, wide-tracked captions.", "display": "system-serif", "text": "system" },
+      "radius": "hairline: 0, 0, 1, 2, 2, 2 px",
+      "density": "very low: space is the material",
+      "spring": { "preset": "smooth", "duration": 0.7, "bounce": 0 },
+      "motion": "Long, damped fades and slides; nothing is quick and nothing overshoots.",
+      "rationale": "Restraint is the signal: fewer, quieter elements and one accent (references/premium.md, section 1); the slow, damped motion and hairline corners follow the luxury-minimal direction.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "1px", "--sn-radius-lg": "2px", "--sn-radius-xl": "2px", "--sn-radius-2xl": "2px",
+        "--sn-tracking-display": "-0.01em", "--sn-tracking-caption": "0.14em",
+        "--sn-dur-base": "360ms", "--sn-dur-slow": "600ms", "--sn-dur-slower": "900ms"
+      }
+    },
+    "utility": {
+      "name": "Utility",
+      "inOneLine": "Information density for people who use it all day: compact rows, quiet chrome, data as the main event.",
+      "direction": "scientific-plate",
+      "accent": "oklch(0.5 0.13 250)",
+      "accentStrategy": "A dependable blue for actions and selection; status colours carry meaning and nothing else.",
+      "neutralChroma": 0.006,
+      "type": { "pairing": "System sans for everything, monospace with tabular figures for numbers.", "display": "system", "text": "system", "mono": "system-mono" },
+      "radius": "small: 4, 5, 6, 8, 10, 12 px",
+      "density": "high: tighter body leading, the smaller steps of the space scale inside groups",
+      "spring": { "preset": "micro", "duration": 0.2, "bounce": 0 },
+      "motion": "Almost none: 120 ms or less, colour and opacity only, because this is seen many times a day.",
+      "rationale": "Motion on what is seen many times a day is latency, so it stays at or under 120 ms in colour and opacity (SKILL.md, Should this animate); dense layouts still keep 44 pt hit areas (the floor).",
+      "tokens": {
+        "--sn-radius-xs": "4px", "--sn-radius-sm": "5px", "--sn-radius-md": "6px", "--sn-radius-lg": "8px", "--sn-radius-xl": "10px", "--sn-radius-2xl": "12px",
+        "--sn-leading-body": "1.4", "--sn-text-body": "1rem",
+        "--sn-dur-base": "120ms", "--sn-dur-fast": "100ms"
+      }
+    }
+  }
+}

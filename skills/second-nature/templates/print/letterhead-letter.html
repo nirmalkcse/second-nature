@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en-US" data-format="letter" data-output="trim" data-content="letter" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterhead US Letter · Marrow Lane Bindery</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the colours and the fonts. The letter itself is
+     written in the two <div class="body"> blocks further down: page 1 and
+     the continuation sheet. A red outline on screen means it no longer fits.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'letter',
+  output: 'trim',     // 'trim' for letters printed in the office · 'bleed' or 'marks' for the printer
+  content: 'letter',  // 'letter' prints the whole letter · 'blank' prints the stationery only, for the press
+};
+const TEXT = {
+  studio: 'Marrow Lane Bindery',
+  contact: ['210 Ferry Street, Suite 3', 'Portland, ME 04101', '(207) 555-0143', 'studio@marrowlane.example', 'marrowlane.example'],
+  returnLine: 'Marrow Lane Bindery, 210 Ferry Street, Suite 3, Portland, ME 04101',
+  recipient: ['Dr. Ilse Brandauer', 'Special Collections', 'Kingsmead College Library', '1400 College Avenue', 'Burlington, VT 05401'],
+  yourRef: 'SC/2026/118',
+  ourRef: 'MLB-0417',
+  date: 'December 3, 2026',
+  footer: ['Marrow Lane Bindery LLC', 'Book conservation and fine binding since 2011'],
+};
+</script>
+<style>
+:root {
+  --ink: #000;            /* text under 12 pt: black, so it can become 100% K */
+  --accent: #7b2d26;      /* madder brown, the bookcloth colour */
+  --quiet: #5c5c5c;       /* secondary text: references, footer */
+  --stock: #fbfaf7;       /* screen preview only: an uncoated 24 lb bond */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  HOW TO PRINT (tested in Chrome 158 on Windows, December 2026)
+  Chrome or Edge: Print (Ctrl/Cmd+P) → Destination "Save as PDF" → More
+  settings → Margins "None", "Background graphics" on. The page size comes
+  from this file; Chrome rounds it to whole points (within 0.05 mm).
+  Firefox: Print → Save to PDF → Margins "None", "Print backgrounds" on,
+  "Print headers and footers" off (untested in Firefox).
+  Headless, from a terminal (on Windows, the full path to chrome.exe):
+    chrome --headless --no-pdf-header-footer --print-to-pdf=C:\full\path\letter.pdf "file:///C:/full/path/to/letterhead-letter.html?content=blank&output=marks"
+  Give --print-to-pdf an absolute path: a bare file name failed with
+  "Access is denied" in testing. The query string overrides SETTINGS, so
+  one file prints every variant.
+
+  COLOUR. Browsers write RGB PDFs. A press wants CMYK or named spot colours,
+  so convert the PDF to the printer's output profile before sending it, and
+  check in the output preview that black text under 12 pt came out as 100% K:
+  references/media/print-production.md, sections 3 to 5 and 14.
+
+  BLEED AND MARKS. CSS Paged Media defines `bleed` and `marks` for @page. As
+  of December 2026 Chromium and Firefox ignore both, so this file builds the
+  bleed into the page size instead (output 'bleed' and 'marks'). Paged-media
+  engines (Prince, WeasyPrint) read them: set output 'trim' and uncomment the
+  two lines in the first @page rule (untested here).
+
+  ACCESSIBLE PDF. Chrome writes a tagged PDF with the document language and
+  the <title> as its title, and real headings become heading tags. The press
+  file and the accessible file are usually two exports: references/media/
+  documents.md, section 11.
+
+  FONTS. The stacks name fonts that ship with Windows, macOS and Linux. The
+  PDF embeds whichever one the machine has, so output differs between
+  machines: install one licensed family and name it first for a controlled
+  result, and check its licence allows embedding for print. Nothing printed
+  uses system-ui: on Apple devices it is San Francisco, licensed for Apple
+  platform interfaces only.
+-->
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Copied from ../../assets/tokens.css so the file stands alone. Only what
+   paper uses: spacing, tracking and the light colours, flattened from
+   translucent black to the solid greys they make on white, because a press
+   PDF has its transparency flattened anyway. --sn-font is used by the screen
+   toolbar only: system-ui resolves to San Francisco on Apple devices, and
+   that licence does not cover print, so nothing printed uses it. */
+:root {
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-radius-sm: 10px;
+  --sn-radius-full: 9999px;
+  --sn-label: #1f1f1f;     /* rgb(0 0 0 / 0.88) on white */
+  --sn-label-2: #525252;   /* rgb(0 0 0 / 0.68) on white */
+  --sn-label-3: #707070;   /* rgb(0 0 0 / 0.56) on white */
+  --sn-separator: #e6e6e6; /* rgb(0 0 0 / 0.1) on white */
+  --sn-bg: #fff;
+  --sn-accent: oklch(0.55 0.2 257);
+  --sn-on-accent: #fff;
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-display: -0.022em;
+  --sn-shadow-2: 0 1px 2px oklch(0.25 0.03 257 / 0.052), 0 6px 16px oklch(0.25 0.03 257 / 0.104);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* ── Format ─────────────────────────────────────────────────────────────
+   US Letter, 8.5 × 11 in. Nothing bleeds: office printers cannot reach the
+   outer 4–5 mm (stationery-occasions.md, section 3), so one file serves the
+   office and the press. */
+@page {
+  size: 8.5in 11in;
+  margin: 0;
+  /* bleed: 0.125in;  Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page letter-bleed { size: 8.75in 11.25in; margin: 0; }
+@page letter-marks { size: 9.5in 12in; margin: 0; }
+[data-format='letter'] { --trim-w: 8.5in; --trim-h: 11in; --bleed: 0.125in; --slug: 0.375in; --safe: 0.1875in; }
+[data-output='bleed'] .sheet { page: letter-bleed; }
+[data-output='marks'] .sheet { page: letter-marks; }
+
+/* ── Print core: identical in every template ───────────────────────────
+   .sheet  one physical page: the trim plus whatever the output adds
+   .trim   the cut. Positions inside it are measured from the trim.
+   .bleed  art that runs off the edge: reaches one bleed past the trim
+   .safe   where text and marks live, inset from the trim by --safe
+   .fold   a fold line at --at from the trim's left (.v) or top (.h) */
+html {
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: #fff;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+.sheet {
+  --off: var(--bleed);
+  position: relative;
+  width: calc(var(--trim-w) + 2 * var(--off));
+  height: calc(var(--trim-h) + 2 * var(--off));
+  overflow: hidden;
+  background: #fff;
+}
+[data-output='trim'] .sheet { --off: 0mm; }
+[data-output='marks'] .sheet { --off: calc(var(--bleed) + var(--slug)); }
+.sheet-wrap + .sheet-wrap .sheet { break-before: page; }
+.trim { position: absolute; inset: var(--off); }
+.bleed { position: absolute; inset: calc(-1 * var(--bleed)); }
+.safe { position: absolute; inset: var(--safe); }
+
+/* Crop and fold marks: 0.25 pt, starting one bleed outside the trim
+   (Tradeprint offsets them 3 mm), only for output 'marks'. The script adds
+   them to every sheet. Browsers cannot draw registration colour, so they
+   print in black only. */
+.crop, .slug { display: none; }
+[data-output='marks'] .crop,
+[data-output='marks'] .slug { display: block; }
+.crop { position: absolute; width: 0; height: 0; z-index: 3; }
+.crop::before, .crop::after { content: ''; position: absolute; background: #000; }
+.crop::before { width: 5mm; height: 0.25pt; margin-top: -0.125pt; }
+.crop::after { width: 0.25pt; height: 5mm; margin-left: -0.125pt; }
+.crop.tl { top: 0; left: 0; }
+.crop.tr { top: 0; left: 100%; }
+.crop.bl { top: 100%; left: 0; }
+.crop.br { top: 100%; left: 100%; }
+.crop.tl::before, .crop.bl::before { right: var(--bleed); }
+.crop.tr::before, .crop.br::before { left: var(--bleed); }
+.crop.tl::after, .crop.tr::after { bottom: var(--bleed); }
+.crop.bl::after, .crop.br::after { top: var(--bleed); }
+.fold { position: absolute; z-index: 3; pointer-events: none; }
+.fold.v { top: 0; bottom: 0; left: var(--at); width: 0; }
+.fold.h { left: 0; right: 0; top: var(--at); height: 0; }
+.fold::before, .fold::after { content: ''; position: absolute; display: none; }
+[data-output='marks'] .fold::before,
+[data-output='marks'] .fold::after { display: block; }
+.fold.v::before, .fold.v::after { height: 5mm; border-left: 0.25pt dashed #000; }
+.fold.v::before { bottom: calc(100% + var(--bleed)); }
+.fold.v::after { top: calc(100% + var(--bleed)); }
+.fold.h::before, .fold.h::after { width: 5mm; border-top: 0.25pt dashed #000; }
+.fold.h::before { right: calc(100% + var(--bleed)); }
+.fold.h::after { left: calc(100% + var(--bleed)); }
+.slug {
+  position: absolute;
+  left: 2.5mm;
+  top: calc(100% + var(--bleed) + 1mm);
+  font: 5.5pt/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: #000;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* ── Screen only: pasteboard, guides, toolbar ─────────────────────────── */
+@media screen {
+  html { background: #e8e6e1; }
+  body { min-height: 100dvh; font-family: var(--sn-font); }
+  .sheets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--sn-space-8);
+    padding: var(--sn-space-8) var(--sn-space-4) 64px;
+  }
+  /* The script sets --preview-zoom so the widest sheet fits the window, up to --preview-max. */
+  .sheet-wrap { display: grid; gap: var(--sn-space-2); zoom: var(--preview-zoom, 1); }
+  .sheet-label { font: 500 9px/1.3 var(--sn-font); color: var(--sn-label-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  .sheet { background: var(--stock); box-shadow: var(--sn-shadow-2); font-family: var(--font-text); }
+  [data-guides='on'] .trim { outline: 0.5px solid rgb(0 0 0 / 0.7); }
+  [data-guides='on'] .trim::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--off));
+    border: var(--off) solid rgb(232 230 225 / 0.62); /* veils what the knife cuts away */
+    pointer-events: none;
+    z-index: 2;
+  }
+  [data-guides='on'] .safe { outline: 0.5px dashed #c2379a; }
+  [data-guides='on'] .fold.v { border-left: 0.75px dashed #0a84c6; }
+  [data-guides='on'] .fold.h { border-top: 0.75px dashed #0a84c6; }
+  [data-overflow] { outline: 1.5px solid #d0021b !important; outline-offset: -1px; }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sn-space-3) var(--sn-space-6);
+    padding: var(--sn-space-3) var(--sn-space-4);
+    background: rgb(255 255 255 / 0.94);
+    border-bottom: 1px solid var(--sn-separator);
+    font: 14px/1.35 var(--sn-font);
+    color: var(--sn-label);
+  }
+  .toolbar strong { font-weight: 600; }
+  .toolbar fieldset { display: flex; align-items: center; gap: var(--sn-space-2); margin: 0; padding: 0; border: 0; }
+  .toolbar legend { float: left; margin-right: var(--sn-space-2); color: var(--sn-label-2); }
+  .seg { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: 18px; background: #ececee; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; font-size: 16px; cursor: pointer; }
+  .seg span { display: block; padding: 6px 12px; border-radius: var(--sn-radius-full); color: var(--sn-label-2); white-space: nowrap; }
+  .seg input:checked + span { background: #fff; color: var(--sn-label); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+  .seg input:focus-visible + span,
+  .toolbar button:focus-visible,
+  .toolbar .check input:focus-visible { outline: 2px solid var(--sn-accent); outline-offset: 2px; }
+  .toolbar .check { display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--sn-accent); font-size: 16px; }
+  .toolbar button {
+    min-height: 36px;
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-label);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .toolbar button:active { transform: scale(0.97); }
+  .toolbar .note { flex-basis: 100%; max-width: 110ch; color: var(--sn-label-2); font-size: 13px; }
+  .toolbar .note a { text-decoration: underline; }
+  .toolbar [role='status']:empty { display: none; }
+  .toolbar [role='status'] { color: #b0001a; font-weight: 600; }
+}
+@media print {
+  .toolbar, .sheet-label { display: none; }
+  html, body { background: none; }
+}
+
+/* ── The letter ─────────────────────────────────────────────────────────
+   For a #10 window envelope (4.125 × 9.5 in). The US has no layout
+   standard and windows vary by maker (stationery-occasions.md, section 3).
+   This layout assumes a common window of 4.5 × 1.125 in, 0.875 in from the
+   left and 0.5 in from the bottom of the envelope (convention), and a
+   letter fold of 3.6875 / 3.6875 / 3.625 in (Smartpress, via
+   print-production.md, section 11). With the folded letter resting on the
+   bottom of the envelope, the window shows 2.06–3.19 in from the top of
+   the sheet (computed), so the address block sits inside that band. Hold a
+   printed copy against your own envelope before ordering stock. */
+:root { --preview-max: 1; --left: 1in; --right: 1in; }
+.page { position: absolute; inset: 0; }
+.letterhead {
+  position: absolute;
+  top: 0.6in;
+  left: var(--left);
+  right: var(--right);
+  display: grid;
+  grid-template-columns: 4in 1fr;
+  align-items: start;
+}
+.brand { display: flex; align-items: center; gap: 3mm; color: var(--accent); }
+.brand svg { width: 7.5mm; height: 7.5mm; flex: none; }
+.brand p { font: 600 8pt/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
+.letterhead address { font: normal 7.5pt/1.45 var(--font-sans); color: var(--quiet); font-variant-numeric: lining-nums; }
+.mark-line { position: absolute; left: 0.2in; width: 0.16in; height: 0; border-top: 0.5pt solid #8a8a8a; }
+.mark-line.f1 { top: 3.6875in; }
+.mark-line.f2 { top: 7.375in; }
+
+.window {
+  position: absolute;
+  left: 0.875in;
+  top: 2.0625in;
+  width: 3.5in;
+  height: 1.125in;
+  padding: 0.04in 0 0 0.125in;
+}
+.window .return { font: 6.5pt/9pt var(--font-sans); color: var(--quiet); }
+.window address { font: normal 10pt/12pt var(--font-text); }
+@media screen {
+  [data-guides='on'] .window { outline: 0.75px dashed #0a84c6; }
+  [data-guides='on'] .window::before {
+    content: 'Window band: #10 envelope (check yours)';
+    position: absolute;
+    top: -3.6mm;
+    left: 0;
+    font: 6.5px/1 var(--sn-font);
+    color: #0a84c6;
+  }
+}
+
+.refs {
+  position: absolute;
+  left: 5in;
+  top: 2.1in;
+  right: var(--right);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.6mm 4mm;
+  font: 8pt/1.3 var(--font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.refs dt { color: var(--quiet); }
+
+.body {
+  position: absolute;
+  left: var(--left);
+  right: var(--right);
+  top: 3.6in;
+  bottom: 1.1in;
+  overflow: hidden;
+  font: 10.5pt/14pt var(--font-text);
+  hyphens: auto;
+}
+.p2 .body { top: 1.5in; }
+.body h1 { font: 600 10.5pt/14pt var(--font-sans); margin-bottom: 14pt; }
+.body p { margin-bottom: 7pt; max-width: 6.1in; text-wrap: pretty; orphans: 2; widows: 2; }
+.sign { margin-top: 14pt; }
+.sign .space { height: 0.7in; }
+.sign .role { color: var(--quiet); font-style: italic; }
+
+.continuation {
+  position: absolute;
+  top: 0.6in;
+  left: var(--left);
+  right: var(--right);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.continuation .brand svg { width: 5mm; height: 5mm; }
+.continuation .brand p { font-size: 7pt; }
+.continuation p.where { font: 8pt/1 var(--font-sans); color: var(--quiet); font-variant-numeric: lining-nums; }
+
+footer {
+  position: absolute;
+  left: var(--left);
+  right: var(--right);
+  bottom: 0.5in;
+  padding-top: 2.5mm;
+  border-top: 0.5pt solid #b8b8b8;
+  font: 6.75pt/1.45 var(--font-sans);
+  color: var(--quiet);
+}
+
+[data-content='blank'] .fill { visibility: hidden; }
+[data-content='blank'] .p2 .body { visibility: hidden; }
+</style>
+</head>
+<body>
+
+<header class="toolbar" aria-label="Print set-up">
+  <strong>Letterhead US Letter</strong>
+  <fieldset>
+    <legend>Content</legend>
+    <div class="seg">
+      <label><input type="radio" name="content" value="letter"><span>Letter</span></label>
+      <label><input type="radio" name="content" value="blank"><span>Blank stationery</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Output</legend>
+    <div class="seg">
+      <label><input type="radio" name="output" value="bleed"><span>Bleed</span></label>
+      <label><input type="radio" name="output" value="marks"><span>Bleed + marks</span></label>
+      <label><input type="radio" name="output" value="trim"><span>Trim only</span></label>
+    </div>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="guides" checked> Guides</label>
+  <button type="button" data-print>Print or save as PDF</button>
+  <p role="status"></p>
+  <p class="note">Solid line: trim. Dashed blue: where a common #10 window shows the address. Nothing bleeds, so the stationery also prints on office printers. Guides never print. Chrome: Print, Margins None, Background graphics on. The PDF is RGB: convert it to the printer’s CMYK profile before press (<a href="../../references/media/print-production.md">print-production.md</a>, sections 3–5).</p>
+</header>
+
+<main class="sheets">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Page 1</p>
+    <section class="sheet p1" data-name="page 1" aria-label="Letter, page 1">
+      <div class="trim">
+        <div class="page">
+          <header class="letterhead">
+            <div class="brand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M21 3h-10a2 2 0 0 0 0 4h10M21 10h-10a2 2 0 0 0 0 4h10M21 17h-10a2 2 0 0 0 0 4h10M4 2.5v19M4 5h5M4 12h5M4 19h5"/></svg>
+              <p data-text="studio"></p>
+            </div>
+            <address data-text="contact"></address>
+          </header>
+          <span class="mark-line f1" aria-hidden="true"></span><span class="mark-line f2" aria-hidden="true"></span>
+
+          <div class="window">
+            <p class="return fill" data-text="returnLine"></p>
+            <address class="fill" data-text="recipient"></address>
+          </div>
+
+          <dl class="refs">
+            <dt>Your reference</dt><dd class="fill" data-text="yourRef"></dd>
+            <dt>Our reference</dt><dd class="fill" data-text="ourRef"></dd>
+            <dt>Date</dt><dd class="fill" data-text="date"></dd>
+          </dl>
+
+          <!-- EDIT: the letter, page 1 -->
+          <div class="body fill" data-fit>
+            <h1>Estimate for the repair of the Ashby estate ledger, 1764–1771</h1>
+            <p>Dear Dr. Brandauer,</p>
+            <p>Thank you for sending the ledger and the condition notes from your visit in November. I have now examined it in the studio, and this letter sets out what I found, what I propose, and what it would cost.</p>
+            <p>The text block is sound. The paper is a strong laid stock with little foxing, and the ink shows no sign of burning through. The damage is almost all at the spine: the original sewing has broken at four of the six stations, so the first two gatherings have come loose, and the calf on the spine has split along both joints. The boards are attached by the cords alone.</p>
+            <p>I propose to resew the loose gatherings on the original stations with unbleached linen thread, reusing the existing holes, and to rebuild both joints with Japanese tissue toned to match before laying the original spine leather back down. The boards, the endpapers and the owner’s labels would stay as they are. Every step would be recorded in a treatment report with photographs before, during and after, and nothing would be done that a later conservator could not undo.</p>
+            <p>The work would take about thirty hours over five weeks, including drying time. The cost would be $2,350, with return shipping quoted separately once you have chosen a date. A box made to measure in gray archival board would add $180.</p>
+            <p>If you would like to go ahead, a signed copy of this letter is all I need. I would start in the second week of January and return the ledger by the end of February.</p>
+          </div>
+
+          <footer><span data-text="footer"></span></footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet-wrap">
+    <p class="sheet-label">Continuation sheet</p>
+    <section class="sheet p2" data-name="continuation" aria-label="Letter, page 2">
+      <div class="trim">
+        <div class="page">
+          <header class="continuation">
+            <div class="brand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M21 3h-10a2 2 0 0 0 0 4h10M21 10h-10a2 2 0 0 0 0 4h10M21 17h-10a2 2 0 0 0 0 4h10M4 2.5v19M4 5h5M4 12h5M4 19h5"/></svg>
+              <p data-text="studio"></p>
+            </div>
+            <p class="where fill">Page 2 · <span data-text="ourRef"></span> · <span data-text="date"></span></p>
+          </header>
+          <span class="mark-line f1" aria-hidden="true"></span><span class="mark-line f2" aria-hidden="true"></span>
+
+          <!-- EDIT: the letter, continued -->
+          <div class="body" data-fit>
+            <p>Two things would help before I begin. First, please tell me whether the loose 1890s bookplate inside the front board should be refixed or kept in a separate folder; it is not original to the binding. Second, if the library holds any record of earlier repairs, a copy would let me avoid undoing work that was done well.</p>
+            <div class="sign">
+              <p>Sincerely,</p>
+              <div class="space" aria-hidden="true"></div>
+              <p>Tamsin Achterberg</p>
+              <p class="role">Book conservator</p>
+            </div>
+          </div>
+
+          <footer><span data-text="footer"></span></footer>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ── Core: applies SETTINGS and TEXT, adds crop marks and slug lines, runs
+   the screen toolbar and flags text that overflows its box. Identical in
+   every template. ?format=…&output=… in the address overrides SETTINGS,
+   for headless printing. */
+(() => {
+  const root = document.documentElement;
+  const query = new URLSearchParams(location.search);
+  for (const [key, value] of Object.entries(SETTINGS)) root.dataset[key] = query.get(key) ?? value;
+
+  // Words: every [data-text="key"] takes TEXT[key]; an array becomes lines.
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const value = TEXT[el.dataset.text];
+    if (value == null) continue;
+    const lines = Array.isArray(value) ? value : [value];
+    el.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
+    if (el.dataset.href) el.href = el.dataset.href.replace('%s', lines.join(' ').replace(/\s+/g, ''));
+  }
+
+  // Crop marks and a slug line on every sheet (shown for output 'marks' only).
+  const sheets = [...document.querySelectorAll('.sheet')];
+  for (const trim of document.querySelectorAll('.sheet > .trim')) {
+    for (const corner of ['tl', 'tr', 'bl', 'br']) {
+      const mark = document.createElement('span');
+      mark.className = `crop ${corner}`;
+      trim.append(mark);
+    }
+    const slug = document.createElement('p');
+    slug.className = 'slug';
+    slug.setAttribute('aria-hidden', 'true');
+    trim.append(slug);
+  }
+  const label = (name) => document.querySelector(`input[name="${name}"][value="${root.dataset[name]}"] + span`)?.textContent ?? root.dataset[name] ?? '';
+  const writeSlugs = () => {
+    sheets.forEach((sheet, i) => {
+      const slug = sheet.querySelector('.slug');
+      if (slug) slug.textContent = [document.title.split(' · ')[0], sheet.dataset.name, label('format'), `bleed ${getComputedStyle(sheet).getPropertyValue('--bleed').trim()}`, `page ${i + 1} of ${sheets.length}`].filter(Boolean).join(' · ');
+    });
+  };
+
+  // Screen: fit the preview to the window, and outline any [data-fit] box whose text overflows.
+  const fitPreview = () => {
+    const max = parseFloat(getComputedStyle(root).getPropertyValue('--preview-max')) || 1;
+    let widest = 0;
+    for (const wrap of document.querySelectorAll('.sheet-wrap')) {
+      const zoom = parseFloat(getComputedStyle(wrap).zoom) || 1;
+      widest = Math.max(widest, wrap.getBoundingClientRect().width / zoom);
+    }
+    if (widest) root.style.setProperty('--preview-zoom', Math.min(max, (root.clientWidth - 32) / widest).toFixed(3));
+  };
+  const status = document.querySelector('.toolbar [role="status"]');
+  const checkFit = () => {
+    let count = 0;
+    for (const el of document.querySelectorAll('[data-fit]')) {
+      const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      el.toggleAttribute('data-overflow', over);
+      count += over;
+    }
+    if (status) status.textContent = count ? `${count} text ${count === 1 ? 'box overflows' : 'boxes overflow'} (outlined in red): shorten the text or move it on.` : '';
+  };
+  const refresh = () => {
+    writeSlugs();
+    fitPreview();
+    checkFit();
+  };
+
+  for (const input of document.querySelectorAll('.toolbar input[type="radio"]')) {
+    input.checked = root.dataset[input.name] === input.value;
+    input.addEventListener('change', () => {
+      root.dataset[input.name] = input.value;
+      refresh();
+    });
+  }
+  document.querySelector('.toolbar input[name="guides"]')?.addEventListener('change', (e) => {
+    root.dataset.guides = e.target.checked ? 'on' : 'off';
+  });
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  addEventListener('resize', fitPreview);
+  refresh();
+  document.fonts.ready.then(refresh);
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@
 
 [consistency.md](consistency.md) explains why one scale per thing matters and gives the three token layers in brief; [components.md](components.md) lists the components themselves; [color.md](color.md) builds the palette the tokens carry. This file is the engineering and governance side: names, formats, build steps, APIs, versioning and measurement. [figma.md](figma.md) covers the design-file half of the same pipeline. It does not repeat the basics of tokens or the twelve-step scale.
 
+**Goes further:** [media/brand-guidelines](media/brand-guidelines.md) (brand governance) · [principles/sustaining](principles/sustaining.md) (pace layering) · [stacks](stacks.md) (tokens in every stack) · [leadership](leadership.md) (governance and contribution models).
+
 ## Contents
 
 1. What a system is for, and when not to build one

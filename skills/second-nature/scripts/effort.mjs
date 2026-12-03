@@ -131,7 +131,8 @@ Operators: K key 0.20 · P point 1.10 · B click 0.20 · H reach 0.40 · M think
   if ((r.totals.W || 0) > 1) console.log('  The wait is over a second: show progress, or let the person carry on while it finishes.');
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) {
+// Run the command line only when this file is the entry script, not when it is imported.
+if (typeof process !== 'undefined' && process.argv?.[1] && (await import('node:url')).pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {
     main(process.argv.slice(2));
   } catch (error) {

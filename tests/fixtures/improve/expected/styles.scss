@@ -1,0 +1,40 @@
+// SCSS: variables, mixins, interpolation and nesting are read; anything that depends on them is left alone.
+$gap: 13px;
+$brand: #2563eb;
+
+@mixin focus-ring($c) {
+  outline: 2px solid $c;
+}
+
+.nav {
+  padding: $gap;
+  margin: 0 8px;
+
+  &__link {
+    color: #757575;
+    background: #ffffff;
+    transition: color 150ms ease-out;
+
+    &:hover { color: $brand; }
+    &:focus { outline: none; }
+    &:focus-visible {
+      outline: 2px solid #000000;
+      outline-offset: 2px;
+    }
+  }
+
+  .icon-#{$brand} { width: 18px; }
+}
+
+.prose p { line-height: 1.5; @include focus-ring(red); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

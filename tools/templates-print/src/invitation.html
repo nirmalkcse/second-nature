@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB" data-format="a6" data-output="bleed" data-guides="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation · Isla and Jonah</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the size, the colours and the fonts.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a6',    // 'a6' folds to 105 × 148 mm (A5 sheet, C6 envelope)
+                   // 'a5' folds to 148 × 210 mm (A4 sheet, C5 envelope)
+                   // 'a7' folds to 5 × 7 in (10 × 7 in sheet, A7 envelope)
+  output: 'bleed', // 'bleed' · 'marks' (adds crop and fold marks) · 'trim'
+};
+// Formal wording in the order of stationery-occasions.md, section 7.
+const TEXT = {
+  initials: ['I', 'J'],
+  frontDate: '5 · 6 · 2027',
+  host: 'Together with their families',
+  request: 'request the pleasure of your company', // 'the honour of your presence' for a house of worship
+  partner1: 'Isla Margaret Fennimore',
+  joiner: 'and',
+  partner2: 'Jonah Okonkwo-Reyes',
+  date: ['on Saturday, the fifth of June', 'two thousand and twenty-seven', 'at half past three o’clock'],
+  venue: ['The Walled Garden at Hallowmoor', 'Fairlie, Ayrshire'],
+  reception: 'and afterwards for dinner and dancing',
+  reply: ['Kindly reply by the first of May', 'hallowmoor-wedding.example'],
+  back: 'Isla & Jonah · Hallowmoor · 2027',
+};
+</script>
+<style>
+:root {
+  --ink: #26352b;          /* one ink, deep moss: the whole card is a one-colour job,
+                              cheap on offset and right for letterpress */
+  --stock: #f6f2ea;        /* screen preview only: a cream cotton board */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'URW Palladio L', P052, 'Book Antiqua', Georgia, serif;
+  --font-text: var(--font-display);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--@NOTES pdf="invitation.pdf" query="format=a7&output=marks"-->
+<!--
+  IMPOSITION. Two pages, each the flat sheet as the reader sees it:
+    page 1, outside: back panel | front panel
+    page 2, inside:  inside left | inside right
+  This is the reader-spread order many printers ask for (an A4 to A5 leaflet
+  is page 1 = 4|1, page 2 = 2|3: print-production.md, section 11). Some
+  printers want single pages instead: ask first.
+  At home: print duplex, "flip on short edge" (the usual setting for a
+  landscape sheet turned like a book page; drivers differ, so print one test
+  sheet and hold it to the light). Score before folding: 300–350 g/m² board
+  cracks across an unscored fold (stationery-occasions.md, section 6).
+-->
+<style>
+/*@TOKENS*/
+
+/* ── Formats: the flat sheet, landscape ─────────────────────────────── */
+@page {
+  size: 216mm 154mm;
+  margin: 0;
+  /* bleed: 3mm;      Prince, WeasyPrint: use with output 'trim'
+     marks: crop; */
+}
+@page a6-trim  { size: 210mm 148mm; margin: 0; }
+@page a6-bleed { size: 216mm 154mm; margin: 0; }
+@page a6-marks { size: 234mm 172mm; margin: 0; }
+@page a5-trim  { size: 297mm 210mm; margin: 0; }
+@page a5-bleed { size: 303mm 216mm; margin: 0; }
+@page a5-marks { size: 321mm 234mm; margin: 0; }
+@page a7-trim  { size: 10in 7in; margin: 0; }
+@page a7-bleed { size: 10.25in 7.25in; margin: 0; }
+@page a7-marks { size: 11in 8in; margin: 0; }
+[data-format='a6'] { --trim-w: 210mm; --trim-h: 148mm; --bleed: 3mm; --slug: 9mm; --safe: 6mm; --k: 1; }
+[data-format='a5'] { --trim-w: 297mm; --trim-h: 210mm; --bleed: 3mm; --slug: 9mm; --safe: 8mm; --k: 1.414; }
+[data-format='a7'] { --trim-w: 10in; --trim-h: 7in; --bleed: 0.125in; --slug: 0.375in; --safe: 0.25in; --k: 1.2; }
+[data-format='a6'][data-output='trim'] .sheet { page: a6-trim; }
+[data-format='a6'][data-output='bleed'] .sheet { page: a6-bleed; }
+[data-format='a6'][data-output='marks'] .sheet { page: a6-marks; }
+[data-format='a5'][data-output='trim'] .sheet { page: a5-trim; }
+[data-format='a5'][data-output='bleed'] .sheet { page: a5-bleed; }
+[data-format='a5'][data-output='marks'] .sheet { page: a5-marks; }
+[data-format='a7'][data-output='trim'] .sheet { page: a7-trim; }
+[data-format='a7'][data-output='bleed'] .sheet { page: a7-bleed; }
+[data-format='a7'][data-output='marks'] .sheet { page: a7-marks; }
+
+/*@CORE*/
+
+/* ── Panels ─────────────────────────────────────────────────────────────
+   Two panels either side of a vertical fold. Each panel keeps text --safe
+   clear of the trim and of the fold (at least 1/8 in each side of a fold:
+   print-production.md, section 11). --k scales type with the format. */
+:root { --preview-max: 1.5; }
+.panel { position: absolute; top: 0; bottom: 0; width: 50%; }
+.panel.left { left: 0; }
+.panel.right { right: 0; }
+.panel .safe { display: grid; place-items: center; text-align: center; }
+
+/* Front: the initials are the one dominant element. */
+.front .safe { grid-template-rows: 1fr auto 1fr; }
+.monogram {
+  grid-row: 2;
+  display: grid;
+  justify-items: center;
+  font: 400 calc(64pt * var(--k)) / 0.86 var(--font-display);
+  letter-spacing: 0.02em;
+}
+.monogram .amp { font-style: italic; font-size: 0.4em; line-height: 1.5; }
+.front-date { grid-row: 3; align-self: end; font: 500 calc(7pt * var(--k)) / 1 var(--font-sans); letter-spacing: 0.3em; font-variant-numeric: lining-nums; }
+
+.back .safe { align-content: end; }
+.back p { font: calc(6.5pt * var(--k)) / 1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* Inside right: the invitation itself. Script only ever for names; here an
+   italic serif instead, because times and places must stay plain. */
+.wording { display: grid; justify-items: center; align-content: center; gap: calc(3.2mm * var(--k)); font: calc(8.75pt * var(--k)) / 1.4 var(--font-text); }
+.wording .host, .wording .request { font-style: italic; }
+.wording .names { display: grid; gap: calc(1mm * var(--k)); margin: calc(1.5mm * var(--k)) 0; }
+.wording .names h1, .wording .names p.partner { font: 400 calc(13.5pt * var(--k)) / 1.15 var(--font-display); letter-spacing: 0.01em; }
+.wording .names .joiner { font: italic calc(9pt * var(--k)) / 1 var(--font-text); }
+.wording .rule { width: calc(8mm * var(--k)); border-top: 0.5pt solid currentColor; }
+.wording .reply { margin-top: calc(2mm * var(--k)); font: calc(6.75pt * var(--k)) / 1.5 var(--font-sans); letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+
+<!--@TOOLBAR title="Invitation" groups="Folded size:format=a6|A6 (C6),a5|A5 (C5),a7|5 × 7 in (A7);OUTPUT" note="Solid line: trim. Dashed pink: safe area per panel. Dashed blue: the fold. Page 1 is the outside (back | front), page 2 the inside."-->
+
+<main class="sheets">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Outside: back | front</p>
+    <section class="sheet" data-name="outside" aria-label="Outside of the card">
+      <div class="trim">
+        <div class="panel left back">
+          <div class="safe"><p data-text="back"></p></div>
+        </div>
+        <div class="panel right front">
+          <div class="safe">
+            <p class="monogram"><span data-text="initials"></span></p>
+            <p class="front-date" data-text="frontDate"></p>
+          </div>
+        </div>
+        <span class="fold v" style="--at: 50%" aria-hidden="true"></span>
+      </div>
+    </section>
+  </div>
+
+  <div class="sheet-wrap">
+    <p class="sheet-label">Inside: left | right</p>
+    <section class="sheet" data-name="inside" aria-label="Inside of the card">
+      <div class="trim">
+        <div class="panel left"><div class="safe"></div></div>
+        <div class="panel right">
+          <div class="safe wording" data-fit>
+            <p class="host" data-text="host"></p>
+            <p class="request" data-text="request"></p>
+            <div class="names">
+              <h1 data-text="partner1"></h1>
+              <p class="joiner" data-text="joiner"></p>
+              <p class="partner" data-text="partner2"></p>
+            </div>
+            <p data-text="date"></p>
+            <p data-text="venue"></p>
+            <span class="rule" aria-hidden="true"></span>
+            <p data-text="reception"></p>
+            <p class="reply" data-text="reply"></p>
+          </div>
+        </div>
+        <span class="fold v" style="--at: 50%" aria-hidden="true"></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+/*@CORE_JS*/
+// The two initials stack with an italic ampersand between them.
+for (const el of document.querySelectorAll('.monogram [data-text="initials"]')) {
+  const [a, b] = TEXT.initials;
+  const amp = document.createElement('span');
+  amp.className = 'amp';
+  amp.textContent = '&';
+  el.replaceWith(a, amp, b);
+}
+</script>
+</body>
+</html>
