@@ -13,6 +13,7 @@ import { filterMenu, fuzzy } from '../src/cli/shell/menu.mjs';
 import { tokenize } from '../src/cli/shell/run.mjs';
 import { fit, visible, strip } from '../src/cli/shell/frame.mjs';
 import { painter } from '../src/cli/term.mjs';
+import { bannerPixels, markPixels, bannerLines, wordPixels, accentHex, BANNER_WIDTH, MARK_WIDTH, oklch } from '../src/cli/shell/mark.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 let passed = 0;
@@ -60,13 +61,59 @@ test('the start screen fits 80 and 120 columns, with mark, name, version, folder
     const lines = startScreen({ p, cols: cols - 1, cwd: ROOT, project, tip: pickTip(() => 0.5), notices: ['one', 'two'] });
     for (const l of lines) assert.ok(visible(l) <= cols - 1, `${cols}: "${strip(l)}" is ${visible(l)} wide`);
     const text = lines.map(strip).join('\n');
-    assert.match(text, /Second Nature v\d/);
-    assert.match(text, /▀|▄/, 'the pixel mark is drawn in half blocks');
-    assert.match(text, /in .*second-nature/);
-    assert.match(text, /found npm/);
-    assert.match(text, /tip .+ \[?[AB]/);
-    assert.match(text, /1 more notice · \/notices/);
+    if (cols === 120) {
+      assert.match(text, /╭─ \d+\.\d+/, 'with the banner, the border carries only the version');
+      assert.ok(lines.some((l) => /[▀▄]{40,}/.test(strip(l).replace(/ /g, ''))), 'the banner spells the name in half blocks');
+    } else {
+      assert.match(text, /╭─ Second Nature \d+\.\d+/, 'without room for the banner, the name and version are set into the border');
+      assert.match(text, /▀|▄/, 'the fruit is drawn in half blocks');
+    }
+    assert.match(text, /Start here[\s\S]*\/palette/, 'three first moves are offered');
+    assert.match(text, /second-nature/, 'the project is named');
+    assert.match(text, /npm/, 'the stack is named');
+    assert.doesNotMatch(text, /fixtures\//, 'test fixtures are not reported as the project\'s files');
+    assert.match(text, /A principle[\s\S]*Grade [AB]\./, 'a principle is shown with its grade');
+    assert.match(text, /2 notices {2}\/notices/, 'notices fold into a count');
+    assert.doesNotMatch(text, /^ *! /m, 'no warning glyph on the start screen');
   }
+});
+
+test('the Seedling: a gold fruit, a lime sprout and the name in a 5 × 7 face', () => {
+  const g = bannerPixels({ theme: 'dark' });
+  assert.equal(g.length, 22);
+  assert.equal(g[0].length, BANNER_WIDTH);
+  // Hue of a pixel, in degrees, from its sRGB (good enough to tell gold from green).
+  const hue = ([r, gr, b]) => { const mx = Math.max(r, gr, b), mn = Math.min(r, gr, b), d = mx - mn || 1; const h = mx === r ? ((gr - b) / d) % 6 : mx === gr ? (b - r) / d + 2 : (r - gr) / d + 4; return (h * 60 + 360) % 360; };
+  const fruit = g[12][8], leaf = g[2][9];
+  assert.ok(fruit && hue(fruit) > 15 && hue(fruit) < 60, `the fruit is gold (hue ${fruit && Math.round(hue(fruit))})`);
+  assert.ok(leaf && hue(leaf) > 65 && hue(leaf) < 130, `the leaves are lime (hue ${leaf && Math.round(hue(leaf))})`);
+  const highlight = g[8][4], shade = g[15][11];
+  assert.ok(highlight.reduce((a, v) => a + v) > shade.reduce((a, v) => a + v), 'lit from the upper left');
+  // The name: every pixel of the face is drawn in the ink, with a shadow down and to the right.
+  const ink = oklch(0.93, 0, 0).map(Math.round);
+  const on = wordPixels('SECOND NATURE', 19, 9);
+  assert.equal(on.size, 194);
+  for (const key of on) { const [x, y] = key.split(',').map(Number); assert.deepEqual(g[y][x].map(Math.round), ink, `${key} is ink`); }
+  assert.ok(g[16][20], 'the name casts a shadow');
+  // Light terminals: dark ink, and nothing left at the terminal's background.
+  const light = bannerPixels({ theme: 'light' });
+  const [x0, y0] = [...on][0].split(',').map(Number);
+  assert.ok(light[y0][x0][0] < 100, 'the name is dark on a light terminal');
+  assert.ok(light.flat().every((c) => !c || c.some((v) => v < 244)), 'no pixel is drawn in the background colour');
+  // The compact mark, and colour-free fallbacks.
+  assert.equal(markPixels().length, 12);
+  assert.equal(markPixels()[0].length, MARK_WIDTH);
+  const plain = bannerLines(painter(0));
+  assert.equal(plain.length, 11);
+  assert.ok(plain.every((l) => !l.includes('\x1b')), 'without colour, the shape is drawn in plain half blocks');
+  assert.notEqual(accentHex('dark'), accentHex('light'));
+  const p = painter(3), project = detectProject(ROOT);
+  const ascii = startScreen({ p, cols: 119, cwd: ROOT, project, tip: null, unicode: false }).map(strip).join('\n');
+  assert.doesNotMatch(ascii, /[▀▄█╭─│]/, 'without Unicode, no blocks or box lines');
+  assert.match(ascii, /\+- Second Nature/);
+  const mono = startScreen({ p: painter(0), cols: 119, cwd: ROOT, project, tip: null }).join('\n');
+  assert.doesNotMatch(mono, /\x1b/, 'without colour, no escape codes');
+  assert.match(mono, /Second Nature/, 'without colour the banner gives way to the name in text');
 });
 
 test('the live workspace draws frames no wider than the terminal at 80 and 120 columns', async () => {
@@ -84,7 +131,7 @@ test('/pal filters the menu to palette; tab completes; enter runs and draws swat
   const t = await open(100);
   await t.type('/pal');
   const menu = strip(t.all());
-  assert.match(menu, /❯ \/palette\s+A checked light and dark palette/);
+  assert.match(menu, /› \/palette\s+A checked light and dark palette/);
   assert.deepEqual(filterMenu('pal', 'make').map((e) => e.name)[0], 'palette');
   await t.key(KEYS.tab);
   assert.match(strip(t.all()).split('│ › ').pop(), /^\/palette /, 'tab completed the command');
@@ -105,13 +152,13 @@ test('/pal filters the menu to palette; tab completes; enter runs and draws swat
 
 test('shift+tab cycles make, review and library; tab tab does the same', async () => {
   const t = await open(100);
-  assert.match(strip(t.all()), /make mode/);
+  assert.match(strip(t.all()), /● make\b/);
   await t.key(KEYS.shiftTab);
-  assert.match(strip(t.since(t.chunks.length - 1)), /review mode/);
+  assert.match(strip(t.since(t.chunks.length - 1)), /● review\b/);
   await t.key(KEYS.shiftTab);
-  assert.match(strip(t.since(t.chunks.length - 1)), /library mode/);
+  assert.match(strip(t.since(t.chunks.length - 1)), /● library\b/);
   await t.key(KEYS.tab); await t.key(KEYS.tab);
-  assert.match(strip(t.since(t.chunks.length - 1)), /make mode/, 'tab tab on an empty line cycles too');
+  assert.match(strip(t.since(t.chunks.length - 1)), /● make\b/, 'tab tab on an empty line cycles too');
   await t.key(KEYS.ctrlC); await t.key(KEYS.ctrlC);
   await t.exit;
   t.close();
@@ -152,7 +199,7 @@ test('--no-history writes nothing; ? shows shortcuts; ctrl+l redraws; contrast a
   const config = mkdtempSync(join(tmpdir(), 'sn shell '));
   const exit = runShell({ argv: ['--no-history', '--theme', 'light'], input: term.input, output: term.output, env: { FORCE_COLOR: '3', NO_MOTION: '1', SN_UNICODE: '1', SN_CONFIG_DIR: config }, cwd: ROOT });
   await tick(30);
-  assert.match(strip(term.all()), /light terminal/);
+  assert.match(term.all(), /38;2;180;185;193m/, 'the light theme draws the frame in the light tone');
   await term.type('?');
   assert.match(strip(term.all()), /shift\+tab\s+switch mode/);
   await term.key(KEYS.backspace);

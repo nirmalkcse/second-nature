@@ -15,6 +15,7 @@ import { findCommand } from '../registry.mjs';
 import { Screen, box, BOX, fit, visible, wrap } from './frame.mjs';
 import { detectProject, detectTheme, stackLine } from './detect.mjs';
 import { startScreen, pickTip, notices as listNotices } from './start.mjs';
+import { accentHex } from './mark.mjs';
 import { MODES, filterMenu, nextMode } from './menu.mjs';
 import { History } from './history.mjs';
 import { runLine } from './run.mjs';
@@ -49,7 +50,9 @@ export async function runShell({ argv = [], input = process.stdin, output = proc
   const project = detectProject(cwd);
   const stack = stackLine(project);
   const notes = listNotices({ project, history, browser: findBrowser() });
-  const frameTone = theme === 'light' ? '#8a9099' : '#5b616b';
+  const frameTone = theme === 'light' ? '#b4b9c1' : '#3f444c';
+  const accent = accentHex(theme);
+  const tint = (str) => p.fg(accent, str);
 
   const state = {
     buffer: '', cursor: 0, mode: 'make', menuIndex: 0, menuClosed: false, shortcuts: false,
@@ -78,37 +81,28 @@ export async function runShell({ argv = [], input = process.stdin, output = proc
 
   function footer() {
     const c = cols();
-    const glyph = unicode ? '▸▸' : '>>';
-    const modeText = `${p.bold(`${glyph} ${mode().label} mode`)} ${p.dim(`· ${mode().blurb} (shift+tab to switch)`)}`;
-    const hints = p.dim('/ commands · ? shortcuts · ctrl+c exit');
-    const right = p.dim(`${theme} terminal`);
-    const name = p.bold(`${glyph} ${mode().label} mode`);
-    const candidates = [
-      [modeText, stack ? p.dim(stack) : '', hints],
-      [modeText, hints],
-      [`${name} ${p.dim('(shift+tab to switch)')}`, stack ? p.dim(stack) : '', hints],
-      [`${name} ${p.dim('(shift+tab to switch)')}`, hints],
-      [`${name} ${p.dim('(shift+tab)')}`, p.dim('/ commands · ? shortcuts')],
-      [name, p.dim('? shortcuts')],
+    const dot = unicode ? '●' : '*';
+    const name = `${tint(dot)} ${p.bold(mode().label)}`;
+    const lefts = [
+      `${name}${p.dim('  ·  shift+tab to switch')}`,
+      `${name}${p.dim('  shift+tab')}`,
+      name,
     ];
-    // Drop the least useful parts first; keep the theme on the right while anything fits beside it.
-    for (const parts of candidates) {
-      const left = parts.filter(Boolean).join(p.dim('  ·  '));
-      const gap = c - visible(left) - visible(right) - 2;
-      if (gap >= 2) return ` ${left}${' '.repeat(gap)}${right}`;
+    const rights = [p.dim('/ commands   ? shortcuts'), p.dim('? shortcuts'), ''];
+    for (const right of rights) {
+      for (const left of lefts) {
+        const gap = c - 2 - visible(left) - visible(right);
+        if (gap >= 4) return `  ${left}${' '.repeat(gap)}${right}`;
+      }
     }
-    for (const parts of candidates) {
-      const left = parts.filter(Boolean).join(p.dim('  ·  '));
-      if (visible(left) <= c - 1) return ` ${left}`;
-    }
-    return fit(` ${glyph} ${mode().label}`, c);
+    return fit(`  ${dot} ${mode().label}`, c);
   }
 
   /** The live area, and where the text cursor goes in it. */
   function liveArea() {
     const c = cols();
     const inner = c - 4;
-    const prefix = state.busy ? `${p.cyan((unicode ? SPIN_UNI : SPIN_ASCII)[state.spin % (unicode ? 10 : 4)])} ` : `${p.bold(unicode ? '›' : '>')} `;
+    const prefix = state.busy ? `${tint((unicode ? SPIN_UNI : SPIN_ASCII)[state.spin % (unicode ? 10 : 4)])} ` : `${tint(unicode ? '›' : '>')} `;
     const room = inner - 2;
     let content, cursorCol;
     if (state.busy) {
@@ -133,7 +127,7 @@ export async function runShell({ argv = [], input = process.stdin, output = proc
       items.forEach((item, i) => {
         const on = i === state.menuIndex;
         const name = `/${item.name}`.padEnd(w + 1);
-        const mark = on ? p.cyan(unicode ? '❯' : '>') : ' ';
+        const mark = on ? tint(unicode ? '›' : '>') : ' ';
         const label = on ? p.bold(name) : item.primary ? name : p.dim(name);
         lines.push(fit(`  ${mark} ${label} ${on ? item.summary : p.dim(item.summary)}`, c));
       });
@@ -160,7 +154,7 @@ export async function runShell({ argv = [], input = process.stdin, output = proc
     }
   }
 
-  const startLines = () => startScreen({ p, cols: cols(), cwd, project, tip: pickTip(random), notices: notes });
+  const startLines = () => startScreen({ p, cols: cols(), cwd, project, tip: pickTip(random), notices: notes, unicode, theme });
 
   let finish;
   const done = new Promise((r) => { finish = r; });

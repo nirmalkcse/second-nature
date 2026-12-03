@@ -16,7 +16,7 @@ const FRAMEWORKS = [
   ['react-native', 'React Native'], ['expo', 'Expo'], ['react', 'React'], ['vue', 'Vue'], ['svelte', 'Svelte'],
   ['@angular/core', 'Angular'], ['solid-js', 'Solid'], ['tailwindcss', 'Tailwind'],
 ];
-const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', 'coverage', 'vendor', '.turbo', '.cache', 'target', 'Pods']);
+const SKIP = new Set(['test', 'tests', '__tests__', 'fixtures', '__fixtures__', 'e2e', 'node_modules', '.git', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', 'coverage', 'vendor', '.turbo', '.cache', 'target', 'Pods']);
 
 function head(path, bytes = 4096) {
   let fd;

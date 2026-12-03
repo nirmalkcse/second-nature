@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/social/github/readme-banner-dark.png">
+  <img src="brand/social/github/readme-banner-light.png" width="470" alt="Second Nature">
+</picture>
+
 # Second Nature
 
 **A design toolkit for people and coding agents: a graded reference library, working code, templates, format specifications, and tools that measure and fix. For anything that is designed.**

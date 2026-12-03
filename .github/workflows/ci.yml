@@ -33,6 +33,8 @@ jobs:
         run: npm test
       - name: Generated files are up to date
         run: npm run adapters:check
+      - name: The brand kit is up to date
+        run: npm run brand:check
       - name: Package contents
         run: npm pack --dry-run
       - name: The command line runs from its bin entry
