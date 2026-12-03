@@ -96,8 +96,11 @@
   --sn-bg-3: light-dark(#ffffff, #222225);
 
   --sn-label: light-dark(rgb(0 0 0 / 0.88), rgb(255 255 255 / 0.93));
-  --sn-label-2: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.64));
-  --sn-label-3: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.46));
+  /* Three strengths that carry text: each meets 4.5:1 on bg, bg-2 and bg-3 in both
+     appearances (measured: about 17:1, 7.5:1 and 4.8:1). label-4 does not: it is for
+     decoration and disabled states only. */
+  --sn-label-2: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.64));
+  --sn-label-3: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.5));
   --sn-label-4: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.22));
 
   --sn-fill-1: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.15));
@@ -108,20 +111,33 @@
 
   /* One accent. It means "you can act here" and nothing else. */
   --sn-accent: light-dark(oklch(0.55 0.2 257), oklch(0.7 0.16 255));
-  --sn-on-accent: #ffffff;
+  /* The label on a solid accent. Dark mode uses a lighter accent, so its label is dark: white on it measures 2.7:1. */
+  --sn-on-accent: light-dark(#ffffff, oklch(0.16 0.02 257));
   --sn-accent-soft: color-mix(in oklch, var(--sn-accent) 14%, transparent);
 
   --sn-success: light-dark(oklch(0.6 0.16 150), oklch(0.76 0.19 150));
   --sn-warning: light-dark(oklch(0.68 0.16 65), oklch(0.8 0.15 75));
   --sn-danger: light-dark(oklch(0.58 0.22 27), oklch(0.7 0.19 25));
 
+  /* The same four as words. Each is tuned to be a fill, and a fill is too light for
+     small text on a light surface: the accent reaches 4.5:1 only on a white page,
+     success measures 3.7:1 and warning 3.0:1. These pull each toward black until it
+     carries text on every surface and on a filled control. In the dark appearance
+     the fills already do, so the value repeats. They follow a changed accent. */
+  --sn-accent-text: light-dark(color-mix(in oklch, var(--sn-accent) 87%, black), var(--sn-accent));
+  --sn-success-text: light-dark(color-mix(in oklch, var(--sn-success) 75%, black), var(--sn-success));
+  --sn-warning-text: light-dark(color-mix(in oklch, var(--sn-warning) 70%, black), var(--sn-warning));
+  --sn-danger-text: light-dark(color-mix(in oklch, var(--sn-danger) 86%, black), var(--sn-danger));
+
   /* ── Depth ──────────────────────────────────────────────────────────────
      Shadows come in layers: a tight one for contact, a wide one for ambient
      light. Higher things cast softer, larger shadows. */
-  --sn-shadow-1: 0 1px 1px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 1px 3px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));
-  --sn-shadow-2: 0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.45));
-  --sn-shadow-3: 0 2px 6px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 16px 40px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.55));
-  --sn-shadow-4: 0 4px 12px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.35)), 0 32px 80px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.65));
+  /* The hue shadows lean toward in light appearances. Set it to the accent's hue. */
+  --sn-shadow-hue: 257;
+  --sn-shadow-1: 0 1px 1px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 1px 3px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.078), rgb(0 0 0 / 0.4));
+  --sn-shadow-2: 0 1px 2px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.104), rgb(0 0 0 / 0.45));
+  --sn-shadow-3: 0 2px 6px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 16px 40px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.156), rgb(0 0 0 / 0.55));
+  --sn-shadow-4: 0 4px 12px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.065), rgb(0 0 0 / 0.35)), 0 32px 80px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.234), rgb(0 0 0 / 0.65));
 
   /* In the dark, shadows barely show: an edge of light does the lifting. */
   --sn-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.12));
@@ -134,7 +150,9 @@
   --sn-material-filter: blur(24px) saturate(180%);
   --sn-scrim: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.56));
 
-  --sn-focus-ring: 0 0 0 4px color-mix(in oklch, var(--sn-accent) 38%, transparent);
+  /* For shapes an outline cannot follow (a group focused through :has). A solid ring with a gap:
+     the earlier 38% tint measured under 2:1 against the page, and a focus indicator needs 3:1. */
+  --sn-focus-ring: 0 0 0 2px var(--sn-bg), 0 0 0 4px var(--sn-accent);
 
   --sn-z-raised: 1;
   --sn-z-sticky: 100;

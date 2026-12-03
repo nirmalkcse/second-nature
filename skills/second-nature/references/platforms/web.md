@@ -1,6 +1,10 @@
 # Platform guide: the web
 
+*Applying the skill on the web: which CSS and browser features carry each pillar.*
+
 The web has no house style, runs on every device and input, and gives you no physics for free. Everything in this skill applies; this file says which tools carry it.
+
+**Goes further:** [motion-recipes](../motion-recipes.md) (native and library motion code) · [performance-recipes](../performance-recipes.md) (Core Web Vitals and rendering) · [accessibility](../accessibility.md) (the complete accessibility guide) · [components/overlays](../components/overlays.md) (dialog, popover and anchor positioning in use).
 
 ## Contents
 

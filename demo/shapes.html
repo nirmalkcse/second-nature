@@ -1,0 +1,2024 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature — shapes</title>
+    <meta name="description" content="Generative geometry for interfaces: every generator in shapes.js, live, and four places where geometry does a job." />
+    <style>
+      /**
+ * second-nature · tokens.css
+ *
+ * One scale for each thing, used everywhere. Consistency is not a style: it is
+ * what lets a person learn an interface once.
+ *
+ * Every value here is a starting point. Keep the structure (one spacing scale,
+ * one radius scale, semantic colours, role-based motion); swap the values for
+ * the product's own brand. If the project already has tokens, map these names
+ * onto them instead of adding a second system.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Space · 4pt base ───────────────────────────────────────────────────
+     Spacing carries meaning: closer means related. Use the small steps inside
+     a component, the large ones between groups, and let the jumps be obvious. */
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-5: 20px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-space-10: 40px;
+  --sn-space-12: 48px;
+  --sn-space-16: 64px;
+  --sn-space-20: 80px;
+  --sn-space-24: 96px;
+  --sn-space-32: 128px;
+
+  /* Page gutters and the measure for running text. */
+  --sn-gutter: clamp(16px, 5vw, 48px);
+  --sn-measure: 65ch;
+  --sn-content: 980px;
+  --sn-wide: 1240px;
+
+  /* Smallest thing a finger can reliably hit. Visual size may be smaller;
+     the hit area may not. */
+  --sn-hit: 44px;
+
+  /* ── Shape ──────────────────────────────────────────────────────────────
+     Three kinds of corner: fixed (these), capsule (--sn-radius-full), and
+     concentric: inner = outer − gap. Never the same radius on a parent and
+     the child it pads. */
+  --sn-radius-xs: 6px;
+  --sn-radius-sm: 10px;
+  --sn-radius-md: 14px;
+  --sn-radius-lg: 20px;
+  --sn-radius-xl: 28px;
+  --sn-radius-2xl: 38px;
+  --sn-radius-full: 9999px;
+
+  /* Continuous corners where the browser can draw them (see @supports below).
+     Elsewhere these resolve to an ordinary circular corner of the same size. */
+  --sn-corner-shape: round;
+  --sn-corner-scale: 1;
+
+  /* ── Type ───────────────────────────────────────────────────────────────
+     The system font is the one the person already reads all day, tuned for
+     their screen. Reach past it only with a reason. */
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-display: system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-rounded: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --sn-font-serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --sn-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  /* Size / line-height / tracking travel together. Bigger text: tighter
+     leading, tighter tracking. Smaller text: the opposite. */
+  --sn-text-caption: 0.75rem;
+  --sn-text-footnote: 0.8125rem;
+  --sn-text-subhead: 0.9375rem;
+  --sn-text-body: 1.0625rem;
+  --sn-text-title-3: 1.25rem;
+  --sn-text-title-2: 1.375rem;
+  --sn-text-title-1: 1.75rem;
+  --sn-text-large-title: 2.125rem;
+  --sn-text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --sn-text-hero: clamp(3rem, 1.2rem + 7.2vw, 6.5rem);
+
+  --sn-leading-tight: 1.07;
+  --sn-leading-snug: 1.2;
+  --sn-leading-body: 1.47;
+
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-body: 0;
+  --sn-tracking-title: -0.01em;
+  --sn-tracking-display: -0.022em;
+
+  /* ── Colour · semantic, never literal ───────────────────────────────────
+     Name colours for what they mean. A component asks for "label", not
+     "#1d1d1f", so light, dark and high-contrast all come for free. */
+  --sn-bg: light-dark(#ffffff, #000000);
+  --sn-bg-2: light-dark(#f4f4f6, #151517);
+  --sn-bg-3: light-dark(#ffffff, #222225);
+
+  --sn-label: light-dark(rgb(0 0 0 / 0.88), rgb(255 255 255 / 0.93));
+  /* Three strengths that carry text: each meets 4.5:1 on bg, bg-2 and bg-3 in both
+     appearances (measured: about 17:1, 7.5:1 and 4.8:1). label-4 does not: it is for
+     decoration and disabled states only. */
+  --sn-label-2: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.64));
+  --sn-label-3: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.5));
+  --sn-label-4: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.22));
+
+  --sn-fill-1: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.15));
+  --sn-fill-2: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+  --sn-fill-3: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
+
+  --sn-separator: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+
+  /* One accent. It means "you can act here" and nothing else. */
+  --sn-accent: light-dark(oklch(0.55 0.2 257), oklch(0.7 0.16 255));
+  /* The label on a solid accent. Dark mode uses a lighter accent, so its label is dark: white on it measures 2.7:1. */
+  --sn-on-accent: light-dark(#ffffff, oklch(0.16 0.02 257));
+  --sn-accent-soft: color-mix(in oklch, var(--sn-accent) 14%, transparent);
+
+  --sn-success: light-dark(oklch(0.6 0.16 150), oklch(0.76 0.19 150));
+  --sn-warning: light-dark(oklch(0.68 0.16 65), oklch(0.8 0.15 75));
+  --sn-danger: light-dark(oklch(0.58 0.22 27), oklch(0.7 0.19 25));
+
+  /* The same four as words. Each is tuned to be a fill, and a fill is too light for
+     small text on a light surface: the accent reaches 4.5:1 only on a white page,
+     success measures 3.7:1 and warning 3.0:1. These pull each toward black until it
+     carries text on every surface and on a filled control. In the dark appearance
+     the fills already do, so the value repeats. They follow a changed accent. */
+  --sn-accent-text: light-dark(color-mix(in oklch, var(--sn-accent) 87%, black), var(--sn-accent));
+  --sn-success-text: light-dark(color-mix(in oklch, var(--sn-success) 75%, black), var(--sn-success));
+  --sn-warning-text: light-dark(color-mix(in oklch, var(--sn-warning) 70%, black), var(--sn-warning));
+  --sn-danger-text: light-dark(color-mix(in oklch, var(--sn-danger) 86%, black), var(--sn-danger));
+
+  /* ── Depth ──────────────────────────────────────────────────────────────
+     Shadows come in layers: a tight one for contact, a wide one for ambient
+     light. Higher things cast softer, larger shadows. */
+  /* The hue shadows lean toward in light appearances. Set it to the accent's hue. */
+  --sn-shadow-hue: 257;
+  --sn-shadow-1: 0 1px 1px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 1px 3px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.078), rgb(0 0 0 / 0.4));
+  --sn-shadow-2: 0 1px 2px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.104), rgb(0 0 0 / 0.45));
+  --sn-shadow-3: 0 2px 6px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 16px 40px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.156), rgb(0 0 0 / 0.55));
+  --sn-shadow-4: 0 4px 12px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.065), rgb(0 0 0 / 0.35)), 0 32px 80px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.234), rgb(0 0 0 / 0.65));
+
+  /* In the dark, shadows barely show: an edge of light does the lifting. */
+  --sn-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.12));
+  --sn-edge-top: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+
+  /* Materials: translucent layers for chrome that floats over content. */
+  --sn-material-thin: light-dark(rgb(255 255 255 / 0.55), rgb(40 40 44 / 0.5));
+  --sn-material: light-dark(rgb(255 255 255 / 0.72), rgb(32 32 36 / 0.7));
+  --sn-material-thick: light-dark(rgb(255 255 255 / 0.86), rgb(28 28 31 / 0.86));
+  --sn-material-filter: blur(24px) saturate(180%);
+  --sn-scrim: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.56));
+
+  /* For shapes an outline cannot follow (a group focused through :has). A solid ring with a gap:
+     the earlier 38% tint measured under 2:1 against the page, and a focus indicator needs 3:1. */
+  --sn-focus-ring: 0 0 0 2px var(--sn-bg), 0 0 0 4px var(--sn-accent);
+
+  --sn-z-raised: 1;
+  --sn-z-sticky: 100;
+  --sn-z-overlay: 1000;
+  --sn-z-modal: 1100;
+  --sn-z-toast: 1200;
+
+  /* ── Motion ─────────────────────────────────────────────────────────────
+     Role-based. Pick by what is happening, not by how it looks:
+       press / hover feedback       → instant, fast
+       menus, popovers, tabs        → swift spring
+       sheets, pages, big surfaces  → smooth spring
+       anything a gesture released  → JS spring with the gesture's velocity
+     Entering things decelerate (ease-out). Nothing in an interface should
+     ever start slowly, so there is no ease-in token. */
+  --sn-dur-instant: 100ms;
+  --sn-dur-fast: 160ms;
+  --sn-dur-base: 240ms;
+  --sn-dur-slow: 360ms;
+  --sn-dur-slower: 500ms;
+
+  --sn-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sn-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --sn-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Springs baked into linear() so they run off the main thread.
+     Regenerate with: node scripts/spring.mjs --tokens */
+  --sn-spring-micro: linear(0, 0.0281 2.78%, 0.0952 5.56%, 0.1821 8.33%, 0.3699 13.89%, 0.4584 16.67%, 0.5393 19.44%, 0.6114 22.22%, 0.6745 25%, 0.729 27.78%, 0.7756 30.56%, 0.815 33.33%, 0.8481 36.11%, 0.8986 41.67%, 0.9331 47.22%, 0.9563 52.78%, 0.9716 58.33%, 0.9906 72.22%, 1);
+  --sn-spring-micro-duration: 296ms;
+  --sn-spring-swift: linear(0, 0.0136 1.89%, 0.0484 3.77%, 0.0974 5.66%, 0.1552 7.55%, 0.3452 13.21%, 0.4656 16.98%, 0.5719 20.75%, 0.6189 22.64%, 0.7009 26.42%, 0.7676 30.19%, 0.821 33.96%, 0.8631 37.74%, 0.8959 41.51%, 0.9317 47.17%, 0.9556 52.83%, 0.9713 58.49%, 0.9842 66.04%, 0.9914 73.58%, 1);
+  --sn-spring-swift-duration: 442ms;
+  --sn-spring-smooth: linear(0, 0.0051 1.12%, 0.0189 2.25%, 0.0397 3.37%, 0.0965 5.62%, 0.1659 7.87%, 0.3552 13.48%, 0.4627 16.85%, 0.5589 20.22%, 0.6422 23.6%, 0.7125 26.97%, 0.7709 30.34%, 0.8186 33.71%, 0.8572 37.08%, 0.897 41.57%, 0.9263 46.07%, 0.9519 51.69%, 0.9715 58.43%, 0.9832 65.17%, 0.9918 74.16%, 1);
+  --sn-spring-smooth-duration: 737ms;
+  --sn-spring-snappy: linear(0, 0.0052 1.19%, 0.0195 2.38%, 0.0413 3.57%, 0.1018 5.95%, 0.1773 8.33%, 0.4297 15.48%, 0.5094 17.86%, 0.6177 21.43%, 0.6812 23.81%, 0.7374 26.19%, 0.8083 29.76%, 0.8644 33.33%, 0.9076 36.9%, 0.9399 40.48%, 0.9696 45.24%, 0.988 50%, 0.9984 54.76%, 1.0063 66.67%, 1);
+  --sn-spring-snappy-duration: 700ms;
+  --sn-spring-bouncy: linear(0, 0.0052 1.01%, 0.0197 2.02%, 0.0421 3.03%, 0.0712 4.04%, 0.1056 5.05%, 0.1445 6.06%, 0.2313 8.08%, 0.4674 13.13%, 0.6011 16.16%, 0.7187 19.19%, 0.7863 21.21%, 0.8448 23.23%, 0.9159 26.26%, 0.9684 29.29%, 1.0047 32.32%, 1.0214 34.34%, 1.0373 37.37%, 1.046 42.42%, 1.0415 47.47%, 1.0133 61.62%, 1.0023 70.71%, 0.998 82.83%, 1);
+  --sn-spring-bouncy-duration: 821ms;
+  --sn-spring-release: linear(0, 0.008 1.54%, 0.0298 3.08%, 0.0624 4.62%, 0.1034 6.15%, 0.2017 9.23%, 0.421 15.38%, 0.5257 18.46%, 0.621 21.54%, 0.7048 24.62%, 0.7763 27.69%, 0.8358 30.77%, 0.8841 33.85%, 0.9381 38.46%, 0.9637 41.54%, 0.9898 46.15%, 1.0049 50.77%, 1.0124 55.38%, 1.0147 64.62%, 1);
+  --sn-spring-release-duration: 542ms;
+
+  /* Multiply distances by this. Under reduced motion it becomes 0: things
+     still fade, they just stop travelling. */
+  --sn-motion: 1;
+}
+
+/* An explicit theme switch wins over the OS setting. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Continuous corners: fitted so the corner reads as round as the circular one
+   it replaces (max deviation ≈ 1% of the radius from an iOS-style corner). */
+@supports (corner-shape: superellipse(1.8)) {
+  :root {
+    --sn-corner-shape: superellipse(1.8);
+    --sn-corner-scale: 1.6;
+  }
+}
+
+/* Reduced motion is not "no feedback". Keep colour and opacity changes, drop
+   travel and overshoot, and shorten what remains. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sn-motion: 0;
+    --sn-dur-base: 160ms;
+    --sn-dur-slow: 200ms;
+    --sn-dur-slower: 200ms;
+    --sn-spring-micro: ease-out;
+    --sn-spring-micro-duration: 120ms;
+    --sn-spring-swift: ease-out;
+    --sn-spring-swift-duration: 160ms;
+    --sn-spring-smooth: ease-out;
+    --sn-spring-smooth-duration: 200ms;
+    --sn-spring-snappy: ease-out;
+    --sn-spring-snappy-duration: 200ms;
+    --sn-spring-bouncy: ease-out;
+    --sn-spring-bouncy-duration: 200ms;
+    --sn-spring-release: ease-out;
+    --sn-spring-release-duration: 200ms;
+  }
+}
+
+/* People who ask for less transparency get solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sn-material-thin: var(--sn-bg-2);
+    --sn-material: var(--sn-bg-2);
+    --sn-material-thick: var(--sn-bg-2);
+    --sn-material-filter: none;
+  }
+}
+
+/* People who ask for more contrast get firmer text, edges and separators. */
+@media (prefers-contrast: more) {
+  :root {
+    --sn-label-2: light-dark(rgb(0 0 0 / 0.8), rgb(255 255 255 / 0.86));
+    --sn-label-3: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.72));
+    --sn-separator: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.5));
+    --sn-edge: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.6));
+    --sn-material-thin: var(--sn-bg);
+    --sn-material: var(--sn-bg);
+    --sn-material-thick: var(--sn-bg);
+    --sn-material-filter: none;
+  }
+}
+
+      /**
+ * second-nature · base.css
+ *
+ * The floor, plus a handful of primitives that show the rules at work.
+ * Requires tokens.css. Everything is in @layer so a project's own styles
+ * always win without a specificity fight.
+ *
+ * This is a reference implementation, not a component library: read it for
+ * the decisions (each has its reason beside it), then build with the
+ * project's own stack.
+ */
+
+@layer sn.base, sn.components;
+
+@layer sn.base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%; /* no surprise font inflation in landscape */
+    -webkit-tap-highlight-color: transparent; /* we provide our own press state */
+    -webkit-font-smoothing: antialiased;
+    scrollbar-gutter: stable; /* content doesn't jump when a scrollbar appears */
+  }
+
+  body {
+    margin: 0;
+    background: var(--sn-bg);
+    color: var(--sn-label);
+    font: 400 var(--sn-text-body) / var(--sn-leading-body) var(--sn-font);
+    letter-spacing: var(--sn-tracking-body);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-family: var(--sn-font-display);
+    font-weight: 600;
+    line-height: var(--sn-leading-snug);
+    letter-spacing: var(--sn-tracking-title);
+    text-wrap: balance; /* no orphaned last word in a headline */
+  }
+
+  p {
+    margin: 0;
+    max-inline-size: var(--sn-measure);
+    text-wrap: pretty;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  /* Controls are things you press, not text you select or zoom. */
+  button,
+  [role='button'],
+  summary,
+  label {
+    touch-action: manipulation; /* no 300ms double-tap wait */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  /* Below 16px, iOS zooms the page on focus and never zooms back. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  /* Focus is feedback for the keyboard. Show it only when the keyboard is in
+     use, and make it unmistakable when it is. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    /* An outline follows the corner radius, survives overflow clipping and forced colours,
+       and at 2px solid accent it clears 3:1 against the page in both appearances. */
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  /* Kerning and ligatures matter on large type; page-wide the setting costs layout time on long text. */
+  h1,
+  h2,
+  h3 {
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--sn-accent) 28%, transparent);
+  }
+
+  /* Numbers that change should not make their neighbours dance. */
+  .sn-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sn-sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer sn.components {
+  /* ── Continuous corner ─────────────────────────────────────────────────
+     Set --r to the radius you mean. Where the browser supports
+     corner-shape you get a continuous corner of the same perceived
+     roundness; elsewhere, an ordinary one. */
+  .sn-squircle {
+    border-radius: calc(var(--r, var(--sn-radius-lg)) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+  }
+
+  /* ── Surface ───────────────────────────────────────────────────────── */
+  .sn-surface {
+    --r: var(--sn-radius-lg);
+    background: var(--sn-bg-3);
+    border-radius: calc(var(--r) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    box-shadow: var(--sn-edge), var(--sn-shadow-2);
+  }
+
+  /* ── Material: chrome that floats above content ────────────────────────
+     Use for bars, sheets and popovers, never for the content itself and
+     never stacked on another material. */
+  .sn-material {
+    background: var(--sn-material);
+    -webkit-backdrop-filter: var(--sn-material-filter);
+    backdrop-filter: var(--sn-material-filter);
+    box-shadow: var(--sn-edge), var(--sn-edge-top), var(--sn-shadow-3);
+  }
+
+  /* ── Button ────────────────────────────────────────────────────────────
+     Answers on the way down, not on the way up. The press is fast
+     (the finger is waiting); the release is a spring (the finger is gone). */
+  .sn-button {
+    --r: var(--sn-radius-full);
+    --_bg: var(--sn-fill-1);
+    --_fg: var(--sn-label);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-2);
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-5);
+    border: 0;
+    border-radius: var(--r);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-weight: 590;
+    font-size: var(--sn-text-body);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform var(--sn-spring-micro-duration) var(--sn-spring-micro),
+      filter var(--sn-dur-fast) var(--sn-ease-out),
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-button:active {
+    transform: scale(0.97);
+    filter: brightness(0.92);
+    transition-duration: var(--sn-dur-instant);
+    transition-timing-function: var(--sn-ease-out);
+  }
+  .sn-button[data-variant='primary'] {
+    --_bg: var(--sn-accent);
+    --_fg: var(--sn-on-accent);
+  }
+  .sn-button[data-variant='tinted'] {
+    --_bg: var(--sn-accent-soft);
+    --_fg: var(--sn-accent-text);
+  }
+  .sn-button[data-variant='plain'] {
+    --_bg: transparent;
+    --_fg: var(--sn-accent-text);
+  }
+  .sn-button[data-size='small'] {
+    min-block-size: 32px;
+    padding: 0 var(--sn-space-3);
+    font-size: var(--sn-text-subhead);
+  }
+  /* A small button still gets a full-size target. */
+  .sn-button[data-size='small']::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .sn-button:disabled,
+  .sn-button[aria-disabled='true'] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Hover exists only where a pointer can hover. On touch it would stick. */
+  @media (hover: hover) and (pointer: fine) {
+    .sn-button:hover:not(:active) {
+      filter: brightness(1.06);
+    }
+  }
+
+  /* ── Switch ────────────────────────────────────────────────────────────
+     <input type="checkbox" class="sn-switch" role="switch">
+     The thumb stretches toward where it is going while held, then springs. */
+  .sn-switch {
+    --w: 51px;
+    --h: 31px;
+    --pad: 2px;
+    appearance: none;
+    position: relative;
+    flex: none;
+    inline-size: var(--w);
+    block-size: var(--h);
+    margin: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-fill-1);
+    cursor: pointer;
+    transition: background-color var(--sn-dur-base) var(--sn-ease-out);
+  }
+  .sn-switch::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--pad);
+    inset-inline-start: var(--pad);
+    inline-size: calc(var(--h) - var(--pad) * 2);
+    border-radius: var(--sn-radius-full);
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.04),
+      0 3px 8px rgb(0 0 0 / 0.15),
+      0 3px 1px rgb(0 0 0 / 0.06);
+    transition:
+      translate var(--sn-spring-snappy-duration) var(--sn-spring-snappy),
+      /* The one layout property animated here, on a 27px pseudo-element with no children:
+         scaling it instead would turn the thumb's round ends into ellipses. */
+      inline-size var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .sn-switch:disabled:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2);
+  }
+  .sn-switch:checked {
+    background: var(--sn-success);
+  }
+  .sn-switch:checked::before {
+    translate: calc(var(--w) - var(--h)) 0;
+  }
+  .sn-switch:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2 + 6px);
+  }
+  .sn-switch:checked:active::before {
+    translate: calc(var(--w) - var(--h) - 6px) 0;
+  }
+  /* A switch is 31px tall; its target is not. */
+  .sn-switch::after {
+    content: '';
+    position: absolute;
+    inset: -7px -4px;
+  }
+
+  /* ── Segmented control ─────────────────────────────────────────────────
+     <div class="sn-segmented" style="--count: 3">
+       <label><input type="radio" name="x" checked>Day</label> …
+     </div>
+     One thumb slides between options: the selection is an object that moves,
+     not a highlight that teleports. Pure CSS up to six options. */
+  .sn-segmented {
+    --count: 2;
+    --active: 0;
+    --pad: 2px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    padding: var(--pad);
+    border-radius: calc(var(--sn-radius-sm) + var(--pad));
+    background: var(--sn-fill-1);
+  }
+  .sn-segmented::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--pad);
+    inset-inline-start: var(--pad);
+    inline-size: calc((100% - var(--pad) * 2) / var(--count));
+    border-radius: var(--sn-radius-sm); /* concentric: outer − padding */
+    background: var(--sn-bg-3);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.04),
+      0 3px 8px rgb(0 0 0 / 0.12),
+      0 3px 1px rgb(0 0 0 / 0.04);
+    translate: calc(var(--active) * 100%) 0;
+    transition: translate var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-segmented:has(label:nth-child(2) input:checked) {
+    --active: 1;
+  }
+  .sn-segmented:has(label:nth-child(3) input:checked) {
+    --active: 2;
+  }
+  .sn-segmented:has(label:nth-child(4) input:checked) {
+    --active: 3;
+  }
+  .sn-segmented:has(label:nth-child(5) input:checked) {
+    --active: 4;
+  }
+  .sn-segmented:has(label:nth-child(6) input:checked) {
+    --active: 5;
+  }
+  .sn-segmented label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 32px;
+    padding: 0 var(--sn-space-3);
+    font-size: var(--sn-text-footnote);
+    font-weight: 500;
+    color: var(--sn-label);
+    cursor: pointer;
+    transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-segmented label:active {
+    opacity: 0.6;
+  }
+  .sn-segmented label:has(input:checked) {
+    font-weight: 600;
+  }
+  .sn-segmented input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: inherit;
+  }
+  .sn-segmented:has(input:focus-visible) {
+    box-shadow: var(--sn-focus-ring);
+  }
+  .sn-segmented label:has(input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Forced colours remove backgrounds and shadows, so state has to be redrawn in system colours. */
+  @media (forced-colors: active) {
+    .sn-switch {
+      border: 1px solid ButtonText;
+      background: ButtonFace;
+    }
+    .sn-switch::before {
+      background: ButtonText;
+      box-shadow: none;
+    }
+    .sn-switch:checked {
+      background: Highlight;
+    }
+    .sn-switch:checked::before {
+      background: HighlightText;
+    }
+    .sn-segmented {
+      border: 1px solid ButtonText;
+    }
+    .sn-segmented::before {
+      background: Highlight;
+      box-shadow: none;
+    }
+    .sn-segmented label:has(input:checked) {
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .sn-segmented:has(input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  /* ── Inset grouped list ────────────────────────────────────────────────
+     Separators start where the text starts, not at the icon: the eye follows
+     the text column, so the line belongs to it. */
+  .sn-list {
+    --r: var(--sn-radius-lg);
+    --inset: var(--sn-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--sn-bg-3);
+    border-radius: var(--r);
+    overflow: clip;
+  }
+  .sn-list > * {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sn-space-3);
+    min-block-size: var(--sn-hit);
+    padding: var(--sn-space-3) var(--sn-space-4);
+  }
+  .sn-list > * + *::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--inset) 0;
+    block-size: 1px;
+    background: var(--sn-separator);
+    transform: scaleY(0.5); /* a hairline: one device pixel on 2x screens */
+    transform-origin: top;
+  }
+
+  /* ── Text field ────────────────────────────────────────────────────── */
+  .sn-field {
+    inline-size: 100%;
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-md);
+    background: var(--sn-fill-2);
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-field::placeholder {
+    color: var(--sn-label-3);
+  }
+  .sn-field:focus-visible {
+    background: var(--sn-bg-3);
+  }
+
+  /* ── Skeleton ──────────────────────────────────────────────────────────
+     A placeholder shaped like what is coming. Calmer than a spinner, and it
+     means nothing moves when the content lands. */
+  .sn-skeleton {
+    border-radius: var(--sn-radius-xs);
+    background: var(--sn-fill-1);
+    animation: sn-breathe 1.6s var(--sn-ease-in-out) infinite alternate;
+  }
+  @keyframes sn-breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  /* ── Entrance ──────────────────────────────────────────────────────────
+     Things arrive from somewhere: slightly smaller, slightly lower, never
+     from nothing. Uses @starting-style, so no JavaScript and no flash. */
+  .sn-enter {
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      transform var(--sn-spring-swift-duration) var(--sn-spring-swift);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(calc(8px * var(--sn-motion))) scale(calc(1 - 0.04 * var(--sn-motion)));
+    }
+  }
+}
+
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 960px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.hero {
+        display: grid;
+        gap: var(--sn-space-4);
+        padding-block: var(--sn-space-20) var(--sn-space-10);
+      }
+      .hero h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .hero p {
+        font-size: var(--sn-text-title-3);
+        color: var(--sn-label-2);
+        max-inline-size: 38ch;
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--sn-label-3);
+        margin-block-end: var(--sn-space-3);
+      }
+      section h2 {
+        font-size: var(--sn-text-title-1);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      code,
+      .call {
+        font: 500 var(--sn-text-footnote) / 1.4 var(--sn-font-mono);
+      }
+
+      /* ── SVG vocabulary (colours come from tokens only) ───────────────── */
+      .line {
+        fill: none;
+        stroke: var(--sn-accent);
+        stroke-width: 1.6;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .fill {
+        fill: var(--sn-accent-soft);
+      }
+      .dot {
+        fill: var(--sn-accent);
+      }
+      .dim {
+        fill: none;
+        stroke: var(--sn-label-3);
+        stroke-width: 0.8;
+        stroke-dasharray: 2 2;
+      }
+      .dimdot {
+        fill: var(--sn-label-3);
+      }
+      .faint {
+        fill: var(--sn-fill-3);
+      }
+
+      /* ── Specimens ────────────────────────────────────────────────────── */
+      .specimens {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+        gap: var(--sn-space-4);
+      }
+      .spec {
+        --r: var(--sn-radius-lg);
+        display: grid;
+        align-content: start;
+        gap: var(--sn-space-3);
+        padding: var(--sn-space-4);
+        background: var(--sn-bg-2);
+        border-radius: calc(var(--r) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        min-inline-size: 0;
+      }
+      .spec h3 {
+        font: 600 var(--sn-text-subhead) / 1.3 var(--sn-font-mono);
+        letter-spacing: 0;
+      }
+      .stage {
+        inline-size: 100%;
+        aspect-ratio: 1;
+        background: var(--sn-bg);
+        border-radius: var(--sn-radius-md);
+        overflow: hidden;
+        display: grid;
+      }
+      .stage svg {
+        inline-size: 100%;
+        block-size: 100%;
+        max-inline-size: none;
+      }
+      .stage .clip {
+        background: var(--sn-accent);
+        margin: var(--sn-space-4);
+      }
+      .ctl {
+        display: grid;
+        gap: 0;
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .ctl span {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--sn-space-2);
+      }
+      .ctl .val {
+        font: 500 var(--sn-text-footnote) / 1.4 var(--sn-font-mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--sn-label);
+      }
+      .ctl.check {
+        display: flex;
+        align-items: center;
+        gap: var(--sn-space-2);
+        min-block-size: var(--sn-hit);
+      }
+      input[type='range'] {
+        inline-size: 100%;
+        accent-color: var(--sn-accent);
+        block-size: var(--sn-hit);
+        margin: 0;
+      }
+      input[type='checkbox'] {
+        inline-size: 20px;
+        block-size: 20px;
+        accent-color: var(--sn-accent);
+        margin: 0;
+      }
+      .call {
+        color: var(--sn-label-2);
+        overflow-wrap: anywhere;
+        min-block-size: 2.8em;
+      }
+
+      /* ── Applied examples ─────────────────────────────────────────────── */
+      .use {
+        --r: var(--sn-radius-xl);
+        display: grid;
+        gap: var(--sn-space-5);
+        padding: var(--sn-space-6);
+        background: var(--sn-bg-2);
+        border-radius: calc(var(--r) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+      }
+      .use + .use {
+        margin-block-start: var(--sn-space-6);
+      }
+      .use h3 {
+        font-size: var(--sn-text-title-3);
+      }
+      .use p {
+        color: var(--sn-label-2);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-4);
+      }
+      .row .ctl {
+        flex: 1 1 200px;
+      }
+
+      /* 1 · avatars */
+      .avatars {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sn-space-4);
+      }
+      .avatar {
+        inline-size: 84px;
+        block-size: 84px;
+        padding: 0;
+        border: 0;
+        background: none;
+        border-radius: var(--sn-radius-full);
+        cursor: pointer;
+      }
+      .avatar svg {
+        inline-size: 100%;
+        block-size: 100%;
+      }
+      .avatar .av-bg {
+        fill: var(--sn-fill-2);
+      }
+      .avatar text {
+        fill: var(--sn-label);
+        font: 600 30px / 1 var(--sn-font);
+      }
+      .avatar[aria-checked='true'] .av-bg {
+        fill: var(--sn-accent);
+      }
+      .avatar[aria-checked='true'] text {
+        fill: var(--sn-on-accent);
+      }
+
+      /* 2 · lattice loader */
+      .lattice {
+        position: relative;
+        block-size: 168px;
+        border-radius: var(--sn-radius-lg);
+        background: var(--sn-bg);
+        overflow: hidden;
+      }
+      .lattice svg {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        max-inline-size: none;
+      }
+      .lattice .hole {
+        fill: var(--sn-fill-2);
+      }
+      .lattice .hole.on {
+        fill: var(--sn-accent);
+      }
+      .plate {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        inline-size: max-content;
+        max-inline-size: calc(100% - var(--sn-space-8));
+        block-size: max-content;
+        padding: var(--sn-space-3) var(--sn-space-5);
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-bg);
+        box-shadow: var(--sn-shadow-2);
+        font-variant-numeric: tabular-nums;
+        font-weight: 590;
+      }
+
+      /* 3 · phyllotaxis */
+      .field {
+        display: grid;
+        place-items: center;
+        gap: var(--sn-space-2);
+      }
+      .field svg {
+        inline-size: min(100%, 260px);
+        aspect-ratio: 1;
+      }
+      .field .pct {
+        font: 600 var(--sn-text-title-2) / 1 var(--sn-font);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* 4 · shaped button */
+      .shaped {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        inline-size: min(100%, 260px);
+        min-block-size: 56px;
+        padding: 0 var(--sn-space-6);
+        border: 0;
+        background: none;
+        color: var(--sn-on-accent);
+        font-weight: 590;
+        font-size: var(--sn-text-body);
+        cursor: pointer;
+      }
+      .shaped svg {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        max-inline-size: none;
+        overflow: visible;
+      }
+      .shaped path {
+        fill: var(--sn-accent);
+        stroke: transparent;
+        stroke-width: 3;
+        stroke-linejoin: round;
+      }
+      .shaped span {
+        position: relative;
+      }
+      .shaped:focus-visible {
+        box-shadow: none;
+      }
+      .shaped:focus-visible path {
+        stroke: var(--sn-label);
+        paint-order: stroke;
+      }
+      .shaped:active svg {
+        transform: scale(0.97);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .shaped svg {
+          transition: transform var(--sn-spring-micro-duration) var(--sn-spring-micro);
+        }
+        .avatar .av-bg,
+        .avatar text {
+          transition: fill var(--sn-dur-base) var(--sn-ease-out);
+        }
+      }
+      .status {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        min-block-size: 1.4em;
+      }
+      footer {
+        padding-block: var(--sn-space-12) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <h1>Shapes</h1>
+        <p>Geometry generators that return path data, points and CSS. Every one below runs live; drag a slider.</p>
+      </header>
+
+      <section aria-labelledby="g1">
+        <div class="eyebrow">Generators</div>
+        <h2 id="g1">Nineteen small functions.</h2>
+        <p>
+          Each card calls one function from <code>shapes.js</code> and prints the call. Seeded ones return the same shape for the same seed.
+          The cards are decoration for you to inspect: the shapes carry no meaning on their own.
+        </p>
+        <div class="specimens" id="specimens"></div>
+      </section>
+
+      <section aria-labelledby="u1">
+        <div class="eyebrow">In use</div>
+        <h2 id="u1">Four jobs for geometry.</h2>
+        <p>Each one puts a generated shape where it changes what the person sees or understands, and leaves the controls themselves ordinary.</p>
+
+        <div class="use">
+          <h3 id="u-avatar">An avatar mask that morphs on selection</h3>
+          <p>The chosen person takes a flower outline; the others stay circles. The mask is a clip path morphed point by point. Arrow keys move the choice.</p>
+          <div class="avatars" id="avatars" role="radiogroup" aria-labelledby="u-avatar"></div>
+        </div>
+
+        <div class="use">
+          <h3>A perforated lattice that is also the loader</h3>
+          <p>The holes are a background texture at rest. As progress advances they light up in order, so the texture reports the state and no spinner is needed.</p>
+          <div class="lattice" id="lattice" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg id="latticeSvg" viewBox="0 0 352 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+            <div class="plate" id="latticeLabel">0%</div>
+          </div>
+          <div class="row">
+            <button class="sn-button" data-variant="primary" id="loadBtn" type="button">Simulate loading</button>
+            <label class="ctl"><span>Progress <b class="val" id="latVal">0</b></span><input type="range" id="latRange" min="0" max="100" value="0" /></label>
+          </div>
+        </div>
+
+        <div class="use">
+          <h3>A phyllotaxis dot field as a progress display</h3>
+          <p>Dots fill from the centre outward in golden-angle order, so any amount of progress is evenly spread. The percentage is printed beside it because the pattern alone is not a precise reading.</p>
+          <div class="field">
+            <svg id="field" viewBox="-88 -88 176 176" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></svg>
+            <div class="pct" id="fieldPct">40%</div>
+          </div>
+          <label class="ctl"><span>Progress <b class="val" id="fieldVal">40</b></span><input type="range" id="fieldRange" min="0" max="100" value="40" /></label>
+        </div>
+
+        <div class="use">
+          <h3>A button whose outline is a generated shape</h3>
+          <p>
+            A superellipse stretched to the button's own size, so the squareness is one number. The whole rectangle stays pressable, which keeps the hit
+            area at 44 px or more; only the drawn outline changes.
+          </p>
+          <div class="row">
+            <button class="shaped" id="shaped" type="button"><svg aria-hidden="true"><path id="shapedPath" d="" /></svg><span>Continue</span></button>
+            <label class="ctl"><span>Squareness (n) <b class="val" id="shapedVal">4</b></span><input type="range" id="shapedRange" min="2" max="8" step="0.5" value="4" /></label>
+          </div>
+          <div class="status" id="shapedStatus" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css and shapes.js, with nothing else.</footer>
+    </main>
+
+    <script type="module">
+      const Shapes = (() => {
+/**
+ * second-nature · shapes.js
+ *
+ * Geometry generators that return SVG path data, point lists or CSS values.
+ * Zero dependencies, no DOM access: runs in Node and the browser.
+ *
+ * Conventions
+ *   - A point is [x, y]. A point list is an array of points.
+ *   - Shapes are centred on the origin (0, 0) unless the function says it builds
+ *     a grid, which starts at (0, 0) and runs right and down (SVG's y-down axis).
+ *   - Angles in parameters are degrees; angles inside the maths are radians.
+ *   - Anything random takes a seed and is deterministic: the same seed gives the
+ *     same shape in Node and in every browser, so a generated mark can be rebuilt.
+ *   - Output numbers are rounded to 2 decimals, which is well below a pixel.
+ *
+ * Use: <path d="…">, clip-path: path("…") or polygon(…), SVG masks, canvas,
+ * and as the input to morph() so one shape can become another.
+ * See references/shape.md for when generative geometry helps and when it harms.
+ */
+
+const TAU = Math.PI * 2;
+const rad = (deg) => (deg * Math.PI) / 180;
+const fmt = (n) => +n.toFixed(2);
+const pt = ([x, y]) => `${fmt(x)} ${fmt(y)}`;
+
+/** The golden angle in radians: 2π(1 − 1/φ) = π(3 − √5), about 2.39996 rad or 137.508°. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+/**
+ * Seeded pseudo-random numbers (Mulberry32, Tommy Ettinger). A 32-bit state is
+ * advanced by an odd constant and scrambled with multiply-xorshift steps, so
+ * the output is uniform on [0, 1) and identical on every platform.
+ * Use: any generator below that must be reproducible (blobs, jitter, tiles).
+ * @param {number} seed any integer
+ * @returns {() => number} function returning the next number in [0, 1)
+ */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * A polyline or polygon from points: M x y L x y … (Z when closed).
+ * Use: the plainest way to draw any point list.
+ * @param {number[][]} points
+ * @param {boolean} [closed=true]
+ */
+function pointsToPath(points, closed = true) {
+  if (!points.length) return '';
+  return `M${pt(points[0])}${points.slice(1).map((p) => `L${pt(p)}`).join('')}${closed ? 'Z' : ''}`;
+}
+
+/**
+ * A smooth curve through every point: a uniform Catmull-Rom spline converted to
+ * cubic Béziers. For the segment P1→P2 with neighbours P0 and P3 the control
+ * points are P1 + t(P2 − P0)/6 and P2 − t(P3 − P1)/6. The curve passes through
+ * the points and has a continuous tangent (G1) at each; curvature is not
+ * guaranteed continuous.
+ * Use: organic outlines, waves and any shape where straight joins look harsh.
+ * @param {number[][]} points
+ * @param {boolean} [closed=true] wrap round (neighbours of the ends are each other)
+ * @param {number} [tension=1] 0 gives straight lines, 1 the standard spline
+ */
+function smoothPath(points, closed = true, tension = 1) {
+  const n = points.length;
+  if (n < 3) return pointsToPath(points, closed);
+  const at = (i) => (closed ? points[(i + n) % n] : points[Math.max(0, Math.min(n - 1, i))]);
+  const k = tension / 6;
+  let d = `M${pt(points[0])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) * k, p1[1] + (p2[1] - p0[1]) * k];
+    const c2 = [p2[0] - (p3[0] - p1[0]) * k, p2[1] - (p3[1] - p1[1]) * k];
+    d += `C${pt(c1)} ${pt(c2)} ${pt(p2)}`;
+  }
+  return closed ? `${d}Z` : d;
+}
+
+/**
+ * Gielis's superformula (2003): in polar form
+ *   r(φ) = ( |cos(mφ/4)/a|^n2 + |sin(mφ/4)/b|^n3 )^(−1/n1)
+ * m sets the number of lobes, n1..n3 sharpen or round them, a and b stretch.
+ * With m = 4, n1 = n2 = n3 = 2 and a = b = 1 the bracket is cos² + sin² = 1,
+ * so r = 1: a circle. Other n values give squircles, stars, flowers and shells.
+ * One sweep of 2π closes the curve for even m; odd m is swept twice (4π).
+ * Use: a single parametric family for icons, avatar masks and loaders, with
+ * sliders that move between shapes without redrawing anything.
+ * @param {{m?:number,n1?:number,n2?:number,n3?:number,a?:number,b?:number,radius?:number,count?:number}} [params]
+ * @returns {number[][]} `count` points
+ */
+function superformula({ m = 4, n1 = 2, n2 = 2, n3 = 2, a = 1, b = 1, radius = 1, count = 180 } = {}) {
+  const sweep = Number.isInteger(m) && m % 2 !== 0 ? TAU * 2 : TAU;
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const phi = (i / count) * sweep;
+    const r = (Math.abs(Math.cos((m * phi) / 4) / a) ** n2 + Math.abs(Math.sin((m * phi) / 4) / b) ** n3) ** (-1 / n1);
+    out.push([radius * r * Math.cos(phi), radius * r * Math.sin(phi)]);
+  }
+  return out;
+}
+
+/**
+ * The vertices of a regular polygon on a circle of the given radius. Vertex k
+ * sits at angle −90° + rotation + k·360°/sides, so with rotation 0 one vertex
+ * points up. Use: the base for stars, symmetry demos and morph targets.
+ * @param {number} sides
+ * @param {number} radius circumradius
+ * @param {number} [rotation=0] degrees, clockwise on screen
+ */
+function polygon(sides, radius, rotation = 0) {
+  return Array.from({ length: sides }, (_, k) => {
+    const t = rad(-90 + rotation) + (k * TAU) / sides;
+    return [radius * Math.cos(t), radius * Math.sin(t)];
+  });
+}
+
+/**
+ * A regular polygon with every corner rounded by a true tangent arc. At a vertex
+ * with interior angle θ = π − 2π/n, an arc of radius c touches both edges at
+ * distance c/tan(θ/2) from the vertex, so the arc is tangent to each edge (G1).
+ * The corner radius is capped so neighbouring arcs never overlap (half an edge).
+ * Use: badges, hexagonal avatar masks, buttons with a deliberate angular character.
+ * @param {number} sides
+ * @param {number} radius circumradius of the unrounded polygon
+ * @param {number} cornerRadius
+ * @param {number} [rotation=0] degrees
+ * @returns {string} path data
+ */
+function roundedPolygon(sides, radius, cornerRadius, rotation = 0) {
+  const v = polygon(sides, radius, rotation);
+  const theta = Math.PI - TAU / sides;
+  const half = Math.tan(theta / 2);
+  const edge = 2 * radius * Math.sin(Math.PI / sides);
+  const c = Math.max(0, Math.min(cornerRadius, (edge / 2) * half));
+  const t = c / half; // tangent length along each edge
+  const toward = (from, to, d) => {
+    const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return [from[0] + ((to[0] - from[0]) / len) * d, from[1] + ((to[1] - from[1]) / len) * d];
+  };
+  let d = '';
+  for (let i = 0; i < sides; i++) {
+    const prev = v[(i - 1 + sides) % sides];
+    const next = v[(i + 1) % sides];
+    const a = toward(v[i], prev, t);
+    const b = toward(v[i], next, t);
+    d += `${i === 0 ? 'M' : 'L'}${pt(a)}${c > 0 ? `A${fmt(c)} ${fmt(c)} 0 0 1 ${pt(b)}` : `L${pt(b)}`}`;
+  }
+  return `${d}Z`;
+}
+
+/**
+ * A star: 2n vertices alternating between the outer and inner radius.
+ * Use: ratings, seals, bursts. An inner/outer ratio near 0.4 reads as a star,
+ * near 0.8 as a gently notched polygon.
+ * @param {number} points number of tips
+ * @param {number} outer
+ * @param {number} inner
+ * @param {number} [rotation=0] degrees
+ */
+function star(points, outer, inner, rotation = 0) {
+  return Array.from({ length: points * 2 }, (_, k) => {
+    const r = k % 2 === 0 ? outer : inner;
+    const t = rad(-90 + rotation) + (k * Math.PI) / points;
+    return [r * Math.cos(t), r * Math.sin(t)];
+  });
+}
+
+/**
+ * A smooth closed organic path. `complexity` anchor points sit at equal angles
+ * around a circle, each pushed in or out by a seeded random amount
+ * (radius × (1 ± contrast/2)), and a closed Catmull-Rom spline joins them.
+ * Same seed, same blob. Use: avatar placeholders, empty-state art, backgrounds.
+ * @param {number} seed
+ * @param {number} [complexity=7] anchors, 3 or more
+ * @param {number} [contrast=0.4] 0 is a circle, 1 is very lumpy
+ * @param {number} [radius=1]
+ * @returns {string} path data
+ */
+function blob(seed, complexity = 7, contrast = 0.4, radius = 1) {
+  const rnd = mulberry32(seed);
+  const n = Math.max(3, Math.round(complexity));
+  const phase = rnd() * TAU;
+  const pts = Array.from({ length: n }, (_, k) => {
+    const r = radius * (1 + contrast * (rnd() - 0.5));
+    const t = phase + (k * TAU) / n;
+    return [r * Math.cos(t), r * Math.sin(t)];
+  });
+  return smoothPath(pts, true);
+}
+
+/**
+ * Vogel's sunflower packing (1979): point i sits at angle i·g and radius
+ * spacing·√(i + ½), where g is the golden angle. Equal area per point, because
+ * area grows linearly with i, and the golden angle is the rotation that avoids
+ * rational repeats, so no spokes form. Use: dot fields, progress displays,
+ * seed heads, anything that must fill a disc evenly without a visible grid.
+ * @param {number} count
+ * @param {number} spacing about the distance between neighbours
+ */
+function phyllotaxis(count, spacing) {
+  return Array.from({ length: count }, (_, i) => {
+    const r = spacing * Math.sqrt(i + 0.5);
+    const t = i * GOLDEN_ANGLE;
+    return [r * Math.cos(t), r * Math.sin(t)];
+  });
+}
+
+/**
+ * Cell centres of a pointy-top hexagonal grid with circumradius `size`.
+ * Columns are √3·size apart, rows 1.5·size apart, and odd rows shift by half a
+ * column, so every centre has six neighbours at distance √3·size.
+ * Use: tile maps, honeycomb layouts, the centres for latticeHoles.
+ * @returns {number[][]} cols × rows centres, row by row
+ */
+function hexGrid(cols, rows, size) {
+  const w = Math.sqrt(3) * size;
+  const out = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push([w * (c + 0.5 * (r % 2)), 1.5 * size * r]);
+  return out;
+}
+
+/**
+ * Centroids of a triangular grid of equilateral triangles with side `size`.
+ * Row height is size·√3/2; triangles alternate pointing up and down, so each
+ * row has `cols` triangles half a side apart. The third value is 1 for up.
+ * Use: triangular tessellations and low-poly backgrounds.
+ * @returns {number[][]} [x, y, up] triples
+ */
+function triGrid(cols, rows, size) {
+  const h = (size * Math.sqrt(3)) / 2;
+  const out = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const up = (r + c) % 2 === 0;
+      out.push([((c + 1) * size) / 2, r * h + (up ? (2 * h) / 3 : h / 3), up ? 1 : 0]);
+    }
+  }
+  return out;
+}
+
+/**
+ * An offset array of circles, like a perforated grille: hexagonal packing with
+ * nearest-neighbour distance `size` and hole diameter size × fill. The open
+ * area fraction of a hex-packed perforation is (π/(2√3))·fill², about 0.907·fill²,
+ * so `fill` directly sets how much air or light passes through.
+ * Use: grille and speaker textures, masks that double as loaders, background fields.
+ * @param {number} cols
+ * @param {number} rows
+ * @param {number} size pitch: distance between neighbouring hole centres
+ * @param {number} [fill=0.7] hole diameter as a fraction of the pitch, below 1
+ * @returns {{cx:number,cy:number,r:number}[]}
+ */
+function latticeHoles(cols, rows, size, fill = 0.7) {
+  const pitch = size / Math.sqrt(3); // circumradius whose neighbour distance is `size`
+  return hexGrid(cols, rows, pitch).map(([cx, cy]) => ({ cx: fmt(cx), cy: fmt(cy), r: fmt((size * fill) / 2) }));
+}
+
+/**
+ * A polar grid: `rings` concentric radii (evenly spaced up to `radius`),
+ * `spokes` rays at equal angles from the top, and the nodes where they cross.
+ * Use: radar charts, dials, radial menus, targets.
+ * @returns {{rings:number[], spokes:number[][], nodes:number[][]}} spokes are outer end points
+ */
+function polarGrid(rings, spokes, radius) {
+  const radii = Array.from({ length: rings }, (_, i) => fmt((radius * (i + 1)) / rings));
+  const dir = (k) => [Math.cos(rad(-90) + (k * TAU) / spokes), Math.sin(rad(-90) + (k * TAU) / spokes)];
+  const ends = Array.from({ length: spokes }, (_, k) => dir(k).map((v) => fmt(v * radius)));
+  const nodes = [];
+  for (const r of radii) for (let k = 0; k < spokes; k++) nodes.push(dir(k).map((v) => fmt(v * r)));
+  return { rings: radii, spokes: ends, nodes };
+}
+
+/**
+ * Truchet tiles (Sébastien Truchet 1704; Smith and Boucher 1987): each square
+ * tile holds two quarter-circle arcs joining the midpoints of its edges, in one
+ * of two orientations chosen by a seeded coin. Arcs always meet at edge midpoints,
+ * so they form continuous curves whatever the choices are.
+ * Use: patterns, borders and backgrounds that never repeat but always connect.
+ * @param {number} cols
+ * @param {number} rows
+ * @param {number} seed
+ * @param {number} [size=1] tile side
+ * @returns {string} one path of 2·cols·rows arcs (stroke it, do not fill it)
+ */
+function truchet(cols, rows, seed, size = 1) {
+  const rnd = mulberry32(seed);
+  const h = size / 2;
+  // Arc from p to q around centre c; sweep 1 when the angle increases (clockwise, y down).
+  const arc = (c, p, q) => {
+    const cross = (p[0] - c[0]) * (q[1] - c[1]) - (p[1] - c[1]) * (q[0] - c[0]);
+    return `M${pt(p)}A${fmt(h)} ${fmt(h)} 0 0 ${cross > 0 ? 1 : 0} ${pt(q)}`;
+  };
+  let d = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = c * size;
+      const y = r * size;
+      const [top, left, right, bottom] = [[x + h, y], [x, y + h], [x + size, y + h], [x + h, y + size]];
+      d += rnd() < 0.5
+        ? arc([x, y], left, top) + arc([x + size, y + size], bottom, right)
+        : arc([x + size, y], top, right) + arc([x, y + size], left, bottom);
+    }
+  }
+  return d;
+}
+
+/**
+ * A sine wave across `width`: y = height/2 + amplitude·sin(2π·frequency·x/width + phase).
+ * `frequency` is the number of full cycles across the width; phase is in radians,
+ * so animating phase from 0 to 2π moves the wave one wavelength.
+ * Use: dividers, audio and loading indicators, water.
+ * @returns {string} open smooth path
+ */
+function wave(width, height, amplitude, frequency, phase = 0) {
+  const n = Math.max(8, Math.ceil(frequency * 12));
+  const pts = Array.from({ length: n + 1 }, (_, i) => {
+    const x = (i / n) * width;
+    return [x, height / 2 + amplitude * Math.sin((TAU * frequency * x) / width + phase)];
+  });
+  return smoothPath(pts, false);
+}
+
+/**
+ * A spiral from the origin outward, 64 points per turn.
+ *   archimedean: r = spacing·θ/2π, so turns are `spacing` apart (a record groove).
+ *   logarithmic: r = spacing·e^(growth·θ), so every turn multiplies the radius
+ *                by the same factor e^(2π·growth) and the shape is self-similar
+ *                (a nautilus; growth ≈ 0.306 makes each quarter turn grow by φ).
+ * Use: loaders, vortices, section marks.
+ * @param {number} turns
+ * @param {number} spacing turn gap (archimedean) or starting radius (logarithmic)
+ * @param {'archimedean'|'logarithmic'} [type='archimedean']
+ * @param {number} [growth=0.2] logarithmic only
+ */
+function spiral(turns, spacing, type = 'archimedean', growth = 0.2) {
+  const steps = Math.max(2, Math.ceil(turns * 64));
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = (i / steps) * turns * TAU;
+    const r = type === 'logarithmic' ? spacing * Math.exp(growth * t) : (spacing * t) / TAU;
+    return [r * Math.cos(t), r * Math.sin(t)];
+  });
+}
+
+/**
+ * Grid points each moved by a seeded random offset of up to ±jitter·size/2 on
+ * each axis. At 0 it is a plain grid; near 1 it breaks the regularity while
+ * keeping an even spread, which reads as natural without clumping.
+ * Use: stipple textures, star fields, non-grid backgrounds.
+ * @returns {number[][]} cols × rows points at cell centres, plus offset
+ */
+function jitteredGrid(cols, rows, size, seed, jitter = 0.5) {
+  const rnd = mulberry32(seed);
+  const out = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      out.push([(c + 0.5) * size + (rnd() - 0.5) * jitter * size, (r + 0.5) * size + (rnd() - 0.5) * jitter * size]);
+    }
+  }
+  return out;
+}
+
+/**
+ * Resample a point list to exactly n points spaced evenly by arc length. The
+ * first point is kept. Open lists also keep the last point; closed lists treat
+ * the list as a loop and return n points without repeating the start.
+ * Use: before morph(), so two shapes with different vertex counts correspond.
+ * @param {number[][]} points
+ * @param {number} n
+ * @param {boolean} [closed=false]
+ */
+function resample(points, n, closed = false) {
+  const src = closed ? [...points, points[0]] : points;
+  const cum = [0];
+  for (let i = 1; i < src.length; i++) cum.push(cum[i - 1] + Math.hypot(src[i][0] - src[i - 1][0], src[i][1] - src[i - 1][1]));
+  const total = cum[cum.length - 1];
+  const out = [];
+  let seg = 1;
+  for (let i = 0; i < n; i++) {
+    if (total === 0 || n === 1) { out.push([...src[0]]); continue; }
+    const s = closed ? (i / n) * total : (i / (n - 1)) * total;
+    while (seg < cum.length - 1 && cum[seg] < s) seg++;
+    const len = cum[seg] - cum[seg - 1] || 1;
+    const u = Math.max(0, Math.min(1, (s - cum[seg - 1]) / len));
+    out.push([src[seg - 1][0] + (src[seg][0] - src[seg - 1][0]) * u, src[seg - 1][1] + (src[seg][1] - src[seg - 1][1]) * u]);
+  }
+  return out;
+}
+
+/**
+ * Rotate the start of closed list `b` so its points line up with `a`: picks the
+ * shift that minimises the summed squared distance. Without this a morph can
+ * twist through itself, because point 0 of one shape heads for the wrong place.
+ * Both lists must have the same length (resample first).
+ */
+function alignStart(a, b) {
+  const n = b.length;
+  let best = 0;
+  let bestCost = Infinity;
+  for (let s = 0; s < n; s++) {
+    let cost = 0;
+    for (let i = 0; i < n; i++) cost += (a[i][0] - b[(i + s) % n][0]) ** 2 + (a[i][1] - b[(i + s) % n][1]) ** 2;
+    if (cost < bestCost) { bestCost = cost; best = s; }
+  }
+  return Array.from({ length: n }, (_, i) => b[(i + best) % n]);
+}
+
+/**
+ * Linear morph between two point lists: p = a + (b − a)·t, per point. At t = 0
+ * and t = 1 equal-length inputs are returned unchanged. If the lengths differ
+ * both are resampled (as closed loops) to the larger count first. Quality
+ * depends on correspondence: call alignStart(a, b) beforehand for closed shapes.
+ * Use: avatar masks that change shape, play/pause icons, state shapes.
+ * @param {number[][]} a
+ * @param {number[][]} b
+ * @param {number} t 0 to 1 (values outside extrapolate, which gives overshoot)
+ */
+function morph(a, b, t) {
+  if (a.length !== b.length) {
+    const n = Math.max(a.length, b.length);
+    a = resample(a, n, true);
+    b = resample(b, n, true);
+  }
+  return a.map((p, i) => [p[0] + (b[i][0] - p[0]) * t, p[1] + (b[i][1] - p[1]) * t]);
+}
+
+/**
+ * Apply rotational (cyclic, order n) or dihedral (rotations plus mirror, order
+ * 2n) symmetry about the origin. Copy k is the motif rotated by k·360°/n; with
+ * mirror each copy is also reflected across the y axis.
+ * Use: kaleidoscopes, rosettes, marks built from one repeated motif.
+ * @param {number[][]} points the motif
+ * @param {number} [order=3]
+ * @param {boolean} [mirror=false]
+ * @returns {number[][][]} one point list per copy (n, or 2n with mirror)
+ */
+function symmetry(points, order = 3, mirror = false) {
+  const copies = [];
+  for (let k = 0; k < order; k++) {
+    const t = (k * TAU) / order;
+    const [cos, sin] = [Math.cos(t), Math.sin(t)];
+    const turn = (ps) => ps.map(([x, y]) => [x * cos - y * sin, x * sin + y * cos]);
+    copies.push(turn(points));
+    if (mirror) copies.push(turn(points.map(([x, y]) => [-x, y])));
+  }
+  return copies;
+}
+
+/**
+ * Scale a point list uniformly to fit inside width × height (minus padding) and
+ * centre it there. Use: before cssPolygon, or to give morph targets one size.
+ */
+function fit(points, width, height, padding = 0) {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const s = Math.min((width - 2 * padding) / (x1 - x0 || 1), (height - 2 * padding) / (y1 - y0 || 1));
+  const [ox, oy] = [width / 2 - ((x0 + x1) / 2) * s, height / 2 - ((y0 + y1) / 2) * s];
+  return points.map(([x, y]) => [x * s + ox, y * s + oy]);
+}
+
+/**
+ * A CSS polygon() for clip-path, with each point as a percentage of the box so
+ * it scales with the element: x/width·100%, y/height·100%.
+ * Use: clip-path on any element; polygon() works in all engines (as of
+ * December 2026), though it cannot draw curves: use many points or path().
+ * @param {number[][]} points in a box of the given size
+ * @param {number} width
+ * @param {number} height
+ * @returns {string} e.g. "polygon(50% 0%, 100% 100%, 0% 100%)"
+ */
+function cssPolygon(points, width, height) {
+  return `polygon(${points.map(([x, y]) => `${fmt((x / width) * 100)}% ${fmt((y / height) * 100)}%`).join(', ')})`;
+}
+
+return { GOLDEN_ANGLE, mulberry32, pointsToPath, smoothPath, superformula, polygon, roundedPolygon, star, blob, phyllotaxis, hexGrid, triGrid, latticeHoles, polarGrid, truchet, wave, spiral, jitteredGrid, resample, alignStart, morph, symmetry, fit, cssPolygon };
+})();
+
+      const {
+        mulberry32, superformula, pointsToPath, smoothPath, polygon, roundedPolygon, star, blob, phyllotaxis, hexGrid, triGrid,
+        latticeHoles, polarGrid, truchet, wave, spiral, jitteredGrid, resample, alignStart, morph, symmetry, fit, cssPolygon,
+      } = Shapes;
+
+      const $ = (s, root = document) => root.querySelector(s);
+      const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const F = (pts) => fit(pts, 100, 100, 6);
+      const f1 = (n) => +n.toFixed(1);
+      const P = (d, cls) => `<path class="${cls}" d="${d}"/>`;
+      const D = (pts, r, cls) => pts.map(([x, y]) => `<circle class="${cls}" cx="${f1(x)}" cy="${f1(y)}" r="${r}"/>`).join('');
+      const C = (inner) => `<g transform="translate(50 50)">${inner}</g>`;
+
+      /* ── Specimens ───────────────────────────────────────────────────── */
+      const specs = [
+        {
+          name: 'superformula',
+          ctl: [
+            { k: 'm', label: 'Lobes (m)', min: 2, max: 12, step: 1, v: 6 },
+            { k: 'n', label: 'Exponent (n1 = n2 = n3)', min: 0.5, max: 8, step: 0.1, v: 4 },
+          ],
+          draw: (v) => ({ svg: P(pointsToPath(F(superformula({ m: v.m, n1: v.n, n2: v.n, n3: v.n, count: 240 }))), 'line fill'), call: `superformula({ m: ${v.m}, n1: ${v.n}, n2: ${v.n}, n3: ${v.n} })` }),
+        },
+        {
+          name: 'roundedPolygon',
+          ctl: [
+            { k: 's', label: 'Sides', min: 3, max: 10, step: 1, v: 6 },
+            { k: 'c', label: 'Corner radius', min: 0, max: 30, step: 1, v: 10 },
+          ],
+          draw: (v) => ({ svg: C(P(roundedPolygon(v.s, 42, v.c), 'line fill')), call: `roundedPolygon(${v.s}, 42, ${v.c})` }),
+        },
+        {
+          name: 'star',
+          ctl: [
+            { k: 'p', label: 'Tips', min: 3, max: 12, step: 1, v: 5 },
+            { k: 'i', label: 'Inner radius, % of outer', min: 20, max: 90, step: 1, v: 45 },
+          ],
+          draw: (v) => ({ svg: C(P(pointsToPath(star(v.p, 44, (44 * v.i) / 100)), 'line fill')), call: `star(${v.p}, 44, ${f1((44 * v.i) / 100)})` }),
+        },
+        {
+          name: 'blob',
+          ctl: [
+            { k: 'seed', label: 'Seed', min: 1, max: 40, step: 1, v: 7 },
+            { k: 'c', label: 'Contrast, %', min: 0, max: 100, step: 1, v: 45 },
+          ],
+          draw: (v) => ({ svg: C(P(blob(v.seed, 7, v.c / 100, 30), 'line fill')), call: `blob(${v.seed}, 7, ${v.c / 100}, 30)` }),
+        },
+        {
+          name: 'phyllotaxis',
+          ctl: [{ k: 'n', label: 'Points', min: 20, max: 500, step: 10, v: 200 }],
+          draw: (v) => {
+            const sp = 46 / Math.sqrt(v.n);
+            return { svg: C(D(phyllotaxis(v.n, sp), f1(sp * 0.38), 'dot')), call: `phyllotaxis(${v.n}, ${f1(sp)})` };
+          },
+        },
+        {
+          name: 'hexGrid',
+          ctl: [{ k: 's', label: 'Cell size', min: 5, max: 14, step: 1, v: 8 }],
+          draw: (v) => ({
+            svg: D(hexGrid(Math.ceil(100 / (Math.sqrt(3) * v.s)) + 1, Math.ceil(100 / (1.5 * v.s)) + 1, v.s), 1.6, 'dot'),
+            call: `hexGrid(cols, rows, ${v.s})`,
+          }),
+        },
+        {
+          name: 'triGrid',
+          ctl: [{ k: 's', label: 'Side', min: 8, max: 24, step: 1, v: 14 }],
+          draw: (v) => {
+            const h = (v.s * Math.sqrt(3)) / 2;
+            const tri = ([x, y, up]) => {
+              const k = 0.8;
+              const pts = up
+                ? [[x, y - (2 * h * k) / 3], [x + (v.s * k) / 2, y + (h * k) / 3], [x - (v.s * k) / 2, y + (h * k) / 3]]
+                : [[x, y + (2 * h * k) / 3], [x + (v.s * k) / 2, y - (h * k) / 3], [x - (v.s * k) / 2, y - (h * k) / 3]];
+              return P(pointsToPath(pts), 'line');
+            };
+            return { svg: triGrid(Math.ceil(200 / v.s) + 1, Math.ceil(100 / h) + 1, v.s).map(tri).join(''), call: `triGrid(cols, rows, ${v.s})` };
+          },
+        },
+        {
+          name: 'latticeHoles',
+          ctl: [{ k: 'f', label: 'Hole size, % of pitch', min: 30, max: 95, step: 1, v: 70 }],
+          draw: (v) => {
+            const holes = latticeHoles(11, 13, 10, v.f / 100);
+            const m = holes.map((h) => `<circle cx="${h.cx}" cy="${h.cy}" r="${h.r}" fill="black"/>`).join('');
+            return {
+              svg: `<defs><mask id="spec-lat"><rect width="100" height="100" fill="white"/>${m}</mask></defs><rect class="dot" width="100" height="100" mask="url(#spec-lat)"/>`,
+              call: `latticeHoles(11, 13, 10, ${v.f / 100})`,
+            };
+          },
+        },
+        {
+          name: 'polarGrid',
+          ctl: [
+            { k: 'r', label: 'Rings', min: 2, max: 6, step: 1, v: 4 },
+            { k: 's', label: 'Spokes', min: 3, max: 16, step: 1, v: 8 },
+          ],
+          draw: (v) => {
+            const g = polarGrid(v.r, v.s, 44);
+            return {
+              svg: C(g.rings.map((r) => `<circle class="dim" r="${r}"/>`).join('') + g.spokes.map(([x, y]) => P(`M0 0L${x} ${y}`, 'dim')).join('') + D(g.nodes, 1.6, 'dot')),
+              call: `polarGrid(${v.r}, ${v.s}, 44)`,
+            };
+          },
+        },
+        {
+          name: 'truchet',
+          ctl: [
+            { k: 'seed', label: 'Seed', min: 1, max: 50, step: 1, v: 3 },
+            { k: 'n', label: 'Tiles across', min: 3, max: 10, step: 1, v: 6 },
+          ],
+          draw: (v) => ({
+            svg: `<path class="line" style="stroke-width:${f1(100 / v.n / 4)}" d="${truchet(v.n, v.n, v.seed, 100 / v.n)}"/>`,
+            call: `truchet(${v.n}, ${v.n}, ${v.seed}, ${f1(100 / v.n)})`,
+          }),
+        },
+        {
+          name: 'wave',
+          ctl: [
+            { k: 'f', label: 'Cycles', min: 1, max: 6, step: 0.5, v: 2.5 },
+            { k: 'a', label: 'Amplitude', min: 2, max: 18, step: 1, v: 12 },
+          ],
+          draw: (v) => ({
+            svg: [0, 0.8, 1.6].map((ph, i) => `<g transform="translate(0 ${(i - 1) * 24})">${P(wave(100, 100, v.a, v.f, ph), 'line')}</g>`).join(''),
+            call: `wave(100, 100, ${v.a}, ${v.f}, phase)`,
+          }),
+        },
+        {
+          name: 'spiral',
+          ctl: [{ k: 't', label: 'Turns', min: 1, max: 6, step: 1, v: 3 }],
+          draw: (v) => {
+            const g = Math.log(44 / 3) / (2 * Math.PI * v.t);
+            return {
+              svg: C(P(pointsToPath(spiral(v.t, 44 / v.t), false), 'line') + P(pointsToPath(spiral(v.t, 3, 'logarithmic', g), false), 'dim')),
+              call: `spiral(${v.t}, ${f1(44 / v.t)})  solid · logarithmic dashed`,
+            };
+          },
+        },
+        {
+          name: 'jitteredGrid',
+          ctl: [{ k: 'j', label: 'Jitter, %', min: 0, max: 100, step: 1, v: 60 }],
+          draw: (v) => ({ svg: D(jitteredGrid(9, 9, 100 / 9, 5, v.j / 100), 1.7, 'dot'), call: `jitteredGrid(9, 9, 11.1, 5, ${v.j / 100})` }),
+        },
+        {
+          name: 'morph',
+          ctl: [
+            { k: 't', label: 'Amount, %', min: 0, max: 100, step: 1, v: 50 },
+            { k: 'align', label: 'Align start (alignStart)', type: 'check', v: 1 },
+          ],
+          draw: (v) => {
+            const a = resample(F(superformula({ count: 180 })), 96, true);
+            let b = resample(F(star(5, 1, 0.5)), 96, true);
+            if (v.align) b = alignStart(a, b);
+            return {
+              svg: P(pointsToPath(a), 'dim') + P(pointsToPath(b), 'dim') + P(pointsToPath(morph(a, b, v.t / 100)), 'line fill'),
+              call: `morph(a, ${v.align ? 'alignStart(a, b)' : 'b'}, ${v.t / 100})`,
+            };
+          },
+        },
+        {
+          name: 'resample',
+          ctl: [{ k: 'n', label: 'Points', min: 3, max: 60, step: 1, v: 12 }],
+          draw: (v) => {
+            const tri = polygon(3, 44);
+            const pts = resample(tri, v.n, true);
+            return { svg: C(P(pointsToPath(tri), 'dim') + D(pts, 2, 'dot') + D([pts[0]], 3.6, 'dot')), call: `resample(triangle, ${v.n}, true)  start kept, larger` };
+          },
+        },
+        {
+          name: 'smoothPath',
+          ctl: [{ k: 't', label: 'Tension, %', min: 0, max: 100, step: 1, v: 100 }],
+          draw: (v) => {
+            const rnd = mulberry32(4);
+            const pts = polygon(7, 40).map(([x, y]) => { const s = 0.55 + rnd() * 0.45; return [x * s, y * s]; });
+            return { svg: C(P(pointsToPath(pts), 'dim') + P(smoothPath(pts, true, v.t / 100), 'line fill') + D(pts, 1.8, 'dimdot')), call: `smoothPath(points, true, ${v.t / 100})` };
+          },
+        },
+        {
+          name: 'symmetry',
+          ctl: [
+            { k: 'o', label: 'Order', min: 2, max: 12, step: 1, v: 5 },
+            { k: 'mirror', label: 'Mirror (dihedral)', type: 'check', v: 0 },
+          ],
+          draw: (v) => ({
+            svg: C(symmetry([[8, -10], [18, -40], [2, -34]], v.o, !!v.mirror).map((c) => P(pointsToPath(c), 'line fill')).join('')),
+            call: `symmetry(motif, ${v.o}, ${!!v.mirror})`,
+          }),
+        },
+        {
+          name: 'cssPolygon',
+          css: true,
+          ctl: [{ k: 'p', label: 'Tips', min: 3, max: 12, step: 1, v: 5 }],
+          draw: (v) => {
+            const s = cssPolygon(fit(star(v.p, 1, 0.5), 100, 100, 2), 100, 100);
+            return { clip: s, call: s.length > 70 ? `${s.slice(0, 70)}…` : s };
+          },
+        },
+        {
+          name: 'mulberry32',
+          ctl: [{ k: 'seed', label: 'Seed', min: 1, max: 99, step: 1, v: 11 }],
+          draw: (v) => {
+            const rnd = mulberry32(v.seed);
+            const bars = Array.from({ length: 16 }, (_, i) => {
+              const h = 8 + rnd() * 80;
+              return `<rect class="dot" x="${f1(6 + i * 5.8)}" y="${f1(94 - h)}" width="4.2" height="${f1(h)}" rx="1.4"/>`;
+            });
+            return { svg: bars.join(''), call: `mulberry32(${v.seed})  sixteen draws` };
+          },
+        },
+      ];
+
+      const host = $('#specimens');
+      specs.forEach((spec, idx) => {
+        const art = document.createElement('article');
+        art.className = 'spec';
+        const controls = spec.ctl
+          .map((c, i) => {
+            const id = `sp${idx}-${i}`;
+            return c.type === 'check'
+              ? `<label class="ctl check" for="${id}"><input type="checkbox" id="${id}" data-k="${c.k}" ${c.v ? 'checked' : ''}/>${c.label}</label>`
+              : `<label class="ctl" for="${id}"><span>${c.label}<b class="val">${c.v}</b></span><input type="range" id="${id}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.v}"/></label>`;
+          })
+          .join('');
+        art.innerHTML = `<h3>${spec.name}</h3><div class="stage" role="img" aria-label="${spec.name} output"></div>${controls}<code class="call"></code>`;
+        host.append(art);
+        const stage = $('.stage', art);
+        const callEl = $('.call', art);
+        const run = () => {
+          const v = {};
+          art.querySelectorAll('input').forEach((el) => {
+            v[el.dataset.k] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : +el.value;
+            const out = el.parentElement.querySelector('.val');
+            if (out) out.textContent = el.value;
+          });
+          const r = spec.draw(v);
+          if (spec.css) stage.innerHTML = `<div class="clip" style="clip-path:${r.clip}"></div>`;
+          else stage.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${r.svg}</svg>`;
+          callEl.textContent = r.call;
+        };
+        art.addEventListener('input', run);
+        run();
+      });
+
+      /* ── 1 · Avatar mask that morphs ─────────────────────────────────── */
+      {
+        const circle = superformula({ count: 120 });
+        const flower = superformula({ m: 8, n1: 4, n2: 4, n3: 4, count: 120 });
+        const toBox = (pts) => fit(pts, 100, 100, 4);
+        const shapes = { rest: toBox(circle), chosen: toBox(flower) };
+        const names = ['A', 'B', 'C', 'D'];
+        const group = $('#avatars');
+        const items = names.map((n, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'avatar';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-label', `Person ${n}`);
+          btn.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="av${i}"><path d=""/></clipPath></defs><g clip-path="url(#av${i})"><rect class="av-bg" width="100" height="100"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central">${n}</text></g></svg>`;
+          group.append(btn);
+          return { btn, path: $('clipPath path', btn), pts: shapes.rest, raf: 0 };
+        });
+        const set = (it, pts) => { it.pts = pts; it.path.setAttribute('d', pointsToPath(pts)); };
+        const ease = (t) => 1 - (1 - t) ** 3;
+        const to = (it, target) => {
+          cancelAnimationFrame(it.raf);
+          if (reduced()) return set(it, target);
+          const from = it.pts;
+          const start = performance.now();
+          const step = (now) => {
+            const t = Math.min(1, (now - start) / 420);
+            set(it, morph(from, target, ease(t)));
+            if (t < 1) it.raf = requestAnimationFrame(step);
+          };
+          it.raf = requestAnimationFrame(step);
+        };
+        const choose = (i, focus) => {
+          items.forEach((it, j) => {
+            const on = i === j;
+            it.btn.setAttribute('aria-checked', on);
+            it.btn.tabIndex = on ? 0 : -1;
+            to(it, on ? shapes.chosen : shapes.rest);
+          });
+          if (focus) items[i].btn.focus();
+        };
+        items.forEach((it, i) => {
+          set(it, shapes.rest);
+          it.btn.addEventListener('click', () => choose(i));
+          it.btn.addEventListener('keydown', (e) => {
+            const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+            if (!d) return;
+            e.preventDefault();
+            choose((i + d + items.length) % items.length, true);
+          });
+        });
+        choose(0);
+      }
+
+      /* ── 2 · Lattice loader ──────────────────────────────────────────── */
+      {
+        const W = 352;
+        const H = 152;
+        const holes = latticeHoles(22, 11, 16, 0.62);
+        const svg = $('#latticeSvg');
+        svg.innerHTML = holes.map((h) => `<circle class="hole" cx="${h.cx}" cy="${h.cy}" r="${h.r}"/>`).join('');
+        const els = [...svg.children];
+        const order = holes.map((h) => (h.cx / W) * 0.85 + (h.cy / H) * 0.15);
+        const range = $('#latRange');
+        const bar = $('#lattice');
+        let current = -1;
+        const setP = (p) => {
+          const v = Math.round(p);
+          if (v === current) return;
+          current = v;
+          els.forEach((el, i) => el.classList.toggle('on', order[i] <= p / 100));
+          bar.setAttribute('aria-valuenow', v);
+          $('#latticeLabel').textContent = v === 100 ? 'Ready' : `${v}%`;
+          $('#latVal').textContent = v;
+          range.value = v;
+        };
+        range.addEventListener('input', () => setP(+range.value));
+        let timer = 0;
+        $('#loadBtn').addEventListener('click', () => {
+          cancelAnimationFrame(timer);
+          clearInterval(timer);
+          setP(0);
+          if (reduced()) {
+            // Stepped, with no sweep: state changes in tens, not a continuous motion.
+            let p = 0;
+            timer = setInterval(() => { p += 10; setP(p); if (p >= 100) clearInterval(timer); }, 500);
+            return;
+          }
+          const start = performance.now();
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / 3500);
+            setP(100 * (1 - (1 - t) ** 2));
+            if (t < 1) timer = requestAnimationFrame(tick);
+          };
+          timer = requestAnimationFrame(tick);
+        });
+        setP(0);
+      }
+
+      /* ── 3 · Phyllotaxis progress ────────────────────────────────────── */
+      {
+        const N = 240;
+        const pts = phyllotaxis(N, 5.2);
+        const svg = $('#field');
+        svg.innerHTML = pts.map(([x, y]) => `<circle class="faint" cx="${f1(x)}" cy="${f1(y)}" r="2.7"/>`).join('');
+        const dots = [...svg.children];
+        const range = $('#fieldRange');
+        const draw = () => {
+          const p = +range.value;
+          const lit = Math.round((p / 100) * N);
+          dots.forEach((d, i) => { d.setAttribute('class', i < lit ? 'dot' : 'faint'); });
+          svg.setAttribute('aria-valuenow', p);
+          $('#fieldPct').textContent = `${p}%`;
+          $('#fieldVal').textContent = p;
+        };
+        range.addEventListener('input', draw);
+        draw();
+      }
+
+      /* ── 4 · Button with a generated outline ─────────────────────────── */
+      {
+        const btn = $('#shaped');
+        const path = $('#shapedPath');
+        const range = $('#shapedRange');
+        const draw = () => {
+          const n = +range.value;
+          const w = btn.clientWidth;
+          const h = btn.clientHeight;
+          if (!w || !h) return;
+          const pts = superformula({ m: 4, n1: n, n2: n, n3: n, count: 160 }).map(([x, y]) => [w / 2 + (x * w) / 2, h / 2 + (y * h) / 2]);
+          path.setAttribute('d', pointsToPath(pts));
+          $('#shapedVal').textContent = n;
+        };
+        range.addEventListener('input', draw);
+        new ResizeObserver(draw).observe(btn);
+        draw();
+        let count = 0;
+        btn.addEventListener('click', () => { count += 1; $('#shapedStatus').textContent = `Pressed ${count} ${count === 1 ? 'time' : 'times'}.`; });
+      }
+    </script>
+  </body>
+</html>

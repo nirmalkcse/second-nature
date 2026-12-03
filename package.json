@@ -1,14 +1,20 @@
 {
   "name": "second-nature",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "An agent skill for designing interfaces that feel like second nature.",
+  "description": "An interface design library for coding agents: skill, references, code, commands and reviewers.",
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "test": "node tests/physics.test.mjs && node tests/audit.test.mjs",
+    "test": "node tests/physics.test.mjs && node tests/audit.test.mjs && node tests/craft.test.mjs && node tests/fidget.test.mjs && node tests/direction.test.mjs && node tests/shapes.test.mjs && node tests/tokens.test.mjs && node tests/micro.test.mjs",
     "demo": "node tools/build-demo.mjs",
     "audit": "node skills/second-nature/scripts/audit.mjs",
-    "spring": "node skills/second-nature/scripts/spring.mjs"
+    "spring": "node skills/second-nature/scripts/spring.mjs",
+    "palette": "node skills/second-nature/scripts/palette.mjs",
+    "effort": "node skills/second-nature/scripts/effort.mjs",
+    "mark": "node skills/second-nature/scripts/mark.mjs",
+    "direction": "node skills/second-nature/scripts/direction.mjs",
+    "tokens": "node skills/second-nature/scripts/tokens.mjs",
+    "library": "node tools/library.mjs"
   }
 }

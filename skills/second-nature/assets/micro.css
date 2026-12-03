@@ -1,0 +1,1376 @@
+/**
+ * second-nature · micro.css
+ *
+ * Small state changes on ordinary controls: the answer a person gets in the
+ * first half second after they press, toggle, type, drop or save. Twenty-eight
+ * recipes, each a self-contained block that says what it is for and the markup
+ * it expects. Requires tokens.css and nothing else. Class prefix: sn-m-.
+ *
+ * These are not components. kit.css draws the button, the menu and the toast;
+ * this file is how they change state. The behaviour CSS cannot do (timers, the
+ * clipboard, live regions) is in micro.js. The reasoning is in
+ * references/microinteractions.md.
+ *
+ * House rules, kept by every block:
+ *   - Transitions name their properties: transform (translate, scale, rotate),
+ *     opacity and colours. Three documented exceptions, all for things that have
+ *     no compositor equivalent: stroke-dashoffset (a tick that is drawn),
+ *     grid-template-rows (the two height changes: list item, accordion) and
+ *     outline-offset (the focus ring). visibility and display ride along so that
+ *     hidden parts leave the tab order and the accessibility tree.
+ *   - Durations and curves are tokens. Entering and answering decelerate; there
+ *     is no ease-in anywhere.
+ *   - Hover lives inside (hover: hover) and (pointer: fine).
+ *   - Under prefers-reduced-motion the state still changes and still fades;
+ *     travel, overshoot and loops go. Distances are multiplied by --sn-motion,
+ *     and pure-travel durations by it too, so most of this needs no media query.
+ *   - Nothing is said by colour or motion alone: every state also changes a
+ *     word, a shape, a position or an ARIA attribute.
+ *   - CSS transitions do not add up: the last transition declaration wins. A
+ *     recipe that is meant to share an element with the press (the like, the
+ *     focus ring, back to top) therefore repeats the press pair in its own list.
+ *
+ * Support, as of December 2026 (figures carried from the check recorded in
+ * kit.css on 2 December 2026, not re-read by this author): @starting-style and
+ * transition-behavior: allow-discrete are in all engines (Chrome 117, Safari
+ * 17.5, Firefox 129); Firefox does not transition display, so exits there end at
+ * once. Same-document view transitions are in all engines since late 2025.
+ * Every enhancement falls back to an instant state change.
+ *
+ * Not viewed in a browser by its author. Audit-clean and brace-checked only.
+ */
+
+@layer sn.micro {
+  :root {
+    --sn-m-press: 0.03; /* how far a press sinks, as a fraction of size */
+    --sn-m-tip-delay: 500ms; /* the first tooltip waits; micro.js keeps this in step */
+    --sn-m-flash: color-mix(in oklch, var(--sn-warning) 26%, transparent);
+    --sn-m-flash-duration: 1200ms;
+    --sn-m-spin: 800ms; /* one turn of a spinner */
+  }
+
+  /* Read by screen readers, not drawn. Used by rollNumber() and the live regions. */
+  .sn-m-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Inline-start is the left in left-to-right text and the right otherwise. */
+  .sn-m-switch,
+  .sn-m-tabs,
+  .sn-m-progress,
+  .sn-m-meter {
+    --_dir: 1;
+  }
+  :is(.sn-m-switch, .sn-m-tabs, .sn-m-progress, .sn-m-meter):dir(rtl) {
+    --_dir: -1;
+  }
+
+  /* ── 01 · Press ────────────────────────────────────────────────────────
+     For: any button, row or card that can be pressed.
+     Markup: <button class="sn-m-press">Save</button>
+     Down in 100 ms (the finger is waiting), back on a spring (it has gone).
+     Large surfaces sink less: data-size="large". Reduced motion: a dip in
+     opacity instead of a change in size. For a press that survives a very
+     short tap, or follows the finger off the control, use pressable() in
+     tactile.js. */
+  .sn-m-press {
+    transition:
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro),
+      opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-m-press[data-size='large'] {
+    --sn-m-press: 0.015;
+  }
+  .sn-m-press:active,
+  .sn-m-press[data-pressed] {
+    scale: calc(1 - var(--sn-m-press) * var(--sn-motion));
+    opacity: calc(0.86 + 0.14 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+    transition-timing-function: var(--sn-ease-out);
+  }
+
+  /* ── Swap: one label becomes another without changing width ────────────
+     For: recipes 02, 05, 06 and 22. Every label sits in the same grid cell,
+     so the cell is as wide as the widest and nothing around it moves.
+     Markup: <span class="sn-m-swap">
+               <span data-when="idle">Copy link</span>
+               <span data-when="done">Copied</span>
+             </span>
+     The parent (or the swap itself) carries data-state: idle | busy | done |
+     failed, or aria-pressed with data-when="off" / "on". Hidden labels are
+     visibility: hidden, so the accessible name is always the visible one. */
+  .sn-m-swap {
+    display: inline-grid;
+    align-items: center;
+    justify-items: center;
+  }
+  .sn-m-swap > * {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 calc(0.3em * var(--sn-motion));
+    transition:
+      opacity var(--sn-dur-fast) var(--sn-ease-out),
+      translate var(--sn-dur-base) var(--sn-ease-out),
+      visibility var(--sn-dur-fast);
+  }
+  :is([data-state='idle'] > .sn-m-swap, .sn-m-swap[data-state='idle']) > [data-when='idle'],
+  :is([data-state='busy'] > .sn-m-swap, .sn-m-swap[data-state='busy']) > [data-when='busy'],
+  :is([data-state='done'] > .sn-m-swap, .sn-m-swap[data-state='done']) > [data-when='done'],
+  :is([data-state='failed'] > .sn-m-swap, .sn-m-swap[data-state='failed']) > [data-when='failed'],
+  [aria-pressed='false'] > .sn-m-swap > [data-when='off'],
+  [aria-pressed='true'] > .sn-m-swap > [data-when='on'] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+  }
+
+  /* A tick that is drawn when an ancestor reaches data-state="done".
+     Markup: <svg class="sn-m-tick" viewBox="0 0 16 16" aria-hidden="true">
+               <path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg>
+     The dash pattern is 1 on, 2 off, parked just past the end, so a round
+     line cap never leaves a dot behind. */
+  .sn-m-tick {
+    display: inline-block;
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: -0.125em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sn-m-tick path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    transition: stroke-dashoffset calc(var(--sn-dur-base) * var(--sn-motion)) var(--sn-ease-out);
+  }
+  [data-state='done'] .sn-m-tick path {
+    stroke-dashoffset: 0;
+    transition-delay: calc(var(--sn-dur-instant) * var(--sn-motion));
+  }
+
+  /* A spinner the size of the text beside it. Linear, because it stands for
+     time. Reduced motion: it stops turning and breathes instead. */
+  .sn-m-spinner {
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 1em;
+    block-size: 1em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: sn-m-spin var(--sn-m-spin) linear infinite;
+  }
+  @keyframes sn-m-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes sn-m-pulse {
+    to {
+      opacity: 0.35;
+    }
+  }
+
+  /* ── 02 · Like / favourite ─────────────────────────────────────────────
+     For: a toggle the person chose to press and is glad to have pressed.
+     Markup: <button class="sn-m-like sn-m-press" type="button" aria-pressed="false">
+               <span class="sn-m-like-icon" aria-hidden="true">
+                 <svg viewBox="0 0 24 24"><path d="…" /></svg>
+                 <svg viewBox="0 0 24 24" class="sn-m-like-fill"><path d="…" /></svg>
+               </span>
+               <span class="sn-m-swap"><span data-when="off">Save</span><span data-when="on">Saved</span></span>
+             </button>
+     The fill pops once on the way in (a small object, a positive choice: the
+     one place a 0.3 bounce is right) and leaves plainly. It never loops. The
+     word changes with it, and aria-pressed carries the state. */
+  .sn-m-like {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sn-space-2);
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-3);
+    border: 0;
+    border-radius: var(--sn-radius-full);
+    background: transparent;
+    color: var(--sn-label-2);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro),
+      opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-m-like[aria-pressed='true'] {
+    color: var(--sn-label);
+  }
+  .sn-m-like-icon {
+    display: grid;
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+  }
+  .sn-m-like-icon svg {
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+  .sn-m-like-icon .sn-m-like-fill {
+    fill: var(--sn-accent);
+    stroke: var(--sn-accent);
+    opacity: 0;
+    scale: calc(1 - 0.2 * var(--sn-motion));
+    transition:
+      opacity var(--sn-dur-instant) var(--sn-ease-out),
+      scale var(--sn-dur-instant) var(--sn-ease-out);
+  }
+  .sn-m-like[aria-pressed='true'] .sn-m-like-fill {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-bouncy-duration) var(--sn-spring-bouncy);
+  }
+
+  /* ── 03 · Checkbox whose tick is drawn ─────────────────────────────────
+     For: completing or agreeing to something.
+     Markup: <label class="sn-m-check">
+               <input type="checkbox" />
+               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg>
+               <span>Email me the receipt</span>
+             </label>
+     The real input stays, invisible and 44 px, over the box: Space, forms and
+     screen readers all work. The box fills, then the tick is drawn in about
+     240 ms. Unticking is quicker and plain. */
+  .sn-m-check {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sn-space-3);
+    min-block-size: var(--sn-hit);
+    cursor: pointer;
+  }
+  .sn-m-check input {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: -11px;
+    inline-size: var(--sn-hit);
+    block-size: var(--sn-hit);
+    margin: 0;
+    translate: 0 -50%;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .sn-m-check svg {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 22px;
+    block-size: 22px;
+    padding: 2px;
+    border: 1.5px solid var(--sn-label-3);
+    border-radius: var(--sn-radius-xs);
+    background-color: transparent;
+    fill: none;
+    stroke: var(--sn-on-accent);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      border-color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-m-check path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    transition: stroke-dashoffset calc(var(--sn-dur-instant) * var(--sn-motion)) var(--sn-ease-out);
+  }
+  .sn-m-check input:active + svg {
+    scale: calc(1 - 0.08 * var(--sn-motion));
+    transition-duration: var(--sn-dur-instant);
+    transition-timing-function: var(--sn-ease-out);
+  }
+  .sn-m-check input:checked + svg {
+    border-color: var(--sn-accent);
+    background-color: var(--sn-accent);
+  }
+  .sn-m-check input:checked + svg path {
+    stroke-dashoffset: 0;
+    transition-duration: calc(var(--sn-dur-base) * var(--sn-motion));
+    transition-delay: calc(60ms * var(--sn-motion));
+  }
+  .sn-m-check input:focus-visible + svg {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  .sn-m-check input:disabled + svg,
+  .sn-m-check input:disabled ~ span {
+    opacity: 0.4;
+  }
+
+  /* ── 04 · Switch whose thumb stretches while pressed ───────────────────
+     For: a setting that takes effect at once.
+     Markup: <input type="checkbox" role="switch" class="sn-m-switch" aria-label="Wi-Fi" />
+     While held, the thumb stretches toward the side it is about to go to; on
+     release it travels on a spring that lands with a trace of overshoot. The
+     stretch is a scale from the inline-start edge, and the pressed-and-on
+     state shifts it back by the same amount, so the far edge stays put and
+     nothing jumps when the state flips. The off track has an edge, so the
+     control is visible without its colour. */
+  .sn-m-switch {
+    --w: 51px;
+    --h: 31px;
+    --_edge: 1.5px;
+    --_thumb: calc(var(--h) - 2 * var(--_edge) - 4px);
+    --_travel: calc(var(--w) - var(--h));
+    appearance: none;
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--w);
+    block-size: var(--h);
+    margin: 0;
+    border: var(--_edge) solid var(--sn-label-3);
+    border-radius: var(--sn-radius-full);
+    background-color: var(--sn-fill-1);
+    cursor: pointer;
+    transition:
+      background-color var(--sn-dur-base) var(--sn-ease-out),
+      border-color var(--sn-dur-base) var(--sn-ease-out);
+  }
+  .sn-m-switch::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 2px;
+    inline-size: var(--_thumb);
+    block-size: var(--_thumb);
+    border-radius: var(--sn-radius-full);
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.06),
+      0 2px 6px rgb(0 0 0 / 0.18);
+    transform-origin: 0 50%;
+    transition:
+      translate calc(var(--sn-spring-snappy-duration) * var(--sn-motion)) var(--sn-spring-snappy),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-m-switch:dir(rtl)::before {
+    transform-origin: 100% 50%;
+  }
+  /* 31 px tall, 44 px to the finger. */
+  .sn-m-switch::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
+  .sn-m-switch:checked {
+    border-color: var(--sn-success);
+    background-color: var(--sn-success);
+  }
+  .sn-m-switch:checked::before {
+    translate: calc(var(--_dir) * var(--_travel)) 0;
+  }
+  .sn-m-switch:active::before {
+    scale: calc(1 + 0.2 * var(--sn-motion)) 1;
+  }
+  .sn-m-switch:checked:active::before {
+    translate: calc(var(--_dir) * (var(--_travel) - 0.2 * var(--_thumb) * var(--sn-motion))) 0;
+  }
+  .sn-m-switch:focus-visible {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  .sn-m-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ── 05 · Copy button that confirms in place ───────────────────────────
+     For: copying a link, a code, an address.
+     Markup: <button type="button" data-state="idle">
+               <span class="sn-m-swap">
+                 <span data-when="idle">Copy link</span>
+                 <span data-when="done"><svg class="sn-m-tick" …></svg>Copied</span>
+                 <span data-when="failed">Press Ctrl+C</span>
+               </span>
+             </button>
+     copyButton() in micro.js writes to the clipboard, sets data-state, tells a
+     polite live region and reverts after 1.5 s. The confirmation is where the
+     eye already is, so no toast is needed. The swap and the tick above are
+     the whole recipe; the one addition is that a failure is not left looking
+     like a success. */
+  [data-state='failed'] > .sn-m-swap > [data-when='failed'] {
+    font-weight: 600;
+  }
+
+  /* ── 06 · Button that becomes busy, then its result ────────────────────
+     For: any action that goes to a server.
+     Markup: <button class="sn-m-async" type="button" data-state="idle">
+               <span class="sn-m-swap">
+                 <span data-when="idle">Save changes</span>
+                 <span data-when="busy"><span class="sn-m-spinner" aria-hidden="true"></span>Saving</span>
+                 <span data-when="done"><svg class="sn-m-tick" …></svg>Saved</span>
+                 <span data-when="failed">Not saved</span>
+               </span>
+             </button>
+     asyncButton() in micro.js locks the control on the first press (no double
+     submit), shows busy only if the work outlasts 150 ms, keeps it for at
+     least 400 ms once shown, then shows the result. aria-disabled is used, not
+     disabled, so keyboard focus is not thrown away. Width never changes. */
+  .sn-m-async[aria-busy='true'] {
+    cursor: progress;
+  }
+  .sn-m-async[aria-disabled='true']:not([aria-busy='true']) {
+    cursor: not-allowed;
+  }
+
+  /* ── 07 · Input that shakes gently on error ────────────────────────────
+     For: a rejected password or code. Not for ordinary validation, which
+     belongs beside the field in words.
+     Markup: <div class="sn-m-shake"><input aria-invalid="true" aria-describedby="…" /></div>
+     micro.js: replay(el, 'data-shake') flips the attribute between a and b, so
+     the animation restarts without forcing layout. Three diminishing swings,
+     6 px at most. Reduced motion: no shake at all; aria-invalid, the edge and
+     the message carry it. */
+  .sn-m-shake[data-shake='a'] {
+    animation: sn-m-shake-a var(--sn-dur-slow) var(--sn-ease-out);
+  }
+  .sn-m-shake[data-shake='b'] {
+    animation: sn-m-shake-b var(--sn-dur-slow) var(--sn-ease-out);
+  }
+  @keyframes sn-m-shake-a {
+    20% {
+      translate: calc(-6px * var(--sn-motion)) 0;
+    }
+    45% {
+      translate: calc(5px * var(--sn-motion)) 0;
+    }
+    70% {
+      translate: calc(-3px * var(--sn-motion)) 0;
+    }
+    88% {
+      translate: calc(1px * var(--sn-motion)) 0;
+    }
+  }
+  @keyframes sn-m-shake-b {
+    20% {
+      translate: calc(-6px * var(--sn-motion)) 0;
+    }
+    45% {
+      translate: calc(5px * var(--sn-motion)) 0;
+    }
+    70% {
+      translate: calc(-3px * var(--sn-motion)) 0;
+    }
+    88% {
+      translate: calc(1px * var(--sn-motion)) 0;
+    }
+  }
+
+  /* ── 08 · Label that answers focus, and a message that does not jump ───
+     For: every text field.
+     Markup: <div class="sn-m-labelled">
+               <label for="email">Email</label>
+               <input id="email" type="email" aria-describedby="email-msg" />
+               <p class="sn-m-msg" id="email-msg">Receipts go here.</p>
+             </div>
+     The label stays above the field, always: it firms up on focus and never
+     moves into the field or out of it, so there is no floating-label trap
+     (a label that hides as a placeholder, then shrinks). Focus is the most
+     frequent event in a form, so this is colour only, in 100 ms. The message
+     line keeps its height when empty, so an error does not push the form.
+     data-kind="error" turns it; the words say what is wrong. */
+  .sn-m-labelled {
+    display: grid;
+    gap: var(--sn-space-2);
+  }
+  .sn-m-labelled > label {
+    justify-self: start;
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-subhead);
+    font-weight: 500;
+    transition: color var(--sn-dur-instant) var(--sn-ease-out);
+  }
+  .sn-m-labelled:focus-within > label {
+    color: var(--sn-label);
+  }
+  .sn-m-labelled :is(input, textarea) {
+    caret-color: var(--sn-accent);
+  }
+  .sn-m-labelled [aria-invalid='true'] {
+    outline: 2px solid var(--sn-danger);
+    outline-offset: -1px;
+  }
+  .sn-m-msg {
+    margin: 0;
+    min-block-size: calc(1em * var(--sn-leading-body));
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    transition: color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-m-msg[data-kind='error'] {
+    color: var(--sn-danger-text);
+  }
+
+  /* ── 09 · Number that rolls when it changes ────────────────────────────
+     For: totals, counts and prices that change while the person watches.
+     Markup: <span id="total"></span>, filled by rollNumber(el, value) in micro.js,
+     which builds one slot per digit and a hidden copy for screen readers.
+     Each changed digit moves one line in the direction the number went: up
+     for more, down for less. The slot is clipped with clip-path, not
+     overflow, so the baseline is the text's own and the figure sits on the
+     line. Tabular figures keep the width still. Reduced motion: digits swap
+     at once. */
+  .sn-m-roll {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sn-m-roll-slot {
+    position: relative;
+    display: inline-block;
+    clip-path: inset(0);
+  }
+  .sn-m-roll-sizer {
+    visibility: hidden;
+  }
+  /* Separators and currency signs: kept as typed, including a space used to group thousands. */
+  .sn-m-roll-static {
+    white-space: pre;
+  }
+  .sn-m-roll-strip {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    block-size: 200%;
+    text-align: center;
+  }
+  .sn-m-roll-strip[data-roll='up'] {
+    translate: 0 -50%;
+  }
+  .sn-m-roll-strip[data-roll='up'][data-tick='a'] {
+    animation: sn-m-roll-up-a var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-m-roll-strip[data-roll='up'][data-tick='b'] {
+    animation: sn-m-roll-up-b var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-m-roll-strip[data-roll='down'][data-tick='a'] {
+    animation: sn-m-roll-down-a var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-m-roll-strip[data-roll='down'][data-tick='b'] {
+    animation: sn-m-roll-down-b var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  @keyframes sn-m-roll-up-a {
+    from {
+      translate: 0 0;
+    }
+  }
+  @keyframes sn-m-roll-up-b {
+    from {
+      translate: 0 0;
+    }
+  }
+  @keyframes sn-m-roll-down-a {
+    from {
+      translate: 0 -50%;
+    }
+  }
+  @keyframes sn-m-roll-down-b {
+    from {
+      translate: 0 -50%;
+    }
+  }
+
+  /* ── 10 · Counter badge that bumps ─────────────────────────────────────
+     For: an unread count, a basket count.
+     Markup: <span class="sn-m-bump" data-bump="a">3</span>  (any badge)
+     micro.js: replay(el, 'data-bump') after changing the number. One 14%
+     swell and back, no loop. A badge is under 24 px, so the edge travels
+     under 2 px. Reduced motion: the number changes and nothing moves. */
+  .sn-m-bump[data-bump='a'] {
+    animation: sn-m-bump-a var(--sn-dur-slow) var(--sn-ease-out);
+  }
+  .sn-m-bump[data-bump='b'] {
+    animation: sn-m-bump-b var(--sn-dur-slow) var(--sn-ease-out);
+  }
+  @keyframes sn-m-bump-a {
+    35% {
+      scale: calc(1 + 0.14 * var(--sn-motion));
+    }
+  }
+  @keyframes sn-m-bump-b {
+    35% {
+      scale: calc(1 + 0.14 * var(--sn-motion));
+    }
+  }
+
+  /* ── 11 · List item that enters and exits ──────────────────────────────
+     For: a row added to or removed from a list the person is looking at.
+     Markup: <li class="sn-m-item"><div>Row content, with its own padding</div></li>
+     Entering: @starting-style gives the first frame (no height, no opacity),
+     so inserting the element is enough. Leaving: set data-leaving; the row
+     fades and gives up its height together, so the neighbours close the gap
+     while it goes, and display flips to none at the end where the engine
+     can transition it. Remove the node on transitionend. Height uses
+     grid-template-rows 1fr and 0fr: the one way to reach height: auto.
+     @starting-style also applies on first paint, so rows that are in the
+     page from the start carry data-settled and do not perform on load.
+     Reduced motion: the fade stays, the height changes at once. */
+  .sn-m-item {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      grid-template-rows calc(var(--sn-spring-swift-duration) * var(--sn-motion)) var(--sn-spring-swift);
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      grid-template-rows calc(var(--sn-spring-swift-duration) * var(--sn-motion)) var(--sn-spring-swift),
+      display var(--sn-dur-base) allow-discrete;
+  }
+  .sn-m-item > * {
+    min-block-size: 0;
+    overflow: clip;
+  }
+  @starting-style {
+    .sn-m-item:not([data-settled]) {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+  .sn-m-item[data-leaving] {
+    display: none;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition-duration: var(--sn-dur-fast), calc(var(--sn-dur-base) * var(--sn-motion)), var(--sn-dur-base);
+    transition-timing-function: var(--sn-ease-out);
+  }
+
+  /* ── 12 · Row that highlights briefly when it changes ──────────────────
+     For: a value that changed without the person doing it here (a sync, a
+     collaborator, a result arriving), so they can find what moved.
+     Markup: <tr class="sn-m-flash">…</tr>
+     micro.js: highlightChange(el, { message }) replays it and tells a live
+     region. The old "yellow fade": a tint from the warning token that fades
+     to nothing over 1.2 s. Colour is kept under reduced motion. The new value
+     is the information; the tint only says where to look. */
+  .sn-m-flash[data-flash='a'] {
+    animation: sn-m-flash-a var(--sn-m-flash-duration) var(--sn-ease-out);
+  }
+  .sn-m-flash[data-flash='b'] {
+    animation: sn-m-flash-b var(--sn-m-flash-duration) var(--sn-ease-out);
+  }
+  @keyframes sn-m-flash-a {
+    from {
+      background-color: var(--sn-m-flash);
+    }
+  }
+  @keyframes sn-m-flash-b {
+    from {
+      background-color: var(--sn-m-flash);
+    }
+  }
+
+  /* ── 13 · Skeleton to content, with no layout shift ────────────────────
+     For: content whose shape is known before it arrives.
+     Markup: <div class="sn-m-load" data-state="loading" aria-busy="true">
+               <div class="sn-m-load-skeleton" aria-hidden="true">
+                 <span class="sn-m-bone" style="inline-size: 60%"></span> …
+               </div>
+               <div class="sn-m-load-content">…</div>
+             </div>
+     Both layers share one grid cell, so the cell is the size of the larger
+     and the swap is a cross-fade in place. Build the skeleton to the content's
+     real line count. Set data-state="loaded" and remove aria-busy. */
+  .sn-m-load {
+    display: grid;
+  }
+  .sn-m-load > * {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      visibility var(--sn-dur-base);
+  }
+  .sn-m-load[data-state='loading'] > .sn-m-load-content,
+  .sn-m-load[data-state='loaded'] > .sn-m-load-skeleton {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .sn-m-bone {
+    display: block;
+    block-size: 0.75em;
+    margin-block: calc((1em * var(--sn-leading-body) - 0.75em) / 2);
+    border-radius: var(--sn-radius-xs);
+    background: var(--sn-fill-1);
+    animation: sn-m-breathe 1.6s var(--sn-ease-in-out) infinite alternate;
+  }
+  @keyframes sn-m-breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  /* ── 14 · Accordion: chevron and height ────────────────────────────────
+     For: a section that opens in place.
+     Markup: <h3><button class="sn-m-accordion" aria-expanded="false" aria-controls="p1">
+               Delivery <svg class="sn-m-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+             </button></h3>
+             <div class="sn-m-collapse" id="p1" role="region"><div>…</div></div>
+     A line of script flips aria-expanded and toggles data-open on the panel.
+     The chevron points down and turns over, so it reads the same in either
+     writing direction. A closed panel is visibility: hidden: nothing in it
+     can take focus. For <details>, see the enhancement in kit.css. */
+  .sn-m-accordion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sn-space-3);
+    inline-size: 100%;
+    min-block-size: var(--sn-hit);
+    text-align: start;
+    cursor: pointer;
+  }
+  .sn-m-chevron {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate calc(var(--sn-spring-swift-duration) * var(--sn-motion)) var(--sn-spring-swift);
+  }
+  [aria-expanded='true'] > .sn-m-chevron {
+    rotate: 180deg;
+  }
+  .sn-m-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows calc(var(--sn-spring-swift-duration) * var(--sn-motion)) var(--sn-spring-swift),
+      visibility calc(var(--sn-spring-swift-duration) * var(--sn-motion));
+  }
+  .sn-m-collapse > * {
+    min-block-size: 0;
+    overflow: clip;
+  }
+  .sn-m-collapse[data-open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  /* ── 15 · Tab indicator that slides ────────────────────────────────────
+     For: a few parallel views; the indicator is one object that moves.
+     Markup: <div class="sn-m-tabs" role="tablist" aria-label="Order" style="--count: 3">
+               <button role="tab" aria-selected="true" aria-controls="…">Summary</button>
+               <button role="tab" aria-selected="false" tabindex="-1" …>Items</button> …
+               <span class="sn-m-tabs-ink" aria-hidden="true"></span>
+             </div>
+     Equal columns, so the position is arithmetic: up to six tabs need no
+     script beyond the one that sets aria-selected (or set --i yourself).
+     Only the ink moves; the panel does not animate. The selected tab is also
+     heavier, so the state does not rest on a 2 px line. */
+  .sn-m-tabs {
+    --count: 2;
+    --i: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  }
+  .sn-m-tabs > [role='tab'] {
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-2);
+    border: 0;
+    background: transparent;
+    color: var(--sn-label-2);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-m-tabs > [aria-selected='true'] {
+    color: var(--sn-label);
+    font-weight: 650;
+  }
+  .sn-m-tabs-ink {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: calc(100% / var(--count));
+    block-size: 2px;
+    border-radius: 1px;
+    background: var(--sn-accent);
+    translate: calc(var(--i) * 100% * var(--_dir)) 0;
+    transition: translate calc(var(--sn-spring-swift-duration) * var(--sn-motion)) var(--sn-spring-swift);
+    pointer-events: none;
+  }
+  .sn-m-tabs:has(> :nth-child(2)[aria-selected='true']) {
+    --i: 1;
+  }
+  .sn-m-tabs:has(> :nth-child(3)[aria-selected='true']) {
+    --i: 2;
+  }
+  .sn-m-tabs:has(> :nth-child(4)[aria-selected='true']) {
+    --i: 3;
+  }
+  .sn-m-tabs:has(> :nth-child(5)[aria-selected='true']) {
+    --i: 4;
+  }
+  .sn-m-tabs:has(> :nth-child(6)[aria-selected='true']) {
+    --i: 5;
+  }
+
+  /* ── 16 · Tooltip: a delay for the first, none for the next ────────────
+     For: naming icon buttons. Never for information a task needs.
+     Markup: <div data-tips>  (the group: tooltipGroup(el) in micro.js)
+               <span class="sn-m-tip-host">
+                 <button type="button" aria-describedby="t1">…</button>
+                 <span class="sn-m-tip" role="tooltip" id="t1">Archive</span>
+               </span> …
+             </div>
+     Pointer: waits --sn-m-tip-delay, then micro.js marks the group data-warm
+     and neighbours answer at once until the pointer has been away for a
+     moment. Keyboard focus: at once. Escape hides it (data-dismissed). The
+     tip can be hovered without closing. Without the script every tooltip
+     simply waits. */
+  .sn-m-tip-host {
+    position: relative;
+    display: inline-flex;
+  }
+  .sn-m-tip {
+    position: absolute;
+    inset-block-end: calc(100% + 6px);
+    left: 50%;
+    z-index: var(--sn-z-overlay);
+    padding: var(--sn-space-1) var(--sn-space-2);
+    border-radius: var(--sn-radius-xs);
+    background: var(--sn-bg-3);
+    color: var(--sn-label);
+    box-shadow: var(--sn-edge), var(--sn-shadow-2);
+    font-size: var(--sn-text-footnote);
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    translate: -50% calc(4px * var(--sn-motion));
+    transition:
+      opacity var(--sn-dur-instant) var(--sn-ease-out),
+      translate var(--sn-dur-fast) var(--sn-ease-out),
+      visibility var(--sn-dur-instant);
+  }
+  /* Bridges the gap, so the pointer can travel from the control to the tip. */
+  .sn-m-tip::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    block-size: 6px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sn-m-tip-host:not([data-dismissed]):hover > .sn-m-tip {
+      opacity: 1;
+      visibility: visible;
+      translate: -50% 0;
+      transition-delay: var(--sn-m-tip-delay);
+    }
+    [data-warm] .sn-m-tip-host:not([data-dismissed]):hover > .sn-m-tip {
+      transition-delay: 0s;
+    }
+  }
+  .sn-m-tip-host:not([data-dismissed]):has(:focus-visible) > .sn-m-tip {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+    transition-delay: 0s;
+  }
+
+  /* ── 17 · Menu that scales from its trigger ────────────────────────────
+     For: a menu or popover opened by a button.
+     Markup: <div class="sn-m-menu" role="menu" id="more" style="--sn-m-origin: 100% 0">…</div>
+     Set --sn-m-origin to the corner nearest the trigger (0 0 by default:
+     below a trigger, aligned to its start). Toggle data-open, or use the
+     popover attribute and the block below. It grows from 0.94, never from
+     nothing; leaving is quicker and has no spring. Open from the keyboard
+     and it should not animate at all: add data-instant for that case. */
+  .sn-m-menu {
+    transform-origin: var(--sn-m-origin, 0 0);
+    opacity: 0;
+    visibility: hidden;
+    scale: calc(1 - 0.06 * var(--sn-motion));
+    transition:
+      opacity var(--sn-dur-instant) var(--sn-ease-out),
+      scale var(--sn-dur-instant) var(--sn-ease-out),
+      visibility var(--sn-dur-instant);
+  }
+  .sn-m-menu[data-open] {
+    opacity: 1;
+    visibility: visible;
+    scale: 1;
+    transition:
+      opacity var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-swift-duration) var(--sn-spring-swift),
+      visibility 0s;
+  }
+  .sn-m-menu[data-instant] {
+    transition-duration: 0s;
+  }
+  @supports (transition-behavior: allow-discrete) {
+    .sn-m-menu[popover] {
+      visibility: visible;
+      transition:
+        opacity var(--sn-dur-instant) var(--sn-ease-out),
+        scale var(--sn-dur-instant) var(--sn-ease-out),
+        overlay var(--sn-dur-instant) allow-discrete,
+        display var(--sn-dur-instant) allow-discrete;
+    }
+    .sn-m-menu[popover]:popover-open {
+      opacity: 1;
+      scale: 1;
+      transition:
+        opacity var(--sn-dur-fast) var(--sn-ease-out),
+        scale var(--sn-spring-swift-duration) var(--sn-spring-swift),
+        overlay var(--sn-dur-fast) allow-discrete,
+        display var(--sn-dur-fast) allow-discrete;
+    }
+    @starting-style {
+      .sn-m-menu[popover]:popover-open {
+        opacity: 0;
+        scale: calc(1 - 0.06 * var(--sn-motion));
+      }
+    }
+  }
+
+  /* ── 18 · Toast that enters, waits and leaves ──────────────────────────
+     For: confirming something the person just did and can see elsewhere.
+     Never for errors, never the only way to undo.
+     Markup: built by toast(message, { action, onAction }) in micro.js inside
+             <div class="sn-m-toasts" role="status">
+               <div class="sn-m-toast"><span>Invoice archived</span><button type="button">Undo</button></div>
+             </div>
+     The script owns the clock: about 5 s, 8 s with an action, paused while
+     the pointer is over it, while focus is inside it and while the tab is
+     hidden. One at a time: a new toast replaces the old in the same cell. */
+  .sn-m-toasts {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: max(var(--sn-space-4), env(safe-area-inset-bottom));
+    z-index: var(--sn-z-toast);
+    display: grid;
+    justify-items: center;
+    padding-inline: var(--sn-space-4);
+    pointer-events: none;
+  }
+  .sn-m-toast {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: var(--sn-space-3);
+    box-sizing: border-box;
+    max-inline-size: min(100%, 420px);
+    min-block-size: var(--sn-hit);
+    padding: var(--sn-space-2) var(--sn-space-4);
+    border-radius: var(--sn-radius-md);
+    background: var(--sn-bg-3);
+    color: var(--sn-label);
+    box-shadow: var(--sn-edge), var(--sn-shadow-3);
+    font-size: var(--sn-text-subhead);
+    pointer-events: auto;
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      translate var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  @starting-style {
+    .sn-m-toast {
+      opacity: 0;
+      translate: 0 calc(12px * var(--sn-motion));
+    }
+  }
+  .sn-m-toast[data-leaving] {
+    opacity: 0;
+    translate: 0 calc(8px * var(--sn-motion));
+    transition-duration: var(--sn-dur-fast);
+    transition-timing-function: var(--sn-ease-out);
+  }
+  .sn-m-toast-action {
+    flex: none;
+    min-block-size: var(--sn-hit);
+    margin-inline-end: calc(-1 * var(--sn-space-2));
+    padding: 0 var(--sn-space-2);
+    border: 0;
+    border-radius: var(--sn-radius-xs);
+    background: transparent;
+    color: var(--sn-accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ── 19 · Pull-down "refreshing" indicator ─────────────────────────────
+     For: a list that can be refreshed by pulling. Always give a button too.
+     Markup: <div class="sn-m-refresh" data-state="idle" style="--pull: 0">
+               <div class="sn-m-refresh-indicator">
+                 <span class="sn-m-refresh-glyph" aria-hidden="true">
+                   <svg class="sn-m-refresh-arrow" viewBox="0 0 24 24"><path d="M12 5v13M6.5 12.5L12 18l5.5-5.5" /></svg>
+                   <span class="sn-m-spinner"></span>
+                   <svg class="sn-m-tick" …></svg>
+                 </span>
+                 <span class="sn-m-refresh-label">Pull to refresh</span>
+               </div>
+               <div class="sn-m-refresh-content">…</div>
+             </div>
+     A script sets --pull (0 to 1 at the threshold, rubber-banded beyond) and
+     data-state: idle | pulling | armed | refreshing | done. While the finger
+     is down nothing eases: the content is held, not told. On release it
+     springs to the open position (refreshing) or home. The arrow turns over
+     at the threshold; the label says the same thing in words. */
+  .sn-m-refresh {
+    --pull: 0;
+    --_room: 56px;
+    position: relative;
+    overflow: clip;
+  }
+  .sn-m-refresh-indicator {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-2);
+    block-size: var(--_room);
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    opacity: var(--pull);
+    transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-m-refresh-content {
+    translate: 0 calc(var(--pull) * var(--_room));
+    transition: translate var(--sn-spring-release-duration) var(--sn-spring-release);
+  }
+  .sn-m-refresh:is([data-state='pulling'], [data-state='armed']) :is(.sn-m-refresh-content, .sn-m-refresh-indicator) {
+    transition: none;
+  }
+  /* Wide enough for the longest of its sentences, so the glyph does not shift as the words change. */
+  .sn-m-refresh-label {
+    min-inline-size: 15ch;
+  }
+  .sn-m-refresh-glyph {
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+  }
+  .sn-m-refresh-glyph > * {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .sn-m-refresh-arrow {
+    inline-size: 20px;
+    block-size: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate calc(var(--sn-spring-snappy-duration) * var(--sn-motion)) var(--sn-spring-snappy);
+  }
+  .sn-m-refresh:is([data-state='idle'], [data-state='pulling'], [data-state='armed']) .sn-m-refresh-arrow,
+  .sn-m-refresh[data-state='refreshing'] .sn-m-spinner,
+  .sn-m-refresh[data-state='done'] .sn-m-tick {
+    visibility: visible;
+  }
+  .sn-m-refresh[data-state='armed'] .sn-m-refresh-arrow {
+    rotate: 180deg;
+  }
+
+  /* ── 20 · Progress bar that eases to its value and completes ───────────
+     For: work with a known total.
+     Markup: <div class="sn-m-progress" role="progressbar" aria-label="Uploading"
+                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" style="--value: 0.4"><span></span></div>
+     Set --value (0 to 1) and aria-valuenow together. The fill is the full
+     width and slides in, so nothing is laid out again and the leading end
+     stays round. It eases to each new value instead of jumping, and never
+     goes backwards if the script never lowers it. data-state="done" turns
+     the fill to the success colour; say "Done" in words beside it.
+     data-state="idle" drops the easing, so a reset to zero is a cut and not
+     a bar running backwards. */
+  .sn-m-progress,
+  .sn-m-meter {
+    --value: 0;
+    position: relative;
+    block-size: 6px;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-fill-1);
+    overflow: clip;
+  }
+  .sn-m-progress > span,
+  .sn-m-meter > span {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--sn-accent);
+    translate: calc((var(--value) - 1) * 100% * var(--_dir)) 0;
+    transition:
+      translate var(--sn-dur-slow) var(--sn-ease-out),
+      background-color var(--sn-dur-base) var(--sn-ease-out);
+  }
+  .sn-m-progress[data-state='done'] > span {
+    background-color: var(--sn-success);
+  }
+  .sn-m-progress[data-state='idle'] > span {
+    transition-duration: 0s;
+  }
+
+  /* ── 21 · Success tick drawn in a circle ───────────────────────────────
+     For: the end of something effortful (a payment, a setup). Once.
+     Markup: <svg class="sn-m-success" viewBox="0 0 48 48" role="img" aria-label="Payment received">
+               <circle cx="24" cy="24" r="21" pathLength="1" />
+               <path d="M15 24.5l6.5 6.5L33.5 18" pathLength="1" />
+             </svg>
+     Set data-state="done". The circle closes from twelve o'clock, then the
+     tick is drawn. Pair it with a sentence; play the success haptic on the
+     frame the tick starts. Reduced motion: it fades in, already drawn. */
+  .sn-m-success {
+    inline-size: 48px;
+    block-size: 48px;
+    fill: none;
+    stroke: var(--sn-success);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-m-success circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: -90deg;
+  }
+  .sn-m-success :is(circle, path) {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    transition: stroke-dashoffset calc(var(--sn-dur-slow) * var(--sn-motion)) var(--sn-ease-out);
+  }
+  .sn-m-success[data-state='done'] {
+    opacity: 1;
+  }
+  .sn-m-success[data-state='done'] :is(circle, path) {
+    stroke-dashoffset: 0;
+  }
+  .sn-m-success[data-state='done'] path {
+    transition-duration: calc(var(--sn-dur-base) * var(--sn-motion));
+    transition-delay: calc(var(--sn-dur-base) * var(--sn-motion));
+  }
+
+  /* ── 22 · Save indicator that does not flicker ─────────────────────────
+     For: autosave. The person should never wonder whether it was kept.
+     Markup: <p class="sn-m-save" data-state="idle">
+               <span class="sn-m-swap">
+                 <span data-when="idle">Changes save as you type</span>
+                 <span data-when="busy">Saving</span>
+                 <span data-when="done"><svg class="sn-m-tick" …></svg>Saved</span>
+                 <span data-when="failed">Not saved</span>
+               </span>
+             </p>
+     autosaveIndicator() in micro.js decides when: a save that returns within
+     300 ms never shows "Saving"; once shown it stays 600 ms; "Saved" stays
+     until the next edit. This block only sets the tone of each state. */
+  .sn-m-save {
+    margin: 0;
+    color: var(--sn-label-2);
+    font-size: var(--sn-text-footnote);
+    transition: color var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-m-save > .sn-m-swap {
+    justify-items: start;
+  }
+  .sn-m-save[data-state='failed'] {
+    color: var(--sn-danger-text);
+    font-weight: 600;
+  }
+
+  /* ── 23 · Meter that changes calmly ────────────────────────────────────
+     For: characters left, password length, a quota.
+     Markup: <div class="sn-m-meter" data-level="near" style="--value: 0.86"><span></span></div>
+             <p class="sn-m-msg" data-kind="hint">22 characters left</p>
+     countState() in micro.js gives --value and the level: quiet | near |
+     over. The fill eases over 240 ms, so typing does not make it twitch,
+     and the colour only changes at a threshold. The sentence beside it says
+     what the colour says. */
+  .sn-m-meter > span {
+    background-color: var(--sn-label-3);
+    transition-duration: var(--sn-dur-base);
+  }
+  .sn-m-meter[data-level='near'] > span {
+    background-color: var(--sn-warning);
+  }
+  .sn-m-meter[data-level='over'] > span {
+    background-color: var(--sn-danger);
+  }
+
+  /* ── 24 · Drag-over drop target ────────────────────────────────────────
+     For: a file drop zone. It always contains a real button as well.
+     Markup: <div class="sn-m-drop"><p>Drop files here, or <button type="button">choose files</button></p></div>
+     A script sets data-drag-over on dragenter and removes it on dragleave
+     and drop (count enters and leaves: children fire them too). The edge
+     goes from dashed to solid and the words change to "Drop to add", so the
+     state is not carried by the tint alone. */
+  .sn-m-drop {
+    border: 1.5px dashed var(--sn-label-3);
+    border-radius: var(--sn-radius-lg);
+    background-color: transparent;
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      border-color var(--sn-dur-fast) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-m-drop[data-drag-over] {
+    border-style: solid;
+    border-color: var(--sn-accent);
+    background-color: var(--sn-accent-soft);
+    scale: calc(1 + 0.01 * var(--sn-motion));
+  }
+
+  /* ── 25 · Focus ring that animates in without being late ───────────────
+     For: any focusable element.
+     Markup: <button class="sn-m-focus">…</button>
+     The ring is at full strength on its first frame; only its distance from
+     the control eases, from 6 px to 2 px, so it appears to land. Nothing
+     about seeing it is delayed. Reduced motion: it is simply there. */
+  .sn-m-focus {
+    outline: 2px solid transparent;
+    outline-offset: 6px;
+    transition:
+      outline-offset calc(var(--sn-dur-fast) * var(--sn-motion)) var(--sn-ease-out),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro),
+      opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-m-focus:focus-visible {
+    outline-color: var(--sn-accent);
+    outline-offset: 2px;
+  }
+
+  /* ── 26 · Scroll-to-top button that appears when useful ────────────────
+     For: long pages. Useless near the top, so it is not there.
+     Markup: <button class="sn-m-top" type="button" aria-label="Back to top">…</button>
+     scrollTopButton() in micro.js sets data-visible after a screen and a
+     half of scrolling, and on press scrolls up and moves focus to the top.
+     Hidden means visibility: hidden: it cannot be tabbed to. */
+  .sn-m-top {
+    position: fixed;
+    inset-block-end: max(var(--sn-space-4), env(safe-area-inset-bottom));
+    inset-inline-end: var(--sn-space-4);
+    z-index: var(--sn-z-sticky);
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 calc(8px * var(--sn-motion));
+    transition:
+      opacity var(--sn-dur-fast) var(--sn-ease-out),
+      translate var(--sn-spring-swift-duration) var(--sn-spring-swift),
+      visibility var(--sn-dur-fast),
+      scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-m-top[data-visible] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+  }
+
+  /* ── 27 · Theme switch that eases colours ──────────────────────────────
+     For: a light / dark control.
+     Markup: none. easeTheme(() => { root.dataset.theme = 'dark' }) in micro.js.
+     Per-element colour transitions run out of step when a whole page changes
+     (inherited colours lag their parents), so the page is cross-faded as one
+     picture with a view transition instead. Where that is missing the theme
+     changes at once, which is the correct fallback. The fade is opacity
+     only, so it stays under reduced motion, shortened by the token. */
+  :root[data-sn-m-theme]::view-transition-old(root),
+  :root[data-sn-m-theme]::view-transition-new(root) {
+    animation-duration: var(--sn-dur-base);
+    animation-timing-function: var(--sn-ease-out);
+  }
+
+  /* ── 28 · Row actions revealed on hover, focus and touch ───────────────
+     For: secondary actions on a table or list row.
+     Markup: <li class="sn-m-row">Invoice 2041 <span class="sn-m-row-actions"><button>…</button></span></li>
+     Hidden only where a pointer can hover. They are in the tab order all the
+     time, so focus inside the row shows them; on touch they are simply
+     visible. Opacity, not display: the row never changes size. */
+  @media (hover: hover) and (pointer: fine) {
+    .sn-m-row .sn-m-row-actions {
+      opacity: 0;
+      transition: opacity var(--sn-dur-instant) var(--sn-ease-out);
+    }
+    .sn-m-row:hover .sn-m-row-actions,
+    .sn-m-row:focus-within .sn-m-row-actions {
+      opacity: 1;
+    }
+    .sn-m-row .sn-m-row-actions:has([aria-expanded='true']) {
+      opacity: 1;
+    }
+  }
+
+  /* ── Reduced motion: what the tokens cannot reach ──────────────────────
+     Keyframes with travel stop; loops stop or become a slow fade. Every
+     state above still changes. */
+  @media (prefers-reduced-motion: reduce) {
+    .sn-m-shake[data-shake],
+    .sn-m-bump[data-bump],
+    .sn-m-roll-strip[data-roll][data-tick],
+    .sn-m-bone {
+      animation: none;
+    }
+    .sn-m-spinner {
+      animation: sn-m-pulse 1s var(--sn-ease-in-out) infinite alternate;
+    }
+    .sn-m-refresh-content {
+      transition-duration: 0s;
+    }
+  }
+
+  /* ── Forced colours: states keep an edge the system can draw ─────────── */
+  @media (forced-colors: active) {
+    .sn-m-check svg {
+      stroke: CanvasText;
+    }
+    .sn-m-check input:checked + svg,
+    .sn-m-switch:checked {
+      border-color: Highlight;
+    }
+    .sn-m-switch::before {
+      background: CanvasText;
+    }
+    .sn-m-progress,
+    .sn-m-meter {
+      border: 1px solid CanvasText;
+    }
+    .sn-m-progress > span,
+    .sn-m-meter > span,
+    .sn-m-tabs-ink {
+      background-color: Highlight;
+    }
+  }
+}

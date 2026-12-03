@@ -4,6 +4,8 @@
 
 People do not learn an interface screen by screen. They learn a handful of rules ("blue text can be tapped", "swiping down closes things", "the primary button is on the right") and apply them everywhere. Each time a rule holds, the product gets easier; each exception costs a moment of doubt and a little trust. Consistency is what lets one lesson pay off a hundred times.
 
+**Goes further:** [systems](systems.md) (design systems and tokens end to end) · [figma](figma.md) (variables and handoff) · [principles/building](principles/building.md) (consistency, convention and their limits).
+
 ## Contents
 
 1. Three kinds of consistency

@@ -1,12 +1,14 @@
 {
   "name": "second-nature",
-  "description": "The Second Nature interface-design skill",
-  "owner": { "name": "nirmalkcse" },
+  "description": "Second Nature: an interface design skill, library and review team",
+  "owner": {
+    "name": "nirmalkcse"
+  },
   "plugins": [
     {
       "name": "second-nature",
       "source": "./",
-      "description": "Design, build and review interfaces that feel like second nature, on any platform."
+      "description": "Design, build and review interfaces that feel like second nature, on any platform: a skill, a reference library, working code, slash commands and specialist reviewers."
     }
   ]
 }

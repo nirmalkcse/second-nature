@@ -107,8 +107,11 @@
   --sn-bg-3: light-dark(#ffffff, #222225);
 
   --sn-label: light-dark(rgb(0 0 0 / 0.88), rgb(255 255 255 / 0.93));
-  --sn-label-2: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.64));
-  --sn-label-3: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.46));
+  /* Three strengths that carry text: each meets 4.5:1 on bg, bg-2 and bg-3 in both
+     appearances (measured: about 17:1, 7.5:1 and 4.8:1). label-4 does not: it is for
+     decoration and disabled states only. */
+  --sn-label-2: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.64));
+  --sn-label-3: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.5));
   --sn-label-4: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.22));
 
   --sn-fill-1: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.15));
@@ -119,20 +122,33 @@
 
   /* One accent. It means "you can act here" and nothing else. */
   --sn-accent: light-dark(oklch(0.55 0.2 257), oklch(0.7 0.16 255));
-  --sn-on-accent: #ffffff;
+  /* The label on a solid accent. Dark mode uses a lighter accent, so its label is dark: white on it measures 2.7:1. */
+  --sn-on-accent: light-dark(#ffffff, oklch(0.16 0.02 257));
   --sn-accent-soft: color-mix(in oklch, var(--sn-accent) 14%, transparent);
 
   --sn-success: light-dark(oklch(0.6 0.16 150), oklch(0.76 0.19 150));
   --sn-warning: light-dark(oklch(0.68 0.16 65), oklch(0.8 0.15 75));
   --sn-danger: light-dark(oklch(0.58 0.22 27), oklch(0.7 0.19 25));
 
+  /* The same four as words. Each is tuned to be a fill, and a fill is too light for
+     small text on a light surface: the accent reaches 4.5:1 only on a white page,
+     success measures 3.7:1 and warning 3.0:1. These pull each toward black until it
+     carries text on every surface and on a filled control. In the dark appearance
+     the fills already do, so the value repeats. They follow a changed accent. */
+  --sn-accent-text: light-dark(color-mix(in oklch, var(--sn-accent) 87%, black), var(--sn-accent));
+  --sn-success-text: light-dark(color-mix(in oklch, var(--sn-success) 75%, black), var(--sn-success));
+  --sn-warning-text: light-dark(color-mix(in oklch, var(--sn-warning) 70%, black), var(--sn-warning));
+  --sn-danger-text: light-dark(color-mix(in oklch, var(--sn-danger) 86%, black), var(--sn-danger));
+
   /* ── Depth ──────────────────────────────────────────────────────────────
      Shadows come in layers: a tight one for contact, a wide one for ambient
      light. Higher things cast softer, larger shadows. */
-  --sn-shadow-1: 0 1px 1px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 1px 3px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));
-  --sn-shadow-2: 0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.45));
-  --sn-shadow-3: 0 2px 6px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 16px 40px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.55));
-  --sn-shadow-4: 0 4px 12px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.35)), 0 32px 80px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.65));
+  /* The hue shadows lean toward in light appearances. Set it to the accent's hue. */
+  --sn-shadow-hue: 257;
+  --sn-shadow-1: 0 1px 1px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 1px 3px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.078), rgb(0 0 0 / 0.4));
+  --sn-shadow-2: 0 1px 2px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.104), rgb(0 0 0 / 0.45));
+  --sn-shadow-3: 0 2px 6px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 16px 40px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.156), rgb(0 0 0 / 0.55));
+  --sn-shadow-4: 0 4px 12px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.065), rgb(0 0 0 / 0.35)), 0 32px 80px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.234), rgb(0 0 0 / 0.65));
 
   /* In the dark, shadows barely show: an edge of light does the lifting. */
   --sn-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.12));
@@ -145,7 +161,9 @@
   --sn-material-filter: blur(24px) saturate(180%);
   --sn-scrim: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.56));
 
-  --sn-focus-ring: 0 0 0 4px color-mix(in oklch, var(--sn-accent) 38%, transparent);
+  /* For shapes an outline cannot follow (a group focused through :has). A solid ring with a gap:
+     the earlier 38% tint measured under 2:1 against the page, and a focus indicator needs 3:1. */
+  --sn-focus-ring: 0 0 0 2px var(--sn-bg), 0 0 0 4px var(--sn-accent);
 
   --sn-z-raised: 1;
   --sn-z-sticky: 100;
@@ -279,7 +297,6 @@
   html {
     -webkit-text-size-adjust: 100%; /* no surprise font inflation in landscape */
     -webkit-tap-highlight-color: transparent; /* we provide our own press state */
-    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     scrollbar-gutter: stable; /* content doesn't jump when a scrollbar appears */
   }
@@ -352,8 +369,16 @@
     outline: none;
   }
   :focus-visible {
-    box-shadow: var(--sn-focus-ring);
-    outline: 2px solid transparent; /* stays visible in forced-colors mode */
+    /* An outline follows the corner radius, survives overflow clipping and forced colours,
+       and at 2px solid accent it clears 3:1 against the page in both appearances. */
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  /* Kerning and ligatures matter on large type; page-wide the setting costs layout time on long text. */
+  h1,
+  h2,
+  h3 {
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
@@ -445,11 +470,11 @@
   }
   .sn-button[data-variant='tinted'] {
     --_bg: var(--sn-accent-soft);
-    --_fg: var(--sn-accent);
+    --_fg: var(--sn-accent-text);
   }
   .sn-button[data-variant='plain'] {
     --_bg: transparent;
-    --_fg: var(--sn-accent);
+    --_fg: var(--sn-accent-text);
   }
   .sn-button[data-size='small'] {
     min-block-size: 32px;
@@ -507,7 +532,16 @@
       0 3px 1px rgb(0 0 0 / 0.06);
     transition:
       translate var(--sn-spring-snappy-duration) var(--sn-spring-snappy),
+      /* The one layout property animated here, on a 27px pseudo-element with no children:
+         scaling it instead would turn the thumb's round ends into ellipses. */
       inline-size var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .sn-switch:disabled:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2);
   }
   .sn-switch:checked {
     background: var(--sn-success);
@@ -602,6 +636,43 @@
   }
   .sn-segmented:has(input:focus-visible) {
     box-shadow: var(--sn-focus-ring);
+  }
+  .sn-segmented label:has(input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Forced colours remove backgrounds and shadows, so state has to be redrawn in system colours. */
+  @media (forced-colors: active) {
+    .sn-switch {
+      border: 1px solid ButtonText;
+      background: ButtonFace;
+    }
+    .sn-switch::before {
+      background: ButtonText;
+      box-shadow: none;
+    }
+    .sn-switch:checked {
+      background: Highlight;
+    }
+    .sn-switch:checked::before {
+      background: HighlightText;
+    }
+    .sn-segmented {
+      border: 1px solid ButtonText;
+    }
+    .sn-segmented::before {
+      background: Highlight;
+      box-shadow: none;
+    }
+    .sn-segmented label:has(input:checked) {
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .sn-segmented:has(input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
   }
 
   /* ── Inset grouped list ────────────────────────────────────────────────
@@ -1063,6 +1134,166 @@
         }
       }
 
+      /* ── 9 · Tactile ──────────────────────────────────────────────────── */
+      .tactile {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+        gap: var(--sn-space-6);
+        align-items: center;
+        justify-items: center;
+      }
+      .tactile figure {
+        display: grid;
+        justify-items: center;
+        gap: var(--sn-space-3);
+        margin: 0;
+      }
+      .tactile figcaption {
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+        text-align: center;
+      }
+      .dial-well {
+        inline-size: 132px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--sn-fill-2);
+      }
+      .dial-knob {
+        inline-size: 104px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--sn-bg-3, var(--sn-bg));
+        box-shadow: var(--sn-shadow-2);
+        position: relative;
+        cursor: grab;
+      }
+      .dial-knob[data-dragging] {
+        cursor: grabbing;
+      }
+      .dial-knob::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 10px;
+        inset-inline-start: calc(50% - 2px);
+        inline-size: 4px;
+        block-size: 18px;
+        border-radius: 2px;
+        background: var(--sn-accent);
+      }
+      .dial-knob:focus-visible,
+      .scrub:focus-visible {
+        outline: 3px solid var(--sn-accent);
+        outline-offset: 3px;
+      }
+      .readout {
+        font-size: var(--sn-text-title-2);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .scrub {
+        font-size: var(--sn-text-large-title);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: var(--sn-space-2) var(--sn-space-4);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-fill-2);
+        min-inline-size: 5ch;
+        text-align: center;
+      }
+      .scrub[data-scrubbing] {
+        background: var(--sn-fill-1);
+      }
+      .hold {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        min-block-size: 48px;
+        padding-inline: var(--sn-space-6);
+        border: 0;
+        border-radius: 999px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--sn-danger-text, #b3001b);
+        background: var(--sn-fill-2);
+        touch-action: manipulation;
+      }
+      .hold::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: color-mix(in oklch, var(--sn-danger, #c4002b) 22%, transparent);
+        transform-origin: 0 50%;
+        scale: var(--hold, 0) 1;
+      }
+      .hold[data-confirmed] {
+        color: var(--sn-label-2);
+      }
+
+      /* ── 10 · Colour ──────────────────────────────────────────────────── */
+      .palette-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-4);
+        margin-block-end: var(--sn-space-6);
+      }
+      .palette-controls input[type='color'] {
+        inline-size: 48px;
+        block-size: 48px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--sn-radius-md);
+        background: none;
+      }
+      .palette-controls output {
+        font-variant-numeric: tabular-nums;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+      }
+      .ramp {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 2px;
+        margin-block-end: var(--sn-space-2);
+      }
+      .ramp i {
+        display: block;
+        aspect-ratio: 1;
+        border-radius: 4px;
+      }
+      .ramp-label {
+        font-size: var(--sn-text-caption, 12px);
+        color: var(--sn-label-3);
+        margin-block: var(--sn-space-4) var(--sn-space-2);
+      }
+      .checks {
+        margin: var(--sn-space-6) 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+        display: grid;
+        gap: var(--sn-space-1);
+        font-variant-numeric: tabular-nums;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .sample {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sn-space-3);
+        margin-block-start: var(--sn-space-6);
+      }
+      .sample span {
+        padding: var(--sn-space-3) var(--sn-space-5);
+        border-radius: 999px;
+        font-weight: 600;
+      }
+
       /* ── 8 · Calm numbers ─────────────────────────────────────────────── */
       .calm {
         display: grid;
@@ -1299,7 +1530,53 @@
         </div>
       </section>
 
-      <footer>Built with the Second Nature skill: tokens.css, base.css, physics.js, squircle.js and feedback.js, with nothing else.</footer>
+      <section aria-labelledby="t9">
+        <div class="eyebrow">Delight</div>
+        <h2 id="t9">Made to be handled.</h2>
+        <p>
+          A control is satisfying when it answers on the way down, follows the hand exactly, moves in steps you can count, and stops cleanly.
+          Turn the dial past its end. Drag the number sideways. Hold the button, then let go early.
+        </p>
+        <div class="demo tactile">
+          <figure>
+            <div class="dial-well"><div class="dial-knob" id="dialKnob"></div></div>
+            <figcaption><span class="readout" id="dialOut">3</span><br />A dial with detents. Arrow keys work.</figcaption>
+          </figure>
+          <figure>
+            <div class="scrub" id="scrub">24</div>
+            <figcaption>A number you can drag.<br />Shift for tens.</figcaption>
+          </figure>
+          <figure>
+            <button class="hold" id="hold" type="button">Hold to delete</button>
+            <figcaption id="holdHint" aria-live="polite">Nothing happens on a tap.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="t10">
+        <div class="eyebrow">Colour</div>
+        <h2 id="t10">One colour in.</h2>
+        <p>
+          Pick an accent. The neutral scale takes a whisper of its hue, every step has a job, and each text pairing is measured before you see
+          it. The top row is for a light appearance, the bottom for dark.
+        </p>
+        <div class="demo">
+          <div class="palette-controls">
+            <input type="color" id="accentPick" value="#d11f41" aria-label="Accent colour" />
+            <output id="accentOut" for="accentPick"></output>
+          </div>
+          <div class="ramp-label">Accent</div>
+          <div class="ramp" id="rampAccentLight"></div>
+          <div class="ramp" id="rampAccentDark"></div>
+          <div class="ramp-label">Neutral</div>
+          <div class="ramp" id="rampNeutralLight"></div>
+          <div class="ramp" id="rampNeutralDark"></div>
+          <div class="sample" id="paletteSample"></div>
+          <ul class="checks" id="paletteChecks"></ul>
+        </div>
+      </section>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css, physics.js, tactile.js, color.js, squircle.js and feedback.js, with nothing else.</footer>
     </main>
 
     <script type="module">
@@ -2218,8 +2495,10 @@ return { continuousCornerPath, superellipsePath, matchCircularRadius, concentric
  *   feedback.play('light')       // impact: a small thing lands
  *   feedback.play('success')     // notification: a task finished well
  *
- * Haptics play where the platform exposes them (Vibration API: Android, some
- * desktops). iOS Safari exposes none to the web, so there the same call falls
+ * Haptics play where the platform exposes them: the Vibration API, which as of
+ * December 2026 is in Chromium browsers only (Chrome, Edge, Opera, Samsung
+ * Internet; in practice Android phones). Firefox removed it in version 129 and
+ * Safari never shipped it, so on iOS and in Firefox the same call falls
  * back to sound if you have enabled it, and the visual response you built
  * carries the rest. Sound is OFF by default: a web page that makes noise
  * uninvited has broken trust before it has earned any.
@@ -2358,6 +2637,889 @@ function rumble(gamepad, { durationMs = 30, weak = 0.4, strong = 0 } = {}) {
 }
 
 return { createFeedback, feedback, rumble };
+})();
+      const Tactile = (() => {
+/**
+ * second-nature · tactile.js
+ *
+ * Controls people enjoy operating: the ones with detents, weight and a clean stop.
+ * Built on physics.js and feedback.js. Zero other dependencies.
+ *
+ *   pressable(el)                       a press that sinks on the way down and springs back
+ *   dial(el, { min, max, step })        a rotary knob with detents you can feel
+ *   scrubber(el, { min, max, step })    drag left and right on a number to change it
+ *   holdToConfirm(el, { onConfirm })    a consequential action that asks for a second of intent
+ *   magnetic(el)                        a target that leans toward a nearby pointer
+ *   tilt(el)                            a surface that turns to face the pointer, with a moving highlight
+ *   secret(KONAMI, fn)                  a key sequence for an easter egg
+ *
+ * Every one of them:
+ *   - works from the keyboard and announces itself to assistive technology
+ *   - keeps working, without travel or overshoot, under prefers-reduced-motion
+ *   - plays haptics and sound through feedback.js, so one switch silences them all
+ *   - returns { destroy() } and leaves the element as it found it
+ *
+ * What makes a control satisfying is not decoration. It is: an answer on the way down,
+ * 1:1 tracking while held, discrete steps you can count, and an ending that is unmistakable.
+ * See references/delight.md.
+ */
+
+const { animate, SPRINGS, prefersReducedMotion, rubberbandClamp } = Physics;
+const { feedback: defaultFeedback } = Feedback;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const finePointer = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* ── Pure helpers (no DOM; tested in tests/tactile.test.mjs) ─────────────── */
+
+/** Snap a value to the nearest step, measured from `origin`. Avoids 0.30000000000000004. */
+function snapTo(value, step, origin = 0) {
+  if (!step) return value;
+  const n = Math.round((value - origin) / step);
+  const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 2);
+  return Number((origin + n * step).toFixed(decimals));
+}
+
+/** How many detents lie between two values. Drives one tick per step, however fast the hand moves. */
+function detentsCrossed(previous, next, step, origin = 0) {
+  if (!step) return 0;
+  return Math.abs(Math.round((next - origin) / step) - Math.round((previous - origin) / step));
+}
+
+/** The angle in degrees of a point around a centre, 0 at twelve o'clock, clockwise positive, −180…180. */
+function angleAt(x, y, cx, cy) {
+  return (Math.atan2(x - cx, cy - y) * 180) / Math.PI;
+}
+
+/** The shortest signed turn from one angle to another, so crossing ±180° does not jump. */
+function angleDelta(from, to) {
+  return ((((to - from) % 360) + 540) % 360) - 180;
+}
+
+/**
+ * A matcher for a sequence of keys. Feed it each key; it returns true on the key that
+ * completes the sequence. A wrong key restarts it (and may itself be the first key).
+ */
+function sequenceMatcher(sequence) {
+  let i = 0;
+  const norm = (k) => (k.length === 1 ? k.toLowerCase() : k);
+  return (key) => {
+    const k = norm(key);
+    if (k === norm(sequence[i])) i += 1;
+    else i = k === norm(sequence[0]) ? 1 : 0;
+    if (i === sequence.length) {
+      i = 0;
+      return true;
+    }
+    return false;
+  };
+}
+
+const KONAMI = Object.freeze([
+  'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a',
+]);
+
+/* ── pressable ───────────────────────────────────────────────────────────── */
+
+/**
+ * The basic unit of feeling. Down: scale to `depth` in about 100 ms. Up: spring back.
+ * The answer comes on the press, not on the click, so the control feels held.
+ * Prefer CSS :active where it is enough; use this when you need the spring on release,
+ * or a press that follows the finger off the element and cancels.
+ */
+function pressable(el, { depth = 0.97, feedback = defaultFeedback, haptic = null } = {}) {
+  let anim = null;
+  let scale = 1;
+  const apply = (v) => {
+    scale = v;
+    el.style.scale = String(v);
+  };
+  const to = (target, spring) => {
+    const from = anim ? anim.stop() : { value: scale, velocity: 0 };
+    anim = animate({ from: from.value, to: target, velocity: from.velocity, spring, onUpdate: apply });
+  };
+  const down = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (haptic) feedback.play(haptic);
+    to(prefersReducedMotion() ? 1 : depth, SPRINGS.micro);
+  };
+  const up = () => to(1, SPRINGS.release);
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointerleave', up);
+  el.addEventListener('pointercancel', up);
+  return {
+    destroy() {
+      anim?.stop();
+      el.style.scale = '';
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointerleave', up);
+      el.removeEventListener('pointercancel', up);
+    },
+  };
+}
+
+/* ── dial ────────────────────────────────────────────────────────────────── */
+
+/**
+ * A rotary knob. Drag around it; it turns with the hand and ticks at each detent.
+ *
+ *   dial(el, { min: 0, max: 10, step: 1, value: 3, onChange: v => … })
+ *
+ * `el` is the knob itself: it is rotated with CSS `rotate`, so draw a pointer mark on it.
+ * `sweep` is how many degrees the whole range covers (270 is a volume knob; 360·n for multi-turn).
+ * Turning past either end rubber-bands and springs back, so the limit is felt, not just hit.
+ * Keyboard: arrows step, Page Up/Down step by ten, Home/End jump to the ends.
+ */
+function dial(el, {
+  min = 0, max = 100, step = 1, value = min, sweep = 270, label,
+  onChange = () => {}, onCommit = () => {}, format = (v) => String(v), feedback = defaultFeedback,
+} = {}) {
+  const perUnit = sweep / (max - min);
+  const start = -sweep / 2;
+  let current = clamp(snapTo(value, step, min), min, max);
+  let raw = current; // unsnapped, may exceed the range while dragging
+  let anim = null;
+  let lastAngle = 0;
+  let dragging = false;
+
+  const render = (v) => {
+    el.style.rotate = `${start + (v - min) * perUnit}deg`;
+  };
+  const announce = () => {
+    el.setAttribute('aria-valuenow', String(current));
+    el.setAttribute('aria-valuetext', format(current));
+  };
+  const set = (next, { tick = true, commit = false } = {}) => {
+    const snapped = clamp(snapTo(next, step, min), min, max);
+    if (snapped !== current) {
+      const n = detentsCrossed(current, snapped, step, min);
+      current = snapped;
+      announce();
+      // One tick per detent crossed, capped: a fast spin should purr, not machine-gun.
+      if (tick) for (let i = 0; i < Math.min(n, 3); i++) feedback.play(current === min || current === max ? 'rigid' : 'selection');
+      onChange(current);
+    }
+    if (commit) onCommit(current);
+  };
+
+  el.setAttribute('role', 'slider');
+  el.setAttribute('tabindex', el.getAttribute('tabindex') ?? '0');
+  el.setAttribute('aria-valuemin', String(min));
+  el.setAttribute('aria-valuemax', String(max));
+  if (label) el.setAttribute('aria-label', label);
+  el.style.touchAction = 'none';
+  render(current);
+  announce();
+
+  const centre = () => {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  const down = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    anim?.stop();
+    dragging = true;
+    raw = current;
+    lastAngle = angleAt(e.clientX, e.clientY, ...centre());
+    el.setPointerCapture?.(e.pointerId);
+    el.dataset.dragging = '';
+  };
+  const move = (e) => {
+    if (!dragging) return;
+    const a = angleAt(e.clientX, e.clientY, ...centre());
+    raw += angleDelta(lastAngle, a) / perUnit;
+    lastAngle = a;
+    // The knob follows the hand exactly between detents and resists past the ends.
+    render(rubberbandClamp(raw, min, max, (max - min) * 0.5));
+    set(raw);
+  };
+  const up = () => {
+    if (!dragging) return;
+    dragging = false;
+    delete el.dataset.dragging;
+    const from = rubberbandClamp(raw, min, max, (max - min) * 0.5);
+    // Settle into the detent. A little bounce, because the hand supplied the energy.
+    anim = animate({ from, to: current, spring: SPRINGS.release, onUpdate: render });
+    onCommit(current);
+  };
+  const key = (e) => {
+    const big = Math.max(step, (max - min) / 10);
+    const moves = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: big, PageDown: -big };
+    let next = null;
+    if (e.key in moves) next = current + moves[e.key];
+    else if (e.key === 'Home') next = min;
+    else if (e.key === 'End') next = max;
+    if (next === null) return;
+    e.preventDefault();
+    set(next, { commit: true });
+    anim?.stop();
+    anim = animate({ from: parseFloat(el.style.rotate) / perUnit - start / perUnit + min || current, to: current, spring: SPRINGS.swift, onUpdate: render });
+  };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('keydown', key);
+
+  return {
+    get value() { return current; },
+    set(v) { set(v, { tick: false }); render(current); },
+    destroy() {
+      anim?.stop();
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('keydown', key);
+    },
+  };
+}
+
+/* ── scrubber ────────────────────────────────────────────────────────────── */
+
+/**
+ * A number you can drag. Press on the value and pull sideways: it changes with the hand,
+ * one tick per step. Hold Shift for ten times the step, Alt for a tenth.
+ * A plain click (no movement) is left alone, so the element can still be an editable field.
+ *
+ *   scrubber(el, { min: 0, max: 100, step: 1, value: 20, pixelsPerStep: 6, onChange })
+ *
+ * The element's text is the value unless you pass `render`. Use tabular figures on it
+ * (font-variant-numeric: tabular-nums) or the layout will twitch as digits change width.
+ */
+function scrubber(el, {
+  min = -Infinity, max = Infinity, step = 1, value = 0, pixelsPerStep = 6, slop = 3, label,
+  format = (v) => String(v), render = (v) => { el.textContent = format(v); },
+  onChange = () => {}, onCommit = () => {}, feedback = defaultFeedback,
+} = {}) {
+  let current = clamp(value, min, max);
+  let startX = 0;
+  let startValue = current;
+  let active = false;
+  let moved = false;
+
+  const set = (next, tick = true) => {
+    const v = clamp(snapTo(next, step), min, max);
+    if (v === current) return;
+    if (tick) feedback.play(v === min || v === max ? 'rigid' : 'selection');
+    current = v;
+    el.setAttribute('aria-valuenow', String(v));
+    el.setAttribute('aria-valuetext', format(v));
+    render(v);
+    onChange(v);
+  };
+
+  el.setAttribute('role', 'spinbutton');
+  el.setAttribute('tabindex', el.getAttribute('tabindex') ?? '0');
+  if (Number.isFinite(min)) el.setAttribute('aria-valuemin', String(min));
+  if (Number.isFinite(max)) el.setAttribute('aria-valuemax', String(max));
+  if (label) el.setAttribute('aria-label', label);
+  el.setAttribute('aria-valuenow', String(current));
+  el.style.touchAction = 'pan-y';
+  el.style.cursor = 'ew-resize';
+  render(current);
+
+  const down = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    active = true;
+    moved = false;
+    startX = e.clientX;
+    startValue = current;
+    el.setPointerCapture?.(e.pointerId);
+  };
+  const move = (e) => {
+    if (!active) return;
+    const dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) < slop) return;
+    if (!moved) {
+      moved = true;
+      startX = e.clientX - Math.sign(dx) * slop; // no jump when the slop is crossed
+      el.dataset.scrubbing = '';
+    }
+    const scale = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
+    set(startValue + ((e.clientX - startX) / pixelsPerStep) * step * scale);
+  };
+  const up = (e) => {
+    if (!active) return;
+    active = false;
+    delete el.dataset.scrubbing;
+    if (moved) {
+      onCommit(current);
+      // The pointer-up that ends a scrub must not also count as a click.
+      const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      el.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener('click', swallow, { capture: true }), 0);
+    }
+    el.releasePointerCapture?.(e.pointerId);
+  };
+  const key = (e) => {
+    const scale = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
+    const moves = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: step * 10, PageDown: -step * 10 };
+    if (e.key in moves) {
+      e.preventDefault();
+      set(current + moves[e.key] * scale);
+      onCommit(current);
+    } else if (e.key === 'Home' && Number.isFinite(min)) {
+      e.preventDefault(); set(min); onCommit(current);
+    } else if (e.key === 'End' && Number.isFinite(max)) {
+      e.preventDefault(); set(max); onCommit(current);
+    }
+  };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('keydown', key);
+
+  return {
+    get value() { return current; },
+    set(v) { set(v, false); },
+    destroy() {
+      el.style.cursor = '';
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('keydown', key);
+    },
+  };
+}
+
+/* ── holdToConfirm ───────────────────────────────────────────────────────── */
+
+/**
+ * For the action that cannot be undone. The person holds; a fill advances at a constant
+ * rate (linear, because it represents time itself); letting go early springs it back to
+ * nothing; completing it lands with a heavier haptic. It replaces "Are you sure?" with
+ * one deliberate, cancellable gesture.
+ *
+ *   holdToConfirm(button, { duration: 900, onConfirm })
+ *
+ * Progress is exposed as the custom property --hold (0…1) on the element: draw the fill
+ * with it (`scale: var(--hold) 1`, a conic-gradient, a stroke-dashoffset).
+ * Keyboard: hold Space or Enter. A quick press does nothing and the hint says why:
+ * supply `onHint` to show "Hold to delete".
+ */
+function holdToConfirm(el, {
+  duration = 900, onConfirm = () => {}, onHint = () => {}, onProgress = () => {}, feedback = defaultFeedback,
+} = {}) {
+  let startedAt = 0;
+  let frame = 0;
+  let holding = false;
+  let anim = null;
+  let progress = 0;
+  let ticks = 0;
+
+  const paint = (p) => {
+    progress = p;
+    el.style.setProperty('--hold', p.toFixed(4));
+    onProgress(p);
+  };
+  const tick = () => {
+    if (!holding) return;
+    const p = clamp((performance.now() - startedAt) / duration, 0, 1);
+    paint(p);
+    // A quickening pulse: three ticks on the way, so progress is felt as well as seen.
+    const due = Math.floor(p * 4);
+    if (due > ticks && due < 4) { ticks = due; feedback.play('light'); }
+    if (p >= 1) {
+      holding = false;
+      delete el.dataset.holding;
+      el.dataset.confirmed = '';
+      feedback.play('success');
+      onConfirm();
+      return;
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  const begin = () => {
+    if (holding || el.disabled) return;
+    anim?.stop();
+    delete el.dataset.confirmed;
+    holding = true;
+    ticks = 0;
+    startedAt = performance.now() - progress * duration;
+    el.dataset.holding = '';
+    frame = requestAnimationFrame(tick);
+  };
+  const cancel = () => {
+    if (!holding) return;
+    holding = false;
+    cancelAnimationFrame(frame);
+    delete el.dataset.holding;
+    if (progress < 0.25) onHint();
+    anim = animate({ from: progress, to: 0, spring: SPRINGS.swift, restDelta: 0.002, restSpeed: 0.01, onUpdate: paint });
+  };
+  const keyDown = (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(); } };
+  const keyUp = (e) => { if (e.key === ' ' || e.key === 'Enter') cancel(); };
+  const block = (e) => e.preventDefault(); // long-press must not open a context menu on touch
+
+  paint(0);
+  el.addEventListener('pointerdown', begin);
+  el.addEventListener('pointerup', cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('keydown', keyDown);
+  el.addEventListener('keyup', keyUp);
+  el.addEventListener('blur', cancel);
+  el.addEventListener('contextmenu', block);
+
+  return {
+    reset() { anim?.stop(); delete el.dataset.confirmed; paint(0); },
+    destroy() {
+      cancelAnimationFrame(frame);
+      anim?.stop();
+      el.style.removeProperty('--hold');
+      el.removeEventListener('pointerdown', begin);
+      el.removeEventListener('pointerup', cancel);
+      el.removeEventListener('pointerleave', cancel);
+      el.removeEventListener('pointercancel', cancel);
+      el.removeEventListener('keydown', keyDown);
+      el.removeEventListener('keyup', keyUp);
+      el.removeEventListener('blur', cancel);
+      el.removeEventListener('contextmenu', block);
+    },
+  };
+}
+
+/* ── magnetic ────────────────────────────────────────────────────────────── */
+
+/**
+ * The element leans toward a pointer that comes near, and springs home when it leaves.
+ * It makes a target easier to hit (it meets the hand part-way) and gives the cursor
+ * something to play with. Pointer devices only; it does nothing on touch or under
+ * reduced motion. Keep `strength` low: past about 0.35 the target runs away from clicks.
+ *
+ *   magnetic(button, { strength: 0.25, radius: 90 })
+ */
+function magnetic(el, { strength = 0.25, radius = 90, spring = SPRINGS.release } = {}) {
+  if (!finePointer() || prefersReducedMotion()) return { destroy() {} };
+  let x = 0;
+  let y = 0;
+  let ax = null;
+  let ay = null;
+  const apply = () => { el.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; };
+  const home = () => {
+    ax?.stop(); ay?.stop();
+    ax = animate({ from: x, to: 0, spring, onUpdate: (v) => { x = v; apply(); } });
+    ay = animate({ from: y, to: 0, spring, onUpdate: (v) => { y = v; apply(); } });
+  };
+  let near = false;
+  const move = (e) => {
+    const r = el.getBoundingClientRect();
+    // Measure from where the element rests, not where it has been pulled to.
+    const cx = r.left + r.width / 2 - x;
+    const cy = r.top + r.height / 2 - y;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const reach = Math.max(r.width, r.height) / 2 + radius;
+    const d = Math.hypot(dx, dy);
+    if (d < reach) {
+      near = true;
+      ax?.stop(); ay?.stop();
+      const pull = strength * (1 - d / reach) ** 0.6;
+      x = dx * pull;
+      y = dy * pull;
+      apply();
+    } else if (near) {
+      near = false;
+      home();
+    }
+  };
+  window.addEventListener('pointermove', move, { passive: true });
+  return {
+    destroy() {
+      window.removeEventListener('pointermove', move);
+      ax?.stop(); ay?.stop();
+      el.style.translate = '';
+    },
+  };
+}
+
+/* ── tilt ────────────────────────────────────────────────────────────────── */
+
+/**
+ * A card that turns a few degrees to face the pointer, with a highlight that moves
+ * across it as a real glossy surface would. For one hero object, not for a grid of them.
+ * Exposes --tilt-x and --tilt-y (0…1 across the element) for a highlight gradient:
+ *   background: radial-gradient(circle at calc(var(--tilt-x) * 100%) calc(var(--tilt-y) * 100%), #fff3, transparent 60%);
+ * Pointer devices only. The parent needs `perspective: 800px` (or so).
+ */
+function tilt(el, { max = 8, spring = SPRINGS.smooth } = {}) {
+  if (!finePointer() || prefersReducedMotion()) return { destroy() {} };
+  let rx = 0;
+  let ry = 0;
+  let ax = null;
+  let ay = null;
+  const apply = () => { el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`; };
+  const go = (tx, ty) => {
+    const fx = ax ? ax.stop() : { value: rx, velocity: 0 };
+    const fy = ay ? ay.stop() : { value: ry, velocity: 0 };
+    ax = animate({ from: fx.value, to: tx, velocity: fx.velocity, spring, onUpdate: (v) => { rx = v; apply(); } });
+    ay = animate({ from: fy.value, to: ty, velocity: fy.velocity, spring, onUpdate: (v) => { ry = v; apply(); } });
+  };
+  const move = (e) => {
+    const r = el.getBoundingClientRect();
+    const px = clamp((e.clientX - r.left) / r.width, 0, 1);
+    const py = clamp((e.clientY - r.top) / r.height, 0, 1);
+    el.style.setProperty('--tilt-x', px.toFixed(3));
+    el.style.setProperty('--tilt-y', py.toFixed(3));
+    go((0.5 - py) * 2 * max, (px - 0.5) * 2 * max);
+  };
+  const leave = () => go(0, 0);
+  el.addEventListener('pointermove', move, { passive: true });
+  el.addEventListener('pointerleave', leave);
+  return {
+    destroy() {
+      ax?.stop(); ay?.stop();
+      el.style.transform = '';
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', leave);
+    },
+  };
+}
+
+/* ── secret ──────────────────────────────────────────────────────────────── */
+
+/**
+ * Run something when a key sequence is typed. For easter eggs: a reward for the curious
+ * that nobody needs and nobody is blocked by. Ignores keys typed into fields.
+ * Load whatever the egg shows inside `fn` (a dynamic import), so it costs nothing until found.
+ *
+ *   secret(KONAMI, () => import('./confetti.js').then(m => m.fire()))
+ */
+function secret(sequence, fn, { target = typeof window !== 'undefined' ? window : null } = {}) {
+  if (!target) return { destroy() {} };
+  const match = sequenceMatcher(sequence);
+  const onKey = (e) => {
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (match(e.key)) fn(e);
+  };
+  target.addEventListener('keydown', onKey);
+  return { destroy() { target.removeEventListener('keydown', onKey); } };
+}
+
+return { snapTo, detentsCrossed, angleAt, angleDelta, sequenceMatcher, KONAMI, pressable, dial, scrubber, holdToConfirm, magnetic, tilt, secret };
+})();
+      const Color = (() => {
+/**
+ * second-nature · color.js
+ *
+ * Colour as arithmetic. Zero dependencies, runs in a browser or in Node.
+ *
+ *   parse('#D11F41')                       → { l, c, h }   any hex or oklch() string, as OKLCH
+ *   toHex({ l: 0.6, c: 0.2, h: 257 })      → '#…'          gamut-mapped into sRGB by reducing chroma
+ *   contrast(fg, bg)                       → 1 … 21        WCAG 2 ratio
+ *   apca(text, bg)                         → Lc −108 … 106 perceptual contrast estimate (sign = polarity)
+ *   scale({ hue, chroma })                 → 12 steps for light and for dark, each with a job
+ *   palette({ accent: '#D11F41' })         → neutral + accent scales, checked, ready to print as CSS
+ *   harmony(hue, 'split-complementary')    → hues for a scheme
+ *
+ * Why OKLCH: equal steps in L look like equal steps in lightness, and hue does
+ * not drift as lightness changes. Neither is true of HSL, where "50% lightness"
+ * yellow is far brighter than "50% lightness" blue.
+ */
+
+/* ── sRGB ↔ OKLab (Björn Ottosson, 2020) ───────────────────────────────── */
+
+const toLinear = (u) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
+const toGamma = (u) => (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
+
+function linearToOklab([r, g, b]) {
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+function oklabToLinear([L, a, b]) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+const oklchToLinear = ({ l, c, h }) => {
+  const r = (h * Math.PI) / 180;
+  return oklabToLinear([l, c * Math.cos(r), c * Math.sin(r)]);
+};
+
+const inGamut = (rgb, eps = 1e-4) => rgb.every((u) => u >= -eps && u <= 1 + eps);
+
+/** Is this OKLCH colour displayable in sRGB without clipping? */
+function inSRGB(color) {
+  return inGamut(oklchToLinear(color));
+}
+
+/** Reduce chroma (keeping lightness and hue) until the colour fits sRGB. */
+function fit(color) {
+  const l = Math.min(1, Math.max(0, color.l));
+  if (inGamut(oklchToLinear({ ...color, l }))) return { ...color, l };
+  let lo = 0;
+  let hi = color.c;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (inGamut(oklchToLinear({ l, c: mid, h: color.h }))) lo = mid;
+    else hi = mid;
+  }
+  return { l, c: lo, h: color.h };
+}
+
+/** The most chroma sRGB can show at this lightness and hue. */
+function maxChroma(l, h) {
+  return fit({ l, c: 0.4, h }).c;
+}
+
+function toRGB(color) {
+  return oklchToLinear(fit(color)).map((u) => Math.min(1, Math.max(0, toGamma(Math.min(1, Math.max(0, u))))));
+}
+
+function toHex(color) {
+  return `#${toRGB(color).map((u) => Math.round(u * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** `oklch(62% 0.19 257)` — what to write in CSS. Values are gamut-fitted first. */
+function toCSS(color) {
+  const f = fit(color);
+  const n = (v, d) => Number(v.toFixed(d));
+  return `oklch(${n(f.l * 100, 1)}% ${n(f.c, 3)} ${n(f.c < 0.0005 ? 0 : f.h, 1)})`;
+}
+
+/** Accepts `#rgb`, `#rrggbb`, `oklch(L C H)` (L as 0–1 or a percentage), or an { l, c, h } object. */
+function parse(input) {
+  if (input && typeof input === 'object') return { l: input.l, c: input.c, h: input.h };
+  const text = String(input).trim();
+  const ok = text.match(/^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)/i);
+  if (ok) return { l: ok[2] ? Number(ok[1]) / 100 : Number(ok[1]), c: Number(ok[3]), h: Number(ok[4]) };
+  let hex = text.replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(hex)) hex = [...hex].map((ch) => ch + ch).join('');
+  if (!/^[0-9a-f]{6}$/i.test(hex)) throw new Error(`color.js cannot read "${input}". Use #rrggbb or oklch(L C H).`);
+  const rgb = [0, 2, 4].map((i) => toLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
+  const [L, a, b] = linearToOklab(rgb);
+  const c = Math.hypot(a, b);
+  return { l: L, c, h: c < 1e-4 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+}
+
+/* ── Contrast ──────────────────────────────────────────────────────────── */
+
+// Gamma-encoded sRGB, 0–1. A hex string is read directly, so its contrast is exact.
+const srgb8 = (color) => {
+  if (typeof color === 'string') {
+    let hex = color.trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(hex)) hex = [...hex].map((ch) => ch + ch).join('');
+    if (/^[0-9a-f]{6}$/i.test(hex)) return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  }
+  return toRGB(parse(color));
+};
+
+/** WCAG 2 relative luminance, 0–1. */
+function luminance(color) {
+  const [r, g, b] = srgb8(color).map(toLinear);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG 2 contrast ratio, 1–21. Body text needs 4.5, large text and interface parts 3. */
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * APCA lightness contrast (the 0.0.98G-4g constants), as Lc. Positive: dark text on light.
+ * Negative: light text on dark. Unlike the WCAG 2 ratio it knows that polarity matters and
+ * that mid-tone pairs read worse than their ratio suggests. Rough guide: |Lc| 90 preferred
+ * and 75 minimum for body text, 60 for large text, 45 for headlines and interface parts,
+ * 30 for anything meant to be noticed, 15 for the faintest divider.
+ * APCA is not part of WCAG 2: use contrast() for conformance and this for judgement.
+ */
+function apca(text, background) {
+  const y = (color) => {
+    const [r, g, b] = srgb8(color).map((u) => u ** 2.4);
+    const v = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+    return v < 0.022 ? v + (0.022 - v) ** 1.414 : v;
+  };
+  const yt = y(text);
+  const yb = y(background);
+  if (Math.abs(yb - yt) < 0.0005) return 0;
+  if (yb > yt) {
+    const s = (yb ** 0.56 - yt ** 0.57) * 1.14;
+    return s < 0.1 ? 0 : (s - 0.027) * 100;
+  }
+  const s = (yb ** 0.65 - yt ** 0.62) * 1.14;
+  return s > -0.1 ? 0 : (s + 0.027) * 100;
+}
+
+/**
+ * Black or white for a label on this background. If only one reaches 4.5:1 it wins, because
+ * that is the conformance line. If both do (or neither), the one with more perceptual
+ * contrast wins. On mid-tone fills the two measures can disagree: white often looks better
+ * on a saturated blue or red than its ratio says. When that matters, change the fill's
+ * lightness until the label you want passes, instead of shipping a label that fails.
+ */
+function onColor(background, { dark = '#000000', light = '#ffffff', ratio = 4.5 } = {}) {
+  const lightOK = contrast(light, background) >= ratio;
+  const darkOK = contrast(dark, background) >= ratio;
+  if (lightOK !== darkOK) return lightOK ? light : dark;
+  return Math.abs(apca(light, background)) >= Math.abs(apca(dark, background)) ? light : dark;
+}
+
+/** Move a colour's lightness, away from the background, until it reaches the ratio. Hue is kept. */
+function ensureContrast(color, background, ratio = 4.5) {
+  let c = parse(color);
+  const darker = luminance(background) > 0.18;
+  for (let i = 0; i < 200 && contrast(c, background) < ratio; i++) {
+    c = { ...c, l: c.l + (darker ? -0.005 : 0.005) };
+    if (c.l <= 0 || c.l >= 1) break;
+  }
+  return fit(c);
+}
+
+/* ── Harmony ───────────────────────────────────────────────────────────── */
+
+const SCHEMES = {
+  monochrome: [0],
+  analogous: [-30, 0, 30],
+  complementary: [0, 180],
+  'split-complementary': [0, 150, 210],
+  triadic: [0, 120, 240],
+  tetradic: [0, 90, 180, 270],
+};
+
+/** Hues for a scheme, in OKLCH degrees. The first is always the one you passed in. */
+function harmony(hue, scheme = 'complementary') {
+  const offsets = SCHEMES[scheme];
+  if (!offsets) throw new Error(`Unknown scheme "${scheme}". One of: ${Object.keys(SCHEMES).join(', ')}.`);
+  const sorted = [0, ...offsets.filter((o) => o !== 0)];
+  return sorted.map((o) => (((hue + o) % 360) + 360) % 360);
+}
+
+/* ── Scales ────────────────────────────────────────────────────────────── */
+
+/**
+ * What each of the twelve steps is for. A component picks a step by its job,
+ * so any hue dropped into the same scale gives the same hierarchy.
+ */
+const STEP_ROLES = Object.freeze([
+  'page background',
+  'subtle background (stripes, sidebars, code)',
+  'control background at rest',
+  'control background, hovered',
+  'control background, pressed or selected',
+  'subtle border and separators',
+  'border of a control',
+  'strong border, focus ring',
+  'solid fill: the colour itself',
+  'solid fill, hovered',
+  'coloured text, readable on steps 1–2',
+  'high-contrast text',
+]);
+
+const LIGHTNESS = {
+  light: [0.992, 0.978, 0.951, 0.925, 0.897, 0.866, 0.823, 0.74, null, null, 0.52, 0.27],
+  dark: [0.178, 0.205, 0.245, 0.278, 0.31, 0.348, 0.405, 0.5, null, null, 0.78, 0.93],
+};
+// How much of the peak chroma each step carries. Backgrounds whisper; the solid speaks.
+const CHROMA = {
+  light: [0.03, 0.07, 0.16, 0.24, 0.32, 0.4, 0.5, 0.64, 1, 1, 0.95, 0.5],
+  dark: [0.1, 0.16, 0.3, 0.4, 0.48, 0.54, 0.6, 0.7, 1, 1, 0.8, 0.3],
+};
+
+/**
+ * Twelve steps for one hue, for light and dark appearances.
+ *   hue      OKLCH hue, degrees
+ *   chroma   peak chroma (the solid step). 0.01 gives a tinted neutral, 0.12–0.2 a brand colour
+ *   solid    lightness of the solid step. Default 0.6 light / 0.66 dark, a level at which most hues
+ *            can carry real chroma. Dark mode's solid is lighter and a little less saturated,
+ *            because saturated colour on a dark ground appears to glow.
+ * Step 11 is adjusted until it reaches 4.5:1 on step 2, and step 12 until it reaches 7:1.
+ */
+function scale({ hue = 257, chroma = 0.16, solid } = {}) {
+  const build = (mode) => {
+    const solidL = solid?.[mode] ?? (mode === 'light' ? 0.6 : 0.66);
+    const peak = mode === 'dark' ? chroma * 0.9 : chroma;
+    const steps = LIGHTNESS[mode].map((l, i) => {
+      if (i === 8) return fit({ l: solidL, c: peak, h: hue });
+      if (i === 9) return fit({ l: solidL + (mode === 'light' ? -0.035 : 0.04), c: peak, h: hue });
+      // A tinted neutral (chroma 0.03 or less) carries its whisper of hue evenly through every step.
+      return fit({ l, c: chroma <= 0.03 ? peak : peak * CHROMA[mode][i], h: hue });
+    });
+    steps[10] = ensureContrast(steps[10], steps[1], 4.5);
+    steps[11] = ensureContrast(steps[11], steps[1], 7);
+    return steps;
+  };
+  return { light: build('light'), dark: build('dark') };
+}
+
+/**
+ * A whole palette from one colour: a neutral scale faintly tinted with the accent's hue
+ * (a pure grey beside a colour reads as slightly the opposite colour), the accent scale
+ * with the solid step set to the colour you gave, and the checks that matter.
+ */
+function palette({ accent = '#3b6ff5', neutralChroma = 0.012, status = true } = {}) {
+  const a = parse(accent);
+  const neutral = scale({ hue: a.h, chroma: Math.min(neutralChroma, a.c) });
+  const accentScale = scale({
+    hue: a.h,
+    chroma: a.c,
+    // The solid step is the brand colour in both appearances, kept inside a band where it can
+    // hold a label. Everything around it is what changes between light and dark.
+    solid: { light: a.l, dark: Math.min(0.8, Math.max(a.l, 0.55)) },
+  });
+  const scales = { neutral, accent: accentScale };
+  if (status) {
+    // Status hues sit at the same lightness and similar chroma as the accent, so none shouts louder.
+    const c = Math.max(0.12, Math.min(0.19, a.c));
+    scales.success = scale({ hue: 150, chroma: c });
+    scales.warning = scale({ hue: 75, chroma: c });
+    scales.danger = scale({ hue: 25, chroma: c });
+  }
+  const checks = [];
+  for (const mode of ['light', 'dark']) {
+    const n = neutral[mode];
+    const ac = accentScale[mode];
+    const on = onColor(ac[8]);
+    const add = (what, fg, bg, need, advice) => {
+      const ratio = contrast(fg, bg);
+      const check = { mode, what, ratio: Number(ratio.toFixed(2)), lc: Math.round(apca(fg, bg)), need, pass: ratio >= need };
+      if (advice) check.advice = advice; // a miss here is a design note, not a failure
+      checks.push(check);
+    };
+    add('text (neutral 12) on page (neutral 1)', n[11], n[0], 7);
+    add('secondary text (neutral 11) on subtle background (neutral 2)', n[10], n[1], 4.5);
+    add('accent text (accent 11) on page (neutral 1)', ac[10], n[0], 4.5);
+    add(`${on === '#ffffff' ? 'white' : 'black'} label on solid accent (accent 9)`, on, ac[8], 4.5);
+    add('solid accent (accent 9) against page, as a shape', ac[8], n[0], 3,
+      'A light accent (yellow, lime, sky) cannot stand out from a light page by itself: give it a border from step 7 or 8, or keep it for dark surfaces.');
+    add('control border (neutral 7) against page', n[6], n[0], 1.3,
+      'Decorative edge. A control identified only by its border needs 3:1: use step 8.');
+  }
+  return { scales, checks, onAccent: { light: onColor(accentScale.light[8]), dark: onColor(accentScale.dark[8]) } };
+}
+
+/** The palette as custom properties using light-dark(), ready to paste into :root. */
+function paletteToCSS(result, { prefix = 'sn' } = {}) {
+  const lines = [':root {', '  color-scheme: light dark;'];
+  for (const [name, s] of Object.entries(result.scales)) {
+    lines.push(`  /* ${name} */`);
+    s.light.forEach((step, i) => {
+      lines.push(`  --${prefix}-${name}-${i + 1}: light-dark(${toCSS(step)}, ${toCSS(s.dark[i])}); /* ${STEP_ROLES[i]} */`);
+    });
+  }
+  lines.push(`  --${prefix}-on-accent: light-dark(${result.onAccent.light}, ${result.onAccent.dark});`, '}');
+  return lines.join('\n');
+}
+
+return { inSRGB, fit, maxChroma, toHex, toCSS, parse, luminance, contrast, apca, onColor, ensureContrast, harmony, STEP_ROLES, scale, palette, paletteToCSS };
 })();
 
       const { animate, draggable, springFromBounce, rubberbandClamp, project, nearest, VelocityTracker, projectedProgress, displayFilter, jiggle, SPRINGS } = Physics;
@@ -2598,6 +3760,72 @@ return { createFeedback, feedback, rumble };
           if (e.target.value === 'organic') stop = $$('i', grid).map((el) => jiggle(el, { size: Number(el.dataset.size), amount: 1.25 }));
           fb.play('selection');
         });
+      }
+
+      /* ── 9 · Tactile ────────────────────────────────────────────────────── */
+      {
+        Tactile.dial($('#dialKnob'), {
+          min: 0, max: 10, step: 1, value: 3, label: 'Level', feedback: fb,
+          onChange: (v) => { $('#dialOut').textContent = String(v); },
+        });
+        Tactile.scrubber($('#scrub'), { min: 0, max: 100, step: 1, value: 24, label: 'Amount', feedback: fb });
+        const hint = $('#holdHint');
+        const hold = Tactile.holdToConfirm($('#hold'), {
+          duration: 900,
+          feedback: fb,
+          onHint: () => { hint.textContent = 'Keep holding to delete.'; },
+          onConfirm: () => {
+            $('#hold').textContent = 'Deleted';
+            hint.textContent = 'Done. It resets in a moment.';
+            setTimeout(() => {
+              hold.reset();
+              $('#hold').textContent = 'Hold to delete';
+              hint.textContent = 'Nothing happens on a tap.';
+            }, 1800);
+          },
+        });
+      }
+
+      /* ── 10 · Colour ────────────────────────────────────────────────────── */
+      {
+        const fill = (id, steps) => {
+          $(id).replaceChildren(...steps.map((step, i) => {
+            const el = document.createElement('i');
+            el.style.background = Color.toHex(step);
+            el.title = `${i + 1}: ${Color.toCSS(step)}`;
+            return el;
+          }));
+        };
+        const render = (accent) => {
+          const p = Color.palette({ accent, status: false });
+          fill('#rampAccentLight', p.scales.accent.light);
+          fill('#rampAccentDark', p.scales.accent.dark);
+          fill('#rampNeutralLight', p.scales.neutral.light);
+          fill('#rampNeutralDark', p.scales.neutral.dark);
+          $('#accentOut').textContent = `${accent}  ·  ${Color.toCSS(Color.parse(accent))}`;
+          const a = p.scales.accent.light;
+          const n = p.scales.neutral.light;
+          const chip = (label, bg, fg) => {
+            const el = document.createElement('span');
+            el.textContent = label;
+            el.style.background = Color.toHex(bg);
+            el.style.color = typeof fg === 'string' ? fg : Color.toHex(fg);
+            return el;
+          };
+          $('#paletteSample').replaceChildren(
+            chip('Solid', a[8], p.onAccent.light),
+            chip('Tinted', a[2], a[10]),
+            chip('Neutral', n[2], n[11]),
+          );
+          $('#paletteChecks').replaceChildren(...p.checks.filter((c) => c.mode === 'light').map((c) => {
+            const li = document.createElement('li');
+            li.textContent = `${c.pass ? 'Pass' : c.advice ? 'Note' : 'Fail'} · ${c.what}: ${c.ratio}:1, needs ${c.need}`;
+            return li;
+          }));
+        };
+        const pick = $('#accentPick');
+        pick.addEventListener('input', () => render(pick.value));
+        render(pick.value);
       }
 
       /* ── 8 · Calm numbers ───────────────────────────────────────────────── */

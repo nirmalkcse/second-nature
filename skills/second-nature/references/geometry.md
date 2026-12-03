@@ -4,6 +4,8 @@
 
 People cannot name what is wrong with a corner that kinks or a gap that is two pixels off, but they register it, the same way they register a door that does not hang straight. Precise geometry is not decoration. It is what makes an interface feel made rather than assembled.
 
+**Goes further:** [shape](shape.md) (shape language and generated geometry) · [apple-craft](apple-craft.md) (what is documented about Apple's corners and grids) · [figma](figma.md) (corner smoothing in the design tool) · [principles/composing](principles/composing.md) (proportion, honestly graded).
+
 ## Contents
 
 1. Why continuous corners

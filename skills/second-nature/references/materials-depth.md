@@ -1,6 +1,10 @@
 # Materials and depth
 
+*Layers, translucent materials, glass and shadow: showing what sits above what.*
+
 An interface is not flat, even when it is drawn flat. Some things sit on the content, some float above it, some interrupt everything. Showing that order clearly lets people keep their place: they can see what they were doing behind what they are doing now.
+
+**Goes further:** [premium](premium.md) (recipes for shadow, border and gradient) · [immersion](immersion.md) (depth in scroll and 3D) · [apple-craft](apple-craft.md) (what Apple documents about materials).
 
 ## Contents
 

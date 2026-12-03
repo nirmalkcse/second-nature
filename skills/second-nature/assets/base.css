@@ -22,7 +22,6 @@
   html {
     -webkit-text-size-adjust: 100%; /* no surprise font inflation in landscape */
     -webkit-tap-highlight-color: transparent; /* we provide our own press state */
-    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     scrollbar-gutter: stable; /* content doesn't jump when a scrollbar appears */
   }
@@ -95,8 +94,16 @@
     outline: none;
   }
   :focus-visible {
-    box-shadow: var(--sn-focus-ring);
-    outline: 2px solid transparent; /* stays visible in forced-colors mode */
+    /* An outline follows the corner radius, survives overflow clipping and forced colours,
+       and at 2px solid accent it clears 3:1 against the page in both appearances. */
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  /* Kerning and ligatures matter on large type; page-wide the setting costs layout time on long text. */
+  h1,
+  h2,
+  h3 {
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
@@ -188,11 +195,11 @@
   }
   .sn-button[data-variant='tinted'] {
     --_bg: var(--sn-accent-soft);
-    --_fg: var(--sn-accent);
+    --_fg: var(--sn-accent-text);
   }
   .sn-button[data-variant='plain'] {
     --_bg: transparent;
-    --_fg: var(--sn-accent);
+    --_fg: var(--sn-accent-text);
   }
   .sn-button[data-size='small'] {
     min-block-size: 32px;
@@ -250,7 +257,16 @@
       0 3px 1px rgb(0 0 0 / 0.06);
     transition:
       translate var(--sn-spring-snappy-duration) var(--sn-spring-snappy),
+      /* The one layout property animated here, on a 27px pseudo-element with no children:
+         scaling it instead would turn the thumb's round ends into ellipses. */
       inline-size var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .sn-switch:disabled:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2);
   }
   .sn-switch:checked {
     background: var(--sn-success);
@@ -345,6 +361,43 @@
   }
   .sn-segmented:has(input:focus-visible) {
     box-shadow: var(--sn-focus-ring);
+  }
+  .sn-segmented label:has(input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Forced colours remove backgrounds and shadows, so state has to be redrawn in system colours. */
+  @media (forced-colors: active) {
+    .sn-switch {
+      border: 1px solid ButtonText;
+      background: ButtonFace;
+    }
+    .sn-switch::before {
+      background: ButtonText;
+      box-shadow: none;
+    }
+    .sn-switch:checked {
+      background: Highlight;
+    }
+    .sn-switch:checked::before {
+      background: HighlightText;
+    }
+    .sn-segmented {
+      border: 1px solid ButtonText;
+    }
+    .sn-segmented::before {
+      background: Highlight;
+      box-shadow: none;
+    }
+    .sn-segmented label:has(input:checked) {
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .sn-segmented:has(input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
   }
 
   /* ── Inset grouped list ────────────────────────────────────────────────

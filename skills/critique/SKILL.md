@@ -1,0 +1,48 @@
+---
+name: critique
+description: "Run a full design critique of a screen, flow or codebase with the Second Nature specialist reviewers, merged into one ranked report with a scorecard."
+argument-hint: "[path, URL or description of what to review]"
+disable-model-invocation: true
+---
+
+Critique this: $ARGUMENTS
+
+If nothing was given, ask what to review (a path, a running URL, a screenshot, or a description) and stop.
+
+A full critique runs several reviewer agents in parallel, so it costs several times a normal review. Say so in one line before starting, and offer the cheaper options: `/second-nature:audit` for the machine-detectable tells, or a single lens by name.
+
+## 1. Establish the target
+
+- Find the files that draw it. If it can be run, find out how (a dev server, a built page) and get a URL the reviewers can open.
+- Run `node ${CLAUDE_PLUGIN_ROOT}/skills/second-nature/scripts/audit.mjs <path>` and keep the output: every reviewer gets it.
+- Write one sentence on what the thing is for and who uses it. If you cannot, ask.
+
+## 2. Choose the reviewers
+
+Spawn each as its own agent, in one message so they run in parallel, with the subagent type `second-nature:<name>`. Give each the target, how to see it running, the audit output and the one-sentence purpose. Do not give them your opinion of the design: an agent handed a conclusion returns it confirmed.
+
+| The target is | Reviewers |
+| --- | --- |
+| A single screen or component | visual-critic, feedback-tuner, accessibility-auditor, simplicity-editor |
+| A flow (sign-up, checkout, onboarding, a form) | flow-guide, simplicity-editor, accessibility-auditor, model-mapper |
+| A marketing page, portfolio or brand surface | originality-critic, visual-critic, accessibility-auditor, performance-profiler |
+| A whole product or a large change | all of: simplicity-editor, disclosure-architect, model-mapper, flow-guide, feedback-tuner, visual-critic, originality-critic, accessibility-auditor, performance-profiler |
+| A written rationale, spec or article about design | evidence-checker |
+
+If these agent types are not available (the skill is installed without the plugin), do the same review yourself, one lens at a time, reading `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/critique.md` and `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/review.md`.
+
+## 3. Merge
+
+- Check before repeating: open the file and line for any finding you are unsure of. A reviewer's report is a claim, not proof.
+- Remove duplicates. Where two reviewers want opposite things (simpler against more discoverable, calmer against more distinctive), say so, choose, and give the reason.
+- Rank everything by severity: Breaks trust, then Feels cheap, then Polish. Within a level: responsiveness first, then structure, then geometry and type, then motion, then delight.
+
+## 4. Report
+
+1. **Verdict** in three sentences: what works, the one change that would improve it most, what could not be assessed.
+2. **Scorecard:** the ten dimensions from `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/critique.md`, each scored 0 to 4 with one line of evidence. Give the total out of 40 and say that the number is a summary, not a measurement.
+3. **Findings table,** most damaging first: where, what, why it matters to the person, change to, severity, and which reviewer raised it.
+4. **Keep:** the decisions worth protecting.
+5. **Not assessed:** what needs a real device, real content or real people.
+
+Then ask whether to fix the Breaks-trust items now. Do not start fixing unasked.

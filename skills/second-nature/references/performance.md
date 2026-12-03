@@ -4,6 +4,8 @@
 
 Everything else in this skill depends on this. A spring that stutters is worse than no spring. A press state that arrives 150 ms late is not feedback. Direct manipulation survives only while the response is immediate; the moment lag appears, the object under the finger turns back into a picture of one. Performance is not a pass applied after the design is good. It is what lets the design register at all.
 
+**Goes further:** [performance-recipes](performance-recipes.md) (diagnosis tables and fixes) · [perception](perception.md) (what delay the senses notice) · [immersion](immersion.md) (the cost of scroll and 3D scenes).
+
 ## Contents
 
 1. Budgets

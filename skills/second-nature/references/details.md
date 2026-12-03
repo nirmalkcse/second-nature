@@ -6,6 +6,8 @@ People can tell when a physical product took shortcuts: a door that rattles, a s
 
 Most of these will never be mentioned by anyone. That is the point.
 
+**Goes further:** [premium](premium.md) (surfaces, light and finish) · [microinteractions](microinteractions.md) (the small answers) · [writing](writing.md) (micro-copy) · [typography](typography.md) (micro-typography).
+
 ## Contents
 
 1. What the smallest parts of a mature system do
@@ -124,7 +126,7 @@ Scan the sections relevant to what you are building. Each line is a small thing 
 - Dark mode is designed, not inverted: elevated surfaces get lighter, not shadowed; saturated colours are toned for dark backgrounds.
 - Images, illustrations and icons have a version or treatment for both.
 - No pure white text on pure black for long reading; soften one of them.
-- The theme change itself is eased, not a flash.
+- The theme change itself does not flash or smear: cross-fade the whole page in one step where View Transitions are available, and otherwise switch at once with transitions off, so parts do not change colour at different moments ([premium.md](premium.md), [microinteractions.md](microinteractions.md)).
 - Increased-contrast and reduced-transparency settings are honoured.
 - The browser or system chrome matches the page (`theme-color`, status bar style).
 

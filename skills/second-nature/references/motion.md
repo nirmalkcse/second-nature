@@ -6,6 +6,8 @@ People have spent their whole lives learning how objects behave: they have weigh
 
 Gesture-driven motion (anything under a finger) is covered in [gestures.md](gestures.md). This file covers what moves, how, and when not to.
 
+**Goes further:** [motion-recipes](motion-recipes.md) (working code for each kind of motion) · [microinteractions](microinteractions.md) (small state changes) · [immersion](immersion.md) (scroll narratives and page transitions) · [figma](figma.md) (specifying motion a design tool cannot show).
+
 ## Contents
 
 1. What motion is for
@@ -26,10 +28,10 @@ Motion earns its place by doing one of four jobs:
 
 | Job | Example |
 | --- | --- |
-| **Orient** — show where something came from or went | A sheet rises from the bottom, so "down" dismisses it |
-| **Connect** — tie a cause to its effect | A menu grows out of the button that opened it |
-| **Confirm** — acknowledge an action | A button compresses under the finger |
-| **Soften** — make a change readable instead of abrupt | A list closes the gap where a row was removed |
+| **Orient**: show where something came from or went | A sheet rises from the bottom, so "down" dismisses it |
+| **Connect**: tie a cause to its effect | A menu grows out of the button that opened it |
+| **Confirm**: acknowledge an action | A button compresses under the finger |
+| **Soften**: make a change readable instead of abrupt | A list closes the gap where a row was removed |
 
 A fifth, **character**, is real but rationed: it belongs in rare moments (first run, success, empty states), never in the path of a frequent task. If you cannot name the job, do not animate.
 
@@ -40,7 +42,7 @@ The single best predictor of whether an animation helps is how many times a day 
 | Frequency | Treatment |
 | --- | --- |
 | Constant or keyboard-triggered (command palette, shortcuts, typing, focus moves) | No animation. At this frequency any duration is latency. |
-| Many times a day (hover, tab switches, row selection) | Colour or opacity only, ≤ 120 ms |
+| Many times a day (hover, row selection, switching tabs from the keyboard) | Colour or opacity only, ≤ 120 ms. A tab or segmented indicator that slides is the exception: it is one small object moving a short distance, on a fast spring |
 | Occasional (menus, sheets, dialogs, toasts) | A real transition, 150–350 ms |
 | Rare (onboarding, completion, celebration) | Longer, more expressive, still skippable |
 
@@ -60,8 +62,8 @@ The model is a damped harmonic oscillator: `m·x″ = −k·x − b·x′`.
 
 Think in **duration** and **bounce** (the parameterisation SwiftUI adopted in 2023), not mass, stiffness and damping.
 
-- **duration** — the *perceptual* length in seconds: roughly when it looks finished (a bounce-0 spring is ~98.6% of the way there at its duration). The mathematical tail runs longer; never wait on it.
-- **bounce** — 0 is no overshoot (critically damped). 0.15 is a hint of life. 0.3 is plainly bouncy. Above about 0.4 looks exaggerated in interface chrome. Negative values over-damp.
+- **duration**: the *perceptual* length in seconds: roughly when it looks finished (a bounce-0 spring is ~98.6% of the way there at its duration). The mathematical tail runs longer; never wait on it.
+- **bounce**: 0 is no overshoot (critically damped). 0.15 is a hint of life. 0.3 is plainly bouncy. Above about 0.4 looks exaggerated in interface chrome. Negative values over-damp.
 
 Conversion (mass = 1): `stiffness = (2π ÷ duration)²`, `damping = (1 − bounce) × 4π ÷ duration`, so damping ratio = `1 − bounce`. Check: duration 0.5, bounce 0.3 → stiffness 157.9, damping 17.6. `scripts/spring.mjs` does this and prints the result for every platform.
 

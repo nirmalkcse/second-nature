@@ -1,6 +1,10 @@
 # Typography, colour and icons
 
+*System fonts, sizes, tracking, semantic colour roles, the single accent, and icons.*
+
 Type, colour and symbols carry almost all of an interface's meaning. Getting them right is mostly a matter of using what the platform already tuned, and resisting the urge to add.
+
+**Goes further:** [typography](typography.md) (choosing, pairing, scaling and loading type) · [color](color.md) (building and checking a palette) · [accessibility](accessibility.md) (text size, spacing and contrast criteria).
 
 ## Contents
 
@@ -142,11 +146,13 @@ A minimal semantic set (see `assets/tokens.css`):
 | Role | Purpose |
 | --- | --- |
 | `bg`, `bg-2`, `bg-3` | Base, grouped/secondary, and elevated surfaces |
-| `label`, `label-2`, `label-3`, `label-4` | Text and icons from primary to decorative |
+| `label`, `label-2`, `label-3` | Text and icons at three strengths. Each meets 4.5:1 on all three surfaces in both appearances |
+| `label-4` | Decoration and disabled states only. It does not carry text |
 | `fill-1…3` | Translucent fills for controls, so they adapt to whatever is behind |
 | `separator` | Hairlines |
-| `accent` | Interactivity |
+| `accent` | Interactivity: fills, indicators, the focus ring |
 | `success`, `warning`, `danger` | Status, used only when the status is present |
+| `accent-text`, `success-text`, `warning-text`, `danger-text` | The same colours as words. A colour tuned to be a fill is too light for small text on a light surface (success measures 3.7:1 on white, warning 3.0:1) |
 
 - Do not hard-code system colour values on native platforms; they shift between releases and appearances. Use the APIs.
 - Do not reuse a semantic colour for a different job (the separator colour as text).
@@ -178,7 +184,7 @@ The accent colour is a signal: *you can act here*. Signals work by being rare.
 
 - Supply both variants of every colour and image; test every screen in both.
 - Honour the system setting by default; an in-app override sits on top of it.
-- Ease the change between themes instead of flashing.
+- Change themes as one event: a single cross-fade of the whole page, or an instant switch with transitions off. Per-element colour transitions make parts change at different moments.
 
 **Contrast minimums**
 

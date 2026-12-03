@@ -1,10 +1,31 @@
 {
   "name": "second-nature",
-  "description": "Design, build and review interfaces that feel like second nature: Apple-grade simplicity, physics-based motion, continuous geometry, haptic-grade feedback, low cognitive load and zero lag, as rules, numbers, tokens and code for any platform.",
-  "version": "1.0.0",
-  "author": { "name": "nirmalkcse", "url": "https://github.com/nirmalkcse" },
+  "description": "An interface design library for coding agents: a lean skill for building interfaces that feel like second nature, a 78-file reference library (psychology, 240 graded principles, components, screens, colour, type, motion, accessibility), working code, six slash commands and ten specialist reviewer agents.",
+  "version": "2.0.0",
+  "author": {
+    "name": "nirmalkcse",
+    "url": "https://github.com/nirmalkcse"
+  },
   "homepage": "https://github.com/nirmalkcse/second-nature",
   "repository": "https://github.com/nirmalkcse/second-nature",
   "license": "MIT",
-  "keywords": ["design", "ui", "ux", "animation", "motion", "frontend", "swiftui", "css", "accessibility", "design-system"]
+  "keywords": [
+    "design",
+    "ui",
+    "ux",
+    "interaction-design",
+    "animation",
+    "motion",
+    "frontend",
+    "css",
+    "swiftui",
+    "accessibility",
+    "design-system",
+    "design-tokens",
+    "typography",
+    "color",
+    "components",
+    "ux-research",
+    "figma"
+  ]
 }

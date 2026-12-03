@@ -4,6 +4,8 @@
 
 In the physical world every action is answered: a switch clicks, a drawer stops, a key bottoms out. That constant, low-level confirmation is what lets people act without checking. An interface that answers every touch the same way builds the same unconscious trust; one that sometimes stays silent teaches people to hesitate, tap twice and watch.
 
+**Goes further:** [components/feedback](components/feedback.md) (progress, status and message components) · [microinteractions](microinteractions.md) (recipes for each small answer) · [sensory](sensory.md) (sound and haptics in depth) · [perception](perception.md) (the timing limits of the senses).
+
 ## Contents
 
 1. The contract
@@ -125,8 +127,8 @@ And from the platform guidance: use system patterns for their documented meaning
 | Android | `View.performHapticFeedback(HapticFeedbackConstants.…)`; Compose `LocalHapticFeedback` |
 | React Native | `expo-haptics` (`selectionAsync`, `impactAsync`, `notificationAsync`) |
 | Flutter | `HapticFeedback.selectionClick()`, `lightImpact()`, `mediumImpact()`, `heavyImpact()` |
-| Game controllers | `GCController` haptics (Apple), platform SDKs for adaptive triggers and HD rumble; on the web `gamepad.vibrationActuator.playEffect('dual-rumble', …)` |
-| Web | `navigator.vibrate()` on Android browsers only. iOS Safari exposes no haptics to pages; workarounds that abused the native switch control have been reported closed. Treat web haptics as an enhancement that will often be absent |
+| Game controllers | `GCController` haptics (Apple), platform SDKs for adaptive triggers and HD rumble; on the web `gamepad.vibrationActuator.playEffect('dual-rumble', …)` (Chrome 68+, Edge, Safari 16.4+ on macOS; not Firefox, not Safari on iOS; MDN data, December 2026) |
+| Web | `navigator.vibrate()` in Chromium browsers only (Chrome, Edge, Opera, Samsung Internet), which in practice means Android phones. Firefox removed it in version 129 and Safari never shipped it (caniuse, December 2026). iOS Safari exposes no haptic API to pages. Its native switch (`<input type="checkbox" switch>`, Safari 17.4+) plays the system haptic when a person toggles it, and since a WebKit fix in January 2025 (bug 285120) that needs a real tap: do not script it. Treat web haptics as an enhancement that will often be absent ([sensory.md](sensory.md), section 5) |
 
 `assets/feedback.js` wraps the web side behind the same vocabulary.
 

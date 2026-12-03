@@ -1,8 +1,12 @@
 # Platform guide: React Native, Flutter, Android, Windows and desktop shells
 
+*Applying the skill in React Native, Flutter, Android, Windows and desktop shells.*
+
 The pillars are universal. Their expression belongs to the host platform. The aim is never "make it look like iOS everywhere"; it is "make it this well-made everywhere".
 
 API names reflect the frameworks at the time of writing; check current documentation.
+
+**Goes further:** [platforms/emerging](emerging.md) (spatial, wearables, cars and voice) · [systems](../systems.md) (one token source for every platform) · [internationalization](../internationalization.md) (languages, scripts and formats).
 
 ## Contents
 

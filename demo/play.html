@@ -1,0 +1,4341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature: play</title>
+    <meta name="description" content="A playground for the Second Nature fidget and tactile controls: a wheel that spins, a slider with steps, a tether, bubbles, a swipe row, a list to rearrange, and the tactile set." />
+    <style>
+      /**
+ * second-nature · tokens.css
+ *
+ * One scale for each thing, used everywhere. Consistency is not a style: it is
+ * what lets a person learn an interface once.
+ *
+ * Every value here is a starting point. Keep the structure (one spacing scale,
+ * one radius scale, semantic colours, role-based motion); swap the values for
+ * the product's own brand. If the project already has tokens, map these names
+ * onto them instead of adding a second system.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── Space · 4pt base ───────────────────────────────────────────────────
+     Spacing carries meaning: closer means related. Use the small steps inside
+     a component, the large ones between groups, and let the jumps be obvious. */
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-5: 20px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-space-10: 40px;
+  --sn-space-12: 48px;
+  --sn-space-16: 64px;
+  --sn-space-20: 80px;
+  --sn-space-24: 96px;
+  --sn-space-32: 128px;
+
+  /* Page gutters and the measure for running text. */
+  --sn-gutter: clamp(16px, 5vw, 48px);
+  --sn-measure: 65ch;
+  --sn-content: 980px;
+  --sn-wide: 1240px;
+
+  /* Smallest thing a finger can reliably hit. Visual size may be smaller;
+     the hit area may not. */
+  --sn-hit: 44px;
+
+  /* ── Shape ──────────────────────────────────────────────────────────────
+     Three kinds of corner: fixed (these), capsule (--sn-radius-full), and
+     concentric: inner = outer − gap. Never the same radius on a parent and
+     the child it pads. */
+  --sn-radius-xs: 6px;
+  --sn-radius-sm: 10px;
+  --sn-radius-md: 14px;
+  --sn-radius-lg: 20px;
+  --sn-radius-xl: 28px;
+  --sn-radius-2xl: 38px;
+  --sn-radius-full: 9999px;
+
+  /* Continuous corners where the browser can draw them (see @supports below).
+     Elsewhere these resolve to an ordinary circular corner of the same size. */
+  --sn-corner-shape: round;
+  --sn-corner-scale: 1;
+
+  /* ── Type ───────────────────────────────────────────────────────────────
+     The system font is the one the person already reads all day, tuned for
+     their screen. Reach past it only with a reason. */
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-display: system-ui, -apple-system, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-rounded: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --sn-font-serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --sn-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  /* Size / line-height / tracking travel together. Bigger text: tighter
+     leading, tighter tracking. Smaller text: the opposite. */
+  --sn-text-caption: 0.75rem;
+  --sn-text-footnote: 0.8125rem;
+  --sn-text-subhead: 0.9375rem;
+  --sn-text-body: 1.0625rem;
+  --sn-text-title-3: 1.25rem;
+  --sn-text-title-2: 1.375rem;
+  --sn-text-title-1: 1.75rem;
+  --sn-text-large-title: 2.125rem;
+  --sn-text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --sn-text-hero: clamp(3rem, 1.2rem + 7.2vw, 6.5rem);
+
+  --sn-leading-tight: 1.07;
+  --sn-leading-snug: 1.2;
+  --sn-leading-body: 1.47;
+
+  --sn-tracking-caption: 0.01em;
+  --sn-tracking-body: 0;
+  --sn-tracking-title: -0.01em;
+  --sn-tracking-display: -0.022em;
+
+  /* ── Colour · semantic, never literal ───────────────────────────────────
+     Name colours for what they mean. A component asks for "label", not
+     "#1d1d1f", so light, dark and high-contrast all come for free. */
+  --sn-bg: light-dark(#ffffff, #000000);
+  --sn-bg-2: light-dark(#f4f4f6, #151517);
+  --sn-bg-3: light-dark(#ffffff, #222225);
+
+  --sn-label: light-dark(rgb(0 0 0 / 0.88), rgb(255 255 255 / 0.93));
+  /* Three strengths that carry text: each meets 4.5:1 on bg, bg-2 and bg-3 in both
+     appearances (measured: about 17:1, 7.5:1 and 4.8:1). label-4 does not: it is for
+     decoration and disabled states only. */
+  --sn-label-2: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.64));
+  --sn-label-3: light-dark(rgb(0 0 0 / 0.56), rgb(255 255 255 / 0.5));
+  --sn-label-4: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.22));
+
+  --sn-fill-1: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.15));
+  --sn-fill-2: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+  --sn-fill-3: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.06));
+
+  --sn-separator: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+
+  /* One accent. It means "you can act here" and nothing else. */
+  --sn-accent: light-dark(oklch(0.55 0.2 257), oklch(0.7 0.16 255));
+  /* The label on a solid accent. Dark mode uses a lighter accent, so its label is dark: white on it measures 2.7:1. */
+  --sn-on-accent: light-dark(#ffffff, oklch(0.16 0.02 257));
+  --sn-accent-soft: color-mix(in oklch, var(--sn-accent) 14%, transparent);
+
+  --sn-success: light-dark(oklch(0.6 0.16 150), oklch(0.76 0.19 150));
+  --sn-warning: light-dark(oklch(0.68 0.16 65), oklch(0.8 0.15 75));
+  --sn-danger: light-dark(oklch(0.58 0.22 27), oklch(0.7 0.19 25));
+
+  /* The same four as words. Each is tuned to be a fill, and a fill is too light for
+     small text on a light surface: the accent reaches 4.5:1 only on a white page,
+     success measures 3.7:1 and warning 3.0:1. These pull each toward black until it
+     carries text on every surface and on a filled control. In the dark appearance
+     the fills already do, so the value repeats. They follow a changed accent. */
+  --sn-accent-text: light-dark(color-mix(in oklch, var(--sn-accent) 87%, black), var(--sn-accent));
+  --sn-success-text: light-dark(color-mix(in oklch, var(--sn-success) 75%, black), var(--sn-success));
+  --sn-warning-text: light-dark(color-mix(in oklch, var(--sn-warning) 70%, black), var(--sn-warning));
+  --sn-danger-text: light-dark(color-mix(in oklch, var(--sn-danger) 86%, black), var(--sn-danger));
+
+  /* ── Depth ──────────────────────────────────────────────────────────────
+     Shadows come in layers: a tight one for contact, a wide one for ambient
+     light. Higher things cast softer, larger shadows. */
+  /* The hue shadows lean toward in light appearances. Set it to the accent's hue. */
+  --sn-shadow-hue: 257;
+  --sn-shadow-1: 0 1px 1px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 1px 3px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.078), rgb(0 0 0 / 0.4));
+  --sn-shadow-2: 0 1px 2px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 6px 16px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.104), rgb(0 0 0 / 0.45));
+  --sn-shadow-3: 0 2px 6px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.052), rgb(0 0 0 / 0.3)), 0 16px 40px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.156), rgb(0 0 0 / 0.55));
+  --sn-shadow-4: 0 4px 12px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.065), rgb(0 0 0 / 0.35)), 0 32px 80px light-dark(oklch(0.25 0.03 var(--sn-shadow-hue) / 0.234), rgb(0 0 0 / 0.65));
+
+  /* In the dark, shadows barely show: an edge of light does the lifting. */
+  --sn-edge: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.12));
+  --sn-edge-top: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+
+  /* Materials: translucent layers for chrome that floats over content. */
+  --sn-material-thin: light-dark(rgb(255 255 255 / 0.55), rgb(40 40 44 / 0.5));
+  --sn-material: light-dark(rgb(255 255 255 / 0.72), rgb(32 32 36 / 0.7));
+  --sn-material-thick: light-dark(rgb(255 255 255 / 0.86), rgb(28 28 31 / 0.86));
+  --sn-material-filter: blur(24px) saturate(180%);
+  --sn-scrim: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.56));
+
+  /* For shapes an outline cannot follow (a group focused through :has). A solid ring with a gap:
+     the earlier 38% tint measured under 2:1 against the page, and a focus indicator needs 3:1. */
+  --sn-focus-ring: 0 0 0 2px var(--sn-bg), 0 0 0 4px var(--sn-accent);
+
+  --sn-z-raised: 1;
+  --sn-z-sticky: 100;
+  --sn-z-overlay: 1000;
+  --sn-z-modal: 1100;
+  --sn-z-toast: 1200;
+
+  /* ── Motion ─────────────────────────────────────────────────────────────
+     Role-based. Pick by what is happening, not by how it looks:
+       press / hover feedback       → instant, fast
+       menus, popovers, tabs        → swift spring
+       sheets, pages, big surfaces  → smooth spring
+       anything a gesture released  → JS spring with the gesture's velocity
+     Entering things decelerate (ease-out). Nothing in an interface should
+     ever start slowly, so there is no ease-in token. */
+  --sn-dur-instant: 100ms;
+  --sn-dur-fast: 160ms;
+  --sn-dur-base: 240ms;
+  --sn-dur-slow: 360ms;
+  --sn-dur-slower: 500ms;
+
+  --sn-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sn-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --sn-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Springs baked into linear() so they run off the main thread.
+     Regenerate with: node scripts/spring.mjs --tokens */
+  --sn-spring-micro: linear(0, 0.0281 2.78%, 0.0952 5.56%, 0.1821 8.33%, 0.3699 13.89%, 0.4584 16.67%, 0.5393 19.44%, 0.6114 22.22%, 0.6745 25%, 0.729 27.78%, 0.7756 30.56%, 0.815 33.33%, 0.8481 36.11%, 0.8986 41.67%, 0.9331 47.22%, 0.9563 52.78%, 0.9716 58.33%, 0.9906 72.22%, 1);
+  --sn-spring-micro-duration: 296ms;
+  --sn-spring-swift: linear(0, 0.0136 1.89%, 0.0484 3.77%, 0.0974 5.66%, 0.1552 7.55%, 0.3452 13.21%, 0.4656 16.98%, 0.5719 20.75%, 0.6189 22.64%, 0.7009 26.42%, 0.7676 30.19%, 0.821 33.96%, 0.8631 37.74%, 0.8959 41.51%, 0.9317 47.17%, 0.9556 52.83%, 0.9713 58.49%, 0.9842 66.04%, 0.9914 73.58%, 1);
+  --sn-spring-swift-duration: 442ms;
+  --sn-spring-smooth: linear(0, 0.0051 1.12%, 0.0189 2.25%, 0.0397 3.37%, 0.0965 5.62%, 0.1659 7.87%, 0.3552 13.48%, 0.4627 16.85%, 0.5589 20.22%, 0.6422 23.6%, 0.7125 26.97%, 0.7709 30.34%, 0.8186 33.71%, 0.8572 37.08%, 0.897 41.57%, 0.9263 46.07%, 0.9519 51.69%, 0.9715 58.43%, 0.9832 65.17%, 0.9918 74.16%, 1);
+  --sn-spring-smooth-duration: 737ms;
+  --sn-spring-snappy: linear(0, 0.0052 1.19%, 0.0195 2.38%, 0.0413 3.57%, 0.1018 5.95%, 0.1773 8.33%, 0.4297 15.48%, 0.5094 17.86%, 0.6177 21.43%, 0.6812 23.81%, 0.7374 26.19%, 0.8083 29.76%, 0.8644 33.33%, 0.9076 36.9%, 0.9399 40.48%, 0.9696 45.24%, 0.988 50%, 0.9984 54.76%, 1.0063 66.67%, 1);
+  --sn-spring-snappy-duration: 700ms;
+  --sn-spring-bouncy: linear(0, 0.0052 1.01%, 0.0197 2.02%, 0.0421 3.03%, 0.0712 4.04%, 0.1056 5.05%, 0.1445 6.06%, 0.2313 8.08%, 0.4674 13.13%, 0.6011 16.16%, 0.7187 19.19%, 0.7863 21.21%, 0.8448 23.23%, 0.9159 26.26%, 0.9684 29.29%, 1.0047 32.32%, 1.0214 34.34%, 1.0373 37.37%, 1.046 42.42%, 1.0415 47.47%, 1.0133 61.62%, 1.0023 70.71%, 0.998 82.83%, 1);
+  --sn-spring-bouncy-duration: 821ms;
+  --sn-spring-release: linear(0, 0.008 1.54%, 0.0298 3.08%, 0.0624 4.62%, 0.1034 6.15%, 0.2017 9.23%, 0.421 15.38%, 0.5257 18.46%, 0.621 21.54%, 0.7048 24.62%, 0.7763 27.69%, 0.8358 30.77%, 0.8841 33.85%, 0.9381 38.46%, 0.9637 41.54%, 0.9898 46.15%, 1.0049 50.77%, 1.0124 55.38%, 1.0147 64.62%, 1);
+  --sn-spring-release-duration: 542ms;
+
+  /* Multiply distances by this. Under reduced motion it becomes 0: things
+     still fade, they just stop travelling. */
+  --sn-motion: 1;
+}
+
+/* An explicit theme switch wins over the OS setting. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Continuous corners: fitted so the corner reads as round as the circular one
+   it replaces (max deviation ≈ 1% of the radius from an iOS-style corner). */
+@supports (corner-shape: superellipse(1.8)) {
+  :root {
+    --sn-corner-shape: superellipse(1.8);
+    --sn-corner-scale: 1.6;
+  }
+}
+
+/* Reduced motion is not "no feedback". Keep colour and opacity changes, drop
+   travel and overshoot, and shorten what remains. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sn-motion: 0;
+    --sn-dur-base: 160ms;
+    --sn-dur-slow: 200ms;
+    --sn-dur-slower: 200ms;
+    --sn-spring-micro: ease-out;
+    --sn-spring-micro-duration: 120ms;
+    --sn-spring-swift: ease-out;
+    --sn-spring-swift-duration: 160ms;
+    --sn-spring-smooth: ease-out;
+    --sn-spring-smooth-duration: 200ms;
+    --sn-spring-snappy: ease-out;
+    --sn-spring-snappy-duration: 200ms;
+    --sn-spring-bouncy: ease-out;
+    --sn-spring-bouncy-duration: 200ms;
+    --sn-spring-release: ease-out;
+    --sn-spring-release-duration: 200ms;
+  }
+}
+
+/* People who ask for less transparency get solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sn-material-thin: var(--sn-bg-2);
+    --sn-material: var(--sn-bg-2);
+    --sn-material-thick: var(--sn-bg-2);
+    --sn-material-filter: none;
+  }
+}
+
+/* People who ask for more contrast get firmer text, edges and separators. */
+@media (prefers-contrast: more) {
+  :root {
+    --sn-label-2: light-dark(rgb(0 0 0 / 0.8), rgb(255 255 255 / 0.86));
+    --sn-label-3: light-dark(rgb(0 0 0 / 0.68), rgb(255 255 255 / 0.72));
+    --sn-separator: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.5));
+    --sn-edge: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.5), rgb(255 255 255 / 0.6));
+    --sn-material-thin: var(--sn-bg);
+    --sn-material: var(--sn-bg);
+    --sn-material-thick: var(--sn-bg);
+    --sn-material-filter: none;
+  }
+}
+
+      /**
+ * second-nature · base.css
+ *
+ * The floor, plus a handful of primitives that show the rules at work.
+ * Requires tokens.css. Everything is in @layer so a project's own styles
+ * always win without a specificity fight.
+ *
+ * This is a reference implementation, not a component library: read it for
+ * the decisions (each has its reason beside it), then build with the
+ * project's own stack.
+ */
+
+@layer sn.base, sn.components;
+
+@layer sn.base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%; /* no surprise font inflation in landscape */
+    -webkit-tap-highlight-color: transparent; /* we provide our own press state */
+    -webkit-font-smoothing: antialiased;
+    scrollbar-gutter: stable; /* content doesn't jump when a scrollbar appears */
+  }
+
+  body {
+    margin: 0;
+    background: var(--sn-bg);
+    color: var(--sn-label);
+    font: 400 var(--sn-text-body) / var(--sn-leading-body) var(--sn-font);
+    letter-spacing: var(--sn-tracking-body);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-family: var(--sn-font-display);
+    font-weight: 600;
+    line-height: var(--sn-leading-snug);
+    letter-spacing: var(--sn-tracking-title);
+    text-wrap: balance; /* no orphaned last word in a headline */
+  }
+
+  p {
+    margin: 0;
+    max-inline-size: var(--sn-measure);
+    text-wrap: pretty;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  /* Controls are things you press, not text you select or zoom. */
+  button,
+  [role='button'],
+  summary,
+  label {
+    touch-action: manipulation; /* no 300ms double-tap wait */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  /* Below 16px, iOS zooms the page on focus and never zooms back. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  /* Focus is feedback for the keyboard. Show it only when the keyboard is in
+     use, and make it unmistakable when it is. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    /* An outline follows the corner radius, survives overflow clipping and forced colours,
+       and at 2px solid accent it clears 3:1 against the page in both appearances. */
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 2px;
+  }
+  /* Kerning and ligatures matter on large type; page-wide the setting costs layout time on long text. */
+  h1,
+  h2,
+  h3 {
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--sn-accent) 28%, transparent);
+  }
+
+  /* Numbers that change should not make their neighbours dance. */
+  .sn-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sn-sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer sn.components {
+  /* ── Continuous corner ─────────────────────────────────────────────────
+     Set --r to the radius you mean. Where the browser supports
+     corner-shape you get a continuous corner of the same perceived
+     roundness; elsewhere, an ordinary one. */
+  .sn-squircle {
+    border-radius: calc(var(--r, var(--sn-radius-lg)) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+  }
+
+  /* ── Surface ───────────────────────────────────────────────────────── */
+  .sn-surface {
+    --r: var(--sn-radius-lg);
+    background: var(--sn-bg-3);
+    border-radius: calc(var(--r) * var(--sn-corner-scale));
+    corner-shape: var(--sn-corner-shape);
+    box-shadow: var(--sn-edge), var(--sn-shadow-2);
+  }
+
+  /* ── Material: chrome that floats above content ────────────────────────
+     Use for bars, sheets and popovers, never for the content itself and
+     never stacked on another material. */
+  .sn-material {
+    background: var(--sn-material);
+    -webkit-backdrop-filter: var(--sn-material-filter);
+    backdrop-filter: var(--sn-material-filter);
+    box-shadow: var(--sn-edge), var(--sn-edge-top), var(--sn-shadow-3);
+  }
+
+  /* ── Button ────────────────────────────────────────────────────────────
+     Answers on the way down, not on the way up. The press is fast
+     (the finger is waiting); the release is a spring (the finger is gone). */
+  .sn-button {
+    --r: var(--sn-radius-full);
+    --_bg: var(--sn-fill-1);
+    --_fg: var(--sn-label);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sn-space-2);
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-5);
+    border: 0;
+    border-radius: var(--r);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-weight: 590;
+    font-size: var(--sn-text-body);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform var(--sn-spring-micro-duration) var(--sn-spring-micro),
+      filter var(--sn-dur-fast) var(--sn-ease-out),
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-button:active {
+    transform: scale(0.97);
+    filter: brightness(0.92);
+    transition-duration: var(--sn-dur-instant);
+    transition-timing-function: var(--sn-ease-out);
+  }
+  .sn-button[data-variant='primary'] {
+    --_bg: var(--sn-accent);
+    --_fg: var(--sn-on-accent);
+  }
+  .sn-button[data-variant='tinted'] {
+    --_bg: var(--sn-accent-soft);
+    --_fg: var(--sn-accent-text);
+  }
+  .sn-button[data-variant='plain'] {
+    --_bg: transparent;
+    --_fg: var(--sn-accent-text);
+  }
+  .sn-button[data-size='small'] {
+    min-block-size: 32px;
+    padding: 0 var(--sn-space-3);
+    font-size: var(--sn-text-subhead);
+  }
+  /* A small button still gets a full-size target. */
+  .sn-button[data-size='small']::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .sn-button:disabled,
+  .sn-button[aria-disabled='true'] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Hover exists only where a pointer can hover. On touch it would stick. */
+  @media (hover: hover) and (pointer: fine) {
+    .sn-button:hover:not(:active) {
+      filter: brightness(1.06);
+    }
+  }
+
+  /* ── Switch ────────────────────────────────────────────────────────────
+     <input type="checkbox" class="sn-switch" role="switch">
+     The thumb stretches toward where it is going while held, then springs. */
+  .sn-switch {
+    --w: 51px;
+    --h: 31px;
+    --pad: 2px;
+    appearance: none;
+    position: relative;
+    flex: none;
+    inline-size: var(--w);
+    block-size: var(--h);
+    margin: 0;
+    border-radius: var(--sn-radius-full);
+    background: var(--sn-fill-1);
+    cursor: pointer;
+    transition: background-color var(--sn-dur-base) var(--sn-ease-out);
+  }
+  .sn-switch::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--pad);
+    inset-inline-start: var(--pad);
+    inline-size: calc(var(--h) - var(--pad) * 2);
+    border-radius: var(--sn-radius-full);
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.04),
+      0 3px 8px rgb(0 0 0 / 0.15),
+      0 3px 1px rgb(0 0 0 / 0.06);
+    transition:
+      translate var(--sn-spring-snappy-duration) var(--sn-spring-snappy),
+      /* The one layout property animated here, on a 27px pseudo-element with no children:
+         scaling it instead would turn the thumb's round ends into ellipses. */
+      inline-size var(--sn-spring-micro-duration) var(--sn-spring-micro);
+  }
+  .sn-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .sn-switch:disabled:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2);
+  }
+  .sn-switch:checked {
+    background: var(--sn-success);
+  }
+  .sn-switch:checked::before {
+    translate: calc(var(--w) - var(--h)) 0;
+  }
+  .sn-switch:active::before {
+    inline-size: calc(var(--h) - var(--pad) * 2 + 6px);
+  }
+  .sn-switch:checked:active::before {
+    translate: calc(var(--w) - var(--h) - 6px) 0;
+  }
+  /* A switch is 31px tall; its target is not. */
+  .sn-switch::after {
+    content: '';
+    position: absolute;
+    inset: -7px -4px;
+  }
+
+  /* ── Segmented control ─────────────────────────────────────────────────
+     <div class="sn-segmented" style="--count: 3">
+       <label><input type="radio" name="x" checked>Day</label> …
+     </div>
+     One thumb slides between options: the selection is an object that moves,
+     not a highlight that teleports. Pure CSS up to six options. */
+  .sn-segmented {
+    --count: 2;
+    --active: 0;
+    --pad: 2px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    padding: var(--pad);
+    border-radius: calc(var(--sn-radius-sm) + var(--pad));
+    background: var(--sn-fill-1);
+  }
+  .sn-segmented::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--pad);
+    inset-inline-start: var(--pad);
+    inline-size: calc((100% - var(--pad) * 2) / var(--count));
+    border-radius: var(--sn-radius-sm); /* concentric: outer − padding */
+    background: var(--sn-bg-3);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.04),
+      0 3px 8px rgb(0 0 0 / 0.12),
+      0 3px 1px rgb(0 0 0 / 0.04);
+    translate: calc(var(--active) * 100%) 0;
+    transition: translate var(--sn-spring-swift-duration) var(--sn-spring-swift);
+  }
+  .sn-segmented:has(label:nth-child(2) input:checked) {
+    --active: 1;
+  }
+  .sn-segmented:has(label:nth-child(3) input:checked) {
+    --active: 2;
+  }
+  .sn-segmented:has(label:nth-child(4) input:checked) {
+    --active: 3;
+  }
+  .sn-segmented:has(label:nth-child(5) input:checked) {
+    --active: 4;
+  }
+  .sn-segmented:has(label:nth-child(6) input:checked) {
+    --active: 5;
+  }
+  .sn-segmented label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 32px;
+    padding: 0 var(--sn-space-3);
+    font-size: var(--sn-text-footnote);
+    font-weight: 500;
+    color: var(--sn-label);
+    cursor: pointer;
+    transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-segmented label:active {
+    opacity: 0.6;
+  }
+  .sn-segmented label:has(input:checked) {
+    font-weight: 600;
+  }
+  .sn-segmented input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: inherit;
+  }
+  .sn-segmented:has(input:focus-visible) {
+    box-shadow: var(--sn-focus-ring);
+  }
+  .sn-segmented label:has(input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Forced colours remove backgrounds and shadows, so state has to be redrawn in system colours. */
+  @media (forced-colors: active) {
+    .sn-switch {
+      border: 1px solid ButtonText;
+      background: ButtonFace;
+    }
+    .sn-switch::before {
+      background: ButtonText;
+      box-shadow: none;
+    }
+    .sn-switch:checked {
+      background: Highlight;
+    }
+    .sn-switch:checked::before {
+      background: HighlightText;
+    }
+    .sn-segmented {
+      border: 1px solid ButtonText;
+    }
+    .sn-segmented::before {
+      background: Highlight;
+      box-shadow: none;
+    }
+    .sn-segmented label:has(input:checked) {
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .sn-segmented:has(input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  /* ── Inset grouped list ────────────────────────────────────────────────
+     Separators start where the text starts, not at the icon: the eye follows
+     the text column, so the line belongs to it. */
+  .sn-list {
+    --r: var(--sn-radius-lg);
+    --inset: var(--sn-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--sn-bg-3);
+    border-radius: var(--r);
+    overflow: clip;
+  }
+  .sn-list > * {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sn-space-3);
+    min-block-size: var(--sn-hit);
+    padding: var(--sn-space-3) var(--sn-space-4);
+  }
+  .sn-list > * + *::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--inset) 0;
+    block-size: 1px;
+    background: var(--sn-separator);
+    transform: scaleY(0.5); /* a hairline: one device pixel on 2x screens */
+    transform-origin: top;
+  }
+
+  /* ── Text field ────────────────────────────────────────────────────── */
+  .sn-field {
+    inline-size: 100%;
+    min-block-size: var(--sn-hit);
+    padding: 0 var(--sn-space-4);
+    border: 0;
+    border-radius: var(--sn-radius-md);
+    background: var(--sn-fill-2);
+    transition:
+      background-color var(--sn-dur-fast) var(--sn-ease-out),
+      box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+  }
+  .sn-field::placeholder {
+    color: var(--sn-label-3);
+  }
+  .sn-field:focus-visible {
+    background: var(--sn-bg-3);
+  }
+
+  /* ── Skeleton ──────────────────────────────────────────────────────────
+     A placeholder shaped like what is coming. Calmer than a spinner, and it
+     means nothing moves when the content lands. */
+  .sn-skeleton {
+    border-radius: var(--sn-radius-xs);
+    background: var(--sn-fill-1);
+    animation: sn-breathe 1.6s var(--sn-ease-in-out) infinite alternate;
+  }
+  @keyframes sn-breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  /* ── Entrance ──────────────────────────────────────────────────────────
+     Things arrive from somewhere: slightly smaller, slightly lower, never
+     from nothing. Uses @starting-style, so no JavaScript and no flash. */
+  .sn-enter {
+    transition:
+      opacity var(--sn-dur-base) var(--sn-ease-out),
+      transform var(--sn-spring-swift-duration) var(--sn-spring-swift);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(calc(8px * var(--sn-motion))) scale(calc(1 - 0.04 * var(--sn-motion)));
+    }
+  }
+}
+
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 760px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.intro {
+        display: grid;
+        gap: var(--sn-space-5);
+        padding-block: var(--sn-space-20) var(--sn-space-8);
+      }
+      .intro h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .intro > p {
+        font-size: var(--sn-text-title-3);
+        line-height: 1.4;
+        color: var(--sn-label-2);
+        max-inline-size: 34ch;
+      }
+      .settings {
+        display: grid;
+        gap: var(--sn-space-3);
+        max-inline-size: 26rem;
+      }
+      .settings .sn-list {
+        background: var(--sn-bg-2);
+      }
+      .settings .sn-list > * {
+        justify-content: space-between;
+      }
+      .settings small,
+      .note {
+        display: block;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        line-height: 1.35;
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--sn-label-3);
+        margin-block-end: var(--sn-space-3);
+      }
+      section h2 {
+        font-size: var(--sn-text-large-title);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      .demo {
+        --r: var(--sn-radius-xl);
+        position: relative;
+        background: var(--sn-bg-2);
+        border-radius: calc(var(--r) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        padding: clamp(var(--sn-space-4), 5vw, var(--sn-space-6));
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-4);
+        margin-block-start: var(--sn-space-5);
+      }
+      .readout {
+        font: 500 var(--sn-text-footnote) / 1.4 var(--sn-font-mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--sn-label-2);
+      }
+      .figure {
+        font-size: var(--sn-text-title-2);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      /* The base ring is a box-shadow, and these controls have shadows of their own. */
+      main :focus-visible {
+        outline: 3px solid var(--sn-accent);
+        outline-offset: 3px;
+      }
+
+      /* ── 1 · Spin ─────────────────────────────────────────────────────── */
+      .spin-well {
+        display: grid;
+        place-items: center;
+        padding-block: var(--sn-space-4);
+      }
+      .spinner {
+        inline-size: min(100%, 208px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        cursor: grab;
+      }
+      .spinner[data-dragging] {
+        cursor: grabbing;
+      }
+      .spinner svg {
+        inline-size: 100%;
+        block-size: 100%;
+        pointer-events: none;
+      }
+      .spin-edge,
+      .spin-body {
+        fill: none;
+        stroke-linecap: round;
+      }
+      .spin-edge {
+        stroke: var(--sn-label-4);
+        stroke-width: 66;
+      }
+      .spin-body {
+        stroke: var(--sn-bg-3);
+        stroke-width: 64;
+      }
+      .spin-hole {
+        fill: var(--sn-fill-1);
+      }
+      .spin-mark {
+        fill: var(--sn-accent);
+      }
+      .spin-cap {
+        fill: var(--sn-label-3);
+      }
+
+      /* ── 2 · Step ─────────────────────────────────────────────────────── */
+      .dslider {
+        --inset: 14px;
+        position: relative;
+        block-size: var(--sn-hit);
+        border-radius: var(--sn-radius-full);
+        cursor: pointer;
+      }
+      .dslider::before,
+      .dslider-fill {
+        content: '';
+        position: absolute;
+        inset-inline: var(--inset);
+        inset-block-start: calc(50% - 3px);
+        block-size: 6px;
+        border-radius: 3px;
+        background: var(--sn-fill-1);
+        pointer-events: none;
+      }
+      .dslider-fill {
+        background: var(--sn-accent);
+        transform-origin: left center;
+        scale: var(--value, 0) 1;
+      }
+      .dslider-thumb {
+        position: absolute;
+        inset-block-start: calc(50% - 14px);
+        inset-inline-start: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--value, 0) - 14px);
+        inline-size: 28px;
+        block-size: 28px;
+        border-radius: 50%;
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-2), var(--sn-edge);
+        translate: var(--overshoot, 0px) 0;
+        pointer-events: none;
+        transition: scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+      }
+      .dslider[data-dragging] .dslider-thumb {
+        scale: 1.1; /* held: a little nearer */
+      }
+      .dslider-marks {
+        display: flex;
+        justify-content: space-between;
+        padding-inline: 13px;
+      }
+      .dslider-marks i {
+        inline-size: 2px;
+        block-size: 6px;
+        border-radius: 1px;
+        background: var(--sn-label-4);
+      }
+
+      /* ── 3 · Pull ─────────────────────────────────────────────────────── */
+      .tether-stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        block-size: 248px;
+        border-radius: var(--sn-radius-lg);
+        background: var(--sn-bg);
+        overflow: hidden;
+      }
+      .tether-ring {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        inline-size: 96px; /* twice the threshold: where the centre of the puck has to get to */
+        block-size: 96px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1.5px var(--sn-label-4);
+        transition: box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+      }
+      .tether-stage:has([data-armed]) .tether-ring {
+        box-shadow: inset 0 0 0 2.5px var(--sn-accent);
+      }
+      .tether-line {
+        position: absolute;
+        inset-block-start: calc(50% - 1px);
+        inset-inline-start: 50%;
+        inline-size: 1px;
+        block-size: 2px;
+        background: var(--sn-label-3);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+      }
+      .tether-puck {
+        position: relative;
+        inline-size: 56px;
+        block-size: 56px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--sn-accent);
+        color: var(--sn-on-accent);
+        box-shadow: var(--sn-shadow-2);
+        cursor: grab;
+      }
+      .tether-puck[data-pulling] {
+        cursor: grabbing;
+        box-shadow: var(--sn-shadow-3);
+      }
+      .tether-puck svg {
+        inline-size: 22px;
+        block-size: 22px;
+        margin: auto;
+      }
+
+      /* ── 4 · Pop ──────────────────────────────────────────────────────── */
+      .pops {
+        display: grid;
+        grid-template-columns: repeat(var(--columns, 5), minmax(0, 48px));
+        gap: var(--sn-space-2);
+        justify-content: center;
+      }
+      .pops button {
+        position: relative;
+        aspect-ratio: 1;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-1), var(--sn-edge), var(--sn-edge-top);
+        cursor: pointer;
+        transition:
+          background-color var(--sn-dur-instant) var(--sn-ease-out),
+          box-shadow var(--sn-dur-instant) var(--sn-ease-out);
+      }
+      .pops button::after {
+        content: '';
+        position: absolute;
+        inset: 32%;
+        border-radius: 50%;
+        background: var(--sn-label-4);
+        opacity: 0;
+        transition: opacity var(--sn-dur-instant) var(--sn-ease-out);
+      }
+      /* Popped: sunk, darker, and marked, so the state never rests on tone alone. */
+      .pops button[aria-pressed='true'] {
+        background: var(--sn-fill-1);
+        box-shadow: inset 0 1px 3px var(--sn-label-4);
+      }
+      .pops button[aria-pressed='true']::after {
+        opacity: 1;
+      }
+
+      /* ── 5 · Swipe ────────────────────────────────────────────────────── */
+      .swipe-list,
+      .reorder {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: var(--sn-space-2);
+      }
+      .swipe-row {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-fill-1);
+      }
+      .swipe-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+        min-block-size: 60px;
+        padding-inline: var(--sn-space-4) var(--sn-space-1);
+        background: var(--sn-bg-3); /* opaque: it covers the actions until it slides */
+        cursor: grab;
+      }
+      .swipe-row[data-swiping] .swipe-content {
+        cursor: grabbing;
+      }
+      .swipe-text {
+        min-inline-size: 0;
+      }
+      .swipe-text b,
+      .swipe-text small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .swipe-text b {
+        font-weight: 590;
+      }
+      .swipe-text small {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+      }
+      .swipe-row[data-archived] .swipe-text b {
+        color: var(--sn-label-3);
+      }
+      .icon-button {
+        flex: none;
+        display: grid;
+        place-items: center;
+        inline-size: var(--sn-hit);
+        block-size: var(--sn-hit);
+        padding: 0;
+        border: 0;
+        border-radius: var(--sn-radius-sm);
+        background: none;
+        color: var(--sn-label-3);
+        cursor: pointer;
+      }
+      .icon-button svg {
+        inline-size: 22px;
+        block-size: 22px;
+      }
+      .icon-button:active {
+        background: var(--sn-fill-2);
+      }
+      .swipe-actions {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        display: flex;
+        inline-size: max(144px, var(--swipe, 0px)); /* stretches with the row past its resting width */
+      }
+      .swipe-actions button {
+        flex: 0 0 72px;
+        padding: 0;
+        border: 0;
+        background: var(--sn-fill-1);
+        color: var(--sn-label);
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
+      }
+      .swipe-actions button[data-primary] {
+        flex: 1 0 72px;
+        background: var(--sn-accent);
+        color: var(--sn-on-accent);
+      }
+      .swipe-actions button:active {
+        filter: brightness(0.92);
+      }
+      .swipe-actions button:focus-visible {
+        outline-offset: -4px; /* the row clips anything drawn outside it */
+        outline-color: var(--sn-label);
+      }
+      .swipe-row[data-full] .swipe-flag {
+        opacity: 0.3; /* the primary action has taken over */
+      }
+
+      /* ── 6 · Arrange ──────────────────────────────────────────────────── */
+      .reorder li {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+        min-block-size: 52px;
+        padding-inline: var(--sn-space-4) var(--sn-space-1);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-1);
+        transition:
+          scale var(--sn-spring-micro-duration) var(--sn-spring-micro),
+          box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+      }
+      .reorder li[data-lifted] {
+        z-index: 2;
+        scale: calc(1 + 0.03 * var(--sn-motion)); /* picked up: nearer, with a deeper shadow */
+        box-shadow: var(--sn-shadow-3);
+      }
+      .reorder li[data-dropping] {
+        z-index: 2;
+      }
+      .grip {
+        cursor: grab;
+      }
+      [data-lifted] .grip {
+        cursor: grabbing;
+        color: var(--sn-accent);
+      }
+
+      /* ── 7 · The tactile set ──────────────────────────────────────────── */
+      .tactile {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+        gap: var(--sn-space-8) var(--sn-space-6);
+        align-items: end;
+        justify-items: center;
+      }
+      .tactile figure {
+        display: grid;
+        justify-items: center;
+        gap: var(--sn-space-3);
+        margin: 0;
+      }
+      .tactile figcaption {
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+        text-align: center;
+      }
+      .dial-well {
+        inline-size: 132px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--sn-fill-2);
+      }
+      .dial-knob {
+        position: relative;
+        inline-size: 104px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-2);
+        cursor: grab;
+      }
+      .dial-knob[data-dragging] {
+        cursor: grabbing;
+      }
+      .dial-knob::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 10px;
+        inset-inline-start: calc(50% - 2px);
+        inline-size: 4px;
+        block-size: 18px;
+        border-radius: 2px;
+        background: var(--sn-accent);
+      }
+      .scrub {
+        font-size: var(--sn-text-large-title);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: var(--sn-space-2) var(--sn-space-4);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-fill-2);
+        min-inline-size: 5ch;
+        text-align: center;
+      }
+      .scrub[data-scrubbing] {
+        background: var(--sn-fill-1);
+      }
+      .hold {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        min-block-size: 48px;
+        padding-inline: var(--sn-space-6);
+        border: 0;
+        border-radius: var(--sn-radius-full);
+        font-weight: 600;
+        color: var(--sn-danger-text);
+        background: var(--sn-fill-2);
+      }
+      .hold::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: color-mix(in oklch, var(--sn-danger) 22%, transparent);
+        transform-origin: 0 50%;
+        scale: var(--hold, 0) 1;
+      }
+      .hold[data-confirmed] {
+        color: var(--sn-label-2);
+      }
+      .magnet-field {
+        display: grid;
+        place-items: center;
+        inline-size: 100%;
+        min-block-size: 112px; /* room for the button to lean */
+      }
+      .tilt-wrap {
+        perspective: 800px;
+      }
+      .tilt-card {
+        display: grid;
+        align-content: end;
+        gap: 2px;
+        inline-size: 176px;
+        aspect-ratio: 1.6;
+        padding: var(--sn-space-4);
+        border-radius: var(--sn-radius-lg);
+        background:
+          radial-gradient(circle at calc(var(--tilt-x, 0.5) * 100%) calc(var(--tilt-y, 0.5) * 100%), color-mix(in oklch, var(--sn-accent) 20%, transparent), transparent 62%),
+          var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-2), var(--sn-edge);
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+      }
+      .tilt-card b {
+        font-size: var(--sn-text-subhead);
+        color: var(--sn-label);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .icon-button:hover {
+          color: var(--sn-label);
+        }
+      }
+      /* The modules stop travel and overshoot themselves; this covers what CSS adds. */
+      @media (prefers-reduced-motion: reduce) {
+        .dslider[data-dragging] .dslider-thumb {
+          scale: 1;
+        }
+      }
+
+      footer {
+        padding-block: var(--sn-space-12) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="intro">
+        <h1>Play</h1>
+        <p>
+          Eleven controls made to be handled. Each answers on the way down, follows the hand exactly, moves in steps you can count, pushes
+          back at its limits and stops cleanly. Each also works from the keyboard.
+        </p>
+        <div class="settings">
+          <ul class="sn-list">
+            <li>
+              <label for="sound">Sound<small>Off until you ask for it.</small></label>
+              <input class="sn-switch" type="checkbox" role="switch" id="sound" />
+            </li>
+          </ul>
+          <p class="note">Haptics play where the device supports them. Nothing here keeps a score or asks you to come back.</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="p1">
+        <div class="eyebrow">Momentum</div>
+        <h2 id="p1">Spin it.</h2>
+        <p>
+          Drag around the centre and it turns with your hand. Flick it and it coasts, losing the same share of its speed every second, then
+          settles in one motion. Touch it mid-spin and it stops at once. With detents on, each one ticks as it passes and a fast spin purrs.
+          Arrow keys nudge, Space pushes, Escape stops.
+        </p>
+        <div class="demo">
+          <div class="spin-well">
+            <div class="spinner" id="spinner">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <path class="spin-edge" d="M100 100V42M100 100l50.2 29M100 100l-50.2 29" />
+                <path class="spin-body" d="M100 100V42M100 100l50.2 29M100 100l-50.2 29" />
+                <circle class="spin-mark" cx="100" cy="42" r="14" />
+                <circle class="spin-hole" cx="150.2" cy="129" r="14" />
+                <circle class="spin-hole" cx="49.8" cy="129" r="14" />
+                <circle class="spin-cap" cx="100" cy="100" r="15" />
+              </svg>
+            </div>
+          </div>
+          <div class="row">
+            <div class="sn-segmented" id="spinPick" style="--count: 2; min-inline-size: 220px">
+              <label><input type="radio" name="detents" value="0" checked />Free</label>
+              <label><input type="radio" name="detents" value="12" />12 detents</label>
+            </div>
+            <div class="readout" id="spinOut">0° · 0 rpm</div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p2">
+        <div class="eyebrow">Detents</div>
+        <h2 id="p2">Feel the steps.</h2>
+        <p>
+          The thumb follows your finger exactly and leans into each step as you come near, so you can find a value without looking. Each
+          step ticks, and the ends tick harder. Pull past an end and it stretches, then springs back. Arrows, Page Up and Down, Home and End
+          all work.
+        </p>
+        <div class="demo">
+          <div class="dslider" id="dslider">
+            <div class="dslider-fill"></div>
+            <div class="dslider-thumb"></div>
+          </div>
+          <div class="dslider-marks" id="dsliderMarks" aria-hidden="true"></div>
+          <div class="row">
+            <span class="readout">level</span>
+            <span class="figure" id="dsliderOut">4</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p3">
+        <div class="eyebrow">Elasticity</div>
+        <h2 id="p3">Pull and let go.</h2>
+        <p>
+          Pull the puck any way you like. It comes with you, less and less the further you go. Cross the ring and you feel the line: let go
+          beyond it to add one, or come back inside to cancel. It returns at the speed you released it, and you can catch it on the way.
+          Pressing it, or Enter, does the same job.
+        </p>
+        <div class="demo">
+          <div class="tether-stage">
+            <div class="tether-ring" aria-hidden="true"></div>
+            <div class="tether-line" id="tetherLine" aria-hidden="true"></div>
+            <button class="tether-puck" id="puck" type="button" aria-label="Add one: pull past the ring and let go, or press">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
+          <div class="row">
+            <span class="readout" id="pullOut" aria-live="polite">not pulled yet</span>
+            <span class="figure" id="pullCount">0</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p4">
+        <div class="eyebrow">Runs</div>
+        <h2 id="p4">Pop a row.</h2>
+        <p>
+          Press a bubble and it pops on the way down. Slide across the sheet and each one you cross pops once. With sound on, a quick run
+          climbs a semitone a pop. Reset brings them back a few milliseconds apart. Arrow keys move between bubbles, Space toggles.
+        </p>
+        <div class="demo">
+          <div class="pops" id="pops" aria-label="Bubbles"></div>
+          <div class="row">
+            <span class="readout" id="popOut" aria-live="polite">0 of 20 popped</span>
+            <button class="sn-button" data-size="small" id="popReset" type="button">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p5">
+        <div class="eyebrow">Intent</div>
+        <h2 id="p5">Swipe a row.</h2>
+        <p>
+          Slide a row to the left. It tracks your finger as far as its actions are wide, and stretches beyond. A short flick is enough to
+          open it, because it decides by where it was going. Pull most of the way across, feel the firmer tick, and let go to archive. The
+          same two actions are real buttons: the dots open them, and so does Tab.
+        </p>
+        <div class="demo">
+          <ul class="swipe-list" id="swipeList">
+            <li class="swipe-row">
+              <div class="swipe-content">
+                <div class="swipe-text"><b>Lease renewal</b><small>Signed copy attached</small></div>
+                <button class="icon-button swipe-more" type="button" aria-expanded="false" aria-label="Actions for Lease renewal">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
+                </button>
+              </div>
+              <div class="swipe-actions">
+                <button class="swipe-flag" type="button" aria-pressed="false">Flag</button>
+                <button type="button" data-primary>Archive</button>
+              </div>
+            </li>
+            <li class="swipe-row">
+              <div class="swipe-content">
+                <div class="swipe-text"><b>Tuesday stand-up</b><small>Moved to half past nine</small></div>
+                <button class="icon-button swipe-more" type="button" aria-expanded="false" aria-label="Actions for Tuesday stand-up">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
+                </button>
+              </div>
+              <div class="swipe-actions">
+                <button class="swipe-flag" type="button" aria-pressed="false">Flag</button>
+                <button type="button" data-primary>Archive</button>
+              </div>
+            </li>
+            <li class="swipe-row">
+              <div class="swipe-content">
+                <div class="swipe-text"><b>Library books</b><small>Due back on Friday</small></div>
+                <button class="icon-button swipe-more" type="button" aria-expanded="false" aria-label="Actions for Library books">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
+                </button>
+              </div>
+              <div class="swipe-actions">
+                <button class="swipe-flag" type="button" aria-pressed="false">Flag</button>
+                <button type="button" data-primary>Archive</button>
+              </div>
+            </li>
+          </ul>
+          <div class="row"><span class="readout" id="swipeOut" aria-live="polite">nothing archived</span></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p6">
+        <div class="eyebrow">Arrangement</div>
+        <h2 id="p6">Put them in order.</h2>
+        <p>
+          Pick an item up by its grip. It lifts, follows exactly, and its neighbours step aside as its edge passes their middle. Let go and
+          it settles into the gap. From the keyboard: Space lifts, the arrows move, Space drops, Escape puts it back, and every step is
+          announced.
+        </p>
+        <div class="demo">
+          <ul class="reorder" id="reorder">
+            <li><span>Kettle on</span><button class="icon-button grip" type="button" aria-label="Reorder Kettle on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+            <li><span>Warm the pot</span><button class="icon-button grip" type="button" aria-label="Reorder Warm the pot"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+            <li><span>Leaves in</span><button class="icon-button grip" type="button" aria-label="Reorder Leaves in"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+            <li><span>Pour and wait</span><button class="icon-button grip" type="button" aria-label="Reorder Pour and wait"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+            <li><span>Milk, if you must</span><button class="icon-button grip" type="button" aria-label="Reorder Milk, if you must"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+          </ul>
+          <div class="row"><span class="readout" id="reorderOut">in the order you found them</span></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p7">
+        <div class="eyebrow">The tactile set</div>
+        <h2 id="p7">Turn, drag, hold.</h2>
+        <p>
+          The five controls from tactile.js, so the set is complete. Turn the dial past its end. Drag the number sideways. Hold the button,
+          then let go early. With a mouse or trackpad, bring the cursor near the last button and across the card: those two are for pointers,
+          and do nothing on touch or under reduced motion.
+        </p>
+        <div class="demo tactile">
+          <figure>
+            <div class="dial-well"><div class="dial-knob" id="dialKnob"></div></div>
+            <figcaption><span class="figure" id="dialOut">3</span><br />A dial with detents.</figcaption>
+          </figure>
+          <figure>
+            <div class="scrub" id="scrub">24</div>
+            <figcaption>A number you can drag.<br />Shift for tens.</figcaption>
+          </figure>
+          <figure>
+            <button class="hold" id="hold" type="button">Hold to delete</button>
+            <figcaption id="holdHint" aria-live="polite">Nothing happens on a tap.</figcaption>
+          </figure>
+          <figure>
+            <div class="magnet-field"><button class="sn-button" data-variant="primary" id="magnet" type="button">Continue</button></div>
+            <figcaption>A target that leans toward the cursor.</figcaption>
+          </figure>
+          <figure>
+            <div class="tilt-wrap">
+              <div class="tilt-card" id="tiltCard"><b>Day return</b><span>Platform 4 · 09:12</span></div>
+            </div>
+            <figcaption>A surface that turns to face the cursor.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <footer>
+        Built with the Second Nature skill: tokens.css, base.css, physics.js, feedback.js, tactile.js and fidget.js, with nothing else. These
+        are pleasant to operate. That is all they claim: fidgeting is play, not focus.
+      </footer>
+    </main>
+
+    <script type="module">
+      const Physics = (() => {
+/**
+ * second-nature · physics.js
+ *
+ * Zero-dependency motion physics for interfaces that behave like objects:
+ * springs you can interrupt, momentum you can project, edges that resist.
+ *
+ * ES module. The maths runs anywhere (browser, Node, workers);
+ * `animate`, `decay` and `draggable` need a DOM-like clock or element.
+ *
+ * Units: positions in px (or any unit), velocities in units PER SECOND,
+ * durations in seconds unless a name says `Ms`.
+ */
+
+const TAU = Math.PI * 2;
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 1. Spring parameters
+ *
+ * Designers think in two numbers: how long it takes and how much it bounces.
+ * Physics engines think in mass, stiffness and damping. These convert.
+ * (Same parameterisation as SwiftUI's Spring(duration:bounce:), mass = 1.)
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {number} duration  Perceptual duration in seconds. Not the settle time:
+ *                           a spring has no fixed end, it just gets close.
+ * @param {number} bounce    0 = no overshoot (critically damped). 0.15 = a little,
+ *                           0.3 = clearly bouncy. Above ~0.4 looks like a toy.
+ *                           Negative values over-damp (slower, flatter).
+ */
+function springFromBounce(duration = 0.5, bounce = 0) {
+  const d = Math.max(duration, 0.01);
+  const b = clamp(bounce, -0.99, 0.99);
+  const stiffness = (TAU / d) ** 2;
+  const dampingRatio = b >= 0 ? 1 - b : 1 / (1 + b);
+  const damping = dampingRatio * 2 * Math.sqrt(stiffness);
+  return { mass: 1, stiffness, damping, dampingRatio, duration: d, bounce: b };
+}
+
+/** The other direction: physical parameters → duration / bounce. */
+function springFromPhysical({ mass = 1, stiffness = 100, damping = 10 } = {}) {
+  const dampingRatio = damping / (2 * Math.sqrt(stiffness * mass));
+  const duration = TAU / Math.sqrt(stiffness / mass);
+  const bounce = dampingRatio <= 1 ? 1 - dampingRatio : 1 / dampingRatio - 1;
+  return { mass, stiffness, damping, dampingRatio, duration, bounce };
+}
+
+/**
+ * Named springs. `smooth`, `snappy`, `bouncy` and `interactive` mirror the
+ * SwiftUI presets; the rest are role-based starting points. Tune by feel.
+ */
+const SPRINGS = Object.freeze({
+  micro: springFromBounce(0.2, 0), // press release, toggle thumbs, hover-out
+  swift: springFromBounce(0.3, 0), // menus, popovers, tabs, small state changes
+  smooth: springFromBounce(0.5, 0), // sheets, page-level moves, large surfaces
+  snappy: springFromBounce(0.5, 0.15), // general purpose with a hint of life
+  bouncy: springFromBounce(0.5, 0.3), // playful, rare, small elements only
+  release: springFromBounce(0.4, 0.2), // after a drag or flick: momentum earned it
+  interactive: springFromBounce(0.15, 0.14), // chasing a target that keeps moving
+});
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 2. Closed-form spring solver
+ *
+ * Exact at any t, so frame rate never changes the motion and an interrupted
+ * animation can restart from precisely where (and how fast) it was.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * State of a spring at time t.
+ * @returns {{ value: number, velocity: number }}
+ */
+function springAt(t, { from = 0, to = 1, velocity = 0, spring = SPRINGS.smooth } = {}) {
+  const { mass, stiffness, damping } = spring;
+  const w0 = Math.sqrt(stiffness / mass);
+  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  const x0 = from - to;
+  const v0 = velocity;
+  let x;
+  let v;
+
+  if (zeta < 1 - 1e-6) {
+    const wd = w0 * Math.sqrt(1 - zeta * zeta);
+    const a = zeta * w0;
+    const B = (v0 + a * x0) / wd;
+    const e = Math.exp(-a * t);
+    const cos = Math.cos(wd * t);
+    const sin = Math.sin(wd * t);
+    x = e * (x0 * cos + B * sin);
+    v = e * ((B * wd - a * x0) * cos - (a * B + x0 * wd) * sin);
+  } else if (zeta <= 1 + 1e-6) {
+    const B = v0 + w0 * x0;
+    const e = Math.exp(-w0 * t);
+    x = (x0 + B * t) * e;
+    v = (B - w0 * (x0 + B * t)) * e;
+  } else {
+    const s = Math.sqrt(zeta * zeta - 1);
+    const r1 = -w0 * (zeta - s);
+    const r2 = -w0 * (zeta + s);
+    const c1 = (v0 - r2 * x0) / (r1 - r2);
+    const c2 = x0 - c1;
+    const e1 = Math.exp(r1 * t);
+    const e2 = Math.exp(r2 * t);
+    x = c1 * e1 + c2 * e2;
+    v = c1 * r1 * e1 + c2 * r2 * e2;
+  }
+  return { value: to + x, velocity: v };
+}
+
+/**
+ * Seconds until the spring stays within `restDelta` of the target.
+ * Useful for CSS durations; never gate user input on it.
+ */
+function settleTime({ from = 0, to = 1, velocity = 0, spring = SPRINGS.smooth, restDelta } = {}) {
+  const span = Math.abs(to - from) || 1;
+  const delta = restDelta ?? span * 0.001;
+  const step = 1 / 240;
+  let lastOutside = 0;
+  for (let t = 0; t <= 10; t += step) {
+    const s = springAt(t, { from, to, velocity, spring });
+    if (Math.abs(s.value - to) > delta) lastOutside = t;
+    else if (t - lastOutside > 0.1) break;
+  }
+  return lastOutside + step;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 3. Springs as CSS: bake a spring into a linear() easing
+ *
+ * For motion that has a fixed start and end and never needs a gesture's
+ * velocity. Runs off the main thread, so it stays smooth under load.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @returns {{ easing: string, durationMs: number }}
+ *   e.g. `transition: transform ${durationMs}ms ${easing}`
+ */
+function springToCSS(spring = SPRINGS.smooth, { tolerance = 0.0025 } = {}) {
+  const total = settleTime({ from: 0, to: 1, spring, restDelta: 0.001 });
+  const n = Math.max(24, Math.ceil(total * 120));
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const p = i / n;
+    pts.push([p, springAt(p * total, { from: 0, to: 1, spring }).value]);
+  }
+  pts[pts.length - 1][1] = 1;
+  const kept = simplify(pts, tolerance);
+  const body = kept
+    .map(([p, v], i) => {
+      const val = round(v, 4);
+      if (i === 0 || i === kept.length - 1) return `${val}`;
+      return `${val} ${round(p * 100, 2)}%`;
+    })
+    .join(', ');
+  return { easing: `linear(${body})`, durationMs: Math.round(total * 1000) };
+}
+
+function round(v, places) {
+  const f = 10 ** places;
+  return Math.round(v * f) / f;
+}
+
+/** Ramer–Douglas–Peucker: keep only the points that shape the curve. */
+function simplify(points, tolerance) {
+  if (points.length <= 2) return points;
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const stack = [[0, points.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    const [x1, y1] = points[a];
+    const [x2, y2] = points[b];
+    let worst = 0;
+    let index = -1;
+    for (let i = a + 1; i < b; i++) {
+      const [x, y] = points[i];
+      const onLine = y1 + ((y2 - y1) * (x - x1)) / (x2 - x1 || 1);
+      const d = Math.abs(y - onLine);
+      if (d > worst) {
+        worst = d;
+        index = i;
+      }
+    }
+    if (worst > tolerance && index > 0) {
+      keep[index] = 1;
+      stack.push([a, index], [index, b]);
+    }
+  }
+  return points.filter((_, i) => keep[i]);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 4. Edges and momentum
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Rubber-banding: the further you pull past an edge, the less it follows.
+ * It approaches `dimension` but never reaches it, so it always gives a little.
+ *
+ * @param {number} overshoot   distance past the edge (signed)
+ * @param {number} dimension   size of the view along this axis
+ * @param {number} coefficient 0.55 is the classic scroll-view feel
+ */
+function rubberband(overshoot, dimension, coefficient = 0.55) {
+  if (!(dimension > 0) || overshoot === 0) return 0;
+  const x = Math.abs(overshoot);
+  return Math.sign(overshoot) * (1 - 1 / ((x * coefficient) / dimension + 1)) * dimension;
+}
+
+/** Follow 1:1 inside [min, max]; resist progressively outside it. */
+function rubberbandClamp(value, min, max, dimension = max - min, coefficient = 0.55) {
+  const dim = dimension > 0 ? dimension : 1;
+  if (value < min) return min - rubberband(min - value, dim, coefficient);
+  if (value > max) return max + rubberband(value - max, dim, coefficient);
+  return value;
+}
+
+/** Fraction of velocity kept per millisecond, as scroll views define it. */
+const DECELERATION = Object.freeze({ normal: 0.998, fast: 0.99 });
+
+/**
+ * How far momentum will carry something released at `velocity` (units/s).
+ * Decide where a flick lands from this, not from where the finger let go.
+ */
+function project(velocity, decelerationRate = DECELERATION.normal) {
+  return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate);
+}
+
+/** State of a free glide (inertial scrolling) at time t. */
+function decayAt(t, { from = 0, velocity = 0, decelerationRate = DECELERATION.normal } = {}) {
+  const k = Math.log(decelerationRate) * 1000; // per second, negative
+  const e = Math.exp(k * t);
+  return { value: from + (velocity * (e - 1)) / k, velocity: velocity * e };
+}
+
+/** The value in `points` closest to `value`. */
+function nearest(points, value) {
+  let best = points[0];
+  for (const p of points) if (Math.abs(p - value) < Math.abs(best - value)) best = p;
+  return best;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 5. Velocity tracking
+ *
+ * Release velocity comes from the last ~100ms of movement, not the whole
+ * gesture and not the last two samples (which are noise).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+class VelocityTracker {
+  constructor({ windowMs = 100, staleMs = 60 } = {}) {
+    this.windowMs = windowMs;
+    this.staleMs = staleMs;
+    this.samples = [];
+  }
+
+  reset() {
+    this.samples.length = 0;
+  }
+
+  /** @param {number} value position  @param {number} timeMs timestamp (event.timeStamp) */
+  add(value, timeMs = now()) {
+    const s = this.samples;
+    s.push(value, timeMs);
+    while (s.length > 4 && timeMs - s[1] > this.windowMs) s.splice(0, 2);
+  }
+
+  /**
+   * Units per second. Returns 0 if the pointer rested before lifting,
+   * because a paused finger is a decision to drop, not to throw.
+   */
+  velocity(atMs = now()) {
+    const s = this.samples;
+    if (s.length < 4) return 0;
+    const lastT = s[s.length - 1];
+    if (atMs - lastT > this.staleMs) return 0;
+    const dt = lastT - s[1];
+    if (dt <= 0) return 0;
+    return ((s[s.length - 2] - s[0]) / dt) * 1000;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 6. Animation drivers (interruptible by construction)
+ * ──────────────────────────────────────────────────────────────────────── */
+
+const hasWindow = typeof window !== 'undefined';
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const raf = (fn) => (hasWindow && window.requestAnimationFrame ? window.requestAnimationFrame(fn) : setTimeout(() => fn(now()), 1000 / 60));
+const caf = (id) => (hasWindow && window.cancelAnimationFrame ? window.cancelAnimationFrame(id) : clearTimeout(id));
+
+function prefersReducedMotion() {
+  return hasWindow && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Drive a value with a spring.
+ *
+ *   const a = animate({ from: 0, to: 300, velocity: 1200, onUpdate: v => … });
+ *   a.retarget(0);   // changes its mind mid-flight, keeps its velocity
+ *   a.stop();        // returns { value, velocity } so a drag can take over
+ *
+ * Under prefers-reduced-motion the spring loses its bounce: the element still
+ * arrives where physics says it should, without the overshoot.
+ */
+function animate({
+  from = 0,
+  to = 1,
+  velocity = 0,
+  spring = SPRINGS.smooth,
+  onUpdate = () => {},
+  onComplete = () => {},
+  restDelta = 0.05,
+  restSpeed = 2,
+  respectReducedMotion = true,
+} = {}) {
+  let s = spring;
+  if (respectReducedMotion && prefersReducedMotion() && s.bounce > 0) s = springFromBounce(s.duration, 0);
+
+  let origin = from;
+  let target = to;
+  let v0 = velocity;
+  let t0 = now();
+  let current = { value: from, velocity };
+  let frame = 0;
+  let done = false;
+  let resolve;
+  const finished = new Promise((r) => (resolve = r));
+
+  const tick = () => {
+    if (done) return;
+    const t = (now() - t0) / 1000;
+    current = springAt(t, { from: origin, to: target, velocity: v0, spring: s });
+    const resting = Math.abs(current.value - target) <= restDelta && Math.abs(current.velocity) <= restSpeed;
+    if (resting) {
+      current = { value: target, velocity: 0 };
+      done = true;
+      onUpdate(target, 0);
+      onComplete(target);
+      resolve(true);
+      return;
+    }
+    onUpdate(current.value, current.velocity);
+    frame = raf(tick);
+  };
+  frame = raf(tick);
+
+  const sync = () => {
+    if (!done) current = springAt((now() - t0) / 1000, { from: origin, to: target, velocity: v0, spring: s });
+    return current;
+  };
+
+  return {
+    finished,
+    get value() {
+      return sync().value;
+    },
+    get velocity() {
+      return sync().velocity;
+    },
+    get target() {
+      return target;
+    },
+    get done() {
+      return done;
+    },
+    /** Head somewhere else without losing momentum. */
+    retarget(newTo, { velocity: newVelocity, spring: newSpring } = {}) {
+      const live = sync();
+      origin = live.value;
+      v0 = newVelocity ?? live.velocity;
+      target = newTo;
+      t0 = now();
+      if (newSpring) s = newSpring;
+      if (done) {
+        done = false;
+        frame = raf(tick);
+      }
+      return this;
+    },
+    /** Freeze where it is. Hand the returned state to whatever takes over. */
+    stop() {
+      const live = sync();
+      if (!done) {
+        done = true;
+        caf(frame);
+        resolve(false);
+      }
+      return live;
+    },
+  };
+}
+
+/**
+ * Glide with momentum, then settle. If the glide would leave [min, max] it
+ * hands its remaining velocity to a spring pulling back to the edge, which is
+ * the bounce you feel at the end of a scroll.
+ */
+function decay({
+  from = 0,
+  velocity = 0,
+  decelerationRate = DECELERATION.normal,
+  min = -Infinity,
+  max = Infinity,
+  edgeSpring = SPRINGS.release,
+  onUpdate = () => {},
+  onComplete = () => {},
+  restSpeed = 4,
+} = {}) {
+  const t0 = now();
+  let current = { value: from, velocity };
+  let frame = 0;
+  let done = false;
+  let handoff = null;
+
+  const tick = () => {
+    if (done) return;
+    current = decayAt((now() - t0) / 1000, { from, velocity, decelerationRate });
+    const edge = current.value < min ? min : current.value > max ? max : null;
+    if (edge !== null) {
+      handoff = animate({ from: current.value, to: edge, velocity: current.velocity, spring: edgeSpring, onUpdate, onComplete });
+      return;
+    }
+    onUpdate(current.value, current.velocity);
+    if (Math.abs(current.velocity) < restSpeed) {
+      done = true;
+      onComplete(current.value);
+      return;
+    }
+    frame = raf(tick);
+  };
+  frame = raf(tick);
+
+  return {
+    get value() {
+      return handoff ? handoff.value : current.value;
+    },
+    get velocity() {
+      return handoff ? handoff.velocity : current.velocity;
+    },
+    stop() {
+      if (handoff) return handoff.stop();
+      done = true;
+      caf(frame);
+      return current;
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 7. draggable(): the two-phase gesture in one place
+ *
+ *   Finger down → the element IS the finger. No easing, no spring, 1:1.
+ *   Finger up   → physics finishes the thought, starting at release velocity.
+ *
+ * Handles: grab offset, catch-mid-flight, tap-vs-drag slop, pointer capture,
+ * second-finger protection, rubber-banding, momentum projection, snapping,
+ * and swallowing the click that would otherwise follow a drag.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {HTMLElement} el
+ * @param {object} o
+ * @param {'x'|'y'} [o.axis='y']
+ * @param {[number, number]|(() => [number, number])} [o.bounds]  resting range; outside it rubber-bands.
+ *        Pass a function when the range depends on layout, so it survives a resize.
+ * @param {number[]|(() => number[])|null} [o.snap]  rest only on these values
+ * @param {number} [o.initial=0]
+ * @param {number} [o.slop=4]                px of movement before a press becomes a drag
+ * @param {object} [o.spring]                spring used after release
+ * @param {HTMLElement} [o.handle=el]        element that receives the pointer
+ * @param {(value:number, state:{dragging:boolean, velocity:number})=>void} [o.onUpdate]
+ * @param {(e:{value:number, velocity:number, projected:number, target:number})=>number|void} [o.onRelease]
+ *        return a number to override where it settles
+ * @param {(target:number)=>void} [o.onSettle]
+ */
+function draggable(el, o = {}) {
+  const axis = o.axis ?? 'y';
+  const read = (v, fallback) => (typeof v === 'function' ? v() : v) ?? fallback;
+  const bounds = () => read(o.bounds, [-Infinity, Infinity]);
+  const handle = o.handle ?? el;
+  const slop = o.slop ?? 4;
+  const spring = o.spring ?? SPRINGS.release;
+  const render =
+    o.render ??
+    ((v) => {
+      el.style.transform = axis === 'y' ? `translate3d(0, ${v}px, 0)` : `translate3d(${v}px, 0, 0)`;
+    });
+  const tracker = new VelocityTracker();
+  const coord = (e) => (axis === 'y' ? e.clientY : e.clientX);
+  const dimension = () => {
+    const r = el.getBoundingClientRect();
+    return (axis === 'y' ? r.height : r.width) || 1;
+  };
+
+  let value = o.initial ?? 0;
+  let anim = null;
+  let pointerId = null;
+  let dragging = false;
+  let caught = false;
+  let startPointer = 0;
+  let startValue = 0;
+  let suppressClick = false;
+
+  const emit = (v, state) => {
+    value = v;
+    render(v);
+    o.onUpdate?.(v, state);
+  };
+  emit(value, { dragging: false, velocity: 0 });
+
+  const animateTo = (target, { velocity = 0, spring: sp = spring } = {}) => {
+    anim?.stop();
+    anim = animate({
+      from: value,
+      to: target,
+      velocity,
+      spring: sp,
+      onUpdate: (v, vel) => emit(v, { dragging: false, velocity: vel }),
+      onComplete: (t) => o.onSettle?.(t),
+    });
+    return anim;
+  };
+
+  const onDown = (e) => {
+    if (pointerId !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    pointerId = e.pointerId;
+    // Catch it mid-flight: whatever it was doing, it stops being told what to do.
+    caught = !!anim && !anim.done;
+    if (caught) value = anim.stop().value;
+    dragging = false;
+    startPointer = coord(e);
+    startValue = value;
+    tracker.reset();
+    tracker.add(coord(e), e.timeStamp);
+  };
+
+  const onMove = (e) => {
+    if (e.pointerId !== pointerId) return;
+    const p = coord(e);
+    if (!dragging) {
+      if (Math.abs(p - startPointer) < slop) return;
+      dragging = true;
+      startPointer = p; // re-base so crossing the slop doesn't jump
+      startValue = value;
+      try {
+        handle.setPointerCapture(pointerId);
+      } catch {}
+      o.onStart?.();
+    }
+    tracker.add(p, e.timeStamp);
+    const raw = startValue + (p - startPointer);
+    const [min, max] = bounds();
+    emit(rubberbandClamp(raw, min, max, dimension()), { dragging: true, velocity: tracker.velocity(e.timeStamp) });
+  };
+
+  const onUp = (e) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    if (!dragging) {
+      // Caught mid-flight and let go without moving: don't leave it stranded between stops.
+      if (caught) settle(0);
+      caught = false;
+      return;
+    }
+    dragging = false;
+    caught = false;
+    suppressClick = true;
+    setTimeout(() => (suppressClick = false), 0);
+    settle(tracker.velocity(e.timeStamp));
+  };
+
+  const settle = (velocity) => {
+    const projected = value + project(velocity);
+    const snap = read(o.snap, null);
+    const [min, max] = bounds();
+    let target = snap?.length ? nearest(snap, projected) : clamp(projected, min, max);
+    const override = o.onRelease?.({ value, velocity, projected, target });
+    if (typeof override === 'number') target = override;
+    animateTo(target, { velocity });
+  };
+
+  const onClick = (e) => {
+    if (!suppressClick) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  handle.style.touchAction = o.touchAction ?? (axis === 'y' ? 'pan-x' : 'pan-y');
+  handle.addEventListener('pointerdown', onDown);
+  handle.addEventListener('pointermove', onMove);
+  handle.addEventListener('pointerup', onUp);
+  handle.addEventListener('pointercancel', onUp);
+  handle.addEventListener('click', onClick, true);
+
+  return {
+    get value() {
+      return value;
+    },
+    get dragging() {
+      return dragging;
+    },
+    /** Move programmatically (a button press): no velocity, so no bounce. */
+    animateTo,
+    set(v) {
+      anim?.stop();
+      emit(v, { dragging: false, velocity: 0 });
+    },
+    destroy() {
+      anim?.stop();
+      handle.removeEventListener('pointerdown', onDown);
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+      handle.removeEventListener('click', onClick, true);
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 8. Deciding on intent, not position
+ *
+ * A gesture ends where the finger stopped; the person meant where it was
+ * going. Commit on the projection.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Where a slider/swipe would be a moment after release, as a 0–1 fraction of
+ * its track:  (distance + lookahead × speed) ÷ track
+ *
+ * Compare the result against a commit threshold. A slow, deliberate drag has
+ * to physically reach it; a confident flick gets there on momentum. Raise the
+ * threshold for consequential actions (≈0.85 for "power off"), lower it for
+ * harmless ones (≈0.5).
+ */
+function projectedProgress(distance, velocity, track, lookahead = 0.3) {
+  if (!(track > 0)) return 0;
+  return (distance + lookahead * velocity) / track;
+}
+
+/**
+ * A threshold that learns from hesitation. While `dwelling` is true it moves
+ * a fraction of the way toward `ceiling` on every update; otherwise it falls
+ * back toward `floor`. Use it when one gesture has two meanings separated by
+ * a pause (flick = go home, pause = show switcher): the longer someone
+ * lingers, the more clearly they mean the second, so the easier it gets.
+ */
+function adaptiveThreshold({ floor = 51, ceiling = 134, rate = 0.2 } = {}) {
+  let value = floor;
+  return {
+    get value() {
+      return value;
+    },
+    update(dwelling) {
+      value += ((dwelling ? ceiling : floor) - value) * rate;
+      return value;
+    },
+    reset() {
+      value = floor;
+    },
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 9. Calm readouts
+ *
+ * Raw measurements are noisy: they jitter, dip and recover. A number on
+ * screen that does the same reads as a broken product. Filter what is
+ * displayed so it moves in small, orderly steps, and (where the truth only
+ * goes one way) never backtracks.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/**
+ * @param {object} o
+ * @param {number} [o.maxChange=1]      largest step the displayed value may take
+ * @param {number} [o.intervalMs=1000]  at most one step per interval
+ * @param {'down'|'up'|null} [o.monotonic=null]  refuse to move the other way
+ * @returns {(raw:number, nowMs?:number)=>number} feed it raw values, show its output
+ */
+function displayFilter({ maxChange = 1, intervalMs = 1000, monotonic = null } = {}) {
+  let shown;
+  let lastStep = -Infinity;
+  return (raw, t = now()) => {
+    if (shown === undefined) {
+      shown = raw;
+      lastStep = t;
+      return shown;
+    }
+    if (t - lastStep < intervalMs) return shown;
+    let delta = clamp(raw - shown, -maxChange, maxChange);
+    if (monotonic === 'down' && delta > 0) delta = 0;
+    if (monotonic === 'up' && delta < 0) delta = 0;
+    if (delta !== 0) {
+      shown += delta;
+      lastStep = t;
+    }
+    return shown;
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * 10. Idle motion that looks alive: jiggle
+ *
+ * One looping animation on every element looks like a machine, because
+ * everything moves in step. Life comes from three things:
+ *   1. several independent motions (x, y, tilt) on slightly different clocks,
+ *      so the combination takes many minutes to repeat;
+ *   2. a random starting point per element, so no two are ever in sync;
+ *   3. tilt divided by the element's size, so a big tile moves its edges
+ *      about as far as a small one instead of swinging wildly.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+/** Half-periods in ms. Close to one another, deliberately not equal. */
+const JIGGLE = Object.freeze({ xMs: 134, yMs: 142, tiltMs: 128, shift: 0.4, tiltDeg: 1.72 });
+
+/**
+ * Start jiggling an element (edit mode, "something here can be rearranged").
+ * Runs on the compositor via the Web Animations API.
+ *
+ * @param {Element} el
+ * @param {object} [o]
+ * @param {number} [o.size=1]      size in grid units; tilt is divided by it
+ * @param {number} [o.amount=1]    overall intensity
+ * @returns {() => void} stop
+ */
+function jiggle(el, { size = 1, amount = 1 } = {}) {
+  if (typeof el?.animate !== 'function' || prefersReducedMotion()) return () => {};
+  const phase = () => -Math.random() * 1000; // negative delay = start mid-cycle
+  const base = { direction: 'alternate', iterations: Infinity, easing: 'ease-in-out', composite: 'add' };
+  const shift = JIGGLE.shift * amount;
+  const tilt = (JIGGLE.tiltDeg * amount) / Math.max(size, 1);
+  const running = [
+    el.animate({ translate: [`${-shift}px 0`, `${shift}px 0`] }, { ...base, duration: JIGGLE.xMs, delay: phase() }),
+    el.animate({ translate: [`0 ${-shift}px`, `0 ${shift}px`] }, { ...base, duration: JIGGLE.yMs, delay: phase() }),
+    el.animate({ rotate: [`${-tilt}deg`, `${tilt}deg`] }, { ...base, duration: JIGGLE.tiltMs, delay: phase() }),
+  ];
+  return () => running.forEach((a) => a.cancel());
+}
+
+return { springFromBounce, springFromPhysical, SPRINGS, springAt, settleTime, springToCSS, rubberband, rubberbandClamp, DECELERATION, project, decayAt, nearest, VelocityTracker, prefersReducedMotion, animate, decay, draggable, projectedProgress, adaptiveThreshold, displayFilter, JIGGLE, jiggle };
+})();
+      const Feedback = (() => {
+/**
+ * second-nature · feedback.js
+ *
+ * One vocabulary of feedback, three senses.
+ *
+ *   feedback.play('selection')   // a detent: picker tick, segment change
+ *   feedback.play('light')       // impact: a small thing lands
+ *   feedback.play('success')     // notification: a task finished well
+ *
+ * Haptics play where the platform exposes them: the Vibration API, which as of
+ * December 2026 is in Chromium browsers only (Chrome, Edge, Opera, Samsung
+ * Internet; in practice Android phones). Firefox removed it in version 129 and
+ * Safari never shipped it, so on iOS and in Firefox the same call falls
+ * back to sound if you have enabled it, and the visual response you built
+ * carries the rest. Sound is OFF by default: a web page that makes noise
+ * uninvited has broken trust before it has earned any.
+ *
+ * The names follow Apple's feedback generators so one design language maps
+ * across platforms:
+ *   selection                       → UISelectionFeedbackGenerator
+ *   light · medium · heavy · soft · rigid → UIImpactFeedbackGenerator
+ *   success · warning · error       → UINotificationFeedbackGenerator
+ */
+
+/** vibrate: ms or [on, off, on…]. tone: [frequency Hz, duration s, gain 0–1, delay s][] */
+const VOCABULARY = {
+  selection: { vibrate: 6, tones: [[1800, 0.012, 0.35, 0]] },
+  light: { vibrate: 10, tones: [[1250, 0.018, 0.45, 0]] },
+  medium: { vibrate: 16, tones: [[880, 0.026, 0.6, 0]] },
+  heavy: { vibrate: 28, tones: [[520, 0.04, 0.8, 0]] },
+  soft: { vibrate: 14, tones: [[620, 0.05, 0.4, 0]] },
+  rigid: { vibrate: 8, tones: [[2200, 0.01, 0.55, 0]] },
+  success: {
+    vibrate: [10, 70, 18],
+    tones: [
+      [880, 0.07, 0.5, 0],
+      [1320, 0.11, 0.5, 0.085],
+    ],
+  },
+  warning: {
+    vibrate: [16, 110, 16],
+    tones: [
+      [740, 0.08, 0.5, 0],
+      [740, 0.08, 0.5, 0.13],
+    ],
+  },
+  error: {
+    vibrate: [24, 60, 24, 60, 32],
+    tones: [
+      [520, 0.07, 0.6, 0],
+      [390, 0.14, 0.6, 0.09],
+    ],
+  },
+};
+
+function createFeedback(options = {}) {
+  const config = { haptics: true, sound: false, volume: 0.5, minIntervalMs: 28, ...options };
+  let ctx = null;
+  let lastAt = 0;
+
+  const audio = () => {
+    if (typeof window === 'undefined') return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) ctx = new AC({ latencyHint: 'interactive' });
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  };
+
+  const tone = (ac, [frequency, duration, gain, delay]) => {
+    const t = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const amp = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(frequency, t);
+    // A click, not a beep: instant attack, exponential fall, slight pitch drop.
+    osc.frequency.exponentialRampToValueAtTime(frequency * 0.86, t + duration);
+    const peak = Math.max(0.0001, gain * config.volume * 0.12);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(peak, t + 0.002);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(amp).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  };
+
+  return {
+    /** Names you can play. */
+    types: Object.keys(VOCABULARY),
+
+    configure(next) {
+      Object.assign(config, next);
+      return this;
+    },
+
+    get config() {
+      return { ...config };
+    },
+
+    /**
+     * Fire on the frame the visual change happens, from inside the user's
+     * gesture handler: late feedback reads as a different event.
+     */
+    play(type = 'light') {
+      const entry = VOCABULARY[type];
+      if (!entry) return false;
+
+      // Rapid ticks blur into a buzz; drop the ones nobody could tell apart.
+      const t = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (t - lastAt < config.minIntervalMs) return false;
+      lastAt = t;
+
+      let played = false;
+      // Browsers only allow vibration after the person has interacted with the page.
+      const active = typeof navigator !== 'undefined' && (navigator.userActivation ? navigator.userActivation.hasBeenActive : true);
+      if (config.haptics && active && typeof navigator.vibrate === 'function') {
+        try {
+          played = navigator.vibrate(entry.vibrate) || played;
+        } catch {}
+      }
+      if (config.sound) {
+        const ac = audio();
+        if (ac) {
+          for (const spec of entry.tones) tone(ac, spec);
+          played = true;
+        }
+      }
+      return played;
+    },
+  };
+}
+
+/** A shared instance for the common case. */
+const feedback = createFeedback();
+
+/**
+ * Controller rumble for games and TV interfaces (Gamepad API).
+ * `weak` is the high-frequency motor (texture, UI ticks), `strong` the
+ * low-frequency one (impacts). Keep UI rumble short and weak; save strong for
+ * things that would be heavy in the world.
+ */
+function rumble(gamepad, { durationMs = 30, weak = 0.4, strong = 0 } = {}) {
+  const actuator = gamepad?.vibrationActuator;
+  if (!actuator?.playEffect) return Promise.resolve(false);
+  return actuator
+    .playEffect('dual-rumble', { duration: durationMs, weakMagnitude: weak, strongMagnitude: strong })
+    .then(() => true)
+    .catch(() => false);
+}
+
+return { createFeedback, feedback, rumble };
+})();
+      const Tactile = (() => {
+/**
+ * second-nature · tactile.js
+ *
+ * Controls people enjoy operating: the ones with detents, weight and a clean stop.
+ * Built on physics.js and feedback.js. Zero other dependencies.
+ *
+ *   pressable(el)                       a press that sinks on the way down and springs back
+ *   dial(el, { min, max, step })        a rotary knob with detents you can feel
+ *   scrubber(el, { min, max, step })    drag left and right on a number to change it
+ *   holdToConfirm(el, { onConfirm })    a consequential action that asks for a second of intent
+ *   magnetic(el)                        a target that leans toward a nearby pointer
+ *   tilt(el)                            a surface that turns to face the pointer, with a moving highlight
+ *   secret(KONAMI, fn)                  a key sequence for an easter egg
+ *
+ * Every one of them:
+ *   - works from the keyboard and announces itself to assistive technology
+ *   - keeps working, without travel or overshoot, under prefers-reduced-motion
+ *   - plays haptics and sound through feedback.js, so one switch silences them all
+ *   - returns { destroy() } and leaves the element as it found it
+ *
+ * What makes a control satisfying is not decoration. It is: an answer on the way down,
+ * 1:1 tracking while held, discrete steps you can count, and an ending that is unmistakable.
+ * See references/delight.md.
+ */
+
+const { animate, SPRINGS, prefersReducedMotion, rubberbandClamp } = Physics;
+const { feedback: defaultFeedback } = Feedback;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const finePointer = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* ── Pure helpers (no DOM; tested in tests/tactile.test.mjs) ─────────────── */
+
+/** Snap a value to the nearest step, measured from `origin`. Avoids 0.30000000000000004. */
+function snapTo(value, step, origin = 0) {
+  if (!step) return value;
+  const n = Math.round((value - origin) / step);
+  const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 2);
+  return Number((origin + n * step).toFixed(decimals));
+}
+
+/** How many detents lie between two values. Drives one tick per step, however fast the hand moves. */
+function detentsCrossed(previous, next, step, origin = 0) {
+  if (!step) return 0;
+  return Math.abs(Math.round((next - origin) / step) - Math.round((previous - origin) / step));
+}
+
+/** The angle in degrees of a point around a centre, 0 at twelve o'clock, clockwise positive, −180…180. */
+function angleAt(x, y, cx, cy) {
+  return (Math.atan2(x - cx, cy - y) * 180) / Math.PI;
+}
+
+/** The shortest signed turn from one angle to another, so crossing ±180° does not jump. */
+function angleDelta(from, to) {
+  return ((((to - from) % 360) + 540) % 360) - 180;
+}
+
+/**
+ * A matcher for a sequence of keys. Feed it each key; it returns true on the key that
+ * completes the sequence. A wrong key restarts it (and may itself be the first key).
+ */
+function sequenceMatcher(sequence) {
+  let i = 0;
+  const norm = (k) => (k.length === 1 ? k.toLowerCase() : k);
+  return (key) => {
+    const k = norm(key);
+    if (k === norm(sequence[i])) i += 1;
+    else i = k === norm(sequence[0]) ? 1 : 0;
+    if (i === sequence.length) {
+      i = 0;
+      return true;
+    }
+    return false;
+  };
+}
+
+const KONAMI = Object.freeze([
+  'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a',
+]);
+
+/* ── pressable ───────────────────────────────────────────────────────────── */
+
+/**
+ * The basic unit of feeling. Down: scale to `depth` in about 100 ms. Up: spring back.
+ * The answer comes on the press, not on the click, so the control feels held.
+ * Prefer CSS :active where it is enough; use this when you need the spring on release,
+ * or a press that follows the finger off the element and cancels.
+ */
+function pressable(el, { depth = 0.97, feedback = defaultFeedback, haptic = null } = {}) {
+  let anim = null;
+  let scale = 1;
+  const apply = (v) => {
+    scale = v;
+    el.style.scale = String(v);
+  };
+  const to = (target, spring) => {
+    const from = anim ? anim.stop() : { value: scale, velocity: 0 };
+    anim = animate({ from: from.value, to: target, velocity: from.velocity, spring, onUpdate: apply });
+  };
+  const down = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (haptic) feedback.play(haptic);
+    to(prefersReducedMotion() ? 1 : depth, SPRINGS.micro);
+  };
+  const up = () => to(1, SPRINGS.release);
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointerleave', up);
+  el.addEventListener('pointercancel', up);
+  return {
+    destroy() {
+      anim?.stop();
+      el.style.scale = '';
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointerleave', up);
+      el.removeEventListener('pointercancel', up);
+    },
+  };
+}
+
+/* ── dial ────────────────────────────────────────────────────────────────── */
+
+/**
+ * A rotary knob. Drag around it; it turns with the hand and ticks at each detent.
+ *
+ *   dial(el, { min: 0, max: 10, step: 1, value: 3, onChange: v => … })
+ *
+ * `el` is the knob itself: it is rotated with CSS `rotate`, so draw a pointer mark on it.
+ * `sweep` is how many degrees the whole range covers (270 is a volume knob; 360·n for multi-turn).
+ * Turning past either end rubber-bands and springs back, so the limit is felt, not just hit.
+ * Keyboard: arrows step, Page Up/Down step by ten, Home/End jump to the ends.
+ */
+function dial(el, {
+  min = 0, max = 100, step = 1, value = min, sweep = 270, label,
+  onChange = () => {}, onCommit = () => {}, format = (v) => String(v), feedback = defaultFeedback,
+} = {}) {
+  const perUnit = sweep / (max - min);
+  const start = -sweep / 2;
+  let current = clamp(snapTo(value, step, min), min, max);
+  let raw = current; // unsnapped, may exceed the range while dragging
+  let anim = null;
+  let lastAngle = 0;
+  let dragging = false;
+
+  const render = (v) => {
+    el.style.rotate = `${start + (v - min) * perUnit}deg`;
+  };
+  const announce = () => {
+    el.setAttribute('aria-valuenow', String(current));
+    el.setAttribute('aria-valuetext', format(current));
+  };
+  const set = (next, { tick = true, commit = false } = {}) => {
+    const snapped = clamp(snapTo(next, step, min), min, max);
+    if (snapped !== current) {
+      const n = detentsCrossed(current, snapped, step, min);
+      current = snapped;
+      announce();
+      // One tick per detent crossed, capped: a fast spin should purr, not machine-gun.
+      if (tick) for (let i = 0; i < Math.min(n, 3); i++) feedback.play(current === min || current === max ? 'rigid' : 'selection');
+      onChange(current);
+    }
+    if (commit) onCommit(current);
+  };
+
+  el.setAttribute('role', 'slider');
+  el.setAttribute('tabindex', el.getAttribute('tabindex') ?? '0');
+  el.setAttribute('aria-valuemin', String(min));
+  el.setAttribute('aria-valuemax', String(max));
+  if (label) el.setAttribute('aria-label', label);
+  el.style.touchAction = 'none';
+  render(current);
+  announce();
+
+  const centre = () => {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  const down = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    anim?.stop();
+    dragging = true;
+    raw = current;
+    lastAngle = angleAt(e.clientX, e.clientY, ...centre());
+    el.setPointerCapture?.(e.pointerId);
+    el.dataset.dragging = '';
+  };
+  const move = (e) => {
+    if (!dragging) return;
+    const a = angleAt(e.clientX, e.clientY, ...centre());
+    raw += angleDelta(lastAngle, a) / perUnit;
+    lastAngle = a;
+    // The knob follows the hand exactly between detents and resists past the ends.
+    render(rubberbandClamp(raw, min, max, (max - min) * 0.5));
+    set(raw);
+  };
+  const up = () => {
+    if (!dragging) return;
+    dragging = false;
+    delete el.dataset.dragging;
+    const from = rubberbandClamp(raw, min, max, (max - min) * 0.5);
+    // Settle into the detent. A little bounce, because the hand supplied the energy.
+    anim = animate({ from, to: current, spring: SPRINGS.release, onUpdate: render });
+    onCommit(current);
+  };
+  const key = (e) => {
+    const big = Math.max(step, (max - min) / 10);
+    const moves = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: big, PageDown: -big };
+    let next = null;
+    if (e.key in moves) next = current + moves[e.key];
+    else if (e.key === 'Home') next = min;
+    else if (e.key === 'End') next = max;
+    if (next === null) return;
+    e.preventDefault();
+    set(next, { commit: true });
+    anim?.stop();
+    anim = animate({ from: parseFloat(el.style.rotate) / perUnit - start / perUnit + min || current, to: current, spring: SPRINGS.swift, onUpdate: render });
+  };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('keydown', key);
+
+  return {
+    get value() { return current; },
+    set(v) { set(v, { tick: false }); render(current); },
+    destroy() {
+      anim?.stop();
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('keydown', key);
+    },
+  };
+}
+
+/* ── scrubber ────────────────────────────────────────────────────────────── */
+
+/**
+ * A number you can drag. Press on the value and pull sideways: it changes with the hand,
+ * one tick per step. Hold Shift for ten times the step, Alt for a tenth.
+ * A plain click (no movement) is left alone, so the element can still be an editable field.
+ *
+ *   scrubber(el, { min: 0, max: 100, step: 1, value: 20, pixelsPerStep: 6, onChange })
+ *
+ * The element's text is the value unless you pass `render`. Use tabular figures on it
+ * (font-variant-numeric: tabular-nums) or the layout will twitch as digits change width.
+ */
+function scrubber(el, {
+  min = -Infinity, max = Infinity, step = 1, value = 0, pixelsPerStep = 6, slop = 3, label,
+  format = (v) => String(v), render = (v) => { el.textContent = format(v); },
+  onChange = () => {}, onCommit = () => {}, feedback = defaultFeedback,
+} = {}) {
+  let current = clamp(value, min, max);
+  let startX = 0;
+  let startValue = current;
+  let active = false;
+  let moved = false;
+
+  const set = (next, tick = true) => {
+    const v = clamp(snapTo(next, step), min, max);
+    if (v === current) return;
+    if (tick) feedback.play(v === min || v === max ? 'rigid' : 'selection');
+    current = v;
+    el.setAttribute('aria-valuenow', String(v));
+    el.setAttribute('aria-valuetext', format(v));
+    render(v);
+    onChange(v);
+  };
+
+  el.setAttribute('role', 'spinbutton');
+  el.setAttribute('tabindex', el.getAttribute('tabindex') ?? '0');
+  if (Number.isFinite(min)) el.setAttribute('aria-valuemin', String(min));
+  if (Number.isFinite(max)) el.setAttribute('aria-valuemax', String(max));
+  if (label) el.setAttribute('aria-label', label);
+  el.setAttribute('aria-valuenow', String(current));
+  el.style.touchAction = 'pan-y';
+  el.style.cursor = 'ew-resize';
+  render(current);
+
+  const down = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    active = true;
+    moved = false;
+    startX = e.clientX;
+    startValue = current;
+    el.setPointerCapture?.(e.pointerId);
+  };
+  const move = (e) => {
+    if (!active) return;
+    const dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) < slop) return;
+    if (!moved) {
+      moved = true;
+      startX = e.clientX - Math.sign(dx) * slop; // no jump when the slop is crossed
+      el.dataset.scrubbing = '';
+    }
+    const scale = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
+    set(startValue + ((e.clientX - startX) / pixelsPerStep) * step * scale);
+  };
+  const up = (e) => {
+    if (!active) return;
+    active = false;
+    delete el.dataset.scrubbing;
+    if (moved) {
+      onCommit(current);
+      // The pointer-up that ends a scrub must not also count as a click.
+      const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      el.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener('click', swallow, { capture: true }), 0);
+    }
+    el.releasePointerCapture?.(e.pointerId);
+  };
+  const key = (e) => {
+    const scale = e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
+    const moves = { ArrowUp: step, ArrowRight: step, ArrowDown: -step, ArrowLeft: -step, PageUp: step * 10, PageDown: -step * 10 };
+    if (e.key in moves) {
+      e.preventDefault();
+      set(current + moves[e.key] * scale);
+      onCommit(current);
+    } else if (e.key === 'Home' && Number.isFinite(min)) {
+      e.preventDefault(); set(min); onCommit(current);
+    } else if (e.key === 'End' && Number.isFinite(max)) {
+      e.preventDefault(); set(max); onCommit(current);
+    }
+  };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('keydown', key);
+
+  return {
+    get value() { return current; },
+    set(v) { set(v, false); },
+    destroy() {
+      el.style.cursor = '';
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('keydown', key);
+    },
+  };
+}
+
+/* ── holdToConfirm ───────────────────────────────────────────────────────── */
+
+/**
+ * For the action that cannot be undone. The person holds; a fill advances at a constant
+ * rate (linear, because it represents time itself); letting go early springs it back to
+ * nothing; completing it lands with a heavier haptic. It replaces "Are you sure?" with
+ * one deliberate, cancellable gesture.
+ *
+ *   holdToConfirm(button, { duration: 900, onConfirm })
+ *
+ * Progress is exposed as the custom property --hold (0…1) on the element: draw the fill
+ * with it (`scale: var(--hold) 1`, a conic-gradient, a stroke-dashoffset).
+ * Keyboard: hold Space or Enter. A quick press does nothing and the hint says why:
+ * supply `onHint` to show "Hold to delete".
+ */
+function holdToConfirm(el, {
+  duration = 900, onConfirm = () => {}, onHint = () => {}, onProgress = () => {}, feedback = defaultFeedback,
+} = {}) {
+  let startedAt = 0;
+  let frame = 0;
+  let holding = false;
+  let anim = null;
+  let progress = 0;
+  let ticks = 0;
+
+  const paint = (p) => {
+    progress = p;
+    el.style.setProperty('--hold', p.toFixed(4));
+    onProgress(p);
+  };
+  const tick = () => {
+    if (!holding) return;
+    const p = clamp((performance.now() - startedAt) / duration, 0, 1);
+    paint(p);
+    // A quickening pulse: three ticks on the way, so progress is felt as well as seen.
+    const due = Math.floor(p * 4);
+    if (due > ticks && due < 4) { ticks = due; feedback.play('light'); }
+    if (p >= 1) {
+      holding = false;
+      delete el.dataset.holding;
+      el.dataset.confirmed = '';
+      feedback.play('success');
+      onConfirm();
+      return;
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  const begin = () => {
+    if (holding || el.disabled) return;
+    anim?.stop();
+    delete el.dataset.confirmed;
+    holding = true;
+    ticks = 0;
+    startedAt = performance.now() - progress * duration;
+    el.dataset.holding = '';
+    frame = requestAnimationFrame(tick);
+  };
+  const cancel = () => {
+    if (!holding) return;
+    holding = false;
+    cancelAnimationFrame(frame);
+    delete el.dataset.holding;
+    if (progress < 0.25) onHint();
+    anim = animate({ from: progress, to: 0, spring: SPRINGS.swift, restDelta: 0.002, restSpeed: 0.01, onUpdate: paint });
+  };
+  const keyDown = (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(); } };
+  const keyUp = (e) => { if (e.key === ' ' || e.key === 'Enter') cancel(); };
+  const block = (e) => e.preventDefault(); // long-press must not open a context menu on touch
+
+  paint(0);
+  el.addEventListener('pointerdown', begin);
+  el.addEventListener('pointerup', cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('keydown', keyDown);
+  el.addEventListener('keyup', keyUp);
+  el.addEventListener('blur', cancel);
+  el.addEventListener('contextmenu', block);
+
+  return {
+    reset() { anim?.stop(); delete el.dataset.confirmed; paint(0); },
+    destroy() {
+      cancelAnimationFrame(frame);
+      anim?.stop();
+      el.style.removeProperty('--hold');
+      el.removeEventListener('pointerdown', begin);
+      el.removeEventListener('pointerup', cancel);
+      el.removeEventListener('pointerleave', cancel);
+      el.removeEventListener('pointercancel', cancel);
+      el.removeEventListener('keydown', keyDown);
+      el.removeEventListener('keyup', keyUp);
+      el.removeEventListener('blur', cancel);
+      el.removeEventListener('contextmenu', block);
+    },
+  };
+}
+
+/* ── magnetic ────────────────────────────────────────────────────────────── */
+
+/**
+ * The element leans toward a pointer that comes near, and springs home when it leaves.
+ * It makes a target easier to hit (it meets the hand part-way) and gives the cursor
+ * something to play with. Pointer devices only; it does nothing on touch or under
+ * reduced motion. Keep `strength` low: past about 0.35 the target runs away from clicks.
+ *
+ *   magnetic(button, { strength: 0.25, radius: 90 })
+ */
+function magnetic(el, { strength = 0.25, radius = 90, spring = SPRINGS.release } = {}) {
+  if (!finePointer() || prefersReducedMotion()) return { destroy() {} };
+  let x = 0;
+  let y = 0;
+  let ax = null;
+  let ay = null;
+  const apply = () => { el.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; };
+  const home = () => {
+    ax?.stop(); ay?.stop();
+    ax = animate({ from: x, to: 0, spring, onUpdate: (v) => { x = v; apply(); } });
+    ay = animate({ from: y, to: 0, spring, onUpdate: (v) => { y = v; apply(); } });
+  };
+  let near = false;
+  const move = (e) => {
+    const r = el.getBoundingClientRect();
+    // Measure from where the element rests, not where it has been pulled to.
+    const cx = r.left + r.width / 2 - x;
+    const cy = r.top + r.height / 2 - y;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const reach = Math.max(r.width, r.height) / 2 + radius;
+    const d = Math.hypot(dx, dy);
+    if (d < reach) {
+      near = true;
+      ax?.stop(); ay?.stop();
+      const pull = strength * (1 - d / reach) ** 0.6;
+      x = dx * pull;
+      y = dy * pull;
+      apply();
+    } else if (near) {
+      near = false;
+      home();
+    }
+  };
+  window.addEventListener('pointermove', move, { passive: true });
+  return {
+    destroy() {
+      window.removeEventListener('pointermove', move);
+      ax?.stop(); ay?.stop();
+      el.style.translate = '';
+    },
+  };
+}
+
+/* ── tilt ────────────────────────────────────────────────────────────────── */
+
+/**
+ * A card that turns a few degrees to face the pointer, with a highlight that moves
+ * across it as a real glossy surface would. For one hero object, not for a grid of them.
+ * Exposes --tilt-x and --tilt-y (0…1 across the element) for a highlight gradient:
+ *   background: radial-gradient(circle at calc(var(--tilt-x) * 100%) calc(var(--tilt-y) * 100%), #fff3, transparent 60%);
+ * Pointer devices only. The parent needs `perspective: 800px` (or so).
+ */
+function tilt(el, { max = 8, spring = SPRINGS.smooth } = {}) {
+  if (!finePointer() || prefersReducedMotion()) return { destroy() {} };
+  let rx = 0;
+  let ry = 0;
+  let ax = null;
+  let ay = null;
+  const apply = () => { el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`; };
+  const go = (tx, ty) => {
+    const fx = ax ? ax.stop() : { value: rx, velocity: 0 };
+    const fy = ay ? ay.stop() : { value: ry, velocity: 0 };
+    ax = animate({ from: fx.value, to: tx, velocity: fx.velocity, spring, onUpdate: (v) => { rx = v; apply(); } });
+    ay = animate({ from: fy.value, to: ty, velocity: fy.velocity, spring, onUpdate: (v) => { ry = v; apply(); } });
+  };
+  const move = (e) => {
+    const r = el.getBoundingClientRect();
+    const px = clamp((e.clientX - r.left) / r.width, 0, 1);
+    const py = clamp((e.clientY - r.top) / r.height, 0, 1);
+    el.style.setProperty('--tilt-x', px.toFixed(3));
+    el.style.setProperty('--tilt-y', py.toFixed(3));
+    go((0.5 - py) * 2 * max, (px - 0.5) * 2 * max);
+  };
+  const leave = () => go(0, 0);
+  el.addEventListener('pointermove', move, { passive: true });
+  el.addEventListener('pointerleave', leave);
+  return {
+    destroy() {
+      ax?.stop(); ay?.stop();
+      el.style.transform = '';
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', leave);
+    },
+  };
+}
+
+/* ── secret ──────────────────────────────────────────────────────────────── */
+
+/**
+ * Run something when a key sequence is typed. For easter eggs: a reward for the curious
+ * that nobody needs and nobody is blocked by. Ignores keys typed into fields.
+ * Load whatever the egg shows inside `fn` (a dynamic import), so it costs nothing until found.
+ *
+ *   secret(KONAMI, () => import('./confetti.js').then(m => m.fire()))
+ */
+function secret(sequence, fn, { target = typeof window !== 'undefined' ? window : null } = {}) {
+  if (!target) return { destroy() {} };
+  const match = sequenceMatcher(sequence);
+  const onKey = (e) => {
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (match(e.key)) fn(e);
+  };
+  target.addEventListener('keydown', onKey);
+  return { destroy() { target.removeEventListener('keydown', onKey); } };
+}
+
+return { snapTo, detentsCrossed, angleAt, angleDelta, sequenceMatcher, KONAMI, pressable, dial, scrubber, holdToConfirm, magnetic, tilt, secret };
+})();
+      const Fidget = (() => {
+/**
+ * second-nature · fidget.js
+ *
+ * Things people pick up and play with: a wheel that spins, a slider with steps you can feel,
+ * a tether you can pull, bubbles that pop, a row that slides aside, a list you can rearrange.
+ * Built on physics.js, feedback.js and the angle helpers in tactile.js. Zero other dependencies.
+ *
+ *   spinnable(el, { detents, friction })      a wheel with angular momentum: drag, flick, catch
+ *   detentSlider(el, { min, max, step })      a slider whose thumb is drawn into each step
+ *   elastic(el, { threshold, onTrigger })     pull it any way; it resists, then springs home
+ *   popGrid(container, { count, columns })    toggles that pop; slide a finger to paint a run
+ *   swipeAction(row, { onPrimary })           a row that slides aside to uncover its actions
+ *   reorderable(list, { onReorder })          drag to rearrange; neighbours part to make room
+ *
+ * Every one of them:
+ *   - works with pointer, touch and keyboard, and sets the role and ARIA state it needs
+ *   - keeps working, without travel or overshoot, under prefers-reduced-motion
+ *   - plays haptics and sound through feedback.js, so one switch silences them all
+ *   - returns { …, destroy() } and leaves the element as it found it
+ *
+ * These are for play, for signature moments and for controls used often. They reward an action
+ * someone chose: none of them keeps a score, a streak or a reason to come back.
+ * Every constant here is a starting point (estimate). Friction, capture radius and spring feel
+ * cannot be judged from code: tune them by hand, on a real device. See references/delight.md.
+ */
+
+const {
+  animate, SPRINGS, springFromBounce, prefersReducedMotion, rubberband, rubberbandClamp, projectedProgress, VelocityTracker,
+} = Physics;
+const { feedback: defaultFeedback } = Feedback;
+const { angleAt, angleDelta, snapTo, detentsCrossed } = Tactile;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const now = () => performance.now();
+const primaryButton = (e) => e.button === undefined || e.button === 0;
+const NATIVE = /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/;
+
+/* ── Pure helpers (no DOM; tested in tests/fidget.test.mjs) ──────────────── */
+
+/**
+ * Angular velocity in degrees per second from pointer samples `[x, y, timeMs]` taken around
+ * a centre. Clockwise on screen is positive, as in tactile.js `angleAt`.
+ */
+function angularVelocity(samples, cx = 0, cy = 0) {
+  if (samples.length < 2) return 0;
+  let turned = 0;
+  for (let i = 1; i < samples.length; i++) {
+    const a = angleAt(samples[i - 1][0], samples[i - 1][1], cx, cy);
+    const b = angleAt(samples[i][0], samples[i][1], cx, cy);
+    turned += angleDelta(a, b);
+  }
+  const dt = samples[samples.length - 1][2] - samples[0][2];
+  return dt > 0 ? (turned / dt) * 1000 : 0;
+}
+
+/** Speed of a coasting wheel after `t` seconds: exponential decay, `friction` per second. */
+function coastVelocity(velocity, friction, t) {
+  return velocity * Math.exp(-friction * t);
+}
+
+/** How far a wheel released at `velocity` (units/s) has turned after `t` seconds. */
+function coastAngle(velocity, friction, t) {
+  if (!(friction > 0)) return velocity * t;
+  return (velocity / friction) * (1 - Math.exp(-friction * t));
+}
+
+/** Where the coast ends: velocity ÷ friction. Decide where a spin lands from this. */
+function restAngle(velocity, friction) {
+  if (!velocity) return 0;
+  return friction > 0 ? velocity / friction : Math.sign(velocity) * Infinity;
+}
+
+/**
+ * A magnetic detent. Outside `radius` of the nearest step the value is untouched; inside, it
+ * is drawn toward the step, more strongly the closer it gets. Continuous at the radius and
+ * monotonic for strength below 1, so the thumb never jumps and never moves backwards.
+ */
+function attract(value, step, radius, strength = 0.6, origin = 0) {
+  if (!step || !(radius > 0)) return value;
+  const target = origin + Math.round((value - origin) / step) * step;
+  const d = value - target;
+  const r = Math.min(radius, Math.abs(step) / 2);
+  if (Math.abs(d) >= r) return value;
+  return target + d * (1 - clamp(strength, 0, 1) * (1 - Math.abs(d) / r));
+}
+
+/** The finger distance that `rubberband()` in physics.js turns into `shown`. Its inverse. */
+function unband(shown, dimension, coefficient = 0.55) {
+  const s = Math.min(Math.abs(shown), dimension * 0.999);
+  return (Math.sign(shown) * dimension * s) / (coefficient * (dimension - s));
+}
+
+/** Frequency ratio for the nth pop of a run: one semitone a pop by default, capped at `cap` pops. */
+function runPitch(index, semitones = 1, cap = 12) {
+  return 2 ** ((clamp(index, 0, cap) * semitones) / 12);
+}
+
+/** A copy of `list` with the item at `from` moved to `to`. Indices are clamped. */
+function arrayMove(list, from, to) {
+  const next = list.slice();
+  if (!next.length) return next;
+  const [item] = next.splice(clamp(from, 0, next.length - 1), 1);
+  next.splice(clamp(to, 0, next.length), 0, item);
+  return next;
+}
+
+/**
+ * The slot a dragged item belongs in. It takes a neighbour's place when its leading edge
+ * passes that neighbour's midpoint. `offset` is how far it has been dragged (down is positive),
+ * `sizes` the heights of every item in order, `gap` the space between them.
+ */
+function indexFromOffset(from, offset, sizes, gap = 0) {
+  const tops = [];
+  let y = 0;
+  for (const s of sizes) {
+    tops.push(y);
+    y += s + gap;
+  }
+  const top = tops[from] + offset;
+  const bottom = top + sizes[from];
+  let index = from;
+  for (let j = from + 1; j < sizes.length && bottom > tops[j] + sizes[j] / 2; j++) index = j;
+  for (let j = from - 1; j >= 0 && top < tops[j] + sizes[j] / 2; j--) index = j;
+  return index;
+}
+
+/** How far item `index` steps aside while the item from `from` hovers over slot `to`. */
+function shiftFor(index, from, to, span) {
+  if (index > from && index <= to) return -span;
+  if (index < from && index >= to) return span;
+  return 0;
+}
+
+/** The offset at which a dragged item sits exactly in slot `to`. */
+function landingOffset(from, to, sizes, gap = 0) {
+  let offset = 0;
+  for (let j = from + 1; j <= to; j++) offset += sizes[j] + gap;
+  for (let j = to; j < from; j++) offset -= sizes[j] + gap;
+  return offset;
+}
+
+/* ── Shared plumbing ─────────────────────────────────────────────────────── */
+
+/** Remember attributes and inline styles; the returned function puts them back. */
+function snapshot(el, attributes = [], styles = []) {
+  const a = attributes.map((n) => [n, el.getAttribute(n)]);
+  const s = styles.map((n) => [n, el.style.getPropertyValue(n)]);
+  return () => {
+    for (const [n, v] of a) v === null ? el.removeAttribute(n) : el.setAttribute(n, v);
+    for (const [n, v] of s) v ? el.style.setProperty(n, v) : el.style.removeProperty(n);
+  };
+}
+
+function listen(target, handlers, options) {
+  for (const [type, fn] of Object.entries(handlers)) target.addEventListener(type, fn, options);
+  return () => { for (const [type, fn] of Object.entries(handlers)) target.removeEventListener(type, fn, options); };
+}
+
+/** A spring to a target. Under reduced motion it arrives at once: the state changes, nothing travels. */
+function glide({ from, to, onUpdate, onComplete = () => {}, ...rest }) {
+  if (!prefersReducedMotion()) return animate({ from, to, onUpdate, onComplete, ...rest });
+  onUpdate(to, 0);
+  onComplete(to);
+  return { done: true, value: to, velocity: 0, stop: () => ({ value: to, velocity: 0 }) };
+}
+
+const flag = (el, name, on) => (on ? el.setAttribute(`data-${name}`, '') : el.removeAttribute(`data-${name}`));
+
+/**
+ * feedback.js plays fixed pitches, and a run of pops has to climb. So the haptic goes through
+ * the feedback object, and the tone is made here in the same voice (a sine click with a fast
+ * fall), only when that object has sound switched on, and at its volume.
+ */
+let audio = null;
+let lastTone = 0;
+function playPitched(feedback, type, ratio, hz = 620, seconds = 0.05) {
+  const { sound = false, volume = 0.5 } = feedback.config ?? {};
+  if (!sound || typeof feedback.configure !== 'function') return feedback.play(type);
+  feedback.configure({ sound: false });
+  feedback.play(type); // the haptic alone
+  feedback.configure({ sound: true });
+  const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+  if (!AC || now() - lastTone < 28) return false;
+  lastTone = now();
+  audio ??= new AC({ latencyHint: 'interactive' });
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+  const t = audio.currentTime;
+  const osc = audio.createOscillator();
+  const amp = audio.createGain();
+  osc.frequency.setValueAtTime(hz * ratio, t);
+  osc.frequency.exponentialRampToValueAtTime(hz * ratio * 0.86, t + seconds);
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.4 * volume * 0.12), t + 0.002);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  osc.connect(amp).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + seconds + 0.02);
+  return true;
+}
+
+/* ── spinnable ───────────────────────────────────────────────────────────── */
+
+const SEAT = springFromBounce(0.35, 0.15); // into a detent: the hand supplied the energy
+const STOP = springFromBounce(0.45, 0); // a free wheel's last few degrees, without a creeping tail
+const DEAD_ZONE = 8; // px from the axle inside which a pointer's angle is noise
+
+/**
+ * A wheel with angular momentum. Drag around its centre and it turns with the hand; flick and
+ * it coasts, losing a fixed share of its speed each second (`friction`), then stops in one
+ * motion. Touch it while it spins and it stops at once.
+ *
+ *   spinnable(el, { detents: 12, friction: 1.1, onSpin: (angle, velocity) => …, onRest: (angle) => … })
+ *
+ * `el` is rotated with CSS `rotate`: draw a mark on it, or the turning cannot be seen.
+ * `detents` is the number of clicks per turn (0 for a smooth wheel). Each one ticks as it
+ * passes, at most `tickRate` times a second, so a fast spin purrs. With detents it always
+ * comes to rest in one. Angles are in degrees, clockwise positive, and are not wrapped.
+ * Keyboard: arrows nudge one detent (or `nudge` degrees), Space gives a push the way it last
+ * turned (Shift+Space the other way), Escape stops it, Home returns it to the top.
+ * Under reduced motion it turns with the hand and does not coast.
+ */
+function spinnable(el, {
+  friction = 1.1, detents = 0, angle = 0, nudge, impulse = 540, maxVelocity = 2160, tickRate = 25, label, format,
+  onSpin = () => {}, onRest = () => {}, feedback = defaultFeedback,
+} = {}) {
+  const step = detents > 0 ? 360 / detents : 0;
+  const keyStep = nudge ?? (step || 15);
+  const tail = step ? step / 2 : 12; // degrees left to run when the spring takes over from the coast
+  const toDetent = (a) => (step ? Math.round(a / step) * step : a);
+  const describe = format ?? ((a) => (step ? `${(Math.round(a / step) % detents) + 1} of ${detents}` : `${Math.round(a) % 360} degrees`));
+  const restore = snapshot(el,
+    ['role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext', 'data-spinning', 'data-dragging'],
+    ['rotate', 'touch-action']);
+
+  let current = angle;
+  let velocity = 0;
+  let anim = null; // the settling spring, or a keyboard glide
+  let frame = 0; // the coast
+  let keyed = false;
+  let goal = 0;
+  let pointerId = null;
+  let lastPointer = null;
+  let lastIndex = step ? Math.round(current / step) : 0;
+  let lastTick = 0;
+  let direction = 1;
+  const samples = [];
+
+  const render = (a, v = 0) => {
+    current = a;
+    velocity = v;
+    el.style.rotate = `${a.toFixed(2)}deg`;
+    const index = step ? Math.round(a / step) : 0;
+    if (index !== lastIndex) {
+      lastIndex = index;
+      // One tick per detent, capped: a fast spin should purr, not rattle.
+      if (now() - lastTick >= 1000 / tickRate) {
+        lastTick = now();
+        feedback.play('selection');
+      }
+    }
+    onSpin(a, v);
+  };
+  // Assistive technology hears where it came to rest, not every frame on the way.
+  const announce = () => {
+    const a = ((current % 360) + 360) % 360;
+    el.setAttribute('aria-valuenow', String(Math.round(a) % 360));
+    el.setAttribute('aria-valuetext', describe(a));
+  };
+  const halt = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    anim?.stop();
+    anim = null;
+    keyed = false;
+    delete el.dataset.spinning;
+  };
+  const rest = () => {
+    halt();
+    velocity = 0;
+    announce();
+    onRest(current);
+  };
+  // The last stretch: a spring to the place the coast was heading (the nearest detent to it).
+  const settle = (v) => {
+    anim = glide({ from: current, to: toDetent(current + restAngle(v, friction)), velocity: v, spring: step ? SEAT : STOP, onUpdate: render, onComplete: rest });
+  };
+  const coast = (v0) => {
+    const a0 = current;
+    const t0 = now();
+    el.dataset.spinning = '';
+    const tick = () => {
+      const t = (now() - t0) / 1000;
+      const v = coastVelocity(v0, friction, t);
+      render(a0 + coastAngle(v0, friction, t), v); // closed form: the frame rate cannot change the spin
+      if (Math.abs(restAngle(v, friction)) <= tail) {
+        frame = 0;
+        settle(v);
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  const release = (v) => {
+    halt();
+    const speed = prefersReducedMotion() ? 0 : clamp(v, -maxVelocity, maxVelocity);
+    if (speed) direction = Math.sign(speed);
+    if (Math.abs(restAngle(speed, friction)) > tail) coast(speed);
+    else settle(speed);
+  };
+
+  const centre = () => {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  const pointerAngle = (e, cx, cy) => (Math.hypot(e.clientX - cx, e.clientY - cy) < DEAD_ZONE ? null : angleAt(e.clientX, e.clientY, cx, cy));
+  const down = (e) => {
+    if (pointerId !== null || !primaryButton(e)) return;
+    halt(); // a tap or a grab stops it at once
+    velocity = 0;
+    pointerId = e.pointerId;
+    lastPointer = pointerAngle(e, ...centre());
+    samples.length = 0;
+    samples.push([e.clientX, e.clientY, e.timeStamp]);
+    el.setPointerCapture?.(e.pointerId);
+    el.dataset.dragging = '';
+  };
+  const move = (e) => {
+    if (e.pointerId !== pointerId) return;
+    const [cx, cy] = centre();
+    const a = pointerAngle(e, cx, cy);
+    if (a === null) return;
+    samples.push([e.clientX, e.clientY, e.timeStamp]);
+    while (samples.length > 2 && e.timeStamp - samples[0][2] > 100) samples.shift();
+    if (lastPointer !== null) render(current + angleDelta(lastPointer, a), angularVelocity(samples, cx, cy));
+    lastPointer = a;
+  };
+  const up = (e) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    delete el.dataset.dragging;
+    // A hand that paused before lifting meant to stop it, not to throw it.
+    const stale = e.timeStamp - samples[samples.length - 1][2] > 60;
+    release(stale ? 0 : angularVelocity(samples, ...centre()));
+  };
+  const key = (e) => {
+    const turns = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+    if (e.key in turns || e.key === 'Home') {
+      e.preventDefault();
+      // Held keys add up: each press moves the goal on, and the glide keeps its speed.
+      const base = keyed ? goal : toDetent(current);
+      const v = velocity;
+      halt();
+      if (e.key !== 'Home') direction = turns[e.key];
+      keyed = true;
+      goal = e.key === 'Home' ? Math.round(current / 360) * 360 : base + direction * keyStep;
+      anim = glide({ from: current, to: goal, velocity: v, spring: SPRINGS.swift, onUpdate: render, onComplete: rest });
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      if (e.repeat) return;
+      const way = e.shiftKey ? -direction : direction;
+      if (prefersReducedMotion()) {
+        halt();
+        render(toDetent(current + way * 90)); // no coast: a quarter turn, at once
+        rest();
+      } else release(velocity + way * impulse);
+    } else if (e.key === 'Escape' && (frame || (anim && !anim.done))) {
+      e.preventDefault();
+      release(0);
+    }
+  };
+
+  el.setAttribute('role', 'slider');
+  el.setAttribute('tabindex', el.getAttribute('tabindex') ?? '0');
+  el.setAttribute('aria-valuemin', '0');
+  el.setAttribute('aria-valuemax', '359');
+  if (label) el.setAttribute('aria-label', label);
+  el.style.touchAction = 'none';
+  el.style.rotate = `${current.toFixed(2)}deg`;
+  announce();
+  const off = listen(el, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, keydown: key });
+
+  return {
+    get angle() { return current; },
+    get velocity() { return velocity; },
+    /** Push it, in degrees per second. */
+    spin(v = impulse) { release(v); },
+    stop() { release(0); },
+    destroy() {
+      halt();
+      off();
+      restore();
+    },
+  };
+}
+
+/* ── detentSlider ────────────────────────────────────────────────────────── */
+
+/**
+ * A slider with steps you can feel. The thumb follows the pointer 1:1, and within `capture`
+ * (a fraction of a step) of each step it is drawn toward it, so the hand finds the steps
+ * without looking. Each step ticks, the ends tick harder, and pulling past an end stretches
+ * a little (up to `edge` px) and springs back.
+ *
+ *   detentSlider(el, { min: 0, max: 10, step: 1, value: 4, onChange: (v) => … })
+ *
+ * `el` is the track. It gets role "slider" and two custom properties to draw with:
+ * `--value` (0…1, for the fill and the thumb) and `--overshoot` (px past an end, for the thumb).
+ * `inset` is the space between each end of the element and the end of the thumb's travel.
+ * Keyboard: arrows step, Page Up/Down move a tenth of the range, Home/End jump to the ends.
+ */
+function detentSlider(el, {
+  min = 0, max = 10, step = 1, value = min, capture = 0.3, strength = 0.6, inset = 0, edge = 40, label,
+  format = (v) => String(v), onChange = () => {}, onCommit = () => {}, feedback = defaultFeedback,
+} = {}) {
+  const span = max - min;
+  const rtl = getComputedStyle(el).direction === 'rtl';
+  const restore = snapshot(el,
+    ['role', 'tabindex', 'aria-label', 'aria-orientation', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext', 'data-dragging'],
+    ['--value', '--overshoot', 'touch-action']);
+  const fraction = (v) => (v - min) / span;
+  let current = clamp(snapTo(value, step, min), min, max);
+  let shown = fraction(current); // where the thumb is drawn, as a fraction; past 0…1 while stretched
+  let anim = null;
+  let pointerId = null;
+  let grab = 0;
+
+  const track = () => Math.max(1, el.getBoundingClientRect().width - inset * 2);
+  const paint = (f) => {
+    shown = f;
+    const inside = clamp(f, 0, 1);
+    el.style.setProperty('--value', inside.toFixed(4));
+    el.style.setProperty('--overshoot', f === inside ? '0px' : `${((f - inside) * track() * (rtl ? -1 : 1)).toFixed(1)}px`);
+  };
+  const announce = () => {
+    el.setAttribute('aria-valuenow', String(current));
+    el.setAttribute('aria-valuetext', format(current));
+  };
+  const set = (next, tick = true) => {
+    const snapped = clamp(snapTo(next, step, min), min, max);
+    if (snapped === current) return false;
+    const crossed = detentsCrossed(current, snapped, step, min);
+    current = snapped;
+    announce();
+    if (tick && crossed) feedback.play(current === min || current === max ? 'rigid' : 'selection');
+    onChange(current);
+    return true;
+  };
+  const slideTo = (spring) => {
+    anim?.stop();
+    anim = glide({ from: shown, to: fraction(current), spring, restDelta: 0.0005, restSpeed: 0.005, onUpdate: paint });
+  };
+  const pointerFraction = (e) => {
+    const r = el.getBoundingClientRect();
+    return ((rtl ? r.right - e.clientX : e.clientX - r.left) - inset) / Math.max(1, r.width - inset * 2);
+  };
+  const follow = (f) => {
+    const inside = clamp(f, 0, 1);
+    const raw = min + inside * span;
+    set(raw);
+    // Inside the range: with the hand, leaning into the nearest step. Past an end: less and less.
+    const drawn = fraction(attract(raw, step, capture * step, strength, min));
+    const w = track();
+    paint(drawn + (prefersReducedMotion() ? 0 : rubberband((f - inside) * w, edge) / w));
+  };
+  const down = (e) => {
+    if (pointerId !== null || !primaryButton(e)) return;
+    anim?.stop();
+    pointerId = e.pointerId;
+    const f = pointerFraction(e);
+    // Keep hold of the thumb where it was touched; a press elsewhere on the track brings it to the pointer.
+    grab = Math.abs(f - shown) * track() <= 22 ? f - shown : 0;
+    el.setPointerCapture?.(e.pointerId);
+    el.dataset.dragging = '';
+    follow(f - grab);
+  };
+  const move = (e) => { if (e.pointerId === pointerId) follow(pointerFraction(e) - grab); };
+  const up = (e) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    delete el.dataset.dragging;
+    slideTo(SPRINGS.release); // seats in the step, or comes back from past the end
+    onCommit(current);
+  };
+  const key = (e) => {
+    const big = Math.max(step, snapTo(span / 10, step));
+    const along = rtl ? -step : step;
+    const moves = { ArrowRight: along, ArrowLeft: -along, ArrowUp: step, ArrowDown: -step, PageUp: big, PageDown: -big };
+    let next = null;
+    if (e.key in moves) next = current + moves[e.key];
+    else if (e.key === 'Home') next = min;
+    else if (e.key === 'End') next = max;
+    if (next === null) return;
+    e.preventDefault();
+    if (set(next)) slideTo(SPRINGS.swift); // a key press pushed nothing, so nothing bounces
+    onCommit(current);
+  };
+
+  el.setAttribute('role', 'slider');
+  el.setAttribute('tabindex', el.getAttribute('tabindex') ?? '0');
+  el.setAttribute('aria-orientation', 'horizontal');
+  el.setAttribute('aria-valuemin', String(min));
+  el.setAttribute('aria-valuemax', String(max));
+  if (label) el.setAttribute('aria-label', label);
+  el.style.touchAction = 'pan-y';
+  paint(shown);
+  announce();
+  const off = listen(el, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, keydown: key });
+
+  return {
+    get value() { return current; },
+    set(v) {
+      set(v, false);
+      anim?.stop();
+      paint(fraction(current));
+    },
+    destroy() {
+      anim?.stop();
+      off();
+      restore();
+    },
+  };
+}
+
+/* ── elastic ─────────────────────────────────────────────────────────────── */
+
+/**
+ * Something on a tether. Pull it in any direction and it comes, less and less, never further
+ * than `reach` px; let go and it springs home at the speed it was moving. Catch it on the way.
+ *
+ *   elastic(el, { threshold: 56, onTrigger: () => refresh(), onRelease: (distance, angle) => … })
+ *
+ * With a `threshold` (px the element itself has moved) it becomes pull-to-do: crossing the line
+ * is felt as a haptic and sets `data-armed`; the action runs on release, never at the line, so
+ * pulling back cancels. `onRelease(distance, angle, triggered)` always runs; the angle is in
+ * degrees, 0 when pulled straight up, clockwise positive.
+ * With `onTrigger` the element is also a button: a click, Enter or Space runs the same action
+ * (called with 0, 0), so nobody has to drag (WCAG 2.5.7). `onMove(x, y)` reports every position,
+ * for drawing the tether. Under reduced motion it follows the hand and returns without a spring.
+ */
+function elastic(el, {
+  reach = 160, resistance = 0.55, axis = 'both', threshold = 0, spring = SPRINGS.release, label,
+  onMove = () => {}, onRelease = () => {}, onTrigger = null, feedback = defaultFeedback,
+} = {}) {
+  const native = NATIVE.test(el.tagName);
+  const restore = snapshot(el, ['role', 'tabindex', 'aria-label', 'data-armed', 'data-pulling'], ['translate', 'touch-action']);
+  const trackers = { x: new VelocityTracker(), y: new VelocityTracker() };
+  const anims = { x: null, y: null };
+  const pos = { x: 0, y: 0 };
+  let pointerId = null;
+  let origin = { x: 0, y: 0 };
+  let armed = false;
+  let pulled = false;
+  let swallow = false;
+
+  const place = () => {
+    el.style.translate = `${pos.x.toFixed(1)}px ${pos.y.toFixed(1)}px`;
+    onMove(pos.x, pos.y);
+  };
+  const arm = (on) => {
+    if (on === armed) return;
+    armed = on;
+    flag(el, 'armed', on);
+    feedback.play(on ? 'medium' : 'light'); // the line is felt in both directions
+  };
+  const home = (vx, vy) => {
+    for (const [a, v] of [['x', vx], ['y', vy]]) {
+      anims[a]?.stop();
+      anims[a] = glide({ from: pos[a], to: 0, velocity: v, spring, onUpdate: (value) => { pos[a] = value; place(); } });
+    }
+  };
+  const down = (e) => {
+    if (pointerId !== null || !primaryButton(e)) return;
+    pointerId = e.pointerId;
+    anims.x?.stop(); // caught on the way home
+    anims.y?.stop();
+    // Work back to where the finger would have been, so picking it up mid-flight does not jump.
+    const shown = Math.hypot(pos.x, pos.y);
+    const k = shown > 0.5 ? unband(shown, reach, resistance) / shown : 0;
+    origin = { x: e.clientX - pos.x * k, y: e.clientY - pos.y * k };
+    pulled = false;
+    trackers.x.reset();
+    trackers.y.reset();
+    el.setPointerCapture?.(e.pointerId);
+    el.dataset.pulling = '';
+  };
+  const move = (e) => {
+    if (e.pointerId !== pointerId) return;
+    const dx = axis === 'y' ? 0 : e.clientX - origin.x;
+    const dy = axis === 'x' ? 0 : e.clientY - origin.y;
+    const raw = Math.hypot(dx, dy);
+    if (raw > 4) pulled = true;
+    const shown = rubberband(raw, reach, resistance);
+    pos.x = raw ? (dx / raw) * shown : 0;
+    pos.y = raw ? (dy / raw) * shown : 0;
+    trackers.x.add(pos.x, e.timeStamp);
+    trackers.y.add(pos.y, e.timeStamp);
+    place();
+    // A little hysteresis, so a hand resting on the line does not buzz.
+    if (threshold > 0) arm(shown >= (armed ? threshold * 0.9 : threshold));
+  };
+  const up = (e) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    delete el.dataset.pulling;
+    const distance = Math.hypot(pos.x, pos.y);
+    const angle = angleAt(pos.x, pos.y, 0, 0);
+    const triggered = armed && e.type === 'pointerup';
+    armed = false;
+    flag(el, 'armed', false);
+    if (pulled) {
+      swallow = true; // the click that ends a pull is not a press
+      setTimeout(() => { swallow = false; }, 0);
+    }
+    home(trackers.x.velocity(e.timeStamp), trackers.y.velocity(e.timeStamp));
+    onRelease(distance, angle, triggered);
+    if (triggered) onTrigger?.(distance, angle);
+  };
+  const press = () => {
+    feedback.play('medium');
+    onTrigger(0, 0);
+  };
+  const click = (e) => {
+    if (swallow) {
+      e.preventDefault();
+      e.stopPropagation();
+    } else if (onTrigger) press();
+  };
+  const key = (e) => {
+    if (native || !onTrigger || e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    press();
+  };
+
+  if (onTrigger && !native) {
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+  }
+  if (label) el.setAttribute('aria-label', label);
+  el.style.touchAction = axis === 'x' ? 'pan-y' : axis === 'y' ? 'pan-x' : 'none';
+  const off = listen(el, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, keydown: key });
+  const offClick = listen(el, { click }, true);
+
+  return {
+    get distance() { return Math.hypot(pos.x, pos.y); },
+    destroy() {
+      anims.x?.stop();
+      anims.y?.stop();
+      off();
+      offClick();
+      restore();
+    },
+  };
+}
+
+/* ── popGrid ─────────────────────────────────────────────────────────────── */
+
+const POP = springFromBounce(0.35, 0.25); // small, and pushed by a finger: it may bounce
+
+/**
+ * A sheet of bubbles. Each is a real button with aria-pressed; pressing one pops it on the way
+ * down. Slide a finger or the mouse across and every bubble it crosses changes once, to the
+ * state the first one took (drag-painting). Along a quick run each pop sounds a semitone
+ * higher (where sound is on) and gives a soft haptic. `reset()` brings them back in a short
+ * stagger: about 30 ms apart, the whole sheet inside 300 ms.
+ *
+ *   const grid = popGrid(container, { count: 20, columns: 5, onChange: (popped, total) => … });
+ *
+ * It fills `container` with `count` buttons and sets `--columns` on it for a CSS grid. Style
+ * `button[aria-pressed="true"]` as the popped state. The cells take `touch-action: none`, so a
+ * touch that starts on one paints instead of scrolling: keep the sheet small.
+ * Keyboard: one tab stop; arrows move between cells, Home/End along a row, Space or Enter toggles.
+ */
+function popGrid(container, {
+  count = 24, columns = 6, label = 'Bubble', runGapMs = 600, semitones = 1,
+  onPop = () => {}, onChange = () => {}, feedback = defaultFeedback,
+} = {}) {
+  const restore = snapshot(container, ['role'], ['--columns']);
+  const cells = Array.from({ length: count }, (_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `${label} ${i + 1}`);
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.dataset.cell = String(i);
+    b.style.touchAction = 'none';
+    return b;
+  });
+  container.append(...cells);
+  if (!container.hasAttribute('role')) container.setAttribute('role', 'group');
+  container.style.setProperty('--columns', String(columns));
+
+  const springs = new Map();
+  const timers = [];
+  let painting = null; // null with no pointer down; otherwise the state this stroke paints
+  let pointerId = null;
+  let pointerAt = -Infinity;
+  let run = 0;
+  let lastPop = -Infinity;
+
+  const isPopped = (b) => b.getAttribute('aria-pressed') === 'true';
+  const popped = () => cells.filter(isPopped).length;
+  const cellOf = (node) => {
+    const b = node?.closest?.('button[data-cell]');
+    return b && container.contains(b) ? b : null;
+  };
+  const roam = (b) => { for (const c of cells) c.tabIndex = c === b ? 0 : -1; };
+  const bounce = (b, from) => {
+    if (prefersReducedMotion()) return; // the state changes; nothing travels
+    springs.get(b)?.stop();
+    springs.set(b, animate({
+      from, to: 1, spring: POP, restDelta: 0.002, restSpeed: 0.02,
+      onUpdate: (v) => { b.style.scale = v.toFixed(3); },
+      onComplete: () => { b.style.scale = ''; },
+    }));
+  };
+  const setCell = (b, on) => {
+    if (isPopped(b) === on) return;
+    b.setAttribute('aria-pressed', String(on));
+    bounce(b, on ? 0.84 : 0.92);
+    if (on) {
+      run = now() - lastPop < runGapMs ? run + 1 : 0;
+      lastPop = now();
+      playPitched(feedback, 'soft', runPitch(run, semitones));
+      onPop(cells.indexOf(b));
+    } else feedback.play('selection');
+    onChange(popped(), cells.length);
+  };
+  const down = (e) => {
+    const b = cellOf(e.target);
+    if (!b || painting !== null || !primaryButton(e)) return;
+    pointerId = e.pointerId;
+    pointerAt = now();
+    painting = !isPopped(b);
+    // A touch is captured by the cell it lands on; let go, so the cells it slides over can be found.
+    try { b.releasePointerCapture(e.pointerId); } catch {}
+    roam(b);
+    setCell(b, painting);
+  };
+  const move = (e) => {
+    if (painting === null || e.pointerId !== pointerId) return;
+    const b = cellOf(document.elementFromPoint(e.clientX, e.clientY));
+    if (b) setCell(b, painting);
+  };
+  const end = (e) => {
+    if (e.pointerId !== pointerId) return;
+    painting = null;
+    pointerId = null;
+    pointerAt = now();
+  };
+  // The pointer already answered on the way down. A click with no pointer behind it is the
+  // keyboard or assistive technology, and toggles.
+  const click = (e) => {
+    const b = cellOf(e.target);
+    if (!b || (e.detail !== 0 && now() - pointerAt < 800)) return;
+    roam(b);
+    setCell(b, !isPopped(b));
+  };
+  const key = (e) => {
+    const i = cells.indexOf(cellOf(e.target));
+    if (i < 0) return;
+    const column = i % columns;
+    const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns, Home: -column, End: columns - 1 - column };
+    if (!(e.key in moves)) return;
+    e.preventDefault();
+    const j = e.key === 'End' ? Math.min(i + moves.End, cells.length - 1) : i + moves[e.key];
+    if (j < 0 || j >= cells.length) return;
+    roam(cells[j]);
+    cells[j].focus();
+  };
+  const off = listen(container, { pointerdown: down, click, keydown: key });
+  const offWindow = listen(window, { pointermove: move, pointerup: end, pointercancel: end });
+
+  return {
+    get popped() { return popped(); },
+    /** Bring every popped bubble back, a few milliseconds apart. */
+    reset() {
+      const on = cells.filter(isPopped);
+      if (!on.length) return;
+      run = 0;
+      feedback.play('soft'); // one for the sheet, not one each
+      const gap = prefersReducedMotion() ? 0 : Math.min(30, 300 / on.length);
+      on.forEach((b, i) => {
+        timers.push(setTimeout(() => {
+          b.setAttribute('aria-pressed', 'false');
+          bounce(b, 0.9);
+          if (i === on.length - 1) onChange(popped(), cells.length);
+        }, i * gap));
+      });
+    },
+    destroy() {
+      timers.forEach(clearTimeout);
+      for (const s of springs.values()) s.stop();
+      off();
+      offWindow();
+      for (const b of cells) b.remove();
+      restore();
+    },
+  };
+}
+
+/* ── swipeAction ─────────────────────────────────────────────────────────── */
+
+/**
+ * A list row that slides aside to uncover its actions. It follows the finger exactly up to the
+ * width of the actions and stretches beyond; on release it opens or closes by where it was
+ * going (`projectedProgress` against `commitAt`), so a short flick is enough. Pulled past
+ * `fullAt` of the row's width it arms the primary action (a firmer haptic, `data-full` on the
+ * row) and runs it on release. That line has to be reached by the hand: a flick alone never
+ * triggers it, because the primary action is the consequential one.
+ *
+ *   const swipe = swipeAction(row, { onPrimary: () => archive(id) });
+ *
+ * `content` (default: the row's first child) is what slides; give it an opaque background.
+ * `actions` (default: the last child) holds real buttons at the trailing edge, beneath it.
+ * Never hide them with `inert`, `aria-hidden` or `display`: they are how a keyboard and
+ * assistive technology reach the same actions, and the row opens when one takes focus.
+ * For people who cannot drag (WCAG 2.5.7), give the row a visible button that calls `toggle()`.
+ * The primary action is the button marked `data-primary`, or the last one.
+ */
+function swipeAction(row, {
+  content = row.firstElementChild, actions = row.lastElementChild, width, commitAt = 0.5, fullAt = 0.6, slop = 8,
+  onPrimary, onOpenChange = () => {}, feedback = defaultFeedback,
+} = {}) {
+  const restoreRow = snapshot(row, ['data-open', 'data-full', 'data-swiping'], ['--swipe']);
+  const restoreContent = snapshot(content, [], ['translate', 'touch-action']);
+  const sign = getComputedStyle(row).direction === 'rtl' ? 1 : -1; // the way the content moves to uncover the actions
+  const tracker = new VelocityTracker();
+  const actionWidth = () => width ?? actions.offsetWidth;
+  const rowWidth = () => row.getBoundingClientRect().width || 1;
+  let d = 0; // px uncovered, as drawn
+  let raw = 0; // px the finger has asked for
+  let open = false;
+  let armed = false;
+  let anim = null;
+  let pointerId = null;
+  let dragging = false;
+  let caught = false;
+  let startX = 0;
+  let startY = 0;
+  let startRaw = 0;
+
+  // 1:1 between closed and open; a rubber band outside that.
+  const shape = (r, w = actionWidth()) => (r < 0 ? -rubberband(-r, rowWidth()) : r > w ? w + rubberband(r - w, rowWidth()) : r);
+  const unshape = (v, w = actionWidth()) => (v < 0 ? -unband(-v, rowWidth()) : v > w ? w + unband(v - w, rowWidth()) : v);
+  const place = (v) => {
+    d = v;
+    content.style.translate = `${(sign * v).toFixed(1)}px 0`;
+    row.style.setProperty('--swipe', `${Math.max(0, v).toFixed(1)}px`);
+  };
+  const go = (target, velocity = 0, spring = SPRINGS.release) => {
+    anim?.stop();
+    anim = glide({ from: d, to: target, velocity, spring, onUpdate: place });
+    if (target > 0 === open) return;
+    open = target > 0;
+    flag(row, 'open', open);
+    onOpenChange(open);
+  };
+  const arm = (on) => {
+    if (on === armed) return;
+    armed = on;
+    flag(row, 'full', on);
+    feedback.play(on ? 'medium' : 'light');
+  };
+  const swallowClick = () => {
+    const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    content.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => content.removeEventListener('click', swallow, { capture: true }), 0);
+  };
+  const down = (e) => {
+    if (pointerId !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    pointerId = e.pointerId;
+    caught = !!anim && !anim.done;
+    if (caught) anim.stop(); // caught mid-slide
+    dragging = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    tracker.reset();
+    tracker.add(e.clientX, e.timeStamp);
+  };
+  const move = (e) => {
+    if (e.pointerId !== pointerId) return;
+    if (!dragging) {
+      const ax = Math.abs(e.clientX - startX);
+      const ay = Math.abs(e.clientY - startY);
+      if (ay > slop && ay > ax) { // a scroll, not a swipe: it is not ours
+        pointerId = null;
+        if (caught) go(open ? actionWidth() : 0);
+        return;
+      }
+      if (ax < slop) return;
+      dragging = true;
+      startX = e.clientX; // re-base, so crossing the slop does not jump
+      startRaw = unshape(d);
+      try { content.setPointerCapture(pointerId); } catch {}
+      row.dataset.swiping = '';
+    }
+    tracker.add(e.clientX, e.timeStamp);
+    raw = startRaw + (e.clientX - startX) * sign;
+    place(shape(raw));
+    arm(raw >= fullAt * rowWidth());
+  };
+  const up = (e) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    if (!dragging) {
+      // Caught and let go without moving: do not leave it stranded. A tap on an open row closes it.
+      const tapped = e.type === 'pointerup' && open && !e.target.closest?.('button, a, input');
+      if (tapped) swallowClick();
+      if (tapped || caught) go(open && !tapped ? actionWidth() : 0, 0, SPRINGS.swift);
+      return;
+    }
+    dragging = false;
+    delete row.dataset.swiping;
+    swallowClick();
+    const velocity = tracker.velocity(e.timeStamp) * sign; // px/s, positive while opening
+    const full = armed && e.type === 'pointerup';
+    arm(false);
+    if (full) {
+      go(0, velocity);
+      onPrimary ? onPrimary() : (actions.querySelector('[data-primary]') ?? [...actions.querySelectorAll('button')].pop())?.click();
+      return;
+    }
+    const w = actionWidth();
+    go(projectedProgress(raw, velocity, w) >= commitAt ? w : 0, velocity);
+  };
+  // Focus arriving on an action uncovers it; focus leaving the row covers it again. No bounce: nothing was thrown.
+  const focusIn = () => { if (!open) go(actionWidth(), 0, SPRINGS.swift); };
+  const focusOut = (e) => { if (open && !row.contains(e.relatedTarget)) go(0, 0, SPRINGS.swift); };
+
+  content.style.touchAction = 'pan-y';
+  const off = listen(content, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up });
+  const offFocus = listen(actions, { focusin: focusIn });
+  const offBlur = listen(row, { focusout: focusOut });
+
+  return {
+    get isOpen() { return open; },
+    open() { go(actionWidth(), 0, SPRINGS.swift); },
+    close() { go(0, 0, SPRINGS.swift); },
+    toggle() { go(open ? 0 : actionWidth(), 0, SPRINGS.swift); },
+    destroy() {
+      anim?.stop();
+      off();
+      offFocus();
+      offBlur();
+      restoreContent();
+      restoreRow();
+    },
+  };
+}
+
+/* ── reorderable ─────────────────────────────────────────────────────────── */
+
+const PART = springFromBounce(0.3, 0.1); // neighbours stepping aside
+
+/**
+ * A vertical list you can rearrange. The item under the pointer lifts (`data-lifted`: style it
+ * with a 2–3% scale and a deeper shadow, above its neighbours), follows 1:1, and stretches
+ * against the ends of the list. Each neighbour springs aside as the item's leading edge passes
+ * its midpoint. On release the item settles into the gap (`data-dropping` while it lands), the
+ * DOM is reordered, and `onReorder(from, to)` runs.
+ *
+ *   reorderable(list, { handle: '.grip', onReorder: (from, to) => save(arrayMove(order, from, to)) })
+ *
+ * `handle` is a selector for the part of each item that is grabbed and focused: prefer a real
+ * <button> with a name ("Reorder Inbox"). Without it the whole item is the handle.
+ * Keyboard, on the handle: Space or Enter lifts, the arrows move, Space or Enter drops, Escape
+ * puts it back. Every step is announced through a live region added after the list.
+ * Items are direct children of `list`, with an even gap. Call `refresh()` after adding items.
+ */
+function reorderable(list, {
+  handle = null, label = (item) => (item.getAttribute('aria-label') ?? item.textContent ?? '').trim(),
+  onReorder = () => {}, feedback = defaultFeedback,
+} = {}) {
+  const live = document.createElement('div');
+  live.setAttribute('aria-live', 'assertive');
+  live.style.cssText = 'position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+  list.after(live);
+  const say = (text) => { live.textContent = text; };
+  const items = () => [...list.children];
+  const itemOf = (node) => {
+    let n = node;
+    while (n && n.parentElement !== list) n = n.parentElement;
+    return n;
+  };
+  const gripOf = (item) => (handle && item.querySelector(handle)) || item;
+  const place = (el, y) => { el.style.translate = y ? `0 ${y.toFixed(1)}px` : ''; };
+  const where = (item) => `position ${items().indexOf(item) + 1} of ${list.children.length}`;
+
+  const restores = [];
+  const prepare = () => {
+    while (restores.length) restores.pop()();
+    for (const item of items()) {
+      const g = gripOf(item);
+      restores.push(snapshot(item, ['data-lifted', 'data-dropping'], ['translate']), snapshot(g, ['tabindex', 'aria-roledescription'], ['touch-action']));
+      if (!NATIVE.test(g.tagName) && !g.hasAttribute('tabindex')) g.setAttribute('tabindex', '0');
+      if (g === item) g.setAttribute('aria-roledescription', 'sortable item');
+      g.style.touchAction = 'none';
+    }
+  };
+
+  let drag = null; // pointer: the item in the hand
+  let settling = null; // pointer: the item on its way into place
+  let held = null; // keyboard: the lifted item
+  let busy = false; // the DOM is being reordered; a passing blur is not a drop
+  const flips = [];
+
+  const moveInDom = (item, to) => {
+    const all = items();
+    const from = all.indexOf(item);
+    if (from === to) return;
+    const focused = item.contains(document.activeElement) ? document.activeElement : null;
+    busy = true;
+    list.insertBefore(item, to > from ? all[to].nextSibling : all[to]);
+    focused?.focus({ preventScroll: true });
+    busy = false;
+  };
+  const part = (d) => {
+    for (const n of d.others) {
+      const target = shiftFor(n.index, d.from, d.to, d.span);
+      if (target === n.target) continue;
+      n.target = target;
+      const was = n.anim ? n.anim.stop() : { velocity: 0 };
+      n.anim = glide({ from: n.y, to: target, velocity: was.velocity, spring: PART, onUpdate: (v) => { n.y = v; place(n.el, v); } });
+    }
+  };
+  // The transforms come off and the DOM takes the same arrangement, so nothing moves on screen.
+  const finish = () => {
+    if (!settling) return;
+    const { item, from, to, others, anim } = settling;
+    settling = null;
+    anim?.stop();
+    for (const n of others) {
+      n.anim?.stop();
+      place(n.el, 0);
+    }
+    place(item, 0);
+    delete item.dataset.dropping;
+    if (to === from) return;
+    moveInDom(item, to);
+    say(`${label(item)} moved to ${where(item)}.`);
+    onReorder(from, to);
+  };
+  const letGo = (velocity, cancel = false) => {
+    const d = drag;
+    drag = null;
+    if (cancel) {
+      d.to = d.from;
+      part(d);
+    }
+    delete d.item.dataset.lifted;
+    d.item.dataset.dropping = '';
+    feedback.play('soft');
+    const s = { item: d.item, from: d.from, to: d.to, others: d.others, anim: null };
+    settling = s;
+    s.anim = glide({
+      from: d.offset, to: landingOffset(d.from, d.to, d.sizes, d.gap), velocity, spring: SPRINGS.release,
+      onUpdate: (v) => place(d.item, v), onComplete: finish,
+    });
+  };
+  const down = (e) => {
+    const item = itemOf(e.target);
+    if (!item || drag || held || !primaryButton(e)) return;
+    const g = gripOf(item);
+    if (g !== item ? !g.contains(e.target) : !!e.target.closest('button, a, input, select, textarea')) return;
+    finish(); // the last drop lands now: nothing makes the hand wait
+    e.preventDefault(); // no text selection while dragging
+    g.focus?.({ preventScroll: true });
+    g.setPointerCapture?.(e.pointerId);
+    const all = items();
+    const rects = all.map((el) => el.getBoundingClientRect());
+    const from = all.indexOf(item);
+    const sizes = rects.map((r) => r.height);
+    const gap = all.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 0;
+    drag = {
+      id: e.pointerId, item, from, to: from, sizes, gap, span: sizes[from] + gap, startY: e.clientY, offset: 0,
+      min: rects[0].top - rects[from].top, max: rects[all.length - 1].bottom - rects[from].bottom,
+      tracker: new VelocityTracker(),
+      others: all.filter((el) => el !== item).map((el) => ({ el, index: all.indexOf(el), y: 0, target: 0, anim: null })),
+    };
+    item.dataset.lifted = '';
+    feedback.play('light');
+  };
+  const move = (e) => {
+    const d = drag;
+    if (!d || e.pointerId !== d.id) return;
+    d.offset = rubberbandClamp(e.clientY - d.startY, d.min, d.max, d.span);
+    place(d.item, d.offset);
+    d.tracker.add(d.offset, e.timeStamp);
+    const to = indexFromOffset(d.from, d.offset, d.sizes, d.gap);
+    if (to === d.to) return;
+    d.to = to;
+    part(d);
+    feedback.play('selection');
+  };
+  const up = (e) => {
+    if (drag && e.pointerId === drag.id) letGo(drag.tracker.velocity(e.timeStamp), e.type === 'pointercancel');
+  };
+
+  // Keyboard moves reorder the DOM at once and slide the items from where they were (no bounce).
+  const slide = (item, to) => {
+    while (flips.length) {
+      const f = flips.pop();
+      f.anim.stop();
+      place(f.el, 0);
+    }
+    const all = items();
+    const before = all.map((el) => el.getBoundingClientRect().top);
+    moveInDom(item, to);
+    all.forEach((el, i) => {
+      const delta = before[i] - el.getBoundingClientRect().top;
+      if (delta) flips.push({ el, anim: glide({ from: delta, to: 0, spring: SPRINGS.swift, onUpdate: (v) => place(el, v) }) });
+    });
+  };
+  const dropHeld = () => {
+    const { item, from } = held;
+    held = null;
+    delete item.dataset.lifted;
+    const to = items().indexOf(item);
+    feedback.play('soft');
+    say(`${label(item)} dropped, ${where(item)}.`);
+    if (to !== from) onReorder(from, to);
+  };
+  const key = (e) => {
+    if (drag) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        letGo(0, true);
+      }
+      return;
+    }
+    const item = itemOf(e.target);
+    if (!item || gripOf(item) !== e.target) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (held) return dropHeld();
+      finish();
+      held = { item, from: items().indexOf(item) };
+      item.dataset.lifted = '';
+      feedback.play('light');
+      say(`${label(item)} lifted, ${where(item)}. Arrow keys move it, Space drops it, Escape cancels.`);
+    } else if (held && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const to = items().indexOf(item) + (e.key === 'ArrowDown' ? 1 : -1);
+      if (to < 0 || to >= list.children.length) return;
+      slide(item, to);
+      feedback.play('selection');
+      say(`${label(item)}, ${where(item)}.`);
+    } else if (held && e.key === 'Escape') {
+      e.preventDefault();
+      slide(item, held.from);
+      delete item.dataset.lifted;
+      held = null;
+      say(`Cancelled. ${label(item)} is back at ${where(item)}.`);
+    }
+  };
+  // Tabbing away with an item lifted drops it where it is.
+  const blur = (e) => { if (held && !busy && !held.item.contains(e.relatedTarget)) dropHeld(); };
+
+  prepare();
+  const off = listen(list, { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, keydown: key, focusout: blur });
+
+  return {
+    refresh: prepare,
+    destroy() {
+      if (drag) letGo(0, true);
+      finish();
+      if (held) delete held.item.dataset.lifted;
+      held = null;
+      for (const f of flips) {
+        f.anim.stop();
+        place(f.el, 0);
+      }
+      off();
+      live.remove();
+      while (restores.length) restores.pop()();
+    },
+  };
+}
+
+return { angularVelocity, coastVelocity, coastAngle, restAngle, attract, unband, runPitch, arrayMove, indexFromOffset, shiftFor, landingOffset, spinnable, detentSlider, elastic, popGrid, swipeAction, reorderable };
+})();
+
+      const fb = Feedback.createFeedback({ haptics: true, sound: false });
+      const $ = (s, root = document) => root.querySelector(s);
+      const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+
+      $('#sound').addEventListener('change', (e) => {
+        fb.configure({ sound: e.target.checked });
+        fb.play('selection');
+      });
+
+      /* ── 1 · Spin ───────────────────────────────────────────────────────── */
+      {
+        const el = $('#spinner');
+        const out = $('#spinOut');
+        let spin = null;
+        // 360° a second is 60 rpm.
+        const show = (angle, velocity) => {
+          out.textContent = `${Math.round(((angle % 360) + 360) % 360) % 360}° · ${Math.round(Math.abs(velocity) / 6)} rpm`;
+        };
+        const make = (detents) => {
+          const was = spin ? spin.angle : 0;
+          spin?.destroy();
+          spin = Fidget.spinnable(el, {
+            detents,
+            angle: detents ? Math.round(was / (360 / detents)) * (360 / detents) : was,
+            label: 'Spinner',
+            feedback: fb,
+            onSpin: show,
+            onRest: (angle) => show(angle, 0),
+          });
+          show(spin.angle, 0);
+        };
+        $('#spinPick').addEventListener('change', (e) => {
+          make(Number(e.target.value));
+          fb.play('selection');
+        });
+        make(0);
+      }
+
+      /* ── 2 · Step ───────────────────────────────────────────────────────── */
+      {
+        $('#dsliderMarks').innerHTML = '<i></i>'.repeat(11);
+        Fidget.detentSlider($('#dslider'), {
+          min: 0, max: 10, step: 1, value: 4, inset: 14, label: 'Level', feedback: fb,
+          onChange: (v) => { $('#dsliderOut').textContent = String(v); },
+        });
+      }
+
+      /* ── 3 · Pull ───────────────────────────────────────────────────────── */
+      {
+        const line = $('#tetherLine');
+        const out = $('#pullOut');
+        let count = 0;
+        Fidget.elastic($('#puck'), {
+          reach: 120,
+          threshold: 48, // the radius of the ring
+          feedback: fb,
+          // One source of truth: the tether is drawn from the puck's own position.
+          onMove: (x, y) => { line.style.transform = `rotate(${Math.atan2(y, x).toFixed(4)}rad) scaleX(${Math.hypot(x, y).toFixed(1)})`; },
+          onRelease: (distance, angle, triggered) => {
+            out.textContent = `${triggered ? 'let go past the ring' : 'let go inside the ring'} · ${Math.round(distance)} px at ${Math.round(angle)}°`;
+          },
+          onTrigger: (distance) => {
+            count += 1;
+            $('#pullCount').textContent = String(count);
+            if (!distance) out.textContent = 'pressed';
+          },
+        });
+      }
+
+      /* ── 4 · Pop ────────────────────────────────────────────────────────── */
+      {
+        const out = $('#popOut');
+        const grid = Fidget.popGrid($('#pops'), {
+          count: 20, columns: 5, feedback: fb,
+          onChange: (popped, total) => { out.textContent = `${popped} of ${total} popped`; },
+        });
+        $('#popReset').addEventListener('click', () => grid.reset());
+      }
+
+      /* ── 5 · Swipe ──────────────────────────────────────────────────────── */
+      {
+        const out = $('#swipeOut');
+        const report = () => {
+          const n = $$('.swipe-row[data-archived]').length;
+          out.textContent = n ? `${n} archived` : 'nothing archived';
+        };
+        for (const row of $$('.swipe-row')) {
+          const more = $('.swipe-more', row);
+          const hint = $('.swipe-text small', row);
+          const resting = hint.textContent;
+          const flagButton = $('.swipe-flag', row);
+          const primary = $('[data-primary]', row);
+          const swipe = Fidget.swipeAction(row, {
+            content: $('.swipe-content', row),
+            actions: $('.swipe-actions', row),
+            width: 144,
+            feedback: fb,
+            onOpenChange: (open) => more.setAttribute('aria-expanded', String(open)),
+          });
+          const describe = () => {
+            const notes = [row.hasAttribute('data-archived') && 'Archived', flagButton.getAttribute('aria-pressed') === 'true' && 'Flagged'].filter(Boolean);
+            hint.textContent = notes.length ? notes.join(' · ') : resting;
+          };
+          // After a press on an action the row closes, so focus goes back to something still in view.
+          const done = () => {
+            describe();
+            report();
+            if (row.querySelector('.swipe-actions :focus')) more.focus({ preventScroll: true });
+            if (swipe.isOpen) swipe.close(); // after a full swipe it is already on its way, with the hand's speed
+          };
+          more.addEventListener('click', () => swipe.toggle());
+          // A full swipe presses this same button, so there is one code path for the action.
+          primary.addEventListener('click', () => {
+            const archived = row.toggleAttribute('data-archived');
+            primary.textContent = archived ? 'Restore' : 'Archive';
+            fb.play('light');
+            done();
+          });
+          flagButton.addEventListener('click', () => {
+            flagButton.setAttribute('aria-pressed', String(flagButton.getAttribute('aria-pressed') !== 'true'));
+            fb.play('light');
+            done();
+          });
+        }
+      }
+
+      /* ── 6 · Arrange ────────────────────────────────────────────────────── */
+      {
+        const out = $('#reorderOut');
+        Fidget.reorderable($('#reorder'), {
+          handle: '.grip',
+          feedback: fb,
+          label: (item) => $('span', item).textContent,
+          onReorder: (from, to) => { out.textContent = `moved from ${from + 1} to ${to + 1}`; },
+        });
+      }
+
+      /* ── 7 · The tactile set ────────────────────────────────────────────── */
+      {
+        Tactile.dial($('#dialKnob'), {
+          min: 0, max: 10, step: 1, value: 3, label: 'Level', feedback: fb,
+          onChange: (v) => { $('#dialOut').textContent = String(v); },
+        });
+        Tactile.scrubber($('#scrub'), { min: 0, max: 100, step: 1, value: 24, label: 'Amount', feedback: fb });
+        const hint = $('#holdHint');
+        const hold = Tactile.holdToConfirm($('#hold'), {
+          duration: 900,
+          feedback: fb,
+          onHint: () => { hint.textContent = 'Keep holding to delete.'; },
+          onConfirm: () => {
+            $('#hold').textContent = 'Deleted';
+            hint.textContent = 'Nothing was deleted: this is a specimen. It resets in a moment.';
+            setTimeout(() => {
+              hold.reset();
+              $('#hold').textContent = 'Hold to delete';
+              hint.textContent = 'Nothing happens on a tap.';
+            }, 1800);
+          },
+        });
+        Tactile.magnetic($('#magnet'), { strength: 0.25, radius: 80 });
+        Tactile.tilt($('#tiltCard'), { max: 8 });
+      }
+    </script>
+  </body>
+</html>

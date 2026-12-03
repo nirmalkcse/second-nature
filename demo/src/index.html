@@ -391,6 +391,166 @@
         }
       }
 
+      /* ── 9 · Tactile ──────────────────────────────────────────────────── */
+      .tactile {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+        gap: var(--sn-space-6);
+        align-items: center;
+        justify-items: center;
+      }
+      .tactile figure {
+        display: grid;
+        justify-items: center;
+        gap: var(--sn-space-3);
+        margin: 0;
+      }
+      .tactile figcaption {
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+        text-align: center;
+      }
+      .dial-well {
+        inline-size: 132px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--sn-fill-2);
+      }
+      .dial-knob {
+        inline-size: 104px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--sn-bg-3, var(--sn-bg));
+        box-shadow: var(--sn-shadow-2);
+        position: relative;
+        cursor: grab;
+      }
+      .dial-knob[data-dragging] {
+        cursor: grabbing;
+      }
+      .dial-knob::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 10px;
+        inset-inline-start: calc(50% - 2px);
+        inline-size: 4px;
+        block-size: 18px;
+        border-radius: 2px;
+        background: var(--sn-accent);
+      }
+      .dial-knob:focus-visible,
+      .scrub:focus-visible {
+        outline: 3px solid var(--sn-accent);
+        outline-offset: 3px;
+      }
+      .readout {
+        font-size: var(--sn-text-title-2);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .scrub {
+        font-size: var(--sn-text-large-title);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: var(--sn-space-2) var(--sn-space-4);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-fill-2);
+        min-inline-size: 5ch;
+        text-align: center;
+      }
+      .scrub[data-scrubbing] {
+        background: var(--sn-fill-1);
+      }
+      .hold {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        min-block-size: 48px;
+        padding-inline: var(--sn-space-6);
+        border: 0;
+        border-radius: 999px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--sn-danger-text, #b3001b);
+        background: var(--sn-fill-2);
+        touch-action: manipulation;
+      }
+      .hold::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: color-mix(in oklch, var(--sn-danger, #c4002b) 22%, transparent);
+        transform-origin: 0 50%;
+        scale: var(--hold, 0) 1;
+      }
+      .hold[data-confirmed] {
+        color: var(--sn-label-2);
+      }
+
+      /* ── 10 · Colour ──────────────────────────────────────────────────── */
+      .palette-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-4);
+        margin-block-end: var(--sn-space-6);
+      }
+      .palette-controls input[type='color'] {
+        inline-size: 48px;
+        block-size: 48px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--sn-radius-md);
+        background: none;
+      }
+      .palette-controls output {
+        font-variant-numeric: tabular-nums;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+      }
+      .ramp {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 2px;
+        margin-block-end: var(--sn-space-2);
+      }
+      .ramp i {
+        display: block;
+        aspect-ratio: 1;
+        border-radius: 4px;
+      }
+      .ramp-label {
+        font-size: var(--sn-text-caption, 12px);
+        color: var(--sn-label-3);
+        margin-block: var(--sn-space-4) var(--sn-space-2);
+      }
+      .checks {
+        margin: var(--sn-space-6) 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+        display: grid;
+        gap: var(--sn-space-1);
+        font-variant-numeric: tabular-nums;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .sample {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sn-space-3);
+        margin-block-start: var(--sn-space-6);
+      }
+      .sample span {
+        padding: var(--sn-space-3) var(--sn-space-5);
+        border-radius: 999px;
+        font-weight: 600;
+      }
+
       /* ── 8 · Calm numbers ─────────────────────────────────────────────── */
       .calm {
         display: grid;
@@ -627,13 +787,61 @@
         </div>
       </section>
 
-      <footer>Built with the Second Nature skill: tokens.css, base.css, physics.js, squircle.js and feedback.js, with nothing else.</footer>
+      <section aria-labelledby="t9">
+        <div class="eyebrow">Delight</div>
+        <h2 id="t9">Made to be handled.</h2>
+        <p>
+          A control is satisfying when it answers on the way down, follows the hand exactly, moves in steps you can count, and stops cleanly.
+          Turn the dial past its end. Drag the number sideways. Hold the button, then let go early.
+        </p>
+        <div class="demo tactile">
+          <figure>
+            <div class="dial-well"><div class="dial-knob" id="dialKnob"></div></div>
+            <figcaption><span class="readout" id="dialOut">3</span><br />A dial with detents. Arrow keys work.</figcaption>
+          </figure>
+          <figure>
+            <div class="scrub" id="scrub">24</div>
+            <figcaption>A number you can drag.<br />Shift for tens.</figcaption>
+          </figure>
+          <figure>
+            <button class="hold" id="hold" type="button">Hold to delete</button>
+            <figcaption id="holdHint" aria-live="polite">Nothing happens on a tap.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="t10">
+        <div class="eyebrow">Colour</div>
+        <h2 id="t10">One colour in.</h2>
+        <p>
+          Pick an accent. The neutral scale takes a whisper of its hue, every step has a job, and each text pairing is measured before you see
+          it. The top row is for a light appearance, the bottom for dark.
+        </p>
+        <div class="demo">
+          <div class="palette-controls">
+            <input type="color" id="accentPick" value="#d11f41" aria-label="Accent colour" />
+            <output id="accentOut" for="accentPick"></output>
+          </div>
+          <div class="ramp-label">Accent</div>
+          <div class="ramp" id="rampAccentLight"></div>
+          <div class="ramp" id="rampAccentDark"></div>
+          <div class="ramp-label">Neutral</div>
+          <div class="ramp" id="rampNeutralLight"></div>
+          <div class="ramp" id="rampNeutralDark"></div>
+          <div class="sample" id="paletteSample"></div>
+          <ul class="checks" id="paletteChecks"></ul>
+        </div>
+      </section>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css, physics.js, tactile.js, color.js, squircle.js and feedback.js, with nothing else.</footer>
     </main>
 
     <script type="module">
       // @module Physics skills/second-nature/assets/physics.js
       // @module Squircle skills/second-nature/assets/squircle.js
       // @module Feedback skills/second-nature/assets/feedback.js
+      // @module Tactile skills/second-nature/assets/tactile.js
+      // @module Color skills/second-nature/assets/color.js
 
       const { animate, draggable, springFromBounce, rubberbandClamp, project, nearest, VelocityTracker, projectedProgress, displayFilter, jiggle, SPRINGS } = Physics;
       const { continuousCornerPath, concentricRadius } = Squircle;
@@ -873,6 +1081,72 @@
           if (e.target.value === 'organic') stop = $$('i', grid).map((el) => jiggle(el, { size: Number(el.dataset.size), amount: 1.25 }));
           fb.play('selection');
         });
+      }
+
+      /* ── 9 · Tactile ────────────────────────────────────────────────────── */
+      {
+        Tactile.dial($('#dialKnob'), {
+          min: 0, max: 10, step: 1, value: 3, label: 'Level', feedback: fb,
+          onChange: (v) => { $('#dialOut').textContent = String(v); },
+        });
+        Tactile.scrubber($('#scrub'), { min: 0, max: 100, step: 1, value: 24, label: 'Amount', feedback: fb });
+        const hint = $('#holdHint');
+        const hold = Tactile.holdToConfirm($('#hold'), {
+          duration: 900,
+          feedback: fb,
+          onHint: () => { hint.textContent = 'Keep holding to delete.'; },
+          onConfirm: () => {
+            $('#hold').textContent = 'Deleted';
+            hint.textContent = 'Done. It resets in a moment.';
+            setTimeout(() => {
+              hold.reset();
+              $('#hold').textContent = 'Hold to delete';
+              hint.textContent = 'Nothing happens on a tap.';
+            }, 1800);
+          },
+        });
+      }
+
+      /* ── 10 · Colour ────────────────────────────────────────────────────── */
+      {
+        const fill = (id, steps) => {
+          $(id).replaceChildren(...steps.map((step, i) => {
+            const el = document.createElement('i');
+            el.style.background = Color.toHex(step);
+            el.title = `${i + 1}: ${Color.toCSS(step)}`;
+            return el;
+          }));
+        };
+        const render = (accent) => {
+          const p = Color.palette({ accent, status: false });
+          fill('#rampAccentLight', p.scales.accent.light);
+          fill('#rampAccentDark', p.scales.accent.dark);
+          fill('#rampNeutralLight', p.scales.neutral.light);
+          fill('#rampNeutralDark', p.scales.neutral.dark);
+          $('#accentOut').textContent = `${accent}  ·  ${Color.toCSS(Color.parse(accent))}`;
+          const a = p.scales.accent.light;
+          const n = p.scales.neutral.light;
+          const chip = (label, bg, fg) => {
+            const el = document.createElement('span');
+            el.textContent = label;
+            el.style.background = Color.toHex(bg);
+            el.style.color = typeof fg === 'string' ? fg : Color.toHex(fg);
+            return el;
+          };
+          $('#paletteSample').replaceChildren(
+            chip('Solid', a[8], p.onAccent.light),
+            chip('Tinted', a[2], a[10]),
+            chip('Neutral', n[2], n[11]),
+          );
+          $('#paletteChecks').replaceChildren(...p.checks.filter((c) => c.mode === 'light').map((c) => {
+            const li = document.createElement('li');
+            li.textContent = `${c.pass ? 'Pass' : c.advice ? 'Note' : 'Fail'} · ${c.what}: ${c.ratio}:1, needs ${c.need}`;
+            return li;
+          }));
+        };
+        const pick = $('#accentPick');
+        pick.addEventListener('input', () => render(pick.value));
+        render(pick.value);
       }
 
       /* ── 8 · Calm numbers ───────────────────────────────────────────────── */

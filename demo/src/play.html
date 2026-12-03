@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature: play</title>
+    <meta name="description" content="A playground for the Second Nature fidget and tactile controls: a wheel that spins, a slider with steps, a tether, bubbles, a swipe row, a list to rearrange, and the tactile set." />
+    <style>
+      /* @css skills/second-nature/assets/tokens.css */
+      /* @css skills/second-nature/assets/base.css */
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 760px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.intro {
+        display: grid;
+        gap: var(--sn-space-5);
+        padding-block: var(--sn-space-20) var(--sn-space-8);
+      }
+      .intro h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .intro > p {
+        font-size: var(--sn-text-title-3);
+        line-height: 1.4;
+        color: var(--sn-label-2);
+        max-inline-size: 34ch;
+      }
+      .settings {
+        display: grid;
+        gap: var(--sn-space-3);
+        max-inline-size: 26rem;
+      }
+      .settings .sn-list {
+        background: var(--sn-bg-2);
+      }
+      .settings .sn-list > * {
+        justify-content: space-between;
+      }
+      .settings small,
+      .note {
+        display: block;
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        line-height: 1.35;
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--sn-label-3);
+        margin-block-end: var(--sn-space-3);
+      }
+      section h2 {
+        font-size: var(--sn-text-large-title);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      .demo {
+        --r: var(--sn-radius-xl);
+        position: relative;
+        background: var(--sn-bg-2);
+        border-radius: calc(var(--r) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        padding: clamp(var(--sn-space-4), 5vw, var(--sn-space-6));
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-4);
+        margin-block-start: var(--sn-space-5);
+      }
+      .readout {
+        font: 500 var(--sn-text-footnote) / 1.4 var(--sn-font-mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--sn-label-2);
+      }
+      .figure {
+        font-size: var(--sn-text-title-2);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      /* The base ring is a box-shadow, and these controls have shadows of their own. */
+      main :focus-visible {
+        outline: 3px solid var(--sn-accent);
+        outline-offset: 3px;
+      }
+
+      /* ── 1 · Spin ─────────────────────────────────────────────────────── */
+      .spin-well {
+        display: grid;
+        place-items: center;
+        padding-block: var(--sn-space-4);
+      }
+      .spinner {
+        inline-size: min(100%, 208px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        cursor: grab;
+      }
+      .spinner[data-dragging] {
+        cursor: grabbing;
+      }
+      .spinner svg {
+        inline-size: 100%;
+        block-size: 100%;
+        pointer-events: none;
+      }
+      .spin-edge,
+      .spin-body {
+        fill: none;
+        stroke-linecap: round;
+      }
+      .spin-edge {
+        stroke: var(--sn-label-4);
+        stroke-width: 66;
+      }
+      .spin-body {
+        stroke: var(--sn-bg-3);
+        stroke-width: 64;
+      }
+      .spin-hole {
+        fill: var(--sn-fill-1);
+      }
+      .spin-mark {
+        fill: var(--sn-accent);
+      }
+      .spin-cap {
+        fill: var(--sn-label-3);
+      }
+
+      /* ── 2 · Step ─────────────────────────────────────────────────────── */
+      .dslider {
+        --inset: 14px;
+        position: relative;
+        block-size: var(--sn-hit);
+        border-radius: var(--sn-radius-full);
+        cursor: pointer;
+      }
+      .dslider::before,
+      .dslider-fill {
+        content: '';
+        position: absolute;
+        inset-inline: var(--inset);
+        inset-block-start: calc(50% - 3px);
+        block-size: 6px;
+        border-radius: 3px;
+        background: var(--sn-fill-1);
+        pointer-events: none;
+      }
+      .dslider-fill {
+        background: var(--sn-accent);
+        transform-origin: left center;
+        scale: var(--value, 0) 1;
+      }
+      .dslider-thumb {
+        position: absolute;
+        inset-block-start: calc(50% - 14px);
+        inset-inline-start: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--value, 0) - 14px);
+        inline-size: 28px;
+        block-size: 28px;
+        border-radius: 50%;
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-2), var(--sn-edge);
+        translate: var(--overshoot, 0px) 0;
+        pointer-events: none;
+        transition: scale var(--sn-spring-micro-duration) var(--sn-spring-micro);
+      }
+      .dslider[data-dragging] .dslider-thumb {
+        scale: 1.1; /* held: a little nearer */
+      }
+      .dslider-marks {
+        display: flex;
+        justify-content: space-between;
+        padding-inline: 13px;
+      }
+      .dslider-marks i {
+        inline-size: 2px;
+        block-size: 6px;
+        border-radius: 1px;
+        background: var(--sn-label-4);
+      }
+
+      /* ── 3 · Pull ─────────────────────────────────────────────────────── */
+      .tether-stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        block-size: 248px;
+        border-radius: var(--sn-radius-lg);
+        background: var(--sn-bg);
+        overflow: hidden;
+      }
+      .tether-ring {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        inline-size: 96px; /* twice the threshold: where the centre of the puck has to get to */
+        block-size: 96px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1.5px var(--sn-label-4);
+        transition: box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+      }
+      .tether-stage:has([data-armed]) .tether-ring {
+        box-shadow: inset 0 0 0 2.5px var(--sn-accent);
+      }
+      .tether-line {
+        position: absolute;
+        inset-block-start: calc(50% - 1px);
+        inset-inline-start: 50%;
+        inline-size: 1px;
+        block-size: 2px;
+        background: var(--sn-label-3);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+      }
+      .tether-puck {
+        position: relative;
+        inline-size: 56px;
+        block-size: 56px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--sn-accent);
+        color: var(--sn-on-accent);
+        box-shadow: var(--sn-shadow-2);
+        cursor: grab;
+      }
+      .tether-puck[data-pulling] {
+        cursor: grabbing;
+        box-shadow: var(--sn-shadow-3);
+      }
+      .tether-puck svg {
+        inline-size: 22px;
+        block-size: 22px;
+        margin: auto;
+      }
+
+      /* ── 4 · Pop ──────────────────────────────────────────────────────── */
+      .pops {
+        display: grid;
+        grid-template-columns: repeat(var(--columns, 5), minmax(0, 48px));
+        gap: var(--sn-space-2);
+        justify-content: center;
+      }
+      .pops button {
+        position: relative;
+        aspect-ratio: 1;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-1), var(--sn-edge), var(--sn-edge-top);
+        cursor: pointer;
+        transition:
+          background-color var(--sn-dur-instant) var(--sn-ease-out),
+          box-shadow var(--sn-dur-instant) var(--sn-ease-out);
+      }
+      .pops button::after {
+        content: '';
+        position: absolute;
+        inset: 32%;
+        border-radius: 50%;
+        background: var(--sn-label-4);
+        opacity: 0;
+        transition: opacity var(--sn-dur-instant) var(--sn-ease-out);
+      }
+      /* Popped: sunk, darker, and marked, so the state never rests on tone alone. */
+      .pops button[aria-pressed='true'] {
+        background: var(--sn-fill-1);
+        box-shadow: inset 0 1px 3px var(--sn-label-4);
+      }
+      .pops button[aria-pressed='true']::after {
+        opacity: 1;
+      }
+
+      /* ── 5 · Swipe ────────────────────────────────────────────────────── */
+      .swipe-list,
+      .reorder {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: var(--sn-space-2);
+      }
+      .swipe-row {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-fill-1);
+      }
+      .swipe-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+        min-block-size: 60px;
+        padding-inline: var(--sn-space-4) var(--sn-space-1);
+        background: var(--sn-bg-3); /* opaque: it covers the actions until it slides */
+        cursor: grab;
+      }
+      .swipe-row[data-swiping] .swipe-content {
+        cursor: grabbing;
+      }
+      .swipe-text {
+        min-inline-size: 0;
+      }
+      .swipe-text b,
+      .swipe-text small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .swipe-text b {
+        font-weight: 590;
+      }
+      .swipe-text small {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+      }
+      .swipe-row[data-archived] .swipe-text b {
+        color: var(--sn-label-3);
+      }
+      .icon-button {
+        flex: none;
+        display: grid;
+        place-items: center;
+        inline-size: var(--sn-hit);
+        block-size: var(--sn-hit);
+        padding: 0;
+        border: 0;
+        border-radius: var(--sn-radius-sm);
+        background: none;
+        color: var(--sn-label-3);
+        cursor: pointer;
+      }
+      .icon-button svg {
+        inline-size: 22px;
+        block-size: 22px;
+      }
+      .icon-button:active {
+        background: var(--sn-fill-2);
+      }
+      .swipe-actions {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        display: flex;
+        inline-size: max(144px, var(--swipe, 0px)); /* stretches with the row past its resting width */
+      }
+      .swipe-actions button {
+        flex: 0 0 72px;
+        padding: 0;
+        border: 0;
+        background: var(--sn-fill-1);
+        color: var(--sn-label);
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
+      }
+      .swipe-actions button[data-primary] {
+        flex: 1 0 72px;
+        background: var(--sn-accent);
+        color: var(--sn-on-accent);
+      }
+      .swipe-actions button:active {
+        filter: brightness(0.92);
+      }
+      .swipe-actions button:focus-visible {
+        outline-offset: -4px; /* the row clips anything drawn outside it */
+        outline-color: var(--sn-label);
+      }
+      .swipe-row[data-full] .swipe-flag {
+        opacity: 0.3; /* the primary action has taken over */
+      }
+
+      /* ── 6 · Arrange ──────────────────────────────────────────────────── */
+      .reorder li {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+        min-block-size: 52px;
+        padding-inline: var(--sn-space-4) var(--sn-space-1);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-1);
+        transition:
+          scale var(--sn-spring-micro-duration) var(--sn-spring-micro),
+          box-shadow var(--sn-dur-fast) var(--sn-ease-out);
+      }
+      .reorder li[data-lifted] {
+        z-index: 2;
+        scale: calc(1 + 0.03 * var(--sn-motion)); /* picked up: nearer, with a deeper shadow */
+        box-shadow: var(--sn-shadow-3);
+      }
+      .reorder li[data-dropping] {
+        z-index: 2;
+      }
+      .grip {
+        cursor: grab;
+      }
+      [data-lifted] .grip {
+        cursor: grabbing;
+        color: var(--sn-accent);
+      }
+
+      /* ── 7 · The tactile set ──────────────────────────────────────────── */
+      .tactile {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+        gap: var(--sn-space-8) var(--sn-space-6);
+        align-items: end;
+        justify-items: center;
+      }
+      .tactile figure {
+        display: grid;
+        justify-items: center;
+        gap: var(--sn-space-3);
+        margin: 0;
+      }
+      .tactile figcaption {
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+        text-align: center;
+      }
+      .dial-well {
+        inline-size: 132px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--sn-fill-2);
+      }
+      .dial-knob {
+        position: relative;
+        inline-size: 104px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-2);
+        cursor: grab;
+      }
+      .dial-knob[data-dragging] {
+        cursor: grabbing;
+      }
+      .dial-knob::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 10px;
+        inset-inline-start: calc(50% - 2px);
+        inline-size: 4px;
+        block-size: 18px;
+        border-radius: 2px;
+        background: var(--sn-accent);
+      }
+      .scrub {
+        font-size: var(--sn-text-large-title);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: var(--sn-space-2) var(--sn-space-4);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-fill-2);
+        min-inline-size: 5ch;
+        text-align: center;
+      }
+      .scrub[data-scrubbing] {
+        background: var(--sn-fill-1);
+      }
+      .hold {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        min-block-size: 48px;
+        padding-inline: var(--sn-space-6);
+        border: 0;
+        border-radius: var(--sn-radius-full);
+        font-weight: 600;
+        color: var(--sn-danger-text);
+        background: var(--sn-fill-2);
+      }
+      .hold::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: color-mix(in oklch, var(--sn-danger) 22%, transparent);
+        transform-origin: 0 50%;
+        scale: var(--hold, 0) 1;
+      }
+      .hold[data-confirmed] {
+        color: var(--sn-label-2);
+      }
+      .magnet-field {
+        display: grid;
+        place-items: center;
+        inline-size: 100%;
+        min-block-size: 112px; /* room for the button to lean */
+      }
+      .tilt-wrap {
+        perspective: 800px;
+      }
+      .tilt-card {
+        display: grid;
+        align-content: end;
+        gap: 2px;
+        inline-size: 176px;
+        aspect-ratio: 1.6;
+        padding: var(--sn-space-4);
+        border-radius: var(--sn-radius-lg);
+        background:
+          radial-gradient(circle at calc(var(--tilt-x, 0.5) * 100%) calc(var(--tilt-y, 0.5) * 100%), color-mix(in oklch, var(--sn-accent) 20%, transparent), transparent 62%),
+          var(--sn-bg-3);
+        box-shadow: var(--sn-shadow-2), var(--sn-edge);
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+      }
+      .tilt-card b {
+        font-size: var(--sn-text-subhead);
+        color: var(--sn-label);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .icon-button:hover {
+          color: var(--sn-label);
+        }
+      }
+      /* The modules stop travel and overshoot themselves; this covers what CSS adds. */
+      @media (prefers-reduced-motion: reduce) {
+        .dslider[data-dragging] .dslider-thumb {
+          scale: 1;
+        }
+      }
+
+      footer {
+        padding-block: var(--sn-space-12) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="intro">
+        <h1>Play</h1>
+        <p>
+          Eleven controls made to be handled. Each answers on the way down, follows the hand exactly, moves in steps you can count, pushes
+          back at its limits and stops cleanly. Each also works from the keyboard.
+        </p>
+        <div class="settings">
+          <ul class="sn-list">
+            <li>
+              <label for="sound">Sound<small>Off until you ask for it.</small></label>
+              <input class="sn-switch" type="checkbox" role="switch" id="sound" />
+            </li>
+          </ul>
+          <p class="note">Haptics play where the device supports them. Nothing here keeps a score or asks you to come back.</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="p1">
+        <div class="eyebrow">Momentum</div>
+        <h2 id="p1">Spin it.</h2>
+        <p>
+          Drag around the centre and it turns with your hand. Flick it and it coasts, losing the same share of its speed every second, then
+          settles in one motion. Touch it mid-spin and it stops at once. With detents on, each one ticks as it passes and a fast spin purrs.
+          Arrow keys nudge, Space pushes, Escape stops.
+        </p>
+        <div class="demo">
+          <div class="spin-well">
+            <div class="spinner" id="spinner">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <path class="spin-edge" d="M100 100V42M100 100l50.2 29M100 100l-50.2 29" />
+                <path class="spin-body" d="M100 100V42M100 100l50.2 29M100 100l-50.2 29" />
+                <circle class="spin-mark" cx="100" cy="42" r="14" />
+                <circle class="spin-hole" cx="150.2" cy="129" r="14" />
+                <circle class="spin-hole" cx="49.8" cy="129" r="14" />
+                <circle class="spin-cap" cx="100" cy="100" r="15" />
+              </svg>
+            </div>
+          </div>
+          <div class="row">
+            <div class="sn-segmented" id="spinPick" style="--count: 2; min-inline-size: 220px">
+              <label><input type="radio" name="detents" value="0" checked />Free</label>
+              <label><input type="radio" name="detents" value="12" />12 detents</label>
+            </div>
+            <div class="readout" id="spinOut">0° · 0 rpm</div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p2">
+        <div class="eyebrow">Detents</div>
+        <h2 id="p2">Feel the steps.</h2>
+        <p>
+          The thumb follows your finger exactly and leans into each step as you come near, so you can find a value without looking. Each
+          step ticks, and the ends tick harder. Pull past an end and it stretches, then springs back. Arrows, Page Up and Down, Home and End
+          all work.
+        </p>
+        <div class="demo">
+          <div class="dslider" id="dslider">
+            <div class="dslider-fill"></div>
+            <div class="dslider-thumb"></div>
+          </div>
+          <div class="dslider-marks" id="dsliderMarks" aria-hidden="true"></div>
+          <div class="row">
+            <span class="readout">level</span>
+            <span class="figure" id="dsliderOut">4</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p3">
+        <div class="eyebrow">Elasticity</div>
+        <h2 id="p3">Pull and let go.</h2>
+        <p>
+          Pull the puck any way you like. It comes with you, less and less the further you go. Cross the ring and you feel the line: let go
+          beyond it to add one, or come back inside to cancel. It returns at the speed you released it, and you can catch it on the way.
+          Pressing it, or Enter, does the same job.
+        </p>
+        <div class="demo">
+          <div class="tether-stage">
+            <div class="tether-ring" aria-hidden="true"></div>
+            <div class="tether-line" id="tetherLine" aria-hidden="true"></div>
+            <button class="tether-puck" id="puck" type="button" aria-label="Add one: pull past the ring and let go, or press">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
+          <div class="row">
+            <span class="readout" id="pullOut" aria-live="polite">not pulled yet</span>
+            <span class="figure" id="pullCount">0</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p4">
+        <div class="eyebrow">Runs</div>
+        <h2 id="p4">Pop a row.</h2>
+        <p>
+          Press a bubble and it pops on the way down. Slide across the sheet and each one you cross pops once. With sound on, a quick run
+          climbs a semitone a pop. Reset brings them back a few milliseconds apart. Arrow keys move between bubbles, Space toggles.
+        </p>
+        <div class="demo">
+          <div class="pops" id="pops" aria-label="Bubbles"></div>
+          <div class="row">
+            <span class="readout" id="popOut" aria-live="polite">0 of 20 popped</span>
+            <button class="sn-button" data-size="small" id="popReset" type="button">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p5">
+        <div class="eyebrow">Intent</div>
+        <h2 id="p5">Swipe a row.</h2>
+        <p>
+          Slide a row to the left. It tracks your finger as far as its actions are wide, and stretches beyond. A short flick is enough to
+          open it, because it decides by where it was going. Pull most of the way across, feel the firmer tick, and let go to archive. The
+          same two actions are real buttons: the dots open them, and so does Tab.
+        </p>
+        <div class="demo">
+          <ul class="swipe-list" id="swipeList">
+            <li class="swipe-row">
+              <div class="swipe-content">
+                <div class="swipe-text"><b>Lease renewal</b><small>Signed copy attached</small></div>
+                <button class="icon-button swipe-more" type="button" aria-expanded="false" aria-label="Actions for Lease renewal">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
+                </button>
+              </div>
+              <div class="swipe-actions">
+                <button class="swipe-flag" type="button" aria-pressed="false">Flag</button>
+                <button type="button" data-primary>Archive</button>
+              </div>
+            </li>
+            <li class="swipe-row">
+              <div class="swipe-content">
+                <div class="swipe-text"><b>Tuesday stand-up</b><small>Moved to half past nine</small></div>
+                <button class="icon-button swipe-more" type="button" aria-expanded="false" aria-label="Actions for Tuesday stand-up">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
+                </button>
+              </div>
+              <div class="swipe-actions">
+                <button class="swipe-flag" type="button" aria-pressed="false">Flag</button>
+                <button type="button" data-primary>Archive</button>
+              </div>
+            </li>
+            <li class="swipe-row">
+              <div class="swipe-content">
+                <div class="swipe-text"><b>Library books</b><small>Due back on Friday</small></div>
+                <button class="icon-button swipe-more" type="button" aria-expanded="false" aria-label="Actions for Library books">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>
+                </button>
+              </div>
+              <div class="swipe-actions">
+                <button class="swipe-flag" type="button" aria-pressed="false">Flag</button>
+                <button type="button" data-primary>Archive</button>
+              </div>
+            </li>
+          </ul>
+          <div class="row"><span class="readout" id="swipeOut" aria-live="polite">nothing archived</span></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p6">
+        <div class="eyebrow">Arrangement</div>
+        <h2 id="p6">Put them in order.</h2>
+        <p>
+          Pick an item up by its grip. It lifts, follows exactly, and its neighbours step aside as its edge passes their middle. Let go and
+          it settles into the gap. From the keyboard: Space lifts, the arrows move, Space drops, Escape puts it back, and every step is
+          announced.
+        </p>
+        <div class="demo">
+          <ul class="reorder" id="reorder">
+            <li><span>Kettle on</span><button class="icon-button grip" type="button" aria-label="Reorder Kettle on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+            <li><span>Warm the pot</span><button class="icon-button grip" type="button" aria-label="Reorder Warm the pot"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+            <li><span>Leaves in</span><button class="icon-button grip" type="button" aria-label="Reorder Leaves in"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+            <li><span>Pour and wait</span><button class="icon-button grip" type="button" aria-label="Reorder Pour and wait"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+            <li><span>Milk, if you must</span><button class="icon-button grip" type="button" aria-label="Reorder Milk, if you must"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6.5" r="1.6" /><circle cx="15" cy="6.5" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="17.5" r="1.6" /><circle cx="15" cy="17.5" r="1.6" /></svg></button></li>
+          </ul>
+          <div class="row"><span class="readout" id="reorderOut">in the order you found them</span></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="p7">
+        <div class="eyebrow">The tactile set</div>
+        <h2 id="p7">Turn, drag, hold.</h2>
+        <p>
+          The five controls from tactile.js, so the set is complete. Turn the dial past its end. Drag the number sideways. Hold the button,
+          then let go early. With a mouse or trackpad, bring the cursor near the last button and across the card: those two are for pointers,
+          and do nothing on touch or under reduced motion.
+        </p>
+        <div class="demo tactile">
+          <figure>
+            <div class="dial-well"><div class="dial-knob" id="dialKnob"></div></div>
+            <figcaption><span class="figure" id="dialOut">3</span><br />A dial with detents.</figcaption>
+          </figure>
+          <figure>
+            <div class="scrub" id="scrub">24</div>
+            <figcaption>A number you can drag.<br />Shift for tens.</figcaption>
+          </figure>
+          <figure>
+            <button class="hold" id="hold" type="button">Hold to delete</button>
+            <figcaption id="holdHint" aria-live="polite">Nothing happens on a tap.</figcaption>
+          </figure>
+          <figure>
+            <div class="magnet-field"><button class="sn-button" data-variant="primary" id="magnet" type="button">Continue</button></div>
+            <figcaption>A target that leans toward the cursor.</figcaption>
+          </figure>
+          <figure>
+            <div class="tilt-wrap">
+              <div class="tilt-card" id="tiltCard"><b>Day return</b><span>Platform 4 · 09:12</span></div>
+            </div>
+            <figcaption>A surface that turns to face the cursor.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <footer>
+        Built with the Second Nature skill: tokens.css, base.css, physics.js, feedback.js, tactile.js and fidget.js, with nothing else. These
+        are pleasant to operate. That is all they claim: fidgeting is play, not focus.
+      </footer>
+    </main>
+
+    <script type="module">
+      // @module Physics skills/second-nature/assets/physics.js
+      // @module Feedback skills/second-nature/assets/feedback.js
+      // @module Tactile skills/second-nature/assets/tactile.js
+      // @module Fidget skills/second-nature/assets/fidget.js
+
+      const fb = Feedback.createFeedback({ haptics: true, sound: false });
+      const $ = (s, root = document) => root.querySelector(s);
+      const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+
+      $('#sound').addEventListener('change', (e) => {
+        fb.configure({ sound: e.target.checked });
+        fb.play('selection');
+      });
+
+      /* ── 1 · Spin ───────────────────────────────────────────────────────── */
+      {
+        const el = $('#spinner');
+        const out = $('#spinOut');
+        let spin = null;
+        // 360° a second is 60 rpm.
+        const show = (angle, velocity) => {
+          out.textContent = `${Math.round(((angle % 360) + 360) % 360) % 360}° · ${Math.round(Math.abs(velocity) / 6)} rpm`;
+        };
+        const make = (detents) => {
+          const was = spin ? spin.angle : 0;
+          spin?.destroy();
+          spin = Fidget.spinnable(el, {
+            detents,
+            angle: detents ? Math.round(was / (360 / detents)) * (360 / detents) : was,
+            label: 'Spinner',
+            feedback: fb,
+            onSpin: show,
+            onRest: (angle) => show(angle, 0),
+          });
+          show(spin.angle, 0);
+        };
+        $('#spinPick').addEventListener('change', (e) => {
+          make(Number(e.target.value));
+          fb.play('selection');
+        });
+        make(0);
+      }
+
+      /* ── 2 · Step ───────────────────────────────────────────────────────── */
+      {
+        $('#dsliderMarks').innerHTML = '<i></i>'.repeat(11);
+        Fidget.detentSlider($('#dslider'), {
+          min: 0, max: 10, step: 1, value: 4, inset: 14, label: 'Level', feedback: fb,
+          onChange: (v) => { $('#dsliderOut').textContent = String(v); },
+        });
+      }
+
+      /* ── 3 · Pull ───────────────────────────────────────────────────────── */
+      {
+        const line = $('#tetherLine');
+        const out = $('#pullOut');
+        let count = 0;
+        Fidget.elastic($('#puck'), {
+          reach: 120,
+          threshold: 48, // the radius of the ring
+          feedback: fb,
+          // One source of truth: the tether is drawn from the puck's own position.
+          onMove: (x, y) => { line.style.transform = `rotate(${Math.atan2(y, x).toFixed(4)}rad) scaleX(${Math.hypot(x, y).toFixed(1)})`; },
+          onRelease: (distance, angle, triggered) => {
+            out.textContent = `${triggered ? 'let go past the ring' : 'let go inside the ring'} · ${Math.round(distance)} px at ${Math.round(angle)}°`;
+          },
+          onTrigger: (distance) => {
+            count += 1;
+            $('#pullCount').textContent = String(count);
+            if (!distance) out.textContent = 'pressed';
+          },
+        });
+      }
+
+      /* ── 4 · Pop ────────────────────────────────────────────────────────── */
+      {
+        const out = $('#popOut');
+        const grid = Fidget.popGrid($('#pops'), {
+          count: 20, columns: 5, feedback: fb,
+          onChange: (popped, total) => { out.textContent = `${popped} of ${total} popped`; },
+        });
+        $('#popReset').addEventListener('click', () => grid.reset());
+      }
+
+      /* ── 5 · Swipe ──────────────────────────────────────────────────────── */
+      {
+        const out = $('#swipeOut');
+        const report = () => {
+          const n = $$('.swipe-row[data-archived]').length;
+          out.textContent = n ? `${n} archived` : 'nothing archived';
+        };
+        for (const row of $$('.swipe-row')) {
+          const more = $('.swipe-more', row);
+          const hint = $('.swipe-text small', row);
+          const resting = hint.textContent;
+          const flagButton = $('.swipe-flag', row);
+          const primary = $('[data-primary]', row);
+          const swipe = Fidget.swipeAction(row, {
+            content: $('.swipe-content', row),
+            actions: $('.swipe-actions', row),
+            width: 144,
+            feedback: fb,
+            onOpenChange: (open) => more.setAttribute('aria-expanded', String(open)),
+          });
+          const describe = () => {
+            const notes = [row.hasAttribute('data-archived') && 'Archived', flagButton.getAttribute('aria-pressed') === 'true' && 'Flagged'].filter(Boolean);
+            hint.textContent = notes.length ? notes.join(' · ') : resting;
+          };
+          // After a press on an action the row closes, so focus goes back to something still in view.
+          const done = () => {
+            describe();
+            report();
+            if (row.querySelector('.swipe-actions :focus')) more.focus({ preventScroll: true });
+            if (swipe.isOpen) swipe.close(); // after a full swipe it is already on its way, with the hand's speed
+          };
+          more.addEventListener('click', () => swipe.toggle());
+          // A full swipe presses this same button, so there is one code path for the action.
+          primary.addEventListener('click', () => {
+            const archived = row.toggleAttribute('data-archived');
+            primary.textContent = archived ? 'Restore' : 'Archive';
+            fb.play('light');
+            done();
+          });
+          flagButton.addEventListener('click', () => {
+            flagButton.setAttribute('aria-pressed', String(flagButton.getAttribute('aria-pressed') !== 'true'));
+            fb.play('light');
+            done();
+          });
+        }
+      }
+
+      /* ── 6 · Arrange ────────────────────────────────────────────────────── */
+      {
+        const out = $('#reorderOut');
+        Fidget.reorderable($('#reorder'), {
+          handle: '.grip',
+          feedback: fb,
+          label: (item) => $('span', item).textContent,
+          onReorder: (from, to) => { out.textContent = `moved from ${from + 1} to ${to + 1}`; },
+        });
+      }
+
+      /* ── 7 · The tactile set ────────────────────────────────────────────── */
+      {
+        Tactile.dial($('#dialKnob'), {
+          min: 0, max: 10, step: 1, value: 3, label: 'Level', feedback: fb,
+          onChange: (v) => { $('#dialOut').textContent = String(v); },
+        });
+        Tactile.scrubber($('#scrub'), { min: 0, max: 100, step: 1, value: 24, label: 'Amount', feedback: fb });
+        const hint = $('#holdHint');
+        const hold = Tactile.holdToConfirm($('#hold'), {
+          duration: 900,
+          feedback: fb,
+          onHint: () => { hint.textContent = 'Keep holding to delete.'; },
+          onConfirm: () => {
+            $('#hold').textContent = 'Deleted';
+            hint.textContent = 'Nothing was deleted: this is a specimen. It resets in a moment.';
+            setTimeout(() => {
+              hold.reset();
+              $('#hold').textContent = 'Hold to delete';
+              hint.textContent = 'Nothing happens on a tap.';
+            }, 1800);
+          },
+        });
+        Tactile.magnetic($('#magnet'), { strength: 0.25, radius: 80 });
+        Tactile.tilt($('#tiltCard'), { max: 8 });
+      }
+    </script>
+  </body>
+</html>

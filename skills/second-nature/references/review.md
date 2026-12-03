@@ -1,6 +1,19 @@
 # Reviewing an interface
 
-How to audit existing work against the eight pillars and report it so that someone can act on it.
+*How to audit existing work against the eight pillars and report it so that someone can act on it.*
+
+[critique.md](critique.md) has the scoring frameworks; this file is the procedure.
+
+**Goes further:** [accessibility](accessibility.md) (a twenty-minute manual test) · [research](research.md) (heuristic evaluation and its limits).
+
+## Contents
+
+1. Start with what a machine can find
+2. Then use it
+3. Walk the eight questions
+4. Rank by damage
+5. Report
+6. A ten-minute pass
 
 ## 1. Start with what a machine can find
 

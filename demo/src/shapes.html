@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature — shapes</title>
+    <meta name="description" content="Generative geometry for interfaces: every generator in shapes.js, live, and four places where geometry does a job." />
+    <style>
+      /* @css skills/second-nature/assets/tokens.css */
+      /* @css skills/second-nature/assets/base.css */
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 960px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.hero {
+        display: grid;
+        gap: var(--sn-space-4);
+        padding-block: var(--sn-space-20) var(--sn-space-10);
+      }
+      .hero h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .hero p {
+        font-size: var(--sn-text-title-3);
+        color: var(--sn-label-2);
+        max-inline-size: 38ch;
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--sn-label-3);
+        margin-block-end: var(--sn-space-3);
+      }
+      section h2 {
+        font-size: var(--sn-text-title-1);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      code,
+      .call {
+        font: 500 var(--sn-text-footnote) / 1.4 var(--sn-font-mono);
+      }
+
+      /* ── SVG vocabulary (colours come from tokens only) ───────────────── */
+      .line {
+        fill: none;
+        stroke: var(--sn-accent);
+        stroke-width: 1.6;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .fill {
+        fill: var(--sn-accent-soft);
+      }
+      .dot {
+        fill: var(--sn-accent);
+      }
+      .dim {
+        fill: none;
+        stroke: var(--sn-label-3);
+        stroke-width: 0.8;
+        stroke-dasharray: 2 2;
+      }
+      .dimdot {
+        fill: var(--sn-label-3);
+      }
+      .faint {
+        fill: var(--sn-fill-3);
+      }
+
+      /* ── Specimens ────────────────────────────────────────────────────── */
+      .specimens {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+        gap: var(--sn-space-4);
+      }
+      .spec {
+        --r: var(--sn-radius-lg);
+        display: grid;
+        align-content: start;
+        gap: var(--sn-space-3);
+        padding: var(--sn-space-4);
+        background: var(--sn-bg-2);
+        border-radius: calc(var(--r) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        min-inline-size: 0;
+      }
+      .spec h3 {
+        font: 600 var(--sn-text-subhead) / 1.3 var(--sn-font-mono);
+        letter-spacing: 0;
+      }
+      .stage {
+        inline-size: 100%;
+        aspect-ratio: 1;
+        background: var(--sn-bg);
+        border-radius: var(--sn-radius-md);
+        overflow: hidden;
+        display: grid;
+      }
+      .stage svg {
+        inline-size: 100%;
+        block-size: 100%;
+        max-inline-size: none;
+      }
+      .stage .clip {
+        background: var(--sn-accent);
+        margin: var(--sn-space-4);
+      }
+      .ctl {
+        display: grid;
+        gap: 0;
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .ctl span {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--sn-space-2);
+      }
+      .ctl .val {
+        font: 500 var(--sn-text-footnote) / 1.4 var(--sn-font-mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--sn-label);
+      }
+      .ctl.check {
+        display: flex;
+        align-items: center;
+        gap: var(--sn-space-2);
+        min-block-size: var(--sn-hit);
+      }
+      input[type='range'] {
+        inline-size: 100%;
+        accent-color: var(--sn-accent);
+        block-size: var(--sn-hit);
+        margin: 0;
+      }
+      input[type='checkbox'] {
+        inline-size: 20px;
+        block-size: 20px;
+        accent-color: var(--sn-accent);
+        margin: 0;
+      }
+      .call {
+        color: var(--sn-label-2);
+        overflow-wrap: anywhere;
+        min-block-size: 2.8em;
+      }
+
+      /* ── Applied examples ─────────────────────────────────────────────── */
+      .use {
+        --r: var(--sn-radius-xl);
+        display: grid;
+        gap: var(--sn-space-5);
+        padding: var(--sn-space-6);
+        background: var(--sn-bg-2);
+        border-radius: calc(var(--r) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+      }
+      .use + .use {
+        margin-block-start: var(--sn-space-6);
+      }
+      .use h3 {
+        font-size: var(--sn-text-title-3);
+      }
+      .use p {
+        color: var(--sn-label-2);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-4);
+      }
+      .row .ctl {
+        flex: 1 1 200px;
+      }
+
+      /* 1 · avatars */
+      .avatars {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sn-space-4);
+      }
+      .avatar {
+        inline-size: 84px;
+        block-size: 84px;
+        padding: 0;
+        border: 0;
+        background: none;
+        border-radius: var(--sn-radius-full);
+        cursor: pointer;
+      }
+      .avatar svg {
+        inline-size: 100%;
+        block-size: 100%;
+      }
+      .avatar .av-bg {
+        fill: var(--sn-fill-2);
+      }
+      .avatar text {
+        fill: var(--sn-label);
+        font: 600 30px / 1 var(--sn-font);
+      }
+      .avatar[aria-checked='true'] .av-bg {
+        fill: var(--sn-accent);
+      }
+      .avatar[aria-checked='true'] text {
+        fill: var(--sn-on-accent);
+      }
+
+      /* 2 · lattice loader */
+      .lattice {
+        position: relative;
+        block-size: 168px;
+        border-radius: var(--sn-radius-lg);
+        background: var(--sn-bg);
+        overflow: hidden;
+      }
+      .lattice svg {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        max-inline-size: none;
+      }
+      .lattice .hole {
+        fill: var(--sn-fill-2);
+      }
+      .lattice .hole.on {
+        fill: var(--sn-accent);
+      }
+      .plate {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        inline-size: max-content;
+        max-inline-size: calc(100% - var(--sn-space-8));
+        block-size: max-content;
+        padding: var(--sn-space-3) var(--sn-space-5);
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-bg);
+        box-shadow: var(--sn-shadow-2);
+        font-variant-numeric: tabular-nums;
+        font-weight: 590;
+      }
+
+      /* 3 · phyllotaxis */
+      .field {
+        display: grid;
+        place-items: center;
+        gap: var(--sn-space-2);
+      }
+      .field svg {
+        inline-size: min(100%, 260px);
+        aspect-ratio: 1;
+      }
+      .field .pct {
+        font: 600 var(--sn-text-title-2) / 1 var(--sn-font);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* 4 · shaped button */
+      .shaped {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        inline-size: min(100%, 260px);
+        min-block-size: 56px;
+        padding: 0 var(--sn-space-6);
+        border: 0;
+        background: none;
+        color: var(--sn-on-accent);
+        font-weight: 590;
+        font-size: var(--sn-text-body);
+        cursor: pointer;
+      }
+      .shaped svg {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        max-inline-size: none;
+        overflow: visible;
+      }
+      .shaped path {
+        fill: var(--sn-accent);
+        stroke: transparent;
+        stroke-width: 3;
+        stroke-linejoin: round;
+      }
+      .shaped span {
+        position: relative;
+      }
+      .shaped:focus-visible {
+        box-shadow: none;
+      }
+      .shaped:focus-visible path {
+        stroke: var(--sn-label);
+        paint-order: stroke;
+      }
+      .shaped:active svg {
+        transform: scale(0.97);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .shaped svg {
+          transition: transform var(--sn-spring-micro-duration) var(--sn-spring-micro);
+        }
+        .avatar .av-bg,
+        .avatar text {
+          transition: fill var(--sn-dur-base) var(--sn-ease-out);
+        }
+      }
+      .status {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        min-block-size: 1.4em;
+      }
+      footer {
+        padding-block: var(--sn-space-12) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <h1>Shapes</h1>
+        <p>Geometry generators that return path data, points and CSS. Every one below runs live; drag a slider.</p>
+      </header>
+
+      <section aria-labelledby="g1">
+        <div class="eyebrow">Generators</div>
+        <h2 id="g1">Nineteen small functions.</h2>
+        <p>
+          Each card calls one function from <code>shapes.js</code> and prints the call. Seeded ones return the same shape for the same seed.
+          The cards are decoration for you to inspect: the shapes carry no meaning on their own.
+        </p>
+        <div class="specimens" id="specimens"></div>
+      </section>
+
+      <section aria-labelledby="u1">
+        <div class="eyebrow">In use</div>
+        <h2 id="u1">Four jobs for geometry.</h2>
+        <p>Each one puts a generated shape where it changes what the person sees or understands, and leaves the controls themselves ordinary.</p>
+
+        <div class="use">
+          <h3 id="u-avatar">An avatar mask that morphs on selection</h3>
+          <p>The chosen person takes a flower outline; the others stay circles. The mask is a clip path morphed point by point. Arrow keys move the choice.</p>
+          <div class="avatars" id="avatars" role="radiogroup" aria-labelledby="u-avatar"></div>
+        </div>
+
+        <div class="use">
+          <h3>A perforated lattice that is also the loader</h3>
+          <p>The holes are a background texture at rest. As progress advances they light up in order, so the texture reports the state and no spinner is needed.</p>
+          <div class="lattice" id="lattice" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg id="latticeSvg" viewBox="0 0 352 152" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+            <div class="plate" id="latticeLabel">0%</div>
+          </div>
+          <div class="row">
+            <button class="sn-button" data-variant="primary" id="loadBtn" type="button">Simulate loading</button>
+            <label class="ctl"><span>Progress <b class="val" id="latVal">0</b></span><input type="range" id="latRange" min="0" max="100" value="0" /></label>
+          </div>
+        </div>
+
+        <div class="use">
+          <h3>A phyllotaxis dot field as a progress display</h3>
+          <p>Dots fill from the centre outward in golden-angle order, so any amount of progress is evenly spread. The percentage is printed beside it because the pattern alone is not a precise reading.</p>
+          <div class="field">
+            <svg id="field" viewBox="-88 -88 176 176" role="progressbar" aria-label="Upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></svg>
+            <div class="pct" id="fieldPct">40%</div>
+          </div>
+          <label class="ctl"><span>Progress <b class="val" id="fieldVal">40</b></span><input type="range" id="fieldRange" min="0" max="100" value="40" /></label>
+        </div>
+
+        <div class="use">
+          <h3>A button whose outline is a generated shape</h3>
+          <p>
+            A superellipse stretched to the button's own size, so the squareness is one number. The whole rectangle stays pressable, which keeps the hit
+            area at 44 px or more; only the drawn outline changes.
+          </p>
+          <div class="row">
+            <button class="shaped" id="shaped" type="button"><svg aria-hidden="true"><path id="shapedPath" d="" /></svg><span>Continue</span></button>
+            <label class="ctl"><span>Squareness (n) <b class="val" id="shapedVal">4</b></span><input type="range" id="shapedRange" min="2" max="8" step="0.5" value="4" /></label>
+          </div>
+          <div class="status" id="shapedStatus" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css and shapes.js, with nothing else.</footer>
+    </main>
+
+    <script type="module">
+      // @module Shapes skills/second-nature/assets/shapes.js
+
+      const {
+        mulberry32, superformula, pointsToPath, smoothPath, polygon, roundedPolygon, star, blob, phyllotaxis, hexGrid, triGrid,
+        latticeHoles, polarGrid, truchet, wave, spiral, jitteredGrid, resample, alignStart, morph, symmetry, fit, cssPolygon,
+      } = Shapes;
+
+      const $ = (s, root = document) => root.querySelector(s);
+      const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const F = (pts) => fit(pts, 100, 100, 6);
+      const f1 = (n) => +n.toFixed(1);
+      const P = (d, cls) => `<path class="${cls}" d="${d}"/>`;
+      const D = (pts, r, cls) => pts.map(([x, y]) => `<circle class="${cls}" cx="${f1(x)}" cy="${f1(y)}" r="${r}"/>`).join('');
+      const C = (inner) => `<g transform="translate(50 50)">${inner}</g>`;
+
+      /* ── Specimens ───────────────────────────────────────────────────── */
+      const specs = [
+        {
+          name: 'superformula',
+          ctl: [
+            { k: 'm', label: 'Lobes (m)', min: 2, max: 12, step: 1, v: 6 },
+            { k: 'n', label: 'Exponent (n1 = n2 = n3)', min: 0.5, max: 8, step: 0.1, v: 4 },
+          ],
+          draw: (v) => ({ svg: P(pointsToPath(F(superformula({ m: v.m, n1: v.n, n2: v.n, n3: v.n, count: 240 }))), 'line fill'), call: `superformula({ m: ${v.m}, n1: ${v.n}, n2: ${v.n}, n3: ${v.n} })` }),
+        },
+        {
+          name: 'roundedPolygon',
+          ctl: [
+            { k: 's', label: 'Sides', min: 3, max: 10, step: 1, v: 6 },
+            { k: 'c', label: 'Corner radius', min: 0, max: 30, step: 1, v: 10 },
+          ],
+          draw: (v) => ({ svg: C(P(roundedPolygon(v.s, 42, v.c), 'line fill')), call: `roundedPolygon(${v.s}, 42, ${v.c})` }),
+        },
+        {
+          name: 'star',
+          ctl: [
+            { k: 'p', label: 'Tips', min: 3, max: 12, step: 1, v: 5 },
+            { k: 'i', label: 'Inner radius, % of outer', min: 20, max: 90, step: 1, v: 45 },
+          ],
+          draw: (v) => ({ svg: C(P(pointsToPath(star(v.p, 44, (44 * v.i) / 100)), 'line fill')), call: `star(${v.p}, 44, ${f1((44 * v.i) / 100)})` }),
+        },
+        {
+          name: 'blob',
+          ctl: [
+            { k: 'seed', label: 'Seed', min: 1, max: 40, step: 1, v: 7 },
+            { k: 'c', label: 'Contrast, %', min: 0, max: 100, step: 1, v: 45 },
+          ],
+          draw: (v) => ({ svg: C(P(blob(v.seed, 7, v.c / 100, 30), 'line fill')), call: `blob(${v.seed}, 7, ${v.c / 100}, 30)` }),
+        },
+        {
+          name: 'phyllotaxis',
+          ctl: [{ k: 'n', label: 'Points', min: 20, max: 500, step: 10, v: 200 }],
+          draw: (v) => {
+            const sp = 46 / Math.sqrt(v.n);
+            return { svg: C(D(phyllotaxis(v.n, sp), f1(sp * 0.38), 'dot')), call: `phyllotaxis(${v.n}, ${f1(sp)})` };
+          },
+        },
+        {
+          name: 'hexGrid',
+          ctl: [{ k: 's', label: 'Cell size', min: 5, max: 14, step: 1, v: 8 }],
+          draw: (v) => ({
+            svg: D(hexGrid(Math.ceil(100 / (Math.sqrt(3) * v.s)) + 1, Math.ceil(100 / (1.5 * v.s)) + 1, v.s), 1.6, 'dot'),
+            call: `hexGrid(cols, rows, ${v.s})`,
+          }),
+        },
+        {
+          name: 'triGrid',
+          ctl: [{ k: 's', label: 'Side', min: 8, max: 24, step: 1, v: 14 }],
+          draw: (v) => {
+            const h = (v.s * Math.sqrt(3)) / 2;
+            const tri = ([x, y, up]) => {
+              const k = 0.8;
+              const pts = up
+                ? [[x, y - (2 * h * k) / 3], [x + (v.s * k) / 2, y + (h * k) / 3], [x - (v.s * k) / 2, y + (h * k) / 3]]
+                : [[x, y + (2 * h * k) / 3], [x + (v.s * k) / 2, y - (h * k) / 3], [x - (v.s * k) / 2, y - (h * k) / 3]];
+              return P(pointsToPath(pts), 'line');
+            };
+            return { svg: triGrid(Math.ceil(200 / v.s) + 1, Math.ceil(100 / h) + 1, v.s).map(tri).join(''), call: `triGrid(cols, rows, ${v.s})` };
+          },
+        },
+        {
+          name: 'latticeHoles',
+          ctl: [{ k: 'f', label: 'Hole size, % of pitch', min: 30, max: 95, step: 1, v: 70 }],
+          draw: (v) => {
+            const holes = latticeHoles(11, 13, 10, v.f / 100);
+            const m = holes.map((h) => `<circle cx="${h.cx}" cy="${h.cy}" r="${h.r}" fill="black"/>`).join('');
+            return {
+              svg: `<defs><mask id="spec-lat"><rect width="100" height="100" fill="white"/>${m}</mask></defs><rect class="dot" width="100" height="100" mask="url(#spec-lat)"/>`,
+              call: `latticeHoles(11, 13, 10, ${v.f / 100})`,
+            };
+          },
+        },
+        {
+          name: 'polarGrid',
+          ctl: [
+            { k: 'r', label: 'Rings', min: 2, max: 6, step: 1, v: 4 },
+            { k: 's', label: 'Spokes', min: 3, max: 16, step: 1, v: 8 },
+          ],
+          draw: (v) => {
+            const g = polarGrid(v.r, v.s, 44);
+            return {
+              svg: C(g.rings.map((r) => `<circle class="dim" r="${r}"/>`).join('') + g.spokes.map(([x, y]) => P(`M0 0L${x} ${y}`, 'dim')).join('') + D(g.nodes, 1.6, 'dot')),
+              call: `polarGrid(${v.r}, ${v.s}, 44)`,
+            };
+          },
+        },
+        {
+          name: 'truchet',
+          ctl: [
+            { k: 'seed', label: 'Seed', min: 1, max: 50, step: 1, v: 3 },
+            { k: 'n', label: 'Tiles across', min: 3, max: 10, step: 1, v: 6 },
+          ],
+          draw: (v) => ({
+            svg: `<path class="line" style="stroke-width:${f1(100 / v.n / 4)}" d="${truchet(v.n, v.n, v.seed, 100 / v.n)}"/>`,
+            call: `truchet(${v.n}, ${v.n}, ${v.seed}, ${f1(100 / v.n)})`,
+          }),
+        },
+        {
+          name: 'wave',
+          ctl: [
+            { k: 'f', label: 'Cycles', min: 1, max: 6, step: 0.5, v: 2.5 },
+            { k: 'a', label: 'Amplitude', min: 2, max: 18, step: 1, v: 12 },
+          ],
+          draw: (v) => ({
+            svg: [0, 0.8, 1.6].map((ph, i) => `<g transform="translate(0 ${(i - 1) * 24})">${P(wave(100, 100, v.a, v.f, ph), 'line')}</g>`).join(''),
+            call: `wave(100, 100, ${v.a}, ${v.f}, phase)`,
+          }),
+        },
+        {
+          name: 'spiral',
+          ctl: [{ k: 't', label: 'Turns', min: 1, max: 6, step: 1, v: 3 }],
+          draw: (v) => {
+            const g = Math.log(44 / 3) / (2 * Math.PI * v.t);
+            return {
+              svg: C(P(pointsToPath(spiral(v.t, 44 / v.t), false), 'line') + P(pointsToPath(spiral(v.t, 3, 'logarithmic', g), false), 'dim')),
+              call: `spiral(${v.t}, ${f1(44 / v.t)})  solid · logarithmic dashed`,
+            };
+          },
+        },
+        {
+          name: 'jitteredGrid',
+          ctl: [{ k: 'j', label: 'Jitter, %', min: 0, max: 100, step: 1, v: 60 }],
+          draw: (v) => ({ svg: D(jitteredGrid(9, 9, 100 / 9, 5, v.j / 100), 1.7, 'dot'), call: `jitteredGrid(9, 9, 11.1, 5, ${v.j / 100})` }),
+        },
+        {
+          name: 'morph',
+          ctl: [
+            { k: 't', label: 'Amount, %', min: 0, max: 100, step: 1, v: 50 },
+            { k: 'align', label: 'Align start (alignStart)', type: 'check', v: 1 },
+          ],
+          draw: (v) => {
+            const a = resample(F(superformula({ count: 180 })), 96, true);
+            let b = resample(F(star(5, 1, 0.5)), 96, true);
+            if (v.align) b = alignStart(a, b);
+            return {
+              svg: P(pointsToPath(a), 'dim') + P(pointsToPath(b), 'dim') + P(pointsToPath(morph(a, b, v.t / 100)), 'line fill'),
+              call: `morph(a, ${v.align ? 'alignStart(a, b)' : 'b'}, ${v.t / 100})`,
+            };
+          },
+        },
+        {
+          name: 'resample',
+          ctl: [{ k: 'n', label: 'Points', min: 3, max: 60, step: 1, v: 12 }],
+          draw: (v) => {
+            const tri = polygon(3, 44);
+            const pts = resample(tri, v.n, true);
+            return { svg: C(P(pointsToPath(tri), 'dim') + D(pts, 2, 'dot') + D([pts[0]], 3.6, 'dot')), call: `resample(triangle, ${v.n}, true)  start kept, larger` };
+          },
+        },
+        {
+          name: 'smoothPath',
+          ctl: [{ k: 't', label: 'Tension, %', min: 0, max: 100, step: 1, v: 100 }],
+          draw: (v) => {
+            const rnd = mulberry32(4);
+            const pts = polygon(7, 40).map(([x, y]) => { const s = 0.55 + rnd() * 0.45; return [x * s, y * s]; });
+            return { svg: C(P(pointsToPath(pts), 'dim') + P(smoothPath(pts, true, v.t / 100), 'line fill') + D(pts, 1.8, 'dimdot')), call: `smoothPath(points, true, ${v.t / 100})` };
+          },
+        },
+        {
+          name: 'symmetry',
+          ctl: [
+            { k: 'o', label: 'Order', min: 2, max: 12, step: 1, v: 5 },
+            { k: 'mirror', label: 'Mirror (dihedral)', type: 'check', v: 0 },
+          ],
+          draw: (v) => ({
+            svg: C(symmetry([[8, -10], [18, -40], [2, -34]], v.o, !!v.mirror).map((c) => P(pointsToPath(c), 'line fill')).join('')),
+            call: `symmetry(motif, ${v.o}, ${!!v.mirror})`,
+          }),
+        },
+        {
+          name: 'cssPolygon',
+          css: true,
+          ctl: [{ k: 'p', label: 'Tips', min: 3, max: 12, step: 1, v: 5 }],
+          draw: (v) => {
+            const s = cssPolygon(fit(star(v.p, 1, 0.5), 100, 100, 2), 100, 100);
+            return { clip: s, call: s.length > 70 ? `${s.slice(0, 70)}…` : s };
+          },
+        },
+        {
+          name: 'mulberry32',
+          ctl: [{ k: 'seed', label: 'Seed', min: 1, max: 99, step: 1, v: 11 }],
+          draw: (v) => {
+            const rnd = mulberry32(v.seed);
+            const bars = Array.from({ length: 16 }, (_, i) => {
+              const h = 8 + rnd() * 80;
+              return `<rect class="dot" x="${f1(6 + i * 5.8)}" y="${f1(94 - h)}" width="4.2" height="${f1(h)}" rx="1.4"/>`;
+            });
+            return { svg: bars.join(''), call: `mulberry32(${v.seed})  sixteen draws` };
+          },
+        },
+      ];
+
+      const host = $('#specimens');
+      specs.forEach((spec, idx) => {
+        const art = document.createElement('article');
+        art.className = 'spec';
+        const controls = spec.ctl
+          .map((c, i) => {
+            const id = `sp${idx}-${i}`;
+            return c.type === 'check'
+              ? `<label class="ctl check" for="${id}"><input type="checkbox" id="${id}" data-k="${c.k}" ${c.v ? 'checked' : ''}/>${c.label}</label>`
+              : `<label class="ctl" for="${id}"><span>${c.label}<b class="val">${c.v}</b></span><input type="range" id="${id}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.v}"/></label>`;
+          })
+          .join('');
+        art.innerHTML = `<h3>${spec.name}</h3><div class="stage" role="img" aria-label="${spec.name} output"></div>${controls}<code class="call"></code>`;
+        host.append(art);
+        const stage = $('.stage', art);
+        const callEl = $('.call', art);
+        const run = () => {
+          const v = {};
+          art.querySelectorAll('input').forEach((el) => {
+            v[el.dataset.k] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : +el.value;
+            const out = el.parentElement.querySelector('.val');
+            if (out) out.textContent = el.value;
+          });
+          const r = spec.draw(v);
+          if (spec.css) stage.innerHTML = `<div class="clip" style="clip-path:${r.clip}"></div>`;
+          else stage.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${r.svg}</svg>`;
+          callEl.textContent = r.call;
+        };
+        art.addEventListener('input', run);
+        run();
+      });
+
+      /* ── 1 · Avatar mask that morphs ─────────────────────────────────── */
+      {
+        const circle = superformula({ count: 120 });
+        const flower = superformula({ m: 8, n1: 4, n2: 4, n3: 4, count: 120 });
+        const toBox = (pts) => fit(pts, 100, 100, 4);
+        const shapes = { rest: toBox(circle), chosen: toBox(flower) };
+        const names = ['A', 'B', 'C', 'D'];
+        const group = $('#avatars');
+        const items = names.map((n, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'avatar';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-label', `Person ${n}`);
+          btn.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="av${i}"><path d=""/></clipPath></defs><g clip-path="url(#av${i})"><rect class="av-bg" width="100" height="100"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central">${n}</text></g></svg>`;
+          group.append(btn);
+          return { btn, path: $('clipPath path', btn), pts: shapes.rest, raf: 0 };
+        });
+        const set = (it, pts) => { it.pts = pts; it.path.setAttribute('d', pointsToPath(pts)); };
+        const ease = (t) => 1 - (1 - t) ** 3;
+        const to = (it, target) => {
+          cancelAnimationFrame(it.raf);
+          if (reduced()) return set(it, target);
+          const from = it.pts;
+          const start = performance.now();
+          const step = (now) => {
+            const t = Math.min(1, (now - start) / 420);
+            set(it, morph(from, target, ease(t)));
+            if (t < 1) it.raf = requestAnimationFrame(step);
+          };
+          it.raf = requestAnimationFrame(step);
+        };
+        const choose = (i, focus) => {
+          items.forEach((it, j) => {
+            const on = i === j;
+            it.btn.setAttribute('aria-checked', on);
+            it.btn.tabIndex = on ? 0 : -1;
+            to(it, on ? shapes.chosen : shapes.rest);
+          });
+          if (focus) items[i].btn.focus();
+        };
+        items.forEach((it, i) => {
+          set(it, shapes.rest);
+          it.btn.addEventListener('click', () => choose(i));
+          it.btn.addEventListener('keydown', (e) => {
+            const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+            if (!d) return;
+            e.preventDefault();
+            choose((i + d + items.length) % items.length, true);
+          });
+        });
+        choose(0);
+      }
+
+      /* ── 2 · Lattice loader ──────────────────────────────────────────── */
+      {
+        const W = 352;
+        const H = 152;
+        const holes = latticeHoles(22, 11, 16, 0.62);
+        const svg = $('#latticeSvg');
+        svg.innerHTML = holes.map((h) => `<circle class="hole" cx="${h.cx}" cy="${h.cy}" r="${h.r}"/>`).join('');
+        const els = [...svg.children];
+        const order = holes.map((h) => (h.cx / W) * 0.85 + (h.cy / H) * 0.15);
+        const range = $('#latRange');
+        const bar = $('#lattice');
+        let current = -1;
+        const setP = (p) => {
+          const v = Math.round(p);
+          if (v === current) return;
+          current = v;
+          els.forEach((el, i) => el.classList.toggle('on', order[i] <= p / 100));
+          bar.setAttribute('aria-valuenow', v);
+          $('#latticeLabel').textContent = v === 100 ? 'Ready' : `${v}%`;
+          $('#latVal').textContent = v;
+          range.value = v;
+        };
+        range.addEventListener('input', () => setP(+range.value));
+        let timer = 0;
+        $('#loadBtn').addEventListener('click', () => {
+          cancelAnimationFrame(timer);
+          clearInterval(timer);
+          setP(0);
+          if (reduced()) {
+            // Stepped, with no sweep: state changes in tens, not a continuous motion.
+            let p = 0;
+            timer = setInterval(() => { p += 10; setP(p); if (p >= 100) clearInterval(timer); }, 500);
+            return;
+          }
+          const start = performance.now();
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / 3500);
+            setP(100 * (1 - (1 - t) ** 2));
+            if (t < 1) timer = requestAnimationFrame(tick);
+          };
+          timer = requestAnimationFrame(tick);
+        });
+        setP(0);
+      }
+
+      /* ── 3 · Phyllotaxis progress ────────────────────────────────────── */
+      {
+        const N = 240;
+        const pts = phyllotaxis(N, 5.2);
+        const svg = $('#field');
+        svg.innerHTML = pts.map(([x, y]) => `<circle class="faint" cx="${f1(x)}" cy="${f1(y)}" r="2.7"/>`).join('');
+        const dots = [...svg.children];
+        const range = $('#fieldRange');
+        const draw = () => {
+          const p = +range.value;
+          const lit = Math.round((p / 100) * N);
+          dots.forEach((d, i) => { d.setAttribute('class', i < lit ? 'dot' : 'faint'); });
+          svg.setAttribute('aria-valuenow', p);
+          $('#fieldPct').textContent = `${p}%`;
+          $('#fieldVal').textContent = p;
+        };
+        range.addEventListener('input', draw);
+        draw();
+      }
+
+      /* ── 4 · Button with a generated outline ─────────────────────────── */
+      {
+        const btn = $('#shaped');
+        const path = $('#shapedPath');
+        const range = $('#shapedRange');
+        const draw = () => {
+          const n = +range.value;
+          const w = btn.clientWidth;
+          const h = btn.clientHeight;
+          if (!w || !h) return;
+          const pts = superformula({ m: 4, n1: n, n2: n, n3: n, count: 160 }).map(([x, y]) => [w / 2 + (x * w) / 2, h / 2 + (y * h) / 2]);
+          path.setAttribute('d', pointsToPath(pts));
+          $('#shapedVal').textContent = n;
+        };
+        range.addEventListener('input', draw);
+        new ResizeObserver(draw).observe(btn);
+        draw();
+        let count = 0;
+        btn.addEventListener('click', () => { count += 1; $('#shapedStatus').textContent = `Pressed ${count} ${count === 1 ? 'time' : 'times'}.`; });
+      }
+    </script>
+  </body>
+</html>

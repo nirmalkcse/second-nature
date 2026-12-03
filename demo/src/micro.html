@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature — small answers</title>
+    <meta name="description" content="Twenty-eight micro-interactions from the Second Nature skill, live: press, toggle, copy, save, roll, toast and the rest." />
+    <style>
+      /* @css skills/second-nature/assets/tokens.css */
+      /* @css skills/second-nature/assets/base.css */
+      /* @css skills/second-nature/assets/micro.css */
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      main {
+        max-inline-size: 980px;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-32);
+      }
+      header.hero {
+        display: grid;
+        gap: var(--sn-space-5);
+        padding-block: var(--sn-space-24) var(--sn-space-12);
+      }
+      .hero h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .hero p {
+        font-size: var(--sn-text-title-3);
+        line-height: 1.4;
+        color: var(--sn-label-2);
+        max-inline-size: 44ch;
+      }
+      .pref {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-3);
+        font-size: var(--sn-text-subhead);
+        color: var(--sn-label-2);
+      }
+      .pref label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--sn-space-3);
+        min-block-size: var(--sn-hit);
+        color: var(--sn-label);
+        font-weight: 500;
+        cursor: pointer;
+      }
+      section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--sn-label-3);
+        margin-block-end: var(--sn-space-3);
+      }
+      section h2 {
+        font-size: var(--sn-text-large-title);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        margin-block: var(--sn-space-3) var(--sn-space-8);
+        color: var(--sn-label-2);
+      }
+      .specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+        gap: var(--sn-space-4);
+      }
+      .spec {
+        --r: var(--sn-radius-xl);
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: var(--sn-space-4);
+        min-inline-size: 0;
+        padding: var(--sn-space-5);
+        border-radius: calc(var(--r) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: var(--sn-bg-2);
+      }
+      .spec.wide {
+        grid-column: 1 / -1;
+      }
+      .spec h3 {
+        display: flex;
+        align-items: baseline;
+        gap: var(--sn-space-2);
+        font-size: var(--sn-text-subhead);
+        font-weight: 600;
+      }
+      .spec h3 small {
+        font: 500 var(--sn-text-caption) / 1 var(--sn-font-mono);
+        color: var(--sn-label-3);
+      }
+      .stage {
+        display: grid;
+        align-content: center;
+        gap: var(--sn-space-3);
+        min-inline-size: 0;
+      }
+      .line-up {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-3);
+      }
+      .try {
+        font-size: var(--sn-text-footnote);
+        line-height: 1.45;
+        color: var(--sn-label-2);
+      }
+      .try b {
+        color: var(--sn-label);
+        font-weight: 600;
+      }
+      .note {
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+      }
+
+      /* ── Plain controls for the specimens. The recipes add the state changes. ── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sn-space-2);
+        min-block-size: var(--sn-hit);
+        padding: 0 var(--sn-space-5);
+        border: 0;
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-fill-1);
+        color: var(--sn-label);
+        font-weight: 590;
+        font-size: var(--sn-text-subhead);
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .btn[data-variant='primary'] {
+        background: var(--sn-accent);
+        color: var(--sn-on-accent);
+      }
+      .btn[data-variant='plain'] {
+        padding-inline: var(--sn-space-3);
+        background: transparent;
+        color: var(--sn-accent-text);
+      }
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        inline-size: var(--sn-hit);
+        block-size: var(--sn-hit);
+        padding: 0;
+        border: 0;
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-fill-1);
+        color: var(--sn-label);
+        cursor: pointer;
+      }
+      .icon {
+        inline-size: 20px;
+        block-size: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .tile {
+        display: grid;
+        gap: var(--sn-space-1);
+        inline-size: 100%;
+        padding: var(--sn-space-4);
+        border: 0;
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-edge), var(--sn-shadow-1);
+        color: var(--sn-label);
+        text-align: start;
+        cursor: pointer;
+      }
+      .tile small,
+      .row-meta {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+      }
+      .sn-m-focus:focus-visible {
+        box-shadow: none; /* this specimen shows the outline alone */
+      }
+      .plain-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-bg-3);
+        overflow: clip;
+      }
+      .plain-list > li + li {
+        border-block-start: 1px solid var(--sn-separator);
+      }
+      .line,
+      .sn-m-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+        min-block-size: 52px;
+        padding: var(--sn-space-1) var(--sn-space-2) var(--sn-space-1) var(--sn-space-4);
+        font-size: var(--sn-text-subhead);
+      }
+      .sn-m-row-actions {
+        display: inline-flex;
+        flex: none;
+      }
+      .ghost {
+        min-block-size: var(--sn-hit);
+        padding: 0 var(--sn-space-3);
+        border: 0;
+        border-radius: var(--sn-radius-sm);
+        background: transparent;
+        color: var(--sn-accent-text);
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .sn-m-drop {
+        display: grid;
+        justify-items: center;
+        gap: var(--sn-space-3);
+        padding: var(--sn-space-6) var(--sn-space-4);
+        text-align: center;
+        font-size: var(--sn-text-subhead);
+      }
+      .ref {
+        font: 500 var(--sn-text-body) / 1.2 var(--sn-font-mono);
+        letter-spacing: 0.02em;
+      }
+      .sn-m-labelled select {
+        min-block-size: var(--sn-hit);
+        padding: 0 var(--sn-space-3);
+        border: 0;
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-fill-2);
+      }
+      textarea.sn-field {
+        padding-block: var(--sn-space-3);
+        min-block-size: 96px;
+        resize: vertical;
+      }
+      .sn-m-accordion {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--sn-label);
+        font-size: var(--sn-text-subhead);
+        font-weight: 600;
+      }
+      .stage.acc {
+        gap: 0;
+      }
+      .acc h4 {
+        font: inherit;
+        border-block-start: 1px solid var(--sn-separator);
+      }
+      .acc .sn-m-collapse p {
+        padding-block-end: var(--sn-space-4);
+        font-size: var(--sn-text-subhead);
+        color: var(--sn-label-2);
+      }
+      .sn-m-tabs {
+        border-block-end: 1px solid var(--sn-separator);
+        font-size: var(--sn-text-subhead);
+      }
+      [role='tabpanel'] {
+        min-block-size: 4.5em;
+        padding-block-start: var(--sn-space-3);
+        font-size: var(--sn-text-subhead);
+        color: var(--sn-label-2);
+      }
+      .menu-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      .sn-m-menu {
+        position: absolute;
+        inset-block-start: calc(100% + 6px);
+        inset-inline-start: 0;
+        z-index: var(--sn-z-overlay);
+        display: grid;
+        min-inline-size: 190px;
+        padding: var(--sn-space-1);
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-bg-3);
+        box-shadow: var(--sn-edge), var(--sn-shadow-3);
+      }
+      .sn-m-menu [role='menuitem'] {
+        min-block-size: var(--sn-hit);
+        padding: 0 var(--sn-space-3);
+        border: 0;
+        border-radius: var(--sn-radius-sm); /* concentric: 14 − 4 */
+        background: transparent;
+        color: var(--sn-label);
+        font-size: var(--sn-text-subhead);
+        text-align: start;
+        cursor: pointer;
+      }
+      .sn-m-menu [role='menuitem']:focus-visible {
+        background: var(--sn-fill-1);
+        box-shadow: none;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .sn-m-menu [role='menuitem']:hover {
+          background: var(--sn-fill-2);
+        }
+      }
+      .product {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+      }
+      .checks {
+        display: grid;
+      }
+      .setting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sn-space-4);
+        min-block-size: var(--sn-hit);
+        font-size: var(--sn-text-subhead);
+        cursor: pointer;
+      }
+      .code-row {
+        display: flex;
+        gap: var(--sn-space-2);
+      }
+      .code-row .sn-m-shake {
+        flex: 1;
+        min-inline-size: 0;
+      }
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--sn-space-2);
+      }
+      .stepper output {
+        min-inline-size: 2ch;
+        text-align: center;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .total {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--sn-space-3);
+      }
+      .total b {
+        font: 600 var(--sn-text-title-1) / 1.2 var(--sn-font-display);
+        letter-spacing: var(--sn-tracking-title);
+      }
+      .basket {
+        position: relative;
+        display: grid;
+        place-items: center;
+        inline-size: var(--sn-hit);
+        block-size: var(--sn-hit);
+      }
+      .badge {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: -2px;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        min-inline-size: 20px;
+        block-size: 20px;
+        padding: 0 6px;
+        border-radius: var(--sn-radius-full);
+        background: var(--sn-accent);
+        color: var(--sn-on-accent);
+        font: 600 var(--sn-text-caption) / 1 var(--sn-font);
+        font-variant-numeric: tabular-nums;
+      }
+      table.stock {
+        inline-size: 100%;
+        border-collapse: collapse;
+        font-size: var(--sn-text-subhead);
+      }
+      .stock th,
+      .stock td {
+        padding: var(--sn-space-2) var(--sn-space-2);
+        border-block-end: 1px solid var(--sn-separator);
+        text-align: start;
+        font-weight: 400;
+      }
+      .stock thead th {
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        font-weight: 500;
+      }
+      .stock .num {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+      }
+      .order p {
+        font-size: var(--sn-text-subhead);
+      }
+      .order p + p {
+        color: var(--sn-label-2);
+      }
+      .upload-row,
+      .paid-row {
+        display: flex;
+        align-items: center;
+        gap: var(--sn-space-3);
+      }
+      .upload-row .sn-m-progress {
+        flex: 1;
+      }
+      .upload-row output {
+        min-inline-size: 5ch;
+        text-align: end;
+        font-size: var(--sn-text-footnote);
+        font-variant-numeric: tabular-nums;
+        color: var(--sn-label-2);
+      }
+      .sn-m-refresh {
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-fill-2);
+      }
+      .sn-m-refresh-content {
+        border-radius: var(--sn-radius-md);
+        background: var(--sn-bg-3);
+      }
+      .pull-handle {
+        display: grid;
+        justify-items: center;
+        gap: var(--sn-space-1);
+        padding: var(--sn-space-2) var(--sn-space-4) var(--sn-space-3);
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-footnote);
+        cursor: grab;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .pull-handle::before {
+        content: '';
+        inline-size: 36px;
+        block-size: 5px;
+        border-radius: 3px;
+        background: var(--sn-label-4);
+      }
+      .sn-m-refresh .plain-list {
+        border-radius: 0;
+        background: transparent;
+        border-block-start: 1px solid var(--sn-separator);
+      }
+      /* Keep the back-to-top button clear of the toast on this page. */
+      .sn-m-top {
+        inset-block-end: calc(max(var(--sn-space-4), env(safe-area-inset-bottom)) + 64px);
+        box-shadow: var(--sn-edge), var(--sn-shadow-2);
+        background: var(--sn-bg-3);
+      }
+      footer {
+        padding-block: var(--sn-space-16) 0;
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 6h16v4H4zM5.5 10v9h13v-9M10 14h4" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10v11H9zM5 15V4h10" /></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4" /></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5" /></symbol>
+      <symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 9h16l-1.5 10h-13zM9 9l3-5 3 5" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" /></symbol>
+    </svg>
+
+    <main>
+      <header class="hero">
+        <h1 id="top">Small answers</h1>
+        <p>Twenty-eight state changes on ordinary controls. Each one tells you, inside half a second, that what you did registered.</p>
+        <div class="pref">
+          <label><input type="checkbox" role="switch" class="sn-m-switch" id="sound" />Sound cues</label>
+          <span>Off until you turn them on. Haptics play on devices that have them.</span>
+        </div>
+      </header>
+
+      <!-- ─────────────────────────── Trigger ─────────────────────────── -->
+      <section aria-labelledby="g1">
+        <div class="eyebrow">Part one · Trigger</div>
+        <h2 id="g1">What starts it.</h2>
+        <p>A trigger has to look like one, answer the instant it is touched, and be reachable by pointer, finger and keyboard alike.</p>
+        <div class="specs">
+          <article class="spec">
+            <h3><small>01</small>Press</h3>
+            <div class="stage">
+              <div class="line-up">
+                <button class="btn sn-m-press" type="button" data-variant="primary">Place order</button>
+                <button class="btn sn-m-press" type="button">Save draft</button>
+              </div>
+              <button class="tile sn-m-press" type="button" data-size="large"><b>Order 2041</b><small>Three items, packed and waiting for the courier</small></button>
+            </div>
+            <p class="try"><b>Try</b> pressing and holding. It sinks on the way down and springs back when you let go; the large tile sinks half as far.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>25</small>Focus ring</h3>
+            <div class="stage">
+              <div class="line-up">
+                <button class="btn sn-m-press sn-m-focus" type="button">Back</button>
+                <button class="btn sn-m-press sn-m-focus" type="button">Skip</button>
+                <button class="btn sn-m-press sn-m-focus" type="button" data-variant="primary">Continue</button>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> the Tab key. The ring is at full strength on its first frame and lands from 6 px out; a click shows no ring.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>08</small>Label that answers focus</h3>
+            <div class="stage">
+              <div class="sn-m-labelled">
+                <label for="email">Email for the receipt</label>
+                <input class="sn-field" id="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="emailMsg" />
+                <p class="sn-m-msg" id="emailMsg" data-kind="hint">We send one message: the receipt.</p>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> tabbing in: the label firms up and stays above the field. Type "anna" and leave: the message changes and nothing below it moves.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>16</small>Tooltip</h3>
+            <div class="stage">
+              <div class="line-up" id="tools" role="group" aria-label="Invoice actions">
+                <span class="sn-m-tip-host">
+                  <button class="icon-btn sn-m-press" type="button" aria-labelledby="tipCopy"><svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg></button>
+                  <span class="sn-m-tip" role="tooltip" id="tipCopy">Duplicate</span>
+                </span>
+                <span class="sn-m-tip-host">
+                  <button class="icon-btn sn-m-press" type="button" aria-labelledby="tipArchive"><svg class="icon" aria-hidden="true"><use href="#i-archive" /></svg></button>
+                  <span class="sn-m-tip" role="tooltip" id="tipArchive">Archive</span>
+                </span>
+                <span class="sn-m-tip-host">
+                  <button class="icon-btn sn-m-press" type="button" aria-labelledby="tipBell"><svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg></button>
+                  <span class="sn-m-tip" role="tooltip" id="tipBell">Send a reminder</span>
+                </span>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> resting the pointer on one for half a second, then moving along: the next ones answer at once. Tab shows them immediately, Escape hides.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>28</small>Row actions</h3>
+            <div class="stage">
+              <ul class="plain-list">
+                <li class="sn-m-row"><span>Invoice 2041 <span class="row-meta">· Harlow Ceramics</span></span><span class="sn-m-row-actions"><button class="ghost sn-m-press" type="button" aria-label="Edit invoice 2041">Edit</button><button class="ghost sn-m-press" type="button" aria-label="Send invoice 2041">Send</button></span></li>
+                <li class="sn-m-row"><span>Invoice 2040 <span class="row-meta">· Field &amp; Fern</span></span><span class="sn-m-row-actions"><button class="ghost sn-m-press" type="button" aria-label="Edit invoice 2040">Edit</button><button class="ghost sn-m-press" type="button" aria-label="Send invoice 2040">Send</button></span></li>
+                <li class="sn-m-row"><span>Invoice 2039 <span class="row-meta">· Odd Hours Coffee</span></span><span class="sn-m-row-actions"><button class="ghost sn-m-press" type="button" aria-label="Edit invoice 2039">Edit</button><button class="ghost sn-m-press" type="button" aria-label="Send invoice 2039">Send</button></span></li>
+              </ul>
+            </div>
+            <p class="try"><b>Try</b> hovering a row, then tabbing through: focus reveals the same actions. On a touch screen they are simply there.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>24</small>Drop target</h3>
+            <div class="stage">
+              <div class="sn-m-drop" id="drop">
+                <span id="dropText">Drop delivery notes here</span>
+                <button class="btn sn-m-press" type="button" id="pickFiles">Choose files</button>
+                <input type="file" id="filePick" multiple hidden />
+              </div>
+              <p class="note" id="fileList" role="status">Nothing is uploaded. The page only lists the names.</p>
+            </div>
+            <p class="try"><b>Try</b> dragging a file over it: the edge turns solid and the words change. Choose files does the same job from the keyboard.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>26</small>Back to top</h3>
+            <div class="stage">
+              <p class="note">A button that is useless near the top is not shown near the top. It arrives after a screen and a half, and pressing it moves focus as well as the page.</p>
+            </div>
+            <p class="try"><b>Try</b> scrolling down: it appears in the bottom corner. Press it, then press Tab: you are at the top of the tab order too.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── Rules ─────────────────────────── -->
+      <section aria-labelledby="g2">
+        <div class="eyebrow">Part two · Rules</div>
+        <h2 id="g2">What may happen, and in what order.</h2>
+        <p>Nobody sees the rules. They are felt as their absence: a second request that was never sent, a "Saving" that never flashed.</p>
+        <div class="specs">
+          <article class="spec">
+            <h3><small>05</small>Copy, confirmed in place</h3>
+            <div class="stage">
+              <p class="note">Order reference</p>
+              <div class="line-up">
+                <span class="ref" id="ref">HX-2041-7Q</span>
+                <button class="btn sn-m-press" type="button" id="copyRef" data-state="idle">
+                  <span class="sn-m-swap">
+                    <span data-when="idle">Copy</span>
+                    <span data-when="done"><svg class="sn-m-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg>Copied</span>
+                    <span data-when="failed">Not copied</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> pressing Copy. The button says so itself, keeps its width, and is itself again after a second and a half. If the browser refuses, it says that instead.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>06</small>Busy, then the result</h3>
+            <div class="stage">
+              <div class="sn-m-labelled">
+                <label for="latency">The pretend server replies</label>
+                <select id="latency">
+                  <option value="80">in 80 ms</option>
+                  <option value="600" selected>in 600 ms</option>
+                  <option value="2200">in 2.2 seconds</option>
+                  <option value="fail">with an error</option>
+                </select>
+              </div>
+              <div class="line-up">
+                <button class="btn sn-m-press sn-m-async" type="button" id="save" data-variant="primary" data-state="idle">
+                  <span class="sn-m-swap">
+                    <span data-when="idle">Save changes</span>
+                    <span data-when="busy"><span class="sn-m-spinner" aria-hidden="true"></span>Saving</span>
+                    <span data-when="done"><svg class="sn-m-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg>Saved</span>
+                    <span data-when="failed">Not saved</span>
+                  </span>
+                </button>
+                <span class="note">Requests made: <span class="sn-tabular" id="requests">0</span></span>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> each speed. At 80 ms "Saving" never appears; at 600 ms it stays long enough to read. Press five times quickly: one request.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>22</small>Save indicator</h3>
+            <div class="stage">
+              <div class="sn-m-labelled">
+                <label for="note">Note to the courier</label>
+                <textarea class="sn-field" id="note" rows="3" aria-describedby="saveState">Ring the studio bell, not the flat.</textarea>
+                <p class="sn-m-save" id="saveState" data-state="idle">
+                  <span class="sn-m-swap">
+                    <span data-when="idle">Changes save as you type</span>
+                    <span data-when="busy">Saving</span>
+                    <span data-when="done"><svg class="sn-m-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg>Saved on this page</span>
+                    <span data-when="failed">Not saved</span>
+                  </span>
+                </p>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> typing, pausing, typing again. Saves alternate between 120 ms and 900 ms: the quick ones go straight to Saved, the slow ones show Saving for at least 600 ms.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>23</small>Character meter</h3>
+            <div class="stage">
+              <div class="sn-m-labelled">
+                <label for="card">Message on the gift card</label>
+                <textarea class="sn-field" id="card" rows="3" aria-describedby="cardMsg">Happy birthday, Mum. The blue one is for the garden table.</textarea>
+                <div class="sn-m-meter" id="cardMeter" data-level="quiet" aria-hidden="true"><span></span></div>
+                <p class="sn-m-msg" id="cardMsg" data-kind="hint">Up to 120 characters</p>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> typing past 96 characters, then past 120. The bar eases instead of twitching, the tone changes only at a threshold, and the sentence says what the colour says.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>14</small>Accordion</h3>
+            <div class="stage acc">
+              <h4><button class="sn-m-accordion" type="button" aria-expanded="false" aria-controls="accDelivery" id="accDeliveryBtn">Delivery<svg class="sn-m-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></button></h4>
+              <div class="sn-m-collapse" id="accDelivery" role="region" aria-labelledby="accDeliveryBtn"><div><p>Orders placed before two in the afternoon leave the studio the same day. Ceramics travel double-boxed.</p></div></div>
+              <h4><button class="sn-m-accordion" type="button" aria-expanded="false" aria-controls="accReturns" id="accReturnsBtn">Returns<svg class="sn-m-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></button></h4>
+              <div class="sn-m-collapse" id="accReturns" role="region" aria-labelledby="accReturnsBtn"><div><p>Send anything back within thirty days. If it arrived broken, a photograph is enough: keep the pieces.</p></div></div>
+            </div>
+            <p class="try"><b>Try</b> opening one, then the other while the first is still moving. The chevron and the height share one spring, and a closed panel cannot take focus.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>15</small>Tab indicator</h3>
+            <div class="stage">
+              <div class="sn-m-tabs" id="orderTabs" role="tablist" aria-label="Order 2041" style="--count: 3">
+                <button role="tab" type="button" id="tabSummary" aria-selected="true" aria-controls="panelSummary">Summary</button>
+                <button role="tab" type="button" id="tabItems" aria-selected="false" aria-controls="panelItems" tabindex="-1">Items</button>
+                <button role="tab" type="button" id="tabHistory" aria-selected="false" aria-controls="panelHistory" tabindex="-1">History</button>
+                <span class="sn-m-tabs-ink" aria-hidden="true"></span>
+              </div>
+              <div role="tabpanel" id="panelSummary" aria-labelledby="tabSummary" tabindex="0">Three items for Harlow Ceramics, paid by card, leaving today.</div>
+              <div role="tabpanel" id="panelItems" aria-labelledby="tabItems" tabindex="0" hidden>Two stoneware mugs and one enamel jug.</div>
+              <div role="tabpanel" id="panelHistory" aria-labelledby="tabHistory" tabindex="0" hidden>Placed on Monday, packed on Tuesday morning.</div>
+            </div>
+            <p class="try"><b>Try</b> clicking, or the arrow keys once a tab has focus. Only the 2 px line travels; the panel swaps at once.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>17</small>Menu from its trigger</h3>
+            <div class="stage">
+              <div class="menu-wrap">
+                <button class="btn sn-m-press" type="button" id="more" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">More actions</button>
+                <div class="sn-m-menu" id="moreMenu" role="menu" aria-labelledby="more">
+                  <button role="menuitem" type="button" tabindex="-1">Duplicate</button>
+                  <button role="menuitem" type="button" tabindex="-1">Print packing slip</button>
+                  <button role="menuitem" type="button" tabindex="-1">Move to archive</button>
+                </div>
+              </div>
+              <p class="note" id="menuOut" role="status">Nothing chosen yet.</p>
+            </div>
+            <p class="try"><b>Try</b> opening it with the pointer: it grows from the corner under the button. Open it with Enter or the down arrow and it is simply there; Escape returns focus.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── Feedback ─────────────────────────── -->
+      <section aria-labelledby="g3">
+        <div class="eyebrow">Part three · Feedback</div>
+        <h2 id="g3">What you see, hear and feel.</h2>
+        <p>The least that tells the truth. Each of these changes a word, a shape or a position as well as a colour, and each keeps its meaning with motion turned off.</p>
+        <div class="specs">
+          <article class="spec">
+            <h3><small>02</small>Like</h3>
+            <div class="stage">
+              <div class="product">
+                <span>Speckled pour-over set <span class="row-meta">· £46</span></span>
+                <button class="sn-m-like sn-m-press" type="button" id="like" aria-pressed="false">
+                  <span class="sn-m-like-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6.1 5.5 5.5 0 0 1 21.5 12c-2.5 4.65-9.5 9-9.5 9z" /></svg>
+                    <svg viewBox="0 0 24 24" class="sn-m-like-fill"><path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6.1 5.5 5.5 0 0 1 21.5 12c-2.5 4.65-9.5 9-9.5 9z" /></svg>
+                  </span>
+                  <span class="sn-m-swap"><span data-when="off">Save</span><span data-when="on">Saved</span></span>
+                </button>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> saving and unsaving. The fill pops once on the way in and leaves plainly; it never loops, and the word changes with it.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>03</small>Drawn tick</h3>
+            <div class="stage checks" role="group" aria-label="Packing list">
+              <label class="sn-m-check"><input type="checkbox" checked /><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg><span>Invoice printed</span></label>
+              <label class="sn-m-check"><input type="checkbox" /><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg><span>Fragile label on two sides</span></label>
+              <label class="sn-m-check"><input type="checkbox" /><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg><span>Receipt emailed</span></label>
+            </div>
+            <p class="try"><b>Try</b> ticking with the pointer or the Space bar. The box fills, then the tick is drawn in about a quarter of a second; unticking is quicker.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>04</small>Switch that stretches</h3>
+            <div class="stage">
+              <label class="setting"><span>Text me when it ships <span class="row-meta" id="shipState">· Off</span></span><input type="checkbox" role="switch" class="sn-m-switch" id="ship" /></label>
+              <label class="setting"><span>Leave with a neighbour <span class="row-meta" id="neighbourState">· On</span></span><input type="checkbox" role="switch" class="sn-m-switch" id="neighbour" checked /></label>
+            </div>
+            <p class="try"><b>Try</b> pressing and holding the thumb before letting go: it stretches toward the side it is about to travel to, then lands.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>07</small>Gentle shake</h3>
+            <div class="stage">
+              <form id="codeForm" class="sn-m-labelled" novalidate>
+                <label for="code">Discount code</label>
+                <div class="code-row">
+                  <div class="sn-m-shake" id="codeWrap"><input class="sn-field" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="codeMsg" /></div>
+                  <button class="btn sn-m-press" type="submit">Apply</button>
+                </div>
+                <p class="sn-m-msg" id="codeMsg" data-kind="hint" aria-live="polite">The code that works here is SPRING10.</p>
+              </form>
+            </div>
+            <p class="try"><b>Try</b> applying a wrong code. Three small swings, the field keeps focus with its text selected, and the message says what to do. With reduced motion there is no shake.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>09</small>Number that rolls</h3>
+            <div class="stage">
+              <div class="total">
+                <span class="stepper" role="group" aria-label="Quantity of mugs">
+                  <button class="icon-btn sn-m-press" type="button" id="less" aria-label="One fewer"><svg class="icon" aria-hidden="true"><use href="#i-minus" /></svg></button>
+                  <output id="qty" aria-live="off">2</output>
+                  <button class="icon-btn sn-m-press" type="button" id="moreQty" aria-label="One more"><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></button>
+                </span>
+                <b id="total" aria-live="polite"></b>
+              </div>
+              <p class="note">Stoneware mug, £24.50 each</p>
+            </div>
+            <p class="try"><b>Try</b> changing the quantity. Only the digits that change move, upward when the total rises and downward when it falls.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>10</small>Badge that bumps</h3>
+            <div class="stage">
+              <div class="line-up">
+                <button class="btn sn-m-press" type="button" id="add">Add to basket</button>
+                <span class="basket"><svg class="icon" aria-hidden="true"><use href="#i-basket" /></svg><span class="badge sn-m-bump" id="basketCount" aria-hidden="true">2</span><span class="sn-sr-only" id="basketLabel" role="status">Basket, 2 items</span></span>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> adding an item. One swell and back, under 2 px at the edge; add several quickly and each restarts cleanly.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>11</small>List item, in and out</h3>
+            <div class="stage">
+              <ul class="plain-list" id="lines" aria-label="Line items">
+                <li class="sn-m-item" data-settled><div class="line"><span>Stoneware mug, speckled</span><button class="ghost sn-m-press" type="button" aria-label="Remove stoneware mug, speckled">Remove</button></div></li>
+                <li class="sn-m-item" data-settled><div class="line"><span>Linen tea towel</span><button class="ghost sn-m-press" type="button" aria-label="Remove linen tea towel">Remove</button></div></li>
+              </ul>
+              <div><button class="btn sn-m-press" type="button" id="addLine">Add a line</button></div>
+            </div>
+            <p class="try"><b>Try</b> adding a line, then removing one. The row gives up its height while it fades, so its neighbours close the gap as it goes. Undo is in the toast.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>12</small>Row that changed</h3>
+            <div class="stage">
+              <table class="stock" id="stock">
+                <thead><tr><th scope="col">Item</th><th scope="col" class="num">In stock</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Stoneware mug</th><td class="num">14</td></tr>
+                  <tr><th scope="row">Enamel jug</th><td class="num">6</td></tr>
+                  <tr><th scope="row">Oak coaster set</th><td class="num">31</td></tr>
+                </tbody>
+              </table>
+              <div><button class="btn sn-m-press" type="button" id="sync">Pretend the stock room synced</button></div>
+            </div>
+            <p class="try"><b>Try</b> the button a few times. One row changes without you touching it; the tint says where to look and fades in just over a second.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>13</small>Skeleton to content</h3>
+            <div class="stage">
+              <div class="sn-m-load order" id="orderCard" data-state="loaded">
+                <div class="sn-m-load-skeleton" aria-hidden="true">
+                  <span class="sn-m-bone" style="inline-size: 46%"></span>
+                  <span class="sn-m-bone" style="inline-size: 82%"></span>
+                  <span class="sn-m-bone" style="inline-size: 64%"></span>
+                </div>
+                <div class="sn-m-load-content">
+                  <p><b>Order 2041</b></p>
+                  <p>Harlow Ceramics, three items</p>
+                  <p>Leaves the studio today</p>
+                </div>
+              </div>
+              <div><button class="btn sn-m-press" type="button" id="loadOrder">Load it again</button></div>
+            </div>
+            <p class="try"><b>Try</b> loading it again. Three lines stand in for three lines, and the button below does not move when the text lands.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>20</small>Progress that completes</h3>
+            <div class="stage">
+              <div class="upload-row">
+                <div class="sn-m-progress" id="upload" role="progressbar" aria-label="Uploading the product photographs" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"><span></span></div>
+                <output id="uploadText">0%</output>
+              </div>
+              <div><button class="btn sn-m-press" type="button" id="startUpload">Start a pretend upload</button></div>
+            </div>
+            <p class="try"><b>Try</b> starting it. The uneven steps of a real transfer are eased into one motion that never runs backwards, and the end is marked in words as well as colour.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>21</small>Success, drawn</h3>
+            <div class="stage">
+              <div class="paid-row">
+                <svg class="sn-m-success" id="paid" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="1" /><path d="M15 24.5l6.5 6.5L33.5 18" pathLength="1" /></svg>
+                <p class="note" id="paidText" role="status">Invoice 2041 is waiting for payment.</p>
+              </div>
+              <div><button class="btn sn-m-press" type="button" id="markPaid" data-variant="primary">Mark as paid</button></div>
+            </div>
+            <p class="try"><b>Try</b> marking it paid. The circle closes from twelve o'clock, then the tick is drawn, once. The sentence carries the same news.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ─────────────────────────── Loops and modes ─────────────────────────── -->
+      <section aria-labelledby="g4">
+        <div class="eyebrow">Part four · Loops and modes</div>
+        <h2 id="g4">How long it lasts, and what it becomes.</h2>
+        <p>A loop decides how long a micro-interaction lives and what happens when it repeats. A mode changes what the same controls mean, so it must be rare and visible.</p>
+        <div class="specs">
+          <article class="spec">
+            <h3><small>18</small>Toast</h3>
+            <div class="stage">
+              <ul class="plain-list" id="archiveList">
+                <li class="sn-m-item" data-settled id="inv2038"><div class="line"><span>Invoice 2038 <span class="row-meta">· Field &amp; Fern</span></span><button class="ghost sn-m-press" type="button" id="archive2038">Archive</button></div></li>
+              </ul>
+              <div><button class="btn sn-m-press" type="button" id="toastPlain">Show a plain message</button></div>
+            </div>
+            <p class="try"><b>Try</b> archiving the invoice, then resting the pointer on the toast or tabbing to Undo: the clock stops. It waits about five seconds, eight with an action.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>19</small>Pull to refresh</h3>
+            <div class="stage">
+              <div class="sn-m-refresh" id="ptr" data-state="idle" style="--pull: 0">
+                <div class="sn-m-refresh-indicator">
+                  <span class="sn-m-refresh-glyph" aria-hidden="true">
+                    <svg class="sn-m-refresh-arrow" viewBox="0 0 24 24"><path d="M12 5v13M6.5 12.5L12 18l5.5-5.5" /></svg>
+                    <span class="sn-m-spinner"></span>
+                    <svg class="sn-m-tick" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" pathLength="1" /></svg>
+                  </span>
+                  <span class="sn-m-refresh-label" id="ptrLabel">Pull to refresh</span>
+                </div>
+                <div class="sn-m-refresh-content">
+                  <div class="pull-handle" id="ptrHandle">Today's orders</div>
+                  <ul class="plain-list" id="feed" aria-label="Today's orders">
+                    <li class="sn-m-item" data-settled><div class="line"><span>Order 2041 <span class="row-meta">· 09:12</span></span></div></li>
+                    <li class="sn-m-item" data-settled><div class="line"><span>Order 2040 <span class="row-meta">· 08:47</span></span></div></li>
+                  </ul>
+                </div>
+              </div>
+              <div><button class="btn sn-m-press" type="button" id="refreshNow">Refresh</button></div>
+            </div>
+            <p class="try"><b>Try</b> dragging the grey handle down past the point where the arrow turns over, then letting go. The Refresh button does the same without a gesture.</p>
+          </article>
+
+          <article class="spec">
+            <h3><small>27</small>Theme switch</h3>
+            <div class="stage">
+              <div class="sn-segmented" style="--count: 3" role="radiogroup" aria-label="Theme">
+                <label><input type="radio" name="theme" value="light" />Light</label>
+                <label><input type="radio" name="theme" value="dark" />Dark</label>
+                <label><input type="radio" name="theme" value="auto" checked />System</label>
+              </div>
+            </div>
+            <p class="try"><b>Try</b> switching. The whole page cross-fades as one picture in a quarter of a second; where the browser cannot do that, it changes at once.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer>Built with the Second Nature skill: tokens.css, base.css, micro.css, physics.js, feedback.js, tactile.js and micro.js, with nothing else. Every server on this page is a timer.</footer>
+    </main>
+
+    <button class="icon-btn sn-m-top sn-m-press" type="button" id="toTop" aria-label="Back to top"><svg class="icon" aria-hidden="true"><use href="#i-up" /></svg></button>
+
+    <script type="module">
+      // @module Physics skills/second-nature/assets/physics.js
+      // @module Feedback skills/second-nature/assets/feedback.js
+      // @module Tactile skills/second-nature/assets/tactile.js
+      // @module Micro skills/second-nature/assets/micro.js
+
+      const { rubberband } = Physics;
+      const { feedback } = Feedback;
+      const { rollNumber, copyButton, asyncButton, toast, tooltipGroup, autosaveIndicator, highlightChange, replay, easeTheme, scrollTopButton, announce, countState } = Micro;
+      const $ = (s, root = document) => root.querySelector(s);
+      const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      /* Sound is off until asked for. One switch reaches every recipe, because they share one feedback instance. */
+      $('#sound').addEventListener('change', (e) => {
+        feedback.configure({ sound: e.target.checked });
+        feedback.play('selection');
+      });
+
+      /* ── Trigger ────────────────────────────────────────────────────── */
+
+      /* 08 · validate on blur; once in error, re-check on every keystroke */
+      const email = $('#email');
+      const emailMsg = $('#emailMsg');
+      const emailHint = emailMsg.textContent;
+      const checkEmail = () => {
+        const value = email.value.trim();
+        const bad = value !== '' && !/^\S+@\S+\.\S+$/.test(value);
+        if (bad) email.setAttribute('aria-invalid', 'true');
+        else email.removeAttribute('aria-invalid');
+        emailMsg.dataset.kind = bad ? 'error' : 'hint';
+        emailMsg.textContent = bad ? 'Error: an email address needs an @ and a domain, like anna@harlow.studio.' : emailHint;
+      };
+      email.addEventListener('blur', checkEmail);
+      email.addEventListener('input', () => {
+        if (email.hasAttribute('aria-invalid')) checkEmail();
+      });
+
+      /* 16 */
+      tooltipGroup($('#tools'));
+
+      /* 24 · children fire enter and leave too, so count them */
+      const drop = $('#drop');
+      const dropText = $('#dropText');
+      const dropRest = dropText.textContent;
+      const filePick = $('#filePick');
+      let dragDepth = 0;
+      const setOver = (on) => {
+        drop.toggleAttribute('data-drag-over', on);
+        dropText.textContent = on ? 'Drop to add them to the list' : dropRest;
+      };
+      const listFiles = (files) => {
+        const names = [...files].map((f) => f.name);
+        if (!names.length) return;
+        $('#fileList').textContent = `${names.length === 1 ? '1 file' : `${names.length} files`} listed, none uploaded: ${names.join(', ')}`;
+        feedback.play('light');
+      };
+      drop.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        if (dragDepth++ === 0) {
+          setOver(true);
+          feedback.play('selection');
+        }
+      });
+      drop.addEventListener('dragover', (e) => e.preventDefault());
+      drop.addEventListener('dragleave', () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) setOver(false);
+      });
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        setOver(false);
+        listFiles(e.dataTransfer.files);
+      });
+      $('#pickFiles').addEventListener('click', () => filePick.click());
+      filePick.addEventListener('change', () => listFiles(filePick.files));
+
+      /* 26 */
+      scrollTopButton($('#toTop'), { focusTarget: $('#top') });
+
+      /* ── Rules ──────────────────────────────────────────────────────── */
+
+      /* 05 */
+      copyButton($('#copyRef'), () => $('#ref').textContent.trim(), { messages: { done: 'Order reference copied', failed: 'Not copied. Select the reference and copy it yourself.' } });
+
+      /* 06 · the action runs once however many times the button is pressed */
+      let requests = 0;
+      asyncButton(
+        $('#save'),
+        async () => {
+          requests += 1;
+          $('#requests').textContent = String(requests);
+          const mode = $('#latency').value;
+          await wait(mode === 'fail' ? 700 : Number(mode));
+          if (mode === 'fail') throw new Error('The pretend server refused.');
+        },
+        { messages: { done: 'Changes saved', failed: 'Not saved. The pretend server refused; nothing was lost.' } },
+      );
+
+      /* 22 · saves alternate fast and slow so both paths can be seen */
+      const saveState = autosaveIndicator($('#saveState'));
+      let saveTimer = null;
+      let saves = 0;
+      $('#note').addEventListener('input', () => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => saveState.track(wait(saves++ % 2 ? 900 : 120)), 500);
+      });
+
+      /* 23 · the visible sentence is not a live region; only a change of level is announced */
+      const card = $('#card');
+      const cardMeter = $('#cardMeter');
+      const cardMsg = $('#cardMsg');
+      const LIMIT = 120;
+      let lastLevel = 'quiet';
+      const updateCount = () => {
+        const state = countState(card.value.length, LIMIT);
+        cardMeter.style.setProperty('--value', String(state.value));
+        cardMeter.dataset.level = state.level;
+        const text = state.level === 'over' ? `Error: ${-state.remaining} over the limit. The printer will cut it off.` : state.level === 'near' ? `${state.remaining} characters left` : `Up to ${LIMIT} characters`;
+        cardMsg.textContent = text;
+        cardMsg.dataset.kind = state.level === 'over' ? 'error' : 'hint';
+        if (state.level !== lastLevel && state.level !== 'quiet') announce(text);
+        lastLevel = state.level;
+      };
+      card.addEventListener('input', updateCount);
+      updateCount();
+
+      /* 14 */
+      for (const trigger of $$('.sn-m-accordion')) {
+        trigger.addEventListener('click', () => {
+          const open = trigger.getAttribute('aria-expanded') !== 'true';
+          trigger.setAttribute('aria-expanded', String(open));
+          document.getElementById(trigger.getAttribute('aria-controls')).toggleAttribute('data-open', open);
+        });
+      }
+
+      /* 15 · one tab stop, arrows inside */
+      const tablist = $('#orderTabs');
+      const tabs = $$('[role="tab"]', tablist);
+      const selectTab = (tab, focus) => {
+        for (const t of tabs) {
+          const on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        }
+        if (focus) tab.focus();
+        feedback.play('selection');
+      };
+      tablist.addEventListener('click', (e) => {
+        const tab = e.target.closest('[role="tab"]');
+        if (tab && tab.getAttribute('aria-selected') !== 'true') selectTab(tab, false);
+      });
+      tablist.addEventListener('keydown', (e) => {
+        const i = tabs.indexOf(document.activeElement);
+        if (i < 0) return;
+        const forward = getComputedStyle(tablist).direction === 'rtl' ? -1 : 1;
+        const j = { ArrowRight: i + forward, ArrowLeft: i - forward, Home: 0, End: tabs.length - 1 }[e.key];
+        if (j === undefined) return;
+        e.preventDefault();
+        selectTab(tabs[(j + tabs.length) % tabs.length], true);
+      });
+
+      /* 17 · opened from the keyboard it does not animate, and focus goes to the first item */
+      const menuButton = $('#more');
+      const menu = $('#moreMenu');
+      const menuItems = $$('[role="menuitem"]', menu);
+      const menuOpen = () => menu.hasAttribute('data-open');
+      const openMenu = (fromKeyboard) => {
+        menu.toggleAttribute('data-instant', fromKeyboard);
+        menu.setAttribute('data-open', '');
+        menuButton.setAttribute('aria-expanded', 'true');
+        if (fromKeyboard) menuItems[0].focus();
+      };
+      const closeMenu = (returnFocus) => {
+        if (!menuOpen()) return;
+        menu.removeAttribute('data-open');
+        menuButton.setAttribute('aria-expanded', 'false');
+        if (returnFocus) menuButton.focus();
+      };
+      menuButton.addEventListener('click', (e) => (menuOpen() ? closeMenu(false) : openMenu(e.detail === 0)));
+      menuButton.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          openMenu(true);
+        } else if (e.key === 'Escape') closeMenu(true);
+      });
+      menu.addEventListener('keydown', (e) => {
+        const i = menuItems.indexOf(document.activeElement);
+        const j = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: menuItems.length - 1 }[e.key];
+        if (e.key === 'Escape') closeMenu(true);
+        else if (e.key === 'Tab') closeMenu(false);
+        else if (j !== undefined) {
+          e.preventDefault();
+          menuItems[(j + menuItems.length) % menuItems.length].focus();
+        }
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (!menu.contains(e.target) && !menuButton.contains(e.target)) closeMenu(false);
+      });
+      for (const item of menuItems) {
+        item.addEventListener('click', () => {
+          closeMenu(true);
+          $('#menuOut').textContent = `"${item.textContent.trim()}" chosen. This page changed nothing.`;
+          feedback.play('selection');
+        });
+      }
+
+      /* ── Feedback ───────────────────────────────────────────────────── */
+
+      /* 02 */
+      $('#like').addEventListener('click', (e) => {
+        const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+        if (on) feedback.play('light');
+      });
+
+      /* 03 · 04 · the state change is CSS; the cue is added on the same event */
+      document.addEventListener('change', (e) => {
+        if (e.target.matches('.sn-m-check input')) feedback.play('selection');
+        if (e.target.matches('.sn-m-switch') && e.target.id !== 'sound') feedback.play('light');
+      });
+      for (const [id, out] of [['ship', 'shipState'], ['neighbour', 'neighbourState']]) {
+        $(`#${id}`).addEventListener('change', (e) => {
+          $(`#${out}`).textContent = e.target.checked ? '· On' : '· Off';
+        });
+      }
+
+      /* 07 */
+      const code = $('#code');
+      const codeMsg = $('#codeMsg');
+      const codeHint = codeMsg.textContent;
+      $('#codeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ok = code.value.trim().toUpperCase() === 'SPRING10';
+        if (ok) {
+          code.removeAttribute('aria-invalid');
+          codeMsg.dataset.kind = 'hint';
+          codeMsg.textContent = 'Ten per cent off, applied to this pretend order.';
+          feedback.play('success');
+          return;
+        }
+        code.setAttribute('aria-invalid', 'true');
+        codeMsg.dataset.kind = 'error';
+        codeMsg.textContent = 'Error: that code is not valid. Check the spelling, or use SPRING10.';
+        replay($('#codeWrap'), 'data-shake');
+        feedback.play('error');
+        code.focus();
+        code.select();
+      });
+      code.addEventListener('input', () => {
+        if (!code.hasAttribute('aria-invalid')) return;
+        code.removeAttribute('aria-invalid');
+        codeMsg.dataset.kind = 'hint';
+        codeMsg.textContent = codeHint;
+      });
+
+      /* 09 */
+      const pounds = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+      const UNIT = 24.5;
+      let quantity = 2;
+      const total = rollNumber($('#total'), quantity * UNIT, { format: (n) => pounds.format(n) });
+      const setQuantity = (n) => {
+        const next = Math.min(99, Math.max(1, n));
+        if (next === quantity) return;
+        quantity = next;
+        $('#qty').textContent = String(quantity);
+        total.set(quantity * UNIT);
+        feedback.play('selection');
+      };
+      $('#less').addEventListener('click', () => setQuantity(quantity - 1));
+      $('#moreQty').addEventListener('click', () => setQuantity(quantity + 1));
+
+      /* 10 */
+      let basket = 2;
+      $('#add').addEventListener('click', () => {
+        basket += 1;
+        const badge = $('#basketCount');
+        badge.textContent = basket > 99 ? '99+' : String(basket);
+        replay(badge, 'data-bump');
+        $('#basketLabel').textContent = `Basket, ${basket} items`;
+        feedback.play('light');
+      });
+
+      /* 11 · focus moves to a neighbour before the row goes, so the keyboard is never left on nothing */
+      const lines = $('#lines');
+      const SPARE = ['Oak coaster, set of four', 'Beeswax candle', 'Enamel jug, one litre', 'Stoneware mug, speckled', 'Linen tea towel'];
+      let spare = 0;
+      const leave = (li) => {
+        li.setAttribute('data-leaving', '');
+        const remove = () => li.remove();
+        // The height is the longest of the three; removing on the fade would cut the collapse short.
+        li.addEventListener('transitionend', (e) => e.target === li && e.propertyName === 'grid-template-rows' && remove());
+        setTimeout(remove, 700);
+      };
+      const addLine = (name) => {
+        const li = document.createElement('li');
+        li.className = 'sn-m-item';
+        const body = document.createElement('div');
+        body.className = 'line';
+        const label = document.createElement('span');
+        label.textContent = name;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ghost sn-m-press';
+        button.textContent = 'Remove';
+        button.setAttribute('aria-label', `Remove ${name.toLowerCase()}`);
+        body.append(label, button);
+        li.append(body);
+        lines.append(li);
+        return li;
+      };
+      lines.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        const li = button?.closest('li');
+        if (!li || li.hasAttribute('data-leaving')) return;
+        const name = li.querySelector('span').textContent;
+        const neighbour = (li.nextElementSibling ?? li.previousElementSibling)?.querySelector('button') ?? $('#addLine');
+        neighbour.focus();
+        leave(li);
+        toast(`${name} removed`, { action: 'Undo', onAction: () => addLine(name).querySelector('button').focus() });
+      });
+      $('#addLine').addEventListener('click', () => {
+        addLine(SPARE[spare++ % SPARE.length]);
+        feedback.play('light');
+      });
+
+      /* 12 */
+      const stockRows = $$('#stock tbody tr');
+      const DELTAS = [-3, 5, -1, 8];
+      let syncs = 0;
+      $('#sync').addEventListener('click', () => {
+        const row = stockRows[syncs % stockRows.length];
+        const cell = row.cells[1];
+        const next = Math.max(0, Number(cell.textContent) + DELTAS[syncs % DELTAS.length]);
+        syncs += 1;
+        cell.textContent = String(next);
+        highlightChange(row, { message: `${row.cells[0].textContent}: ${next} in stock` });
+      });
+
+      /* 13 */
+      const orderCard = $('#orderCard');
+      $('#loadOrder').addEventListener('click', async () => {
+        if (orderCard.dataset.state === 'loading') return;
+        orderCard.dataset.state = 'loading';
+        orderCard.setAttribute('aria-busy', 'true');
+        await wait(1400);
+        orderCard.dataset.state = 'loaded';
+        orderCard.removeAttribute('aria-busy');
+        announce('Order 2041 loaded');
+      });
+
+      /* 20 · uneven steps, as a real transfer reports them */
+      const upload = $('#upload');
+      const uploadText = $('#uploadText');
+      let uploading = false;
+      const setUpload = (value) => {
+        upload.style.setProperty('--value', String(value));
+        upload.setAttribute('aria-valuenow', String(Math.round(value * 100)));
+        uploadText.textContent = `${Math.round(value * 100)}%`;
+      };
+      $('#startUpload').addEventListener('click', async () => {
+        if (uploading) return;
+        uploading = true;
+        upload.dataset.state = 'idle'; // a cut back to zero, not a bar running backwards
+        setUpload(0);
+        await wait(60);
+        upload.dataset.state = 'running';
+        for (const step of [0.12, 0.31, 0.38, 0.62, 0.71, 0.9, 1]) {
+          await wait(420);
+          setUpload(step);
+        }
+        await wait(420);
+        upload.dataset.state = 'done';
+        uploadText.textContent = 'Done';
+        feedback.play('success');
+        announce('Pretend upload finished');
+        uploading = false;
+      });
+
+      /* 21 */
+      const paid = $('#paid');
+      const markPaid = $('#markPaid');
+      markPaid.addEventListener('click', () => {
+        const done = paid.dataset.state !== 'done';
+        if (done) paid.dataset.state = 'done';
+        else delete paid.dataset.state;
+        $('#paidText').textContent = done ? 'Invoice 2041 is marked as paid, on this page only.' : 'Invoice 2041 is waiting for payment.';
+        markPaid.textContent = done ? 'Undo' : 'Mark as paid';
+        markPaid.dataset.variant = done ? '' : 'primary';
+        if (done) feedback.play('success');
+      });
+
+      /* ── Loops and modes ────────────────────────────────────────────── */
+
+      /* 18 · the toast tells the truth: the row really is hidden, and Undo really brings it back */
+      const archived = $('#inv2038');
+      $('#archive2038').addEventListener('click', () => {
+        $('#toastPlain').focus();
+        archived.setAttribute('data-leaving', ''); // fades, gives up its height, ends at display: none
+        toast('Invoice 2038 archived on this page', {
+          action: 'Undo',
+          onAction: () => {
+            archived.removeAttribute('data-settled'); // so that it enters, as a new row would
+            archived.removeAttribute('data-leaving');
+            $('#archive2038').focus();
+          },
+        });
+      });
+      $('#toastPlain').addEventListener('click', () => toast('This message leaves in five seconds. Rest the pointer on it and it waits.'));
+
+      /* 19 · 1:1 to the threshold, rubber-banded beyond it, a cue as the arrow turns over */
+      const ptr = $('#ptr');
+      const ptrHandle = $('#ptrHandle');
+      const feed = $('#feed');
+      const ROOM = 56;
+      const PTR_LABELS = { idle: 'Pull to refresh', pulling: 'Pull to refresh', armed: 'Release to refresh', refreshing: 'Refreshing', done: 'Up to date' };
+      let ptrState = 'idle';
+      let pullFrom = null;
+      let orderNumber = 2041;
+      const setPtr = (state, pull) => {
+        ptrState = state;
+        ptr.dataset.state = state;
+        ptr.style.setProperty('--pull', pull.toFixed(3));
+        $('#ptrLabel').textContent = PTR_LABELS[state];
+      };
+      const refresh = async () => {
+        if (ptrState === 'refreshing' || ptrState === 'done') return;
+        setPtr('refreshing', 1);
+        feed.setAttribute('aria-busy', 'true');
+        await wait(1300);
+        orderNumber += 1;
+        const li = document.createElement('li');
+        li.className = 'sn-m-item';
+        const body = document.createElement('div');
+        body.className = 'line';
+        const label = document.createElement('span');
+        label.textContent = `Order ${orderNumber} · just now`;
+        body.append(label);
+        li.append(body);
+        feed.prepend(li);
+        if (feed.children.length > 3) feed.lastElementChild.remove();
+        feed.removeAttribute('aria-busy');
+        setPtr('done', 1);
+        feedback.play('success');
+        announce(`Order ${orderNumber} arrived`);
+        await wait(700);
+        setPtr('idle', 0);
+      };
+      ptrHandle.addEventListener('pointerdown', (e) => {
+        if (ptrState !== 'idle' || (e.button !== undefined && e.button !== 0)) return;
+        pullFrom = e.clientY;
+        ptrHandle.setPointerCapture(e.pointerId);
+        setPtr('pulling', 0);
+      });
+      ptrHandle.addEventListener('pointermove', (e) => {
+        if (pullFrom === null) return;
+        const dy = Math.max(0, e.clientY - pullFrom);
+        const px = dy <= ROOM ? dy : ROOM + rubberband(dy - ROOM, 160);
+        const armed = px >= ROOM;
+        if (armed !== (ptrState === 'armed')) feedback.play(armed ? 'rigid' : 'light');
+        setPtr(armed ? 'armed' : 'pulling', px / ROOM);
+      });
+      const endPull = () => {
+        if (pullFrom === null) return;
+        pullFrom = null;
+        if (ptrState === 'armed') {
+          ptrState = 'idle';
+          refresh();
+        } else setPtr('idle', 0);
+      };
+      ptrHandle.addEventListener('pointerup', endPull);
+      ptrHandle.addEventListener('pointercancel', endPull);
+      $('#refreshNow').addEventListener('click', refresh);
+
+      /* 27 */
+      for (const input of $$('input[name="theme"]')) {
+        input.addEventListener('change', () => {
+          easeTheme(() => {
+            if (input.value === 'auto') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.dataset.theme = input.value;
+          });
+          feedback.play('selection');
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,6 +1,10 @@
 # Lineage: where these ideas come from
 
+*The history behind the rules: design eras, OS releases, the source talks, and how sure each number is.*
+
 Read this when you need the history behind a rule, want to cite a primary source, or need to know which OS release introduced something. Nothing here is required to apply the skill.
+
+**Goes further:** [apple-craft](apple-craft.md) (an annotated session index and what is documented, reported or observed) · [studio](studio.md) (the working method).
 
 ## Contents
 
@@ -38,15 +42,15 @@ Read this when you need the history behind a rule, want to cite a primary source
 
 The wording changes; the ideas barely do.
 
-**1987 — the original guidelines.** Metaphors from the real world · direct manipulation · see-and-point · consistency · WYSIWYG · user control · feedback and dialogue · forgiveness · perceived stability · aesthetic integrity.
+**1987: the original guidelines.** Metaphors from the real world · direct manipulation · see-and-point · consistency · WYSIWYG · user control · feedback and dialogue · forgiveness · perceived stability · aesthetic integrity.
 
-**2013 — iOS 7.** *Clarity* (legible text, precise icons, function-led design) · *Deference* (the interface helps people understand content and never competes with it) · *Depth* (layers and motion convey hierarchy).
+**2013: iOS 7.** *Clarity* (legible text, precise icons, function-led design) · *Deference* (the interface helps people understand content and never competes with it) · *Depth* (layers and motion convey hierarchy).
 
-**2017 — "Essential Design Principles".** Wayfinding · feedback · visibility · consistency · mental model · proximity · grouping · mapping · affordance · progressive disclosure · symmetry.
+**2017: "Essential Design Principles".** Wayfinding · feedback · visibility · consistency · mental model · proximity · grouping · mapping · affordance · progressive disclosure · symmetry.
 
-**2025 — the new design system.** *Hierarchy* (controls and content are distinct; the interface elevates content) · *Harmony* (shapes align with the concentric design of hardware and software) · *Consistency* (platform conventions, adapting across sizes and displays).
+**2025: the new design system.** *Hierarchy* (controls and content are distinct; the interface elevates content) · *Harmony* (shapes align with the concentric design of hardware and software) · *Consistency* (platform conventions, adapting across sizes and displays).
 
-**2026 — "Principles of great design" and the Human Interface Guidelines.**
+**2026: "Principles of great design" and the Human Interface Guidelines.**
 
 | Principle | In brief |
 | --- | --- |
@@ -84,7 +88,7 @@ Apple's design sessions are free on developer.apple.com. These are the ones this
 | 2019 | Introducing Core Haptics (520) | Transient and continuous events, intensity and sharpness |
 | 2020 | The Details of UI Typography (10175) | Optical sizes, tracking, leading, Dynamic Type |
 | 2021 | Practice Audio Haptic Design (10278) | Designing sound and haptics together |
-| 2023 | Animate with Springs (10158) | Duration and bounce; why springs are the default |
+| 2023 | Animate with springs (10158) | Duration and bounce; why springs are the default |
 | 2023 | Explore SwiftUI Animation (10156) | How animation, transactions and velocity work underneath |
 | 2023 | Animate Symbols in Your App (10258) | Symbol effects and when to use them |
 | 2023 | Principles of Spatial Design (10072) · Design for Spatial Input (10073) | Comfort, depth, eyes and hands |
@@ -98,22 +102,22 @@ Also: the **Human Interface Guidelines** (developer.apple.com/design/human-inter
 
 ## 5. Other reading
 
-- Don Norman, *The Design of Everyday Things* — affordances, signifiers, mapping, feedback.
-- Dieter Rams's ten principles of good design — "as little design as possible".
-- Dan Saffer, *Microinteractions* — trigger, rules, feedback, loops and modes.
+- Don Norman, *The Design of Everyday Things*: affordances, signifiers, mapping, feedback.
+- Dieter Rams's ten principles of good design: "as little design as possible".
+- Dan Saffer, *Microinteractions*: trigger, rules, feedback, loops and modes.
 - Jakob Nielsen, *Response Times: The 3 Important Limits* and the ten usability heuristics.
-- Jon Yablonski, *Laws of UX* — the psychology laws with examples.
-- Figma, "Desperately seeking squircles" — how continuous corners are constructed.
-- Emil Kowalski, *Animations on the Web* and his open-source agent skills (github.com/emilkowalski/skills) — the web-side practice of much of this, and a direct influence on this skill's approach to motion.
+- Jon Yablonski, *Laws of UX*: the psychology laws with examples.
+- Figma, "Desperately seeking squircles": how continuous corners are constructed.
+- Emil Kowalski, *Animations on the Web* and his open-source agent skills (github.com/emilkowalski/skills): the web-side practice of much of this, and a direct influence on this skill's approach to motion.
 - Rauno Freiberg, "Invisible Details of Interaction Design" and the Web Interface Guidelines.
-- Steve Swink, *Game Feel* — for games and anything real-time.
+- Steve Swink, *Game Feel*: for games and anything real-time.
 
 ## 6. Material studied for this skill
 
 Beyond the sources above, two sets of social posts supplied by the skill's author shaped specific sections:
 
-- **@justinbuilds.mov** — five short teardowns disassembling iOS 27 to show how scroll rubber-banding, spring interruption, the home-indicator gesture, the power-off slider, the icon jiggle and the battery percentage are implemented. The specific constants in [gestures.md](gestures.md), [motion.md](motion.md) and [feedback.md](feedback.md) attributed to "a teardown of iOS 27" come from these.
-- **@creative_vaani** — a teardown of how Apple's product pages use empty space ("products presented like art in a gallery"), reflected in [simplicity.md](simplicity.md).
+- **@justinbuilds.mov**: five short teardowns disassembling iOS 27 to show how scroll rubber-banding, spring interruption, the home-indicator gesture, the power-off slider, the icon jiggle and the battery percentage are implemented. The specific constants in [gestures.md](gestures.md), [motion.md](motion.md) and [feedback.md](feedback.md) attributed to "a teardown of iOS 27" come from these.
+- **@creative_vaani**: a teardown of how Apple's product pages use empty space ("products presented like art in a gallery"), reflected in [simplicity.md](simplicity.md).
 
 ## 7. A note on confidence
 

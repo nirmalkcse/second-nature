@@ -6,6 +6,8 @@ Every element on a screen asks for a little attention, and attention is the one 
 
 Apple's own wording is the useful correction: **simplicity is not minimalism.** Hiding every function behind one icon looks minimal and is hard to use. The target is *exactly enough*: the important things close at hand, everything else out of the way until wanted.
 
+**Goes further:** [disclosure](disclosure.md) (what to show first, and how people find the rest) · [effort](effort.md) (counting and cutting what a design asks) · [writing](writing.md) (the words) · [principles/building](principles/building.md) (the maxims behind it, graded).
+
 ## Contents
 
 1. The subtraction ladder
@@ -27,7 +29,7 @@ For every element, option, step and word, go down this list and stop at the firs
 
 1. **Remove it.** Would anyone notice within a week? If not, it was noise.
 2. **Decide it for them.** Can a default, an inference or the last-used value answer the question so the person never sees it?
-3. **Defer it.** Can it appear only when relevant (on selection, on hover, in a menu, one level deeper)?
+3. **Defer it.** Can it appear only when relevant (on selection, in a menu, one level deeper)? Hover alone is not enough: touch and keyboards have none ([disclosure.md](disclosure.md)).
 4. **Merge it.** Do two controls do nearly the same thing? Does a label repeat what the heading already says?
 5. **Keep it, and make it earn the space.** Give it the right weight for how often it is needed.
 
@@ -96,7 +98,7 @@ Every setting is a decision the team declined to make. Most people never open se
 
 Interface text is interface. The shortest phrasing that is still clear is usually the most universal.
 
-- **Label by content or action**, not by category: "Library", "Send", "Add photo" — not "Home", "OK", "Submit".
+- **Label by content or action**, not by category: "Library", "Send", "Add photo", not "Home", "OK", "Submit".
 - Verbs on buttons; the button should make sense read alone.
 - Sentence case. No jargon, no internal names, no exclamation marks, no "please" padding.
 - A label is clearer than an icon unless the icon is universal (search, close, share, play). Do not make people learn symbols.

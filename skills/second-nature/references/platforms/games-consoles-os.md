@@ -1,6 +1,10 @@
 # Platform guide: games, consoles, television and OS shells
 
+*Applying the skill to games, consoles, television and operating-system shells.*
+
 These are the interfaces where the stakes for *feel* are highest: a game is its feel; a console or OS shell is used thousands of times; a television is operated from across a room with a few buttons. The eight pillars hold. The constraints change.
+
+**Goes further:** [platforms/emerging](emerging.md) (spatial, cars and ambient displays) · [sensory](../sensory.md) (controller haptics and sound) · [engagement](../engagement.md) (what transfers from games, and what is refused).
 
 ## Contents
 

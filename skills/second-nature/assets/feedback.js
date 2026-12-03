@@ -7,8 +7,10 @@
  *   feedback.play('light')       // impact: a small thing lands
  *   feedback.play('success')     // notification: a task finished well
  *
- * Haptics play where the platform exposes them (Vibration API: Android, some
- * desktops). iOS Safari exposes none to the web, so there the same call falls
+ * Haptics play where the platform exposes them: the Vibration API, which as of
+ * December 2026 is in Chromium browsers only (Chrome, Edge, Opera, Samsung
+ * Internet; in practice Android phones). Firefox removed it in version 129 and
+ * Safari never shipped it, so on iOS and in Firefox the same call falls
  * back to sound if you have enabled it, and the visual response you built
  * carries the rest. Sound is OFF by default: a web page that makes noise
  * uninvited has broken trust before it has earned any.

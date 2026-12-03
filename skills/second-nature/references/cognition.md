@@ -2,7 +2,9 @@
 
 *Pillar 6 · How much does the person have to remember, decide or decode?*
 
-Using an interface is mental work: see what is there, work out what it means, decide what to do, do it, remember where you were. Every one of those can be made cheaper. The interfaces that feel effortless are not the ones with the least in them; they are the ones that ask the least of the person at each moment.
+Using an interface is mental work: see what is there, work out what it means, decide what to do, do it, remember where you were. Every one of those can be made cheaper. The interfaces that feel easy are not the ones with the least in them; they are the ones that ask the least of the person at each moment.
+
+**Goes further:** [psychology](psychology.md) (the evidence and its limits) · [mental-models](mental-models.md) (metaphor and conceptual models) · [effort](effort.md) (reducing what is asked of hands and attention) · [accessibility](accessibility.md) (the complete accessibility guide) · [internationalization](internationalization.md) (languages, scripts and formats).
 
 ## Contents
 
@@ -25,10 +27,10 @@ Using an interface is mental work: see what is there, work out what it means, de
 
 | Cost | Reduce it by |
 | --- | --- |
-| **Perceiving** — finding the thing | Hierarchy, grouping, alignment, contrast, less on screen |
-| **Deciding** — choosing among options | Fewer options, a clear default, a recommended path |
-| **Acting** — getting the pointer or finger there | Bigger, nearer targets; fewer steps; forgiving input |
-| **Remembering** — holding state in the head | Show it instead; recognise rather than recall; keep context |
+| **Perceiving**: finding the thing | Hierarchy, grouping, alignment, contrast, less on screen |
+| **Deciding**: choosing among options | Fewer options, a clear default, a recommended path |
+| **Acting**: getting the pointer or finger there | Bigger, nearer targets; fewer steps; forgiving input |
+| **Remembering**: holding state in the head | Show it instead; recognise rather than recall; keep context |
 
 When something feels hard to use, name which cost is too high. The fix is different for each.
 
@@ -36,21 +38,21 @@ When something feels hard to use, name which cost is too high. The fix is differ
 
 | Law | In one line | Design consequence |
 | --- | --- | --- |
-| **Hick's** | Decision time grows with the number and complexity of choices | Cut options; group them; highlight one; split long decisions into short steps |
+| **Hick's** | Choosing among practised, ordered options takes longer as their number grows, logarithmically | Organise options: group them, order them predictably, highlight a recommended one, split long decisions into short steps. It is not a reason to remove options people need |
 | **Fitts's** | Time to hit a target depends on its size and distance | Make frequent targets large and close; use edges and corners; put primary actions where the thumb rests |
-| **Miller / Cowan** | Working memory holds about four chunks | Chunk information (3–4 digit groups, 3–5 tabs); never ask people to carry something from one screen to the next |
+| **Miller / Cowan** | Working memory holds about four chunks | Chunk what must be held (3–4 digit groups); never ask people to carry something from one screen to the next. It is not a limit on items that stay visible |
 | **Jakob's** | People spend most of their time in other products | Follow conventions; innovate where it pays, not in navigation |
 | **Tesler's** | Complexity cannot be removed, only moved | Move it into the system: defaults, inference, formatting, error correction |
-| **Doherty threshold** | Under ~400 ms, person and system stay in rhythm | Answer within it, or show that you are answering |
+| **Response-time limits** | About 0.1 s feels instant, 1 s keeps the train of thought, 10 s loses attention (Miller 1968; Card et al. 1991). The "400 ms Doherty threshold" is not in Doherty's 1982 report, which compared 3.0 s with 0.3 s | Answer within 0.1 s where you can; show activity by 1 s; show progress before 10 s |
 | **Gestalt: proximity** | Near things are seen as related | Space is the primary grouping tool |
 | **Gestalt: similarity** | Alike things are seen as the same kind | Same role, same look, and only the same role |
 | **Gestalt: common region** | Things in a shared boundary belong together | Cards and backgrounds group; do not box unrelated items |
 | **Gestalt: common fate** | Things that move together belong together | Animate related elements as one; never co-move unrelated ones |
 | **Gestalt: continuity / closure** | The eye follows lines and completes shapes | A clipped card at the edge says "there is more"; alignment creates invisible lines |
 | **Von Restorff** | The different one is remembered | One emphasised element per view; two is zero |
-| **Serial position** | First and last items are recalled best | Put the most important destinations at the ends of a bar |
+| **Serial position** | First and last items are *recalled* best | Lead and close with what must be remembered: a summary first, the next step last. The ends of a bar are also easiest to find and reach, for other reasons |
 | **Peak–end** | An experience is judged by its peak and its end | Polish the completion moment and the hardest step |
-| **Goal gradient / Zeigarnik** | Effort rises near the goal; unfinished tasks nag | Show progress; start people part-way; save drafts |
+| **Goal gradient / Ovsiankina** | Effort rises near the goal; people tend to resume what was interrupted | Show real progress; make drafts easy to resume; never credit progress that was not made |
 | **Aesthetic–usability** | Attractive things are perceived as easier to use | Craft buys patience, and can hide problems in testing |
 | **Postel's** | Be liberal in what you accept | Accept any phone format, trailing spaces, pasted mess; tidy it yourself |
 | **Recognition over recall** | Recognising is easier than remembering | Menus, recents, suggestions, visible state; no memorised commands as the only path |
@@ -63,11 +65,13 @@ These are tendencies, not physics. Use them to generate and question designs, th
 
 Three thresholds describe how delay feels:
 
-- **≈ 0.1 s** — instantaneous. The person feels they caused the result directly.
-- **≈ 1 s** — the flow of thought survives, but the delay is noticed. Show that something is happening.
-- **≈ 10 s** — attention is gone. Show progress, give an estimate, let them do something else.
+- **≈ 0.1 s**: instantaneous. The person feels they caused the result directly.
+- **≈ 1 s**: the flow of thought survives, but the delay is noticed. Show that something is happening.
+- **≈ 10 s**: attention is gone. Show progress, give an estimate, let them do something else.
 
 Motion should fill a delay, never create one. See [performance.md](performance.md) and the waiting table in [feedback.md](feedback.md).
+
+The named effects in this file each have a full entry, with origin, evidence grade and misuse, in the [principles encyclopedia](principles/INDEX.md).
 
 ## 4. Wayfinding
 
@@ -94,7 +98,7 @@ Hierarchy is how a layout tells people what matters without words.
 ## 6. Mapping and affordance
 
 - **Controls live next to what they affect**, and are arranged like the thing they control (volume up is above volume down; the left arrow is on the left).
-- **Affordances are visible.** Things that can be pressed look pressable; things that can be dragged show a handle or a peeking edge. Do not rely on discovery.
+- **Signifiers are visible.** An affordance is what can be done; a signifier is what shows it (Norman's own correction). Things that can be pressed look pressable; things that can be dragged show a handle or a peeking edge. Do not rely on discovery.
 - **Metaphors neither too literal nor too abstract.** A trash can that keeps items until emptied works because it behaves like one. A metaphor that looks right and behaves wrong is worse than none.
 - **If a control needs a label to explain what it does, its mapping is weak.** Fix the mapping before writing the tooltip.
 - **Physical consistency.** If something slid in from the right, the gesture that removes it goes right. The motion taught the mapping.

@@ -11,6 +11,9 @@
  * patterns that reliably make an interface feel unfinished, and explains each
  * with the reason and the fix. Zero dependencies.
  *
+ * It also flags a few marks of generic, templated design ("Looks generic"). Those are prompts
+ * to make a decision, not errors: --strict ignores them.
+ *
  * It cannot judge feel, hierarchy or taste. A clean report is the floor, not
  * the review. See references/review.md.
  */
@@ -21,6 +24,7 @@ const SEVERITY = {
   trust: { label: 'Breaks trust', order: 0 },
   cheap: { label: 'Feels cheap', order: 1 },
   polish: { label: 'Polish', order: 2 },
+  generic: { label: 'Looks generic', order: 3 },
 };
 
 const RULES = {
@@ -126,6 +130,42 @@ const RULES = {
     why: 'Light weights lose legibility at text sizes, on low-density screens and in sunlight.',
     fix: 'Use Regular or heavier for text. Reserve light weights for very large display type, if at all.',
   },
+  'gradient-text': {
+    severity: 'generic',
+    title: 'Gradient-filled text',
+    why: 'It is the most recognisable mark of a templated or machine-made page, and it lowers the legibility of the one line that matters most.',
+    fix: 'Set the headline in a solid colour. Put the identity into the typeface, its size and its spacing (references/originality.md).',
+  },
+  'purple-gradient': {
+    severity: 'generic',
+    title: 'Purple-to-blue or purple-to-pink gradient',
+    why: 'It is the default output of design tools and language models, so it reads as nobody having chosen a colour.',
+    fix: 'Derive the palette from the subject: node scripts/palette.mjs "<a colour that belongs to this product>".',
+  },
+  'stock-palette': {
+    severity: 'generic',
+    title: "A CSS framework's stock colour used as the brand colour",
+    why: 'Thousands of sites share these exact values. The product looks like its framework.',
+    fix: 'Choose the accent in OKLCH and generate a scale from it (references/color.md).',
+  },
+  'emoji-icon': {
+    severity: 'generic',
+    title: 'Emoji used as an interface icon',
+    why: 'Emoji change shape and colour on every platform, cannot be styled to match the type, and read as a placeholder.',
+    fix: 'Use one icon family at one weight, as inline SVG using currentColor, or no icon at all.',
+  },
+  'filler-copy': {
+    severity: 'generic',
+    title: 'Copy that could describe any product',
+    why: 'Words like these carry no information, so the reader learns nothing and trusts less.',
+    fix: 'Say what it does, for whom, in words that could be false: a number, a material, a place, a time (references/originality.md, "Words").',
+  },
+  'placeholder-text': {
+    severity: 'generic',
+    title: 'Placeholder text left in',
+    why: 'Lorem ipsum in a shipped page says the page was never read.',
+    fix: 'Write the real words, or leave a labelled gap that says what belongs there.',
+  },
   'no-press-foundation': {
     severity: 'polish',
     title: 'Touch foundations are missing',
@@ -190,6 +230,12 @@ const lineAt = (text, index) => text.slice(0, index).split('\n').length;
 
 const seconds = (value, unit) => (unit === 'ms' ? Number(value) / 1000 : Number(value));
 
+// Purples, and the blues and pinks they are habitually paired with (named colours and stock hex values).
+const PURPLE = /\b(purple|violet|indigo|blueviolet|rebeccapurple|mediumpurple)\b|#(6366f1|4f46e5|8b5cf6|7c3aed|a855f7|9333ea|6d28d9|c084fc|818cf8)\b/i;
+const PARTNER = /\b(blue|pink|fuchsia|magenta|cyan|dodgerblue|hotpink|deeppink|purple|violet|indigo)\b|#(3b82f6|2563eb|60a5fa|06b6d4|ec4899|db2777|f472b6|d946ef|6366f1|8b5cf6|a855f7)\b/i;
+const STOCK = /^#(6366f1|4f46e5|8b5cf6|7c3aed|a855f7|3b82f6|2563eb)\b/i;
+const FILLER = /\b(supercharge[ds]?|seamless(ly)?|unleash(es|ed)?|unlock the (power|potential|future)|elevate your|game[- ]chang\w+|next[- ]generation|world[- ]class|revolutioni[sz]\w+|cutting[- ]edge|best[- ]in[- ]class|built for (the )?modern teams?|say goodbye to|take your \w+ to the next level)\b/i;
+
 /** Check one CSS declaration in the context of the blocks that contain it. */
 function checkDeclaration(decl, stack, file, line) {
   const m = decl.match(/^\s*([\w-]+)\s*:\s*([\s\S]+)$/);
@@ -235,6 +281,15 @@ function checkDeclaration(decl, stack, file, line) {
     report('select-none-root', file, line, decl);
   }
   if (prop === 'font-weight' && /^(100|200|300|lighter)\b/.test(value)) report('thin-weight', file, line, decl);
+  if ((prop === 'background-clip' || prop === '-webkit-background-clip') && /^text\b/.test(value)) {
+    const block = stack[stack.length - 1];
+    if (block && !block.clipReported) {
+      block.clipReported = true;
+      report('gradient-text', file, line, decl);
+    }
+  }
+  if (/^background(-image)?$/.test(prop) && /gradient\(/.test(value) && PURPLE.test(value) && PARTNER.test(value.replace(PURPLE, ''))) report('purple-gradient', file, line, decl);
+  if (/^--[\w-]*(accent|brand|primary)[\w-]*$/.test(prop) && STOCK.test(value)) report('stock-palette', file, line, decl);
   if (prop === '-webkit-tap-highlight-color') project.tapHighlight = true;
   if (prop === 'touch-action' && /manipulation/.test(value)) project.touchAction = true;
 }
@@ -299,6 +354,17 @@ function scanLines(source, file, { script }) {
     if (/(["'`\s])font-(thin|extralight|light)(?![\w-])/.test(line)) report('thin-weight', file, n, line);
     if (/(["'`\s])outline-none(?![\w-])/.test(line) && !/focus-visible:|focus:ring|focus:outline/.test(line)) report('focus-removed', file, n, line);
 
+    // Marks of generic design, in markup and components.
+    if (/(["'`\s])bg-clip-text(?![\w-])/.test(line) && /text-transparent/.test(line)) report('gradient-text', file, n, line);
+    if (/(["'`\s])from-(purple|violet|indigo|fuchsia)-\d{3}\b/.test(line) && /\bto-(blue|sky|cyan|pink|rose|fuchsia|purple|violet|indigo)-\d{3}\b/.test(line)) report('purple-gradient', file, n, line);
+    if (!CSS_EXT.has(extname(file).toLowerCase())) {
+      const visible = line.replace(/<[^>]*>/g, ' ').replace(/\{[^}]*\}/g, ' ');
+      if (/lorem ipsum/i.test(line)) report('placeholder-text', file, n, line);
+      if ((!script || /<\w/.test(line)) && FILLER.test(visible)) report('filler-copy', file, n, line);
+      const emoji = line.match(/<(span|i|div|h[1-6]|li|button|a|p|td|th|label|summary)\b[^>]*>\s*(\p{Extended_Pictographic})/u);
+      if (emoji && emoji[2].codePointAt(0) >= 0x1f300) report('emoji-icon', file, n, line);
+    }
+
     if (script || /\.(vue|svelte|astro)$/.test(file)) {
       if (/<(div|span|li|p|img)\b[^>]*\b(onClick|on:click|@click)=/.test(line) && !/\brole=|tabIndex|tabindex/.test(line)) report('clickable-div', file, n, line);
       if (/from\s+["'`](lenis|@studio-freight\/lenis|locomotive-scroll|smooth-scrollbar|fullpage\.js|@fullpage\/[\w-]+)["'`]|require\(["'`](lenis|locomotive-scroll|smooth-scrollbar|fullpage\.js)["'`]\)/.test(line)) report('scroll-hijack', file, n, line);
@@ -333,7 +399,7 @@ if (project.css && !(project.tapHighlight && project.touchAction)) {
 
 /* ── Output ──────────────────────────────────────────────────────────── */
 
-const counts = { trust: 0, cheap: 0, polish: 0 };
+const counts = { trust: 0, cheap: 0, polish: 0, generic: 0 };
 for (const f of findings) counts[f.severity]++;
 
 if (flags.has('--json')) {
@@ -360,7 +426,7 @@ if (flags.has('--json')) {
       for (const f of list.slice(0, limit)) console.log(`    ${f.line ? `${f.file}:${f.line}` : f.file}  ${f.excerpt}`);
       if (list.length > limit) console.log(`    … and ${list.length - limit} more (--all to list)`);
     }
-    console.log(`\n${counts.trust} break trust · ${counts.cheap} feel cheap · ${counts.polish} polish`);
+    console.log(`\n${counts.trust} break trust · ${counts.cheap} feel cheap · ${counts.polish} polish · ${counts.generic} look generic`);
     console.log('This covers only what can be detected statically. Review feel by using it.\n');
   }
 }

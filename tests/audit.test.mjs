@@ -37,6 +37,16 @@ test('stays quiet on a well-made stylesheet', () => {
   assert.deepEqual(result.findings, [], JSON.stringify(result.findings, null, 2));
 });
 
+test('flags the marks of generic design, without failing --strict', () => {
+  const result = audit('tests/fixtures/generic.html');
+  const found = rulesIn(result);
+  for (const rule of ['gradient-text', 'purple-gradient', 'stock-palette', 'emoji-icon', 'filler-copy', 'placeholder-text']) {
+    assert.ok(found.has(rule), `expected ${rule}`);
+  }
+  assert.ok(result.counts.generic >= 6);
+  assert.equal(result.counts.trust + result.counts.cheap, 0, 'generic findings are prompts, not failures');
+});
+
 test("this skill's own assets and demo pass its audit", () => {
   const result = audit('skills/second-nature/assets', 'demo');
   const serious = result.findings.filter((f) => f.severity !== 'polish');

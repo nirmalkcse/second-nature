@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <title>Second Nature: component kit</title>
+    <meta name="description" content="Every component in kit.css and base.css, in every state, on one page." />
+    <style>
+      /* @css skills/second-nature/assets/tokens.css */
+      /* @css skills/second-nature/assets/base.css */
+      /* @css skills/second-nature/assets/kit.css */
+
+      /* ── Page ─────────────────────────────────────────────────────────── */
+      html {
+        scroll-padding-block-start: 4.5rem; /* in-page links land below the sticky bar */
+      }
+      .skip {
+        position: absolute;
+        inset-block-start: var(--sn-space-2);
+        inset-inline-start: var(--sn-space-4);
+        z-index: var(--sn-z-toast);
+        translate: 0 -300%;
+      }
+      .skip:focus-visible {
+        translate: 0 0;
+      }
+      .sn-navbar .brand {
+        font-weight: 650;
+        letter-spacing: var(--sn-tracking-title);
+        color: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .sn-navbar nav {
+        display: flex;
+        flex: 1;
+        gap: 2px;
+        min-inline-size: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .sn-navbar .sn-nav-item:focus-visible {
+        outline-offset: -2px; /* the row clips */
+      }
+      main {
+        max-inline-size: 60rem;
+        margin-inline: auto;
+        padding: 0 max(var(--sn-gutter), env(safe-area-inset-left)) var(--sn-space-24);
+      }
+      .intro {
+        display: grid;
+        gap: var(--sn-space-4);
+        padding-block: var(--sn-space-16) var(--sn-space-6);
+      }
+      .intro h1 {
+        font-size: var(--sn-text-display);
+        line-height: var(--sn-leading-tight);
+        letter-spacing: var(--sn-tracking-display);
+        font-weight: 650;
+      }
+      .intro p {
+        font-size: var(--sn-text-title-3);
+        line-height: 1.4;
+        color: var(--sn-label-2);
+        max-inline-size: 38ch;
+      }
+      main > section {
+        padding-block: var(--sn-space-12);
+      }
+      .eyebrow {
+        font-size: var(--sn-text-footnote);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--sn-label-3);
+        margin-block-end: var(--sn-space-3);
+      }
+      section h2 {
+        font-size: var(--sn-text-large-title);
+        letter-spacing: var(--sn-tracking-display);
+        line-height: var(--sn-leading-tight);
+      }
+      section > p {
+        margin-block-start: var(--sn-space-3);
+        color: var(--sn-label-2);
+      }
+      .demo {
+        --r: var(--sn-radius-xl);
+        display: grid;
+        gap: var(--sn-space-5);
+        margin-block-start: var(--sn-space-6);
+        padding: clamp(var(--sn-space-4), 4vw, var(--sn-space-6));
+        border-radius: calc(var(--r) * var(--sn-corner-scale));
+        corner-shape: var(--sn-corner-shape);
+        background: var(--sn-bg-2);
+      }
+      .demo > *,
+      .cols > *,
+      .stack > * {
+        min-inline-size: 0; /* a wide table or code block scrolls inside itself, not the page */
+      }
+      .demo h3 {
+        font-size: var(--sn-text-subhead);
+        font-weight: 600;
+        color: var(--sn-label-2);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sn-space-3);
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+        gap: var(--sn-space-5);
+        align-items: start;
+      }
+      .stack {
+        display: grid;
+        gap: var(--sn-space-3);
+      }
+      .note {
+        font-size: var(--sn-text-footnote);
+        color: var(--sn-label-2);
+      }
+      fieldset {
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      legend {
+        padding: 0;
+        font-size: var(--sn-text-subhead);
+        font-weight: 600;
+      }
+      .sn-list > * {
+        justify-content: space-between;
+      }
+      .phone {
+        max-inline-size: 22rem;
+        border-radius: var(--sn-radius-lg);
+        background: var(--sn-bg);
+        box-shadow: var(--sn-edge);
+        overflow: clip;
+      }
+      .phone > p {
+        padding: var(--sn-space-5) var(--sn-space-4) var(--sn-space-10);
+        color: var(--sn-label-2);
+        font-size: var(--sn-text-subhead);
+      }
+      .backdrop-sample {
+        display: grid;
+        gap: var(--sn-space-4);
+        padding: var(--sn-space-5);
+        border-radius: var(--sn-radius-lg);
+        background:
+          radial-gradient(circle at 1px 1px, var(--sn-label-4) 1px, transparent 0) 0 0 / 14px 14px,
+          var(--sn-bg);
+      }
+      .backdrop-sample > * {
+        padding: var(--sn-space-4);
+      }
+      .skeleton-row {
+        display: grid;
+        grid-template-columns: 2.5rem 1fr 4rem;
+        gap: var(--sn-space-3);
+        align-items: center;
+      }
+      .skeleton-row i {
+        display: block;
+        block-size: 0.75rem;
+      }
+      .skeleton-row i:first-child {
+        block-size: 2.5rem;
+        border-radius: 50%;
+      }
+      footer {
+        padding-block-start: var(--sn-space-12);
+        color: var(--sn-label-3);
+        font-size: var(--sn-text-footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></symbol>
+      <symbol id="i-success" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.5 2.5L16 9.5" /></symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 4l9 16H3z" /><path d="M12 10v4M12 17v.5" /></symbol>
+      <symbol id="i-danger" viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z" /><path d="M12 8v5M12 16v.5" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="2.8" d="M5 12h.01M12 12h.01M19 12h.01" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" /></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M9 12h6M9 16h6" /></symbol>
+      <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.5c1.7.9 2.7 2.7 3 5.5" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 5h16v4H4zM6 9v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9M10 13h4" /></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /><path d="M3 13h5l1 2h6l1-2h5" /></symbol>
+    </svg>
+
+    <a class="sn-button skip" data-variant="primary" href="#main">Skip to the components</a>
+
+    <header class="sn-navbar">
+      <a class="brand" href="#top">Kit</a>
+      <nav aria-label="Sections">
+        <a class="sn-nav-item" href="#actions">Actions</a>
+        <a class="sn-nav-item" href="#selection">Selection</a>
+        <a class="sn-nav-item" href="#input">Text input</a>
+        <a class="sn-nav-item" href="#navigation">Navigation</a>
+        <a class="sn-nav-item" href="#overlays">Overlays</a>
+        <a class="sn-nav-item" href="#feedback">Feedback</a>
+        <a class="sn-nav-item" href="#data">Data</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <header class="intro" id="top">
+        <h1>The component kit</h1>
+        <p>Every part of kit.css and base.css in every state. The sample data is an invented studio's billing; nothing here is sent or stored.</p>
+        <div class="sn-segmented" id="themePick" role="radiogroup" aria-label="Appearance" style="--count: 3; max-inline-size: 18rem">
+          <label><input type="radio" name="theme" value="" checked />System</label>
+          <label><input type="radio" name="theme" value="light" />Light</label>
+          <label><input type="radio" name="theme" value="dark" />Dark</label>
+        </div>
+      </header>
+
+      <section id="actions" aria-labelledby="h-actions">
+        <div class="eyebrow">Actions</div>
+        <h2 id="h-actions">Buttons and chips</h2>
+        <p>One primary action per view. Every press answers on the way down.</p>
+        <div class="demo">
+          <h3>Button: emphasis</h3>
+          <div class="row">
+            <button class="sn-button" data-variant="primary" type="button">Send invoice</button>
+            <button class="sn-button" data-variant="tinted" type="button">Save draft</button>
+            <button class="sn-button" type="button">Preview</button>
+            <button class="sn-button" data-variant="plain" type="button">Discard</button>
+          </div>
+          <h3>Button: small, disabled, busy, icon only</h3>
+          <div class="row">
+            <button class="sn-button" data-size="small" type="button">Add line</button>
+            <button class="sn-button" data-variant="primary" type="button" disabled>Disabled</button>
+            <button class="sn-button" data-variant="primary" type="button" aria-busy="true" aria-label="Saving">Save changes</button>
+            <button class="sn-button" data-variant="tinted" type="button" id="busyDemo">Pretend to save</button>
+            <button class="sn-button" data-icon-only type="button" aria-label="Search invoices"><svg class="sn-icon" aria-hidden="true"><use href="#i-search" /></svg></button>
+          </div>
+          <h3>Chip: filters that are on or off</h3>
+          <div class="row" role="group" aria-label="Invoice status">
+            <label class="sn-chip"><input type="checkbox" name="status" value="overdue" checked />Overdue</label>
+            <label class="sn-chip"><input type="checkbox" name="status" value="sent" />Sent</label>
+            <label class="sn-chip"><input type="checkbox" name="status" value="paid" />Paid</label>
+            <label class="sn-chip"><input type="checkbox" name="status" value="void" disabled />Void</label>
+            <button class="sn-chip" type="button" aria-pressed="false">Mine only</button>
+          </div>
+          <p class="note">The first four are checkboxes and need no script. The last is a button whose pressed state a script flips.</p>
+        </div>
+      </section>
+
+      <section id="selection" aria-labelledby="h-selection">
+        <div class="eyebrow">Selection</div>
+        <h2 id="h-selection">Choosing</h2>
+        <p>Native inputs underneath, so the keyboard and forms behave as people expect.</p>
+        <div class="demo">
+          <div class="cols">
+            <fieldset>
+              <legend>Checkbox: reminders</legend>
+              <label class="sn-choice"><input type="checkbox" class="sn-check" id="remAll" />All reminders</label>
+              <label class="sn-choice"><input type="checkbox" class="sn-check" name="rem" checked />Three days before the due date</label>
+              <label class="sn-choice"><input type="checkbox" class="sn-check" name="rem" />On the due date</label>
+              <label class="sn-choice"><input type="checkbox" class="sn-check" name="rem" />Every week once it is overdue, until the invoice is paid or written off</label>
+              <label class="sn-choice"><input type="checkbox" class="sn-check" disabled />By post (not available on this plan)</label>
+              <div class="sn-form-row">
+                <label class="sn-choice"><input type="checkbox" class="sn-check" aria-invalid="true" aria-describedby="terms-error" />I have checked the totals</label>
+                <p class="sn-error" id="terms-error"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>Tick this before sending.</p>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Radio: payment terms</legend>
+              <label class="sn-choice"><input type="radio" class="sn-radio" name="terms" />Due on receipt</label>
+              <label class="sn-choice"><input type="radio" class="sn-radio" name="terms" checked />14 days</label>
+              <label class="sn-choice"><input type="radio" class="sn-radio" name="terms" />30 days</label>
+              <label class="sn-choice"><input type="radio" class="sn-radio" name="terms" disabled />60 days (needs approval)</label>
+            </fieldset>
+          </div>
+          <div class="cols">
+            <div class="stack">
+              <h3>Switch and segmented control (base.css)</h3>
+              <ul class="sn-list">
+                <li><label for="swLate">Add late fees automatically</label><input class="sn-switch" type="checkbox" role="switch" id="swLate" checked /></li>
+                <li><label for="swCopy">Send me a copy</label><input class="sn-switch" type="checkbox" role="switch" id="swCopy" /></li>
+              </ul>
+              <div class="sn-segmented" role="radiogroup" aria-label="Period" style="--count: 3">
+                <label><input type="radio" name="period" checked />Month</label>
+                <label><input type="radio" name="period" />Quarter</label>
+                <label><input type="radio" name="period" />Year</label>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="sn-form-row">
+                <label class="sn-label" for="currency">Select: currency</label>
+                <select class="sn-select" id="currency" name="currency">
+                  <option value="GBP">Pound sterling (GBP)</option>
+                  <option value="EUR">Euro (EUR)</option>
+                  <option value="USD">US dollar (USD)</option>
+                  <option value="SEK">Swedish krona (SEK)</option>
+                  <option value="GHS">Ghanaian cedi (GHS)</option>
+                </select>
+              </div>
+              <div class="sn-form-row">
+                <label class="sn-label" for="currencyOff">Select: disabled</label>
+                <select class="sn-select" id="currencyOff" disabled><option>Set by the client's country</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="cols">
+            <div class="sn-form-row">
+              <label class="sn-label" for="deposit">Slider: deposit</label>
+              <div class="row">
+                <input class="sn-slider" type="range" id="deposit" min="0" max="50" step="5" value="20" style="--value: 0.4; flex: 1; min-inline-size: 8rem" />
+                <output class="sn-tabular" for="deposit" id="depositOut">20%</output>
+              </div>
+            </div>
+            <div class="sn-form-row">
+              <label class="sn-label" for="depositOff">Slider: disabled</label>
+              <input class="sn-slider" type="range" id="depositOff" value="50" disabled />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="input" aria-labelledby="h-input">
+        <div class="eyebrow">Text input</div>
+        <h2 id="h-input">Fields that explain themselves</h2>
+        <p>Labels above, hints before the field, and an error only once you have left it or tried to send.</p>
+        <form class="demo" id="clientForm">
+          <div class="cols">
+            <div class="sn-form-row">
+              <label class="sn-label" for="clientName">Client name</label>
+              <input class="sn-field" id="clientName" name="name" autocomplete="organization" required aria-describedby="clientName-error" />
+              <p class="sn-error" id="clientName-error"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>Enter the client's name.</p>
+            </div>
+            <div class="sn-form-row">
+              <label class="sn-label" for="clientEmail">Billing email</label>
+              <p class="sn-hint" id="clientEmail-hint">Invoices and receipts go here.</p>
+              <input class="sn-field" id="clientEmail" name="email" type="email" autocomplete="email" spellcheck="false" required aria-describedby="clientEmail-hint clientEmail-error" />
+              <p class="sn-error" id="clientEmail-error"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>Enter an email address, like accounts@halden-rowe.example</p>
+            </div>
+            <div class="sn-form-row">
+              <label class="sn-label" for="rate">Hourly rate</label>
+              <div class="sn-input-group">
+                <span class="sn-affix" aria-hidden="true">£</span>
+                <input class="sn-field sn-tabular" id="rate" name="rate" inputmode="decimal" value="85.00" required pattern="\d+(\.\d{1,2})?" aria-describedby="rate-unit rate-error" />
+                <span class="sn-affix" id="rate-unit">per hour, in pounds</span>
+              </div>
+              <p class="sn-error" id="rate-error"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>Enter an amount, like 85 or 85.50</p>
+            </div>
+            <div class="sn-form-row">
+              <label class="sn-label" for="vat">VAT number (optional)</label>
+              <input class="sn-field" id="vat" name="vat" value="GB 123 4567" aria-invalid="true" aria-describedby="vat-error" spellcheck="false" />
+              <p class="sn-error" id="vat-error"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>A GB VAT number has nine digits. This one has seven.</p>
+            </div>
+            <div class="sn-form-row">
+              <label class="sn-label" for="ref">Reference (read only)</label>
+              <input class="sn-field" id="ref" value="CL-0318" readonly />
+            </div>
+            <div class="sn-form-row">
+              <label class="sn-label" for="portal">Portal login (disabled)</label>
+              <input class="sn-field" id="portal" value="Not invited yet" disabled />
+            </div>
+          </div>
+          <div class="sn-form-row">
+            <label class="sn-label" for="notes">Notes on the invoice (optional)</label>
+            <textarea class="sn-field sn-textarea" id="notes" name="notes" rows="3" placeholder="For example: purchase order 7741"></textarea>
+          </div>
+          <div class="row">
+            <button class="sn-button" data-variant="primary">Check the form</button>
+            <button class="sn-button" type="reset">Reset</button>
+          </div>
+        </form>
+        <div class="demo">
+          <h3>Input group: search with a clear button</h3>
+          <form role="search" id="searchForm">
+            <div class="sn-input-group">
+              <svg class="sn-icon sn-affix" aria-hidden="true"><use href="#i-search" /></svg>
+              <input class="sn-field" type="search" name="q" aria-label="Search invoices" placeholder="Client or invoice number" value="Halden" enterkeyhint="search" />
+              <button class="sn-clear" type="reset" aria-label="Clear search"><svg class="sn-icon" aria-hidden="true"><use href="#i-x" /></svg></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="navigation" aria-labelledby="h-navigation">
+        <div class="eyebrow">Navigation</div>
+        <h2 id="h-navigation">Knowing where you are</h2>
+        <p>The bar at the top of this page is the navigation bar. The rest are below.</p>
+        <div class="demo">
+          <h3>Breadcrumbs</h3>
+          <nav class="sn-breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><a href="#navigation">Billing</a></li>
+              <li><a href="#navigation">Invoices</a></li>
+              <li><span aria-current="page">INV-2041</span></li>
+            </ol>
+          </nav>
+          <h3>Tabs</h3>
+          <div class="sn-tabs">
+            <div class="sn-tab-list" role="radiogroup" aria-label="Invoice INV-2041">
+              <label class="sn-tab"><input type="radio" name="invTab" checked />Summary</label>
+              <label class="sn-tab"><input type="radio" name="invTab" />Line items</label>
+              <label class="sn-tab"><input type="radio" name="invTab" />Activity</label>
+              <label class="sn-tab"><input type="radio" name="invTab" disabled />Credit notes</label>
+            </div>
+            <div class="sn-tab-panel">
+              <dl class="sn-kv">
+                <div><dt>Client</dt><dd>Halden &amp; Rowe Architects</dd></div>
+                <div><dt>Issued</dt><dd>18 November 2026</dd></div>
+                <div><dt>Due</dt><dd>2 December 2026</dd></div>
+                <div><dt>Total</dt><dd>£4,860.00</dd></div>
+              </dl>
+            </div>
+            <div class="sn-tab-panel">
+              <dl class="sn-kv">
+                <div><dt>Wayfinding study, 32 hours at £85</dt><dd>£2,720.00</dd></div>
+                <div><dt>Signage drawings, 16 hours at £85</dt><dd>£1,360.00</dd></div>
+                <div><dt>VAT at 20%</dt><dd>£780.00</dd></div>
+              </dl>
+            </div>
+            <div class="sn-tab-panel"><p>Sent to accounts@halden-rowe.example on 18 November. Opened twice. No payment recorded.</p></div>
+            <div class="sn-tab-panel"><p>No credit notes.</p></div>
+          </div>
+          <h3>Stepper</h3>
+          <ol class="sn-stepper">
+            <li data-state="done">Client <span class="sn-sr-only">(done)</span></li>
+            <li data-state="done">Line items <span class="sn-sr-only">(done)</span></li>
+            <li aria-current="step">Terms</li>
+            <li>Review and send</li>
+          </ol>
+          <h3>Pagination</h3>
+          <nav class="sn-pagination" aria-label="Invoice pages">
+            <ul>
+              <li><a class="sn-page" role="link" aria-disabled="true" aria-label="Previous page (you are on the first)"><svg class="sn-icon" aria-hidden="true"><use href="#i-prev" /></svg></a></li>
+              <li><a class="sn-page" href="#navigation" aria-current="page" aria-label="Page 1">1</a></li>
+              <li><a class="sn-page" href="#navigation" aria-label="Page 2">2</a></li>
+              <li><a class="sn-page" href="#navigation" aria-label="Page 3">3</a></li>
+              <li aria-hidden="true"><span class="note">…</span></li>
+              <li><a class="sn-page" href="#navigation" aria-label="Page 21">21</a></li>
+              <li><a class="sn-page" href="#navigation" rel="next" aria-label="Next page"><svg class="sn-icon" aria-hidden="true"><use href="#i-next" /></svg></a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="demo">
+          <div class="cols">
+            <div class="stack">
+              <h3>Sidebar items</h3>
+              <nav aria-label="Sidebar example" class="stack" style="gap: 2px">
+                <a class="sn-nav-item" href="#navigation"><svg class="sn-icon" aria-hidden="true"><use href="#i-home" /></svg>Overview</a>
+                <a class="sn-nav-item" href="#navigation" aria-current="page"><svg class="sn-icon" aria-hidden="true"><use href="#i-doc" /></svg>Invoices<span class="sn-badge" data-tone="danger" aria-label="3 overdue">3</span></a>
+                <a class="sn-nav-item" href="#navigation"><svg class="sn-icon" aria-hidden="true"><use href="#i-people" /></svg>Clients</a>
+                <a class="sn-nav-item" role="link" aria-disabled="true"><svg class="sn-icon" aria-hidden="true"><use href="#i-archive" /></svg>Archive (empty)</a>
+              </nav>
+            </div>
+            <div class="stack">
+              <h3>Bottom tab bar</h3>
+              <div class="phone">
+                <p>Three to five places, each with a word under its icon.</p>
+                <nav class="sn-tabbar" aria-label="Tab bar example">
+                  <a class="sn-tabbar-item" href="#navigation" aria-current="page"><svg class="sn-icon" aria-hidden="true"><use href="#i-home" /></svg>Overview</a>
+                  <a class="sn-tabbar-item" href="#navigation"><svg class="sn-icon" aria-hidden="true"><use href="#i-doc" /></svg>Invoices</a>
+                  <a class="sn-tabbar-item" href="#navigation"><svg class="sn-icon" aria-hidden="true"><use href="#i-people" /></svg>Clients</a>
+                  <a class="sn-tabbar-item" href="#navigation"><svg class="sn-icon" aria-hidden="true"><use href="#i-settings" /></svg>Settings</a>
+                </nav>
+              </div>
+            </div>
+          </div>
+          <h3>Accordion</h3>
+          <div class="sn-accordion">
+            <details name="help" open>
+              <summary>When does a late fee apply?</summary>
+              <div class="sn-accordion-body"><p>Seven days after the due date, once, at 2% of the unpaid total. You can waive it on any invoice.</p></div>
+            </details>
+            <details name="help">
+              <summary>Can a client pay part of an invoice?</summary>
+              <div class="sn-accordion-body"><p>Yes. Record each payment and the invoice shows what is left. It is marked paid when the balance reaches zero.</p></div>
+            </details>
+            <details name="help">
+              <summary>What happens to an invoice I void?</summary>
+              <div class="sn-accordion-body"><p>It keeps its number and stays in your records, crossed through. Nothing is deleted.</p></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="overlays" aria-labelledby="h-overlays">
+        <div class="eyebrow">Overlays</div>
+        <h2 id="h-overlays">The lowest rung that works</h2>
+        <p>Tooltip, popover, menu, sheet, dialog, toast. Escape closes each one and focus goes back to where it came from.</p>
+        <div class="demo">
+          <h3>Tooltip: hover, or focus with the keyboard</h3>
+          <div class="row">
+            <span class="sn-tooltip-host">
+              <button class="sn-button" data-icon-only type="button" aria-labelledby="tip-copy"><svg class="sn-icon" aria-hidden="true"><use href="#i-copy" /></svg></button>
+              <span class="sn-tooltip" role="tooltip" id="tip-copy">Duplicate</span>
+            </span>
+            <span class="sn-tooltip-host">
+              <button class="sn-button" data-icon-only type="button" aria-labelledby="tip-archive"><svg class="sn-icon" aria-hidden="true"><use href="#i-archive" /></svg></button>
+              <span class="sn-tooltip" role="tooltip" id="tip-archive">Archive</span>
+            </span>
+            <span class="sn-tooltip-host">
+              <button class="sn-button" type="button" aria-describedby="tip-remind">Remind</button>
+              <span class="sn-tooltip" role="tooltip" id="tip-remind">Emails the client today</span>
+            </span>
+          </div>
+          <h3>Popover, menu, sheet and dialog</h3>
+          <div class="row">
+            <button class="sn-button" type="button" popovertarget="termsPop">What are net terms?</button>
+            <button class="sn-button" type="button" popovertarget="rowMenu" aria-label="More actions for INV-2041"><svg class="sn-icon" aria-hidden="true"><use href="#i-more" /></svg>More</button>
+            <button class="sn-button" type="button" commandfor="paySheet" command="show-modal">Record a payment</button>
+            <button class="sn-button" type="button" commandfor="deleteDialog" command="show-modal">Delete INV-2041</button>
+          </div>
+          <h3>Toast</h3>
+          <div class="row">
+            <button class="sn-button" type="button" id="toastPlain">Show a toast</button>
+            <button class="sn-button" type="button" id="toastAction">Toast with an action</button>
+          </div>
+        </div>
+
+        <div popover id="termsPop" class="sn-popover">
+          <div class="stack" style="padding: var(--sn-space-2)">
+            <strong>Net terms</strong>
+            <p class="note">"Net 14" means the full amount is due 14 days after the invoice date.</p>
+          </div>
+        </div>
+
+        <div popover id="rowMenu" class="sn-popover">
+          <ul class="sn-menu" aria-label="Actions for INV-2041">
+            <li><button class="sn-menu-item" type="button" popovertarget="rowMenu" popovertargetaction="hide" data-toast="Duplicate chosen. This page has nothing to copy."><svg class="sn-icon" aria-hidden="true"><use href="#i-copy" /></svg>Duplicate<kbd class="sn-kbd">D</kbd></button></li>
+            <li><button class="sn-menu-item" type="button" popovertarget="rowMenu" popovertargetaction="hide" data-toast="Archive chosen. This page has no archive."><svg class="sn-icon" aria-hidden="true"><use href="#i-archive" /></svg>Archive<kbd class="sn-kbd">E</kbd></button></li>
+            <li><button class="sn-menu-item" type="button" disabled><svg class="sn-icon" aria-hidden="true"><use href="#i-doc" /></svg>Credit note (paid invoices only)</button></li>
+            <li><hr class="sn-divider" style="margin-block: var(--sn-space-1)" /></li>
+            <li><button class="sn-menu-item" data-tone="danger" type="button" commandfor="deleteDialog" command="show-modal"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>Delete…</button></li>
+          </ul>
+        </div>
+
+        <dialog class="sn-dialog" data-variant="sheet" id="paySheet" aria-labelledby="paySheet-title" closedby="any">
+          <form method="dialog" class="stack">
+            <div class="row" style="justify-content: space-between">
+              <h2 class="sn-dialog-title" id="paySheet-title">Record a payment</h2>
+              <button class="sn-button" data-icon-only data-size="small" value="cancel" formnovalidate aria-label="Close"><svg class="sn-icon" aria-hidden="true"><use href="#i-x" /></svg></button>
+            </div>
+            <div class="sn-form-row">
+              <label class="sn-label" for="payAmount">Amount received</label>
+              <div class="sn-input-group">
+                <span class="sn-affix" aria-hidden="true">£</span>
+                <input class="sn-field sn-tabular" id="payAmount" inputmode="decimal" value="4,860.00" required aria-describedby="payAmount-hint" />
+              </div>
+              <p class="sn-hint" id="payAmount-hint">In pounds. The full balance on INV-2041 is £4,860.00.</p>
+            </div>
+            <div class="sn-dialog-actions">
+              <button class="sn-button" value="cancel" formnovalidate>Cancel</button>
+              <button class="sn-button" data-variant="primary" value="record">Record payment</button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog class="sn-dialog" id="deleteDialog" aria-labelledby="deleteDialog-title" aria-describedby="deleteDialog-body">
+          <h2 class="sn-dialog-title" id="deleteDialog-title">Delete invoice INV-2041?</h2>
+          <p class="sn-dialog-body" id="deleteDialog-body">Halden &amp; Rowe Architects, £4,860.00. It leaves the table below. You can undo this for a few seconds.</p>
+          <form method="dialog" class="sn-dialog-actions">
+            <button class="sn-button" value="cancel">Keep invoice</button>
+            <button class="sn-button" data-variant="tinted" value="delete">Delete invoice</button>
+          </form>
+        </dialog>
+      </section>
+
+      <section id="feedback" aria-labelledby="h-feedback">
+        <div class="eyebrow">Feedback</div>
+        <h2 id="h-feedback">Status in shape and words</h2>
+        <p>Each tone has its own icon and says what it means, so none of it rests on colour.</p>
+        <div class="demo">
+          <h3>Inline alert</h3>
+          <div class="sn-alert" data-tone="info" role="status">
+            <svg class="sn-icon" aria-hidden="true"><use href="#i-info" /></svg>
+            <p><strong>Rates changed on 1 December.</strong> New invoices use £85 per hour. Sent invoices keep the rate they had.</p>
+          </div>
+          <div class="sn-alert" data-tone="success" role="status">
+            <svg class="sn-icon" aria-hidden="true"><use href="#i-success" /></svg>
+            <p><strong>Bank feed connected.</strong> Payments now match to invoices by reference.</p>
+          </div>
+          <div class="sn-alert" data-tone="warning" role="status">
+            <svg class="sn-icon" aria-hidden="true"><use href="#i-warning" /></svg>
+            <p><strong>Your card expires in 9 days.</strong> Update it to keep sending after 12 December.</p>
+            <button class="sn-button" data-size="small" type="button">Update card</button>
+          </div>
+          <div class="sn-alert" data-tone="danger" role="status">
+            <svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>
+            <p><strong>3 invoices could not be sent.</strong> The client's email address bounced. Check the address and send again.</p>
+            <button class="sn-button" data-size="small" type="button">Review</button>
+          </div>
+          <h3>Banner</h3>
+          <div class="sn-alert" data-variant="banner" data-tone="warning" role="status">
+            <svg class="sn-icon" aria-hidden="true"><use href="#i-warning" /></svg>
+            <p>You are viewing the studio as Priya Raman. Changes are saved under her name.</p>
+          </div>
+        </div>
+        <div class="demo">
+          <div class="cols">
+            <div class="stack">
+              <h3>Progress bar</h3>
+              <label class="note" for="pgImport">Importing clients: 62 of 100</label>
+              <progress class="sn-progress" id="pgImport" value="62" max="100">62%</progress>
+              <label class="note" for="pgDone">Backup finished</label>
+              <progress class="sn-progress" id="pgDone" data-tone="success" value="1" max="1">Done</progress>
+              <label class="note" for="pgFail">Upload stopped at 38%: the connection dropped</label>
+              <progress class="sn-progress" id="pgFail" data-tone="danger" value="38" max="100">38%</progress>
+              <label class="note" for="pgWait">Waiting for the bank (no estimate yet)</label>
+              <progress class="sn-progress" id="pgWait">Working</progress>
+            </div>
+            <div class="stack">
+              <h3>Spinner and skeleton</h3>
+              <div class="row"><span class="sn-spinner" role="img" aria-label="Loading"></span><span class="note">Matching payments</span></div>
+              <div class="skeleton-row" aria-hidden="true"><i class="sn-skeleton"></i><i class="sn-skeleton"></i><i class="sn-skeleton"></i></div>
+              <div class="skeleton-row" aria-hidden="true"><i class="sn-skeleton"></i><i class="sn-skeleton" style="inline-size: 70%"></i><i class="sn-skeleton"></i></div>
+            </div>
+          </div>
+          <h3>Badge and tag</h3>
+          <div class="row">
+            <span class="sn-badge" aria-label="4 drafts">4</span>
+            <span class="sn-badge" data-tone="info" aria-label="12 new">12</span>
+            <span class="sn-badge" data-tone="danger" aria-label="More than 99 overdue">99+</span>
+            <span class="sn-badge" data-tone="success" role="img" aria-label="Online"></span>
+            <span class="sn-tag">Draft</span>
+            <span class="sn-tag" data-tone="info"><svg class="sn-icon" aria-hidden="true"><use href="#i-info" /></svg>Sent</span>
+            <span class="sn-tag" data-tone="success"><svg class="sn-icon" aria-hidden="true"><use href="#i-success" /></svg>Paid</span>
+            <span class="sn-tag" data-tone="warning"><svg class="sn-icon" aria-hidden="true"><use href="#i-warning" /></svg>Due soon</span>
+            <span class="sn-tag" data-tone="danger"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>Overdue</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="data" aria-labelledby="h-data">
+        <div class="eyebrow">Data</div>
+        <h2 id="h-data">Records, facts and people</h2>
+        <p>Text starts at the leading edge. Numbers end at the trailing edge in tabular figures.</p>
+        <div class="demo">
+          <div class="row">
+            <h3 style="margin-inline-end: auto">Table</h3>
+            <label class="sn-chip"><input type="checkbox" id="optDense" />Dense</label>
+            <label class="sn-chip"><input type="checkbox" id="optZebra" />Zebra</label>
+          </div>
+          <div class="sn-table-wrap" role="region" aria-label="Invoices" tabindex="0" style="max-block-size: 21rem">
+            <table class="sn-table" id="invoices">
+              <thead>
+                <tr>
+                  <th scope="col">Invoice</th>
+                  <th scope="col" aria-sort="none"><button type="button">Client</button></th>
+                  <th scope="col">Status</th>
+                  <th scope="col" data-numeric aria-sort="none"><button type="button">Due</button></th>
+                  <th scope="col" data-numeric aria-sort="descending"><button type="button">Amount</button></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>INV-2038</td><td>Bluegate Dental</td><td><span class="sn-tag" data-tone="danger"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>Overdue</span></td><td data-numeric data-sort="20261120">20 Nov</td><td data-numeric data-sort="6120">£6,120.00</td></tr>
+                <tr id="row-2041" aria-selected="true"><td>INV-2041</td><td>Halden &amp; Rowe Architects</td><td><span class="sn-tag" data-tone="warning"><svg class="sn-icon" aria-hidden="true"><use href="#i-warning" /></svg>Due soon</span></td><td data-numeric data-sort="20261202">2 Dec</td><td data-numeric data-sort="4860">£4,860.00</td></tr>
+                <tr><td>INV-2044</td><td>Osei Cycle Works</td><td><span class="sn-tag" data-tone="info"><svg class="sn-icon" aria-hidden="true"><use href="#i-info" /></svg>Sent</span></td><td data-numeric data-sort="20261214">14 Dec</td><td data-numeric data-sort="2310.5">£2,310.50</td></tr>
+                <tr><td>INV-2039</td><td>Lindqvist Ceramics</td><td><span class="sn-tag" data-tone="success"><svg class="sn-icon" aria-hidden="true"><use href="#i-success" /></svg>Paid</span></td><td data-numeric data-sort="20261125">25 Nov</td><td data-numeric data-sort="1980">£1,980.00</td></tr>
+                <tr><td>INV-2043</td><td>Fenwick Print Co.</td><td><span class="sn-tag" data-tone="info"><svg class="sn-icon" aria-hidden="true"><use href="#i-info" /></svg>Sent</span></td><td data-numeric data-sort="20261210">10 Dec</td><td data-numeric data-sort="1245">£1,245.00</td></tr>
+                <tr><td>INV-2040</td><td>Mirela Bakery</td><td><span class="sn-tag" data-tone="success"><svg class="sn-icon" aria-hidden="true"><use href="#i-success" /></svg>Paid</span></td><td data-numeric data-sort="20261128">28 Nov</td><td data-numeric data-sort="640">£640.00</td></tr>
+                <tr><td>INV-2045</td><td>Mirela Bakery</td><td><span class="sn-tag">Draft</span></td><td data-numeric data-sort="20261218">18 Dec</td><td data-numeric data-sort="320">£320.00</td></tr>
+                <tr><td>INV-2042</td><td>Osei Cycle Works</td><td><span class="sn-tag" data-tone="success"><svg class="sn-icon" aria-hidden="true"><use href="#i-success" /></svg>Paid</span></td><td data-numeric data-sort="20261205">5 Dec</td><td data-numeric data-sort="95">£95.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" id="sortStatus" role="status">Sorted by amount, largest first. The highlighted row is selected.</p>
+        </div>
+        <div class="demo">
+          <div class="cols">
+            <article class="sn-card">
+              <h3>Card: static</h3>
+              <dl class="sn-kv">
+                <div><dt>Plan</dt><dd>Studio, 6 seats</dd></div>
+                <div><dt>Next bill</dt><dd>£54.00 on 1 January 2027</dd></div>
+                <div><dt>Paid by</dt><dd>Card ending 4417</dd></div>
+              </dl>
+            </article>
+            <article class="sn-card">
+              <span class="sn-tag" data-tone="danger" style="justify-self: start"><svg class="sn-icon" aria-hidden="true"><use href="#i-danger" /></svg>Overdue by 13 days</span>
+              <h3 style="font-size: var(--sn-text-title-3); color: var(--sn-label)"><a class="sn-card-link" href="#data">Bluegate Dental</a></h3>
+              <p class="note">Card: one link covers all of it. INV-2038, £6,120.00, two reminders sent.</p>
+            </article>
+          </div>
+          <div class="cols">
+            <div class="stack">
+              <h3>Avatar and avatar group</h3>
+              <div class="row">
+                <span class="sn-avatar" role="img" aria-label="Priya Raman" style="--size: 3rem">PR</span>
+                <span class="sn-avatar" data-tone="info" role="img" aria-label="Tomás Ortega">TO</span>
+                <span class="sn-avatar" data-tone="success" role="img" aria-label="Mei Lin Chen" style="--size: 2rem">MC</span>
+                <span class="sn-avatar-group" role="group" aria-label="Shared with 7 people" style="--ring: var(--sn-bg-2)">
+                  <span class="sn-avatar" data-tone="warning" role="img" aria-label="Kwame Mensah">KM</span>
+                  <span class="sn-avatar" data-tone="info" role="img" aria-label="Sofia Lindqvist">SL</span>
+                  <span class="sn-avatar" data-tone="danger" role="img" aria-label="Daniel Okafor">DO</span>
+                  <span class="sn-avatar" role="img" aria-label="4 more people">+4</span>
+                </span>
+              </div>
+              <h3>Keyboard key, code and divider</h3>
+              <p>Press <kbd class="sn-kbd">Ctrl</kbd> <kbd class="sn-kbd">K</kbd> to search, then run <code class="sn-code">npm test</code>.</p>
+              <hr class="sn-divider" />
+              <pre class="sn-code" tabindex="0" aria-label="Example markup"><code>&lt;progress class="sn-progress" value="62" max="100"&gt;62%&lt;/progress&gt;
+&lt;span class="sn-tag" data-tone="success"&gt;Paid&lt;/span&gt;</code></pre>
+            </div>
+            <div class="stack">
+              <h3>Empty state</h3>
+              <div class="sn-empty sn-surface">
+                <svg class="sn-icon" aria-hidden="true"><use href="#i-inbox" /></svg>
+                <h4>No invoices match "acme"</h4>
+                <p>Check the spelling, or clear the search to see all 248 invoices.</p>
+                <button class="sn-button" type="button" data-toast="Search cleared. This list is only an example.">Clear search</button>
+              </div>
+            </div>
+          </div>
+          <h3>Surface, material and continuous corner (base.css)</h3>
+          <div class="backdrop-sample cols">
+            <div class="sn-surface">Surface: solid, for content.</div>
+            <div class="sn-material sn-squircle">Material: translucent, for chrome that floats over content.</div>
+          </div>
+        </div>
+      </section>
+
+      <footer>Built from tokens.css, base.css and kit.css with one small inline script. Nothing else is loaded.</footer>
+    </main>
+
+    <div class="sn-toast-region" id="toasts" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      const $ = (s, root = document) => root.querySelector(s);
+      const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+
+      /* Appearance: an explicit choice wins over the system setting (tokens.css reads data-theme). */
+      $('#themePick').addEventListener('change', (e) => {
+        if (e.target.value) document.documentElement.dataset.theme = e.target.value;
+        else delete document.documentElement.dataset.theme;
+      });
+
+      /* Toast: one at a time, 5 s (8 s with an action), paused under the pointer or focus. */
+      const region = $('#toasts');
+      let current = null;
+      const dismiss = () => {
+        const el = current;
+        if (!el) return;
+        current = null;
+        clearTimeout(el.timer);
+        el.dataset.leaving = '';
+        setTimeout(() => el.remove(), 200);
+      };
+      function toast(message, { tone = 'info', action, onAction } = {}) {
+        dismiss();
+        const el = document.createElement('div');
+        el.className = 'sn-toast';
+        el.dataset.tone = tone;
+        el.innerHTML = `<svg class="sn-icon" aria-hidden="true"><use href="#i-${tone}"/></svg><p></p>`;
+        $('p', el).textContent = message;
+        const button = (label, html, onClick) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sn-button';
+          b.dataset.size = 'small';
+          b.dataset.variant = 'plain';
+          if (html) (b.innerHTML = html), b.setAttribute('aria-label', label), b.toggleAttribute('data-icon-only', true);
+          else b.textContent = label;
+          b.addEventListener('click', () => (onClick?.(), dismiss()));
+          el.append(b);
+        };
+        if (action) button(action, '', onAction);
+        button('Dismiss', '<svg class="sn-icon" aria-hidden="true"><use href="#i-x"/></svg>');
+        const arm = () => (el.timer = setTimeout(dismiss, action ? 8000 : 5000));
+        const hold = () => clearTimeout(el.timer);
+        el.addEventListener('pointerenter', hold);
+        el.addEventListener('pointerleave', arm);
+        el.addEventListener('focusin', hold);
+        el.addEventListener('focusout', arm);
+        region.append(el);
+        current = el;
+        arm();
+      }
+      $('#toastPlain').addEventListener('click', () => toast('This is a toast. It leaves by itself in five seconds.'));
+      $('#toastAction').addEventListener('click', () => toast('A toast with an action stays for eight seconds.', { action: 'Got it' }));
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-toast]');
+        if (el) toast(el.dataset.toast);
+      });
+
+      /* Dialogs: invoker commands first; showModal() from a click where they are missing. */
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        document.addEventListener('click', (e) => {
+          const b = e.target.closest('button[commandfor][command="show-modal"]');
+          const target = b && document.getElementById(b.getAttribute('commandfor'));
+          if (target && !target.open) target.showModal();
+        });
+      }
+      /* The sheet closes on a click outside it: closedby="any" first, a hit test where it is missing. */
+      const sheet = $('#paySheet');
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        sheet.addEventListener('click', (e) => {
+          const r = sheet.getBoundingClientRect();
+          if (e.target === sheet && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) sheet.close('cancel');
+        });
+      }
+      sheet.addEventListener('close', () => {
+        if (sheet.returnValue === 'record') toast('Payment noted on this page only. Nothing was sent.', { tone: 'success' });
+      });
+      /* Delete really removes the row from the table below, and Undo really puts it back. */
+      const doomed = $('#row-2041');
+      const deleteDialog = $('#deleteDialog');
+      deleteDialog.addEventListener('close', () => {
+        if (deleteDialog.returnValue !== 'delete' || doomed.hidden) return;
+        doomed.hidden = true;
+        toast('INV-2041 removed from the table.', { tone: 'success', action: 'Undo', onAction: () => (doomed.hidden = false) });
+      });
+
+      /* Tooltip: Escape hides it until the pointer or focus leaves (WCAG 2.2, SC 1.4.13). */
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        for (const host of $$('.sn-tooltip-host:hover, .sn-tooltip-host:focus-within')) {
+          host.dataset.dismissed = '';
+          const restore = () => delete host.dataset.dismissed;
+          host.addEventListener('pointerleave', restore, { once: true });
+          host.addEventListener('focusout', restore, { once: true });
+        }
+      });
+
+      /* Menu: Tab already works; arrows, Home and End are a courtesy. */
+      for (const menu of $$('.sn-menu')) {
+        menu.addEventListener('keydown', (e) => {
+          const items = $$('.sn-menu-item:not(:disabled)', menu);
+          const i = items.indexOf(document.activeElement);
+          const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key];
+          if (next === undefined) return;
+          e.preventDefault();
+          items[(next + items.length) % items.length].focus();
+        });
+      }
+
+      /* Slider: Chromium and WebKit need --value kept in step; Firefox fills its own track. */
+      for (const slider of $$('.sn-slider')) {
+        const out = $(`output[for="${slider.id}"]`);
+        const sync = () => {
+          slider.style.setProperty('--value', (slider.value - slider.min) / (slider.max - slider.min));
+          if (out) out.textContent = `${slider.value}%`;
+        };
+        slider.addEventListener('input', sync);
+        sync();
+      }
+
+      /* Checkbox: the parent is indeterminate when its children disagree. Only script can set that. */
+      {
+        const all = $('#remAll');
+        const kids = $$('input[name="rem"]');
+        const sync = () => {
+          const on = kids.filter((k) => k.checked).length;
+          all.checked = on === kids.length;
+          all.indeterminate = on > 0 && on < kids.length;
+        };
+        all.addEventListener('change', () => kids.forEach((k) => (k.checked = all.checked)));
+        kids.forEach((k) => k.addEventListener('change', sync));
+        sync();
+      }
+
+      /* Chip as a button: flip aria-pressed. The checkbox chips need nothing. */
+      for (const chip of $$('button.sn-chip')) {
+        chip.addEventListener('click', () => chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true')));
+      }
+
+      /* Busy: the button keeps its width while it works, then says what happened. */
+      $('#busyDemo').addEventListener('click', (e) => {
+        const b = e.currentTarget;
+        b.setAttribute('aria-busy', 'true');
+        setTimeout(() => {
+          b.removeAttribute('aria-busy');
+          toast('The pretend save finished. Nothing was saved.');
+        }, 1600);
+      });
+
+      /* Forms: the browser validates; :user-invalid shows the messages. Nothing is submitted. */
+      $('#clientForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        toast('The form is valid. Nothing was submitted.', { tone: 'success' });
+      });
+      $('#searchForm').addEventListener('submit', (e) => e.preventDefault());
+      $('#searchForm').addEventListener('reset', (e) => $('input', e.currentTarget).focus());
+
+      /* Table: sort by a column, say so, and switch density and zebra. */
+      {
+        const table = $('#invoices');
+        const body = table.tBodies[0];
+        table.tHead.addEventListener('click', (e) => {
+          const th = e.target.closest('button')?.closest('th');
+          if (!th) return;
+          const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+          for (const h of $$('th[aria-sort]', table)) h.setAttribute('aria-sort', 'none');
+          th.setAttribute('aria-sort', direction);
+          const key = (row) => row.cells[th.cellIndex].dataset.sort ?? row.cells[th.cellIndex].textContent;
+          const sign = direction === 'ascending' ? 1 : -1;
+          body.append(...[...body.rows].sort((a, b) => sign * (key(a) - key(b) || String(key(a)).localeCompare(String(key(b))))));
+          $('#sortStatus').textContent = `Sorted by ${th.textContent.trim().toLowerCase()}, ${direction}.`;
+        });
+        $('#optDense').addEventListener('change', (e) => (e.target.checked ? (table.dataset.density = 'dense') : delete table.dataset.density));
+        $('#optZebra').addEventListener('change', (e) => table.toggleAttribute('data-zebra', e.target.checked));
+      }
+    </script>
+  </body>
+</html>

@@ -1,8 +1,12 @@
 # Platform guide: Apple native
 
+*Applying the skill on iOS, iPadOS, macOS, watchOS, tvOS and visionOS with SwiftUI and UIKit.*
+
 On Apple platforms most of this skill is already built into the system components. The first job is to not undo it.
 
 API names below reflect the SDKs at the time of writing (through the iOS 26 generation). Check current documentation before relying on a signature.
+
+**Goes further:** [apple-craft](../apple-craft.md) (Apple's design sessions and documented practice) · [platforms/emerging](emerging.md) (spatial and wearable design beyond the basics) · [sensory](../sensory.md) (Core Haptics and sound).
 
 ## Contents
 
@@ -45,7 +49,7 @@ API names below reflect the SDKs at the time of writing (through the iOS 26 gene
 | --- | --- | --- |
 | Spring | `.animation(.snappy, value:)`, `withAnimation(.spring(duration: 0.4, bounce: 0.2))`, `.smooth`, `.bouncy` | `UIView.animate(springDuration:bounce:)`, `UIViewPropertyAnimator` with `UISpringTimingParameters`, `CASpringAnimation(perceptualDuration:bounce:)` |
 | Interruptible, velocity-preserving | The default for springs: retargeting keeps velocity | `UIViewPropertyAnimator` (pause, reverse, continue with new timing) |
-| Drag with velocity and projection | `DragGesture` — `value.velocity`, `value.predictedEndTranslation`, `value.predictedEndLocation` | `UIPanGestureRecognizer.velocity(in:)` and your own projection |
+| Drag with velocity and projection | `DragGesture`: `value.velocity`, `value.predictedEndTranslation`, `value.predictedEndLocation` | `UIPanGestureRecognizer.velocity(in:)` and your own projection |
 | Scroll physics and snapping | `ScrollView` + `.scrollTargetBehavior(.viewAligned)` or `.paging`, `.scrollBounceBehavior` | `UIScrollView.decelerationRate` (`.normal` 0.998, `.fast` 0.99), `targetContentOffset` |
 | Sheets with detents | `.sheet` + `.presentationDetents([.medium, .large])`, `.presentationDragIndicator`, `.presentationBackgroundInteraction` | `UISheetPresentationController` |
 | Shared-element transitions | `matchedGeometryEffect`, `.navigationTransition(.zoom(sourceID:in:))` with `.matchedTransitionSource` | Custom `UIViewControllerAnimatedTransitioning`; zoom transitions |
@@ -118,45 +122,45 @@ VStack { thumbnail.clipShape(ContainerRelativeShape()) }
 
 ## 5. Each platform's posture
 
-**iPhone** — one hand, short sessions, vertical.
+**iPhone**: one hand, short sessions, vertical.
 - Primary actions and search within the thumb's reach; tab bar with three to five destinations.
 - Sheets for subtasks; push navigation with the edge swipe back, which must never be blocked.
 - Body text 17 pt; targets 44 pt; respect the home indicator and the Dynamic Island.
 - Ongoing tasks belong in a Live Activity: glanceable, minimal, one piece of information.
 - Haptics are part of the language here; use the standard vocabulary.
 
-**iPad** — between phone and Mac.
+**iPad**: between phone and Mac.
 - Sidebar or split view instead of a stretched phone layout; adapt by size class, since windows resize freely.
 - Pointer support: hover effects, context menus, keyboard shortcuts (discoverable by holding ⌘).
 - Drag and drop between apps; multiple windows; Apple Pencil precision and hover.
 
-**Mac** — wide, precise, keyboard-driven, many windows.
+**Mac**: wide, precise, keyboard-driven, many windows.
 - Everything reachable from the menu bar, with keyboard shortcuts. Undo everywhere.
 - Denser: body 13 pt, controls 28 pt, hover states matter, right-click context menus.
 - Windows resize to any size; toolbars, sidebars and inspectors collapse sensibly.
 - Standard window controls stay where people expect them. Settings live in a Settings window.
 - No touch-sized targets, no bottom tab bars, no pull-to-refresh.
 
-**Apple Watch** — a two-second glance at arm's length.
+**Apple Watch**: a two-second glance at arm's length.
 - One idea per screen; large type; full-bleed black that disappears into the bezel.
 - The Digital Crown scrolls with haptic detents; lists snap.
 - Complications and the Smart Stack do most of the work; opening the app is the exception.
 - Haptics carry meaning when nobody is looking; keep them distinct and rare.
 
-**Apple TV** — across the room, one focus at a time.
+**Apple TV**: across the room, one focus at a time.
 - The focus engine: the focused item grows, lifts and tilts with the remote; focus moves in the direction pressed, predictably, and is never lost.
 - Type from 23 pt up (body 29 pt); primary content inset 60 pt top and bottom, 80 pt at the sides.
 - Focus is never shown by colour alone; scale and motion are the signal.
 - Minimal text entry; previews and media carry the experience.
 
-**Apple Vision Pro** — eyes and hands, comfort above all.
-- Targets at least 60 pt with spacing; elements highlight when looked at and are selected with a pinch.
+**Apple Vision Pro**: eyes and hands, comfort above all.
+- Controls 60 by 60 pt by default and never under 28 by 28 pt (Apple HIG, Accessibility); keep centres at least 60 pt apart or leave 16 pt around each item (Apple HIG, Eyes). Elements highlight when looked at and are selected with a pinch.
 - Keep content in the centre of the field of view; avoid making people turn or reach.
 - Windows use system glass that lets the room through; add colour and depth sparingly; prefer flat, legible text.
 - Avoid motion in the periphery and large moving surfaces; fade rather than fly for relocation; never rotate the person's world.
 - Depth is a tool for hierarchy, not decoration.
 
-**CarPlay** — glance and return to the road: system templates, very large targets, no reading.
+**CarPlay**: glance and return to the road: system templates, very large targets, no reading.
 
 ## 6. The current design system
 
@@ -172,14 +176,14 @@ From the 2025 releases onward the system is organised around a **content layer**
 
 ## 7. Tools
 
-- **Xcode Previews** — iterate on real components in every size, appearance and text size at once.
-- **Simulator and Device Hub** — size classes and settings quickly; but feel is judged on a device.
-- **Instruments** — Time Profiler, Hangs, Animation Hitches, SwiftUI ([performance.md §8](../performance.md)).
-- **Accessibility Inspector** — contrast, hit areas, labels, an audit pass.
-- **SF Symbols app** — browse, check availability by OS version, preview animations and rendering modes, export templates for custom symbols.
-- **Icon Composer** — layered app icons with light, dark, tinted and clear appearances.
-- **Reality Composer Pro** — spatial content.
-- **Apple Design Resources** — official Figma and Sketch libraries and the Dynamic Type tables.
+- **Xcode Previews**: iterate on real components in every size, appearance and text size at once.
+- **Simulator and Device Hub**: size classes and settings quickly; but feel is judged on a device.
+- **Instruments**: Time Profiler, Hangs, Animation Hitches, SwiftUI ([performance.md §8](../performance.md)).
+- **Accessibility Inspector**: contrast, hit areas, labels, an audit pass.
+- **SF Symbols app**: browse, check availability by OS version, preview animations and rendering modes, export templates for custom symbols.
+- **Icon Composer**: layered app icons with light, dark, tinted and clear appearances.
+- **Reality Composer Pro**: spatial content.
+- **Apple Design Resources**: official Figma and Sketch libraries and the Dynamic Type tables.
 - Debug settings: slow animations in the Simulator; Reduce Motion, Increase Contrast, Reduce Transparency, Bold Text and Larger Text in Settings.
 
 ## 8. Checklist

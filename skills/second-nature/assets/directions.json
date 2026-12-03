@@ -1,0 +1,573 @@
+{
+  "version": 1,
+  "about": "Sixteen aesthetic directions, specified closely enough to build from. Start with the point of view (references/originality.md), then deal or choose one; see references/directions.md. Type licences were checked on 3 December 2026: Google Fonts families sit under ofl/ in github.com/google/fonts, whose README says the top-level directory gives the licence of every file in it (SIL Open Font License 1.1 here); Fontshare families carry the ITF Free Font License (itf_ffl in the Fontshare API), which Fontshare's launch announcement describes as free for commercial use, so load them from Fontshare or self-host the files you download, and do not commit them to a public repository.",
+  "directions": [
+    {
+      "id": "swiss-grid",
+      "name": "Swiss grid",
+      "kind": "systematic",
+      "inOneLine": "A strict grid, one grotesque sans, flush-left ragged-right text, and a single red used as a signal.",
+      "feelsLike": ["a railway timetable", "a municipal signage system", "a printed annual report from 1962"],
+      "suits": "Tools, institutions, reference products, anything whose promise is exactness.",
+      "avoidFor": "Play, warmth, comfort and anything where personality is the product.",
+      "type": {
+        "display": { "family": "Switzer", "fallback": "'Helvetica Neue', Arial, system-ui, sans-serif", "licence": "ITF Free Font License", "source": "fontshare.com/fonts/switzer" },
+        "text": { "family": "Switzer", "fallback": "'Helvetica Neue', Arial, system-ui, sans-serif", "licence": "ITF Free Font License", "source": "fontshare.com/fonts/switzer" },
+        "scale": 1.5,
+        "tracking": "-0.035em",
+        "weights": [400, 700],
+        "note": "Inter and Helvetica clones are the defaults here; Switzer has the same neutrality with less recognition."
+      },
+      "colour": { "seed": "oklch(0.58 0.22 27)", "neutralChroma": 0.004, "mode": "light", "posture": "restrained" },
+      "shape": { "radius": "0 everywhere; a 2px radius at most on form fields", "corners": "square", "border": "1px rules in the label colour; rules replace cards", "shadow": "none" },
+      "space": { "density": "medium, held by alignment rather than by gaps", "rhythm": "one baseline unit of 8px; sections separated by a rule and a larger top margin, never a background change" },
+      "layout": {
+        "grid": "12 columns with a visible module; text spans 4 to 6 columns and stays flush left",
+        "alignment": "flush left, ragged right; centring is not used",
+        "moves": ["a headline hung in the left four columns with the body beginning on the right", "the page number or section number set very large in the margin", "photographs cropped to grid modules, never rounded"]
+      },
+      "motion": { "spring": "snappy", "duration": 0.3, "bounce": 0, "character": "Things slide along grid lines and stop dead; nothing overshoots." },
+      "imagery": "Documentary photography cropped to the grid, or diagrams drawn in one line weight; no illustration of people.",
+      "signature": ["One headline set at hero size against body text at 15px, so the ratio is the statement.", "Content placed on the grid by its real hierarchy, with the left column left empty for the first screen.", "A single red element per screen, always the thing to act on."],
+      "cliches": "Becomes a template when every page is Helvetica, a red dot and a centred number. Avoid a decorative grid overlay, faux 'Swiss' posters with rotated text, and red for everything; the grid must carry content.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "0px", "--sn-radius-lg": "0px", "--sn-radius-xl": "0px", "--sn-radius-2xl": "0px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "none", "--sn-shadow-4": "none",
+        "--sn-bg": "light-dark(#fbfbfa, #0b0b0b)", "--sn-bg-2": "light-dark(#f0f0ee, #161616)",
+        "--sn-tracking-display": "-0.035em", "--sn-leading-tight": "1", "--sn-dur-base": "160ms"
+      }
+    },
+    {
+      "id": "broadsheet",
+      "name": "Broadsheet",
+      "kind": "editorial",
+      "inOneLine": "A serif that reads at length, narrow columns, rules, and photography allowed to lead.",
+      "feelsLike": ["a Saturday newspaper supplement", "a monograph on a coffee table", "a magazine contents page"],
+      "suits": "Stories, publications, essays, considered brands with something to say at length.",
+      "avoidFor": "Dense tools, anything transactional, short visits.",
+      "type": {
+        "display": { "family": "Newsreader", "fallback": "'Iowan Old Style', Georgia, serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/newsreader" },
+        "text": { "family": "Newsreader", "fallback": "'Iowan Old Style', Georgia, serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/newsreader" },
+        "scale": 1.414,
+        "tracking": "-0.02em",
+        "weights": [400, 600],
+        "note": "Playfair Display, Fraunces and Instrument Serif have become the default editorial faces; Newsreader has an optical-size axis built for text and display."
+      },
+      "colour": { "seed": "oklch(0.45 0.16 28)", "neutralChroma": 0.01, "mode": "light", "posture": "restrained" },
+      "shape": { "radius": "0 to 2px", "corners": "square", "border": "hairline rules above and below sections and between columns", "shadow": "none" },
+      "space": { "density": "dense in text, generous in margins", "rhythm": "a baseline of 8px; deliberately uneven section heights: a full-bleed photograph, then a tight column spread" },
+      "layout": {
+        "grid": "6 to 12 columns; body in two or three narrow columns on wide screens, one on small",
+        "alignment": "flush left; justified only with hyphenation on",
+        "moves": ["a drop cap or a large first line to open", "pull quotes in the margin", "a caption set in the gutter beside its photograph"]
+      },
+      "motion": { "spring": "smooth", "duration": 0.5, "bounce": 0, "character": "Slow, still reveals: a photograph settles, text does not slide." },
+      "imagery": "Real photography, large, with credits and captions; crops with intent.",
+      "signature": ["A headline set at an unreasonable size in a text serif with tight tracking.", "Rules of two weights that organise the page like a newspaper's.", "Captions and credits treated as first-class typography."],
+      "cliches": "The cream page, fashionable serif and terracotta accent is the second-generation default. Test with a white or tinted-grey page, and make the structure (columns, rules, kickers) do the work, not the colour.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "2px", "--sn-radius-md": "2px", "--sn-radius-lg": "2px", "--sn-radius-xl": "4px", "--sn-radius-2xl": "4px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "0 12px 32px rgb(0 0 0 / 0.12)", "--sn-shadow-4": "0 24px 64px rgb(0 0 0 / 0.18)",
+        "--sn-bg": "light-dark(#ffffff, #0e0e0f)", "--sn-bg-2": "light-dark(#f3f3f1, #19191a)",
+        "--sn-measure": "62ch", "--sn-leading-body": "1.55", "--sn-tracking-display": "-0.025em", "--sn-text-body": "1.125rem"
+      }
+    },
+    {
+      "id": "brutalist-raw",
+      "name": "Raw brutalist",
+      "kind": "raw",
+      "inOneLine": "Visible structure, hard edges, default-looking type, no polish, and a refusal to hide how the page is made.",
+      "feelsLike": ["bare poured concrete", "a photocopied flyer", "an early hand-written web page"],
+      "suits": "Archives, opinionated products, artist and activist sites, anti-polish positions that mean it.",
+      "avoidFor": "Checkout, health, finance and anything where trust depends on looking careful.",
+      "type": {
+        "display": { "family": "Archivo Black", "fallback": "Impact, 'Arial Black', sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/archivoblack" },
+        "text": { "family": "Courier Prime", "fallback": "'Courier New', Courier, monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/courierprime" },
+        "scale": 1.618,
+        "tracking": "-0.03em",
+        "weights": [400, 700],
+        "note": "A system serif or monospace is also a valid body; the point is that no one chose it to be pretty."
+      },
+      "colour": { "seed": "oklch(0.48 0.25 264)", "neutralChroma": 0, "mode": "light", "posture": "restrained" },
+      "shape": { "radius": "0", "corners": "square", "border": "2px solid black on everything that is a unit", "shadow": "none; a hard offset block at most" },
+      "space": { "density": "high; elements touch", "rhythm": "irregular and abrupt; spacing set by content, not by a scale" },
+      "layout": {
+        "grid": "visible blocks, boxes joined by their borders, unequal widths",
+        "alignment": "left, with deliberate collisions",
+        "moves": ["a giant word cropped by the viewport edge", "tables and lists left as tables and lists", "a link in default blue and underline, honestly"]
+      },
+      "motion": { "spring": "snappy", "duration": 0.15, "bounce": 0, "character": "Instant; states change without easing." },
+      "imagery": "Unretouched photographs, scans, screenshots with their chrome; one-bit dithering if processed.",
+      "signature": ["Borders drawn as thick as the type is heavy.", "An uncropped, unsmoothed image pinned beside oversized text.", "Controls that look exactly like what they are."],
+      "cliches": "Becomes a template as 'neo-brutalism': pastel blocks, thick black outlines and hard drop shadows on rounded cards, which is the playful template, not the raw one. Keep real roughness and keep forms legible.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "0px", "--sn-radius-lg": "0px", "--sn-radius-xl": "0px", "--sn-radius-2xl": "0px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "none", "--sn-shadow-4": "none",
+        "--sn-bg": "light-dark(#ffffff, #000000)", "--sn-bg-2": "light-dark(#e8e8e8, #1a1a1a)",
+        "--sn-separator": "light-dark(#000000, #ffffff)", "--sn-tracking-display": "-0.04em", "--sn-leading-tight": "0.95",
+        "--sn-dur-fast": "0ms", "--sn-dur-base": "0ms"
+      }
+    },
+    {
+      "id": "blueprint",
+      "name": "Blueprint",
+      "kind": "instrumental",
+      "inOneLine": "Drafting-sheet structure: visible grid, dimension lines, labelled parts, and one signal colour on a deep field.",
+      "feelsLike": ["an architect's drawing sheet", "a service manual exploded view", "an oscilloscope graticule"],
+      "suits": "Developer tools, hardware, infrastructure, anything made of parts that can be named.",
+      "avoidFor": "Consumer warmth, anything meant to be relaxing, content-led brands.",
+      "type": {
+        "display": { "family": "Schibsted Grotesk", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/schibstedgrotesk" },
+        "text": { "family": "Schibsted Grotesk", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/schibstedgrotesk" },
+        "mono": { "family": "Martian Mono", "fallback": "ui-monospace, Consolas, monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/martianmono" },
+        "scale": 1.25,
+        "tracking": "-0.02em",
+        "weights": [400, 600],
+        "note": "Monospace is for values, coordinates and annotations only: not for every label. JetBrains Mono and IBM Plex Mono are the defaults."
+      },
+      "colour": { "seed": "oklch(0.64 0.14 235)", "neutralChroma": 0.02, "mode": "dark", "posture": "drenched" },
+      "shape": { "radius": "0 to 2px", "corners": "square", "border": "1px lines at 30 to 40 percent of the label colour; dashed for construction lines", "shadow": "none" },
+      "space": { "density": "medium to high", "rhythm": "a 24px modular grid shown as faint lines; spacing in multiples of it" },
+      "layout": {
+        "grid": "visible 24px graticule at very low contrast; a title block in a corner",
+        "alignment": "left, snapped to the graticule",
+        "moves": ["callouts with leader lines to real parts of the product", "dimension marks showing actual sizes or counts", "a title block (name, revision, date) as the footer"]
+      },
+      "motion": { "spring": "snappy", "duration": 0.35, "bounce": 0, "character": "Lines draw on; parts snap to position like a plotter." },
+      "imagery": "Line drawings of the real product at one stroke weight; no gradients.",
+      "signature": ["Leader lines that connect copy to the exact part it describes.", "A graticule that only appears behind the one hero diagram.", "The revision block, filled with real versions."],
+      "cliches": "A grid texture plus a mono 'SYS.OK' label on a dark page is the stock sci-fi dashboard. Annotate only things that exist, and keep the graticule below 3:1 (faint) so it never competes with text.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "2px", "--sn-radius-md": "2px", "--sn-radius-lg": "2px", "--sn-radius-xl": "2px", "--sn-radius-2xl": "4px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "none", "--sn-shadow-4": "none",
+        "--sn-bg": "light-dark(#eef3fa, #0b1b33)", "--sn-bg-2": "light-dark(#e1e9f5, #102445)", "--sn-bg-3": "light-dark(#f7faff, #153058)",
+        "--sn-separator": "light-dark(rgb(11 27 51 / 0.25), rgb(180 210 255 / 0.28))",
+        "--sn-tracking-display": "-0.02em", "--sn-dur-base": "200ms"
+      }
+    },
+    {
+      "id": "soft-tactile",
+      "name": "Soft tactile",
+      "kind": "tactile",
+      "inOneLine": "Surfaces that feel pressable: concentric large radii, layered shadow, a little spring.",
+      "feelsLike": ["a rubber keycap", "a river pebble", "a well-made kitchen appliance"],
+      "suits": "Consumer apps, anything touched often, products that should feel friendly and physical.",
+      "avoidFor": "Dense data, legal or financial seriousness, print-like editorial pages.",
+      "type": {
+        "display": { "family": "Gabarito", "fallback": "ui-rounded, system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/gabarito" },
+        "text": { "family": "Onest", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/onest" },
+        "scale": 1.2,
+        "tracking": "-0.015em",
+        "weights": [400, 600, 800],
+        "note": "Poppins, Nunito and DM Sans are the defaults for this feeling."
+      },
+      "colour": { "seed": "oklch(0.66 0.17 45)", "neutralChroma": 0.012, "mode": "both", "posture": "committed" },
+      "shape": { "radius": "20 to 38px; nested radii are concentric (outer minus padding)", "corners": "continuous (superellipse) where supported", "border": "no borders; edge highlight and shadow define the object", "shadow": "layered, tinted, two levels visible at most" },
+      "space": { "density": "low to medium", "rhythm": "generous padding; targets 48px or more" },
+      "layout": {
+        "grid": "single column or a loose two-column; objects float on the page",
+        "alignment": "centred for single objects, left for lists",
+        "moves": ["one large pressable object as the hero", "controls grouped in a single rounded tray", "sheets that rise from the bottom"]
+      },
+      "motion": { "spring": "bouncy", "duration": 0.5, "bounce": 0.25, "character": "Presses sink by 3 percent and return with a small overshoot; the bounce comes from the person's input, not from decoration." },
+      "imagery": "Soft 3D renders or photographed objects with real shadows; rounded illustrations in one hand.",
+      "signature": ["A pressable object with a convincing depress and release.", "Haptics and sound paired with every press.", "Concentric corners everywhere, with no mismatches."],
+      "cliches": "Soft pastel gradient blobs and glassy cards with identical radii and the same hover lift on everything. Make one object truly tactile and keep the rest flat.",
+      "tokens": {
+        "--sn-radius-md": "18px", "--sn-radius-lg": "26px", "--sn-radius-xl": "34px", "--sn-radius-2xl": "44px",
+        "--sn-bg": "light-dark(#f6f3f0, #111010)", "--sn-bg-2": "light-dark(#ece8e4, #1c1a19)", "--sn-bg-3": "light-dark(#ffffff, #262322)",
+        "--sn-corner-shape": "superellipse(1.8)", "--sn-corner-scale": "1.4",
+        "--sn-hit": "48px", "--sn-text-body": "1.0625rem"
+      }
+    },
+    {
+      "id": "retro-computing",
+      "name": "Retro computing",
+      "kind": "expressive",
+      "inOneLine": "A limited palette, bitmap-style type, one-pixel bevels and dithering: a machine with a small display and character.",
+      "feelsLike": ["a green-phosphor terminal", "an 8-bit game menu", "a 1990s operating system window"],
+      "suits": "Games, nostalgia, playful utilities, products whose audience misses the machines.",
+      "avoidFor": "Long reading, accessibility-critical tasks, anything where small bitmap type must carry content.",
+      "type": {
+        "display": { "family": "Pixelify Sans", "fallback": "'Courier New', monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/pixelifysans" },
+        "text": { "family": "Sometype Mono", "fallback": "ui-monospace, Consolas, monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/sometypemono" },
+        "mono": { "family": "Sometype Mono", "fallback": "ui-monospace, Consolas, monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/sometypemono" },
+        "scale": 1.333,
+        "tracking": "0em",
+        "weights": [400, 700],
+        "note": "Pixel faces for display and short labels; body stays in a clean monospace at 16px or more. Press Start 2P is the default."
+      },
+      "colour": { "seed": "oklch(0.78 0.19 145)", "neutralChroma": 0.02, "mode": "dark", "posture": "committed" },
+      "shape": { "radius": "0; stepped corners drawn with borders if wanted", "corners": "square", "border": "2px solid, with a one-pixel highlight and shadow for bevels", "shadow": "hard offset in a darker palette colour; no blur" },
+      "space": { "density": "medium", "rhythm": "snapped to an 8px grid, like a character cell" },
+      "layout": {
+        "grid": "character-cell grid; windows with title bars",
+        "alignment": "left, cell-aligned",
+        "moves": ["a menu bar and window chrome that really work", "panels framed with box-drawing borders", "a boot or loading sequence that tells the truth about progress"]
+      },
+      "motion": { "spring": "snappy", "duration": 0.15, "bounce": 0, "character": "Stepped: steps() timing, cursor blinks, no easing. Reduced motion shows the end state." },
+      "imagery": "Dithered photographs in a 4 to 16 colour palette; pixel-art icons on one grid.",
+      "signature": ["A palette of four to six colours used with no exceptions.", "Dithering as the only shading, including on photographs.", "A real command palette as the main interaction."],
+      "cliches": "Green text on black with scanlines and glow is the stock 'hacker'. Choose a specific machine or era (amber, a handheld's four greens) and respect its limits, including colour count.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "0px", "--sn-radius-lg": "0px", "--sn-radius-xl": "0px", "--sn-radius-2xl": "0px",
+        "--sn-shadow-1": "2px 2px 0 rgb(0 0 0 / 0.5)", "--sn-shadow-2": "4px 4px 0 rgb(0 0 0 / 0.5)", "--sn-shadow-3": "6px 6px 0 rgb(0 0 0 / 0.5)", "--sn-shadow-4": "8px 8px 0 rgb(0 0 0 / 0.5)",
+        "--sn-bg": "light-dark(#e9efe3, #0a120c)", "--sn-bg-2": "light-dark(#d9e3d0, #121f15)", "--sn-bg-3": "light-dark(#f6faf2, #19281d)",
+        "--sn-dur-fast": "0ms", "--sn-dur-base": "120ms", "--sn-tracking-display": "0em"
+      }
+    },
+    {
+      "id": "luxury-minimal",
+      "name": "Luxury minimal",
+      "kind": "quiet",
+      "inOneLine": "Vast space, small precise type, near-monochrome, and motion slow enough to feel unhurried.",
+      "feelsLike": ["a hotel lobby at night", "a gallery wall label", "an unmarked linen shopping bag"],
+      "suits": "Fashion, hospitality, high-priced goods, products selling taste and scarcity that is true.",
+      "avoidFor": "Anything with many tasks, comparison shopping, or an audience who reads emptiness as a lack of content.",
+      "type": {
+        "display": { "family": "Bodoni Moda", "fallback": "'Bodoni 72', Didot, Georgia, serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/bodonimoda" },
+        "text": { "family": "Hanken Grotesk", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/hankengrotesk" },
+        "scale": 1.618,
+        "tracking": "0.01em",
+        "weights": [400, 500],
+        "note": "Cormorant Garamond is the usual luxury face; use a high-contrast Modern serif at display size only, and a quiet sans at 14 to 15px."
+      },
+      "colour": { "seed": "oklch(0.5 0.06 70)", "neutralChroma": 0.006, "mode": "both", "posture": "restrained" },
+      "shape": { "radius": "0 to 2px", "corners": "square", "border": "hairlines at low contrast; mostly none", "shadow": "none" },
+      "space": { "density": "very low", "rhythm": "very large, equal, deliberate margins; one object per screen" },
+      "layout": {
+        "grid": "a wide margin frame; one column of content",
+        "alignment": "centred or hung off one fine axis",
+        "moves": ["a single image occupying the frame", "navigation reduced to small tracked capitals", "details revealed on request, not displayed"]
+      },
+      "motion": { "spring": "smooth", "duration": 0.9, "bounce": 0, "character": "Long, damped fades and slides; nothing is quick or overshoots." },
+      "imagery": "Few, large, quiet photographs with real material detail; no stock.",
+      "signature": ["Type at two sizes only, with a 10x ratio.", "Slow, fully damped transitions between full-bleed images.", "Price and name set in the same small size, without emphasis."],
+      "cliches": "Thin serif, wide tracking, black and gold, and an 'Enquire' link can mean nothing if the product is ordinary. Space must be earned by one excellent image or object.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "1px", "--sn-radius-lg": "2px", "--sn-radius-xl": "2px", "--sn-radius-2xl": "2px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "none", "--sn-shadow-4": "none",
+        "--sn-bg": "light-dark(#fcfbfa, #0a0a09)", "--sn-bg-2": "light-dark(#f1efed, #151413)",
+        "--sn-tracking-display": "-0.01em", "--sn-tracking-caption": "0.14em", "--sn-dur-base": "400ms", "--sn-dur-slow": "700ms", "--sn-dur-slower": "1100ms"
+      }
+    },
+    {
+      "id": "toy-box",
+      "name": "Toy box",
+      "kind": "expressive",
+      "inOneLine": "Saturated primaries, chunky forms, thick outlines and bounce: an interface that looks like it could be picked up.",
+      "feelsLike": ["building bricks", "a wooden puzzle", "a sticker sheet"],
+      "suits": "Children, education, light social and creative products.",
+      "avoidFor": "Serious or sensitive subjects, dense data, anything adults use under stress.",
+      "type": {
+        "display": { "family": "Lilita One", "fallback": "'Arial Rounded MT Bold', system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/lilitaone" },
+        "text": { "family": "Atkinson Hyperlegible Next", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/atkinsonhyperlegiblenext" },
+        "scale": 1.333,
+        "tracking": "0.005em",
+        "weights": [400, 700],
+        "note": "Fredoka, Baloo and Comic-style faces are the defaults; a legible humanist body matters more for young readers than a cute one."
+      },
+      "colour": { "seed": "oklch(0.62 0.23 30)", "neutralChroma": 0.02, "mode": "light", "posture": "committed" },
+      "shape": { "radius": "20 to 38px, or full capsules", "corners": "round", "border": "3px solid in a deep colour (not black)", "shadow": "hard offset in the outline colour, no blur" },
+      "space": { "density": "low", "rhythm": "big padding; targets 56px or more" },
+      "layout": {
+        "grid": "blocks of unequal size packed on a loose grid; tilted by 1 to 2 degrees at most",
+        "alignment": "left for reading, centred for play",
+        "moves": ["a large mascot-free shape as the main control", "one colour per section, same four colours throughout", "progress shown as pieces being placed"]
+      },
+      "motion": { "spring": "bouncy", "duration": 0.55, "bounce": 0.4, "character": "Squash and settle; the thing you pressed wobbles once." },
+      "imagery": "Flat, bold, one-weight illustration, or photographs of real objects on flat colour.",
+      "signature": ["A control that behaves like a physical block: lifts, drops, clicks.", "Four primaries used in strict rotation.", "Sound for every press, off by default for assistive tech."],
+      "cliches": "Rainbow gradients, mascot characters and confetti on every action. Keep bounce proportional to the person's effort, and drop it for errors.",
+      "tokens": {
+        "--sn-radius-md": "18px", "--sn-radius-lg": "26px", "--sn-radius-xl": "34px", "--sn-radius-2xl": "44px",
+        "--sn-shadow-1": "0 3px 0 rgb(20 20 60 / 0.9)", "--sn-shadow-2": "0 5px 0 rgb(20 20 60 / 0.9)", "--sn-shadow-3": "0 8px 0 rgb(20 20 60 / 0.9)", "--sn-shadow-4": "0 12px 0 rgb(20 20 60 / 0.9)",
+        "--sn-bg": "light-dark(#fff8e6, #151432)", "--sn-bg-2": "light-dark(#ffefc2, #1f1d45)", "--sn-bg-3": "light-dark(#ffffff, #292658)",
+        "--sn-hit": "56px", "--sn-text-body": "1.1875rem"
+      }
+    },
+    {
+      "id": "organic-field",
+      "name": "Organic field notes",
+      "kind": "atmospheric",
+      "inOneLine": "Earth tones from the subject, irregular edges, paper and grain, and a hand visible in the marks.",
+      "feelsLike": ["a field notebook", "a seed packet", "a pressed-flower specimen sheet"],
+      "suits": "Food, craft, wellbeing, outdoor and agricultural products with a real place and process.",
+      "avoidFor": "Technology products borrowing nature's look, clinical or enterprise tools.",
+      "type": {
+        "display": { "family": "Brygada 1918", "fallback": "Georgia, serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/brygada1918" },
+        "text": { "family": "Alegreya Sans", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/alegreyasans" },
+        "scale": 1.25,
+        "tracking": "-0.01em",
+        "weights": [400, 500, 700],
+        "note": "Lora and Fraunces are the defaults for a warm, natural tone."
+      },
+      "colour": { "seed": "oklch(0.5 0.1 135)", "neutralChroma": 0.015, "mode": "light", "posture": "committed" },
+      "shape": { "radius": "10 to 20px or irregular clip-paths; no perfect circles", "corners": "round", "border": "none or a rough 1px; torn or deckled edges for images", "shadow": "soft, short, tinted with the surface hue" },
+      "space": { "density": "low to medium", "rhythm": "loose, with elements slightly off-axis; keep text on a clean measure" },
+      "layout": {
+        "grid": "a loose 8-column grid; photographs as taped-in specimens",
+        "alignment": "left, with captions handwritten-adjacent",
+        "moves": ["a specimen label (latin name, place, date) beside real images", "margin notes in a second voice", "colour sampled from the product photographs"]
+      },
+      "motion": { "spring": "smooth", "duration": 0.6, "bounce": 0.05, "character": "Gentle, unhurried; things settle like falling leaves, then stop." },
+      "imagery": "Real photographs with natural light; botanical or process drawings in one ink.",
+      "signature": ["The palette is sampled from the actual harvest or material.", "Specimen-label typography on every image.", "Paper grain applied once, to the page, at 3 to 5 percent."],
+      "cliches": "Cream, terracotta and sage with a serif is the default 'artisan' look. Sample colours from the real product and use ink and an unexpected neutral.",
+      "tokens": {
+        "--sn-radius-md": "12px", "--sn-radius-lg": "16px", "--sn-radius-xl": "22px", "--sn-radius-2xl": "30px",
+        "--sn-shadow-1": "0 1px 2px rgb(60 70 30 / 0.12)", "--sn-shadow-2": "0 4px 10px rgb(60 70 30 / 0.14)", "--sn-shadow-3": "0 10px 24px rgb(60 70 30 / 0.16)", "--sn-shadow-4": "0 20px 44px rgb(60 70 30 / 0.2)",
+        "--sn-bg": "light-dark(#f4f3ec, #12150f)", "--sn-bg-2": "light-dark(#e8e8db, #1c2018)", "--sn-bg-3": "light-dark(#fbfbf6, #262b20)",
+        "--sn-leading-body": "1.55", "--sn-dur-base": "320ms"
+      }
+    },
+    {
+      "id": "industrial-control",
+      "name": "Industrial control",
+      "kind": "instrumental",
+      "inOneLine": "Dense data, condensed type, label colours and hardware-style switches and readouts, built for hours of use.",
+      "feelsLike": ["a mixing desk", "a cockpit overhead panel", "a warehouse label printer"],
+      "suits": "Control rooms, logistics, trading and monitoring, professional instruments.",
+      "avoidFor": "Casual visitors, content marketing, anything where density intimidates.",
+      "type": {
+        "display": { "family": "Barlow Condensed", "fallback": "'Arial Narrow', sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/barlowcondensed" },
+        "text": { "family": "Public Sans", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/publicsans" },
+        "mono": { "family": "Chivo Mono", "fallback": "ui-monospace, Consolas, monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/chivomono" },
+        "scale": 1.2,
+        "tracking": "0.02em",
+        "weights": [500, 600, 700],
+        "note": "Tabular figures on every readout; condensed caps for labels, never for body."
+      },
+      "colour": { "seed": "oklch(0.76 0.16 75)", "neutralChroma": 0.01, "mode": "dark", "posture": "committed" },
+      "shape": { "radius": "2 to 6px", "corners": "round", "border": "1px panel borders; 2px bezels on switches", "shadow": "inset only, to suggest a recessed display" },
+      "space": { "density": "high; 4 to 8px gaps, strict alignment", "rhythm": "a 4px grid; panels with equal gutters" },
+      "layout": {
+        "grid": "modular panel grid; no scrolling for the main task",
+        "alignment": "numbers right-aligned on the decimal; labels left",
+        "moves": ["status shown by a colour that always has a second cue", "switches and toggles that show on and off in words", "alarm states ranked by severity, never all red"]
+      },
+      "motion": { "spring": "snappy", "duration": 0.2, "bounce": 0, "character": "Immediate and exact; indicators change state with a single quick step." },
+      "imagery": "Live data and schematics; no photography unless it is the plant.",
+      "signature": ["Readouts in a mono face with unit labels in small caps.", "Toggles that have visible detents and a clack.", "A strict colour code (three status colours, one accent) documented in the legend."],
+      "cliches": "Neon-on-black with glowing bars is the stock futuristic dashboard. Use colour only for state, and make the quiet state really quiet.",
+      "tokens": {
+        "--sn-radius-xs": "2px", "--sn-radius-sm": "3px", "--sn-radius-md": "4px", "--sn-radius-lg": "6px", "--sn-radius-xl": "8px", "--sn-radius-2xl": "10px",
+        "--sn-shadow-1": "inset 0 1px 2px rgb(0 0 0 / 0.5)", "--sn-shadow-2": "inset 0 2px 4px rgb(0 0 0 / 0.5)", "--sn-shadow-3": "0 4px 12px rgb(0 0 0 / 0.5)", "--sn-shadow-4": "0 8px 24px rgb(0 0 0 / 0.6)",
+        "--sn-bg": "light-dark(#e4e6e8, #0f1113)", "--sn-bg-2": "light-dark(#d4d7da, #181b1e)", "--sn-bg-3": "light-dark(#f2f3f4, #22262a)",
+        "--sn-space-4": "12px", "--sn-space-6": "16px", "--sn-text-body": "0.9375rem", "--sn-tracking-caption": "0.06em", "--sn-dur-base": "140ms"
+      }
+    },
+    {
+      "id": "archival-ephemera",
+      "name": "Archival ephemera",
+      "kind": "editorial",
+      "inOneLine": "The look of printed paper from small jobs: tickets, stamps, ledgers, overprinted inks and the marks of the press.",
+      "feelsLike": ["a railway ticket", "a customs stamp page", "a seed merchant's catalogue"],
+      "suits": "Museums, archives, heritage brands, small presses, anything with a real paper history.",
+      "avoidFor": "Anything that must feel new, fast or neutral, and long interactive flows.",
+      "type": {
+        "display": { "family": "Old Standard TT", "fallback": "'Times New Roman', serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/oldstandardtt" },
+        "text": { "family": "Vollkorn", "fallback": "Georgia, serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/vollkorn" },
+        "mono": { "family": "Courier Prime", "fallback": "'Courier New', monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/courierprime" },
+        "scale": 1.25,
+        "tracking": "0em",
+        "weights": [400, 700],
+        "note": "Mono is for stamped data (dates, numbers, references) in the second ink."
+      },
+      "colour": { "seed": "oklch(0.5 0.1 190)", "neutralChroma": 0.012, "mode": "light", "posture": "committed" },
+      "shape": { "radius": "0; perforated or notched edges where they mean something", "corners": "square", "border": "double rules, dotted leaders, stamped boxes", "shadow": "none" },
+      "space": { "density": "high; ledger-like", "rhythm": "tight blocks separated by ruled lines; little air" },
+      "layout": {
+        "grid": "forms laid out like a ledger or ticket stub; label above value",
+        "alignment": "left; numbers aligned in tab columns with dotted leaders",
+        "moves": ["a second ink overprinted at 85 percent multiply on the first", "a registration mark or serial number in the margin", "a rubber-stamp date set slightly rotated (once)"]
+      },
+      "motion": { "spring": "smooth", "duration": 0.4, "bounce": 0, "character": "Stamps land and stay; pages turn, they do not float." },
+      "imagery": "Scans of real documents with their folds and foxing, or engravings in one line weight.",
+      "signature": ["Two inks that mix where they overlap (mix-blend-mode: multiply).", "Ledger tables with dotted leaders instead of cards.", "Serial numbers, dates and shelf marks as the only decoration."],
+      "cliches": "Sepia filters, torn-paper edges and faux-aged grunge on every element. Use the real marks of a process (registration, overprint, stamps) once, with a source document behind them.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "0px", "--sn-radius-lg": "0px", "--sn-radius-xl": "0px", "--sn-radius-2xl": "0px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "2px 3px 0 rgb(0 0 0 / 0.12)", "--sn-shadow-4": "3px 5px 0 rgb(0 0 0 / 0.16)",
+        "--sn-bg": "light-dark(#f1ecdd, #141210)", "--sn-bg-2": "light-dark(#e6dfcb, #1e1b17)", "--sn-bg-3": "light-dark(#faf6ea, #28241f)",
+        "--sn-separator": "light-dark(rgb(40 30 10 / 0.35), rgb(255 240 200 / 0.3))", "--sn-measure": "60ch"
+      }
+    },
+    {
+      "id": "kinetic-type",
+      "name": "Kinetic type",
+      "kind": "expressive",
+      "inOneLine": "Letters are the image: oversized variable type that stretches, weighs and moves with scroll and pointer.",
+      "feelsLike": ["a festival poster", "title sequences", "a shop-front sign in motion"],
+      "suits": "Events, studios, campaigns, music and culture brands where the name is the product.",
+      "avoidFor": "Long text, anything people must read in motion, and audiences sensitive to movement.",
+      "type": {
+        "display": { "family": "Anybody", "fallback": "Impact, 'Arial Narrow', sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/anybody" },
+        "text": { "family": "Hanken Grotesk", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/hankengrotesk" },
+        "scale": 1.78,
+        "tracking": "-0.04em",
+        "weights": [300, 900],
+        "note": "Anybody is variable in width and weight; animate the axes, not the position."
+      },
+      "colour": { "seed": "oklch(0.88 0.2 115)", "neutralChroma": 0.01, "mode": "dark", "posture": "committed" },
+      "shape": { "radius": "0 or full; no middle", "corners": "square or capsule", "border": "none", "shadow": "none" },
+      "space": { "density": "low in count, high in scale", "rhythm": "one giant line per screen; large jumps in scale" },
+      "layout": {
+        "grid": "viewport-sized type blocks; body in a narrow column",
+        "alignment": "flush to an edge, cropped by the viewport",
+        "moves": ["a word whose width and weight follow scroll", "a marquee that stops when attention is on it", "outlines filling with colour on hover"]
+      },
+      "motion": { "spring": "smooth", "duration": 0.6, "bounce": 0.1, "character": "Letterforms respond continuously to input; everything pauses and settles under reduced motion." },
+      "imagery": "Little or none; the type is the image. Video only when it is the product.",
+      "signature": ["A variable-font axis driven by the person's scroll or pointer.", "A headline that is an interface: its letters are the navigation.", "One colour, with the page flooding to it at a moment of significance."],
+      "cliches": "Infinite marquees, cursor-follow blobs and scroll-jacking. Motion should map to input, be skippable, and cost nothing when reduced motion is set.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "0px", "--sn-radius-lg": "0px", "--sn-radius-xl": "0px", "--sn-radius-2xl": "0px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "none", "--sn-shadow-4": "none",
+        "--sn-bg": "light-dark(#f4f4f0, #0a0a0a)", "--sn-bg-2": "light-dark(#e8e8e2, #161616)",
+        "--sn-text-display": "clamp(3.5rem, 1rem + 10vw, 9rem)", "--sn-text-hero": "clamp(4.5rem, 0.5rem + 16vw, 16rem)", "--sn-tracking-display": "-0.05em", "--sn-leading-tight": "0.9"
+      }
+    },
+    {
+      "id": "cinematic-dark",
+      "name": "Cinematic dark",
+      "kind": "atmospheric",
+      "inOneLine": "A dark, image-led stage: wide-tracked capitals, one warm light, and slow cuts between scenes.",
+      "feelsLike": ["a cinema just before the film", "a title card", "a darkroom with the safelight on"],
+      "suits": "Film, photography, audio, premium media and showcases where the content is the light.",
+      "avoidFor": "Reading-heavy products, bright outdoor use, anything needing dense tables.",
+      "type": {
+        "display": { "family": "Cormorant", "fallback": "Georgia, serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/cormorant" },
+        "text": { "family": "Hanken Grotesk", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/hankengrotesk" },
+        "scale": 1.5,
+        "tracking": "0.16em",
+        "weights": [300, 400],
+        "note": "Display in capitals with wide tracking, small and light; the opposite of the thick sans every dark landing page uses."
+      },
+      "colour": { "seed": "oklch(0.78 0.12 75)", "neutralChroma": 0.008, "mode": "dark", "posture": "restrained" },
+      "shape": { "radius": "0 to 4px", "corners": "square", "border": "none; edges made by light, not lines", "shadow": "none, or a very deep black vignette" },
+      "space": { "density": "low", "rhythm": "scenes: one full-viewport frame at a time, separated by dark" },
+      "layout": {
+        "grid": "full-bleed frames with letterbox bars; text over the dark parts of the image",
+        "alignment": "lower-left titles as film credits",
+        "moves": ["a title card with a tracked name and year", "controls hidden until the pointer moves", "a scene indicator like a film strip"]
+      },
+      "motion": { "spring": "smooth", "duration": 0.9, "bounce": 0, "character": "Slow dissolves and pans, held for a beat; every motion can be turned off." },
+      "imagery": "Real stills or footage, graded consistently; never gradients as a substitute.",
+      "signature": ["A single warm highlight colour that appears only on the focused item.", "Text appears as credits, one line at a time, at the person's pace.", "Black as the dominant colour, with real image shadow detail."],
+      "cliches": "Near-black plus one neon accent with a glow, and blurred colour blobs behind the hero. Use a warm, desaturated light and real images; no glow.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "2px", "--sn-radius-md": "2px", "--sn-radius-lg": "4px", "--sn-radius-xl": "4px", "--sn-radius-2xl": "6px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "0 20px 60px rgb(0 0 0 / 0.6)", "--sn-shadow-4": "0 40px 120px rgb(0 0 0 / 0.7)",
+        "--sn-bg": "light-dark(#f2efea, #070706)", "--sn-bg-2": "light-dark(#e6e2db, #11110f)", "--sn-bg-3": "light-dark(#faf8f4, #1a1a17)",
+        "--sn-tracking-display": "0.16em", "--sn-tracking-caption": "0.12em", "--sn-dur-base": "400ms", "--sn-dur-slow": "800ms", "--sn-dur-slower": "1200ms"
+      }
+    },
+    {
+      "id": "scientific-plate",
+      "name": "Scientific plate",
+      "kind": "systematic",
+      "inOneLine": "The look of a good paper or atlas: figures as the main event, labelled axes, direct annotation and quiet text.",
+      "feelsLike": ["a journal figure", "an anatomical atlas plate", "a periodic-table wall chart"],
+      "suits": "Research tools, data journalism, education, products where evidence is the product.",
+      "avoidFor": "Entertainment, emotional brands, anything with little data to show.",
+      "type": {
+        "display": { "family": "Source Serif 4", "fallback": "Georgia, serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/sourceserif4" },
+        "text": { "family": "Source Sans 3", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/sourcesans3" },
+        "mono": { "family": "Overpass Mono", "fallback": "ui-monospace, Consolas, monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/overpassmono" },
+        "scale": 1.2,
+        "tracking": "-0.01em",
+        "weights": [400, 600],
+        "note": "Serif for titles and captions, sans for labels inside figures, mono for values; tabular figures everywhere."
+      },
+      "colour": { "seed": "oklch(0.46 0.1 230)", "neutralChroma": 0.006, "mode": "light", "posture": "restrained" },
+      "shape": { "radius": "0 to 2px", "corners": "square", "border": "thin axis lines and light gridlines", "shadow": "none" },
+      "space": { "density": "medium", "rhythm": "figure, caption, text: a repeating plate pattern" },
+      "layout": {
+        "grid": "a wide figure column with a narrow marginal notes column",
+        "alignment": "left; captions under figures, notes in the margin",
+        "moves": ["direct labels on lines instead of legends", "small multiples in a regular grid", "footnote-style sidenotes"]
+      },
+      "motion": { "spring": "smooth", "duration": 0.35, "bounce": 0, "character": "Data transitions are shown as data changing (values interpolate); nothing else moves." },
+      "imagery": "Figures drawn from real data, with source and date in the caption.",
+      "signature": ["Direct annotation: the finding written on the chart.", "A figure caption that is a full sentence stating the result.", "Sidenotes that sit beside the text they annotate."],
+      "cliches": "A blue-to-teal gradient palette on every chart and a 'research' look with no research. Show sources, uncertainty and units on every figure, or do not use this direction.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "1px", "--sn-radius-md": "2px", "--sn-radius-lg": "2px", "--sn-radius-xl": "3px", "--sn-radius-2xl": "4px",
+        "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "0 8px 24px rgb(0 0 0 / 0.1)", "--sn-shadow-4": "0 16px 48px rgb(0 0 0 / 0.14)",
+        "--sn-bg": "light-dark(#fefefd, #101214)", "--sn-bg-2": "light-dark(#f2f3f3, #1a1d20)",
+        "--sn-measure": "66ch", "--sn-leading-body": "1.5", "--sn-tracking-display": "-0.015em"
+      }
+    },
+    {
+      "id": "zine-cutup",
+      "name": "Zine cut-up",
+      "kind": "raw",
+      "inOneLine": "Photocopied, pasted and over-inked: strong halftones, typewriter text, and layout that looks glued rather than grid-fitted.",
+      "feelsLike": ["a photocopied fanzine", "a risograph print", "a ransom-note collage"],
+      "suits": "Music, art, independent publishing, activism, small makers with a scene.",
+      "avoidFor": "Anything people must trust with money or health, and long reading.",
+      "type": {
+        "display": { "family": "Dela Gothic One", "fallback": "Impact, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/delagothicone" },
+        "text": { "family": "Courier Prime", "fallback": "'Courier New', monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/courierprime" },
+        "scale": 1.5,
+        "tracking": "-0.02em",
+        "weights": [400, 700],
+        "note": "Add a handwritten face (Reenie Beanie, ofl) for annotations only; every extra face dilutes the paste-up feel."
+      },
+      "colour": { "seed": "oklch(0.6 0.24 355)", "neutralChroma": 0.01, "mode": "light", "posture": "drenched" },
+      "shape": { "radius": "0; torn or cut clip-paths", "corners": "square", "border": "taped corners, hand-drawn boxes", "shadow": "slight flat offset to lift a pasted piece" },
+      "space": { "density": "high, overlapping", "rhythm": "collage: pieces overlap and rotate by up to 3 degrees; text stays level" },
+      "layout": {
+        "grid": "none visible; a hidden column keeps reading order and focus order correct",
+        "alignment": "left for text; pieces pasted at angles",
+        "moves": ["a halftone photograph in the spot colour", "cut-out headlines of different sizes in one line", "tape, staples and stickers as real image assets"]
+      },
+      "motion": { "spring": "snappy", "duration": 0.2, "bounce": 0.1, "character": "Pieces slap into place; nothing drifts." },
+      "imagery": "Halftone or threshold photographs in one or two inks; scanned textures.",
+      "signature": ["Two spot inks overprinting with multiply.", "Layout that breaks the grid in the visuals only; the DOM stays orderly.", "A hand-lettered annotation on the one thing to do."],
+      "cliches": "Grunge textures, rough edges and a ransom-note font applied as a filter. Make the pieces from real material and keep legibility of every text block above 4.5:1.",
+      "tokens": {
+        "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "0px", "--sn-radius-lg": "0px", "--sn-radius-xl": "0px", "--sn-radius-2xl": "0px",
+        "--sn-shadow-1": "2px 2px 0 rgb(0 0 0 / 0.25)", "--sn-shadow-2": "3px 3px 0 rgb(0 0 0 / 0.25)", "--sn-shadow-3": "5px 5px 0 rgb(0 0 0 / 0.25)", "--sn-shadow-4": "8px 8px 0 rgb(0 0 0 / 0.25)",
+        "--sn-bg": "light-dark(#f4f1ea, #121011)", "--sn-bg-2": "light-dark(#e9e4d8, #1d1a1c)", "--sn-bg-3": "light-dark(#ffffff, #282426)",
+        "--sn-tracking-display": "-0.03em", "--sn-leading-tight": "0.95", "--sn-dur-base": "120ms"
+      }
+    },
+    {
+      "id": "calm-utility",
+      "name": "Calm utility",
+      "kind": "quiet",
+      "inOneLine": "A tool that gets out of the way: one typeface, low contrast surfaces, one muted accent and almost no ornament.",
+      "feelsLike": ["a well-lit workshop bench", "a good pair of scissors", "a hospital wayfinding sign"],
+      "suits": "Everyday productivity, admin and health tools, anything used daily and for long periods.",
+      "avoidFor": "Launches that must be remembered, brands whose story is spectacle.",
+      "type": {
+        "display": { "family": "Instrument Sans", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/instrumentsans" },
+        "text": { "family": "Instrument Sans", "fallback": "system-ui, sans-serif", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/instrumentsans" },
+        "mono": { "family": "DM Mono", "fallback": "ui-monospace, Consolas, monospace", "licence": "SIL Open Font License 1.1", "source": "github.com/google/fonts ofl/dmmono" },
+        "scale": 1.125,
+        "tracking": "-0.01em",
+        "weights": [400, 500, 600],
+        "note": "The system font is a legitimate choice here, as the platform's own voice. Use a webfont only if it earns its load."
+      },
+      "colour": { "seed": "oklch(0.52 0.09 205)", "neutralChroma": 0.008, "mode": "both", "posture": "restrained" },
+      "shape": { "radius": "8 to 14px", "corners": "round", "border": "1px separators; few cards", "shadow": "one subtle level for floating layers only" },
+      "space": { "density": "medium", "rhythm": "even and predictable; one spacing scale, little variation" },
+      "layout": {
+        "grid": "a sidebar and a content column; lists before cards",
+        "alignment": "left",
+        "moves": ["one primary action per view", "empty states that say what to do next", "state changes shown in place, not by toast"]
+      },
+      "motion": { "spring": "swift", "duration": 0.25, "bounce": 0, "character": "Short, damped and only on change; nothing moves unprompted." },
+      "imagery": "Little; icons from one family at one weight; screenshots only of the real product.",
+      "signature": ["The quiet state: an empty, finished view that feels complete.", "Perfect alignment and one spacing rhythm as the only decoration.", "Dark and light modes tuned separately, not inverted."],
+      "cliches": "Everything grey with a blue button is the absence of a decision. Choose one detail (a distinctive numeral style, a colour used in the one focal object) and defend it.",
+      "tokens": {
+        "--sn-radius-sm": "8px", "--sn-radius-md": "10px", "--sn-radius-lg": "14px", "--sn-radius-xl": "18px",
+        "--sn-bg": "light-dark(#fbfbfa, #121313)", "--sn-bg-2": "light-dark(#f1f2f1, #1b1c1c)", "--sn-bg-3": "light-dark(#ffffff, #252626)",
+        "--sn-dur-base": "200ms", "--sn-text-body": "1rem"
+      }
+    }
+  ]
+}
