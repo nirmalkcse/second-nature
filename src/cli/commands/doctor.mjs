@@ -64,7 +64,7 @@ export async function run(ctx) {
   const env = process.env;
   const colourWhy = 'NO_COLOR' in env && env.NO_COLOR !== '' ? 'off (NO_COLOR)' : env.FORCE_COLOR !== undefined ? `forced (FORCE_COLOR=${env.FORCE_COLOR})` : process.stdout.isTTY ? 'on (terminal)' : 'off (not a terminal)';
   add('terminal', 'Colour', 'info', `${colourWhy}; depth ${ctx.depth}`);
-  add('terminal', 'Unicode plots', 'info', unicodeOK() ? 'braille' : 'ASCII (set WT_SESSION or use Windows Terminal for braille; SN_ASCII=1 forces ASCII)');
+  add('terminal', 'Unicode plots', 'info', unicodeOK() ? 'braille' : 'ASCII (use Windows Terminal or Windows 11 for braille and the logo; SN_UNICODE=1 forces Unicode, SN_ASCII=1 forces ASCII)');
 
   const dir = resolve(opts.dir ?? ctx.cwd);
   if (!existsSync(dir)) add('project', 'Folder', 'fail', `${dir} does not exist`);

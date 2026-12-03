@@ -12,7 +12,7 @@ import { detectProject, detectTheme, shortPath } from '../src/cli/shell/detect.m
 import { filterMenu, fuzzy } from '../src/cli/shell/menu.mjs';
 import { tokenize } from '../src/cli/shell/run.mjs';
 import { fit, visible, strip } from '../src/cli/shell/frame.mjs';
-import { painter } from '../src/cli/term.mjs';
+import { painter, unicodeOK } from '../src/cli/term.mjs';
 import { bannerPixels, markPixels, bannerLines, wordPixels, accentHex, BANNER_WIDTH, MARK_WIDTH, oklch } from '../src/cli/shell/mark.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -114,6 +114,17 @@ test('the Seedling: a gold fruit, a lime sprout and the name in a 5 × 7 face', 
   const mono = startScreen({ p: painter(0), cols: 119, cwd: ROOT, project, tip: null }).join('\n');
   assert.doesNotMatch(mono, /\x1b/, 'without colour, no escape codes');
   assert.match(mono, /Second Nature/, 'without colour the banner gives way to the name in text');
+});
+
+test('Unicode is detected on Windows 11 even when Windows Terminal sets no marker', () => {
+  const win = (release) => ({ platform: 'win32', release });
+  assert.equal(unicodeOK({}, win('10.0.26300')), true, 'Windows 11, started from the Run box: no WT_SESSION, still Unicode');
+  assert.equal(unicodeOK({}, win('10.0.19045')), false, 'Windows 10 console host: ASCII');
+  assert.equal(unicodeOK({ WT_SESSION: 'x' }, win('10.0.19045')), true, 'Windows Terminal says so');
+  assert.equal(unicodeOK({ SN_UNICODE: '1' }, win('10.0.19045')), true, 'SN_UNICODE=1 forces it');
+  assert.equal(unicodeOK({ SN_ASCII: '1' }, win('10.0.26300')), false, 'SN_ASCII=1 wins');
+  assert.equal(unicodeOK({ TERM: 'xterm-256color' }, { platform: 'darwin', release: '24.0.0' }), true);
+  assert.equal(unicodeOK({ TERM: 'linux' }, { platform: 'linux', release: '6.8.0' }), false, 'the Linux text console');
 });
 
 test('the live workspace draws frames no wider than the terminal at 80 and 120 columns', async () => {

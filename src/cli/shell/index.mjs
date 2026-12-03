@@ -42,7 +42,7 @@ function optionValue(argv, name) {
 export async function runShell({ argv = [], input = process.stdin, output = process.stdout, env = process.env, cwd = process.cwd(), random = Math.random } = {}) {
   const depth = colorDepth({ env, stream: output, flag: argv.includes('--no-color') ? false : undefined });
   const p = painter(depth || 0);
-  const unicode = unicodeOK(env) || Boolean(env.SN_UNICODE);
+  const unicode = unicodeOK(env);
   const { theme } = detectTheme(optionValue(argv, 'theme'), env);
   const motion = !env.SN_REDUCED_MOTION && !env.NO_MOTION;
   const screen = new Screen(output);

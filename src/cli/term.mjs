@@ -15,6 +15,7 @@
  *   Tables         aligned by visible width (escape codes are not counted).
  *   Progress       nothing for the first 400 ms; after that a quiet line on stderr, only on a TTY.
  */
+import { release as osRelease } from 'node:os';
 import { contrast } from '../../skills/second-nature/assets/color.js';
 
 const ESC = '\x1b[';
@@ -33,11 +34,19 @@ export function colorDepth({ flag, env = process.env, stream = process.stdout } 
   return 2;
 }
 
-/** Whether the terminal can show braille and box-drawing characters. */
-export function unicodeOK(env = process.env) {
+/**
+ * Whether the terminal can show braille, box-drawing and block characters. On Windows: a terminal
+ * that says what it is (Windows Terminal, VS Code, ConEmu, JetBrains), or Windows 11 (build 22000
+ * or later), which opens console programs in Windows Terminal by default. When it hands over a
+ * program started outside it (the Run box, Start, Explorer), WT_SESSION is not set, so the build is
+ * the only sign. SN_UNICODE=1 forces Unicode; SN_ASCII=1 forces ASCII, for the old console host.
+ */
+export function unicodeOK(env = process.env, { platform = process.platform, release = osRelease() } = {}) {
   if (env.SN_ASCII === '1') return false;
-  if (process.platform !== 'win32') return env.TERM !== 'linux';
-  return Boolean(env.WT_SESSION || env.TERM_PROGRAM || env.ConEmuTask || env.TERMINAL_EMULATOR);
+  if (env.SN_UNICODE === '1') return true;
+  if (platform !== 'win32') return env.TERM !== 'linux';
+  if (env.WT_SESSION || env.TERM_PROGRAM || env.ConEmuTask || env.TERMINAL_EMULATOR) return true;
+  return Number(String(release).split('.')[2]) >= 22000;
 }
 
 const strip = (s) => String(s).replace(/\x1b\[[0-9;]*m/g, '');
