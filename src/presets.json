@@ -48,13 +48,13 @@
       "neutralChroma": 0.008,
       "type": { "pairing": "Serif display over a system sans for interface text; the serif carries the voice.", "display": "system-serif", "text": "system" },
       "radius": "almost none: 0, 2, 2, 2, 4, 4 px",
-      "density": "dense in text, generous in margins: body at 1.125 rem on a 62 ch measure",
+      "density": "dense in text, generous in margins: body at 1.125 rem on a 29 em measure (about 62 characters)",
       "spring": { "preset": "smooth", "duration": 0.5, "bounce": 0 },
       "motion": "Slow, still reveals: a photograph settles; text never slides.",
       "rationale": "The measure stays inside 45 to 75 characters and leading opens for long reading (SKILL.md, numbers that matter); near-square corners and rules follow the broadsheet direction, where structure is composed rather than boxed.",
       "tokens": {
         "--sn-radius-xs": "0px", "--sn-radius-sm": "2px", "--sn-radius-md": "2px", "--sn-radius-lg": "2px", "--sn-radius-xl": "4px", "--sn-radius-2xl": "4px",
-        "--sn-measure": "62ch", "--sn-leading-body": "1.55", "--sn-text-body": "1.125rem", "--sn-tracking-display": "-0.025em",
+        "--sn-measure": "29em", "--sn-leading-body": "1.55", "--sn-text-body": "1.125rem", "--sn-tracking-display": "-0.025em",
         "--sn-dur-base": "280ms"
       }
     },

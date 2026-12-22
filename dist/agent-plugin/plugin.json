@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "second-nature",
   "version": "3.0.0-alpha.0",
-  "description": "A design skill for coding agents: interfaces, visual identity, print, presentations, social media and photography, with a graded reference library, zero-dependency scripts (palette, contrast, tokens, motion, effort, audit), six commands and ten read-only reviewers.",
+  "description": "A design skill for coding agents: interfaces, visual identity, print, presentations, social media and photography, with a graded reference library, zero-dependency scripts (palette, contrast, tokens, motion, effort, audit), six commands and ten read-only reviewers and a blind judge.",
   "author": {
     "name": "nirmalkcse",
     "url": "https://github.com/nirmalkcse"

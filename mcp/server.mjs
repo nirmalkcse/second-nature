@@ -138,6 +138,17 @@ const posNum = (v, k) => { const n = Number(v); if (!Number.isFinite(n) || n <= 
 const anyNum = (v, k) => { const n = Number(v); if (!Number.isFinite(n)) throw invalid(`"${k}" must be a number.`); return String(n); };
 const noFlag = (v, k) => { if (typeof v === 'string' && v.startsWith('--')) throw invalid(`"${k}" may not start with "--".`); return v; };
 
+/** Pages a browser may open for a client: files in the project folder, or a server on this machine. */
+const localPages = (pages) => {
+  if (!Array.isArray(pages) || !pages.length) throw invalid('"pages" must be a non-empty array.');
+  return pages.map((p) => {
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(String(p))) return confine(process.cwd(), p, 'page');
+    let u; try { u = new URL(p); } catch { throw invalid(`Not an address: ${p}`); }
+    if (!/^https?:$/.test(u.protocol) || !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname)) throw new ToolError('Only http://localhost addresses may be opened. Save other pages into the project folder first.');
+    return u.href;
+  });
+};
+
 // ------------------------------------------------------------------ the script tools (one table)
 // Each row: name, title, script, description, inputSchema built from the script's real flags, args(a) -> argv,
 // and optionally okCodes (exit codes that are a verdict rather than a failure) with what they mean.
@@ -320,6 +331,106 @@ export const SCRIPT_TOOLS = [
       return ['check', ...files.map((f) => confine(process.cwd(), f, 'file'))];
     },
     okCodes: { 1: 'At least one file failed a check.' },
+  },
+  {
+    name: 'concept', title: 'Questions, concepts and recast components', script: 'concept.mjs',
+    description: 'Start a design past its first idea. questions: up to four to ask the person. typical: the version everybody would make, to steer away from. deal: concepts that share no structure, type, colour, image, rhythm or mechanism. recast: other forms for one component. Runs scripts/concept.mjs.',
+    inputSchema: S.obj({
+      action: S.str('What to do.', { enum: ['questions', 'typical', 'deal', 'recast'] }),
+      medium: S.str('questions, typical, deal: page, app, poster, deck and so on (default page).'),
+      component: S.str('recast: such as pricing, hero, navigation. Leave out to list them.'),
+      subject: S.str('deal: what it is for, with one true detail.'),
+      reach: S.str('deal: how far from the typical version.', { enum: ['finer', 'ours', 'memorable'] }),
+      brand: S.str('deal: a brand colour the palettes should sit near.'),
+      round: S.int('deal: another hand for the same subject.', { minimum: 1 }),
+      count: S.int('deal: how many concepts.', { minimum: 1, maximum: 4 }),
+      redesign: S.bool('questions: the work already exists.'),
+      json: S.bool('Return data instead of text.'),
+    }, ['action']),
+    args: (a) => {
+      const action = need(a, 'action'); const json = a.json ? ['--json'] : [];
+      if (action === 'recast') return ['recast', ...(has(a, 'component') ? [noFlag(a.component, 'component')] : []), ...json];
+      const out = [action, noFlag(has(a, 'medium') ? a.medium : 'page', 'medium')];
+      if (action === 'questions' && a.redesign) out.push('--redesign');
+      if (action === 'deal') for (const k of ['subject', 'reach', 'brand', 'round', 'count']) if (has(a, k)) out.push(`--${k}`, String(noFlag(a[k], k)));
+      return [...out, ...json];
+    },
+  },
+  {
+    name: 'widen', title: 'Ask past the first idea', script: 'widen.mjs',
+    description: 'ask: the wording that gets five unlikely, founded ideas for a headline, layout or concept instead of the likeliest one. worn: the looks and phrases that are used up. Runs scripts/widen.mjs.',
+    inputSchema: S.obj({
+      action: S.str('What to do.', { enum: ['ask', 'worn'] }),
+      what: S.str('ask: what you need ideas for, such as headline.'),
+      subject: S.str('ask: what it is for, with one true detail.'),
+    }, ['action']),
+    args: (a) => (need(a, 'action') === 'worn' ? ['worn'] : ['ask', noFlag(need(a, 'what'), 'what'), '--subject', noFlag(need(a, 'subject'), 'subject')]),
+  },
+  {
+    name: 'gate', title: 'May this be shown?', script: 'gate.mjs',
+    description: 'Open pages in a browser on this machine and stop the ones that should not be shown: measured faults first (contrast, names, targets, overflow and more), then sameness with the typical page. Files in the project folder, or a page served from this machine. Runs scripts/gate.mjs.',
+    inputSchema: S.obj({
+      pages: S.arr('HTML files relative to the project folder, or http://localhost addresses.', { type: 'string' }, { minItems: 1, maxItems: 6 }),
+      reach: S.str('How strict to be about sameness (default ours).', { enum: ['finer', 'ours', 'memorable'] }),
+      kind: S.str('A tool may be more conventional than a page; a poster has no controls to check.', { enum: ['page', 'tool', 'poster'] }),
+      json: S.bool('Return data instead of text.'),
+    }, ['pages']),
+    args: (a) => [...localPages(need(a, 'pages')), ...(has(a, 'reach') ? ['--reach', a.reach] : []), ...(has(a, 'kind') ? ['--kind', a.kind] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Nothing got through; the reasons are listed.' },
+  },
+  {
+    name: 'distinct', title: 'How typical is this page?', script: 'distinct.mjs',
+    description: 'Score a drawn page from 0 (its own) to 100 (typical) and name the choices that make it so. It measures sameness, not quality. Runs scripts/distinct.mjs.',
+    inputSchema: S.obj({ page: S.str('An HTML file relative to the project folder, or an http://localhost address.'), json: S.bool('Return data instead of text.') }, ['page']),
+    args: (a) => [...localPages([need(a, 'page')]), ...(a.json ? ['--json'] : [])],
+  },
+  {
+    name: 'palettes', title: 'The palette library', script: 'palettes.mjs',
+    description: '240 checked palettes. find by words or feeling; show one with CSS; for: a recipe by use case (poster, dashboard, menu, packaging and more); adapt: make any colours or a palette link usable; range, gradient, chart; themes lists the feelings. Runs scripts/palettes.mjs.',
+    inputSchema: S.obj({
+      action: S.str('What to do.', { enum: ['find', 'show', 'for', 'adapt', 'range', 'gradient', 'chart', 'themes'] }),
+      input: S.str('Words, a palette id, a use case, colours, or for gradient two colours separated by a space.'),
+      mode: S.str('find, adapt.', { enum: ['light', 'dark'] }),
+      near: S.str(`find: closest to this colour. ${COLOUR}`),
+      count: S.int('find, chart: how many.', { minimum: 1, maximum: 40 }),
+      css: S.bool('show, adapt: custom properties for light and dark.'),
+      json: S.bool('Return data instead of text.'),
+    }, ['action']),
+    args: (a) => [need(a, 'action'), ...(has(a, 'input') ? String(noFlag(a.input, 'input')).trim().split(/\s+/).map((w) => noFlag(w, 'input')) : []),
+      ...['mode', 'near', 'count'].flatMap((k) => (has(a, k) ? [`--${k}`, String(noFlag(a[k], k))] : [])), ...(a.css ? ['--css'] : []), ...(a.json ? ['--json'] : [])],
+  },
+  {
+    name: 'type', title: 'Typefaces and pairings', script: 'type.mjs',
+    description: 'Open typefaces sorted by voice. pair: sets for a subject that differ from each other; find: faces for a quality; show: one set or face with its CSS; voices: the list. Runs scripts/type.mjs.',
+    inputSchema: S.obj({
+      action: S.str('What to do.', { enum: ['pair', 'find', 'show', 'voices'] }),
+      input: S.str('The subject, a quality, or an id.'),
+      count: S.int('How many.', { minimum: 1, maximum: 20 }),
+      css: S.bool('show: ready to paste.'),
+      json: S.bool('Return data instead of text.'),
+    }, ['action']),
+    args: (a) => [need(a, 'action'), ...(has(a, 'input') ? [noFlag(a.input, 'input')] : []), ...(has(a, 'count') ? ['--count', String(a.count)] : []), ...(a.css ? ['--css'] : []), ...(a.json ? ['--json'] : [])],
+  },
+  {
+    name: 'typecheck', title: 'Typesetting faults', script: 'typecheck.mjs',
+    description: 'Find wrong quotes and dashes, stretched or fake type, justified text without hyphenation and other typesetting faults in HTML, CSS and Markdown. Runs scripts/typecheck.mjs.',
+    inputSchema: S.obj({ paths: S.arr('Files or folders relative to the project folder.', { type: 'string' }, { minItems: 1 }), json: S.bool('Return data instead of text.') }, ['paths']),
+    args: (a) => {
+      const paths = need(a, 'paths');
+      if (!Array.isArray(paths) || !paths.length) throw invalid('"paths" must be a non-empty array.');
+      return [...paths.map((p) => confine(process.cwd(), p, 'path')), ...(a.json ? ['--json'] : [])];
+    },
+    okCodes: { 1: 'Something was found.' },
+  },
+  {
+    name: 'page', title: 'Margins and lines for a format', script: 'page.mjs',
+    description: 'The shape of a page: margins, text block, lines and line length for a named format or a size such as 148x210mm or 1440x900px, with CSS. Runs scripts/page.mjs.',
+    inputSchema: S.obj({
+      format: S.str('A format such as a5, or a size with its unit.'),
+      recipe: S.str('A named set of margins.'), size: S.num('Type size: pt on paper, px on screens.', { exclusiveMinimum: 0 }), leading: S.num('Line height in the same unit.', { exclusiveMinimum: 0 }),
+      css: S.bool('Return CSS.'), json: S.bool('Return data instead of text.'),
+    }, ['format']),
+    args: (a) => [noFlag(need(a, 'format'), 'format'), ...['recipe', 'size', 'leading'].flatMap((k) => (has(a, k) ? [`--${k}`, String(noFlag(a[k], k))] : [])), ...(a.css ? ['--css'] : []), ...(a.json ? ['--json'] : [])],
   },
 ];
 

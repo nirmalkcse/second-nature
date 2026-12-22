@@ -139,6 +139,9 @@ A table of numbers is a chart of exact values, and it needs the same care ([comp
 - **Compact notation** ("1.2M") in tiles and axes, full values in tables and on hover, never rounding that changes the claim.
 - **Zero and missing:** zero shows `0`; missing shows a dash with a text alternative ("no data"); never leave a cell blank.
 - **Order rows** by the value that answers the question, or by a stable key; mark totals with a rule above, not a heavier font.
+- **Rules and tints:** thin rules along the rows only, none between columns or around the outside; alignment already draws the columns (Bringhurst §4.4.1). Tint groups of related rows rather than every other row (Lupton, p. 157).
+- **Say it once:** set a repeated group label or unit once, at the head of its group. Small counts (0 to 5) can be dots, with the number as text for screen readers; in such a dot table an empty cell means none, and the caption says so (after Lupton, p. 159).
+- **Hang note marks and signs** outside the digits, so * or † does not push a number out of line.
 - **Emphasis:** bold the row or the cell that matters; do not zebra and rule and tint at once. In-cell bars are a data-bar encoding of length from a common baseline and must start at zero.
 - **Heatmapped tables** (cell tint by value) need a legend, a sequential scale and the value in the cell.
 

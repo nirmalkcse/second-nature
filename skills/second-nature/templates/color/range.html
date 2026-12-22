@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One palette, a whole range · Second Nature</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: one palette, and who gets the most of which colour.
+     The host block (its place, words and size) never changes. Everything else may.
+     Sample content: Tollgate Tea and its blends are fictional. Replace all of it.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const RANGE = {
+  title: 'Six teas, five colours',
+  intro: 'One palette does all the work. Each blend gives a different colour the largest area, so they differ on the shelf and still come from one house.',
+  host: 'Tollgate',            // the constant: same words, same place, same size
+  line: 'Loose tea, 100 g',    // the small print under the host's name
+  shape: 'pack',               // 'pack' (3:4 pack), 'poster' (2:3 event poster), 'square' (social post)
+  // Five colours from any palette. Here: "olive-tin" from assets/palettes.json, with a clay added in place of its ink.
+  palette: { cream: '#f9f6e4', oil: '#dacc7a', olive: '#2f3b00', red: '#c7291b', clay: '#d58a5a' },
+  // colours: [ground, form, second form, smallest mark]. The bar under each one shows the areas it really gets. form: sun, leaf, hill, bowl, wave, reed.
+  members: [
+    { name: 'Morning Gate', note: 'Assam, malty',         colours: ['red', 'oil', 'olive', 'cream'],   form: 'sun' },
+    { name: 'Hedge Green',  note: 'Sencha, grassy',       colours: ['olive', 'oil', 'cream', 'red'],   form: 'leaf' },
+    { name: 'Orchard',      note: 'Black tea and pear',   colours: ['oil', 'olive', 'clay', 'red'],    form: 'hill' },
+    { name: 'Paper White',  note: 'White tea, delicate',  colours: ['cream', 'clay', 'oil', 'olive'],  form: 'bowl' },
+    { name: 'Kiln',         note: 'Smoked, for evenings', colours: ['clay', 'red', 'olive', 'cream'],  form: 'wave' },
+    { name: 'Low Tide',     note: 'Mint and seaweed',     colours: ['oil', 'cream', 'olive', 'clay'],  form: 'reed' },
+  ],
+};
+</script>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<style>
+:root {
+  color-scheme: light dark;
+  --sn-space-1: 4px; --sn-space-2: 8px; --sn-space-3: 12px; --sn-space-4: 16px; --sn-space-6: 24px; --sn-space-8: 32px; --sn-space-12: 48px; --sn-space-16: 64px;
+  --sn-gutter: clamp(16px, 5vw, 48px);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-serif: 'Iowan Old Style', Charter, 'Sitka Heading', 'Palatino Linotype', Georgia, serif;
+  --sn-bg: light-dark(#f2f1ee, #111110);
+  --sn-bg-2: light-dark(#ffffff, #1f1f1d);
+  --sn-label: light-dark(rgb(0 0 0 / .88), rgb(255 255 255 / .93));
+  --sn-label-2: light-dark(rgb(0 0 0 / .68), rgb(255 255 255 / .66));
+  --sn-separator: light-dark(rgb(0 0 0 / .14), rgb(255 255 255 / .18));
+  --sn-focus: light-dark(#a33b26, #f08a6c);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sn-bg); color: var(--sn-label); font: 400 1.0625rem/1.47 var(--sn-font); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--sn-focus); outline-offset: 3px; }
+.page { max-width: 1340px; margin: 0 auto; padding: var(--sn-space-12) var(--sn-gutter) var(--sn-space-16); }
+
+.top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sn-space-6) var(--sn-space-12); align-items: end; }
+.top h1 { font: 400 clamp(2.25rem, 1.5rem + 3vw, 3.75rem) / 1.03 var(--sn-font-serif); letter-spacing: -.022em; text-wrap: balance; }
+.top p { color: var(--sn-label-2); max-width: 48ch; text-wrap: pretty; }
+
+.palette { display: flex; margin-top: var(--sn-space-8); height: 72px; }
+.palette li { flex: 1; padding: var(--sn-space-2) var(--sn-space-3); display: flex; flex-direction: column; justify-content: flex-end; font-size: .8125rem; line-height: 1.3; box-shadow: inset 0 0 0 1px rgb(128 128 128 / .18); }
+.palette b { font-weight: 600; }
+
+.tools { display: flex; flex-wrap: wrap; gap: var(--sn-space-2); margin: var(--sn-space-6) 0 var(--sn-space-8); align-items: center; }
+.tools button { font: inherit; font-size: .9375rem; color: inherit; background: transparent; border: 1px solid light-dark(#8a8b83, #74766d); border-radius: 8px; min-height: 44px; padding: 0 var(--sn-space-4); cursor: pointer; touch-action: manipulation; }
+.tools button[aria-pressed='true'] { background: var(--sn-label); color: var(--sn-bg); border-color: transparent; }
+.tools button:active { transform: translateY(1px); }
+.tools .gap { width: var(--sn-space-4); }
+
+.shelf { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--sn-space-4); align-items: start; }
+.shelf[data-close='true'] { gap: 3px; }
+.member svg { display: block; width: 100%; height: auto; }
+.facts { padding-top: var(--sn-space-3); font-size: .875rem; }
+.facts h2 { font-size: 1rem; font-weight: 600; line-height: 1.25; }
+.bar { display: flex; height: 12px; margin: var(--sn-space-2) 0; box-shadow: 0 0 0 1px var(--sn-separator); }
+.facts p { color: var(--sn-label-2); font-variant-numeric: tabular-nums; }
+.facts .warn { color: light-dark(#9b2c12, #ff9d80); font-weight: 600; }
+.shelf[data-close='true'] .facts { display: none; }
+.grey .palette, .grey .shelf svg, .grey .bar { filter: grayscale(1); }
+
+.say { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--sn-space-4) var(--sn-space-12); margin-top: var(--sn-space-12); padding-top: var(--sn-space-6); border-top: 1px solid var(--sn-separator); }
+.say h2 { font: 400 1.5rem/1.15 var(--sn-font-serif); text-wrap: balance; }
+.say li { padding: var(--sn-space-2) 0; max-width: 68ch; }
+.say li + li { border-top: 1px solid var(--sn-separator); }
+.say .bad::before { content: 'Fix: '; font-weight: 650; color: light-dark(#9b2c12, #ff9d80); }
+.say .good::before { content: 'Holds: '; font-weight: 650; }
+
+@media (max-width: 1000px) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--sn-space-8); } .shelf[data-close='true'] { row-gap: 3px; } }
+@media (max-width: 640px) {
+  .page { padding-top: var(--sn-space-8); }
+  .top, .say { grid-template-columns: 1fr; }
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shelf[data-close='true'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .palette li span { display: none; }
+  .palette { height: 56px; }
+  .tools .gap { display: none; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  :root { color-scheme: light; --sn-bg: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 9.5pt; }
+  .page { padding: 0; max-width: none; }
+  .tools { display: none; }
+  .top h1 { font-size: 26pt; }
+  .palette { height: 50px; margin: 12px 0 14px; }
+  .shelf { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+  .facts { font-size: 8pt; } .facts h2 { font-size: 9.5pt; }
+  .say { margin-top: 14px; padding-top: 10px; break-inside: avoid; } .say li { padding: 3px 0; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top"><h1 id="title"></h1><p id="intro"></p></header>
+  <ul class="palette" id="palette" aria-label="The palette"></ul>
+  <div class="tools">
+    <button type="button" data-shape="pack">Packs</button>
+    <button type="button" data-shape="poster">Posters</button>
+    <button type="button" data-shape="square">Squares</button>
+    <span class="gap"></span>
+    <button type="button" id="close" aria-pressed="false">Side by side</button>
+    <button type="button" id="grey" aria-pressed="false">Greyscale</button>
+  </div>
+  <section class="shelf" id="shelf" aria-label="The range"></section>
+  <section class="say"><h2>What holds, what to fix</h2><ul id="say"></ul></section>
+</main>
+
+<script>
+/* Drawn and measured here, so the file works alone from disk. The areas under each member are counted from
+   its pixels, not taken from the settings. The full tools are in ../../assets/palettes.js (range, adapt). */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const P = RANGE.palette;
+const query = new URLSearchParams(location.search);
+let shape = query.get('shape') || RANGE.shape;
+
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = (h) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+// The palette's own best label for a ground; black or white only if none of its colours reaches 4.5:1.
+const labelOn = (ground) => {
+  const best = Object.values(P).filter((c) => c !== ground).sort((a, b) => ratio(b, ground) - ratio(a, ground))[0];
+  if (ratio(best, ground) >= 4.5) return best;
+  return ratio('#ffffff', ground) > ratio('#000000', ground) ? '#ffffff' : '#000000';
+};
+
+const SIZES = { pack: [300, 390], poster: [300, 450], square: [300, 300] };
+/* Each form fills the area under the host block. b, c, d are the second, third and smallest colours. */
+const FORMS = {
+  sun: (w, t, h, b, c, d) => { const s = h - t, y = t + s * .66, r = Math.min(w * .4, s * .5); return `<circle cx="${w / 2}" cy="${y}" r="${r}" fill="${b}"/><circle cx="${w / 2}" cy="${y}" r="${r * .42}" fill="${d}"/><rect y="${y}" width="${w}" height="${h - y}" fill="${c}"/><path d="M${w * .3} ${y + s * .1}h${w * .4}M${w * .38} ${y + s * .17}h${w * .24}" stroke="${b}" stroke-width="${s * .022}"/>`; },
+  hill: (w, t, h, b, c, d) => { const s = h - t; return `<path d="M0 ${h}V${t + s * .55}C${w * .3} ${t + s * .1} ${w * .5} ${t + s * .5} ${w * .62} ${t + s * .62}S${w * .9} ${t + s * .6} ${w} ${t + s * .5}V${h}z" fill="${b}"/><path d="M0 ${h}V${t + s * .88}C${w * .3} ${t + s * .7} ${w * .6} ${t + s * .98} ${w} ${t + s * .7}V${h}z" fill="${c}"/><circle cx="${w * .76}" cy="${t + s * .24}" r="${w * .085}" fill="${d}"/>`; },
+  reed: (w, t, h, b, c, d) => { const s = h - t; const blade = (x, y, lean, k, f) => `<path d="M${x} ${h}C${x} ${h - (h - y) * .5} ${x + lean * .3} ${y + s * .2} ${x + lean} ${y}C${x + lean * .3 + k} ${y + s * .28} ${x + k} ${h - (h - y) * .45} ${x + k} ${h}z" fill="${f}"/>`; return blade(w * .1, t + s * .16, w * .16, w * .13, b) + blade(w * .72, t + s * .02, w * .16, w * .14, b) + blade(w * .36, t + s * .1, -w * .08, w * .14, b) + blade(w * .24, t + s * .42, -w * .12, w * .12, c) + blade(w * .54, t + s * .3, w * .1, w * .13, c) + blade(w * .8, t + s * .5, -w * .1, w * .12, c) + `<circle cx="${w * .56}" cy="${t + s * .12}" r="${w * .05}" fill="${d}"/>`; },
+  leaf: (w, t, h, b, c, d) => { const s = h - t, m = w / 2, u = s / 3; const pair = (y, f, g) => `<path d="M${m} ${y + u}Q${w * .06} ${y + u * .9} ${w * .08} ${y}Q${m} ${y} ${m} ${y + u}z" fill="${f}"/><path d="M${m} ${y + u}Q${w * .94} ${y + u * .9} ${w * .92} ${y}Q${m} ${y} ${m} ${y + u}z" fill="${g}"/>`; return pair(t, b, b) + pair(t + u * .98, b, c) + pair(t + u * 1.96, c, b) + `<circle cx="${m}" cy="${t + u * .06}" r="${w * .045}" fill="${d}"/>`; },
+  bowl: (w, t, h, b, c, d) => { const s = h - t, r = Math.min(w * .4, s * .5), y = t + s * .34, m = w / 2; return `<rect y="${y + r * .97}" width="${w}" height="${h}" fill="${c}"/><path d="M${m - r * .4} ${y + r * 1.06}L${m - r * .3} ${y + r * .8}H${m + r * .3}L${m + r * .4} ${y + r * 1.06}z" fill="${d}"/><path d="M${m - r} ${y}a${r} ${r} 0 0 0 ${2 * r} 0z" fill="${b}"/><path d="M${m} ${y - r * .12}q${-r * .3} ${-r * .24} 0 ${-r * .62}q${r * .3} ${r * .38} 0 ${r * .62}z" fill="${d}"/>`; },
+  wave: (w, t, h, b, c, d) => { const s = h - t; const v = (y, f) => `<path d="M0 ${h}V${y}q${w / 8} ${-s * .13} ${w / 4} 0t${w / 4} 0t${w / 4} 0t${w / 4} 0V${h}z" fill="${f}"/>`; return v(t + s * .3, b) + v(t + s * .62, c) + v(t + s * .86, d); },
+};
+
+function draw(m) {
+  const [w, h] = SIZES[shape];
+  const [a, b, c, d] = m.colours.map((k) => P[k]);
+  const ink = labelOn(a);
+  const pad = 22;
+  const serif = `font-family="Iowan Old Style, Charter, Palatino Linotype, Georgia, serif"`;
+  const sans = `font-family="Avenir Next, Segoe UI, Helvetica Neue, Arial, sans-serif"`;
+  const size = shape === 'square' ? 32 : 38;
+  const top = shape === 'square' ? 136 : 160;
+  const words = `<text x="${pad}" y="38" fill="${ink}" ${sans} font-size="17" font-weight="700">${esc(RANGE.host)}</text><text x="${w - pad}" y="38" text-anchor="end" fill="${ink}" ${sans} font-size="13">${esc(RANGE.line)}</text><path d="M${pad} 50H${w - pad}" stroke="${ink}" stroke-width="1.5"/><text x="${pad}" y="${54 + size}" fill="${ink}" ${serif} font-size="${size}" letter-spacing="-.8">${esc(m.name)}</text><text x="${pad}" y="${77 + size}" fill="${ink}" ${sans} font-size="15">${esc(m.note)}</text>`;
+  return { ink, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(m.name)}: mostly ${esc(m.colours[0])}, then ${esc(m.colours[1])}"><rect width="${w}" height="${h}" fill="${a}"/>${FORMS[m.form](w, top, h, b, c, d)}${words}</svg>` };
+}
+
+/* Count the pixels of each palette colour, leaving out the blended ones along edges. */
+function measure(svg) {
+  return new Promise((done) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 150; c.height = Math.round(150 * img.height / img.width);
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, c.width, c.height);
+        const px = x.getImageData(0, 0, c.width, c.height).data; const keys = Object.keys(P); const vals = keys.map((k) => rgb(P[k])); const n = keys.map(() => 0); let all = 0;
+        for (let i = 0; i < px.length; i += 4) { let best = 0, far = 1e9; vals.forEach((v, j) => { const q = (v[0] - px[i]) ** 2 + (v[1] - px[i + 1]) ** 2 + (v[2] - px[i + 2]) ** 2; if (q < far) { far = q; best = j; } }); if (far < 300) { n[best]++; all++; } }
+        done(Object.fromEntries(keys.map((k, j) => [k, (n[j] / all) * 100])));
+      } catch { done(null); }
+    };
+    img.onerror = () => done(null);
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  });
+}
+
+async function render() {
+  document.querySelectorAll('[data-shape]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shape === shape)));
+  const shelf = $('#shelf');
+  shelf.style.setProperty('--n', RANGE.members.length);
+  const drawn = RANGE.members.map((m) => ({ m, ...draw(m) }));
+  shelf.innerHTML = drawn.map(({ m, svg }) => `<article class="member">${svg}<div class="facts"><h2>${esc(m.name)}</h2><div class="bar"></div><p></p></div></article>`).join('');
+  const said = [], leads = [];
+  const areas = await Promise.all(drawn.map((d) => measure(d.svg)));
+  drawn.forEach(({ m, ink }, i) => {
+    const el = shelf.children[i], a = areas[i], ground = P[m.colours[0]], r = ratio(ink, ground);
+    let pair = m.colours.slice(0, 2);
+    if (a) {
+      const order = Object.entries(a).filter(([, v]) => v >= .5).sort((x, y) => y[1] - x[1]);
+      el.querySelector('.bar').innerHTML = order.map(([k, v]) => `<i style="flex:${v};background:${P[k]}"></i>`).join('');
+      el.querySelector('p').textContent = `${order.map(([k, v]) => `${k}\u00a0${Math.round(v)}`).join(', ')}. Words\u00a0${r.toFixed(1)}:1`;
+      pair = [order[0][0], order[1]?.[0]];
+      if (order[0][0] !== m.colours[0]) said.push(['bad', `${m.name}: ${order[0][0]} takes more area than ${m.colours[0]}, which was meant to lead. Change the form or the order.`]);
+    } else el.querySelector('p').textContent = `Words ${r.toFixed(1)}:1`;
+    leads.push([pair.join(' and '), m.name]);
+    if (r < 4.5) said.push(['bad', `${m.name}: the words reach only ${r.toFixed(1)}:1.`]);
+    if (ratio(P[m.colours[1]], ground) < 1.35) said.push(['bad', `${m.name}: its two largest colours are almost equal in lightness, so the form fades in greyscale.`]);
+  });
+  // Twins: the same two colours take the most area, in the same order.
+  const seen = new Map();
+  for (const [k, name] of leads) { if (seen.has(k)) said.push(['bad', `${seen.get(k)} and ${name} are both mostly ${k}. Give one of them another second colour.`]); seen.set(k, name); }
+  const lead = {}; RANGE.members.forEach((m) => { (lead[m.colours[0]] ??= []).push(m.name); });
+  const shared = Object.entries(lead).filter(([, v]) => v.length > 1);
+  if (shared.length) said.push(['good', `${shared.map(([k, v]) => `${v.join(' and ')} share ${k} as the largest colour`).join('; ')}. Keep them apart on the shelf, and let the form and the words tell them apart.`]);
+  if (!said.some(([t]) => t === 'bad')) said.unshift(['good', 'Every member has a different pair of leading colours, its largest colour is the one that was planned, and its words reach 4.5:1.']);
+  said.push(['good', `The host block is identical on all ${RANGE.members.length}: same words, same place, same size. Only its ink follows the ground. If one thing may never change, it is this.`]);
+  $('#say').innerHTML = said.map(([t, s]) => `<li class="${t}">${esc(s)}</li>`).join('');
+}
+
+$('#title').textContent = RANGE.title; $('#intro').textContent = RANGE.intro; document.title = `${RANGE.title} · range`;
+$('#palette').innerHTML = Object.entries(P).map(([k, v]) => `<li style="background:${v};color:${labelOn(v)}"><b>${esc(k)}</b><span>${v}</span></li>`).join('');
+document.addEventListener('click', (e) => {
+  const s = e.target.closest('[data-shape]'); if (s) { shape = s.dataset.shape; render(); }
+  const flip = (b, f) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); f(on); };
+  if (e.target.id === 'grey') flip(e.target, (on) => document.body.classList.toggle('grey', on));
+  if (e.target.id === 'close') flip(e.target, (on) => { $('#shelf').dataset.close = on; });
+});
+render();
+</script>
+</body>
+</html>

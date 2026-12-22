@@ -126,7 +126,7 @@ People choose their text size (Dynamic Type on Apple platforms, the font-size se
 ```css
 body        { font: 400 1.0625rem/1.47 system-ui, sans-serif; font-optical-sizing: auto; }
 h1, h2, h3  { text-wrap: balance; letter-spacing: -0.01em; line-height: 1.2; }
-p           { text-wrap: pretty; max-inline-size: 65ch; }
+p           { text-wrap: pretty; max-inline-size: 30em; }
 .numeric    { font-variant-numeric: tabular-nums; }
 .label      { text-box: trim-both cap alphabetic; }   /* true optical centring, where supported */
 ```

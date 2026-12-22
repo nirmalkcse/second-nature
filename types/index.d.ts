@@ -444,6 +444,55 @@ export function rubric(medium: Medium | string): { medium: Medium; title: string
 /** Guess the medium of a file from its name, or null. */
 export function mediumFromFile(file: string): Medium | null;
 
+/* ── concepts, the gate, proof ──────────────────────────────────────────── */
+
+export type Reach = 'finer' | 'ours' | 'memorable';
+export interface Palette { id: string; name: string; theme: string; mode: 'light' | 'dark'; subject: string; ground: string; ink: string; main: string; support: string; accent: string }
+export interface ConceptPart { id: string; name: string; how: string; [field: string]: any }
+export interface Concept { letter: string; structure?: ConceptPart; type?: ConceptPart; colour?: ConceptPart; image?: ConceptPart; rhythm?: ConceptPart; mechanism?: ConceptPart; palettes?: Omit<Palette, 'theme'>[] }
+/** Questions, the typical version, dealt concepts, component recasts and the board to choose from. */
+export const concepts: {
+  questions(medium?: string, options?: { redesign?: boolean }): { medium: string; redesign: boolean; round1: Record<string, any>[]; round2: Record<string, any>[] };
+  typical(medium?: string): { medium: string; choices: string[] };
+  deal(medium?: string, options?: { subject?: string; reach?: Reach; feel?: string[]; brand?: string | null; keep?: string[]; round?: number; count?: number; recent?: Record<string, string>[] }): { medium: string; subject: string; reach: Reach; round: number; change: number; kept: string[]; hand: Concept[] };
+  recast(component?: string): Record<string, any>;
+  /** One HTML page showing two to four sketches side by side. `from` is the folder it will be saved in. */
+  board(files: string[], options?: { title?: string; from?: string; names?: string[] }): string;
+};
+export interface Idea { idea: string; from: string; chance: number }
+/** Ideas past the first: the wording to ask with, the draw, and the worn looks it drops. */
+export const widen: {
+  prompt(what: string, options: { subject: string; k?: number; cap?: number }): string;
+  draw(ideas: Idea[], options?: { n?: number; cap?: number; seed?: number; past?: string[]; first?: boolean }): { drawn: Idea[]; spare: Idea[]; dropped: { idea: string; because: string }[]; first: string | null };
+  worn: readonly { name: string; order: 1 | 2; test: RegExp }[];
+};
+export interface PageView { name: string; width: number; height: number; facts: Record<string, any> }
+/** Open a file or an address in an installed Chromium browser and return what is drawn, at desk and phone size. Rejects with code ENOBROWSER when there is none. */
+export function measurePage(target: string, options?: { views?: { name: string; width: number; height: number }[]; shots?: string | null; screens?: number; timeoutMs?: number }): Promise<{ target: string; browser: string; views: PageView[]; shots: Record<string, string> }>;
+/** How typical a drawn page is: 0 its own, 100 typical, with the choices that make it so. */
+export function distinct(target: string, options?: Record<string, any>): Promise<{ score: number; band: string; found: { id: string; what: string; ask: string; weight: number }[]; [field: string]: any }>;
+export interface GateResult { target: string; status: 'through' | 'needs eyes' | 'stopped'; door: 'floor' | 'sameness' | 'judgement' | null; sameness: number; limit: number; round: number; checks: { id: string; ok: boolean; stop: boolean; said: string }[]; found: Record<string, any>[]; judged?: { ok: boolean; mean: number; weakest: { id: string; score: number; because: string } } }
+/** Doors one and two for each page; with `blind`, also a folder of numbered screenshots for a judge. */
+export function gate(targets: string[], options?: { reach?: Reach; kind?: 'page' | 'tool' | 'poster'; blind?: string | null }): Promise<{ reach: Reach; kind: string; limit: number; results: GateResult[]; blind?: string; key?: string }>;
+/** Door three: a judge's answers against the key gate() wrote. `void` says why a judge was set aside. */
+export function settle(verdicts: Record<string, Record<string, { because: string; score: number }>>, key: Record<string, any>): { results: GateResult[]; void?: string; control?: number; [field: string]: any };
+/** What changed between two versions of a page, measured. With `out`, writes a page showing both. */
+export function proof(before: string, after: string, options?: { out?: string | null; title?: string }): Promise<{ rows: { group: string; name: string; before: number; after: number; unit: string; better: boolean | null }[]; better: number; worse: number; note: string; out: string | null; [field: string]: any }>;
+/** The palette library and the tools that make any palette usable. */
+export const palettes: {
+  find(options?: { words?: string; theme?: string; mode?: 'light' | 'dark'; near?: string; count?: number }): Palette[];
+  get(id: string): Palette;
+  recipe(words?: string): Record<string, any>;
+  adapt(colours: string | string[], options?: { mode?: 'light' | 'dark' | 'auto' }): { ground: string; ink: string; main: string; support: string; accent: string; extras: string[]; changes: any[]; measure: Record<string, any> };
+  readColours(input: string | string[]): string[];
+  theme(palette: Record<string, any>, mode?: 'light' | 'dark'): Record<string, string>;
+  css(palette: Record<string, any>, options?: { prefix?: string; selector?: string }): string;
+  range(palette: Record<string, any>): { name: string; ground: string; ink: string; accent: string; second: string; ratio: number }[];
+  categorical(options?: { count?: number; character?: string; ground?: string; first?: string; ratio?: number }): { colours: string[]; closest: number };
+  sequential(options?: { hue?: number; drift?: number; steps?: number; chroma?: number; dark?: boolean }): string[];
+  diverging(options?: { low?: number; high?: number; steps?: number; chroma?: number }): string[];
+};
+
 /* ── review ─────────────────────────────────────────────────────────────── */
 
 export interface AuditFinding {

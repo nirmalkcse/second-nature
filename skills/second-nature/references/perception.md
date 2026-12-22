@@ -230,7 +230,7 @@ The haptic column extrapolates from the audio findings and from Apple's stated p
 | One degree | 5.8 mm phone · 10.5 mm desk · 52 mm television · 47 CSS reference px | geometry; W3C | Size by angle, convert last |
 | Body text floor | x-height ≥ 0.2° | Legge & Bigelow 2011 | About 15 pt on a phone, 16–18 px at a desk (estimate) |
 | Reading ceiling | x-height ≤ 2° | Legge & Bigelow 2011 | Larger type is looked at, not read |
-| Line length | about 55 characters; 45–75 by convention | Dyson & Haselgrove 2001 | `max-width: 65ch` |
+| Line length | about 55 characters; 45–75 by convention | Dyson & Haselgrove 2001 | `max-width: 30em` |
 | One look | 200–250 ms, 7–9 letters | Rayner 1998 | Count labels as time |
 | Crowding | clear space ≥ half the eccentricity | Bouma 1970 | Isolate what must be found peripherally |
 | Colour detail | 11–12 cycles per degree, against 50–60 for lightness | Mullen 1985 | Hue for areas, lightness for edges |

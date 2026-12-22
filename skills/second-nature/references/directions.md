@@ -79,7 +79,7 @@ Each entry: what it is, where it comes from, defining traits, type, colour and m
 
 - **What.** A reading serif, narrow columns, rules and large photography. Suits publications; avoid for tools.
 - **Comes from.** Newspaper and magazine layout: no single origin (convention).
-- **Traits.** 0 to 2 px radii, hairline column rules, body at 18 px with a 62ch measure, uneven section heights.
+- **Traits.** 0 to 2 px radii, hairline column rules, body at 18 px with a 29em measure (about 62 characters), uneven section heights.
 - **Type · colour · motion.** Newsreader 400/600 at ratio 1.414 · ink red `oklch(0.45 0.16 28)` · smooth, 0.5 s, still reveals.
 - **Signature.** A headline at an unreasonable size with tight tracking; captions and credits as first-class type.
 - **Becomes a template.** Cream page, fashionable serif, terracotta accent (originality.md, section 10). Try a white page and let structure do the work.

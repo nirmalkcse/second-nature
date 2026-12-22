@@ -57,7 +57,7 @@ body {
 .text-soft { color: #343434; }
 
 .article p {
-  max-width: 65ch;
+  max-width: 30em;
   font-size: 14px;
 }
 

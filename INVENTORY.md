@@ -8,10 +8,21 @@ Install once and use from any terminal (`npx second-nature-design <command>` or 
 
 | Command | Does |
 | --- | --- |
+| `sn concept` | Questions, the typical version, three concepts that share nothing, recast components |
+| `sn widen` | Get past the first idea: ask for unlikely ones, drop the worn, draw |
+| `sn gate` | Decide what may be shown: measured floor, sameness, blind judgement |
+| `sn distinct` | How typical a drawn page is, 0 to 100, and which choices make it so |
+| `sn proof` | What a redesign changed, measured, with both versions on one page |
+| `sn lock` | Write a chosen design's decisions into DESIGN.md, and find drift from them |
+| `sn learn` | Note what people chose and corrected; turn repeats into lessons |
+| `sn palettes` | 240 checked palettes: find, use by case, repair any palette or link, series, gradients |
 | `sn palette` | A checked light and dark palette from one colour |
 | `sn contrast` | WCAG 2 ratio and APCA Lc for one text and background pair |
 | `sn tokens` | Design tokens from one colour, in the format each platform or tool reads |
 | `sn preset` | Named starting points: calm, precise, editorial, playful, luxury, utility |
+| `sn type` | Open faces by voice, and pairings chosen for a subject, with their CSS |
+| `sn typecheck` | Typesetting faults in files: quotes, dashes, stretched or fake type |
+| `sn page` | Margins, text block, lines and line length for any format; a scale for sizes |
 | `sn spring` | One spring, plotted, with code for every platform |
 | `sn effort` | What a flow asks of a person: Keystroke-Level Model, Fitts, Hick, steering |
 | `sn direction` | Aesthetic directions: list, show one, or deal three that differ |
@@ -39,24 +50,27 @@ Every command takes `--json` (stable output with `schemaVersion`) and `--help`. 
 
 `import { palette, contrast, spring, format, improve } from 'second-nature-design'`. Types ship in `types/`.
 
-`apca` · `assetPath` · `audit` · `canvas` · `checkContrast` · `color` · `concentric` · `contrast` · `contrastLevel` · `convertFormat` · `dateSeed` · `deal` · `direction` · `directionCSS` · `directions` · `effort` · `ensureContrast` · `fillTemplate` · `findBrowser` · `format` · `formatList` · `formats` · `harmony` · `hex` · `improve` · `improveText` · `initPlan` · `library` · `mark` · `mediumFromFile` · `momentum` · `nearest` · `onColor` · `pageSize` · `palette` · `parseColour` · `paths` · `physics` · `preset` · `presets` · `principle` · `principles` · `projectedProgress` · `render` · `renderPlan` · `rubberBand` · `rubberBandClamp` · `rubric` · `scale` · `scaleTokens` · `SCHEMES` · `SecondNatureError` · `spring` · `springCSS` · `springCurve` · `SPRINGS` · `squircle` · `squircles` · `templateFields` · `templates` · `theme` · `TOKEN_FORMATS` · `tokens` · `version`
+`apca` · `assetPath` · `audit` · `canvas` · `checkContrast` · `color` · `concentric` · `concepts` · `contrast` · `contrastLevel` · `convertFormat` · `dateSeed` · `deal` · `direction` · `directionCSS` · `directions` · `distinct` · `effort` · `ensureContrast` · `fillTemplate` · `findBrowser` · `format` · `formatList` · `formats` · `gate` · `harmony` · `hex` · `improve` · `improveText` · `initPlan` · `library` · `mark` · `measurePage` · `mediumFromFile` · `momentum` · `nearest` · `onColor` · `pageSize` · `palette` · `palettes` · `parseColour` · `paths` · `physics` · `preset` · `presets` · `principle` · `principles` · `projectedProgress` · `proof` · `render` · `renderPlan` · `rubberBand` · `rubberBandClamp` · `rubric` · `scale` · `scaleTokens` · `SCHEMES` · `SecondNatureError` · `settle` · `spring` · `springCSS` · `springCurve` · `SPRINGS` · `squircle` · `squircles` · `templateFields` · `templates` · `theme` · `TOKEN_FORMATS` · `tokens` · `version` · `widen`
 
-Subpath entry points: `second-nature-design/color` · `second-nature-design/physics` · `second-nature-design/shapes` · `second-nature-design/squircle` · `second-nature-design/tactile` · `second-nature-design/fidget` · `second-nature-design/micro` · `second-nature-design/feedback` · `second-nature-design/calendar` · `second-nature-design/scroll` · `second-nature-design/tokens.css` · `second-nature-design/base.css` · `second-nature-design/kit.css` · `second-nature-design/micro.css` · `second-nature-design/calendar.css` · `second-nature-design/scroll.css` · `second-nature-design/keywords.css` · `second-nature-design/directions.json` · `second-nature-design/formats.json` · `second-nature-design/presets.json`
+Subpath entry points: `second-nature-design/color` · `second-nature-design/physics` · `second-nature-design/shapes` · `second-nature-design/squircle` · `second-nature-design/tactile` · `second-nature-design/fidget` · `second-nature-design/micro` · `second-nature-design/feedback` · `second-nature-design/calendar` · `second-nature-design/scroll` · `second-nature-design/craft` · `second-nature-design/transitions` · `second-nature-design/craft.css` · `second-nature-design/transitions.css` · `second-nature-design/tokens.css` · `second-nature-design/base.css` · `second-nature-design/kit.css` · `second-nature-design/prose.css` · `second-nature-design/micro.css` · `second-nature-design/calendar.css` · `second-nature-design/scroll.css` · `second-nature-design/keywords.css` · `second-nature-design/palettes.json` · `second-nature-design/color-recipes.json` · `second-nature-design/concepts.json` · `second-nature-design/typefaces.json` · `second-nature-design/directions.json` · `second-nature-design/formats.json` · `second-nature-design/presets.json`
 
 ## Browser modules
 
 | File | What it is | Exports |
 | --- | --- | --- |
 | `skills/second-nature/assets/calendar.js` | Dates and times that every locale reads correctly. | `isLeapYear` `daysInMonth` `toISODate` `parseISODate` `toDayNumber` `fromDayNumber` `dayOfWeek` `addDays` `addMonths` `addYears` `compareDates` `daysBetween` `clampDate` `startOfMonth` `endOfMonth` `startOfWeek` `monthsBetween` `isoWeek` `normaliseRange` `inRange` `rangeLength` `rangeContains` `dateStatus` `monthGrid` `weekInfo` `formatDate` `formatDateRange` `weekdayNames` `monthNames` `dateOrder` `asciiDigits` `expandYear` `parseDate` `parseISOTime` `toISOTime` `addMinutes` `roundMinutes` `hourCycle` `is12Hour` `displayHour` `toHour24` `dayPeriods` `timeOrder` `formatTime` `parseTime` `todayISO` `nowTime` `zoneOffset` `formatOffset` `timeZones` `rangePresets` `typeDigit` `stepValue` `calendarGrid` `dateField` `dateRangePicker` `timeField` `timeWheel` `timeZoneSelect` |
-| `skills/second-nature/assets/color.js` | Colour as arithmetic. | `inSRGB` `fit` `maxChroma` `toHex` `toCSS` `parse` `luminance` `contrast` `apca` `onColor` `ensureContrast` `harmony` `STEP_ROLES` `scale` `palette` `paletteToCSS` |
+| `skills/second-nature/assets/color.js` | Colour as arithmetic. | `inSRGB` `fit` `maxChroma` `toHex` `toCSS` `parse` `luminance` `contrast` `apca` `onColor` `ensureContrast` `harmony` `STEP_ROLES` `scale` `palette` `paletteToCSS` `difference` `simulate` `worstDifference` `mix` `gradient` |
+| `skills/second-nature/assets/craft.js` | Things you handle. | `detent` `landingSpring` `inTriangle` `depthTransform` `dotRadius` `falloff` `glideHighlight` `ruler` `depthCarousel` `plush` `halftone` `weightField` `avatarFan` `safeTriangle` `liftDrag` |
 | `skills/second-nature/assets/feedback.js` | One vocabulary of feedback, three senses. | `createFeedback` `feedback` `rumble` |
 | `skills/second-nature/assets/fidget.js` | Things people pick up and play with. | `angularVelocity` `coastVelocity` `coastAngle` `restAngle` `attract` `unband` `runPitch` `arrayMove` `indexFromOffset` `shiftFor` `landingOffset` `spinnable` `detentSlider` `elastic` `popGrid` `swipeAction` `reorderable` |
 | `skills/second-nature/assets/micro.js` | The part of a micro-interaction that CSS cannot do. | `diffDigits` `rollDirection` `busyWindow` `busyGate` `pausableTimer` `tooltipDelay` `countState` `scrollTopVisible` `alternate` `announce` `replay` `highlightChange` `rollNumber` `copyButton` `asyncButton` `autosaveIndicator` `toast` `tooltipGroup` `easeTheme` `scrollTopButton` |
+| `skills/second-nature/assets/palettes.js` | Colours with jobs. | `ROLES` `AREAS` `labelOn` `readColours` `measure` `problems` `adapt` `flip` `themeFrom` `themeCSS` `range` `CHARACTERS` `categorical` `sequential` `diverging` `toHex` `toCSS` |
 | `skills/second-nature/assets/physics.js` | Zero-dependency motion physics for interfaces that behave like objects. | `springFromBounce` `springFromPhysical` `SPRINGS` `springAt` `settleTime` `springToCSS` `rubberband` `rubberbandClamp` `DECELERATION` `project` `decayAt` `nearest` `VelocityTracker` `prefersReducedMotion` `animate` `decay` `draggable` `projectedProgress` `adaptiveThreshold` `displayFilter` `JIGGLE` `jiggle` |
 | `skills/second-nature/assets/scroll.js` | Scrolling that stays native. | `fixedWindow` `prefixSums` `indexAt` `variableWindow` `SizeCache` `anchorShift` `revealOffset` `nearestIndex` `collapseProgress` `settleTarget` `pullDistance` `REFRESH_RATES` `nominalRate` `frameStats` `readScrollRecord` `virtualList` `snapCarousel` `collapsingHeader` `pullToRefresh` `rememberScroll` `frameMonitor` |
 | `skills/second-nature/assets/shapes.js` | Geometry generators that return SVG path data, point lists or CSS values. | `GOLDEN_ANGLE` `mulberry32` `pointsToPath` `smoothPath` `superformula` `polygon` `roundedPolygon` `star` `blob` `phyllotaxis` `hexGrid` `triGrid` `latticeHoles` `polarGrid` `truchet` `wave` `spiral` `jitteredGrid` `resample` `alignStart` `morph` `symmetry` `fit` `cssPolygon` |
 | `skills/second-nature/assets/squircle.js` | Continuous corners as SVG path data. | `continuousCornerPath` `superellipsePath` `matchCircularRadius` `concentricRadius` `applySquircle` |
 | `skills/second-nature/assets/tactile.js` | Controls people enjoy operating. | `snapTo` `detentsCrossed` `angleAt` `angleDelta` `sequenceMatcher` `KONAMI` `pressable` `dial` `scrubber` `holdToConfirm` `magnetic` `tilt` `secret` |
+| `skills/second-nature/assets/transitions.js` | Things that go from one state to another. | `flapSequence` `decodeFrame` `foldGeometry` `stackLayout` `wipeFrames` `themeWipe` `decodeText` `swapText` `collapseRemove` `sharedExpand` `drawLine` `foldPanel` `FLAPS` `splitFlap` `toastStack` |
 
 ## Stylesheets
 
@@ -64,11 +78,14 @@ Subpath entry points: `second-nature-design/color` · `second-nature-design/phys
 | --- | --- |
 | `skills/second-nature/assets/base.css` | The floor, plus a handful of primitives that show the rules at work. |
 | `skills/second-nature/assets/calendar.css` | The look of calendar.js. |
+| `skills/second-nature/assets/craft.css` | The look of the pieces in craft.js. |
 | `skills/second-nature/assets/keywords.css` | Attribute keywords. |
 | `skills/second-nature/assets/kit.css` | A component kit that extends base.css. |
 | `skills/second-nature/assets/micro.css` | Small state changes on ordinary controls. |
+| `skills/second-nature/assets/prose.css` | Long reading. |
 | `skills/second-nature/assets/scroll.css` | The look of scroll.js. |
 | `skills/second-nature/assets/tokens.css` | One scale for each thing, used everywhere. |
+| `skills/second-nature/assets/transitions.css` | The look of the pieces in transitions.js. |
 
 ## Scripts
 
@@ -77,15 +94,28 @@ Each runs with plain Node (`node <path> --help`) or through `sn`.
 | Script | What it is |
 | --- | --- |
 | `skills/second-nature/scripts/audit.mjs` | Find the tells a machine can find. |
+| `skills/second-nature/scripts/browser.mjs` | Runs a page in a Chromium-family browser already on this machine and measures it. |
+| `skills/second-nature/scripts/concept.mjs` | The part of a project that decides whether the result is typical. |
 | `skills/second-nature/scripts/direction.mjs` | List, show and deal aesthetic directions from assets/directions.json. |
+| `skills/second-nature/scripts/distinct.mjs` | How typical is this page? Opens it in a browser on this machine, looks for the choices that nearly every templated or generated page makes, and counts the ones it finds. |
 | `skills/second-nature/scripts/effort.mjs` | Put a number on how much a flow asks of a person, so two designs can be compared before either is built. |
 | `skills/second-nature/scripts/figma-audit.mjs` | Audit a Figma file offline, from JSON you exported yourself. |
 | `skills/second-nature/scripts/format.mjs` | Look up a design format (paper, card, poster, slide, social post, ad, store asset, video) in assets/formats.json, convert its size, and write a canvas at the exact size. |
+| `skills/second-nature/scripts/gate.mjs` | Decides which designs a person gets to see. |
 | `skills/second-nature/scripts/improve.mjs` | Find what makes an existing interface feel unfinished, and fix what is safe to fix. |
+| `skills/second-nature/scripts/learn.mjs` | What a project remembers about its own design work, and the few lessons worth carrying forward. |
+| `skills/second-nature/scripts/lock.mjs` | Once a design is chosen, writes down what was decided, and later says where a page has drifted. |
 | `skills/second-nature/scripts/mark.mjs` | Tools for building a logo, an app icon or an icon set. |
+| `skills/second-nature/scripts/page.mjs` | The shape of a page. |
 | `skills/second-nature/scripts/palette.mjs` | One colour in, a checked palette out. |
+| `skills/second-nature/scripts/palettes.mjs` | Checked palettes to start from, and tools that make any other palette work. |
+| `skills/second-nature/scripts/probe.mjs` | Runs inside a page (browser.mjs puts it there) and returns facts about what is drawn. |
+| `skills/second-nature/scripts/proof.mjs` | What a redesign changed, measured. |
 | `skills/second-nature/scripts/spring.mjs` | One spring, every platform's dialect. |
 | `skills/second-nature/scripts/tokens.mjs` | One colour in, design tokens out, in the format each platform reads. |
+| `skills/second-nature/scripts/type.mjs` | Openly licensed typefaces sorted by what they say, ready sets of two or three, and a check for tired ones. |
+| `skills/second-nature/scripts/typecheck.mjs` | Typecheck.mjs. |
+| `skills/second-nature/scripts/widen.mjs` | Gets ideas past the first one that comes to mind. |
 
 ## Data
 
@@ -99,6 +129,12 @@ Ready to fill and export. Gallery: `skills/second-nature/templates/index.html`. 
 
 | Template | Title |
 | --- | --- |
+| `skills/second-nature/templates/color/browse.html` | Second Nature: 240 palettes, drawn in use |
+| `skills/second-nature/templates/color/colour-plan.md` | Colour plan: [project] |
+| `skills/second-nature/templates/color/colour-spec.md` | Colour specification: [colour name] |
+| `skills/second-nature/templates/color/grade-plan.md` | Grade plan: [film, series or photo set] |
+| `skills/second-nature/templates/color/moodboard.html` | Moodboard · Second Nature |
+| `skills/second-nature/templates/color/range.html` | One palette, a whole range · Second Nature |
 | `skills/second-nature/templates/docs/brand-book-outline.md` | [Brand] brand guidelines |
 | `skills/second-nature/templates/docs/brief-brand.md` | Brand identity brief: [organisation or product] |
 | `skills/second-nature/templates/docs/brief-design.md` | Design brief: [project name] |
@@ -108,6 +144,7 @@ Ready to fill and export. Gallery: `skills/second-nature/templates/index.html`. 
 | `skills/second-nature/templates/docs/report-outline.md` | [Title that states the answer]: [subject] |
 | `skills/second-nature/templates/email/newsletter.html` | The Crossing · Issue 12 · Why the Holm boat goes first |
 | `skills/second-nature/templates/email/newsletter.txt` |  |
+| `skills/second-nature/templates/print/booklet.html` | Half an Hour of Dark · Booklet |
 | `skills/second-nature/templates/print/business-card.html` | Business card · Marrow Lane Bindery |
 | `skills/second-nature/templates/print/certificate.html` | Certificate · Northfield School of Conservation |
 | `skills/second-nature/templates/print/cv.html` | Mara Okonedo · CV |
@@ -126,6 +163,9 @@ Ready to fill and export. Gallery: `skills/second-nature/templates/index.html`. 
 | `skills/second-nature/templates/social/square-1080.html` | Square post · 1080 × 1080 |
 | `skills/second-nature/templates/social/story-1080x1920.html` | Story · 1080 × 1920 |
 | `skills/second-nature/templates/social/youtube-thumbnail.html` | YouTube thumbnail · 1280 × 720 or 3840 × 2160 |
+| `skills/second-nature/templates/type/browse.html` | Second Nature: 44 type sets, drawn in use |
+| `skills/second-nature/templates/type/expressive.html` | Second Nature: expressive type, move by move |
+| `skills/second-nature/templates/type/prose.html` | Long reading: one text, two settings |
 
 ## Reviewer agents
 
@@ -134,6 +174,7 @@ Read-only reviewers, each holding one lens. Native in Claude Code; generated for
 | Agent | Reviews |
 | --- | --- |
 | `accessibility-auditor` | Reviews whether everyone can perceive, operate and understand an interface: keyboard, screen reader semantics, contrast, target size, motion, text scaling, cognitive load and language. |
+| `design-judge` | Judges finished designs blind, from numbered screenshots, and decides which are good enough to show. |
 | `disclosure-architect` | Reviews what an interface shows first, what it reveals later, and whether people can find the rest. |
 | `evidence-checker` | Checks the claims in a design rationale, article, spec or critique against the research: which \"laws\" and numbers are solid, which are contested, misquoted or folklore. |
 | `feedback-tuner` | Reviews whether every action gets an immediate, proportionate answer: press states, motion, gestures, haptics, sound, loading and the small interactions that make a control satisfying. |
@@ -162,7 +203,7 @@ In Claude Code `/second-nature:<name>`; elsewhere the same skills by name.
 
 Start with `sn mcp` or `node mcp/server.mjs` (stdio, no dependencies). Tools:
 
-`palette` (Palette from one colour) · `contrast` (Contrast of one pair) · `tokens` (Design tokens) · `audit` (Audit code for design tells) · `improve` (Improve existing UI code) · `direction` (Aesthetic directions) · `effort` (Effort of a task) · `spring` (Spring for every platform) · `mark` (Logo and icon tools) · `skill_instructions` (Second Nature: how to work) · `library_index` (Library index) · `library_read` (Read a library file) · `library_search` (Search the library)
+`palette` (Palette from one colour) · `contrast` (Contrast of one pair) · `tokens` (Design tokens) · `audit` (Audit code for design tells) · `improve` (Improve existing UI code) · `direction` (Aesthetic directions) · `effort` (Effort of a task) · `spring` (Spring for every platform) · `mark` (Logo and icon tools) · `concept` (Questions, concepts and recast components) · `widen` (Ask past the first idea) · `gate` (May this be shown?) · `distinct` (How typical is this page?) · `palettes` (The palette library) · `type` (Typefaces and pairings) · `typecheck` (Typesetting faults) · `page` (Margins and lines for a format) · `skill_instructions` (Second Nature: how to work) · `library_index` (Library index) · `library_read` (Read a library file) · `library_search` (Search the library)
 
 ## Integrations
 
@@ -172,4 +213,4 @@ Start with `sn mcp` or `node mcp/server.mjs` (stdio, no dependencies). Tools:
 
 ## The reference library
 
-138 reference files under `skills/second-nature/references/`, including 568 graded principles. The map is `skills/second-nature/references/INDEX.md`; search it with `sn library <words>` and look up one principle with `sn principle <name>`. The entry point for agents is `skills/second-nature/SKILL.md`.
+156 reference files under `skills/second-nature/references/`, including 568 graded principles. The map is `skills/second-nature/references/INDEX.md`; search it with `sn library <words>` and look up one principle with `sn principle <name>`. The entry point for agents is `skills/second-nature/SKILL.md`.

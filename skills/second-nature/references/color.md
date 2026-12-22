@@ -25,9 +25,9 @@
 ## 1. The short version
 
 1. Work in **OKLCH**. Choose lightness first, hue second, chroma last.
-2. One **neutral** scale, faintly tinted toward the brand hue. It does about 90% of the surface.
-3. One **accent**. It means "you can act here" and nothing else.
-4. Three **status** hues (success, warning, danger) at the same lightness as the accent, used only when the status is present.
+2. One **neutral** scale, faintly tinted toward the brand hue. In a tool used all day it does about 90% of the surface. On a poster, a pack, a campaign or a landing page, colour may cover most of the surface instead (section 4, Proportion).
+3. One **action colour**. In an interface it means "you can act here" and nothing else.
+4. Three **status** hues (success, warning, danger) that differ from each other in lightness, never louder than the action they sit beside, used only when the status is present.
 5. Twelve steps per hue, each with a job. Components pick a step by its job.
 6. Check every text pair with numbers. `node scripts/palette.mjs "#yourcolour"` builds and checks all of it.
 
@@ -37,7 +37,7 @@ The red–yellow–blue wheel taught in most introductions describes mixing pain
 
 HSL, the model most tools still expose, is a geometric rearrangement of screen values. Its "lightness" is not what the eye sees: yellow and blue at the same HSL lightness differ enormously in brightness. A palette built by rotating HSL hue has steps that look uneven and text that passes contrast in one hue and fails in the next.
 
-**OKLCH** (Ottosson 2020) fixes this. `L` is perceived lightness, `C` is chroma (colourfulness), `H` is hue. Two colours with the same `L` look equally light whatever their hue, so contrast becomes predictable: fix the lightness and any hue can be swapped in.
+**OKLCH** (Ottosson 2020) fixes this. `L` is perceived lightness, `C` is chroma (colourfulness), `H` is hue. Two colours with the same `L` look equally light whatever their hue, or nearly so, and contrast becomes easier to predict: fix the lightness, swap the hue, then measure the pair.
 
 Two facts to keep in mind:
 
@@ -56,16 +56,37 @@ Fine detail is seen through lightness alone (see [psychology.md](psychology.md),
 ## 4. Building a palette, step by step
 
 1. **Start from the subject.** The colour comes from the product, its material, its place, its audience: not from a category habit (blue for software, green for health, purple for AI).
-2. **Pick the accent in OKLCH.** A lightness of 0.5–0.65 lets it carry a white label; chroma 0.12–0.22 is rich without glowing. Check it is displayable.
+2. **Pick the accent in OKLCH.** A lightness of 0.5–0.55 lets it carry a white label in any hue, and strong red, blue and purple hold one to about 0.57–0.6; chroma 0.12–0.22 is rich without glowing. Check it is displayable.
 3. **Tint the neutrals.** Greys with chroma 0.005–0.02 toward the accent's hue. A pure grey beside a colour looks faintly like its opposite (simultaneous contrast); a tinted grey looks neutral and makes the whole surface cohere.
 4. **Avoid pure black and pure white** for large surfaces and long text. Near-white (L ≈ 0.98–0.99) and near-black (L ≈ 0.15–0.2) leave room for something lighter or darker, and reduce glare.
-5. **Add status hues at matching lightness** (red ≈ 25°, amber ≈ 75°, green ≈ 150° in OKLCH), so none is louder than the accent.
+5. **Add status hues at different lightness** (red ≈ 27°, amber ≈ 80°, green ≈ 150° in OKLCH). Darkest for danger, lightest for warning, so they survive colour-vision deficiency (section 10). Keep them quieter than the action by area and form: a soft tint with step 11 text, a small icon, a thin edge. A working set is below.
 6. **Derive, do not invent.** Hover, pressed, subtle and border colours are steps on the same scale or `color-mix()` of two tokens.
 7. **Build dark separately** (section 9).
 8. **Check the pairs** (section 7).
-9. **Count.** A product surface that uses more than one accent, three status hues and one neutral family has too many colours. Illustration and charts are the place for more.
+9. **Count.** A working tool that uses more than one accent, three status hues and one neutral family has too many colours. Illustration, charts, posters, packs and campaigns are the place for more.
 
 **Proportion.** The interior designer's 60–30–10 (dominant, secondary, accent) has no research behind it, but it is a fair description of interfaces that feel calm: mostly neutral surface, some secondary tone, and an accent kept under about a tenth of the view. When the accent passes that, it stops signalling.
+
+That share is for tools used all day. A piece seen for seconds, or once, has a different job: to be noticed, felt and remembered (grade C).
+
+| Piece | Colour may cover | What still holds |
+| --- | --- | --- |
+| Tool, dashboard, settings, checkout | About a tenth; neutrals do the rest | One action colour, status only when present |
+| Reading page, documentation | Paper and ink; a strong opening is fine | Quiet ground behind the text |
+| Landing page, launch, portfolio | Whole sections or the whole first view | The action differs clearly from the ground it sits on |
+| Poster, cover, pack, campaign, title card | Most or all of it | One dominant colour, one clear lightness gap, readable type |
+
+When colour is the ground, the action cannot be that same colour. Give it the lightest or darkest value in the set, and check the pair. Ready sets with a job for each colour are in [palettes-quiet.md](color/palettes-quiet.md) and [palettes-loud.md](color/palettes-loud.md).
+
+**A status set that separates** (computed with `assets/color.js`; a starting point to tune):
+
+| Status | OKLCH | On white | Label on the solid |
+| --- | --- | --- | --- |
+| Danger | `oklch(0.50 0.18 27)` | 6.6 : 1 | White |
+| Success | `oklch(0.63 0.15 150)` | 3.3 : 1 | Near-black |
+| Warning | `oklch(0.82 0.16 80)` | 1.8 : 1, so add a dark outline | Near-black |
+
+In a simulation of green-weak vision, danger and success in this set sit nearly four times further apart than a red and a green that share one lightness.
 
 ## 5. The twelve-step scale
 
@@ -87,8 +108,9 @@ One scale per hue, each step with a fixed job (the model is Radix Colors; Materi
 | 12 | High-contrast text |
 
 - Step 11 reaches 4.5:1 on step 2 and step 12 reaches 7:1, in both appearances. `scale()` adjusts them until they do.
-- Because every hue shares the same lightness at each step, a component styled with "step 3 background, step 11 text" works in any colour.
+- Because the hues share a lightness at each step from 1 to 8, 11 and 12, a component styled with "step 3 background, step 11 text" works in any colour.
 - Light yellows, limes and sky blues are the exception: their solid step is light, takes a dark label, and needs a border to stand out from a light page.
+- Status solids (step 9) are the second exception: set them at different lightness on purpose (section 4).
 
 ## 6. Harmony: choosing a second hue
 
@@ -102,7 +124,9 @@ Compute hue angles in OKLCH, where equal angles are closer to equal perceived di
 | Split-complementary | One, plus the two beside its opposite | An accent with two quieter supports; easier to balance than a straight complement |
 | Triadic, tetradic | Three or four evenly spaced | Illustration and chart categories. Rarely chrome |
 
-Why great interfaces are nearly monochrome: hue is needed for meaning (error, success, selection, links). Every extra brand hue weakens those signals and multiplies the contrast pairs that must be checked. An accent pops out only while it is rare (the Von Restorff effect).
+Why most working interfaces are nearly monochrome: hue is needed for meaning (error, success, selection, links). Every extra brand hue weakens those signals and multiplies the contrast pairs that must be checked. An accent pops out only while it is rare: search is instant for a colour far from all its neighbours, and slows when the gap is small (Nagy & Sanchez 1990, grade A). That several accents cancel each other is reasoned from this (grade C).
+
+The argument is about tools. A poster, a pack, a campaign or a landing page carries few signals, so two or three strong hues can share it. Pick one to dominate, separate them in lightness, and vary their areas. How to join them is in [color/combining.md](color/combining.md).
 
 For chart categories, choose hues that also differ in lightness, so the series survive greyscale and colour-vision deficiency.
 
@@ -134,7 +158,7 @@ Also: contrast needs rise as type gets smaller and thinner. A hairline font at 1
 | Chromatic adaptation | The eye normalises to the surrounding white | Night modes and warm displays shift everything; tinted neutrals still read as neutral |
 | Purkinje shift | When the whole scene is dim (night driving, a dark cabin, a sign at night), reds darken and blue-greens brighten | Where the surroundings are dark, do not rely on red for brightness; a dark theme in a lit room does not trigger it |
 | Halation | Bright text on pure black blooms, worse with astigmatism | Off-white on near-black for long reading |
-| Chromostereopsis | Saturated red and blue appear at different depths and shimmer | Never place them against each other |
+| Chromostereopsis | Saturated red and blue appear at different depths and shimmer | Never set them touching at a similar lightness, or as text on each other. A light tomato on a dark cobalt is far enough apart for a shape or a large word |
 | Vibration | Two saturated hues of equal lightness flicker at their boundary | Separate them in lightness, or put a neutral between |
 
 ## 9. Dark is a second design
@@ -157,13 +181,28 @@ Also: contrast needs rise as type gets smaller and thinner. A hairline font at 1
 
 ## 11. What colour means
 
-Stated honestly: less than the folklore claims.
+Colour steers people in a few ways that are well measured, and in many popular ways that are not. This is the summary. The effects, their sizes and grades are in [color/influence.md](color/influence.md); each hue's links and conventions are in [color/hues.md](color/hues.md).
 
-- **Reasonably supported:** saturation and brightness drive arousal and pleasantness more than hue does (Valdez & Mehrabian 1994). Red draws attention and reads as warning in many contexts (Elliot & Maier). Blue is the most widely preferred hue across cultures (Palmer & Schloss 2010). A distinct colour gets noticed.
-- **Folklore:** fixed colour-to-emotion tables; "blue builds trust"; "red buttons convert better" (those tests measure contrast with the page, not redness).
-- **Cultural variation is real.** White is for mourning in parts of East Asia. Red means a rising price on Chinese stock tickers and a falling one on Western ones. Check the conventions of the people the product is for.
+**Safe to design on (grade A)**
+- One item in a colour far from its neighbours is found at once. A colour someone is looking for is boosted wherever it appears, so keep the action colour off decoration.
+- Saturated, bright colour raises arousal. Light goes with good and dark with bad, for patches and words. Never apply that to people.
+- Colour speeds recognition of things that have an expected colour, and natural colour helps pictures be remembered.
+- People in many countries share a loose map of what colours are associated with (132 articles, 64 countries, Jonauskaite & Mohr 2025). Each colour has several links, and context picks one. Whether seeing the colour makes people feel the emotion is still open.
 
-The reliable meanings are the ones a product teaches: this colour is interactive, this one is an error. Teach few, and never break them.
+**Useful, then test (grade B)**
+- Darker products look heavier and more durable, saturated ones look larger, and pale packs suggest healthier and less tasty food.
+- Red works on judgement in both directions: it raised auction bids and lowered negotiation offers (Bagchi & Cheema 2013).
+
+**Folklore (grade D)**
+- Fixed colour-to-emotion tables; "blue builds trust"; "red buttons convert better" (those tests measure contrast with the page, not redness); recognition "up 80%"; one colour that sells across categories. The longer list is in influence.md, section 13.
+- Blue as everyone's favourite. It leads in many industrial samples, and it does not hold everywhere: Himba adults in Namibia shared few preferences with British ones (Taylor, Clifford & Franklin 2013).
+
+**Conventions with force.** These are learned, and they beat association.
+- Safety and medical colours are set by law or standards and differ by country. Do not borrow them for decoration.
+- Red means a rising price on tickers in mainland China, Taiwan, Korea and Japan (Japan reported), and a falling one in the West and in Hong Kong. Name the roles "up" and "down", and add a sign or an arrow.
+- White is a traditional mourning colour in parts of East Asia. Practice moves: in Korea black has largely replaced it. Ask people there now.
+
+The most reliable meanings in a product are the ones it teaches: this colour is interactive, this one is an error. Teach few, keep words beside them, and never break them.
 
 ## 12. CSS you can rely on
 
@@ -192,12 +231,14 @@ The reliable meanings are the ones a product teaches: this colour is interactive
 ## 13. Checks
 
 - [ ] The hierarchy works in greyscale
-- [ ] One accent; it appears only on things that act or are selected
+- [ ] The share of colour suits the piece: mostly neutral for a tool used all day, as much as it needs for a poster, pack, campaign or landing page
+- [ ] In an interface, one action colour; it appears only on things that act or are selected
 - [ ] Neutrals are tinted; no large pure black or pure white
 - [ ] Every text pair meets 4.5:1 (3:1 if large) in both appearances; interface edges meet 3:1
 - [ ] Nothing is communicated by colour alone
 - [ ] Dark was designed, not inverted: lighter elevation, quieter accents
-- [ ] Status colours share a lightness and appear only with a status
-- [ ] No saturated pair of equal lightness touching; no red against blue
+- [ ] Status colours differ in lightness, are no louder than the action beside them, and appear only with a status
+- [ ] Meanings were checked against influence.md and the conventions of each market, not a colour-emotion table
+- [ ] No saturated pair of equal lightness touching; red and blue at least 0.25 apart in lightness wherever they meet (suggestion)
 - [ ] Derived colours come from tokens with `color-mix()` or relative colour, not new hex values
 - [ ] Checked under a colour-vision simulation and with increased contrast

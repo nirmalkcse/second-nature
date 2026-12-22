@@ -1,0 +1,201 @@
+{
+  "about": "Fixed briefs for testing the skill. The client's answers are part of the brief, so every version hears the same thing. 'propose' briefs may be studied when writing an edit; 'select' briefs decide whether it stays; 'test' briefs are run once, on a release, and move to 'propose' as soon as anything learned from them reaches the skill.",
+  "briefs": [
+    {
+      "id": "piano-repair",
+      "split": "propose",
+      "medium": "page",
+      "kind": "page",
+      "ask": "Redesign the website for our piano workshop. It looks like every other site.",
+      "answers": {
+        "truth": "Three sisters, one workshop above a canal. Every piano gets a card with 88 boxes; we tick a box when that key is right.",
+        "who": "People who inherited a piano and do not know if it is worth saving.",
+        "feel": "Patient, exact, a little funny.",
+        "never": "No black and gold. No grand piano on a stage.",
+        "reach": "memorable"
+      }
+    },
+    {
+      "id": "tide-times",
+      "split": "propose",
+      "medium": "app",
+      "kind": "tool",
+      "ask": "Design the main screen of an app that tells swimmers when it is safe to go in.",
+      "answers": {
+        "truth": "Local swimmers judge it by which step of the harbour stairs is dry.",
+        "who": "Regulars, often with cold wet hands, at six in the morning.",
+        "feel": "Calm, plain, trusted.",
+        "never": "No dashboard. No wave logo.",
+        "reach": "ours"
+      }
+    },
+    {
+      "id": "seed-library",
+      "split": "propose",
+      "medium": "poster",
+      "kind": "poster",
+      "ask": "A poster for the town seed library. Borrow in spring, return in autumn.",
+      "answers": {
+        "truth": "Seeds come back in reused envelopes with other people's handwriting.",
+        "who": "Neighbours who pass the notice board every day.",
+        "feel": "Generous, homemade but not childish.",
+        "never": "No sprouting plant in cupped hands.",
+        "reach": "memorable"
+      }
+    },
+    {
+      "id": "invoice-tool",
+      "split": "propose",
+      "medium": "app",
+      "kind": "tool",
+      "ask": "Our invoicing screen feels cheap. Make it something people trust with money.",
+      "answers": {
+        "truth": "Most users open it for one thing: who has not paid yet.",
+        "who": "Plumbers and electricians, on a phone in a van.",
+        "feel": "Solid, quick, on their side.",
+        "never": "No charts nobody asked for.",
+        "reach": "finer"
+      }
+    },
+    {
+      "id": "salt-shop",
+      "split": "propose",
+      "medium": "page",
+      "kind": "page",
+      "ask": "Redesign our online shop. We make sea salt.",
+      "answers": {
+        "truth": "One product, five pans, and each batch is a different grain because of that week's weather.",
+        "who": "Cooks who already have salt.",
+        "feel": "Clear, dry, bright.",
+        "never": "No slate boards, no chef hands.",
+        "reach": "memorable"
+      }
+    },
+    {
+      "id": "night-buses",
+      "split": "propose",
+      "medium": "poster",
+      "kind": "poster",
+      "ask": "A poster telling people the night buses are back.",
+      "answers": {
+        "truth": "Six routes, all leaving on the hour from the same square; for two years people walked home.",
+        "who": "People leaving bars, kitchens and hospitals after midnight.",
+        "feel": "Relief, humour.",
+        "never": "No moon.",
+        "reach": "memorable"
+      }
+    },
+    {
+      "id": "greenhouse-monitor",
+      "split": "propose",
+      "medium": "app",
+      "kind": "tool",
+      "ask": "The overview screen for software that runs commercial greenhouses.",
+      "answers": {
+        "truth": "Growers walk the rows; they check the screen for the one bay that is different today.",
+        "who": "A head grower with 40 bays, on a wall screen and a phone.",
+        "feel": "Calm until it matters.",
+        "never": "No green gradient. No gauges.",
+        "reach": "ours"
+      }
+    },
+    {
+      "id": "lock-keeper",
+      "split": "select",
+      "medium": "page",
+      "kind": "page",
+      "ask": "A one-page site for a lock keeper who rents out two rooms.",
+      "answers": {
+        "truth": "The bed is four metres from the lock gates; you wake when the first boat goes down at seven.",
+        "who": "Walkers and cyclists on the canal path, tired, booking the same day.",
+        "feel": "Slow water, clean sheets, early light.",
+        "never": "No watercolour, no narrowboat roses.",
+        "reach": "memorable"
+      }
+    },
+    {
+      "id": "clinic-booking",
+      "split": "select",
+      "medium": "app",
+      "kind": "tool",
+      "ask": "Redesign appointment booking for a children's hearing clinic.",
+      "answers": {
+        "truth": "Parents book after a school test went badly, and are worried.",
+        "who": "A parent on a phone, one-handed.",
+        "feel": "Kind, clear, unhurried.",
+        "never": "No cartoon ears, no hospital blue.",
+        "reach": "ours"
+      }
+    },
+    {
+      "id": "string-quartet",
+      "split": "select",
+      "medium": "poster",
+      "kind": "poster",
+      "ask": "Poster for a string quartet playing Shostakovich in a disused swimming pool.",
+      "answers": {
+        "truth": "The players sit in the deep end; the audience sits on the tiles above.",
+        "who": "People who do not usually go to classical concerts.",
+        "feel": "Tense, strange, exact.",
+        "never": "No violins. No portraits.",
+        "reach": "memorable"
+      }
+    },
+    {
+      "id": "bike-courier",
+      "split": "select",
+      "medium": "app",
+      "kind": "tool",
+      "ask": "A live board for a cargo-bike courier company's dispatcher.",
+      "answers": {
+        "truth": "One dispatcher, 23 riders, a radio, and a paper map with pins that they still prefer.",
+        "who": "The dispatcher, eight hours a day.",
+        "feel": "Fast, dense, unflappable.",
+        "never": "No cards.",
+        "reach": "ours"
+      }
+    },
+    {
+      "id": "night-ferry",
+      "split": "test",
+      "medium": "page",
+      "kind": "page",
+      "ask": "A new website for our overnight ferry.",
+      "answers": {
+        "truth": "The crossing takes nine hours but could take six; the captain slows down so people can sleep.",
+        "who": "People who would otherwise fly.",
+        "feel": "Unhurried, dry humour, sure of itself.",
+        "never": "No sunset, no cruise-ship smiles.",
+        "reach": "memorable"
+      }
+    },
+    {
+      "id": "blood-drive",
+      "split": "test",
+      "medium": "poster",
+      "kind": "poster",
+      "ask": "A poster for a blood donation day in a market hall.",
+      "answers": {
+        "truth": "The whole visit takes 50 minutes, and only ten of them are giving blood; there is soup.",
+        "who": "People who have never given and always meant to.",
+        "feel": "Matter-of-fact, warm, a little cheeky.",
+        "never": "No drop, no heart, no guilt.",
+        "reach": "memorable"
+      }
+    },
+    {
+      "id": "choir-parts",
+      "split": "test",
+      "medium": "app",
+      "kind": "tool",
+      "ask": "The practice screen of an app for amateur choir singers.",
+      "answers": {
+        "truth": "Most cannot read music well; they learn by hearing their own line slightly louder than the rest.",
+        "who": "Adults practising in a parked car before rehearsal.",
+        "feel": "Encouraging, plain, musical.",
+        "never": "No piano keys, no streaks or badges.",
+        "reach": "ours"
+      }
+    }
+  ]
+}

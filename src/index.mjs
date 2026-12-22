@@ -12,7 +12,7 @@
  *
  * Every function that takes a colour accepts #rgb, #rrggbb, "oklch(L C H)", white, black or an
  * { l, c, h } object. Problems the caller can fix throw SecondNatureError with a stable `code`
- * and a `hint`. Browser modules (tactile, fidget, micro, physics, feedback, calendar, scroll, color,
+ * and a `hint`. Browser modules (tactile, fidget, micro, physics, feedback, calendar, scroll, craft, transitions, color,
  * shapes, squircle) are subpaths: 'second-nature-design/tactile' and so on, and the stylesheets are
  * 'second-nature-design/tokens.css' and friends.
  *
@@ -30,6 +30,22 @@ export const version = packageVersion();
 
 /* ── colour ─────────────────────────────────────────────────────────────── */
 export { palette, scale, contrast, apca, checkContrast, level as contrastLevel, onColor, ensureContrast, harmony, hex, SCHEMES, readColour as parseColour, color } from './colour.mjs';
+
+/* ── concepts, the gate, proof ──────────────────────────────────────────── */
+import * as conceptScript from '../skills/second-nature/scripts/concept.mjs';
+import * as widenScript from '../skills/second-nature/scripts/widen.mjs';
+import * as palettesScript from '../skills/second-nature/scripts/palettes.mjs';
+import * as palettesModule from '../skills/second-nature/assets/palettes.js';
+export { measure as measurePage } from '../skills/second-nature/scripts/browser.mjs';
+export { distinct } from '../skills/second-nature/scripts/distinct.mjs';
+export { gate, settle } from '../skills/second-nature/scripts/gate.mjs';
+export { proof } from '../skills/second-nature/scripts/proof.mjs';
+/** Questions, the typical version, dealt concepts, component recasts and the board to choose from. */
+export const concepts = Object.freeze({ questions: conceptScript.questions, typical: conceptScript.typical, deal: conceptScript.deal, recast: conceptScript.recast, board: conceptScript.board });
+/** Ideas past the first: the wording to ask with, the draw, and the worn looks it drops. */
+export const widen = Object.freeze({ prompt: widenScript.prompt, draw: widenScript.draw, worn: widenScript.WORN });
+/** The palette library and the tools that make any palette usable. */
+export const palettes = Object.freeze({ find: palettesScript.find, get: palettesScript.get, recipe: palettesScript.recipe, adapt: palettesModule.adapt, readColours: palettesModule.readColours, theme: palettesModule.themeFrom, css: palettesModule.themeCSS, range: palettesModule.range, categorical: palettesModule.categorical, sequential: palettesModule.sequential, diverging: palettesModule.diverging });
 
 /* ── tokens ─────────────────────────────────────────────────────────────── */
 import * as tokenScript from '../skills/second-nature/scripts/tokens.mjs';

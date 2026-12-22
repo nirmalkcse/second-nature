@@ -173,6 +173,7 @@ For any platform: one idea, one focal shape, a silhouette that differs from the 
 - **Clear space:** a margin on all sides, usually the height of a letter or half the symbol's height, that nothing enters.
 - **Minimum sizes** for screen and print, per lockup. Below them, switch to the simpler one.
 - **Responsive marks:** a ladder from full lockup to symbol to simplest glyph, chosen by available space.
+- **Elastic marks:** a mark may change shape with its space if its relationships stay fixed: the same stroke, corner and spacing while a bar, frame or gap grows. Write down which parts may stretch and the limits. The letters never do.
 - **Colour versions:** full colour, one-colour dark, one-colour light, and which backgrounds each may sit on.
 - **Misuse:** the few things not to do (stretch, recolour, add effects, crowd).
 - **Motion:** one signature behaviour for how the mark appears, with a duration, an easing and an origin; a still version under reduced motion.

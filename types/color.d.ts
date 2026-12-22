@@ -77,3 +77,25 @@ export function palette(options?: { accent?: Colour; neutralChroma?: number; sta
 
 /** The palette as custom properties using light-dark(), ready to paste into :root. */
 export function paletteToCSS(result: PaletteResult, options?: { prefix?: string }): string;
+
+/**
+ * How different two colours look: straight-line distance in OKLab, times 100. About 2 is just
+ * noticeable side by side; under 10 two chart series are easy to confuse; 20 and over is clearly
+ * another colour.
+ */
+export function difference(a: Colour, b: Colour): number;
+
+/** The colour as seen with a full colour-vision deficiency: 'protan', 'deutan', 'tritan', or 'grey' for none at all. */
+export function simulate(color: Colour, type?: 'protan' | 'deutan' | 'tritan' | 'grey'): OKLCH;
+
+/** The smallest difference between two colours across normal, protan, deutan and tritan vision. */
+export function worstDifference(a: Colour, b: Colour): number;
+
+/** Mix two colours in OKLab. `t` 0 gives the first, 1 the second. */
+export function mix(a: Colour, b: Colour, t?: number): OKLCH;
+
+/**
+ * A gradient that stays colourful in the middle: hex stops, a CSS gradient with a hex fallback, and how
+ * much chroma a plain RGB mix would lose at its worst point (0 to 1; over 0.4 looks grey).
+ */
+export function gradient(from: Colour, to: Colour, options?: { steps?: number; path?: 'shorter' | 'longer'; via?: Colour }): { stops: string[]; css: string; muddy: number };

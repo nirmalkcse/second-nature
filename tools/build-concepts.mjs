@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+/**
+ * Build the concept round from tools/concepts.src.mjs.
+ *
+ *   node tools/build-concepts.mjs            write assets/concepts.json and references/recasts.md
+ *   node tools/build-concepts.mjs --draft    the same, while a named function is still being written
+ *   node tools/build-concepts.mjs --check    exit 1 if either is out of date or the source breaks a rule
+ *
+ * Rules: ids are unique · every axis offers at least six values · every colour strategy names real palette
+ * themes · every recast that names code names a function that ships · twelve typical choices per medium.
+ */
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { QUESTIONS, TYPICAL, AXES, MECHANISMS, RECASTS, CONFLICTS, MEDIA } from './concepts.src.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SKILL = join(root, 'skills', 'second-nature');
+const errors = [];
+const rows = (text, keys, where) => text.trim().split('\n').map((line) => {
+  const cells = line.split('|').map((s) => s.trim());
+  if (cells.length !== keys.length) errors.push(`${where}: ${cells.length} cells, expected ${keys.length}: ${line}`);
+  return Object.fromEntries(keys.map((k, i) => [k, cells[i]]));
+});
+const unique = (list, where) => { const seen = new Set(); for (const { id } of list) { if (seen.has(id)) errors.push(`${where}: "${id}" twice`); seen.add(id); } };
+
+const axes = { structure: {} };
+for (const [k, v] of Object.entries(AXES.structure)) axes.structure[k] = rows(v, ['id', 'name', 'how', 'suits'], `structure.${k}`);
+axes.type = rows(AXES.type, ['id', 'name', 'how'], 'type');
+axes.colour = rows(AXES.colour, ['id', 'name', 'how', 'themes'], 'colour').map((r) => ({ ...r, themes: r.themes.split(/\s+/) }));
+axes.image = rows(AXES.image, ['id', 'name', 'how'], 'image');
+axes.rhythm = rows(AXES.rhythm, ['id', 'name', 'how'], 'rhythm');
+const mechanisms = rows(MECHANISMS, ['id', 'how', 'carries', 'found'], 'mechanisms');
+for (const [k, v] of [...Object.entries(axes.structure), ['type', axes.type], ['colour', axes.colour], ['image', axes.image], ['rhythm', axes.rhythm], ['mechanism', mechanisms]]) {
+  unique(v, k);
+  if (v.length < 6) errors.push(`${k}: only ${v.length} values`);
+}
+
+const themes = new Set(JSON.parse(readFileSync(join(SKILL, 'assets', 'palettes.json'), 'utf8')).themes.map((t) => t.id));
+for (const c of axes.colour) for (const t of c.themes) if (!themes.has(t)) errors.push(`colour.${c.id}: no palette theme "${t}"`);
+for (const [k, v] of Object.entries(TYPICAL)) if (v.length !== 12) errors.push(`typical.${k}: ${v.length} choices, expected 12`);
+for (const [k, m] of Object.entries(MEDIA)) if (!TYPICAL[m.typical] || !axes.structure[m.structure]) errors.push(`media.${k} points nowhere`);
+
+const code = new Map();
+for (const f of readdirSync(join(SKILL, 'assets')).filter((f) => f.endsWith('.js'))) {
+  for (const m of readFileSync(join(SKILL, 'assets', f), 'utf8').matchAll(/^export (?:async )?function (\w+)/gm)) code.set(m[1], f);
+}
+const recasts = RECASTS.map((r) => ({ ...r, forms: rows(r.forms, ['name', 'how', 'when', 'code'], `recast.${r.id}`).map(({ code: c, ...f }) => {
+  if (c === '-') return f;
+  if (!code.has(c) && !process.argv.includes('--draft')) errors.push(`recast.${r.id} / ${f.name}: no function "${c}" in assets`);
+  return { ...f, code: c, file: code.get(c) };
+}) }));
+unique(recasts, 'recasts');
+for (const r of recasts) if (r.forms.length < 3) errors.push(`recast.${r.id}: only ${r.forms.length} forms`);
+
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+
+const line = (v) => JSON.stringify(v);
+const list = (v) => `[\n${v.map((x) => `  ${line(x)}`).join(',\n')}\n]`;
+const json = `{
+"version": 1,
+"about": "The concept round: questions, the typical version of each medium, axes a concept is dealt from, mechanisms, and structurally different forms of common components. Built by tools/build-concepts.mjs; read it through scripts/concept.mjs.",
+"media": ${line(MEDIA)},
+"questions": ${list(QUESTIONS)},
+"typical": ${line(TYPICAL)},
+"axes": {
+"structure": {${Object.entries(axes.structure).map(([k, v]) => `"${k}": ${list(v)}`).join(',\n')}},
+${['type', 'colour', 'image', 'rhythm'].map((k) => `"${k}": ${list(axes[k])}`).join(',\n')}
+},
+"mechanisms": ${list(mechanisms)},
+"conflicts": ${line(CONFLICTS)},
+"recasts": ${list(recasts)}
+}
+`;
+JSON.parse(json);
+
+const total = recasts.reduce((n, r) => n + r.forms.length, 0);
+const md = [
+  '# Recasts',
+  '',
+  `*${recasts.length} common components, each with the version everybody ships and ${total} structurally different forms to choose from.*`,
+  '',
+  'A recast changes what the component **is**, not how it is decorated: a price list becomes a ruler you slide, a progress bar becomes the thing being made. Use it on the one or two components that carry the idea, and keep the rest quiet and conventional.',
+  '',
+  'Generated by `node tools/build-concepts.mjs` from `tools/concepts.src.mjs`. One component at a time: `node scripts/concept.mjs recast pricing`. The method around it: [signature](signature.md).',
+  '',
+  '## Contents',
+  '',
+  '1. How to choose',
+  ...recasts.map((r, i) => `${i + 2}. ${r.name}`),
+  '',
+  '## 1. How to choose',
+  '',
+  '- **Start from the job line.** If a form does the job worse than the typical one, it is decoration: drop it.',
+  '- **Keep what the "keep" line says.** It names what people rely on, whatever the shape.',
+  '- **Prefer the form your subject already owns.** A tailor has a tape measure; a print shop has a proof sheet; a ferry has a timetable.',
+  '- **One recast is memorable, two are a character, four are a theme park.** In a tool used all day, one at most, and never on the action people repeat.',
+  '- **Learned in one try, or cut.** No instructions, a keyboard path, and it works with motion turned off.',
+  '- *Helps:* names a function that ships in `assets/`; the form works without it unless it says otherwise.',
+  '',
+  ...recasts.flatMap((r, i) => [
+    `## ${i + 2}. ${r.name}`,
+    '',
+    `**Job:** ${r.job} **Typical:** ${r.typical} **Keep:** ${r.keep}`,
+    '',
+    ...r.forms.map((f) => `- **${f.name}.** ${f.how}. *When:* ${f.when}.${f.code ? ` *Helps:* \`${f.code}\` (\`${f.file}\`).` : ''}`),
+    '',
+  ]),
+  '## Checks',
+  '',
+  '- [ ] The job is done at least as fast as by the typical version',
+  '- [ ] What people rely on is still there',
+  '- [ ] The form comes from this subject, not from this list alone',
+  '- [ ] Keyboard, screen reader, touch and reduced motion all work',
+  '- [ ] No more than two recasts on the page',
+  '',
+].join('\n');
+
+const outputs = [[join(SKILL, 'assets', 'concepts.json'), json], [join(SKILL, 'references', 'recasts.md'), md]];
+let stale = 0;
+for (const [file, text] of outputs) {
+  const same = existsSync(file) && readFileSync(file, 'utf8').replace(/\r\n/g, '\n') === text;
+  if (process.argv.includes('--check')) { if (!same) { stale++; console.error(`out of date: ${file.slice(root.length + 1)}`); } }
+  else if (!same) { writeFileSync(file, text); console.log(`wrote ${file.slice(root.length + 1)}`); }
+}
+console.log(`${QUESTIONS.length} questions, ${Object.keys(TYPICAL).length} typical versions, ${Object.values(axes.structure).flat().length} structures, ${mechanisms.length} mechanisms, ${recasts.length} components with ${total} forms.`);
+if (stale) process.exit(1);

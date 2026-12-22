@@ -8,6 +8,6 @@ Second Nature is a design skill: interfaces on any platform, plus visual identit
 - For depth on one topic, call `library_index`, then `library_read` with one file. Read only what the task needs.
 - Measure instead of guessing: `palette` and `contrast` for colour, `tokens` for design tokens, `spring` for motion, `effort` for task cost, `direction` for an aesthetic starting point, `audit` for code, `mark` for logos and icons.
 - Commands: `/second-nature:audit`, `:critique`, `:direction`, `:effort`, `:flow`, `:palette`.
-- Reviewers (sub-agents, read-only): `@simplicity-editor`, `@disclosure-architect`, `@model-mapper`, `@flow-guide`, `@feedback-tuner`, `@visual-critic`, `@originality-critic`, `@accessibility-auditor`, `@performance-profiler`, `@evidence-checker`.
+- Reviewers (sub-agents, read-only): `@simplicity-editor`, `@disclosure-architect`, `@model-mapper`, `@flow-guide`, `@feedback-tuner`, `@visual-critic`, `@originality-critic`, `@accessibility-auditor`, `@performance-profiler`, `@evidence-checker`, `@design-judge`.
 
 Match the effort to the request: a one-line fix needs one rule, not a redesign. Keep the project's own brand and conventions; apply the rules inside them.

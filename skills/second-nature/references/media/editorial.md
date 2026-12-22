@@ -56,11 +56,16 @@ Worked example, 6 × 9 in page (2:3): inner 0.667 in, top 1 in, outer 1.333 in, 
 | Approach | Margins | Choose for |
 | --- | --- | --- |
 | Classical canon (ninths) | Generous; text block 44% of the page area | Fine editions, poetry, books meant to feel unhurried |
+| Canon for ISO pages | Inner and top one-ninth of the width, outer and foot two-ninths of the width. On A4: 23.3 and 46.7 mm, block 140 × 227 mm, near 1 : 1.62 (computed) | A4 and A5, where the ninths canon only repeats the page's own shape |
+| Canon in twelfths | The same construction with 12 instead of 9; block 56% of the page (computed) | The classical look with more text per page |
+| Side-note book | One wide margin, outer or inner, for notes, captions and small pictures; the text block narrow | Textbooks, guides, annotated editions |
+| Constant left | The same margins on left and right pages | Reports read mostly as PDF; allow for the binding on both sides |
 | Modern trade book | Inner smallest after allowing for the binding, outer and bottom larger than top (convention) | Paperbacks where paper cost and page count matter |
 | Magazine and report | Even outer margins of 12–20 mm, gutter widened for binding (convention) | Grids with many columns and bleeding images |
 | Minimum for the binding | Gutter by page count (section 7) | A floor, never the design |
 
 - **Evidence grade C:** the canons are constructions from historical practice with no reading-speed evidence behind them. Their value is a proportion that relates text block and page; the golden ratio adds no special power ([../layout.md](../layout.md), section 6).
+- **Relate the block to the page on purpose:** the same shape, or clearly another one, never nearly the same (after Bringhurst, chapter 8). For poems let the longest usual line set the block, not the prose measure.
 - **The gutter must grow with thickness:** a perfect-bound book swallows its inner margin as page count rises (section 7).
 - **Bottom larger than top** keeps the text block above the optical centre; equal margins make the block look low (convention).
 
@@ -78,6 +83,7 @@ A grid is the set of decisions every page shares: margins, columns, gutters, row
 
 - **More columns give more layouts:** a 12-column grid makes 1, 2, 3, 4 and 6 column arrangements; a 5-column grid gives a wide main column plus a narrow side column for captions and notes (convention).
 - **Lock the baseline grid across facing pages,** so lines back up through thin paper and align across the spread (convention). Headings and captions take whole multiples of the baseline or a half-step.
+- **Set a hang line:** one height where text or pictures start on every page, so a sequence feels steady while the contents vary.
 - **Gutter at least one line space,** so columns read as separate (convention).
 - **Break the grid once per spread at most;** a deliberate break draws the eye, several look careless (convention; [../layout.md](../layout.md), section 3).
 
@@ -87,16 +93,17 @@ A grid is the set of decisions every page shares: margins, columns, gutters, row
 
 | Setting | Print value | Why |
 | --- | --- | --- |
-| Body size | 10–12 pt; 9–10 pt in dense magazines and newspapers | Butterick, *Practical Typography*; smaller sizes only with a face built for them |
+| Body size | Choose by x-height, not points: 9–10 pt for a large x-height, 11–12 pt for a small one; 12 pt or more for clear print (section 14) | Butterick gives 10–12, Lupton 9–11 (p. 37). They differ because faces do: print a line of each candidate |
 | Leading | 120–145% of the point size | Butterick; longer lines need more |
-| Measure | 45–90 characters per line (Butterick); about 66 the classic book measure (Bringhurst) | Short lines break phrases; long lines lose the next line |
-| Paragraphs | First-line indent 1–4 times the point size, or 4–10 pt space; not both | Butterick. Books indent; reports often space |
+| Measure | 45–75 characters per line, about 66 for a book; 40–50 in several columns (Bringhurst §2.1.2) | Butterick allows 90. Keep that for notes and reference matter with generous leading |
+| Paragraphs | First-line indent of 1–2 em, or a space of half a line; not both. The first after a heading is flush | Bringhurst §2.3; Butterick allows 1–4 em. Books indent; reports often space |
 | Alignment | Justified only with hyphenation on; ragged right otherwise | Justified text without hyphenation opens rivers (Butterick) |
-| Small caps, caps | Track caps and small caps +5–12% | Butterick |
+| Small caps, caps | Track caps and small caps +5–10% in text | Bringhurst §2.1.6; Butterick allows 12% |
 | Figures | Old-style proportional in running text; lining tabular in tables | [../typography.md](../typography.md), section 9 |
 
-- **No widows or orphans:** no single line of a paragraph alone at the top or bottom of a column, and no single short word as a paragraph's last line. Fix by rewriting or by tracking within a few units, never by squeezing a whole paragraph (convention).
-- **Hyphenation limits:** no more than two or three hyphens in a row, none in proper names, at least two or three letters each side of the break (convention).
+- **No widows:** the last line of a paragraph never starts a page or column. An orphan, a first line left at the foot, is a small fault you may accept (Bringhurst §2.4.8). A paragraph never ends on half a word or one word under four letters.
+- **Mend a page by running earlier facing pages one line long or short, together,** or by rewriting. Never stretch the leading of one page or track a paragraph visibly (Bringhurst §2.4.9, §8.8.3).
+- **Hyphenation limits:** at least two letters kept and three carried over, no more than three hyphenated lines in a row, no broken names, and no word broken across a page turn (Bringhurst §2.4). Paragraphs, notes, quotations and figures in detail: [../type/setting.md](../type/setting.md).
 - **Use text cuts for text and display cuts for headlines** where the family has optical sizes; a display cut at 9 pt loses its hairlines on uncoated paper.
 - **Check the text colour,** the even grey of a page at arm's length, on a printed proof: uncoated stock makes type look heavier, and newsprint more so.
 
@@ -104,13 +111,13 @@ A grid is the set of decisions every page shares: margins, columns, gutters, row
 
 | Element | Convention | Why |
 | --- | --- | --- |
-| Folio (page number) | Outer edge, top or bottom, where a thumb flicking pages sees it | Placed at the gutter it cannot be found while flicking (convention) |
+| Folio (page number) | Outer edge, top or bottom, where a thumb flicking pages sees it | Placed at the gutter it cannot be found while flicking (convention). Set it near the text size and near the block, not tiny in a corner |
 | Blind folio | No number on chapter openers, full-page images and blank pages; they still count | Keeps openers clean (convention) |
-| Running head | Book: title on the verso (left), chapter on the recto (right). Report: section name | Tells the reader where they are when the book falls open (convention) |
+| Running head | Book: title on the verso (left), chapter on the recto (right). Report: section name | Tells the reader where they are when the book falls open (convention). Leave it out where nobody needs it: a novel, a short report |
 | Contents | Every heading level a reader would look up, with page numbers; one page if it can be | The map of the whole |
 | Numbered headings | For any report over about 10 pages | Lets people cite "section 4.2" in a meeting (practice in [documents.md](documents.md)) |
 | Section markers | Colour bars or tabs on the fore-edge in reports and manuals | Visible on the closed book's edge (convention) |
-| Index | For any reference work over about 100 pages | Contents list the order; the index finds a topic (convention) |
+| Index | For any reference work over about 100 pages | Contents list the order; the index finds a topic (convention). Set it small, ragged, in two or more columns; indent turnovers deeper than sub-entries |
 
 ## 7. Books
 
@@ -137,6 +144,7 @@ A cover is read twice: as a thumbnail on a retailer's page, and as an object in 
 
 - **Structure:** cover, contents, front-of-book (short regular items), the well (features), back-of-book (regular columns, listings). Readers learn the order; keep it from issue to issue (convention).
 - **Furniture:** folios, section tags, running heads, headline, deck (standfirst), byline, drop cap, pull quotes, captions, credits. One style sheet for all of them, applied without exceptions.
+- **Drop cap:** it stands on a baseline and its top meets the capitals of the first line; follow it with a few words in small capitals. One per article ([../type/setting.md](../type/setting.md), section 8).
 - **Pacing:** alternate dense text spreads with image-led ones, and give features an opening spread (convention).
 - **Captions sit next to their image** and say something the image cannot; most readers read captions before body text (convention).
 - **Cover:** the masthead in the top third (that is what shows on a newsstand rack), one image, cover lines that sell specific stories (convention).
@@ -215,7 +223,7 @@ Imposition arranges pages on the press sheet so that, after folding and trimming
 | US magazine trim | about 8 × 10.875 or 8.375 × 10.875 in | (convention, varies by title) |
 | Broadsheet / Berliner / tabloid | 597 × 749 / 315 × 470 / 280 × 430 mm | Wikipedia, "Newspaper format" |
 | Van de Graaf margins, 2:3 page | inner 1/9 W, outer 2/9 W, top 1/9 H, bottom 2/9 H | Wikipedia, "Canons of page construction" |
-| Body text in print | 10–12 pt, leading 120–145%, 45–90 characters | Butterick |
+| Body text in print | 9–12 pt by x-height, leading 120–145%, 45–75 characters | Butterick; Lupton; Bringhurst |
 | Clear print / large print | 12 pt min, 14 preferred / 16–18 pt | UKAAF |
 
 **Sources.** Van de Graaf (1946), Rosarivo (1947) and Tschichold, *The Form of the Book*, via Wikipedia; Müller-Brockmann, *Grid Systems in Graphic Design* (1981); Butterick, *Practical Typography*; Bringhurst, *The Elements of Typographic Style*; Chicago Manual of Style, 17th and 18th eds. (front matter); Amazon KDP help; Wikipedia on newspaper format, spines and imposition; ICC profile registry; ESMA on ESEF; Minto, *The Pyramid Principle* (1987); UKAAF clear print guidance; ISO 14289-1:2014.
@@ -225,9 +233,9 @@ Imposition arranges pages on the press sheet so that, after folding and trimming
 - [ ] The format, grid and type size were chosen for the reading mode in section 1.
 - [ ] Margins relate to the page (a canon or a stated ratio), with the bottom larger than the top.
 - [ ] The gutter meets the binding minimum for the page count, plus room to read.
-- [ ] Body text is 10–12 pt (9–10 pt only in dense formats), leading 120–145%, measure 45–90 characters.
+- [ ] Body text is 9–12 pt, chosen by x-height on a printed line, leading 120–145%, measure 45–75 characters.
 - [ ] Justified text has hyphenation on; no rivers visible on a printed proof.
-- [ ] No widows, orphans or one-word last lines in the final pages.
+- [ ] No page or column starts with the last line of a paragraph; no paragraph ends on half a word or a tiny one.
 - [ ] Baselines align across facing pages.
 - [ ] Folios sit at the outer edge; running heads say where the reader is; contents match page numbers.
 - [ ] Front matter follows the house order, with chapters and front-matter openers on rectos where required.

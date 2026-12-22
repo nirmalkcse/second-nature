@@ -27,13 +27,15 @@ It is about principles, not costume. It keeps your brand, your design system and
 
 | Part | What it is |
 | --- | --- |
-| **The library** | 138 reference files (about 35,000 lines), each for one job and each opening with a contents list. Every claim carries an evidence grade or a mark. |
+| **The method** | Four questions, three concepts that share nothing, a board to choose from, and a gate that stops weak or typical work before you see it. How it is built, and what it rests on: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). |
+| **Colour and type** | 240 checked palettes in 24 feelings, recipes for 47 use cases, repairs for any palette or link; 153 open typefaces in 28 voices, 44 pairings by subject, and guides to setting them. |
+| **The library** | 158 reference files (about 41,000 lines), each for one job and each opening with a contents list. Every claim carries an evidence grade or a mark. |
 | **The encyclopedia** | 568 named principles, laws and effects, each with its origin, an evidence grade from A (measured and replicated) to D (folklore or disproved), the decision it supports and how it is misused. |
 | **The research canon** | 128 landmark papers, each checked against its source: what it found, how solid it is, and where the library uses it. |
 | **The code** | Design tokens, a component kit, micro-interactions, a spring and gesture physics engine, tactile controls, calendars, date and time pickers, smooth-scrolling helpers, colour maths and shape generators. Browser modules with no dependencies. |
 | **The tools** | Audit and improve existing UI in any web stack, build checked palettes, export tokens to 16 formats, look up 312 formats and draw exact canvases, audit a Figma file, deal an aesthetic direction, time a flow, convert a spring, check a logo. |
-| **The templates** | 27 ready-to-fill files: business card, letterheads, certificate, invitation, greeting card, poster, flyer, menu, CV, report, a slide deck, social posts, an email, and kits for briefs, case studies, proposals and brand books. |
-| **The agents** | Ten read-only reviewers, each holding one lens, and seven commands (critique, audit, improve, palette, direction, flow, effort), generated for every major coding agent. |
+| **The templates** | 36 ready-to-fill files: a colour plan, a moodboard, a product range, long reading, a booklet, business card, letterheads, certificate, invitation, greeting card, poster, flyer, menu, CV, report, a slide deck, social posts, an email, and kits for briefs, case studies, proposals and brand books. |
+| **The agents** | Ten read-only reviewers, each holding one lens, a judge who scores finished designs blind, and seven commands (critique, audit, improve, palette, direction, flow, effort), generated for every major coding agent. |
 
 ### The library
 
@@ -43,6 +45,9 @@ It is about principles, not costume. It keeps your brand, your design system and
 | The eight pillars | 9 | Simplicity, motion, gestures, geometry, feedback, consistency, cognition, details, performance |
 | People | 8 | Perception as numbers, psychology and its evidence, mental models, aesthetics, engagement, effort, accessibility, internationalisation |
 | Principles | 20 volumes | The encyclopedia: perception, colour and light, attention and learning, judgement, motivation, acting, interacting, operating with automation, relating, informing, meaning, composing, designing, creating, persuading with images, sustaining, building |
+| The method | 4 | From the first question to the gate; avoid and prefer pairs; other forms for familiar components; every tool |
+| Colour in use | 9 | Palettes, how much and where, what colour does to people, hues one by one, use cases for screen and world, materials, grading |
+| Type in use | 5 | Voices and pairings, faces, setting, pages, expressive type |
 | Visual craft | 12 | Typography, colour, layout, shape, materials, premium finish, imagery, data visualisation, logos and icons, originality, sixteen directions |
 | Interaction craft | 7 | Micro-interactions, smooth scrolling at 60 to 144 Hz, delight, sound and haptics, immersion, motion recipes, performance recipes |
 | Structure | 6 | Flows, navigation, progressive disclosure, guidance, writing, AI interfaces |
@@ -147,6 +152,23 @@ import 'second-nature-design/kit.css';
 
 Types ship with the package. [`references/stacks.md`](skills/second-nature/references/stacks.md) shows the same pieces in React, Vue, Svelte, Angular, Tailwind, React Native, Flutter, SwiftUI and Jetpack Compose.
 
+### Getting past the typical version
+
+```bash
+sn concept questions page                          # what to ask, at most four, with choices
+sn concept typical page                            # the version everybody would make
+sn concept deal page --subject "a repair café in an old bus depot" --reach memorable
+sn concept recast pricing                          # other forms for a familiar component
+sn concept board a.html b.html c.html              # sketches side by side, to choose by looking
+sn gate a.html b.html c.html --blind judging       # what may be shown, and why the rest may not
+sn proof old.html new.html --out proof.html        # what a redesign changed, measured
+sn lock write index.html                           # the decisions, into DESIGN.md
+sn palettes for poster                             # and: find, adapt <link>, range, gradient, chart
+sn type pair "a repair café"
+```
+
+The gate has three doors. A measured fault (faint text, a nameless button, a page wider than the phone) stops a design and nobody can argue it through. A score for sameness counts the choices that nearly every generated page makes. Then somebody who did not make the work judges numbered screenshots, with one deliberately typical page hidden among them: a judge who approves that page is set aside. The gate measures and compares; it does not know what is beautiful, and the last choice stays with you.
+
 ### Improving what already exists
 
 `sn improve` reads CSS, SCSS, Less, HTML, JSX and TSX (class names, style objects, styled-components), Vue, Svelte, Angular and Tailwind class lists. It fixes what is safe to fix (contrast moved along its own hue, a focus ring, a reduced-motion guard, named transitions, leading, line length, spacing on the scale, tokens, blocked zoom) and explains the rest with the section of the library that justifies it. [`references/improve.md`](skills/second-nature/references/improve.md) is the playbook for upgrading a whole product. For Figma, export the file's JSON and run `sn figma-audit file.json`, or load the plugin in [`integrations/figma-plugin/`](integrations/figma-plugin/).
@@ -172,7 +194,7 @@ The skill triggers on its own for design work. You can also ask for it by name:
 | `flow <task>` | Writes a flow as reviewable text before any screen is drawn |
 | `effort "<a>" "<b>"` | Compares what two designs cost a person |
 
-In Claude Code they are `/second-nature:<name>`. The reviewers can also be called one at a time: `simplicity-editor`, `disclosure-architect`, `model-mapper`, `flow-guide`, `feedback-tuner`, `visual-critic`, `originality-critic`, `accessibility-auditor`, `performance-profiler` and `evidence-checker`.
+In Claude Code they are `/second-nature:<name>`. The reviewers can also be called one at a time: `simplicity-editor`, `disclosure-architect`, `model-mapper`, `flow-guide`, `feedback-tuner`, `visual-critic`, `originality-critic`, `accessibility-auditor`, `performance-profiler` and `evidence-checker`. `design-judge` is the last door of the gate and needs only the folder of screenshots.
 
 ## Try it
 
@@ -187,14 +209,15 @@ Open the pages in [`demo/`](demo/) in a browser (no server needed). Everything o
 | [`play.html`](demo/play.html) | Spin, slide, pull, pop, swipe and reorder: the tactile and fidget controls |
 | [`micro.html`](demo/micro.html) | Twenty-eight small state changes on ordinary controls |
 | [`shapes.html`](demo/shapes.html) | The geometry generators, live |
+| [`craft.html`](demo/craft.html) | Drag through a month and watch the shadow line cross the Moon: the ruler, carousel, halftone, flaps and page transitions in one piece |
 
-The templates have their own gallery: [`templates/index.html`](skills/second-nature/templates/index.html).
+The templates have their own gallery: [`templates/index.html`](skills/second-nature/templates/index.html). To choose by eye, open the [palettes](skills/second-nature/templates/color/browse.html), the [typefaces](skills/second-nature/templates/type/browse.html) or [27 ways to make words act](skills/second-nature/templates/type/expressive.html).
 
 ## What is verified, and what is not
 
 **Verified by running it**
 
-- **Tests:** 274 pass (`npm test`) across 19 suites: spring and gesture physics, colour and contrast, the token contrast floor, palettes, tokens in every format, formats and canvases, calendars and date arithmetic (every day from 1600 to 2400, ISO weeks against Temporal, five time zones across clock changes), scrolling maths, the improve engine (every reader, idempotent fixes, diffs that apply), the Figma audit, the MCP server (both protocol versions), the adapters, the command line and the API.
+- **Tests:** 406 pass (`npm test`) across 24 suites: spring and gesture physics, colour and contrast, the token contrast floor, palettes, tokens in every format, formats and canvases, calendars and date arithmetic (every day from 1600 to 2400, ISO weeks against Temporal, five time zones across clock changes), scrolling maths, the improve engine (every reader, idempotent fixes, diffs that apply), the Figma audit, the MCP server (both protocol versions), the adapters, the command line and the API.
 - **The library's form:** `npm run library lint` checks all files for structure, length, unknown token names and broken links. It passes.
 - **Demo pages and templates:** the demo pages were checked in Chromium at 375 px and desktop widths, light and dark, with no console errors. Every print template was printed to PDF with headless Chrome and measured within 0.11 mm of its size; the slide deck prints 13 pages at exactly 1920 × 1080; social templates export at their exact pixel sizes.
 - **Text contrast, measured in the browser:** `tools/contrast-sweep.js` composites every visible text node over what is behind it; nothing readable on the demo pages falls below 4.5:1.
@@ -227,7 +250,8 @@ Every claim carries a grade from A to D or a mark such as (reported), (conventio
 - **Other hosts.** Gemini CLI, Cursor and OpenCode installs, and whether Codex and Copilot load the reviewer agents and connect to the MCP server, were not tested.
 - **Code in the reference files.** Snippets marked `/* untested */` were not run.
 - **Legal and regulatory statements** are information as of December 2026, not advice.
-- **The benchmark predates this version.** An earlier, much smaller version passed the same 52 checks as no skill at all on three web tasks, while adding dark mode, contrast handling, continuous corners and a token system. It has not been re-run. Details: [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
+- **That this version designs better than the last one.** In a small blind trial (three briefs, one design each, three judges that are themselves models) the two tied at 4.4 out of 5; a deliberately typical page got 1.1. This version did better on finish, precision and fit to the client, and worse on being understood at once. The method was changed for that and has not been tried again. Pictures and scores: [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
+- **The first benchmark predates this version.** An earlier, much smaller version passed the same 52 checks as no skill at all on three web tasks, while adding dark mode, contrast handling, continuous corners and a token system. It has not been re-run. Details: [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
 
 ## Where it comes from
 

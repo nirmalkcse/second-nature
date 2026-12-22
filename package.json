@@ -91,13 +91,28 @@
       "types": "./types/scroll.d.ts",
       "default": "./skills/second-nature/assets/scroll.js"
     },
+    "./craft": {
+      "types": "./types/craft.d.ts",
+      "default": "./skills/second-nature/assets/craft.js"
+    },
+    "./transitions": {
+      "types": "./types/transitions.d.ts",
+      "default": "./skills/second-nature/assets/transitions.js"
+    },
+    "./craft.css": "./skills/second-nature/assets/craft.css",
+    "./transitions.css": "./skills/second-nature/assets/transitions.css",
     "./tokens.css": "./skills/second-nature/assets/tokens.css",
     "./base.css": "./skills/second-nature/assets/base.css",
     "./kit.css": "./skills/second-nature/assets/kit.css",
+    "./prose.css": "./skills/second-nature/assets/prose.css",
     "./micro.css": "./skills/second-nature/assets/micro.css",
     "./calendar.css": "./skills/second-nature/assets/calendar.css",
     "./scroll.css": "./skills/second-nature/assets/scroll.css",
     "./keywords.css": "./skills/second-nature/assets/keywords.css",
+    "./palettes.json": "./skills/second-nature/assets/palettes.json",
+    "./color-recipes.json": "./skills/second-nature/assets/color-recipes.json",
+    "./concepts.json": "./skills/second-nature/assets/concepts.json",
+    "./typefaces.json": "./skills/second-nature/assets/typefaces.json",
     "./directions.json": "./skills/second-nature/assets/directions.json",
     "./formats.json": "./skills/second-nature/assets/formats.json",
     "./presets.json": "./src/presets.json",
@@ -133,7 +148,7 @@
     "skills/palette/"
   ],
   "scripts": {
-    "test": "node tests/physics.test.mjs && node tests/audit.test.mjs && node tests/craft.test.mjs && node tests/fidget.test.mjs && node tests/direction.test.mjs && node tests/shapes.test.mjs && node tests/tokens.test.mjs && node tests/micro.test.mjs && node tests/adapters.test.mjs && node tests/mcp.test.mjs && node tests/formats.test.mjs && node tests/calendar.test.mjs && node tests/scroll.test.mjs && node tests/improve.test.mjs && node tests/improve-native.test.mjs && node tests/figma-audit.test.mjs && node tests/api.test.mjs && node tests/cli.test.mjs && node tests/shell.test.mjs",
+    "test": "node tests/all.mjs",
     "cli:test": "node tests/cli.test.mjs && node tests/api.test.mjs && node tests/shell.test.mjs",
     "demo": "node tools/build-demo.mjs",
     "brand": "node tools/build-brand.mjs",

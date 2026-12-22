@@ -76,7 +76,7 @@ await test('modern era: server/discover, resultType on every result, unsupported
   assert.equal(tool.result.isError, false);
 });
 
-const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark'];
+const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'gate', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
 
 await test('tools/list: the expected tools, in a fixed order, each with an object schema', async () => {
   const r = await c.request('tools/list', {});
@@ -105,6 +105,14 @@ const CALLS = [
   ['effort', { sequence: 'M P B' }, /\d/],
   ['spring', { preset: 'snappy' }, /stiffness|damping/i],
   ['mark', { action: 'grid', icon: true }, /<svg/],
+  ['concept', { action: 'deal', medium: 'poster', subject: 'a tide mill', count: 2 }, /\S/],
+  ['widen', { action: 'ask', what: 'headline', subject: 'a tide mill' }, /tide mill/],
+  ['gate', { pages: ['tests/fixtures/plain.html'] }, /\S/],
+  ['distinct', { page: 'tests/fixtures/plain.html' }, /\d/],
+  ['palettes', { action: 'find', input: 'harbour fog', count: 2 }, /#[0-9a-f]{6}/i],
+  ['type', { action: 'pair', input: 'a tide mill' }, /\S/],
+  ['typecheck', { paths: ['tests/fixtures/plain.html'] }, /\S/],
+  ['page', { format: 'a5' }, /mm/],
 ];
 
 await test('every tool answers once without error', async () => {
@@ -147,6 +155,9 @@ await test('path traversal is refused everywhere', async () => {
     ['library_read', { path: '//server/share/x.md' }],
     ['library_read', { path: 'color.md\0.txt' }],
     ['audit', { paths: ['../'] }],
+    ['gate', { pages: ['https://example.com/'] }],
+    ['gate', { pages: ['file:///etc/hosts'] }],
+    ['distinct', { page: '../x.html' }],
     ['audit', { paths: [ROOT] }],
     ['mark', { action: 'check', files: ['../../outside.svg'] }],
   ];

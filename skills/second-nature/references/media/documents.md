@@ -65,7 +65,7 @@ These times are illustrative (estimate). The point is layering: each reader stop
 | --- | --- | --- |
 | Body size | 10–12 pt | 15–25 px; this library's floor is 16 px |
 | Line spacing | 120–145% of the size | 1.4–1.6 |
-| Line length | 45–90 characters (Butterick); 45–75 is this library's tighter default ([typography.md](../typography.md) section 6) | `max-width: 65ch` |
+| Line length | 45–90 characters (Butterick); 45–75 is this library's tighter default ([typography.md](../typography.md) section 6) | `max-width: 30em` |
 | Alignment | Left, ragged right; justify only with hyphenation | Left |
 | Minimum for any text | GOV.UK asks for at least 12 pt sans serif in its accessible documents | 16 px body |
 

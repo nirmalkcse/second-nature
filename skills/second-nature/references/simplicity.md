@@ -107,7 +107,7 @@ Interface text is interface. The shortest phrasing that is still clear is usuall
 
 ## 9. Restraint in colour and type
 
-- **One accent colour**, meaning "you can act here". If it also decorates, it stops meaning anything.
+- **One colour that means "you can act here".** If it also decorates, it stops meaning anything. A page may still carry a strong ground or picture in other colours ([combining](color/combining.md)).
 - Neutrals carry the structure; semantic colours (success, warning, danger) appear only when their meaning is present.
 - Two weights and three or four sizes per screen cover almost every hierarchy. More is a sign the hierarchy is unclear.
 - One typeface family. A second needs a job description.

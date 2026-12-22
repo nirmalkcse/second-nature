@@ -1,0 +1,125 @@
+# What ships
+
+*Every tool and file in the skill, what it is for, and enough of each function to call it without opening the source.*
+
+Paths are relative to the skill folder. Open an asset only to copy from it.
+
+## Contents
+
+1. Files and scripts
+2. Calling the JavaScript
+3. Token names
+4. Checks
+
+## 1. Files and scripts
+
+| File | Use it for |
+| --- | --- |
+| `scripts/concept.mjs` | Questions, the typical version, three concepts that share nothing, recast components, and a board to choose from. |
+| `scripts/widen.mjs` | Five unlikely ideas instead of the likeliest one: prints the wording, throws out the worn, draws. |
+| `scripts/gate.mjs` | Decides what may be shown: measured floor, sameness, then a blind judging folder. |
+| `scripts/distinct.mjs` · `scripts/proof.mjs` | How typical a drawn page is, and why · a before and after report with screenshots. |
+| `scripts/lock.mjs` · `scripts/learn.mjs` | Decisions into `DESIGN.md`, and drift from them · what a person chose and corrected, as lessons for next time. |
+| `scripts/palettes.mjs` · `assets/palettes.js` | 240 checked palettes in 24 feelings, recipes by use case, repairs for any palette or link, series, gradients, chart colours. `templates/color/browse.html` shows them all. |
+| `scripts/type.mjs` | 153 open faces by voice and 44 ready pairings, with their CSS; `check` finds tired choices and fonts loaded wrongly (for punctuation and setting faults use `typecheck.mjs`). `templates/type/browse.html` shows them. |
+| `scripts/typecheck.mjs` · `scripts/page.mjs` | Wrong quotes, dashes and stretched type in files · margins, block and line length for any page format. |
+| `assets/prose.css` | Long reading set properly: rhythm, notes, drop caps, figures, print. |
+| `assets/transitions.js` · `transitions.css` | Changes of state worth watching: theme wipe, split-flap, text decode, folding panel, shared expand, drawn line, toast stack. |
+| `assets/craft.js` · `craft.css` | Things to handle: ruler input, depth carousel, plush surface, halftone, weight field, gliding highlight, lift and drag. `demo/craft.html` shows both. |
+| `assets/tokens.css` | Design tokens: space, radius, type, semantic colour (light, dark, high contrast), depth, materials, motion. Adapt names to the project's system; keep the structure. |
+| `assets/base.css` | The web floor as working CSS, plus reference primitives to copy: button, switch, segmented control, grouped list, field, skeleton. |
+| `assets/kit.css` | About forty components on the same tokens, every state included: checkbox, radio, select, slider, input group, card, tabs, accordion, dialog and sheet, popover and menu, tooltip, toast, alert, progress, breadcrumbs, pagination, table, stepper, navigation bars. `demo/kit.html` shows them all. |
+| `assets/micro.css` · `assets/micro.js` | Twenty-eight small state changes on ordinary controls (press, like, drawn tick, copy, busy to done, error shake, rolling number, list enter and exit, toast, save indicator), and the behaviour CSS cannot do. |
+| `assets/physics.js` | Zero-dependency ES module: exact spring solver, `animate()` (interruptible, velocity-preserving), `draggable()` (the whole two-phase gesture), rubber-banding, momentum projection, velocity tracking, intent projection, adaptive thresholds, display filtering, organic jiggle, spring → CSS `linear()`. |
+| `assets/tactile.js` | Controls people enjoy operating: a press that sinks, a rotary dial with detents, a scrubbable number, hold-to-confirm, a magnetic target, a tilting surface, a key-sequence easter egg. Keyboard and reduced motion handled. |
+| `assets/fidget.js` | Things to fiddle with, each a correct control: a spinner with momentum, a slider with felt steps, an elastic pull, a grid of bubbles, swipe-to-act rows, a reorderable list. |
+| `assets/color.js` | Colour as arithmetic: OKLCH conversion and gamut fitting, WCAG and APCA contrast, twelve-step scales, a whole checked palette from one colour, harmony. |
+| `assets/squircle.js` | Continuous-corner and superellipse SVG paths, concentric radius, a resize-aware clip helper. |
+| `assets/shapes.js` | Geometry generators returning path data and points: superformula, rounded polygon, star, seeded blob, phyllotaxis, hex and triangle grids, lattice, Truchet tiles, wave, spiral, morph between shapes. |
+| `assets/directions.json` | Sixteen fully specified aesthetic directions (type, colour seed, shape, space, motion, signature ideas, their own clichés). Read through `scripts/direction.mjs`. |
+| `assets/feedback.js` | One feedback vocabulary (selection / impact / notification) across vibration, synthesised sound and gamepad rumble. |
+| `assets/SecondNature.swift` | The same vocabulary for SwiftUI: springs, press styles, haptics, rubber band, projection, concentric shapes. |
+| `scripts/spring.mjs` | `node scripts/spring.mjs --duration 0.4 --bounce 0.2` prints one spring in every platform's dialect (CSS, Motion, SwiftUI, UIKit, Reanimated, Compose, Flutter). |
+| `scripts/palette.mjs` | `node scripts/palette.mjs "#D11F41"` prints neutral, accent and status scales as `light-dark()` custom properties with their contrast checks. `--check <text> <background>` measures one pair. |
+| `scripts/direction.mjs` | `deal` picks three directions that differ in kind; `show <id> --css` prints one as token overrides with its palette. |
+| `scripts/tokens.mjs` | `node scripts/tokens.mjs "#D11F41" --format dtcg` exports the palette as design-token JSON (add `--srgb` for Figma), or as `css`, `tailwind`, `swift`, `android`. |
+| `scripts/effort.mjs` | `node scripts/effort.mjs --compare "M P B M P B" "M K"` times two flows with the Keystroke-Level Model; `--fitts`, `--hick`, `--steer` for single targets, menus and tracks. |
+| `scripts/mark.mjs` | `grid` draws a construction grid with keylines for a logo, app icon or 24-unit icon; `check logo.svg` tests an SVG against the authoring rules; `kit` prints the icon markup and manifest a site needs. |
+| `scripts/audit.mjs` | `node scripts/audit.mjs <dir>` scans a codebase for the tells below, and for marks of generic design, and reports `file:line` with the reason and the fix. Run it in step 8 and at the start of any review. |
+| `scripts/improve.mjs` | `node scripts/improve.mjs <paths> --diff` finds what makes existing UI feel unfinished in CSS, SCSS, Less, HTML, JSX/TSX, Vue, Svelte, Angular and Tailwind, and fixes what is safe (contrast, focus, reduced motion, transitions, leading, measure, spacing, tokens, zoom). `--write --yes` applies; everything else is a suggestion with its reason. |
+| `assets/calendar.js` · `calendar.css` | Dates as ISO strings in every locale: `calendarGrid`, `dateField`, `dateRangePicker` with presets, `timeField`, `timeWheel`, `timeZoneSelect`, plus pure date helpers. Keyboard, screen reader and right-to-left handled. |
+| `assets/scroll.js` · `scroll.css` | Scrolling that stays native: `virtualList` (thousands of rows), `snapCarousel`, `collapsingHeader`, `pullToRefresh`, `rememberScroll`, `frameMonitor` (measured refresh rate and long frames). Never hijacks the wheel. |
+| `assets/keywords.css` | The most used treatments as words in one attribute: `data-sn="press glass reveal lift squircle"`. |
+| `assets/formats.json` · `scripts/format.mjs` | 312 formats (paper, cards, posters, slides, social, ads, email, app stores, video) with size, bleed, safe area, colour and source. `node scripts/format.mjs "instagram story"`; `--svg` writes a canvas with trim, bleed and safe guides; `--css` an `@page` rule. |
+| `scripts/figma-audit.mjs` | Audits a Figma file from JSON the person exported: contrast, small text, sprawl of sizes and colours, off-scale gaps, touch targets, unbound fills. |
+| `templates/` | Ready-to-fill files: print (business card, letterheads, certificate, invitation, greeting card, poster, flyer, menu, CV, report), an HTML slide deck, social posts, an email, and Markdown kits (briefs, case study, proposal, brand book, handoff). |
+| `sn` (npm package `second-nature-design`) | The same tools as one command line (`sn palette`, `sn format`, `sn improve`, `sn new`, `sn render` and more) and as importable functions. `INVENTORY.md` at the repository root lists everything. |
+
+When the project already has a motion library, a token system or a component kit, map these onto it. Copy code in only when there is nothing to map onto.
+
+## 2. Calling the JavaScript
+
+```js
+// physics.js
+springFromBounce(duration, bounce)                  // → spring. Presets: SPRINGS.micro | swift | smooth | snappy | bouncy | release
+animate({ from, to, velocity, spring, onUpdate })   // → { value, velocity, retarget(to), stop() }, interruptible
+draggable(el, { axis, bounds, snap, initial, onUpdate, onRelease, onSettle })
+                                                    // → { value, animateTo(v, { spring }), set(v), destroy() }, the whole gesture
+rubberbandClamp(value, min, max, dimension)         // resistance past an edge
+project(velocity)                                   // how far momentum carries; nearest(points, value) picks the stop
+projectedProgress(distance, velocity, track)        // commit on intent, for sliders and swipes
+new VelocityTracker()                               // .add(value, timeMs), .velocity(timeMs)
+springToCSS(spring)                                 // → { easing, durationMs } for a CSS transition
+jiggle(el, { size })                                // organic idle motion; displayFilter({ maxChange, intervalMs, monotonic })
+
+// tactile.js — each returns { destroy() }
+pressable(el) · dial(el, { min, max, step, value, onChange }) · scrubber(el, { min, max, step, value, onChange })
+holdToConfirm(el, { duration, onConfirm })          // paints --hold 0…1 on the element
+magnetic(el, { strength, radius }) · tilt(el, { max }) · secret(KONAMI, fn)
+
+// fidget.js — each returns { destroy() } and has a keyboard path
+spinnable(el, { detents, onSpin, onRest }) · detentSlider(el, { min, max, step, value, onChange })
+elastic(el, { threshold, onRelease }) · popGrid(container) · swipeAction(row, …) · reorderable(list, { onReorder })
+
+// micro.js
+asyncButton(el, action) · copyButton(el, getText) · rollNumber(el, value) · toast(message, { action })
+autosaveIndicator(el) · tooltipGroup(container) · highlightChange(el)
+
+// shapes.js — points are [x, y]; pointsToPath(points) or smoothPath(points) makes path data
+blob(seed, complexity, contrast, radius) · superformula({ m, n1, n2, n3 }) · roundedPolygon(sides, radius, cornerRadius)
+phyllotaxis(count, spacing) · hexGrid(cols, rows, size) · latticeHoles(cols, rows, size) · morph(a, b, t) · cssPolygon(points, w, h)
+
+// color.js — colours are '#hex', 'oklch(L C H)' or { l, c, h }
+parse(c) · toHex(c) · toCSS(c) · fit(c)             // fit(): reduce chroma until displayable
+contrast(text, bg)                                  // WCAG ratio;  apca(text, bg) → Lc
+onColor(bg)                                         // black or white label that passes
+scale({ hue, chroma })                              // → { light: [12], dark: [12] }
+palette({ accent }) → { scales, checks, onAccent }  // paletteToCSS(result) to print it
+
+// squircle.js
+continuousCornerPath(width, height, radius)         // SVG path data; concentricRadius(outer, gap, minimum)
+
+// feedback.js
+feedback.play('selection' | 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error')
+
+// calendar.js: dates are 'YYYY-MM-DD', times 'HH:mm'; each widget returns { destroy() } and more
+calendarGrid(el, { value, min, max, mode: 'single' | 'range', locale, onChange })
+dateField(el, { value, locale, onChange }) · dateRangePicker(el, { presets, onChange })
+timeField(el, { value, locale, onChange }) · timeWheel(el, { value, step, onChange }) · timeZoneSelect(select, { value })
+monthGrid(year, month, { firstDay }) · weekInfo(locale) · parseDate(text, locale) · formatDate(iso, locale) · addMonths(iso, n)
+
+// scroll.js
+virtualList(el, { count, itemSize | estimateSize, render }) · snapCarousel(track, { prev, next, indicators })
+collapsingHeader(header, { distance }) · pullToRefresh(el, { onRefresh, button }) · rememberScroll(el, key)
+frameMonitor({ onUpdate })                         // { fps, rate, longFrames } for development
+```
+
+## 3. Token names
+
+Token names follow one pattern: `--sn-space-*`, `--sn-radius-*`, `--sn-text-*`, `--sn-label` (`-2`, `-3`, `-4`), `--sn-bg` (`-2`, `-3`), `--sn-fill-*`, `--sn-separator`, `--sn-accent`, `--sn-shadow-*`, `--sn-material`, `--sn-dur-*`, `--sn-ease-out`, `--sn-spring-*` with a matching `-duration`, and `--sn-motion` (1, or 0 under reduced motion: multiply distances by it).
+
+## 4. Checks
+
+- [ ] The project's own library, tokens and components were used where they exist
+- [ ] Only the files that are used were copied
+- [ ] Changed copies keep reduced motion, keyboard and accessible names

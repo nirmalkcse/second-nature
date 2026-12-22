@@ -10,7 +10,7 @@ Edit only these. Everything else is generated or copied from them.
 | --- | --- |
 | The skill, its references, assets, scripts and templates | `skills/second-nature/` |
 | The six commands | `tools/build-commands.cjs` |
-| The ten reviewers | `tools/build-agents.cjs` |
+| The ten reviewers and the judge | `tools/build-agents.cjs` |
 | Every host's packaging | `tools/build-adapters.mjs` |
 | The MCP server | `mcp/server.mjs` |
 | The installer for other hosts | `tools/install.mjs` |

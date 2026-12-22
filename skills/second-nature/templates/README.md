@@ -68,6 +68,27 @@ Write `--screenshot=` with the file name in the same argument. Or, in Playwright
 
 **Send** as `multipart/alternative`. Your platform must add `List-Unsubscribe` and `List-Unsubscribe-Post` headers, and the domain needs SPF, DKIM and DMARC for bulk sending to Gmail, Yahoo and Outlook.com (`references/media/advertising-email.md`, section 11). The file has not been tested in mail clients: check it in a rendering service or real clients, light and dark, before the first send, including classic Outlook for Windows, Gmail and Apple Mail. Keep it under about 100 KB so Gmail does not clip the footer.
 
+## Colour
+
+| File | Size | What it is |
+| --- | --- | --- |
+| `color/browse.html` | Screen | All 240 palettes and the chart sets, to choose by eye. Generated: `node tools/build-palettes.mjs` |
+| `color/moodboard.html` | Screen, A3 in print | Pictures with a reason each, one to refuse, colours by area, the decisions to agree. `?view=internal` adds sources and warnings |
+| `color/range.html` | Screen, A4 in print | One palette over six members as packs, posters or squares; counts the real colour areas and checks the labels |
+| `color/colour-plan.md`, `colour-spec.md`, `grade-plan.md` | Text | The plan before design, the exact values after it, and the look of a set of pictures |
+
+**Fill.** Each HTML file has one data block at the top of its script. Guides: `references/color/combining.md`, `use-cases-screen.md`, `use-cases-world.md`.
+
+## Type
+
+| File | Size | What it is |
+| --- | --- | --- |
+| `type/prose.html` | Screen, A4 in print | An article with a standfirst, notes, a quotation, verse, a list and a table, in two settings: a calm essay and a technical document. `?set=technical` opens the second |
+| `type/expressive.html` | Screen | Title compositions, one per move, with the CSS to copy |
+| `type/browse.html` | Screen, online | Every face by voice and every pairing in use |
+
+**Fill.** In `prose.html` replace the text inside `<article>` and keep the classes. The block between `PROSE:START` and `PROSE:END` is a copy of `assets/prose.css`: change the custom properties above it, not the block. After editing `prose.css`, run `node tools/build-prose.mjs`. The rules are in `references/type/setting.md`.
+
 ## Print
 
 The print templates are in `print/`, with their own gallery at `print/index.html`; each file's header says how to fill and print it. Each builds trim, bleed and a safe area into the page, offers crop marks, and switches between metric and US sizes.
@@ -77,6 +98,7 @@ The print templates are in `print/`, with their own gallery at `print/index.html
 | `print/business-card.html` | 85 × 55 mm or 3.5 × 2 in |
 | `print/letterhead-a4.html`, `print/letterhead-letter.html` | A4, US Letter |
 | `print/report.html` | A4 or US Letter |
+| `print/booklet.html` | A5 or half US Letter, twelve pages |
 | `print/cv.html` | A4 or US Letter |
 | `print/certificate.html` | A4 or Letter, landscape |
 | `print/invitation.html`, `print/greeting-card.html` | Folded A6, A5 or 5 × 7 in |

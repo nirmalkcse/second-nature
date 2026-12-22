@@ -28,7 +28,7 @@ A finished surface is read from what was left off it. Low visual complexity rais
 
 | Thing | Budget per view | Why |
 | --- | --- | --- |
-| Hues | Neutrals and one accent; status hues only while a status is present | An accent signals only while it is rare |
+| Hues | Neutrals and one accent; status hues only while a status is present | An accent signals only while it is rare. For working interfaces; a page or poster with a face may be one colour edge to edge ([combining](color/combining.md)) |
 | Type sizes | 3 or 4, with steps that cannot be mistaken | Near-equal sizes read as accidents |
 | Weights | 2 | A third weight is rarely a third level of meaning |
 | Radii | 2 or 3 from one scale, nested ones concentric | [geometry.md](geometry.md), sections 5 and 6 |

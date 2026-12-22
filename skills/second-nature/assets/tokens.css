@@ -30,9 +30,11 @@
   --sn-space-24: 96px;
   --sn-space-32: 128px;
 
-  /* Page gutters and the measure for running text. */
+  /* Page gutters and the measure for running text: 30 times the type size, which holds 60 to
+     70 characters in most text faces. Not ch: that is the width of the zero, wider than an
+     average letter, so 65ch holds 73 to 91 characters (references/typography.md, section 6). */
   --sn-gutter: clamp(16px, 5vw, 48px);
-  --sn-measure: 65ch;
+  --sn-measure: 30em;
   --sn-content: 980px;
   --sn-wide: 1240px;
 
@@ -82,6 +84,8 @@
   --sn-leading-tight: 1.07;
   --sn-leading-snug: 1.2;
   --sn-leading-body: 1.47;
+  /* One line of body text, for vertical space. Not 1rlh: size and leading are set on body, not html. */
+  --sn-line: calc(var(--sn-text-body) * var(--sn-leading-body));
 
   --sn-tracking-caption: 0.01em;
   --sn-tracking-body: 0;

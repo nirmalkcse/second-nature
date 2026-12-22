@@ -67,11 +67,12 @@ Tools:
 
 - Use `minmax(0, 1fr)` for tracks holding images or long words, or the content will widen the track.
 - Align to the grid's lines, not just within cards: a shared edge across unrelated blocks is what makes a page look composed.
+- **A hang line** is one height, a third or less down the page, where text starts on every page or slide. What sits above it can vary (Lupton).
 - A grid is a default to depart from deliberately. One element that breaks it draws the eye; several is noise.
 
 ## 4. Widths and breakpoints
 
-- **Prose:** 45–75 characters per line, about 66 ideal (Bringhurst): `max-width: 65ch`, roughly 600–720 px.
+- **Prose:** 45–75 characters per line, about 66 ideal (Bringhurst): `max-width: 30em` on the element with the text size, roughly 480–600 px. Not `65ch`, which holds 73 to 91 ([typography.md](typography.md), section 6).
 - **Application UI:** 1200–1440, or full width with panes.
 - **Marketing pages:** 1080–1280 for the main column, with full-bleed bands.
 - **On very wide screens,** cap the content and add panes or margins; never stretch lines of text.
@@ -90,13 +91,14 @@ Classes follow the **window**, not the device: a narrow window on a desktop is a
 
 ## 5. Composition
 
-**Hierarchy** has five levers: size, weight, lightness (contrast), position and surrounding space. Use weight and lightness before size, and de-emphasise the secondary things instead of enlarging the primary one (*Refactoring UI*).
+**Hierarchy** has five levers: size, weight, lightness (contrast), position and surrounding space. Spend them sparingly: three cues on one level at most, one inside a sentence (Lupton, p. 94). Use weight and lightness before size, and de-emphasise the secondary things instead of enlarging the primary one (*Refactoring UI*).
 
 - **One focal point per view,** at most two or three ranked. Squint, or blur the screen: the primary action and the grouping should survive.
 - **Steps that read as steps.** A heading twice the body size is a decision; 1.1 times looks like a mistake. Use a scale with a real ratio (1.2 for dense UI, 1.25–1.333 for content, 1.5 for display).
 - **Visual weight** grows with size, darkness, saturation, density and isolation. Balance is weight × distance from the centre: a small dark element far out balances a large pale one near the middle (Arnheim).
 - **Symmetry** reads as stable, formal and calm; **asymmetry** as dynamic and directed. Symmetry is the safe default for single objects (a dialog, a card, a sign-in form); asymmetry gives a page direction. Pick one per composition.
 - **Alignment makes invisible lines.** Fewer distinct left edges means a calmer page. Left-align text in left-to-right languages; centre only short, isolated blocks.
+- **Keep pairs together.** A label pushed to the left edge and its value to the right makes the eye cross a gap on every row. Do not use `justify-content: space-between` on label and value rows wider than about 25 em (suggestion); use a two-column grid with a 1 em gap.
 - **Rhythm:** repeat an interval, then break it once for emphasis.
 - **Negative space is a shape.** Unequal amounts create grouping and emphasis; a pocket of space trapped in the middle of a composition distracts.
 - **Contrast of scale** is the cheapest way to look deliberate: one thing very large.

@@ -40,7 +40,7 @@ The npm package is not published yet. Until it is, point people to the repositor
 
 **LinkedIn about**
 
-> Second Nature is an open-source design toolkit for people and coding agents. It holds a reference library of 138 files, 568 named principles each graded by the strength of its evidence, and 128 landmark research papers checked against their sources. Alongside the reading are tools that do the work: checked colour palettes, design tokens in 16 formats, 312 format specifications from business cards to billboards, 27 templates, and audits that find and fix what feels off in an existing interface. It runs as a command line, a JavaScript API with no dependencies, a skill for coding agents and an MCP server.
+> Second Nature is an open-source design toolkit for people and coding agents. It holds a reference library of 158 files, 568 named principles each graded by the strength of its evidence, and 128 landmark research papers checked against their sources. Alongside the reading are tools that do the work: checked colour palettes, design tokens in 16 formats, 312 format specifications from business cards to billboards, 36 templates, and audits that find and fix what feels off in an existing interface. It runs as a command line, a JavaScript API with no dependencies, a skill for coding agents and an MCP server.
 
 **Bluesky and Mastodon bio**
 

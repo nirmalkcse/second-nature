@@ -156,7 +156,9 @@ Fonts are in [typography.md](typography.md); what changes by script:
 | Any cursive script (Arabic, Syriac) | No `letter-spacing` | It breaks the joins between letters and makes the text unreadable |
 | Arabic, Indic scripts | Rely on the browser's shaping; never split a string into per-letter `span`s for animation | Glyph shape depends on neighbours; splitting breaks it |
 | Thai, Khmer, Lao, Burmese | No spaces between words; the browser segments with a dictionary (`Intl.Segmenter` gives the same breaks to script) | `"สวัสดีครับ"` segments as `สวัสดี | ครับ` in Node 26 |
-| Justified text | `text-align: justify` with `text-justify: inter-character` for CJK (engine support for `text-justify` is uneven and was not checked: test, and expect the browser's default elsewhere); avoid for Arabic elongation (kashida) unless the font supports it | Latin justification rivers worsen with long words |
+| Greek | Use a font with final sigma (ς) and accented vowels; classical texts need the full polytonic set. There is no native italic: where the slanted cut looks forced, mark emphasis by weight or spacing | A symbol font has the letters and not the language |
+| Cyrillic | Use a real italic, not a slanted roman: т, д, г and п change shape. Set `lang`, since Bulgarian and Serbian use local forms through the font's `locl` feature | The wrong regional form reads as foreign |
+| Justified text | `text-align: justify` with `text-justify: inter-character` for CJK (Chrome 145 and Firefox 55; not Safari, which uses its own default: MDN compatibility data, December 2026); avoid for Arabic elongation (kashida) unless the font supports it | Latin justification rivers worsen with long words |
 
 **Font fallback per script.** A Latin-only web font falls back to whatever the system chooses, and the mismatch in size and weight shows. Specify a stack per script with `:lang()`, and set `font-size-adjust` so fallback x-heights match (all engines, as of December 2026):
 
@@ -169,6 +171,20 @@ body { font-size-adjust: from-font; }
 ```
 
 Subset web fonts by Unicode range so the page does not download 10 MB of CJK glyphs for a Latin reader ([performance-recipes.md](performance-recipes.md)). Pair Latin and local type by weight and x-height, not by name.
+
+**Mixing scripts.** Choose the face for the scarcer script first, then the Latin to go with it. Match greyness and contrast, then size, by eye: accented Greek can want about 5% less than equal x-heights suggest (Bringhurst, *The Elements of Typographic Style*, 2nd ed., 6.6). Keep each word in one font. Pages in two languages are in [type/pages.md §15](type/pages.md).
+
+**Quotation marks follow the language around them.** Use `<q>` and let `quotes: auto` choose by `lang` (Chrome 87, Firefox 70, Safari 14.1; MDN compatibility data), then look at what you get.
+
+| Language | First level | Note |
+| --- | --- | --- |
+| English | “…” or ‘…’ | American use starts with double; British books often start with single |
+| French | « … » | No-break space (U+00A0) inside the marks and before a colon; narrow (U+202F) before ; ! ? Swiss practice differs |
+| Italian, Spanish | «…» | No space; “…” is also common |
+| German | „…“ or »…« | Books often use the second, pointing inward |
+| Japanese | 「…」 | Second level 『…』 |
+
+**Letters that are often wrong.** Romanian ș ț take a comma below, not a cedilla (U+0219, U+021B). Turkish has two pairs, ı/I and i/İ, so change case with `toLocaleUpperCase('tr')`. The Hawaiian ʻokina is U+02BB, not an apostrophe.
 
 ## 5. Formats with `Intl`
 

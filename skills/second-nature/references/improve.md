@@ -54,7 +54,7 @@ People describe the problem, not the rule. Map the words to a cause, then to a c
 When the brief is "make the whole thing better" rather than "fix these bugs", work in this order. Each step removes work from the ones after it, the same reasoning as the loop in the skill's entry file.
 
 1. **Tokens.** Inventory every value in use (`improve.mjs` lists the scatter), cluster them, and name one scale each for space, radius, type, colour, elevation and motion ([systems.md](systems.md) section 2; `assets/tokens.css` as a starting set). Everything after this changes one line instead of forty.
-2. **Type.** One family or a deliberate pair, a scale of five to seven steps, body at 16 to 17 px with leading near 1.5 and a 65ch measure ([typography.md](typography.md) sections 5 and 6).
+2. **Type.** One family or a deliberate pair, a scale of five to seven steps, body at 16 to 17 px with leading near 1.5 and a 30em measure ([typography.md](typography.md) sections 5 and 6).
 3. **Spacing.** Re-space with the scale: less inside groups than between them, one rhythm per page ([layout.md](layout.md) sections 1 and 2).
 4. **Colour.** Rebuild from one accent and tinted neutrals, light and dark, every text pair checked ([color.md](color.md); `scripts/palette.mjs`).
 5. **Components.** Replace one-off controls with one component per job, each with every state ([components.md](components.md) section 1).
@@ -109,7 +109,7 @@ An edit is automatic only when it is an in-place substitution or insertion whose
 | `focus-removed` | Adds a `:focus-visible` rule after the reset (2 px outline, 2 px offset, black or white by the page background, or `--sn-accent`); in Tailwind adds `focus-visible:outline` classes | Inline styles, styled-component roots |
 | `reduced-motion` | Appends a `prefers-reduced-motion: reduce` block to the last stylesheet; Tailwind `animate-bounce` and `animate-ping` become `motion-safe:` | Spinners and hover transforms, which need judgement |
 | `transition-all` | Names the properties that the element's own `:hover`, `:focus` and state rules change; Tailwind `transition-all` becomes `transition` | When no state rule shows what changes |
-| `tight-leading`, `long-measure` | Body-text selectors and `<p>` elements: 1.5, and `65ch` (or `--sn-measure`) | Containers, px leading, display text |
+| `tight-leading`, `long-measure` | Body-text selectors and `<p>` elements: 1.5, and `30em` (or `--sn-measure`) | Containers, px leading, display text |
 | `off-scale-spacing` | Within 6 per cent (at least 1 px) of a 4-point step or a spacing token | Values between steps, negative nudges, rem values |
 | `hardcoded-token` | A literal exactly equal to a scale token the file can read | Never needed: equal values only |
 | `zoom-disabled` | Removes `user-scalable=no` and `maximum-scale` below 2 | None |

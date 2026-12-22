@@ -17,6 +17,29 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 
 ## [Unreleased]
 
+### Added
+
+- **A method for work that must not look typical** (`references/signature.md`, `docs/ARCHITECTURE.md`): at most four questions, the typical version named and avoided, three dealt concepts that share nothing, sketches chosen by eye, components recast, and a gate that stops weak work before anybody sees it. Commands: `concept`, `widen`, `gate`, `distinct`, `proof`, `lock`, `learn`.
+- **Colour**: 240 checked palettes in 24 feelings, recipes for 47 use cases, `sn palettes` (find, adapt a palette or a link, series, gradients, chart colours), guides to influence, hues, combining, grading and materials, and templates for a colour plan, a specification, a grade, a moodboard and a product range.
+- **Type**: 153 open typefaces in 28 voices with 44 pairings by subject (`sn type`; no font files are included), a check for typesetting faults (`sn typecheck`), margins and line length for any format (`sn page`), a reading stylesheet (`prose.css`), 27 expressive compositions to copy, and guides to setting and pages.
+- **Things to handle and to watch**: `craft.js` and `transitions.js`, with stylesheets and types.
+- `color.js`: `mix`, `gradient`, `difference`, `simulate` and `worstDifference` (colour-blind vision included).
+- `references/contrasts.md`: short avoid and prefer pairs for layout, type, colour, components, motion and copy.
+- `design-judge`, an agent that scores screenshots blind; `tools/evolve.mjs` and `benchmark/briefs/`, which accept an edit to the skill only when it wins on briefs the editor has not seen.
+- Eight more MCP tools: `concept`, `widen`, `gate`, `distinct`, `palettes`, `type`, `typecheck`, `page`. The two that open a browser accept project files and local addresses only.
+- `benchmark/RESULTS.md`: a blind trial of the previous skill against this one. It was a tie; what each did better is written down.
+
+### Changed
+
+- `SKILL.md` has two lanes, fit in and stand out, and is about a fifth shorter: the inventory moved to `references/tools.md`.
+- `palette()`: success, warning and danger now differ in lightness as well as hue, so they stay apart without colour vision. Their values change.
+- The advice to use one accent now applies to working interfaces only. A page, a poster or a pack may carry as much colour as it can hold.
+- The default line length is 30em (about 65 characters in most faces). `65ch` measured wider than it says.
+
+### Fixed
+
+- `sn render --png` at widths under 500 px: the picture was cut off instead of being that wide.
+
 ## [3.0.0-alpha.0] - not yet published
 
 The first build meant for installing from npm, as `second-nature-design`.

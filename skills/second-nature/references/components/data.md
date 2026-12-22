@@ -32,7 +32,7 @@ Component entries have eight parts in a fixed order: **Use for / not for**, **An
 
 **Use for / not for.** Records with several comparable attributes, read across and down. Not for one attribute per item (a list), nor for layout.
 **Anatomy.** Caption or heading, a header row (`<thead>` with `<th scope="col">`), body rows, optional row header, optional footer for totals, a toolbar above (filters, count, bulk actions) and pagination below.
-**Sizes and spacing.** Carbon's row heights are 24, 32, 40, 48 and 64 px, and its header row always matches the table's row size. Material 3, Fluent 2, Polaris and Atlassian publish other figures that were not read this session; as a rule (convention) use 32 to 40 dense with a pointer and 48 or more on touch. Cell padding 12 to 16 px horizontally (convention); the row separator is a hairline or zebra tone, never both.
+**Sizes and spacing.** Carbon's row heights are 24, 32, 40, 48 and 64 px, and its header row always matches the table's row size. Material 3, Fluent 2, Polaris and Atlassian publish other figures that were not read this session; as a rule (convention) use 32 to 40 dense with a pointer and 48 or more on touch. Cell padding 12 to 16 px horizontally (convention); the row separator is a hairline or a tone, never both, with no vertical rules and no outer box. A tone works harder on groups of related rows than on every other row (Lupton, p. 157).
 **States.** Row: rest, hover (pointer only), focus, selected, expanded, disabled, loading. Column: sortable, sorted ascending or descending, resizing. Table: loading, empty, filtered-empty, error ([feedback.md §6](feedback.md)).
 **Behaviour.**
 - **Alignment.** Text and dates left, numbers and money right in tabular figures with one precision per column, so the decimals line up; the header takes its column's alignment ([dataviz.md §8](../dataviz.md)). Short status words and icons may centre (convention). In right-to-left languages the same rules mirror.
@@ -52,7 +52,7 @@ Component entries have eight parts in a fixed order: **Use for / not for**, **An
 | Row opens a detail view for the rest | Records with many fields | One more step; fine for most reads |
 
 **Keyboard and semantics.** Use a real `<table>`. Re-styling it as `display: block` or `grid` strips table semantics in some engines, so keep `role="table"`, `role="row"` and `role="cell"` on every element if you must change `display` (convention; test with a screen reader). Add `<caption>`, `scope` on headers, and `aria-sort="ascending" | "descending"` on the one sorted header (`none` elsewhere is optional). The sort control inside the header is a `<button>`. Mark selected rows with `aria-selected` only in a grid; in a table the checkbox carries the state. With a virtualised body set `aria-rowcount` and `aria-rowindex` so the total is known.
-**Details that finish it.** Truncate with an ellipsis and give the full value in a tooltip and in the accessible name; wrapping is better for names. Zero is `0`, a missing value is an en dash with a hidden "no data", never blank. Totals sit in `<tfoot>`. Row height does not change on hover, selection or load.
+**Details that finish it.** Truncate with an ellipsis and give the full value in a tooltip and in the accessible name; wrapping is better for names. Zero is `0`, a missing value is an en dash with a hidden "no data", never blank. Totals sit in `<tfoot>`. A repeated group label shows once, as a `<th scope="rowgroup">`. Note marks hang outside the digits. Row height does not change on hover, selection or load.
 **Common mistakes.** Centred numbers. A sort arrow with no `aria-sort`. A hover-only action column. A sticky header with no background. A card list used where people compare rows.
 
 #### Table, grid or neither
@@ -118,7 +118,7 @@ The link text is the title, so the accessible name is short and the screen reade
 
 **Use for / not for.** Label and value pairs about one thing: a record's details, a receipt, a spec. Not for a comparison across many things (a table).
 **Anatomy.** Term (label, quieter), description (value, stronger), optional action per row.
-**Sizes and spacing.** Two columns when the container is at least about 30 rem wide, stacked on a phone (convention). Labels share a fixed width in one list so values align.
+**Sizes and spacing.** Two columns when the container is at least about 30 rem wide, stacked on a phone (convention). Labels share one column, as wide as the longest label (`max-content`), with a gap of about 1 em, so values align and sit next to their labels. Never push the two to opposite edges of a wide container.
 **States.** Value present, empty (an en dash and "Not provided", not blank), editable (see inline editing in [forms.md](forms.md)).
 **Behaviour.** Order by what the person needs first. Long values wrap; identifiers use a monospace face and a copy button. Money and quantities right-align only in a table, not here.
 **Keyboard and semantics.** `<dl>` with `<dt>` and `<dd>`, optionally each pair in a `<div>`. GOV.UK's summary list is this pattern with a change link per row; the link's accessible name includes the term ("Change name").

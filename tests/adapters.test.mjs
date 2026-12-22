@@ -106,7 +106,7 @@ test('every JSON file parses and the manifests carry what their hosts need', () 
 
 test('every TOML file has its required keys (Gemini commands, Codex agents)', () => {
   const tomls = paths.filter((p) => p.endsWith('.toml'));
-  assert.equal(tomls.length, 17);
+  assert.equal(tomls.length, 18);
   for (const p of tomls) {
     const t = parseToml(files.get(p), p);
     if (p.includes('/codex/')) {

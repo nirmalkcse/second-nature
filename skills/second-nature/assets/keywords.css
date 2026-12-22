@@ -25,7 +25,7 @@
  *   squircle  Continuous corners where the browser can draw them, ordinary ones elsewhere (base.css
  *             .sn-squircle). Set the radius you mean with --r.
  *   capsule   Fully rounded ends, for standalone controls in a touch layout.
- *   measure   Running text held to the reading measure (--sn-measure, 65ch) with balanced wrapping.
+ *   measure   Running text held to the reading measure (--sn-measure, 30em) with balanced wrapping.
  *
  * Reduced motion: every distance is multiplied by --sn-motion (0 under prefers-reduced-motion), and
  * the spring tokens become short ease-out curves there, so state still changes and still fades.

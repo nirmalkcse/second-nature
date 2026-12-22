@@ -13,53 +13,15 @@
  * The page gets query parameters from `params`, so a template can be printed at another
  * format without editing it: { format: 'us', output: 'marks' }.
  */
-import { existsSync, statSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, statSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join, resolve, dirname, basename, extname, delimiter } from 'node:path';
+import { join, resolve, dirname, basename, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { usageError, envError } from './core.mjs';
+import { findBrowser, browserSearchPaths, cropPNG, NARROWEST } from '../skills/second-nature/scripts/browser.mjs';
 
-function candidates() {
-  const env = process.env;
-  const list = [];
-  if (process.platform === 'win32') {
-    const roots = [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(Boolean);
-    for (const r of roots) {
-      list.push(['Chrome', join(r, 'Google', 'Chrome', 'Application', 'chrome.exe')]);
-      list.push(['Edge', join(r, 'Microsoft', 'Edge', 'Application', 'msedge.exe')]);
-      list.push(['Chromium', join(r, 'Chromium', 'Application', 'chrome.exe')]);
-      list.push(['Brave', join(r, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe')]);
-    }
-  } else if (process.platform === 'darwin') {
-    for (const base of ['/Applications', join(env.HOME || '', 'Applications')]) {
-      list.push(['Chrome', join(base, 'Google Chrome.app', 'Contents', 'MacOS', 'Google Chrome')]);
-      list.push(['Edge', join(base, 'Microsoft Edge.app', 'Contents', 'MacOS', 'Microsoft Edge')]);
-      list.push(['Chromium', join(base, 'Chromium.app', 'Contents', 'MacOS', 'Chromium')]);
-      list.push(['Brave', join(base, 'Brave Browser.app', 'Contents', 'MacOS', 'Brave Browser')]);
-    }
-  }
-  const names = [['Chrome', 'google-chrome'], ['Chrome', 'google-chrome-stable'], ['Chromium', 'chromium'], ['Chromium', 'chromium-browser'], ['Edge', 'microsoft-edge'], ['Edge', 'microsoft-edge-stable'], ['Brave', 'brave-browser']];
-  for (const dir of (env.PATH || '').split(delimiter).filter(Boolean)) {
-    for (const [name, bin] of names) list.push([name, join(dir, bin)]);
-  }
-  return list;
-}
-
-/** Where this module looks for a browser, in order. */
-export function browserSearchPaths() {
-  return candidates().map(([, p]) => p);
-}
-
-/** The first installed Chromium-family browser, or null. SN_BROWSER / CHROME_PATH win when set. */
-export function findBrowser() {
-  const explicit = process.env.SN_BROWSER || process.env.CHROME_PATH;
-  if (explicit) return existsSync(explicit) ? { name: basename(explicit), path: explicit, from: 'SN_BROWSER' } : null;
-  for (const [name, path] of candidates()) {
-    try { if (existsSync(path) && statSync(path).isFile()) return { name, path, from: 'search' }; } catch { /* unreadable: skip */ }
-  }
-  return null;
-}
+export { findBrowser, browserSearchPaths };
 
 /** The output path for an input and a kind: card.html → card.pdf beside it. */
 export function defaultOut(file, as) {
@@ -90,8 +52,8 @@ export function renderPlan(file, { as = 'pdf', out, width = 1200, height = 800, 
   const common = ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--allow-file-access-from-files'];
   const args = as === 'pdf'
     ? [...common, '--no-pdf-header-footer', '--print-to-pdf-no-header', `--print-to-pdf=${target}`, url.href]
-    : [...common, `--window-size=${w},${h}`, `--force-device-scale-factor=${s}`, `--screenshot=${target}`, url.href];
-  return { browser, args, out: target, url: url.href, as };
+    : [...common, `--window-size=${Math.max(NARROWEST, w)},${h}`, `--force-device-scale-factor=${s}`, `--screenshot=${target}`, url.href];
+  return { browser, args, out: target, url: url.href, as, narrow: as === 'png' && w < NARROWEST ? { w, h, s } : null };
 }
 
 /**
@@ -101,10 +63,16 @@ export function renderPlan(file, { as = 'pdf', out, width = 1200, height = 800, 
 export function render(file, options = {}) {
   const plan = renderPlan(file, options);
   const profile = mkdtempSync(join(tmpdir(), 'sn-render-'));
-  const args = [`--user-data-dir=${profile}`, ...plan.args];
+  const args = [`--user-data-dir=${join(profile, 'run')}`, ...plan.args];
+  if (plan.narrow) { // the page goes in a frame of the true width, and the picture is cropped to it
+    const frame = join(profile, 'frame.html'), { w, h } = plan.narrow;
+    writeFileSync(frame, `<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{border:0;display:block}</style><iframe width="${w}" height="${h}" src="${plan.url.replace(/&/g, '&amp;')}"></iframe>`);
+    args[args.length - 1] = pathToFileURL(frame).href;
+  }
   const started = Date.now();
   return new Promise((done, fail) => {
     execFile(plan.browser.path, args, { timeout: options.timeoutMs ?? 60_000, windowsHide: true }, (error) => {
+      if (plan.narrow && existsSync(plan.out)) cropPNG(plan.out, Math.round(plan.narrow.w * plan.narrow.s));
       try { rmSync(profile, { recursive: true, force: true }); } catch { /* the browser may still hold a file for a moment */ }
       if (!existsSync(plan.out)) {
         return fail(envError(`${plan.browser.name} did not write ${plan.out}${error ? `: ${error.message.split('\n')[0]}` : ''}.`,

@@ -51,7 +51,7 @@ a { color: inherit; }
 .masthead { display: grid; gap: var(--sn-space-4); padding-bottom: var(--sn-space-12); border-bottom: 1px solid var(--sn-separator); }
 .masthead .kicker { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sn-label-2); }
 .masthead h1 { font: 400 clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem) / 1.02 var(--sn-font-serif); letter-spacing: -0.022em; text-wrap: balance; }
-.masthead p { max-width: 62ch; color: var(--sn-label-2); text-wrap: pretty; }
+.masthead p { max-width: 30em; color: var(--sn-label-2); text-wrap: pretty; }
 .jump { display: flex; flex-wrap: wrap; gap: var(--sn-space-2); margin-top: var(--sn-space-2); }
 .jump a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sn-space-4);
@@ -67,7 +67,7 @@ a { color: inherit; }
 .group-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sn-space-6) var(--sn-space-12); align-items: baseline; margin-bottom: var(--sn-space-8); }
 .group-head h2 { font: 400 1.75rem/1.15 var(--sn-font-serif); letter-spacing: -0.01em; }
 .group-head h2 a { text-decoration: none; }
-.group-head p { color: var(--sn-label-2); font-size: 0.9375rem; max-width: 60ch; }
+.group-head p { color: var(--sn-label-2); font-size: 0.9375rem; max-width: 30em; }
 .group-head code, .doc code { font: 0.875em/1 ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace; }
 @media (max-width: 760px) { .group-head { grid-template-columns: 1fr; } }
 
@@ -130,7 +130,9 @@ a { color: inherit; }
       <a href="#slides">Slides<span>1</span></a>
       <a href="#social">Social<span>6</span></a>
       <a href="#email">Email<span>1</span></a>
-      <a href="#print">Print<span>11</span></a>
+      <a href="#colour">Colour<span>3</span></a>
+      <a href="#type">Type<span>3</span></a>
+      <a href="#print">Print<span>12</span></a>
       <a href="#docs">Documents<span>7</span></a>
     </nav>
   </header>
@@ -229,6 +231,74 @@ a { color: inherit; }
     </ul>
   </section>
 
+  <!-- ═══ Colour ═══ -->
+  <section class="group" id="colour" aria-labelledby="h-colour">
+    <div class="group-head">
+      <h2 id="h-colour">Colour</h2>
+      <p>Choose a palette by looking, agree on a mood, then plan a range. In words: <a href="color/colour-plan.md">a colour plan</a>, <a href="color/colour-spec.md">a specification</a> and <a href="color/grade-plan.md">a grade</a>.</p>
+    </div>
+    <ul class="grid">
+      <li class="card">
+        <a class="open" href="color/browse.html">
+          <div class="preview" style="--ratio: 4 / 3" data-src="color/browse.html" data-w="1200" data-h="900"><span class="fallback">Palettes</span></div>
+          <h3>Palettes</h3>
+        </a>
+        <p class="size">240 palettes, 18 chart sets</p>
+        <p class="what">Every palette as a small composition, in 24 feelings. Press a colour to copy it.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="color/moodboard.html">
+          <div class="preview" style="--ratio: 4 / 3" data-src="color/moodboard.html" data-w="1200" data-h="900"><span class="fallback">Moodboard</span></div>
+          <h3>Moodboard</h3>
+        </a>
+        <p class="size">Screen and A3 print</p>
+        <p class="what">Six pictures with a reason each, one to refuse, and the colours by area. A client view and an internal one.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="color/range.html">
+          <div class="preview" style="--ratio: 4 / 3" data-src="color/range.html" data-w="1200" data-h="900"><span class="fallback">Range</span></div>
+          <h3>Range</h3>
+        </a>
+        <p class="size">Screen and A4 print</p>
+        <p class="what">One palette over six members, as packs, posters or squares, with the colour areas counted.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ═══ Type ═══ -->
+  <section class="group" id="type" aria-labelledby="h-type">
+    <div class="group-head">
+      <h2 id="h-type">Type</h2>
+      <p>Words set with care: long reading with notes, figures and quotations, and titles that act out what they say.</p>
+    </div>
+    <ul class="grid">
+      <li class="card">
+        <a class="open" href="type/prose.html">
+          <div class="preview" style="--ratio: 4 / 3" data-src="type/prose.html" data-w="1200" data-h="900"><span class="fallback">Long reading</span></div>
+          <h3>Long reading</h3>
+        </a>
+        <p class="size">Screen and A4 print</p>
+        <p class="what">One article in two settings, a calm essay and a technical document, from the same markup and <code>assets/prose.css</code>.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="type/expressive.html">
+          <div class="preview" style="--ratio: 4 / 3" data-src="type/expressive.html" data-w="1200" data-h="900"><span class="fallback">Expressive type</span></div>
+          <h3>Expressive type</h3>
+        </a>
+        <p class="size">Screen</p>
+        <p class="what">Finished compositions, one per move, each with its CSS to copy.</p>
+      </li>
+      <li class="card">
+        <a class="open" href="type/browse.html">
+          <div class="preview" style="--ratio: 4 / 3" data-src="type/browse.html" data-w="1200" data-h="900"><span class="fallback">Typefaces</span></div>
+          <h3>Typefaces</h3>
+        </a>
+        <p class="size">Screen, loads the faces from Google Fonts</p>
+        <p class="what">Open faces by voice, and every pairing set in real words.</p>
+      </li>
+    </ul>
+  </section>
+
   <!-- ═══ Print ═══ -->
   <section class="group" id="print" aria-labelledby="h-print">
     <div class="group-head">
@@ -240,6 +310,7 @@ a { color: inherit; }
       <li class="card"><a class="open" href="print/letterhead-a4.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Letterhead, A4</h3></div></a><p class="size">210 × 297 mm</p></li>
       <li class="card"><a class="open" href="print/letterhead-letter.html"><div class="spec"><span class="sheet" style="--sw: 43px; --sh: 56px"></span><h3>Letterhead, US Letter</h3></div></a><p class="size">8.5 × 11 in</p></li>
       <li class="card"><a class="open" href="print/report.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Report</h3></div></a><p class="size">A4 or US Letter</p></li>
+      <li class="card"><a class="open" href="print/booklet.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Booklet</h3></div></a><p class="size">A5 or half letter</p></li>
       <li class="card"><a class="open" href="print/cv.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>CV</h3></div></a><p class="size">A4 or US Letter</p></li>
       <li class="card"><a class="open" href="print/certificate.html"><div class="spec"><span class="sheet" style="--sw: 59px; --sh: 42px"></span><h3>Certificate</h3></div></a><p class="size">297 × 210 mm or 11 × 8.5 in, landscape</p></li>
       <li class="card"><a class="open" href="print/invitation.html"><div class="spec"><span class="sheet" style="--sw: 42px; --sh: 59px"></span><h3>Invitation</h3></div></a><p class="size">Folded A6, A5 or 5 × 7 in</p></li>

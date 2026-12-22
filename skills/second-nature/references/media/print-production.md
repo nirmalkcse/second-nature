@@ -2,7 +2,7 @@
 
 *How to take a design from the screen to a press without surprises: files, colour, resolution, paper, finishes, binding, folding, proofs and the printer.*
 
-This file is the production floor under every printed piece. What goes on the page is in [editorial.md](editorial.md) (books, magazines, reports, brochures) and [stationery-occasions.md](stationery-occasions.md) (cards, letterheads, invitations, menus and the rest); large format is in [posters-outdoor.md](posters-outdoor.md) and dielines in [packaging.md](packaging.md). Screen colour, OKLCH and palettes are in [../color.md](../color.md); choosing type is in [../typography.md](../typography.md). Printer requirements differ: every number here marked "varies by printer" yields to the spec sheet of the printer you are using.
+This file is the production floor under every printed piece. What goes on the page is in [editorial.md](editorial.md) (books, magazines, reports, brochures) and [stationery-occasions.md](stationery-occasions.md) (cards, letterheads, invitations, menus and the rest); large format is in [posters-outdoor.md](posters-outdoor.md) and dielines in [packaging.md](packaging.md). Screen colour, OKLCH and palettes are in [../color.md](../color.md); keeping one colour the same on paper, cloth, plastic and paint is in [../color/materials.md](../color/materials.md); choosing type is in [../typography.md](../typography.md). Printer requirements differ: every number here marked "varies by printer" yields to the spec sheet of the printer you are using.
 
 ## Contents
 
@@ -66,11 +66,11 @@ PDF/X is a family of ISO standards (ISO 15930) for exchanging print-ready files.
 
 **Black.**
 - **Text in 100% K only** (C0 M0 Y0 K100), always below 12 pt (Tradeprint). Four-colour black text shows coloured fringes when the plates are slightly out of register.
-- **Rich black for large solids only:** C40 K100 (cool) or M40 K100 (warm) at Tradeprint; US printers quote C60 M40 Y40 K100 (varies by printer). A large area of K alone prints as a dark grey.
+- **Rich black for large solids only:** C60 K100 for a deep black, or C30 M30 Y30 K100 for a softer, warmer one, at Tradeprint (help page checked 22 December 2026); C60 M40 Y40 K100 at Jukebox (varies by printer: ask yours). A large area of K alone prints as a dark grey.
 - **Never registration black** (C100 M100 Y100 K100 = 400%) in artwork: it exceeds every ink limit in section 4.
 - **Reversed small type:** white type knocked out of a four-colour area fills in when plates mis-register. Keep it bold, sans or sturdy serif, above about 8 pt, or reverse it out of a single ink (convention).
 
-**Spot colours.** A Pantone ink has one formula; the C (coated) and U (uncoated) swatches show how that same ink looks on each paper, and on uncoated stock it absorbs and looks duller (Pantone help; 4over4). Choose the swatch for the paper you will print on, and name each spot colour once: "PANTONE 186 C" in three spellings makes three plates. Some printers forbid gradients in spot jobs (Tradeprint): ask.
+**Spot colours.** A Pantone ink has one formula; the C (coated) and U (uncoated) swatches show how that same ink looks on each paper, and on uncoated stock it absorbs and looks duller (Pantone help; 4over4). Choose the swatch for the paper you will print on, and name each spot colour once: "PANTONE 186 C" in three spellings makes three plates. What the other suffixes mean, and how to write a tolerance, is in [../color/materials.md](../color/materials.md). Some printers forbid gradients in spot jobs (Tradeprint): ask.
 
 ## 4. Ink limits by press and paper
 

@@ -1,0 +1,460 @@
+/**
+ * second-nature · transitions.css
+ *
+ * The look of the pieces in transitions.js. Neutral on purpose, so that any brand can wear it by
+ * setting the custom properties named at the top of each block. Every token has a fallback, so it
+ * also works without tokens.css. Class prefix: sn-t-. The script adds the classes; you write only
+ * what is shown under "Markup".
+ *
+ * House rules, kept by every block:
+ *   - Transitions name their properties: transform, opacity, clip-path and colours. The one
+ *     exception is stroke-dashoffset in drawLine, which has no compositor equivalent.
+ *   - Under prefers-reduced-motion the result still appears, with a short fade.
+ *   - In forced colours every state keeps an edge or a fill the system can draw.
+ *
+ * Where the browser has no same-document view transitions the theme and the detail view change at
+ * once; where it has no scroll-driven animation the script draws the line instead.
+ */
+
+/* Registered so that it can be animated: the radius of the circular wipe. */
+@property --sn-t-wipe {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer sn.transitions {
+  /* Read by screen readers, not drawn. */
+  .sn-t-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sn-t-gone {
+    display: none !important;
+  }
+  .sn-t-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* ── themeWipe ─────────────────────────────────────────────────────────
+     The new page is pictured above the old one and uncovered. transitions.js moves
+     the clip-path, or the radius of this mask. Input passes through. */
+  :root[data-sn-wipe]::view-transition {
+    pointer-events: none;
+  }
+  :root[data-sn-wipe]::view-transition-old(root),
+  :root[data-sn-wipe]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-sn-wipe='circle']::view-transition-new(root) {
+    mask-image: radial-gradient(
+      circle at var(--sn-t-wipe-x, 50%) var(--sn-t-wipe-y, 50%),
+      #000 calc(var(--sn-t-wipe) - var(--sn-t-wipe-soft, 90px)),
+      transparent var(--sn-t-wipe)
+    );
+  }
+  /* Colours that fade on their own would still be fading in the picture. */
+  :root[data-sn-wipe] *,
+  :root[data-sn-wipe] *::before,
+  :root[data-sn-wipe] *::after {
+    transition: none !important;
+  }
+  /* ── decodeText ────────────────────────────────────────────────────────
+     The final letters hold the space and the moving ones are drawn over them. */
+  .sn-t-decode .sn-t-char {
+    position: relative;
+    color: transparent;
+  }
+  .sn-t-decode .sn-t-char::after {
+    content: attr(data-char);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    color: var(--sn-t-decode-ink, var(--sn-label, CanvasText));
+  }
+  .sn-t-decode .sn-t-char:dir(rtl)::after {
+    translate: 50% 0;
+  }
+  .sn-t-decode .sn-t-char[data-state='flux']::after {
+    opacity: 0.55;
+  }
+  .sn-t-decode .sn-t-char[data-state='old']::after {
+    opacity: 0.28;
+  }
+  /* ── swapText ──────────────────────────────────────────────────────────
+     Markup: the element that holds the caption, inside the button. */
+  .sn-t-swap {
+    display: inline-block;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+  .sn-t-swap > .sn-t-face {
+    display: inline-block;
+  }
+  .sn-t-swap-word {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 1px;
+    vertical-align: bottom;
+  }
+  .sn-t-swap-word > span {
+    display: inline-block;
+  }
+  .sn-t-swap-word > .sn-t-swap-old {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+  /* ── splitFlap ─────────────────────────────────────────────────────────
+     Markup: <span>THU 24 DEC</span>. Sized by font-size: give an empty one min-block-size: 1.36em.
+     --sn-t-flap-bg, --sn-t-flap-ink, --sn-t-flap-width. */
+  .sn-t-flaps {
+    display: inline-block;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .sn-t-flaps > .sn-t-face {
+    display: inline-flex;
+    gap: 0.07em;
+  }
+  .sn-t-flap {
+    position: relative;
+    flex: none;
+    inline-size: var(--sn-t-flap-width, 0.86em);
+    block-size: 1.36em;
+    perspective: 6em;
+    color: var(--sn-t-flap-ink, var(--sn-label, CanvasText));
+  }
+  .sn-t-flap[data-blank] {
+    inline-size: 0.34em;
+  }
+  .sn-t-flap[data-blank] > * {
+    visibility: hidden;
+  }
+  .sn-t-flap-half {
+    position: absolute;
+    inset-inline: 0;
+    block-size: calc(50% - 0.5px);
+    overflow: hidden;
+    background: var(--sn-t-flap-bg, var(--sn-bg-3, Canvas));
+  }
+  .sn-t-flap-half[data-side='top'] {
+    inset-block-start: 0;
+    border-radius: 0.14em 0.14em 0 0;
+    transform-origin: 50% 100%;
+  }
+  .sn-t-flap-half[data-side='bottom'] {
+    inset-block-end: 0;
+    border-radius: 0 0 0.14em 0.14em;
+    transform-origin: 50% 0;
+  }
+  .sn-t-flap-half > span {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 1.36em;
+    line-height: 1.36em;
+    text-align: center;
+  }
+  .sn-t-flap-half[data-side='top'] > span {
+    inset-block-start: 0;
+  }
+  .sn-t-flap-half[data-side='bottom'] > span {
+    inset-block-end: 0;
+  }
+  .sn-t-flap-half[data-leaf] {
+    visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .sn-t-flap[data-turning]:not([data-blank]) > [data-leaf] {
+    visibility: visible;
+  }
+  .sn-t-flap-half[data-leaf]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+  }
+  /* ── collapseRemove ──────────────────────────────────────────────────── */
+  :has(> .sn-t-leaving) {
+    position: relative;
+  }
+  .sn-t-leaving {
+    position: absolute !important;
+    margin: 0 !important;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+  /* ── sharedExpand ──────────────────────────────────────────────────────
+     Markup: matching data-sn-part="media" | "title" in the card and in the detail. */
+  ::view-transition-group(.sn-t-shared) {
+    animation-duration: var(--sn-spring-smooth-duration, 500ms);
+    animation-timing-function: var(--sn-spring-smooth, ease-out);
+  }
+  ::view-transition-old(.sn-t-shared),
+  ::view-transition-new(.sn-t-shared) {
+    animation-duration: 260ms;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    overflow: clip;
+    border-radius: inherit;
+  }
+  /* Words keep their size while the box around them changes. */
+  ::view-transition-group(.sn-t-part-surface) {
+    overflow: clip;
+    border-radius: var(--sn-radius-xl, 28px);
+  }
+  /* What only the detail has: out of the way first, back once there is room. */
+  ::view-transition-new(.sn-t-late) {
+    animation: sn-t-arrive 260ms 200ms ease-out both;
+  }
+  ::view-transition-old(.sn-t-late) {
+    animation: sn-t-arrive 90ms ease-out reverse both;
+  }
+  @keyframes sn-t-arrive {
+    from {
+      opacity: 0;
+    }
+  }
+  :root[data-sn-shared]::view-transition-old(root),
+  :root[data-sn-shared]::view-transition-new(root) {
+    animation-duration: 260ms;
+  }
+  [data-expanded] {
+    visibility: hidden;
+  }
+  /* ── foldPanel ─────────────────────────────────────────────────────────
+     Markup: <details><summary>…</summary> … </details>. --sn-t-fold-paper is the page colour. */
+  .sn-t-fold {
+    position: relative;
+    perspective: 1100px;
+    perspective-origin: 50% 0;
+  }
+  .sn-t-fold-sheet {
+    display: flow-root;
+  }
+  .sn-t-fold[data-moving] {
+    contain: layout;
+  }
+  .sn-t-fold[data-moving] > .sn-t-fold-sheet {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+  }
+  .sn-t-fold-paper,
+  .sn-t-fold-leaf {
+    position: absolute;
+    inset: 0 0 auto;
+    transform-style: preserve-3d;
+    transform-origin: 50% 0;
+  }
+  .sn-t-fold-face {
+    position: absolute;
+    inset: 0 0 -0.5px;
+    overflow: hidden;
+    background: var(--sn-t-fold-paper, var(--sn-bg, Canvas));
+  }
+  .sn-t-fold-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* A panel tipped away from the light falls into shade toward its crease; its neighbour catches it. */
+  .sn-t-fold-shade[data-side='down'] {
+    background: linear-gradient(transparent, light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.6)));
+  }
+  .sn-t-fold-shade[data-side='up'] {
+    background: linear-gradient(light-dark(rgb(0 0 0 / 0.09), rgb(0 0 0 / 0.4)), light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)));
+  }
+  /* ── toastStack ────────────────────────────────────────────────────────
+     Markup: <div></div> at the end of the body. */
+  .sn-t-toasts {
+    --sn-t-toast-radius: var(--sn-radius-lg, 20px);
+    position: fixed;
+    z-index: var(--sn-z-toast, 1200);
+    inset-inline: 16px;
+    inset-block-end: calc(20px + env(safe-area-inset-bottom, 0px));
+    margin-inline: auto;
+    max-inline-size: 384px;
+    block-size: 0;
+    pointer-events: none;
+  }
+  .sn-t-toast {
+    --sn-t-swipe: 0px;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-block-size: 56px;
+    padding: 6px 6px 6px 20px;
+    border-radius: var(--sn-t-toast-radius);
+    background: var(--sn-t-toast-bg, var(--sn-bg-3, Canvas));
+    color: var(--sn-label, CanvasText);
+    box-shadow: var(--sn-edge, 0 0 0 1px rgb(128 128 128 / 0.3)), var(--sn-shadow-3, 0 16px 40px rgb(0 0 0 / 0.2));
+    font-size: var(--sn-text-subhead, 0.9375rem);
+    line-height: 1.35;
+    pointer-events: auto;
+    transform-origin: 50% 0;
+    translate: var(--sn-t-swipe) 0;
+    touch-action: pan-y;
+    user-select: none;
+    transition:
+      transform var(--sn-spring-smooth-duration, 500ms) var(--sn-spring-smooth, ease-out),
+      translate var(--sn-spring-release-duration, 400ms) var(--sn-spring-release, ease-out),
+      clip-path var(--sn-spring-smooth-duration, 500ms) var(--sn-spring-smooth, ease-out),
+      opacity var(--sn-dur-base, 240ms) var(--sn-ease-out, ease-out);
+  }
+  .sn-t-toast:dir(rtl) {
+    padding: 6px 20px 6px 6px;
+  }
+  .sn-t-toast[data-held] {
+    transition-duration: 0s;
+  }
+  /* Before transitions.js places it: below its spot, not there yet. */
+  .sn-t-toast:not([style*='transform']) {
+    transform: translate3d(0, calc(70% * var(--sn-motion, 1)), 0);
+    opacity: 0;
+  }
+  /* The gap between open notices still counts as being over the deck. */
+  .sn-t-toast::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    block-size: 12px;
+  }
+  .sn-t-toast > * {
+    transition: opacity var(--sn-dur-fast, 160ms) var(--sn-ease-out, ease-out);
+  }
+  .sn-t-toast[data-behind] > * {
+    opacity: 0;
+  }
+  .sn-t-toast[data-leaving] {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+  .sn-t-toast-text {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: 8px;
+    text-wrap: pretty;
+  }
+  .sn-t-toast :is(button) {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: var(--sn-hit, 44px);
+    block-size: var(--sn-hit, 44px);
+    margin: 0;
+    border: 0;
+    border-radius: calc(var(--sn-t-toast-radius) - 6px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sn-t-toast .sn-t-toast-action {
+    padding-inline: 14px;
+    font-weight: 600;
+    color: var(--sn-accent-text, inherit);
+  }
+  .sn-t-toast button:active {
+    background: var(--sn-fill-1, rgb(128 128 128 / 0.2));
+  }
+  .sn-t-toast button:focus-visible {
+    outline: 2px solid var(--sn-accent, Highlight);
+    outline-offset: -4px;
+  }
+  /* A cross from two hairlines, so there is nothing to load. */
+  .sn-t-toast-close {
+    position: relative;
+  }
+  .sn-t-toast-close::before,
+  .sn-t-toast-close::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 13px;
+    block-size: 1.5px;
+    margin: -0.75px 0 0 -6.5px;
+    border-radius: 1px;
+    background: var(--sn-label-2, currentColor);
+    rotate: 45deg;
+  }
+  .sn-t-toast-close::after {
+    rotate: -45deg;
+  }
+  /* ── drawLine ──────────────────────────────────────────────────────────
+     Markup: <svg><path d="…" fill="none" stroke="currentColor" /></svg> */
+  .sn-t-drawing {
+    view-timeline-name: --sn-t-drawing;
+  }
+  .sn-t-draw {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc(1.001 - var(--sn-t-drawn, 0));
+  }
+  .sn-t-draw[data-draw='view'] {
+    transition: stroke-dashoffset 1400ms var(--sn-ease-in-out, ease-in-out);
+  }
+  @keyframes sn-t-draw {
+    from {
+      stroke-dashoffset: 1.001;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .sn-t-draw[data-draw='scroll'] {
+      animation: sn-t-draw linear both;
+      animation-timeline: --sn-t-drawing;
+      animation-range: entry 30% cover 62%;
+    }
+  }
+
+  /* ── Reduced motion: what the script cannot reach ────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    .sn-t-draw,
+    .sn-t-draw[data-draw] {
+      animation: none;
+      transition: none;
+      stroke-dashoffset: 0;
+    }
+    .sn-t-toast {
+      transition-property: opacity;
+      transition-duration: 140ms;
+    }
+  }
+
+  /* ── Forced colours: edges the system can draw ───────────────────────── */
+  @media (forced-colors: active) {
+    .sn-t-toast,
+    .sn-t-flap-half {
+      border: 1px solid CanvasText;
+    }
+    .sn-t-toast-close::before,
+    .sn-t-toast-close::after {
+      background: ButtonText;
+    }
+    .sn-t-fold-shade {
+      display: none;
+    }
+    .sn-t-draw {
+      stroke: CanvasText;
+    }
+  }
+}

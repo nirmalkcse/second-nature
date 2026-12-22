@@ -1,0 +1,52 @@
+# How quality is produced
+
+For people who maintain this toolkit. The method a designer follows is `skills/second-nature/references/signature.md`; this page explains the machine under it and why it is built this way.
+
+## Four loops
+
+```
+ 1 WIDEN                2 PRUNE                      3 REMEMBER               4 IMPROVE THE SKILL
+ per idea               per piece                    per project              per release
+
+ ask 5 unlikely ideas   floor      measured          DESIGN.md  decisions     run the briefs
+ drop likely, worn,     sameness   measured          trace      what happened read failures
+ unfounded              judgement  blind, advised    lessons    corrections,  at most 4 small edits
+ a script draws         fix ≤ 3 rounds, or drop                 3-time faults keep only if better on
+                        show what is left                                     briefs not studied
+ concept, widen         distinct, gate, proof        lock, learn              tools/evolve
+```
+
+Each loop feeds the next: a dropped idea is not dealt again, a fault that stops three pieces becomes a lesson, and a lesson seen in many projects is a reason to try an edit.
+
+## Rules the parts obey
+
+| Rule | Why |
+| --- | --- |
+| Chance comes from a script, never from the model | A model asked to be random returns its favourite |
+| The first idea on the list is held back | In our trial two designers working apart reached the same first idea for one brief, and shared a motif on another; one had rated it 0.03. The chances a model gives are not to be trusted (two briefs, so weak evidence) |
+| A measured failure cannot be overruled by a judge | Judges can be persuaded (Hwang et al. 2025, arXiv 2508.07805); an optimiser learns whatever its judge likes ("LLM-as-a-Judge Is Not an Oracle", 2026) |
+| The judge did not make the work, sees only pictures, gives a reason before a score, and answers eight separate questions | Some models prefer their own work, GPT-4 strongly (Wataoka et al. 2024). Separate criteria matched people better than one score, 69.5% against 48.5%, mostly by tying less often (arXiv 2604.05839) |
+| A control page is always in the judged set | A judge who passes it is not judging |
+| Three rounds of fixing at most | About +6%, +1.6%, +0.9% for the weakest of three models in one study, and less for the other two (arXiv 2604.05839) |
+| Skill edits are few, small and never a full rewrite | Limiting edits helped in all three benchmarks of the ablation (SkillOpt, arXiv 2605.23904); full rewrites lose detail (ACE, arXiv 2510.04618) |
+| An edit must be strictly better on briefs its author did not study | Of 388 proposed skill versions in one study, 55 were new bests (arXiv 2608.02636) |
+| Refused edits are kept with their scores | Removing that memory lowered results in SkillOpt |
+| Failures are studied, successes alone are not | All selected skills came from runs that included failures (arXiv 2608.02636) |
+| The procedure for writing edits is a file, changed by the same test | Changing the procedure as well as the skill beat changing the skill alone in one paper (MetaSkill-Evolve, arXiv 2607.05297), though that comparison mixed in other differences |
+
+## Where recursion stops
+
+The skill can propose changes to itself and to the way it proposes changes. It cannot apply either. `tools/evolve.mjs` prints KEEP or REFUSED; a person edits the file and runs the tests. The search ends after ten rounds, or five without a gain. The `test` briefs are run once per release and never studied. When every brief has been seen too often, write new ones.
+
+## Running a round
+
+1. `node tools/evolve.mjs briefs --split select` and give each brief to a fresh agent with the current skill. Save pages as `<folder>/<brief id>/index.html`.
+2. `node tools/evolve.mjs score <folder> --blind <judging folder>`, have each kind of design in it judged, save the answers as `verdicts.json` beside its `sheet.md`, then `score` again with `--judged <judging folder>`.
+3. Follow `benchmark/briefs/METHOD.md` to write the edit in a branch; repeat 1 and 2 with it, same model, same answers.
+4. `node tools/evolve.mjs decide <current>/score.json <candidate>/score.json --edits edits.json`.
+
+A round over four briefs costs eight builds and two judgings. Differences of a few points on four briefs are noise: run each brief twice before believing a small gain.
+
+## What this does not do
+
+It does not measure beauty, and it does not know whether people prefer the result or buy more. The sameness marks and the pass levels are our judgement, tuned on a small set of pages. They will go stale as fashions move, because the next cliché is not on the list yet.

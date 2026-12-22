@@ -25,7 +25,7 @@ Decide the voice, the media and the languages first, then shortlist three to fiv
 | --- | --- | --- | --- | --- |
 | Civic, public service, utility | Screens, forms, signage | Humanist or neo-grotesque sans with open apertures | Every language the service must legally offer | Distinct I, l and 1; tabular figures for amounts |
 | Literate, editorial, considered | Long reading in print and screen | Old-style or transitional serif with an `opsz` axis or text and display cuts | Accented Latin at least; Greek and Cyrillic for academic or European titles | Hairlines at small size and on low-density screens |
-| Luxury, fashion, culture | Print, large display, high-density screens | High-contrast (Didone) display, with a quiet sans for small text | Usually Latin only: check before promising more | The display face must never fall below its display range |
+| Luxury, fashion, culture | Print, large display, high-density screens | High-contrast (Didone) display, with a quiet sans for small text | Usually Latin only: check before promising more | Prefer a family with an optical size axis or separate text cuts: hairlines vanish when a display cut is set small. The display face must never fall below its display range |
 | Technical, developer, data | Product interface, docs, code | Grotesque plus a mono drawn with it (a superfamily) | Latin plus whatever the product ships in | Tabular lining figures, slashed zero, distinct quotes and primes |
 | Friendly consumer | App, packaging, social | Humanist or soft geometric sans; rounded terminals only if the brand is rounded elsewhere | Markets on the roadmap, not only launch markets | Geometric faces close up at small sizes; test at the smallest label |
 | Children and learning | Print and tablet | Open humanist sans with single-storey a and g available (often a stylistic set) | Each school language, including its accented letters | Infant forms must not be the only forms if adults read it too |
@@ -204,7 +204,7 @@ A font is software under a licence; buying it buys permission for named uses. Ea
 ```bash
 pip install fonttools brotli
 fonttools subset Brand-Regular.ttf \
-  --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2212" \
+  --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2116,U+2122,U+2212" \
   --layout-features='*' --flavor=woff2 --output-file=brand-latin.woff2
 ```
 
@@ -222,7 +222,7 @@ Test the face as it will be used, in every medium, before the brand is signed of
 | Waterfall | Where the face breaks down as it shrinks, and where display detail appears | One line at descending sizes, for example 96, 64, 48, 32, 24, 18, 16, 14, 12, 10 px, in every weight used |
 | Paragraph at size | Texture, colour, rhythm | Real copy at the real measure and leading, each role from section 2 |
 | Spacing strings | Even rhythm | `noononno`, `HHOHHOHH`, then real words in all caps and lower case |
-| Kerning strings | Collisions and holes | The pair list in section 3, plus the brand name and product names |
+| Kerning strings | Collisions and holes | The pair list in section 3, plus the brand name and product names, each letter before a word space, brackets round f and j, and 1 beside other digits. Kerning against the space stays small, about 25 units in 1,000 at most (after Bringhurst) |
 | Figures | Alignment and ambiguity | A price table with tabular figures; 0, O, 1, l, I side by side |
 | Language strings | Coverage and shaping | Native text for every language on the list (section 6) |
 | Interface strings | Labels, buttons, errors | The product's real strings at the smallest size, in light and dark |

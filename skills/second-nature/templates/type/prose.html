@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en-GB" data-set="essay">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Long reading: one text, two settings</title>
+<!--
+  Second Nature · templates/type/prose.html
+  One text set twice with assets/prose.css: a calm essay and a technical document. The markup is
+  the same in both; the classes on <article> and four custom properties make the difference.
+
+  FILL. Replace everything inside <article>. Keep the class you want on <article> and delete the
+  switch, its styles and the script. A side note goes directly after its number.
+  PRINT. Print from the browser: the page prints in the setting that is showing.
+  LINK. ?set=technical opens the second setting.
+
+  The harbour, its figures and the notice are invented. Do not navigate by this page.
+  The block marked PROSE is copied from assets/prose.css by tools/build-prose.mjs. In your own
+  project, link that file instead.
+-->
+<style>
+/* PROSE:START */
+/**
+ * second-nature · prose.css
+ *
+ * Long reading: articles, documentation, reports, letters. Optional. It works on
+ * its own and takes tokens.css values when they are there. No fonts are bundled
+ * and no family is set unless you name one. Reasons and checks: references/type/setting.md.
+ *
+ *   <article class="sn-prose">                     spaced paragraphs, for scanning
+ *   <article class="sn-prose sn-prose--book">      indented paragraphs, old-style figures
+ *            sn-prose--drop                        three-line initial on the first paragraph
+ *            sn-prose--notes                       side notes where there is room
+ *            sn-prose--hang                        bullets, numbers and quote marks in the margin
+ *
+ * Inside it:
+ *   <p class="sn-standfirst">The summary under the title.</p>
+ *   <p>Text.<a class="sn-ref" id="r1" href="#n1">1</a><span class="sn-note" id="n1" role="note">
+ *     <a href="#r1">1</a> The note.</span> More text.</p>
+ *   <span class="sn-open">The first few words</span>  small capitals after an initial
+ *   <span class="sn-caps">NATO</span>                 abbreviation in a sentence
+ *   <p class="sn-verse">Line one<br>Line two</p>
+ *   <h2><span class="sn-hung">3</span>Heading</h2>    number in the margin
+ *   <td class="sn-num">4.2<span class="sn-mark">*</span></td>
+ *   <div class="sn-scroll" tabindex="0" role="region" aria-label="…">  a wide table
+ *
+ * A note directly after its number stands level with that line in the margin. On a narrow
+ * screen it opens below the line, which stays full. Put the note last in the paragraph
+ * instead if you want phones to show the paragraph unbroken.
+ *
+ * Set any of these on the article or above it:
+ *   --sn-prose-size     1.125rem     --sn-prose-font       inherited
+ *   --sn-prose-leading  1.5          --sn-prose-head-font  the text font
+ *   --sn-prose-measure  30em         --sn-prose-indent     1em
+ *   --sn-prose-note     10.5em       --sn-prose-muted      70% of the text colour
+ * Give the size in rem, px or pt, not em.
+ *
+ * The beat. Read `var(--sn-prose-line)` for one line of text, at any depth.
+ * Do not use `1rlh`: it reads the line height of <html>, and this library, like most
+ * sites, sets size and leading lower down. In a page with tokens.css and base.css,
+ * 1rlh measured 18 px where a line of text was 25.
+ */
+
+/* Registered, so it computes once on .sn-prose and children inherit a length.
+   Unregistered, an em inside it would be resolved again by every heading and note. */
+@property --sn-prose-line {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 24px;
+}
+
+@counter-style sn-plain { /* 1 2 3 with an en space: a hung number needs no full stop */
+  system: extends decimal;
+  suffix: '\2002';
+}
+
+@layer sn.base, sn.components, sn.prose;
+
+@layer sn.prose {
+  .sn-prose {
+    --_size: var(--sn-prose-size, 1.125rem);
+    --_leading: var(--sn-prose-leading, 1.5);
+    --_muted: var(--sn-prose-muted, color-mix(in oklab, currentcolor 70%, transparent));
+    --_rule: color-mix(in oklab, currentcolor 32%, transparent);
+    --_gap: calc(var(--sn-prose-line) / 2);
+    --_note: var(--sn-prose-note, 10.5em);
+    --sn-prose-line: calc(var(--_size) * var(--_leading));
+
+    box-sizing: content-box;
+    /* 30 times the type size: 60 to 70 characters in most text faces. Not ch: the zero
+       is wider than an average letter, so 65ch holds 73 to 91. */
+    max-inline-size: var(--sn-prose-measure, 30em);
+    font-family: var(--sn-prose-font, inherit);
+    font-size: var(--_size);
+    line-height: var(--sn-prose-line);
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    font-synthesis: none; /* a missing cut shows as missing */
+    text-wrap: pretty;
+    hyphens: manual; /* ragged text needs no automatic hyphens */
+    overflow-wrap: break-word;
+  }
+
+  /* ── Space · heads, quotations and verse add up to whole lines ─────────── */
+  .sn-prose :where(h1, h2, h3, h4, p, ul, ol, dl, dd, blockquote, figure, pre, table, hr) {
+    max-inline-size: none;
+    margin: 0;
+  }
+  .sn-prose * + :where(p, ul, ol, dl) { margin-block-start: var(--_gap); }
+  .sn-prose * + :where(blockquote, figure, pre, table, hr, .sn-verse, .sn-scroll),
+  .sn-prose :where(blockquote, figure, pre, table, hr, .sn-verse, .sn-scroll) + * {
+    margin-block-start: var(--sn-prose-line);
+  }
+
+  /* ── Heads · one change per level, and lighter as they grow ────────────── */
+  .sn-prose :where(h1, h2, h3, h4) {
+    font-family: var(--sn-prose-head-font, inherit);
+    font-size: 1em;
+    line-height: var(--sn-prose-line);
+    letter-spacing: 0;
+    text-wrap: balance;
+    break-after: avoid;
+  }
+  .sn-prose h1 { font-size: 2.5em; font-weight: 450; line-height: calc(var(--sn-prose-line) * 2); letter-spacing: -0.015em; }
+  .sn-prose h2 { font-size: 1.3333em; font-weight: 600; letter-spacing: -0.005em; }
+  .sn-prose :where(h3, h4) { font-weight: 650; }
+  .sn-prose h4 { font-style: italic; font-weight: 400; }
+  .sn-prose * + h2 { margin-block-start: calc(var(--sn-prose-line) * 1.5); }
+  .sn-prose * + :where(h3, h4) { margin-block-start: calc(var(--sn-prose-line) * 0.75); }
+  .sn-prose h1 + * { margin-block-start: var(--sn-prose-line); }
+  .sn-prose h2 + * { margin-block-start: calc(var(--sn-prose-line) / 2); }
+  .sn-prose :where(h3, h4) + * { margin-block-start: calc(var(--sn-prose-line) / 4); }
+
+  .sn-prose .sn-standfirst { font-size: 1.15em; color: var(--_muted); text-indent: 0; }
+  .sn-prose .sn-standfirst + * { margin-block-start: calc(var(--sn-prose-line) * 1.5); text-indent: 0; }
+
+  /* ── Words ─────────────────────────────────────────────────────────────── */
+  .sn-prose :where(a) {
+    color: inherit;
+    text-decoration-thickness: max(1px, 0.06em);
+    text-decoration-color: color-mix(in oklab, currentcolor 45%, transparent);
+    text-underline-offset: 0.18em;
+  }
+  @media (hover: hover) {
+    .sn-prose :where(a:hover) { text-decoration-color: currentcolor; }
+  }
+  .sn-prose :where(strong, b) { font-weight: 650; }
+  .sn-prose :where(code, kbd, samp) {
+    font-family: var(--sn-font-mono, ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace);
+    font-size: 0.875em;
+    font-variant-ligatures: none;
+    font-variant-numeric: lining-nums slashed-zero;
+    hyphens: none;
+  }
+  .sn-caps, .sn-open {
+    font-variant-caps: all-small-caps;
+    font-synthesis: none;
+    letter-spacing: 0.05em;
+  }
+  .sn-open { font-variant-caps: small-caps; }
+
+  /* ── Quotations and verse · one device each ────────────────────────────── */
+  .sn-prose blockquote { padding: 0; border: 0; margin-inline: 1.5em; }
+  .sn-prose blockquote :where(footer, cite) { color: var(--_muted); font-style: normal; }
+  .sn-prose .sn-verse {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-inline: auto;
+    text-wrap: wrap;
+    text-indent: 0;
+    text-indent: 2em hanging each-line; /* a line too long for the screen turns over, indented */
+  }
+
+  /* ── Lists · nothing after the number, no gap unless items are paragraphs ─ */
+  .sn-prose :where(ul, ol) { padding-inline-start: 1.5em; }
+  .sn-prose :where(ol) { list-style: sn-plain; }
+  .sn-prose :where(li)::marker { color: var(--_muted); font-variant-numeric: lining-nums tabular-nums; }
+  .sn-prose li + li:has(> p) { margin-block-start: var(--_gap); }
+  .sn-prose dt { font-weight: 650; }
+  .sn-prose dd { margin-inline-start: 1.5em; }
+
+  /* ── Tables · columns made by alignment, rules only along the row ──────── */
+  .sn-prose table {
+    border-collapse: collapse;
+    font-size: 0.9em;
+    line-height: var(--sn-prose-line);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .sn-prose :where(th, td) {
+    padding: calc(var(--sn-prose-line) / 8) 1.5em calc(var(--sn-prose-line) / 8) 0;
+    border: 0;
+    text-align: start;
+    vertical-align: baseline;
+  }
+  .sn-prose :where(th, td):last-child { padding-inline-end: 0; }
+  .sn-prose thead :where(th, td) { border-block-end: 1px solid var(--_rule); font-weight: 600; vertical-align: bottom; }
+  .sn-prose tbody th { font-weight: inherit; }
+  .sn-prose tfoot :where(th, td) { border-block-start: 1px solid var(--_rule); font-weight: 600; }
+  .sn-prose .sn-num { text-align: end; }
+  .sn-prose .sn-mark { position: absolute; margin-inline-start: 0.1em; } /* hangs: digits stay aligned */
+  .sn-prose .sn-scroll { position: relative; overflow-x: auto; }
+
+  /* ── Figures, captions, code ───────────────────────────────────────────── */
+  .sn-prose :where(figure img, figure svg, figure video) { display: block; max-inline-size: 100%; block-size: auto; }
+  .sn-prose :where(figcaption, caption), .sn-prose .sn-note {
+    font-size: 0.8em;
+    line-height: calc(var(--sn-prose-line) * 0.75); /* four small lines to three of text */
+    text-align: start;
+  }
+  .sn-prose :where(figcaption) { margin-block-start: calc(var(--sn-prose-line) / 4); color: var(--_muted); }
+  .sn-prose :where(caption) { padding-block-end: calc(var(--sn-prose-line) / 4); color: var(--_muted); }
+  .sn-prose pre {
+    padding-block: calc(var(--sn-prose-line) / 2);
+    padding-inline: 1em;
+    background: color-mix(in oklab, currentcolor 5%, transparent);
+    overflow-x: auto;
+    tab-size: 2;
+    text-wrap: nowrap;
+  }
+  .sn-prose hr { block-size: var(--sn-prose-line); border: 0; background: linear-gradient(var(--_rule) 0 0) center / 4em 1px no-repeat; }
+
+  /* ── Notes ─────────────────────────────────────────────────────────────── */
+  .sn-prose .sn-ref {
+    position: relative;
+    inset-block-start: -0.45em;
+    padding-inline: 0.1em;
+    font-size: 0.68em;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    line-height: 0; /* the line it sits in keeps its height */
+    text-decoration: none;
+  }
+  .sn-prose .sn-note {
+    float: left; /* full width: it waits for the end of the line it is called from */
+    inline-size: 100%;
+    box-sizing: border-box;
+    margin-block: calc(var(--sn-prose-line) / 4);
+    padding-inline-start: 1.6em;
+    color: var(--_muted);
+    font-style: normal;
+    text-indent: 0;
+    hyphens: manual;
+  }
+  .sn-prose .sn-note > a:first-child { /* full size, no full stop, hung */
+    float: left;
+    float: inline-start;
+    min-inline-size: 1.6em;
+    margin-inline-start: -1.6em;
+    font-variant-numeric: lining-nums;
+    text-decoration: none;
+  }
+  .sn-prose :where(.sn-ref, .sn-note):target { background: color-mix(in oklab, currentcolor 14%, transparent); }
+
+  /* ── Book: indents instead of gaps, figures that sit with lower case ───── */
+  .sn-prose--book { font-variant-numeric: oldstyle-nums proportional-nums; }
+  .sn-prose--book p + p:not(:where(.sn-standfirst)) { margin-block-start: 0; text-indent: var(--sn-prose-indent, 1em); }
+  .sn-prose--book p + :where(ul, ol) { margin-block-start: var(--_gap); }
+  .sn-prose--book p + .sn-verse { margin-block-start: var(--sn-prose-line); text-indent: 0; text-indent: 2em hanging each-line; }
+  .sn-prose--book .sn-verse + p { margin-block-start: var(--sn-prose-line); text-indent: 0; }
+
+  /* ── Drop cap · the capital stands on the third baseline ───────────────── */
+  .sn-prose--drop > :is(h1, .sn-standfirst) + p:not(.sn-standfirst)::first-letter {
+    float: left; /* Firefox has no initial-letter: size by cap height instead */
+    font-size: calc((2 * var(--sn-prose-line) + var(--sn-prose-cap, 0.7) * var(--_size)) / var(--sn-prose-cap, 0.7));
+    line-height: calc(var(--sn-prose-line) * 3);
+    margin-inline-end: 0.03em;
+  }
+  @supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+    .sn-prose--drop > :is(h1, .sn-standfirst) + p:not(.sn-standfirst)::first-letter {
+      float: none;
+      font-size: inherit;
+      line-height: inherit;
+      -webkit-initial-letter: 3;
+      initial-letter: 3;
+      margin-inline-end: 0.12em;
+    }
+  }
+
+  /* ── Hung marks ────────────────────────────────────────────────────────── */
+  .sn-prose--hang { hanging-punctuation: first allow-end last; }
+  .sn-prose .sn-hung { margin-inline-end: 0.6em; font-variant-numeric: lining-nums; }
+
+  @media screen and (min-width: 48rem) { /* Chrome clips what hangs into the page margin in print */
+    .sn-prose--hang > :where(ul, ol) { padding-inline-start: 0; }
+    .sn-prose--hang .sn-hung {
+      display: inline-block;
+      inline-size: 2.5em;
+      margin-inline: -3.1em 0.6em;
+      text-align: end;
+      font-weight: 400;
+    }
+    @supports not (hanging-punctuation: first) {
+      .sn-prose--hang > blockquote > p:first-child { text-indent: var(--sn-prose-quote, -0.42em); }
+    }
+  }
+
+  /* ── Side notes · level with the end of their paragraph ────────────────── */
+  @media (min-width: 60rem), print and (min-width: 160mm) {
+    .sn-prose--notes { padding-inline-end: calc(var(--_note) + 2.5em); }
+    .sn-prose--notes .sn-note {
+      float: right;
+      float: inline-end;
+      clear: both;
+      inline-size: calc(var(--_note) / 0.8); /* a note's em is 0.8 of the text's */
+      margin-block: calc(var(--sn-prose-line) * 0.16) calc(var(--sn-prose-line) / 2); /* first baselines meet */
+      margin-inline-end: calc(-1 * (var(--_note) + 2.5em) / 0.8);
+    }
+  }
+
+  /* ── Paper ─────────────────────────────────────────────────────────────── */
+  @media print {
+    .sn-prose {
+      --_size: var(--sn-prose-print-size, 10.5pt);
+      --_leading: var(--sn-prose-print-leading, 1.35);
+      color: #000;
+      widows: 2;
+      orphans: 2;
+    }
+    .sn-prose :where(figure, table, tr, blockquote, .sn-verse, .sn-note) { break-inside: avoid; } /* a table longer than a page still breaks */
+    .sn-prose thead { display: table-header-group; }
+    .sn-prose pre { text-wrap: wrap; background: none; padding-inline: 0; }
+    .sn-prose .sn-scroll { overflow: visible; }
+    .sn-prose p a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.85em; overflow-wrap: anywhere; }
+  }
+}
+/* PROSE:END */
+</style>
+<style>
+:root {
+  color-scheme: light dark;
+  --sn-bg: light-dark(#fbfaf7, #131312);
+  --sn-label: light-dark(#1d1c1a, #e6e3dc);
+  --sn-label-2: light-dark(#57544d, #a8a49a);
+  --sn-separator: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.18));
+  --sn-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-serif: 'Iowan Old Style', Charter, 'Palatino Linotype', Georgia, serif;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--sn-bg); color: var(--sn-label); }
+
+/* The two characters. Everything else is prose.css. */
+[data-set='essay'] .sn-prose { --sn-prose-font: var(--sn-font-serif); --sn-prose-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.1875rem); --sn-prose-leading: 1.5; }
+[data-set='technical'] .sn-prose { --sn-prose-font: var(--sn-font); --sn-prose-size: 1.0625rem; --sn-prose-leading: 1.55; }
+[data-set='essay'] .sn-hung { display: none; }
+[data-set='technical'] .sn-open { font-variant-caps: normal; letter-spacing: 0; }
+
+.page { padding: 4.5rem 1.5rem 7rem; }
+.page > .sn-prose { margin-inline: auto; }
+
+.switch {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem;
+  margin: 0; padding: 0.75rem 1.5rem; border: 0; border-block-end: 1px solid var(--sn-separator);
+  font: 0.9375rem/1.5 var(--sn-font);
+}
+.switch legend { float: left; padding: 0; color: var(--sn-label-2); }
+.switch label { display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 44px; cursor: pointer; touch-action: manipulation; }
+.switch input { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: currentcolor; }
+@media print { .switch { display: none; } .page { padding: 0; } body { background: none; } .page > .sn-prose { margin-inline: 0; } }
+@page {
+  size: A4; margin: 20mm 20mm 26mm 26mm;
+  @bottom-left { content: counter(page); vertical-align: top; padding-top: 7mm; font: 10.5pt 'Palatino Linotype', Georgia, serif; } /* Chrome 131; ignored elsewhere */
+}
+</style>
+</head>
+<body>
+<fieldset class="switch">
+  <legend>Set this text as</legend>
+  <label><input type="radio" name="set" value="essay" checked> a calm essay</label>
+  <label><input type="radio" name="set" value="technical"> a technical document</label>
+</fieldset>
+
+<main class="page">
+<article class="sn-prose sn-prose--notes sn-prose--hang sn-prose--book sn-prose--drop">
+<h1>Reading the tide</h1>
+<p class="sn-standfirst">A tide table gives four numbers a day. With a little arithmetic they will tell you when to launch, when to turn back and how long the sandbank stays dry.</p>
+
+<p><span class="sn-open">The sea at Fennick</span> goes out further than visitors expect. At seven in the morning a dog can run to the old groyne, two hundred metres from the wall. By noon the groyne has gone and the water is slapping at the steps. Nobody is surprised who has looked at the small printed card in the chandler’s window. It costs two pounds, fits a shirt pocket and lists the tides for every day of the year.</p>
+<p>Most people read the card for one thing, the time of high water, and put it away. That is a pity, because it can answer better questions: how deep the channel will be at half past nine, or when the causeway will start to cover. The sums are easy enough to do with cold hands.</p>
+
+<h2><span class="sn-hung">1</span>What the card gives you</h2>
+<p>On most days there are two high waters and two low waters. Each comes with a time and a height in metres. The full cycle takes about 24&nbsp;hours 50&nbsp;minutes, so every tide arrives some 50&nbsp;minutes later than it did the day before.</p>
+<p>Heights are not depths. They are measured from <em>chart datum</em>, a level chosen so that the sea seldom drops below it.<a class="sn-ref" id="r1" href="#n1">1</a><span class="sn-note" id="n1" role="note"><a href="#r1">1</a> On British charts datum is close to the lowest tide that astronomy alone can produce. A height of −0.1&nbsp;m is possible but rare: the sea has fallen 10&nbsp;cm below datum.</span> To find the water over a rock, add the height of tide to the depth printed on the chart. Where the chart underlines a figure, that ground dries out, and you subtract the figure instead.</p>
+<p>The difference between a high and the low beside it is the <em>range</em>. Learn to look at it first. A day with a range of 2&nbsp;m has lazy water; on a day with 5&nbsp;m the same channels run hard. The widest ranges, called springs, come a day or two after a new or full moon. The narrowest, called neaps, follow the half moons.</p>
+
+<h2><span class="sn-hung">2</span>Filling in the hours</h2>
+<p>The card is silent about the time between. The sea does not rise at an even rate: it starts slowly, hurries through the middle and slows again before it turns. Sailors remember this as the rule of twelfths. Divide the range by twelve, then share it out over six hours: one part, two, three, three, two, one.</p>
+<p>Suppose low water is 0.8&nbsp;m at 06:10 and high water is 5.6&nbsp;m at 12:22. The range is 4.8&nbsp;m, so one twelfth is 0.4&nbsp;m.</p>
+<div class="sn-scroll" tabindex="0" role="region" aria-label="A rising tide, hour by hour">
+<table>
+<caption>A rising tide at Fennick, 14 March</caption>
+<thead><tr><th scope="col">Hour after low&nbsp;water</th><th scope="col" class="sn-num">Twelfths</th><th scope="col" class="sn-num">Rise,&nbsp;m</th><th scope="col" class="sn-num">Height,&nbsp;m</th></tr></thead>
+<tbody>
+<tr><th scope="row">First</th><td class="sn-num">1</td><td class="sn-num">0.4</td><td class="sn-num">1.2</td></tr>
+<tr><th scope="row">Second</th><td class="sn-num">2</td><td class="sn-num">0.8</td><td class="sn-num">2.0</td></tr>
+<tr><th scope="row">Third</th><td class="sn-num">3</td><td class="sn-num">1.2</td><td class="sn-num">3.2</td></tr>
+<tr><th scope="row">Fourth</th><td class="sn-num">3</td><td class="sn-num">1.2</td><td class="sn-num">4.4</td></tr>
+<tr><th scope="row">Fifth</th><td class="sn-num">2</td><td class="sn-num">0.8</td><td class="sn-num">5.2</td></tr>
+<tr><th scope="row">Sixth</th><td class="sn-num">1</td><td class="sn-num">0.4</td><td class="sn-num">5.6</td></tr>
+</tbody>
+</table>
+</div>
+<p>Half the water arrives in the third and fourth hours.<a class="sn-ref" id="r2" href="#n2">2</a><span class="sn-note" id="n2" role="note"><a href="#r2">2</a> Three twelfths and three twelfths make six: 2.4&nbsp;m of the 4.8&nbsp;m in this example.</span> That is the useful part. A boat that needs 3&nbsp;m over the bar can leave from about 09:00, and anyone strolling back from the groyne at that moment is walking ahead of the fastest water of the day.</p>
+<h3>Where the rule fails</h3>
+<p>Some harbours do not follow it. Behind an island, or far up an estuary, the water can stand still for an hour or come up in two steps. Ask locally, or use the curve printed for that port.</p>
+
+<h2><span class="sn-hung">3</span>What the card leaves out</h2>
+<p>The figures are predictions. They come from the positions of the moon and the sun, and they know nothing about the weather or your watch.</p>
+<ul>
+<li><strong>Pressure.</strong> Low pressure lets the sea stand higher. Each hectopascal below average is worth about 1&nbsp;cm, so a deep low of 983&nbsp;hPa adds roughly 30&nbsp;cm.</li>
+<li><strong>Wind.</strong> A strong wind towards the land piles water against it. A wind off the land holds the water back.</li>
+<li><strong>Clocks.</strong> Many cards keep <span class="sn-caps">GMT</span> all year. In summer, add an hour.</li>
+</ul>
+<p>The notice beside our slipway is shorter:</p>
+<blockquote><p>“Heights shown are for calm days. If today is not one of them, leave yourself a margin.”</p></blockquote>
+
+<h2><span class="sn-hung">4</span>A habit worth keeping</h2>
+<p>Before you go down, write three things on the back of your hand: the time of low water, the range, and the hour at which you will turn round. The first two come from the card. The third is yours, and it should be earlier than you would like.</p>
+<p>There is a rhyme on the chandler’s wall, painted by someone who had clearly been caught out:</p>
+<p class="sn-verse">One part to wake it, two parts to stir,<br>three and then three, and the sandbars blur;<br>two as it tires, and one to be still,<br>and the tide has come up on you, as the tide will.</p>
+<p>It is not great poetry. It is a complete method for estimating the depth of the sea, and it weighs less than the card.</p>
+</article>
+</main>
+<script>
+const root = document.documentElement, text = document.querySelector('.sn-prose');
+function set(name) {
+  root.dataset.set = name;
+  for (const c of ['sn-prose--book', 'sn-prose--drop']) text.classList.toggle(c, name === 'essay');
+  document.querySelector(`.switch [value="${name}"]`).checked = true;
+}
+document.querySelector('.switch').addEventListener('change', (e) => set(e.target.value));
+if (new URLSearchParams(location.search).get('set') === 'technical') set('technical');
+</script>
+</body>
+</html>

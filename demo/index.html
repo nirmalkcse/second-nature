@@ -41,9 +41,11 @@
   --sn-space-24: 96px;
   --sn-space-32: 128px;
 
-  /* Page gutters and the measure for running text. */
+  /* Page gutters and the measure for running text: 30 times the type size, which holds 60 to
+     70 characters in most text faces. Not ch: that is the width of the zero, wider than an
+     average letter, so 65ch holds 73 to 91 characters (references/typography.md, section 6). */
   --sn-gutter: clamp(16px, 5vw, 48px);
-  --sn-measure: 65ch;
+  --sn-measure: 30em;
   --sn-content: 980px;
   --sn-wide: 1240px;
 
@@ -93,6 +95,8 @@
   --sn-leading-tight: 1.07;
   --sn-leading-snug: 1.2;
   --sn-leading-body: 1.47;
+  /* One line of body text, for vertical space. Not 1rlh: size and leading are set on body, not html. */
+  --sn-line: calc(var(--sn-text-body) * var(--sn-leading-body));
 
   --sn-tracking-caption: 0.01em;
   --sn-tracking-body: 0;
@@ -138,7 +142,7 @@
   --sn-accent-text: light-dark(color-mix(in oklch, var(--sn-accent) 87%, black), var(--sn-accent));
   --sn-success-text: light-dark(color-mix(in oklch, var(--sn-success) 75%, black), var(--sn-success));
   --sn-warning-text: light-dark(color-mix(in oklch, var(--sn-warning) 70%, black), var(--sn-warning));
-  --sn-danger-text: light-dark(color-mix(in oklch, var(--sn-danger) 86%, black), var(--sn-danger));
+  --sn-danger-text: light-dark(color-mix(in oklch, var(--sn-danger) 86%, black), color-mix(in oklch, var(--sn-danger) 74%, white));
 
   /* ── Depth ──────────────────────────────────────────────────────────────
      Shadows come in layers: a tight one for contact, a wide one for ambient
@@ -3216,6 +3220,9 @@ return { snapTo, detentsCrossed, angleAt, angleDelta, sequenceMatcher, KONAMI, p
  *   scale({ hue, chroma })                 → 12 steps for light and for dark, each with a job
  *   palette({ accent: '#D11F41' })         → neutral + accent scales, checked, ready to print as CSS
  *   harmony(hue, 'split-complementary')    → hues for a scheme
+ *   mix(a, b, t) · gradient(from, to)      → a blend in OKLab · stops that stay colourful in the middle
+ *   difference(a, b) · simulate(c, 'deutan') · worstDifference(a, b)
+ *                                          → how far apart two colours look, to colour-blind eyes too
  *
  * Why OKLCH: equal steps in L look like equal steps in lightness, and hue does
  * not drift as lightness changes. Neither is true of HSL, where "50% lightness"
@@ -3477,11 +3484,12 @@ function palette({ accent = '#3b6ff5', neutralChroma = 0.012, status = true } = 
   });
   const scales = { neutral, accent: accentScale };
   if (status) {
-    // Status hues sit at the same lightness and similar chroma as the accent, so none shouts louder.
-    const c = Math.max(0.12, Math.min(0.19, a.c));
-    scales.success = scale({ hue: 150, chroma: c });
-    scales.warning = scale({ hue: 75, chroma: c });
-    scales.danger = scale({ hue: 25, chroma: c });
+    // Status hues differ in lightness as well as hue, so red and green stay apart without colour
+    // vision: danger darkest, warning lightest. Chroma stays near the accent's, so none shouts louder.
+    const c = Math.max(0.12, Math.min(0.18, a.c));
+    scales.success = scale({ hue: 150, chroma: Math.min(c, 0.15), solid: { light: 0.63, dark: 0.71 } });
+    scales.warning = scale({ hue: 80, chroma: Math.min(c, 0.16), solid: { light: 0.82, dark: 0.88 } });
+    scales.danger = scale({ hue: 27, chroma: c, solid: { light: 0.5, dark: 0.57 } });
   }
   const checks = [];
   for (const mode of ['light', 'dark']) {
@@ -3519,7 +3527,95 @@ function paletteToCSS(result, { prefix = 'sn' } = {}) {
   return lines.join('\n');
 }
 
-return { inSRGB, fit, maxChroma, toHex, toCSS, parse, luminance, contrast, apca, onColor, ensureContrast, harmony, STEP_ROLES, scale, palette, paletteToCSS };
+/* ── Difference, colour vision and mixing ──────────────────────────────── */
+
+const toLab = (color) => {
+  const { l, c, h } = parse(color);
+  const r = (h * Math.PI) / 180;
+  return [l, c * Math.cos(r), c * Math.sin(r)];
+};
+const fromLab = ([l, a, b]) => {
+  const c = Math.hypot(a, b);
+  return { l, c, h: c < 1e-4 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+};
+
+/**
+ * How different two colours look: straight-line distance in OKLab, times 100. About 2 is just
+ * noticeable side by side; under 10 two chart series are easy to confuse; 20 and over is clearly
+ * another colour.
+ */
+function difference(a, b) {
+  const [x, y] = [toLab(a), toLab(b)];
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) * 100;
+}
+
+// Machado, Oliveira & Fernandes 2009, full severity, applied to linear sRGB.
+const VISION = {
+  protan: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
+  deutan: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881],
+  tritan: [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039],
+};
+
+/** The colour as seen with a full colour-vision deficiency: 'protan', 'deutan', 'tritan', or 'grey' for none at all. */
+function simulate(color, type = 'deutan') {
+  if (type === 'grey') return { l: parse(color).l, c: 0, h: 0 };
+  const m = VISION[type];
+  if (!m) throw new Error(`Unknown vision type "${type}". One of: ${Object.keys(VISION).join(', ')}, grey.`);
+  const [r, g, b] = srgb8(color).map(toLinear);
+  const out = [0, 3, 6].map((i) => Math.min(1, Math.max(0, m[i] * r + m[i + 1] * g + m[i + 2] * b)));
+  return fromLab(linearToOklab(out));
+}
+
+/** The smallest difference between two colours across normal, protan, deutan and tritan vision. */
+function worstDifference(a, b) {
+  return Math.min(difference(a, b), ...Object.keys(VISION).map((v) => difference(simulate(a, v), simulate(b, v))));
+}
+
+/** Mix two colours in OKLab. `t` 0 gives the first, 1 the second. */
+function mix(a, b, t = 0.5) {
+  const [x, y] = [toLab(a), toLab(b)];
+  return fit(fromLab(x.map((v, i) => v + (y[i] - v) * t)));
+}
+
+/**
+ * A gradient that stays colourful in the middle. Two saturated colours far apart in hue go grey
+ * halfway when mixed as RGB; walking round the hue circle in OKLCH does not.
+ *   steps   how many stops (default 7)
+ *   path    'shorter' (default) or 'longer' way round the hue circle
+ *   via     an optional colour to pass through halfway
+ * Returns { stops, css, muddy }: hex stops, a CSS gradient with a fallback in hex, and how much
+ * chroma a plain RGB mix would lose at its worst point (0 to 1; over 0.4 looks grey).
+ */
+function gradient(from, to, { steps = 7, path = 'shorter', via } = {}) {
+  if (!(Number.isInteger(steps) && steps >= 2 && steps <= 64)) throw new Error('gradient steps must be a whole number from 2 to 64.');
+  const walk = (a, b, t) => {
+    const [p, q] = [parse(a), parse(b)];
+    const hp = p.c < 0.02 ? q.h : p.h;
+    const hq = q.c < 0.02 ? hp : q.h;
+    let d = ((hq - hp + 540) % 360) - 180;
+    if (path === 'longer') d = d > 0 ? d - 360 : d + 360;
+    return fit({ l: p.l + (q.l - p.l) * t, c: p.c + (q.c - p.c) * t, h: (hp + d * t + 720) % 360 });
+  };
+  const at = (t) => (via ? (t < 0.5 ? walk(from, via, t * 2) : walk(via, to, t * 2 - 1)) : walk(from, to, t));
+  const stops = Array.from({ length: steps }, (_, i) => toHex(at(i / (steps - 1))));
+  const [a, b] = [srgb8(from), srgb8(to)];
+  let muddy = 0;
+  for (let i = 1; i < 10; i++) {
+    const t = i / 10;
+    const plain = parse(`#${a.map((v, k) => Math.round((v + (b[k] - v) * t) * 255).toString(16).padStart(2, '0')).join('')}`).c;
+    const wanted = parse(from).c + (parse(to).c - parse(from).c) * t;
+    if (wanted > 0.03) muddy = Math.max(muddy, 1 - plain / wanted);
+  }
+  const mid = via ? `, ${toCSS(parse(via))}` : '';
+  const hue = path === 'longer' ? ' longer hue' : '';
+  return {
+    stops,
+    muddy: Number(Math.max(0, muddy).toFixed(2)),
+    css: `background: linear-gradient(90deg, ${stops.join(', ')});\nbackground: linear-gradient(90deg in oklch${hue}, ${toCSS(parse(from))}${mid}, ${toCSS(parse(to))});`,
+  };
+}
+
+return { inSRGB, fit, maxChroma, toHex, toCSS, parse, luminance, contrast, apca, onColor, ensureContrast, harmony, STEP_ROLES, scale, palette, paletteToCSS, difference, simulate, worstDifference, mix, gradient };
 })();
 
       const { animate, draggable, springFromBounce, rubberbandClamp, project, nearest, VelocityTracker, projectedProgress, displayFilter, jiggle, SPRINGS } = Physics;

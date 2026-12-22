@@ -1,6 +1,6 @@
 ---
 name: second-nature
-description: "Design, build, improve and review anything visual: interfaces on any stack, and identity, print, editorial, packaging, signage, presentations, documents, social media, ads, email, photography, illustration and motion, with the craft behind Apple's platforms (simplicity, physics-based motion, continuous geometry, haptic-grade feedback, low cognitive load, zero lag). Gives graded rules from design research, exact format specs, tokens for every stack, templates, components (calendars, pickers, smooth scrolling) and tools that measure and fix. Use for ANY design task; when someone asks to design, build, restyle, animate, critique or fix a screen, a flow, a deck, a poster, a logo, a brand or a palette; says Apple-like, premium, polished, minimal, intuitive, original or on-brand; mentions springs, haptics, tokens, grids or typography; or says something feels cheap, generic, cluttered or janky. Also use when design is requested with no quality bar stated, because this skill is the quality bar."
+description: "Design, redesign, build and review anything visual, and refuse to show weak work: interfaces on any stack, identity, posters, print, packaging, decks, social, ads, email, illustration and motion. Asks a few questions, deals concepts that differ in kind, builds with checked colour, type, components and physics-based motion, then measures and blind-judges the result so that nothing generic gets through. Use when someone asks to design, build, restyle, redesign, animate, critique or fix a screen, a site, a flow, a deck, a poster, a logo, a brand, a palette or a typeface choice; says premium, polished, minimal, unique, Apple-like or on-brand; or says something looks cheap, generic, templated, cluttered, janky or AI-made. Also use when a visual result is requested with no quality bar stated. Do not use for backend code, data pipelines, infrastructure or plain prose with nothing to lay out."
 ---
 
 # Second Nature
@@ -19,9 +19,32 @@ It distils how the best work earns that feeling (Apple's platforms and design ta
 
 **You cannot feel what you build.** You can verify structure, maths and performance from code; you cannot verify feel. Run it when you can, record it and step through frame by frame when you can, and tell the person plainly which parts need their hands on a real device.
 
+## Two lanes
+
+Decide this first. It decides how much of the skill you use.
+
+| | **Fit in** | **Stand out** |
+| --- | --- | --- |
+| The work | A fix, a component, a form, one more screen in a product that has a look | A site, a landing page, a redesign, a poster, a pack, a brand, a new product: anything with a face |
+| Good means | Nobody notices it | Nobody mistakes it for someone else's |
+| Do | Read `DESIGN.md` and the existing tokens. Follow the floor and the loop below. Finish with `scripts/audit.mjs` | Follow [signature.md](references/signature.md) from the first question to the gate. Do not start building from the first idea |
+| Colour | Mostly neutral, one accent | As much as the piece can carry. A poster or a landing page may be one colour edge to edge |
+| Read | Nothing, or [contrasts.md](references/contrasts.md) | [signature.md](references/signature.md), then [contrasts.md](references/contrasts.md) while building |
+
+**The stand-out lane in eight lines:**
+
+1. **Ask** at most four questions, once: `node scripts/concept.mjs questions page` (or poster, app, brand, pack, deck …; add `--redesign`). Nobody to ask: answer them yourself and state the assumptions.
+2. **Name the typical version**: `concept.mjs typical page`. Replace 3, 6 or 9 of its twelve choices, by the reach agreed.
+3. **Deal** three concepts that share nothing: `concept.mjs deal page --subject "…"`. For the one memorable idea, take the unlikely: `node scripts/widen.mjs ask concept --subject "…"`, then `draw`.
+4. **Sketch** three first views with real words. Show them on one board; let the person choose by looking.
+5. **Build** the chosen one, with one or two components recast: `concept.mjs recast hero`. Colours: `node scripts/palettes.mjs find …`. Faces: `node scripts/type.mjs pair …`.
+6. **Gate it**: `node scripts/gate.mjs page.html --reach ours --blind judging`. Measured faults and too much sameness stop it. Someone who did not make it judges the rest, blind. Fix at most three rounds, or drop it.
+7. **Show only what got through**, and say in one line what was dropped and why.
+8. **Lock and learn**: `lock.mjs write page.html`, `proof.mjs before after` for a redesign, `learn.mjs note corrected "…"` for what they say.
+
 ## What to read
 
-**This file is the working set.** It holds the decision rules, the numbers, the floor and the tells, and for most tasks it is all you need. The other files are depth, for when a task turns on one topic or you are stuck on a specific question.
+**This file is the working set** for the fit-in lane. It holds the decision rules, the numbers, the floor and the tells, and for most tasks it is all you need. The stand-out lane adds two files. The other files are depth, for when a task turns on one topic or you are stuck on a specific question.
 
 Reading everything is the expensive mistake. In testing, agents that opened a dozen reference files to build a single page spent nearly twice the tokens of agents working with no skill at all, and passed exactly the same checks. Choose by the task:
 
@@ -31,7 +54,8 @@ Reading everything is the expensive mistake. In testing, agents that opened a do
 | Improving existing UI, in any stack | Run `scripts/improve.mjs <paths> --diff` (CSS, SCSS, Less, HTML, React, Vue, Svelte, Angular, Tailwind), then [improve.md](references/improve.md). For a scored critique: [critique.md](references/critique.md) |
 | Grading finished work in any medium | [rubrics.md](references/rubrics.md) |
 | Starting a deliverable from nothing | Its procedure in [workflows.md](references/workflows.md); exact size, bleed and safe area from `scripts/format.mjs <words>`; a starting file in `templates/` |
-| A page or a screen | Nothing, or its anatomy: [marketing](references/screens/marketing.md) · [product](references/screens/product.md) · [commerce](references/screens/commerce.md) |
+| A page with a face, a redesign | [signature.md](references/signature.md), then [contrasts.md](references/contrasts.md) |
+| One more screen in an existing product | Nothing, or its anatomy: [marketing](references/screens/marketing.md) · [product](references/screens/product.md) · [commerce](references/screens/commerce.md) |
 | One component, built completely | Its entry in [actions](references/components/actions.md) · [selection](references/components/selection.md) · [forms](references/components/forms.md) · [navigation](references/components/navigation.md) · [overlays](references/components/overlays.md) · [data](references/components/data.md) · [feedback](references/components/feedback.md) · [content](references/components/content.md). Unsure which, or whether it exists: [inventory](references/components/inventory.md) |
 | A calendar, date, range or time picker | [dates-times.md](references/components/dates-times.md); `assets/calendar.js` |
 | Long lists, carousels, headers that collapse, scrolling that must feel smooth | [scrolling.md](references/scrolling.md); `assets/scroll.js` |
@@ -39,10 +63,12 @@ Reading everything is the expensive mistake. In testing, agents that opened a do
 | A small state change that should feel right | [microinteractions.md](references/microinteractions.md); copy from `assets/micro.css` |
 | A sign-up, checkout, onboarding or any multi-step task | [flows.md](references/flows.md); [guidance.md](references/guidance.md) for pacing one decision at a time |
 | Where things live and how people find them | [navigation.md](references/navigation.md); what to show first: [disclosure.md](references/disclosure.md) |
-| A palette, a theme, dark mode | Run `scripts/palette.mjs`; [color.md](references/color.md) only for a question it does not answer |
-| Choosing and setting type | [typography.md](references/typography.md); custom lettering and licences: [type-design](references/disciplines/type-design.md) |
+| A palette, a theme, dark mode | One colour given: `scripts/palette.mjs`. A feeling, a use case or someone's palette: `scripts/palettes.mjs find`, `for`, `adapt` (240 checked palettes). How much and where: [color/combining](references/color/combining.md) |
+| What a colour does to people; one hue; photo and film colour; colour on materials | [influence](references/color/influence.md) · [hues](references/color/hues.md) · [grading](references/color/grading.md) · [materials](references/color/materials.md) |
+| Choosing type | `scripts/type.mjs pair`; [type/voices](references/type/voices.md) |
+| Setting type | [type/setting](references/type/setting.md), `assets/prose.css`; the shape of a page: [type/pages](references/type/pages.md); type as the picture: [type/expressive](references/type/expressive.md); theory: [typography.md](references/typography.md); custom lettering and licences: [type-design](references/disciplines/type-design.md) |
 | Form, composition and grids in any medium | [form](references/foundations/form.md) · [composition](references/foundations/composition.md) |
-| A concept, a direction, work that must not look templated | [creativity](references/foundations/creativity.md) · [originality.md](references/originality.md), then `node scripts/direction.mjs deal` |
+| A concept, work that must not look templated | [signature.md](references/signature.md); a component that is not the usual one: [recasts](references/recasts.md) |
 | Making it feel expensive, calm, finished | [premium.md](references/premium.md); premium and luxury brands: [premium-brands](references/media/premium-brands.md) |
 | A logo, an app icon, an icon set, a favicon | [identity.md](references/identity.md) |
 | A brand: positioning, guidelines, what it means | [brand-strategy](references/foundations/brand-strategy.md) · [brand-guidelines](references/media/brand-guidelines.md) · [meaning](references/foundations/meaning.md) |
@@ -70,7 +96,7 @@ Reading everything is the expensive mistake. In testing, agents that opened a do
 
 - **Open a file to answer a question you can state** ("how should a sheet decide where to land?"), never to be thorough.
 - **Three is the ceiling.** About to open a fourth? Build instead, and come back only for something specific.
-- **Do not read `assets/` to learn the rules.** The rules are here. Open an asset when you are about to copy from it; the summary under *What ships with this skill* is enough to call the JavaScript.
+- **Do not read `assets/` to learn the rules.** The rules are here. Open an asset when you are about to copy from it; [tools.md](references/tools.md) has every signature.
 - **Read in part.** Every reference opens with a contents list. Go to the section that answers your question.
 
 ## The eight pillars
@@ -94,7 +120,7 @@ Platform guides, for conventions you are unsure of: [web](references/platforms/w
 
 ## The loop
 
-Work through these in order for anything larger than a tweak. Each step removes work from the ones after it, which is why subtraction comes before styling and motion comes after structure.
+Work through these in order for anything larger than a tweak. In the stand-out lane this is step 5, building the chosen concept. Each step removes work from the ones after it, which is why subtraction comes before styling and motion comes after structure.
 
 1. **Frame.** One sentence: who is here, what are they trying to do, how often, on what device, in what state of mind (*when…, I want to…, so I can…*). Name the single most important action on the screen and the feeling the product should leave (calm, capable, energised). For anything with a face of its own (a marketing page, a brand, a new product), also write the point of view: what is true only of this subject, and what it should feel like in physical terms. If you cannot write these, ask before designing.
 2. **Subtract.** List every element, option and step. For each: remove it, merge it, defer it one level deeper, or replace the choice with a good default. Keep only what serves the sentence. Stop when removing one more thing would make the task harder; that point is simplicity, and it is not always the emptiest version.
@@ -103,7 +129,7 @@ Work through these in order for anything larger than a tweak. Each step removes 
 5. **Move.** Decide what animates by how often it is seen and what it explains. Springs for anything a person touches; short decelerating curves for everything else; nothing at all for what happens a hundred times a day.
 6. **Answer.** Give every interactive element all of its states (rest, hover, focus, pressed, busy, done, failed, disabled). Respond on the way down, within 100 ms. Add sound and haptics only where a physical thing would make them.
 7. **Finish.** The details pass: empty, loading and error states, long and short content, dark mode, large text, reduced motion, keyboard, right-to-left, the corners and the hairlines.
-8. **Verify.** Run it and look at it: phone and desktop widths, light and dark. Find the weakest part and fix that. Check the slowest device you can. Run `scripts/audit.mjs` over the code. Report what you verified and what needs a human hand.
+8. **Verify.** Run it and look at it: phone and desktop widths, light and dark. Find the weakest part and fix that. Check the slowest device you can. Run `scripts/audit.mjs` over the code and `scripts/gate.mjs` over the drawn page; fix what they name. Report what you verified and what needs a human hand.
 
 ## The floor
 
@@ -114,7 +140,7 @@ What every interface gets, whatever else the task asks for. None of it needs a r
 - Every value comes from a token: one scale each for space, radius, type, colour, elevation and motion. Colours are named for their role (`label`, `bg`, `accent`, `separator`), so light, dark and high contrast are the same components with different values.
 - It follows the system: light and dark, larger text, reduced motion (keep fades, drop travel and bounce), reduced transparency (solid surfaces), increased contrast (firmer text and edges).
 - Every control has all its states, a hit area of at least 44 pt, a visible keyboard focus ring and an accessible name.
-- One accent colour, one primary action per view, text at 4.5:1 or better. A colour tuned as a fill is too light for words on a light surface: use its `-text` token.
+- One primary action per view, one colour that means "act here", text at 4.5:1 or better. A colour tuned as a fill is too light for words on a light surface: use its `-text` token.
 - Space inside a group is smaller than the space around it. Every gap is a step on the scale.
 - Nothing untrue: no invented numbers, reviews or logos, no fake urgency, no "sent" when nothing was sent. A missing fact is a labelled gap. Leaving is as easy as joining.
 
@@ -176,7 +202,7 @@ Starting points with a provenance. Tune by feel, then keep them as tokens.
 | Hit target | 44×44 pt touch (28 min) · 28×28 pt pointer (20 min) · 60 pt spatial · 66 pt TV · 48 dp Android |
 | Body text | 17 pt iOS · 13 pt macOS · 16 pt watchOS · 29 pt tvOS · 16–17 px web · never below 11 pt |
 | Text contrast | ≥ 4.5:1 up to 17 pt · ≥ 3:1 at 18 pt+ or bold |
-| Measure | 45–75 characters per line (`max-width: 65ch`) |
+| Measure | 60–70 characters per line (`max-width: 30em`; `65ch` really gives 73–91) |
 | Spacing | a 4 pt base; most gaps are 8, 12, 16, 24, 32 |
 | Response | < 100 ms feels caused by me · by 1 s show that something is happening · by 10 s show progress and let the person leave |
 | Frame budget | 16.7 ms at 60 Hz · 8.3 ms at 120 Hz. Design for the smaller one |
@@ -195,99 +221,23 @@ Starting points with a provenance. Tune by feel, then keep them as tokens.
 
 ## What ships with this skill
 
-Use these instead of re-deriving them. Paths are relative to this file. Open one when you are about to copy from it, not to learn the rules.
+Use these before writing your own. Every file, script and function signature: [tools.md](references/tools.md).
 
-| File | Use it for |
+| Need | Reach for |
 | --- | --- |
-| `assets/tokens.css` | Design tokens: space, radius, type, semantic colour (light, dark, high contrast), depth, materials, motion. Adapt names to the project's system; keep the structure. |
-| `assets/base.css` | The web floor as working CSS, plus reference primitives to copy: button, switch, segmented control, grouped list, field, skeleton. |
-| `assets/kit.css` | About forty components on the same tokens, every state included: checkbox, radio, select, slider, input group, card, tabs, accordion, dialog and sheet, popover and menu, tooltip, toast, alert, progress, breadcrumbs, pagination, table, stepper, navigation bars. `demo/kit.html` shows them all. |
-| `assets/micro.css` · `assets/micro.js` | Twenty-eight small state changes on ordinary controls (press, like, drawn tick, copy, busy to done, error shake, rolling number, list enter and exit, toast, save indicator), and the behaviour CSS cannot do. |
-| `assets/physics.js` | Zero-dependency ES module: exact spring solver, `animate()` (interruptible, velocity-preserving), `draggable()` (the whole two-phase gesture), rubber-banding, momentum projection, velocity tracking, intent projection, adaptive thresholds, display filtering, organic jiggle, spring → CSS `linear()`. |
-| `assets/tactile.js` | Controls people enjoy operating: a press that sinks, a rotary dial with detents, a scrubbable number, hold-to-confirm, a magnetic target, a tilting surface, a key-sequence easter egg. Keyboard and reduced motion handled. |
-| `assets/fidget.js` | Things to fiddle with, each a correct control: a spinner with momentum, a slider with felt steps, an elastic pull, a grid of bubbles, swipe-to-act rows, a reorderable list. |
-| `assets/color.js` | Colour as arithmetic: OKLCH conversion and gamut fitting, WCAG and APCA contrast, twelve-step scales, a whole checked palette from one colour, harmony. |
-| `assets/squircle.js` | Continuous-corner and superellipse SVG paths, concentric radius, a resize-aware clip helper. |
-| `assets/shapes.js` | Geometry generators returning path data and points: superformula, rounded polygon, star, seeded blob, phyllotaxis, hex and triangle grids, lattice, Truchet tiles, wave, spiral, morph between shapes. |
-| `assets/directions.json` | Sixteen fully specified aesthetic directions (type, colour seed, shape, space, motion, signature ideas, their own clichés). Read through `scripts/direction.mjs`. |
-| `assets/feedback.js` | One feedback vocabulary (selection / impact / notification) across vibration, synthesised sound and gamepad rumble. |
-| `assets/SecondNature.swift` | The same vocabulary for SwiftUI: springs, press styles, haptics, rubber band, projection, concentric shapes. |
-| `scripts/spring.mjs` | `node scripts/spring.mjs --duration 0.4 --bounce 0.2` prints one spring in every platform's dialect (CSS, Motion, SwiftUI, UIKit, Reanimated, Compose, Flutter). |
-| `scripts/palette.mjs` | `node scripts/palette.mjs "#D11F41"` prints neutral, accent and status scales as `light-dark()` custom properties with their contrast checks. `--check <text> <background>` measures one pair. |
-| `scripts/direction.mjs` | `deal` picks three directions that differ in kind; `show <id> --css` prints one as token overrides with its palette. |
-| `scripts/tokens.mjs` | `node scripts/tokens.mjs "#D11F41" --format dtcg` exports the palette as design-token JSON (add `--srgb` for Figma), or as `css`, `tailwind`, `swift`, `android`. |
-| `scripts/effort.mjs` | `node scripts/effort.mjs --compare "M P B M P B" "M K"` times two flows with the Keystroke-Level Model; `--fitts`, `--hick`, `--steer` for single targets, menus and tracks. |
-| `scripts/mark.mjs` | `grid` draws a construction grid with keylines for a logo, app icon or 24-unit icon; `check logo.svg` tests an SVG against the authoring rules; `kit` prints the icon markup and manifest a site needs. |
-| `scripts/audit.mjs` | `node scripts/audit.mjs <dir>` scans a codebase for the tells below, and for marks of generic design, and reports `file:line` with the reason and the fix. Run it in step 8 and at the start of any review. |
-| `scripts/improve.mjs` | `node scripts/improve.mjs <paths> --diff` finds what makes existing UI feel unfinished in CSS, SCSS, Less, HTML, JSX/TSX, Vue, Svelte, Angular and Tailwind, and fixes what is safe (contrast, focus, reduced motion, transitions, leading, measure, spacing, tokens, zoom). `--write --yes` applies; everything else is a suggestion with its reason. |
-| `assets/calendar.js` · `calendar.css` | Dates as ISO strings in every locale: `calendarGrid`, `dateField`, `dateRangePicker` with presets, `timeField`, `timeWheel`, `timeZoneSelect`, plus pure date helpers. Keyboard, screen reader and right-to-left handled. |
-| `assets/scroll.js` · `scroll.css` | Scrolling that stays native: `virtualList` (thousands of rows), `snapCarousel`, `collapsingHeader`, `pullToRefresh`, `rememberScroll`, `frameMonitor` (measured refresh rate and long frames). Never hijacks the wheel. |
-| `assets/keywords.css` | The most used treatments as words in one attribute: `data-sn="press glass reveal lift squircle"`. |
-| `assets/formats.json` · `scripts/format.mjs` | 312 formats (paper, cards, posters, slides, social, ads, email, app stores, video) with size, bleed, safe area, colour and source. `node scripts/format.mjs "instagram story"`; `--svg` writes a canvas with trim, bleed and safe guides; `--css` an `@page` rule. |
-| `scripts/figma-audit.mjs` | Audits a Figma file from JSON the person exported: contrast, small text, sprawl of sizes and colours, off-scale gaps, touch targets, unbound fills. |
-| `templates/` | Ready-to-fill files: print (business card, letterheads, certificate, invitation, greeting card, poster, flyer, menu, CV, report), an HTML slide deck, social posts, an email, and Markdown kits (briefs, case study, proposal, brand book, handoff). |
-| `sn` (npm package `second-nature-design`) | The same tools as one command line (`sn palette`, `sn format`, `sn improve`, `sn new`, `sn render` and more) and as importable functions. `INVENTORY.md` at the repository root lists everything. |
-
-When the project already has a motion library, a token system or a component kit, map these onto it. Copy the code in only when there is nothing to map onto.
-
-Enough to call the JavaScript without opening it:
-
-```js
-// physics.js
-springFromBounce(duration, bounce)                  // → spring. Presets: SPRINGS.micro | swift | smooth | snappy | bouncy | release
-animate({ from, to, velocity, spring, onUpdate })   // → { value, velocity, retarget(to), stop() }, interruptible
-draggable(el, { axis, bounds, snap, initial, onUpdate, onRelease, onSettle })
-                                                    // → { value, animateTo(v, { spring }), set(v), destroy() }, the whole gesture
-rubberbandClamp(value, min, max, dimension)         // resistance past an edge
-project(velocity)                                   // how far momentum carries; nearest(points, value) picks the stop
-projectedProgress(distance, velocity, track)        // commit on intent, for sliders and swipes
-new VelocityTracker()                               // .add(value, timeMs), .velocity(timeMs)
-springToCSS(spring)                                 // → { easing, durationMs } for a CSS transition
-jiggle(el, { size })                                // organic idle motion; displayFilter({ maxChange, intervalMs, monotonic })
-
-// tactile.js — each returns { destroy() }
-pressable(el) · dial(el, { min, max, step, value, onChange }) · scrubber(el, { min, max, step, value, onChange })
-holdToConfirm(el, { duration, onConfirm })          // paints --hold 0…1 on the element
-magnetic(el, { strength, radius }) · tilt(el, { max }) · secret(KONAMI, fn)
-
-// fidget.js — each returns { destroy() } and has a keyboard path
-spinnable(el, { detents, onSpin, onRest }) · detentSlider(el, { min, max, step, value, onChange })
-elastic(el, { threshold, onRelease }) · popGrid(container) · swipeAction(row, …) · reorderable(list, { onReorder })
-
-// micro.js
-asyncButton(el, action) · copyButton(el, getText) · rollNumber(el, value) · toast(message, { action })
-autosaveIndicator(el) · tooltipGroup(container) · highlightChange(el)
-
-// shapes.js — points are [x, y]; pointsToPath(points) or smoothPath(points) makes path data
-blob(seed, complexity, contrast, radius) · superformula({ m, n1, n2, n3 }) · roundedPolygon(sides, radius, cornerRadius)
-phyllotaxis(count, spacing) · hexGrid(cols, rows, size) · latticeHoles(cols, rows, size) · morph(a, b, t) · cssPolygon(points, w, h)
-
-// color.js — colours are '#hex', 'oklch(L C H)' or { l, c, h }
-parse(c) · toHex(c) · toCSS(c) · fit(c)             // fit(): reduce chroma until displayable
-contrast(text, bg)                                  // WCAG ratio;  apca(text, bg) → Lc
-onColor(bg)                                         // black or white label that passes
-scale({ hue, chroma })                              // → { light: [12], dark: [12] }
-palette({ accent }) → { scales, checks, onAccent }  // paletteToCSS(result) to print it
-
-// squircle.js
-continuousCornerPath(width, height, radius)         // SVG path data; concentricRadius(outer, gap, minimum)
-
-// feedback.js
-feedback.play('selection' | 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error')
-
-// calendar.js: dates are 'YYYY-MM-DD', times 'HH:mm'; each widget returns { destroy() } and more
-calendarGrid(el, { value, min, max, mode: 'single' | 'range', locale, onChange })
-dateField(el, { value, locale, onChange }) · dateRangePicker(el, { presets, onChange })
-timeField(el, { value, locale, onChange }) · timeWheel(el, { value, step, onChange }) · timeZoneSelect(select, { value })
-monthGrid(year, month, { firstDay }) · weekInfo(locale) · parseDate(text, locale) · formatDate(iso, locale) · addMonths(iso, n)
-
-// scroll.js
-virtualList(el, { count, itemSize | estimateSize, render }) · snapCarousel(track, { prev, next, indicators })
-collapsingHeader(header, { distance }) · pullToRefresh(el, { onRefresh, button }) · rememberScroll(el, key)
-frameMonitor({ onUpdate })                         // { fps, rate, longFrames } for development
-```
-
-Token names follow one pattern: `--sn-space-*`, `--sn-radius-*`, `--sn-text-*`, `--sn-label` (`-2`, `-3`, `-4`), `--sn-bg` (`-2`, `-3`), `--sn-fill-*`, `--sn-separator`, `--sn-accent`, `--sn-shadow-*`, `--sn-material`, `--sn-dur-*`, `--sn-ease-out`, `--sn-spring-*` with a matching `-duration`, and `--sn-motion` (1, or 0 under reduced motion: multiply distances by it).
+| A concept, a component that is not the usual one | `scripts/concept.mjs` · `scripts/widen.mjs` |
+| Is it good enough to show? | `scripts/gate.mjs`, then `scripts/distinct.mjs` for the reasons, `scripts/proof.mjs` for before and after |
+| Remembering | `scripts/lock.mjs` (`DESIGN.md`), `scripts/learn.mjs` |
+| Colour | `scripts/palettes.mjs` · `scripts/palette.mjs "#hex"` · `assets/color.js` |
+| Type | `scripts/type.mjs` · `assets/prose.css` · `scripts/page.mjs` · `scripts/typecheck.mjs` |
+| Tokens, a web floor, forty finished components | `assets/tokens.css` · `base.css` · `kit.css` (`demo/kit.html`) |
+| Small state changes | `assets/micro.css`, `micro.js` · bigger ones: `transitions.js` |
+| Things people touch: springs, drags, dials, carousels | `assets/physics.js` · `tactile.js` · `fidget.js` · `craft.js` · `feedback.js` |
+| Dates, long lists | `assets/calendar.js` · `scroll.js` |
+| Shapes and corners | `assets/shapes.js` · `squircle.js` |
+| Exact sizes for any format; files to start from | `scripts/format.mjs "a4 poster"` · `templates/` |
+| Checking and fixing code | `scripts/audit.mjs` · `scripts/improve.mjs --diff` · `scripts/figma-audit.mjs` |
+| Another platform | `scripts/tokens.mjs` · `scripts/spring.mjs` · `assets/SecondNature.swift` |
 
 ## The tells
 
@@ -304,7 +254,7 @@ Things that make an interface read as unfinished within a second. Fix these befo
 | Hard stop at an edge | Reads as frozen, not finished | Rubber-band |
 | Same radius on parent and child | Gap pinches at the corners | Concentric radii |
 | Borders everywhere | Structure drawn instead of composed | Space and grouping first, then tone, then hairlines |
-| Five things shouting | Nothing is primary, so the person has to decide | One accent, one primary action |
+| Five things shouting | Nothing is primary, so the person has to decide | One primary action, and one colour that means "act here" |
 | Pure-opacity crossfade between layouts | Two ghosts overlap | Move/scale shared elements; add 2–4 px blur if needed |
 | Uniform stagger on everything | Mechanical, and it delays use | Stagger only first-run content, 30–80 ms, never controls |
 | Hover styles on touch | They stick after the tap | Gate with `(hover: hover) and (pointer: fine)` |

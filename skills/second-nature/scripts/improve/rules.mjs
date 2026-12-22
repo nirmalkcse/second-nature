@@ -544,7 +544,7 @@ export const RULES = [
     ref: ref('references/typography.md', '6. Setting text: measure, leading, spacing, alignment'),
     fixes: 'some',
     check(doc, ctx, emit) {
-      const measure = ctx.measureToken ? 'var(--sn-measure)' : '65ch';
+      const measure = ctx.measureToken ? 'var(--sn-measure)' : '30em';
       for (const block of doc.blocks) {
         if (block.keyframes || !isProse(block.selector)) continue;
         const size = fontPx(last(block.decls, /^font-size$/)?.value ?? '') ?? 16;
@@ -552,10 +552,11 @@ export const RULES = [
           if (d.prop !== 'max-width' && d.prop !== 'width') continue;
           const len = readLength(d.value);
           if (!len) continue;
-          const chars = len.unit === 'ch' ? len.n : len.unit === 'px' ? len.n / (size * 0.5) : len.unit === 'rem' ? (len.n * 16) / (size * 0.5) : len.unit === 'em' ? len.n / 0.5 : null;
+          // ch is the width of the zero: a line of N ch holds about 1.2 N characters of text
+          const chars = len.unit === 'ch' ? len.n * 1.2 : len.unit === 'px' ? len.n / (size * 0.45) : len.unit === 'rem' ? (len.n * 16) / (size * 0.45) : len.unit === 'em' ? len.n / 0.45 : null;
           if (chars === null || chars <= 80) continue;
           const e = isTextOnly(block.selector) && d.prop === 'max-width' ? replaceValue(d, measure) : null;
-          emit({ line: d.line, message: `${block.selector} { ${d.prop}: ${d.value} } allows about ${Math.round(chars)} characters a line (estimate, at 0.5em a character)`, edits: e ? [e] : null, fix: e ? `max-width: ${d.value} → ${measure}` : null, suggestion: e ? null : `Keep the container, and give its running text max-width: ${measure}.` });
+          emit({ line: d.line, message: `${block.selector} { ${d.prop}: ${d.value} } allows about ${Math.round(chars)} characters a line (estimate, at 0.45em a character)`, edits: e ? [e] : null, fix: e ? `max-width: ${d.value} → ${measure}` : null, suggestion: e ? null : `Keep the container, and give its running text max-width: ${measure}.` });
         }
       }
       for (const list of doc.classLists) {

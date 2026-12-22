@@ -39,10 +39,13 @@ export function describe(path) {
 /** The parts of the library, in reading order. A file not listed here lands in "Unsorted" and fails lint. */
 export const PARTS = [
   ['Foundations: mindset, form and meaning for any medium', ['foundations/mindset', 'foundations/creativity', 'foundations/form', 'foundations/composition', 'foundations/meaning', 'foundations/brand-strategy']],
+  ['The method: from the first question to the last check', ['signature', 'contrasts', 'recasts', 'tools']],
   ['The eight pillars', ['simplicity', 'motion', 'gestures', 'geometry', 'feedback', 'consistency', 'cognition', 'details', 'performance']],
   ['People: how they see, think, decide and feel', ['perception', 'psychology', 'mental-models', 'aesthetics', 'engagement', 'effort', 'accessibility', 'internationalization']],
   ['Principles: an encyclopedia', ['principles/INDEX', 'principles/seeing', 'principles/attending-remembering', 'principles/deciding', 'principles/wanting', 'principles/acting', 'principles/composing', 'principles/building', 'principles/perceiving', 'principles/colour-light', 'principles/learning', 'principles/judging', 'principles/interacting', 'principles/operating', 'principles/relating', 'principles/informing', 'principles/meaning', 'principles/designing', 'principles/sustaining', 'principles/creating', 'principles/persuading-images']],
   ['Visual craft', ['typography-color', 'typography', 'color', 'layout', 'shape', 'materials-depth', 'premium', 'imagery', 'dataviz', 'identity', 'originality', 'directions']],
+  ['Colour in use', ['color/combining', 'color/influence', 'color/hues', 'color/palettes-quiet', 'color/palettes-loud', 'color/use-cases-screen', 'color/use-cases-world', 'color/grading', 'color/materials']],
+  ['Type in use', ['type/voices', 'type/faces', 'type/setting', 'type/pages', 'type/expressive']],
   ['Interaction craft', ['microinteractions', 'scrolling', 'delight', 'sensory', 'immersion', 'motion-recipes', 'performance-recipes']],
   ['Structure: flows, navigation and words', ['flows', 'navigation', 'disclosure', 'guidance', 'writing', 'ai-interfaces']],
   ['Components', ['components', 'components/inventory', 'components/actions', 'components/selection', 'components/dates-times', 'components/forms', 'components/navigation', 'components/overlays', 'components/data', 'components/feedback', 'components/content']],

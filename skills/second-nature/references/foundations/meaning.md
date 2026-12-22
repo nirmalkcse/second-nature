@@ -59,7 +59,7 @@ Connotations come from codes people already hold: category conventions, period s
 
 | Carrier | What it commonly connotes (convention, not law) | Check |
 | --- | --- | --- |
-| Typeface genre | Old-style serif: heritage, literature; geometric sans: modern, engineered; grotesque: neutral, institutional; script: personal, ceremonial | Is this connotation true of the subject, or borrowed? |
+| Typeface genre | Old-style serif: heritage, literature; geometric sans: modern, engineered; grotesque: neutral, institutional; script: personal, ceremonial | Is this connotation true of the subject, or borrowed? Voices face by face: [../type/voices.md](../type/voices.md) |
 | Material and finish | Uncoated stock and visible fibre: natural, crafted; gloss and foil: celebration, luxury; matte black: technical, premium | Does the finish match the price and the claim? |
 | Space and density | Generous space: calm, expensive; density: value, urgency, information | Is density serving the content or signalling a discount? |
 | Photography style | Natural light and grain: honest, documentary; studio high key: clinical, commercial; flash at night: candid, editorial | Would the people pictured recognise themselves? |

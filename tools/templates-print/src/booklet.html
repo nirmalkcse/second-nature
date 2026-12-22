@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en-GB" data-format="a5" data-output="trim" data-guides="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half an Hour of Dark · Booklet</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: size, colours and fonts. The words are in <article
+     id="text"> below: write ordinary headings, paragraphs and figures.
+     The script pours them into pages, splits paragraphs at a line end
+     (never one line alone), fills in the contents, and adds blank pages
+     until the count divides by four, as a stapled booklet needs. A note
+     goes straight after its number: <sup>1</sup><small>The note.</small>
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const SETTINGS = {
+  format: 'a5',    // 'a5' 148 × 210 mm · 'half-letter' 5.5 × 8.5 in
+  output: 'trim',  // 'trim' for screens and office printers · 'bleed' or 'marks' for the printer
+};
+const TEXT = {};
+</script>
+<style>
+:root {
+  /* The palette "observatory" from assets/palettes.json, printed on white. */
+  --night: #07101d;       /* cover, picture grounds, headings */
+  --starlight: #e8f0f4;   /* words and stars on the night */
+  --sky: #7abae0;         /* the figures' lines */
+  --roofs: #203148;       /* the street */
+  --lamp: #ff735f;        /* one lit window, one pointer: never words on white */
+  --ink: #000;            /* text prints as black alone */
+  --quiet: #3d4650;
+  --stock: #fff;          /* screen preview only */
+  --font-text: Constantia, 'Iowan Old Style', Charter, 'Bitstream Charter', 'Source Serif 4', Georgia, serif;
+  --font-display: var(--font-text);
+  --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--@NOTES pdf="booklet.pdf" query="format=a5&output=marks"-->
+<!--
+  PAGES. The PDF is in reading order, one page to a sheet, which is what a
+  printer asks for: their software pairs the pages for folding. To fold it
+  yourself, print the PDF with your viewer's "Booklet" setting, both sides,
+  flipped on the short edge.
+
+  THE PAGE. node scripts/page.mjs a5 --recipe sidenotes --size 10 --leading 13
+  gives these margins: spine and top one ninth of the width, fore-edge and
+  foot two ninths, 35 lines. The reasons: references/type/pages.md.
+-->
+<style>
+/*@TOKENS*/
+
+/* ── Formats ────────────────────────────────────────────────────────── */
+@page { size: 148mm 210mm; margin: 0; }
+@page a5-bleed { size: 154mm 216mm; margin: 0; }
+@page a5-marks { size: 172mm 234mm; margin: 0; }
+@page half-trim  { size: 5.5in 8.5in; margin: 0; }
+@page half-bleed { size: 5.75in 8.75in; margin: 0; }
+@page half-marks { size: 6.5in 9.5in; margin: 0; }
+[data-format='a5'] { --trim-w: 148mm; --trim-h: 210mm; --bleed: 3mm; --slug: 9mm; --lines: 35; }
+[data-format='half-letter'] { --trim-w: 5.5in; --trim-h: 8.5in; --bleed: 0.125in; --slug: 0.375in; --lines: 36; }
+[data-format='a5'][data-output='bleed'] .sheet { page: a5-bleed; }
+[data-format='a5'][data-output='marks'] .sheet { page: a5-marks; }
+[data-format='half-letter'][data-output='trim'] .sheet { page: half-trim; }
+[data-format='half-letter'][data-output='bleed'] .sheet { page: half-bleed; }
+[data-format='half-letter'][data-output='marks'] .sheet { page: half-marks; }
+
+/*@CORE*/
+
+/* ── The page: ISO ninths with a note column ──────────────────────────
+   Everything vertical is a whole number of lines, so lines back each other
+   up through the paper. The foot takes the fraction of a line left over. */
+:root {
+  --preview-max: 1.25;
+  --lead: 13pt;
+  --ninth: calc(var(--trim-w) / 9);
+  --measure: calc(var(--trim-w) * 6 / 9);
+  --note-gap: calc(var(--trim-w) / 45);
+  --note-w: calc(var(--trim-w) * 2 / 9 - var(--trim-w) / 45 - var(--trim-w) / 20);
+}
+.text {
+  position: absolute;
+  top: var(--ninth);
+  left: var(--ninth);
+  width: var(--measure);
+  height: calc(var(--lines) * var(--lead));
+  font-size: 10pt;
+  line-height: var(--lead);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  hanging-punctuation: first last;
+}
+.verso .text { left: calc(2 * var(--ninth)); }
+
+.text h2 { margin-block: calc(2 * var(--lead)) var(--lead); font: 400 16pt / var(--lead) var(--font-display); color: var(--night); }
+.text > h2:first-child { margin-top: 0; }
+.text p + p:not(.cont) { text-indent: var(--lead); }
+.text em { font-style: italic; }
+
+/* The opening page: sunk by 13 of 35 lines, close to 0.382 of the depth. */
+.text h2.opens { margin-block: calc(9 * var(--lead)) calc(2 * var(--lead)); font-size: 42pt; line-height: calc(3 * var(--lead)); letter-spacing: -0.015em; }
+
+/* Notes: out of the flow, so each starts on the line that carries its number.
+   Five lines of note fill four lines of text. */
+sup { font-size: 0.68em; line-height: 0; vertical-align: 0.42em; font-weight: 600; font-variant-numeric: lining-nums; padding-left: 0.08em; }
+small {
+  position: absolute;
+  left: calc(100% + var(--note-gap));
+  width: var(--note-w);
+  font-size: 7.6pt;
+  line-height: calc(var(--lead) * 4 / 5);
+  color: var(--quiet);
+  margin-top: 2.1pt; /* brings its first baseline down to the text's */
+  text-indent: 0;
+  hyphens: manual;
+}
+#book { counter-reset: note; }
+small::before { counter-increment: note; content: counter(note) '\2002'; font-weight: 600; font-variant-numeric: lining-nums; }
+.verso small { left: auto; right: calc(100% + var(--note-gap)); }
+
+.folio {
+  position: absolute;
+  top: calc(var(--ninth) + (var(--lines) + 1) * var(--lead));
+  right: calc(2 * var(--ninth));
+  font-size: 10pt;
+  line-height: var(--lead);
+  font-variant-numeric: oldstyle-nums;
+}
+.verso .folio { right: auto; left: calc(2 * var(--ninth)); }
+
+figure { height: calc(17 * var(--lead)); margin-block: var(--lead); }
+.text > figure:first-child { margin-top: 0; }
+figure svg { display: block; width: 100%; height: calc(14 * var(--lead)); background: var(--night); }
+figcaption { padding-top: calc(0.5 * var(--lead)); font-size: 7.6pt; line-height: calc(var(--lead) * 4 / 5); color: var(--quiet); text-indent: 0; }
+
+.map .join { stroke: var(--sky); stroke-width: 0.16; stroke-opacity: 0.55; }
+.map .point { stroke: var(--lamp); stroke-width: 0.3; stroke-dasharray: 0.01 1.3; stroke-linecap: round; }
+.map .star { fill: var(--starlight); }
+.map text { fill: var(--starlight); font: 2.7px var(--font-text); }
+
+/* ── Cover, front matter, colophon ──────────────────────────────────── */
+.night { background: var(--night); }
+.cover { position: absolute; inset: 0; }
+.cover svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover h1 {
+  position: absolute;
+  left: var(--ninth);
+  bottom: calc(var(--ninth) * 1.9);
+  font: 400 40pt / 0.96 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--starlight);
+}
+.cover .sub { position: absolute; left: var(--ninth); bottom: var(--ninth); font: italic 400 12pt / 1.2 var(--font-display); color: var(--starlight); }
+
+.front { padding-top: calc(9 * var(--lead)); } /* the three opening pages start on one line */
+.front h2 { margin-block: calc(2 * var(--lead)) calc(2 * var(--lead)); }
+.front > h2:first-child { margin-top: var(--lead); }
+.contents ol { list-style: none; font-size: 13pt; line-height: calc(2 * var(--lead)); }
+.contents li { display: grid; grid-template-columns: calc(var(--measure) * 0.146) 1fr; }
+.contents li span { font-variant-numeric: oldstyle-nums; }
+.bring { color: var(--starlight); }
+.text.bring h2 { color: inherit; }
+.bring p + p:not(.cont) { text-indent: 0; margin-top: var(--lead); }
+.bring p { max-width: 78%; text-wrap: balance; }
+/* A table in the text: whole lines, no rules, the date does the finding. */
+.log { display: block; margin-block: var(--lead); }
+.log div { display: grid; grid-template-columns: calc(var(--measure) * 0.236) 1fr; }
+.log dt { font-style: italic; }
+.rows p { display: grid; grid-template-columns: 23.6% 1fr; column-gap: var(--lead); padding-top: calc(2 * var(--lead)); font-size: 7.6pt; color: var(--quiet); }
+.rows svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rows line { stroke: #000; stroke-width: 0.25pt; } /* drawn, because a CSS border is rounded up to 0.75 pt */
+.colophon p { font-size: 8.4pt; line-height: calc(var(--lead) * 0.9); max-width: 82%; }
+.colophon p + p:not(.cont) { text-indent: 0; margin-top: calc(var(--lead) * 0.9); }
+.colophon .foot { position: absolute; bottom: 0; }
+
+/* Chrome rounds the page width up by a fifth of a millimetre: dark pages reach over it, sideways only, or the shadow lands on the next page. */
+@media print { [data-output='trim'] .sheet:has(.night) { box-shadow: 0.3mm 0 0 var(--night); } }
+
+#text { display: none; }
+@media screen {
+  .sheet-wrap { grid-template-columns: auto auto; column-gap: 0; }
+  .sheet-label { grid-column: 1 / -1; }
+  .sheet-wrap .verso + .recto::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 9mm; background: linear-gradient(90deg, rgb(0 0 0 / 0.1), transparent); }
+  [data-guides='on'] .text { outline: 0.5px dashed #c2379a; }
+}
+@media screen and (max-width: 44rem) { .sheet-wrap { grid-template-columns: auto; row-gap: var(--sn-space-4); } }
+</style>
+</head>
+<body>
+<!--@TOOLBAR title="Booklet" groups="Size:format=a5|A5,half-letter|Half Letter;OUTPUT" note="Pages show as facing pairs. Edit the words in the article near the end of the file and the pages, contents and page count follow."-->
+
+<main class="sheets" id="book">
+  <div class="sheet-wrap">
+    <p class="sheet-label">Cover</p>
+    <section class="sheet recto" data-name="cover"><div class="trim">
+      <div class="bleed night cover-art"><div class="cover"><svg id="cover-map" class="map" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg></div></div>
+      <div class="cover"><h1>Half an<br>Hour of<br>Dark</h1><p class="sub">Seeing stars from an ordinary street</p></div>
+    </div></section>
+  </div>
+</main>
+
+<!-- Front matter: one <section> a page. Pages 2 to 4. -->
+<template id="front">
+  <section data-name="inside cover" data-class="night"></section>
+  <section data-name="contents"><div class="text front contents"><h2>In this order</h2><ol id="toc"></ol></div></section>
+  <section data-name="what to bring" data-class="night"><div class="text front bring">
+    <h2>Four things to bring</h2>
+    <p>A warmer coat than you think you need.</p>
+    <p>Something to lean on. A wall will do.</p>
+    <p>A dim red light, or a phone you can leave in your pocket.</p>
+    <p>Half an hour that nobody else wants.</p>
+  </div></section>
+</template>
+
+<!-- ── THE WORDS ──────────────────────────────────────────────────── -->
+<article id="text">
+  <h2 class="opens">Wait</h2>
+  <p>The sky over a town is not empty. It is slow. Step out of a bright kitchen and you may count four stars, perhaps five, and decide that the street lamps have won. Stay where you are. Nothing overhead will change much in the next half hour, but you will.</p>
+  <p>Two things happen. The pupils open within a few seconds, which helps a little.<sup>1</sup><small>A young pupil opens to about 7&nbsp;mm, an older one to 5.</small> Then the part of the eye that works in dim light starts to recover, and it takes its time: most of the gain comes in the first twenty or thirty minutes.<sup>2</sup><small>These are the rods. They see no colour, so a dark garden looks grey.</small> Stars you missed at seven o’clock are plain at half past, and it was your own chemistry that brought them.</p>
+  <p>One look at a bright screen sends you back most of the way to the kitchen. If you need a light, make it red and make it dim.<sup>3</sup><small>Rods barely respond to deep red, so it costs them least.</small> Better still, need nothing. Lean on the wall, let your shoulders drop, and look at one patch of sky until it stops being blank.</p>
+
+  <h2>Choose your shadow</h2>
+  <p>You cannot switch off a town, but you can hide from the nearest lamp. Its glare in the corner of your eye does more harm than the glow above the roofs. Stand behind a hedge, a chimney’s shadow, a parked van. Cup a hand beside your face. A back yard with high walls and a small square of sky is often better than the park, where every path is lit.</p>
+  <p>Then look up, not out. Straight overhead you are looking through the least air there is, and the haze that carries the town’s light lies low. A star that is lost near the rooftops may be easy an hour or two later, when it has climbed.</p>
+  <p>Pick the night as well as the place. The clearest air often follows rain. The Moon matters more than people expect, because when it is full it drowns the faint stars everywhere, in the country as well as in town. It also keeps a timetable: moonrise comes later each night by most of an hour,<sup>4</sup><small>About 50 minutes on average. It varies with the season and with where you live.</small> so a few days after full moon the early evening is dark again.</p>
+
+  <h2>Start with Orion</h2>
+  <p>On winter evenings, from the northern half of the world, face south and look for three stars in a short, straight row.<sup>5</sup><small>From the southern half, face north. He is standing on his head, and it is summer.</small> That is the belt of Orion. Nothing else in the sky looks like it, and it is bright enough to survive most cities.</p>
+  <figure data-map="orion"><svg class="map" role="img" aria-label="Star map. A dotted line through Orion’s belt runs down and left to Sirius, and up and right to Aldebaran and the Pleiades."></svg><figcaption>Orion as he stands in the south. The dotted line runs along the belt, down to Sirius and up past Aldebaran to the Pleiades.</figcaption></figure>
+  <p>Above the belt and to the left is Betelgeuse. Below it and to the right is Rigel. Look from one to the other a few times. At first both are simply bright; then one of them is orange and the other a cold blue-white, and you will not be able to see them as alike again. The colours are temperatures. Betelgeuse is cool for a star, and Rigel is more than three times as hot.<sup>6</sup><small>Roughly 3,500 and 12,000 kelvin at the surface.</small></p>
+  <p>The belt is also a signpost. Follow its line down and to the left and you come to Sirius, the brightest star of the night. Follow it up and to the right and you pass close to Aldebaran, orange again, and arrive at a small smudge that might be a fault in your glasses. Those are the Pleiades. Keep them in mind for later.</p>
+
+  <h2>Find north</h2>
+  <p>The Plough is there on every clear night of the year,<sup>7</sup><small>True from about 41° north and above. Further south, part of it sets.</small> though it may be balanced on its handle or tipped on its back. Take the two stars at the end of the blade, the side away from the handle. Run a line through them and carry it on for five times the gap between them. You will arrive at a star of no great brightness with nothing much around it. That is Polaris, and the ground beneath it is north.</p>
+  <figure data-map="plough"><svg class="map" role="img" aria-label="Star map. A dotted line from the two end stars of the Plough reaches Polaris, five times the gap between them."></svg><figcaption>The Plough on a February evening, standing on its handle to the right of the pole. Polaris is five gaps from the end of the blade.</figcaption></figure>
+  <p>Polaris will also tell you where you are. Its height above the horizon, in degrees, is close to your latitude. Hold out a fist at arm’s length and it covers about ten degrees, so in Madrid you should count four fists from the horizon to the star, and in Edinburgh between five and six. Sailors did this with better instruments and more at stake.</p>
+
+  <h2>Look beside it</h2>
+  <p>Some things vanish when you look straight at them. The centre of the eye is made for daylight and print, and has almost none of the cells that see in the dark. So look a little to one side, by the width of a fist or so, and let the faint thing come to you.</p>
+  <p>Try it on the smudge near Aldebaran. Looked at directly, the Pleiades may be four stars or five. Looked past, they thicken. Most people can hold six from a dark place, and some see more. From a town, any number is a good number.</p>
+
+  <h2>Keep a list</h2>
+  <p>Write down the date, the time, where you stood and what you saw. <em>Cloud</em> counts. So does <em>belt only, too cold.</em> The first weeks might run like this.</p>
+  <dl class="log">
+    <div><dt>9 January</dt><dd>Back step, ten past seven. Belt, Rigel, Sirius. Cloud by half past.</dd></div>
+    <div><dt>14 January</dt><dd>Back step. Cloud.</dd></div>
+    <div><dt>20 January</dt><dd>Behind the library. Pleiades, four. Betelgeuse is orange, no question.</dd></div>
+    <div><dt>2 February</dt><dd>Moon. Went in.</dd></div>
+    <div><dt>11 February</dt><dd>Allotment gate, coat and scarf. Found north without a phone. Pleiades, six.</dd></div>
+  </dl>
+  <p>It is dull for a month, and then it starts to work, because the sky is a clock that runs slightly fast. Every star rises about four minutes earlier each night, which makes two hours in a month and a whole day in a year. Your list will show it happening.</p>
+  <p>So the second winter is different. You will be carrying out the bins, and look up between two roofs, and he will be there, leaning on the same chimney in the same week as before. You will not need the half hour to know him. Take it anyway.</p>
+</article>
+
+<!-- Back matter: a page to write on, the colophon facing it, the back cover. -->
+<template id="back">
+  <section data-name="your list"><div class="text"><div class="rows"><p><span>Date</span><span>Where, and what you saw</span></p><svg id="rows" aria-hidden="true"></svg></div></div></section>
+  <section data-name="colophon"><div class="text colophon"><div class="foot">
+    <p>The words and figures in this booklet are a sample, written for the template. Replace them with yours.</p>
+    <p>The stars are drawn from their catalogue positions, rounded, and sized by brightness. The street is invented.</p>
+    <p>Pages are <span id="size"></span>. The spine and top margins are one ninth of the width, the fore-edge and foot two ninths. The text is 10 on 13 point in <span id="face"></span>, <span id="lines"></span> lines to a page, and the notes hang in the fore-edge.</p>
+    <p>For an uncoated, slightly warm paper of 100 to 120 grams a square metre, folded and stapled twice.</p>
+  </div></div></section>
+  <section data-name="back cover" data-class="night"><div class="bleed"><div class="cover"><svg id="back-map" class="map" aria-hidden="true" preserveAspectRatio="xMidYMax slice"></svg></div></div></section>
+</template>
+
+<script>
+/* ── Star maps: real positions (right ascension in hours, declination in degrees, brightness as magnitude) ── */
+const STARS = {
+  Betelgeuse: [5.919, 7.41, 0.5], Rigel: [5.242, -8.2, 0.13], Bellatrix: [5.419, 6.35, 1.64], Mintaka: [5.533, -0.3, 2.23], Alnilam: [5.604, -1.2, 1.69],
+  Alnitak: [5.679, -1.94, 1.77], Saiph: [5.796, -9.67, 2.06], Meissa: [5.585, 9.93, 3.4], Sword: [5.59, -5.4, 3.0], Pi3: [4.831, 6.96, 3.19], Pi4: [4.853, 5.61, 3.69], Pi5: [4.904, 2.44, 3.72], Pi2: [4.844, 8.9, 4.36], Pi1: [4.915, 10.15, 4.65],
+  Sirius: [6.752, -16.72, -1.46], Mirzam: [6.378, -17.96, 1.98], Adhara: [6.977, -28.97, 1.5], Wezen: [7.14, -26.39, 1.83], Procyon: [7.655, 5.22, 0.34], Gomeisa: [7.453, 8.29, 2.89],
+  Aldebaran: [4.599, 16.51, 0.85], Elnath: [5.438, 28.61, 1.65], ZetaTau: [5.627, 21.14, 3.0], GammaTau: [4.33, 15.63, 3.65], EpsilonTau: [4.477, 19.18, 3.53], LambdaTau: [4.011, 12.49, 3.4],
+  Alcyone: [3.791, 24.11, 2.87], Atlas: [3.819, 24.05, 3.63], Electra: [3.748, 24.11, 3.7], Maia: [3.763, 24.37, 3.87], Merope: [3.772, 23.95, 4.18], Taygeta: [3.753, 24.47, 4.3],
+  Capella: [5.278, 46.0, 0.08], Menkalinan: [5.992, 44.95, 1.9], Mahasim: [5.995, 37.21, 2.65], Hassaleh: [4.95, 33.17, 2.69],
+  Castor: [7.577, 31.89, 1.58], Pollux: [7.755, 28.03, 1.14], Alhena: [6.629, 16.4, 1.93], Mebsuta: [6.732, 25.13, 3.06], Tejat: [6.383, 22.51, 2.87], Wasat: [7.335, 21.98, 3.53], Mekbuda: [7.069, 20.57, 4.0],
+  Dubhe: [11.062, 61.75, 1.79], Merak: [11.031, 56.38, 2.37], Phecda: [11.897, 53.69, 2.44], Megrez: [12.257, 57.03, 3.31], Alioth: [12.9, 55.96, 1.77], Mizar: [13.399, 54.93, 2.04], Alkaid: [13.792, 49.31, 1.86],
+  Polaris: [2.53, 89.26, 1.98], Kochab: [14.845, 74.16, 2.08], Pherkad: [15.345, 71.83, 3.0], Yildun: [17.537, 86.59, 4.35], EpsilonUMi: [16.766, 82.04, 4.2], ZetaUMi: [15.734, 77.79, 4.3], EtaUMi: [16.292, 75.76, 4.95],
+};
+const ORION = 'Betelgeuse-Alnitak-Saiph Alnitak-Alnilam-Mintaka-Bellatrix-Meissa-Betelgeuse-Bellatrix Mintaka-Rigel-Saiph Bellatrix-Pi3 Pi1-Pi2-Pi3-Pi4-Pi5';
+const PLOUGH = 'Alkaid-Mizar-Alioth-Megrez-Dubhe-Merak-Phecda-Megrez';
+const MAPS = {
+  // Each map: the box in mm, the point at its centre, how far to turn it, and mm for each degree.
+  cover: { w: 154, h: 216, at: [5.95, 14], turn: 0, scale: 1.8, y: 67, names: Object.keys(STARS).slice(0, 43), joins: '', size: 1.55 },
+  back: { w: 154, h: 216, at: [12.35, 69.5], turn: -90, scale: 2.3, y: 62, names: Object.keys(STARS).slice(43), joins: '', size: 1.55 },
+  orion: { w: 98.67, h: 64.2, at: [5.12, 4.2], turn: 0, scale: 1.17, names: Object.keys(STARS).slice(0, 32), joins: ORION, size: 1,
+    line: [['Alnilam', 'Sirius'], ['Alnilam', 'Aldebaran'], ['Aldebaran', 'Alcyone']], labels: { Betelgeuse: [-2.2, 0.9, 'end'], Rigel: [2.2, 0.9], Sirius: [-3.4, 0.9, 'end'], Aldebaran: [-2.4, -0.4, 'end'], Alcyone: [-2.6, 0.4, 'end', 'the Pleiades'] } },
+  plough: { w: 98.67, h: 64.2, at: [12.35, 69.5], turn: -90, scale: 1.95, names: Object.keys(STARS).slice(43), joins: PLOUGH, size: 1,
+    line: [['Merak', 'Polaris']], labels: { Polaris: [0, 5.2, 'middle'], Mizar: [3, 0.9, 'start', 'the handle'] } },
+};
+function drawMap(svg, map) {
+  const rad = Math.PI / 180, [ra0, dec0] = [map.at[0] * 15 * rad, map.at[1] * rad];
+  const place = (name) => {
+    const [h, d] = STARS[name], ra = h * 15 * rad, dec = d * rad, k = 2 / (1 + Math.sin(dec0) * Math.sin(dec) + Math.cos(dec0) * Math.cos(dec) * Math.cos(ra - ra0));
+    const x = -k * Math.cos(dec) * Math.sin(ra - ra0) / rad, y = -k * (Math.cos(dec0) * Math.sin(dec) - Math.sin(dec0) * Math.cos(dec) * Math.cos(ra - ra0)) / rad, t = map.turn * rad;
+    return [map.w / 2 + map.scale * (x * Math.cos(t) - y * Math.sin(t)), (map.y ?? map.h / 2) + map.scale * (x * Math.sin(t) + y * Math.cos(t))];
+  };
+  const f = (n) => n.toFixed(2), radius = (m) => map.size * 1.25 * 10 ** (-0.17 * m);
+  let out = '';
+  // Lines stop short of each star, so the star stays a point of light.
+  const between = (a, b, kind) => {
+    const [x1, y1] = place(a), [x2, y2] = place(b), d = Math.hypot(x2 - x1, y2 - y1), s = (radius(STARS[a][2]) + 0.8) / d, e = 1 - (radius(STARS[b][2]) + 0.8) / d;
+    if (e > s) out += `<line class="${kind}" x1="${f(x1 + (x2 - x1) * s)}" y1="${f(y1 + (y2 - y1) * s)}" x2="${f(x1 + (x2 - x1) * e)}" y2="${f(y1 + (y2 - y1) * e)}"/>`;
+  };
+  for (const chain of map.joins.split(' ').filter(Boolean)) chain.split('-').reduce((a, b) => (between(a, b, 'join'), b));
+  for (const [a, b] of map.line || []) between(a, b, 'point');
+  for (const name of map.names) { const [x, y] = place(name); out += `<circle class="star" cx="${f(x)}" cy="${f(y)}" r="${f(radius(STARS[name][2]))}"/>`; }
+  for (const [name, [dx, dy, anchor = 'start', text = name]] of Object.entries(map.labels || {})) { const [x, y] = place(name); out += `<text x="${f(x + dx)}" y="${f(y + dy)}" text-anchor="${anchor}">${text}</text>`; }
+  svg.setAttribute('viewBox', `0 0 ${map.w} ${map.h}`);
+  svg.insertAdjacentHTML('beforeend', out);
+}
+drawMap(document.getElementById('cover-map'), MAPS.cover);
+const ROOFS = '<path fill="var(--roofs)" d="M0 216V143l24-14 14 8.2V123h10v11.8L77 118l27 15.6V121h10v18l17-10 23 13V216z"/><path fill="var(--night)" d="M96 150h8v13h-8zM96 178h8v13h-8zM120 178h8v13h-8zM120 150h8v13h-8z"/>';
+document.getElementById('cover-map').insertAdjacentHTML('beforeend', `${ROOFS}<path fill="var(--lamp)" d="M120 150h8v13h-8z"/>`);
+
+/* ── Pages: pour the article into sheets, then number them. ── */
+(() => {
+  const root = document.documentElement;
+  const query = new URLSearchParams(location.search);
+  root.dataset.format = query.get('format') ?? SETTINGS.format; // the core below does this too; the pages need it first
+  const book = document.getElementById('book');
+  let count = 1, wrap = null;
+
+  const addSheet = (name, className = '') => {
+    count++;
+    const verso = count % 2 === 0;
+    if (verso || !wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'sheet-wrap';
+      wrap.innerHTML = '<p class="sheet-label"></p>';
+      book.append(wrap);
+    }
+    const sheet = document.createElement('section');
+    sheet.className = `sheet ${verso ? 'verso' : 'recto'}`;
+    sheet.dataset.name = name;
+    sheet.innerHTML = `<div class="trim">${className ? `<div class="bleed ${className}"></div>` : ''}</div>`;
+    wrap.append(sheet);
+    wrap.firstChild.textContent = verso ? `Page ${count}` : `Pages ${count - 1} and ${count}`;
+    return sheet.firstChild;
+  };
+  const addFixed = (template) => {
+    for (const s of template.content.children) addSheet(s.dataset.name, s.dataset.class).append(...s.cloneNode(true).childNodes);
+  };
+  const addText = () => {
+    const trim = addSheet('text');
+    trim.insertAdjacentHTML('beforeend', `<div class="text"></div><p class="folio">${count}</p>`);
+    return trim.querySelector('.text');
+  };
+
+  for (const s of document.querySelectorAll('figure[data-map]')) drawMap(s.querySelector('svg'), MAPS[s.dataset.map]);
+  addFixed(document.getElementById('front'));
+
+  let frame = addText();
+  const line = parseFloat(getComputedStyle(frame).lineHeight);
+  const bottom = () => frame.getBoundingClientRect().bottom + 0.5;
+  const over = () => frame.lastElementChild.getBoundingClientRect().bottom > bottom();
+  const rows = (el) => Math.round(el.getBoundingClientRect().height / line);
+
+  // The words of a paragraph before `end`, or after it, notes included.
+  const cut = (p, [node, offset], after) => {
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    if (after) range.setStart(node, offset); else range.setEnd(node, offset);
+    const part = p.cloneNode(false);
+    part.append(range.cloneContents());
+    return part;
+  };
+  // Split where the page ends, leaving at least two lines on each side.
+  const split = (p) => {
+    const ends = [];
+    const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('small, sup') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+    while (walk.nextNode()) for (const m of walk.currentNode.data.matchAll(/ /g)) ends.push([walk.currentNode, m.index + 1]);
+    for (let room = bottom(); ; room -= line) {
+      let low = 0, high = ends.length;
+      while (low < high) {
+        const middle = (low + high + 1) >> 1, head = cut(p, ends[middle - 1]);
+        frame.append(head);
+        const fits = head.getBoundingClientRect().bottom <= room;
+        head.remove();
+        if (fits) low = middle; else high = middle - 1;
+      }
+      if (!low) return null;
+      const head = cut(p, ends[low - 1]), tail = cut(p, ends[low - 1], true);
+      tail.classList.add('cont');
+      frame.append(head);
+      const above = rows(head);
+      head.replaceWith(tail);
+      const below = rows(tail);
+      tail.remove();
+      if (above < 2) return null;
+      if (below >= 2) return [head, tail];
+    }
+  };
+  const waiting = [];
+  const turn = () => {
+    frame = addText();
+    while (waiting.length) frame.append(waiting.shift());
+  };
+  const place = (el) => {
+    frame.append(el);
+    if (!over()) return;
+    el.remove();
+    if (el.matches('figure') && frame.children.length) { waiting.push(el); return; } // a picture waits for the top of the next page
+    const parts = el.matches('p') && split(el);
+    if (parts) { frame.append(parts[0]); turn(); place(parts[1]); return; }
+    const heading = frame.lastElementChild?.matches('h2') ? frame.lastElementChild : null; // never leave a heading behind
+    turn();
+    if (heading) frame.append(heading);
+    frame.append(el);
+    const tooTall = over() && !el.matches('p'); // taller than a whole page: say so, in red, and carry on
+    if (tooTall) { frame.toggleAttribute('data-overflow', true); turn(); return; }
+    el.remove();
+    place(el);
+  };
+  for (const el of [...document.getElementById('text').children]) place(el);
+  if (waiting.length) turn();
+  document.getElementById('text').remove();
+
+  // Two notes close together: the second moves down until it clears the first.
+  for (const text of book.querySelectorAll('.text')) {
+    let floor = -Infinity;
+    for (const note of text.querySelectorAll('small')) {
+      const box = note.getBoundingClientRect(), push = Math.max(0, floor - box.top);
+      if (push) note.style.translate = `0 ${push}px`;
+      floor = box.bottom + push + line / 2;
+    }
+  }
+
+  // The page for lists faces the colophon, and the total divides by four.
+  while ((count + 3) % 4) addSheet('blank');
+  addFixed(document.getElementById('back'));
+
+  // The back cover is the same street from the other side: the Plough above it, and the lamp out.
+  const back = document.getElementById('back-map');
+  drawMap(back, MAPS.back);
+  back.insertAdjacentHTML('beforeend', `<g transform="translate(154) scale(-1 1)">${ROOFS}</g>`);
+
+  const lines = parseFloat(getComputedStyle(root).getPropertyValue('--lines'));
+  document.getElementById('rows').innerHTML = Array.from({ length: Math.floor((lines - 3) / 2) }, (_, n) => `<line x2="100%" y1="${(5 + 2 * n) * 13}pt" y2="${(5 + 2 * n) * 13}pt"/>`).join('');
+
+  const toc = document.getElementById('toc');
+  for (const h of book.querySelectorAll('.text > h2')) {
+    const page = h.closest('.sheet').querySelector('.folio');
+    if (page) toc.insertAdjacentHTML('beforeend', `<li><span>${page.textContent}</span>${h.textContent}</li>`);
+  }
+  document.getElementById('size').textContent = root.dataset.format === 'a5' ? '148 by 210 millimetres' : '5.5 by 8.5 inches';
+  document.getElementById('lines').textContent = lines;
+  document.getElementById('face').textContent = getComputedStyle(root).getPropertyValue('--font-text').split(',')[0].replace(/['"]/g, '').trim();
+  document.querySelector('.toolbar input[name="guides"]').checked = root.dataset.guides === 'on';
+  for (const input of document.querySelectorAll('.toolbar input[name="format"]')) {
+    input.addEventListener('change', () => { location.search = new URLSearchParams({ format: input.value, output: root.dataset.output }); });
+  }
+})();
+/*@CORE_JS*/
+</script>
+</body>
+</html>

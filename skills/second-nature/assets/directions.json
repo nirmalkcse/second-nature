@@ -69,7 +69,7 @@
         "--sn-radius-xs": "0px", "--sn-radius-sm": "2px", "--sn-radius-md": "2px", "--sn-radius-lg": "2px", "--sn-radius-xl": "4px", "--sn-radius-2xl": "4px",
         "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "0 12px 32px rgb(0 0 0 / 0.12)", "--sn-shadow-4": "0 24px 64px rgb(0 0 0 / 0.18)",
         "--sn-bg": "light-dark(#ffffff, #0e0e0f)", "--sn-bg-2": "light-dark(#f3f3f1, #19191a)",
-        "--sn-measure": "62ch", "--sn-leading-body": "1.55", "--sn-tracking-display": "-0.025em", "--sn-text-body": "1.125rem"
+        "--sn-measure": "29em", "--sn-leading-body": "1.55", "--sn-tracking-display": "-0.025em", "--sn-text-body": "1.125rem"
       }
     },
     {
@@ -390,7 +390,7 @@
         "--sn-radius-xs": "0px", "--sn-radius-sm": "0px", "--sn-radius-md": "0px", "--sn-radius-lg": "0px", "--sn-radius-xl": "0px", "--sn-radius-2xl": "0px",
         "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "2px 3px 0 rgb(0 0 0 / 0.12)", "--sn-shadow-4": "3px 5px 0 rgb(0 0 0 / 0.16)",
         "--sn-bg": "light-dark(#f1ecdd, #141210)", "--sn-bg-2": "light-dark(#e6dfcb, #1e1b17)", "--sn-bg-3": "light-dark(#faf6ea, #28241f)",
-        "--sn-separator": "light-dark(rgb(40 30 10 / 0.35), rgb(255 240 200 / 0.3))", "--sn-measure": "60ch"
+        "--sn-separator": "light-dark(rgb(40 30 10 / 0.35), rgb(255 240 200 / 0.3))", "--sn-measure": "28em"
       }
     },
     {
@@ -496,7 +496,7 @@
         "--sn-radius-xs": "0px", "--sn-radius-sm": "1px", "--sn-radius-md": "2px", "--sn-radius-lg": "2px", "--sn-radius-xl": "3px", "--sn-radius-2xl": "4px",
         "--sn-shadow-1": "none", "--sn-shadow-2": "none", "--sn-shadow-3": "0 8px 24px rgb(0 0 0 / 0.1)", "--sn-shadow-4": "0 16px 48px rgb(0 0 0 / 0.14)",
         "--sn-bg": "light-dark(#fefefd, #101214)", "--sn-bg-2": "light-dark(#f2f3f3, #1a1d20)",
-        "--sn-measure": "66ch", "--sn-leading-body": "1.5", "--sn-tracking-display": "-0.015em"
+        "--sn-measure": "31em", "--sn-leading-body": "1.5", "--sn-tracking-display": "-0.015em"
       }
     },
     {

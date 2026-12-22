@@ -30,11 +30,11 @@ Component entries have eight parts in a fixed order: **Use for / not for**, **An
 
 **Use for / not for.** Running text with headings: articles, documentation, descriptions. Not for interface labels, which are short and set by the component.
 **Anatomy.** One `<h1>`, nested headings without skipped levels, paragraphs, lists, quotes, figures, tables, code.
-**Sizes and spacing.** Measure 45 to 75 characters (`max-width: 65ch`); body leading about 1.5 and heading leading 1.1 to 1.25; space above a heading larger than below it, so it binds to what follows ([layout.md §2](../layout.md); scale in [typography.md](../typography.md)).
+**Sizes and spacing.** Measure 45 to 75 characters (`max-width: 30em`; not `65ch`, which runs to 73 to 91); body leading about 1.5 and heading leading 1.1 to 1.25; space above a heading larger than below it, so it binds to what follows ([layout.md §2](../layout.md); scale in [typography.md](../typography.md)).
 **States.** Rest, link states, selected text, print.
-**Behaviour.** Headings state the content of their section, so a person scanning only the headings gets the outline. Paragraphs run three to five lines on a phone before a break (convention). `text-wrap: balance` on headings is Baseline widely available; `text-wrap: pretty` on paragraphs avoids orphans in Chrome 117 and Safari 26, not Firefox, where it is ignored with no harm (December 2026).
+**Behaviour.** Headings state the content of their section, so a person scanning only the headings gets the outline. Paragraphs run three to five lines on a phone before a break (convention). `text-wrap: balance` on headings is Baseline widely available; `text-wrap: pretty` on paragraphs avoids a one-word last line in Chrome 117 and Safari 26, not Firefox, where it is ignored with no harm (December 2026).
 **Keyboard and semantics.** Heading levels follow structure, not size; style a level with a class. Give an anchor `id` to each heading people may link to, with a visible link on focus. A heading is never a bold paragraph.
-**Details that finish it.** `scroll-margin-top` equal to a sticky header's height so anchored headings are not covered. `hyphens: auto` with a correct `lang`. Links in prose are underlined and distinct from text by more than colour (WCAG 2.2, SC 1.4.1).
+**Details that finish it.** `scroll-margin-top` equal to a sticky header's height so anchored headings are not covered. `hyphens: auto`, with a correct `lang`, only in narrow or justified columns ([type/setting.md §2](../type/setting.md)). For long reading start from `assets/prose.css`. Links in prose are underlined and distinct from text by more than colour (WCAG 2.2, SC 1.4.1).
 **Common mistakes.** A page with three `<h1>`s or none. A skipped level for size. Full-width paragraphs at 1,400 px.
 
 ### Lists
@@ -45,18 +45,18 @@ Component entries have eight parts in a fixed order: **Use for / not for**, **An
 **States.** Rest.
 **Behaviour.** Parallel wording within a list. Three to seven items before grouping with headings (convention). Nest at most two levels.
 **Keyboard and semantics.** Safari's VoiceOver drops list semantics when `list-style: none` is set on `<ul>`; add `role="list"` to a styled-away list that should still announce as one (widely reported; verify in your release).
-**Details that finish it.** Custom markers with `::marker` keep the text colour correct. Numbers use tabular figures when the list is long enough for the width of "1." and "10." to differ.
+**Details that finish it.** Custom markers with `::marker` keep the text colour correct. Numbers use tabular figures when the list is long enough for the width of "1." and "10." to differ. A number that hangs outside the text needs no full stop: position sets it apart (Bringhurst §4.4.2).
 **Common mistakes.** Bullets for a single item. A `<br>` list. A list of links with no visible separation on touch.
 
 ### Blockquote and pull quote
 
 **Use for / not for.** A **blockquote** quotes another source inside prose. A **pull quote** repeats a line from the same article as a visual break. Not for emphasis of your own claim.
 **Anatomy.** `<blockquote>` with a `cite` URL, text, then attribution in `<footer>` or a `<figcaption>` wrapped in `<figure>`.
-**Sizes and spacing.** A blockquote is the body size or one step larger, set off by a leading rule (2 to 4 px) and inset; a pull quote is two or three steps larger and sits between sections.
+**Sizes and spacing.** A blockquote is the body size or one step smaller, with half a line to a line of space around it and one device to set it off: an inset, or a smaller size, or italic, or a thin rule (Bringhurst §2.3.3); a pull quote is two or three steps larger and sits between sections.
 **States.** Rest.
-**Behaviour.** Attribute every quote. Quote marks are typographic (“ ”), and the rule or the marks do the setting-off, not both.
+**Behaviour.** Attribute every quote. Quote marks are typographic (“ ”). A set-off quotation needs none, unless it is speech.
 **Keyboard and semantics.** A pull quote duplicates text already on the page, so hide it from assistive technology with `aria-hidden="true"` to avoid reading it twice; a blockquote is kept.
-**Details that finish it.** `hanging-punctuation` where supported: Safari only as of December 2026; elsewhere nothing hangs.
+**Details that finish it.** `hanging-punctuation` where supported: Safari only as of December 2026; elsewhere a negative `text-indent` of about 0.42em on the first line does it (tune it to the face).
 **Common mistakes.** A pull quote nobody wrote in the text. A decorative giant quote mark in the brand colour on every quote.
 
 ### Code block and inline code

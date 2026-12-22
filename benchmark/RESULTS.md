@@ -1,5 +1,48 @@
 # Benchmark: does the skill change the result?
 
+## Trial, December 2026: the old skill against the new one
+
+**A tie overall.** Three blind judges gave the old skill 4.4 out of 5 and the new one 4.4. The deliberately typical page mixed in got 1.1. Do not read this as proof that the new version makes better designs.
+
+![Three briefs, the old skill on the left and the new one on the right](trial.jpg)
+
+*Left: the version on GitHub before this work. Right: the new one. Top to bottom: a sea-salt shop, a night-bus poster, a greenhouse screen.*
+
+**How.** Three briefs, each with fixed client answers. One agent per brief and version, six in all, on the same model. Each design was photographed, numbered in a different order for each judge, and mixed with the typical page. Three fresh agents scored ten questions with a reason for each: the gate's eight, "does it do what this client asked?" and "would you stop and show somebody?".
+
+| Question | Old | New | Difference |
+| --- | --- | --- | --- |
+| Finish of the smallest parts | 3.9 | 4.7 | +0.8 |
+| Does what this client asked | 4.3 | 5.0 | +0.7 |
+| Precision | 3.8 | 4.3 | +0.6 |
+| Could not belong to a competitor | 4.7 | 5.0 | +0.3 |
+| Weight and material | 4.9 | 4.8 | −0.1 |
+| Belongs together | 4.9 | 4.7 | −0.2 |
+| One path, one decision | 4.0 | 3.8 | −0.2 |
+| Would show somebody | 4.6 | 4.3 | −0.2 |
+| Understood at once | 4.3 | 3.9 | −0.4 |
+| Answers clearly | 4.3 | 3.9 | −0.4 |
+
+| Brief | Old | New | Which would you show the client? |
+| --- | --- | --- | --- |
+| Salt shop | 4.3 | 4.2 | Old, 3 of 3 |
+| Night-bus poster | 4.7 | 4.5 | Old, 2 of 3 |
+| Greenhouse screen | 4.1 | 4.5 | New, 3 of 3 |
+
+**Measured by the gate.** The old salt shop froze the page for about 1.7 seconds on loading, and the gate stops it for that; the new one took about 0.4. No other design failed the floor. Sameness, where lower is better, was 17, 0 and 13 for the old and 13, 0 and 0 for the new. The new runs used about 7% more tokens and 16% more time.
+
+**What we changed because of it**
+
+- The new designs asked for more choosing up front, and the poster's news came after its joke. The method now says the message lands before the idea does, and the gate counts what there is to press on a phone's first screen.
+- Two designers working apart reached the same idea for the greenhouse: strings on a wire, one pulled aside. One had rated it a 3% chance. `widen.mjs draw` now holds back whichever idea came first.
+- One judge swapped two numbers on one sheet. Its written reasons showed which design each score belonged to, so the scores were matched by those; leaving the sheet out changes neither overall figure. A judge now quotes each design's headline, and a mismatch sets the sheet aside.
+
+These changes have not been put through a new trial. The three briefs have been used up, and new ones are waiting in `briefs/briefs.json`.
+
+**Limits.** One design per brief and version, so ordinary luck could explain any difference here. The judges are models from the same family as the makers and saw pictures, not working pages. Nobody was asked to use the results.
+
+## The first benchmark, November 2026
+
 12 November 2026 · three tasks · one run per configuration · model: Claude Fable 5.2 throughout.
 
 ## Result

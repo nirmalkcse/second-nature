@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moodboard · Second Nature</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: a board that argues. It makes one claim, and every picture
+     has to say which quality is borrowed from it. No reason, no picture.
+     Sample content: the Slipway Café is fictional. Replace all of it.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const BOARD = {
+  project: 'Slipway Café, first season',
+  date: 'January 2027',
+  view: 'client',                         // 'client' shows the argument · 'internal' adds reasons, risks and rights
+  claim: 'Early, wet and generous',       // three or four words someone could disagree with
+  means: 'A rowing club kitchen at six in the morning: cold outside, steam inside, and nobody dressed for a photograph.',
+  not: 'A seaside gift shop',             // the nearest wrong reading
+  // 5 to 9 pictures. Order is importance. size: 3 the lead (one only), 2 strong, 1 supporting.
+  // src: a file beside this page. Leave it empty and the slot says what to look for. Never fill it with stock "for now".
+  // mark: true puts one dot of the smallest colour in an empty slot. against: true is a picture to refuse.
+  // borrow: the quality taken from the picture. leave: what is in it that we do not want.
+  pictures: [
+    { size: 3, src: '', alt: '', borrow: 'Low side light', look: 'Sun through a wet window, steam in front of it', note: 'Light comes from one side and shows the air.', why: 'It decides photography, and the lamps over the counter.', leave: 'The romance. No sunsets.', rights: 'Ours to shoot in February' },
+    { size: 2, src: '', alt: '', borrow: 'Worn varnish', look: 'An oar handle, dark where hands go', note: 'Use makes things better here.', why: 'Tables are oiled oak, not laminate. Print is uncoated.', leave: 'Fake distress on new things', rights: 'Ask the club' },
+    { size: 2, src: '', alt: '', borrow: 'Big plain numbers', look: 'Lane numbers painted on a boathouse wall', note: 'Lettering made to be read from the water.', why: 'Sets the menu board and the takeaway cups.', leave: 'Stencil fonts', rights: 'Ours to shoot' },
+    { size: 2, mark: true, src: '', alt: '', borrow: 'One yellow in the grey', look: 'A single oilskin in morning fog', note: 'A small bright thing, once.', why: 'Fixes the accent at about 4 parts in 100.', leave: 'Matching yellow chairs', rights: 'Photographer to be found' },
+    { size: 1, src: '', alt: '', borrow: 'Repetition', look: 'Hulls stacked on racks, seen from the end', note: 'Many of one thing, neatly kept.', why: 'Shelving, cup stacks and the pattern on bags.', leave: 'Model boats', rights: 'Ours to shoot' },
+    { size: 1, src: '', alt: '', borrow: 'Both hands', look: 'Someone holding a mug to get warm', note: 'Food and cups that fill the hand.', why: 'Wide mugs, no saucers, thick bread.', leave: 'Faces looking at the camera', rights: 'Needs signed consent' },
+    { size: 1, against: true, src: '', alt: '', borrow: 'What we refuse', look: 'Rope, anchors, a bell and a striped shirt', note: 'If it could hang in a gift shop, it goes.', why: 'The first idea everyone has. Show it, then rule it out.', leave: 'All of it', rights: 'Not needed' },
+  ],
+  // Areas add to 100. Values here: "ferry-rail" from assets/palettes.json.
+  colours: [
+    { name: 'Fog', value: '#a8dbe8', area: 58, job: 'Walls, page, cups' },
+    { name: 'White paint', value: '#edf7fb', area: 22, job: 'Tables, menu' },
+    { name: 'Deep water', value: '#144e66', area: 16, job: 'Counter, words' },
+    { name: 'Oilskin', value: '#a57700', area: 4, job: 'One thing per view' },
+  ],
+  agree: ['Side light and real steam, or bright and even?', 'Is yellow used once per view, or not at all?', 'Are we happy to refuse everything in the last picture?'],
+  risks: ['Fog and white may feel cold in January. Test the wall colour under the real lamps.', 'Numbers as decoration will confuse the order queue.', 'Three pictures depend on one day of weather.'],
+};
+</script>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<style>
+:root {
+  color-scheme: light dark;
+  --sn-space-1: 4px; --sn-space-2: 8px; --sn-space-3: 12px; --sn-space-4: 16px; --sn-space-6: 24px; --sn-space-8: 32px; --sn-space-12: 48px; --sn-space-16: 64px;
+  --sn-gutter: clamp(16px, 5vw, 48px);
+  --sn-font: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --sn-font-serif: 'Iowan Old Style', Charter, 'Sitka Heading', 'Palatino Linotype', Georgia, serif;
+  --sn-bg: light-dark(#eeeeec, #121314);
+  --sn-label: light-dark(rgb(0 0 0 / .88), rgb(255 255 255 / .93));
+  --sn-label-2: light-dark(rgb(0 0 0 / .68), rgb(255 255 255 / .66));
+  --sn-separator: light-dark(rgb(0 0 0 / .16), rgb(255 255 255 / .2));
+  --sn-focus: light-dark(#144e66, #a8dbe8);
+  --warn: light-dark(#9b2c12, #ff9d80);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sn-bg); color: var(--sn-label); font: 400 1.0625rem/1.47 var(--sn-font); }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--sn-focus); outline-offset: 3px; }
+.page { max-width: 1340px; margin: 0 auto; padding: var(--sn-space-6) var(--sn-gutter) var(--sn-space-16); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sn-space-2) var(--sn-space-4); font-size: .9375rem; }
+.bar p { margin-right: auto; color: var(--sn-label-2); } .bar b { color: var(--sn-label); font-weight: 600; }
+.switch { display: flex; border: 1px solid light-dark(#8a8b83, #74766d); border-radius: 8px; overflow: hidden; }
+.switch button { font: inherit; color: inherit; background: transparent; border: 0; min-height: 44px; padding: 0 var(--sn-space-4); cursor: pointer; touch-action: manipulation; }
+.switch button:focus-visible { outline-offset: -4px; }
+.switch button[aria-pressed='true'] { background: var(--sn-label); color: var(--sn-bg); }
+
+.claim { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--sn-space-6) var(--sn-space-12); align-items: end; padding: var(--sn-space-12) 0 var(--sn-space-8); }
+.claim h1 { font: 400 clamp(2.75rem, 1.4rem + 5.4vw, 6rem) / .96 var(--sn-font-serif); letter-spacing: -.03em; text-wrap: balance; }
+.claim p { max-width: 44ch; text-wrap: pretty; } .claim .not { margin-top: var(--sn-space-3); color: var(--sn-label-2); }
+.claim s { text-decoration-thickness: 1.5px; }
+
+.wall { display: grid; gap: var(--sn-space-8) var(--sn-space-4); }
+.lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--sn-space-6) var(--sn-space-4); }
+.lead .stack { display: grid; grid-template-rows: 1fr 1fr; gap: var(--sn-space-6); }
+.row { display: flex; gap: var(--sn-space-4); }
+.pic { display: flex; flex-direction: column; min-width: 0; flex: var(--grow, 1) 1 0; }
+.frame { position: relative; flex: 1 1 auto; min-height: 200px; overflow: hidden; }
+.row .frame { height: 250px; flex: none; }
+.lead > .pic .frame { min-height: 520px; }
+.frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slot { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sn-space-3); padding: var(--sn-space-4); background: var(--c); color: var(--on); }
+.slot::after { content: ''; position: absolute; inset: 7px; border: 1px dashed currentColor; opacity: .45; pointer-events: none; }
+.slot small { font-size: .8125rem; line-height: 1.35; padding: var(--sn-space-1) var(--sn-space-2) 0; }
+.slot strong { font: 400 clamp(1.25rem, 1rem + .7vw, 1.625rem) / 1.12 var(--sn-font-serif); letter-spacing: -.01em; padding: 0 var(--sn-space-2) var(--sn-space-2); text-wrap: balance; max-width: 16ch; }
+.lead > .pic .slot strong { font-size: clamp(2rem, 1rem + 2.6vw, 3.25rem); line-height: 1.02; letter-spacing: -.02em; }
+.against .slot { background: transparent; color: var(--sn-label); }
+.against .frame::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--warn) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+/* On an empty slot the refusal is a small cross, so the words stay readable. On a picture it is a full stroke. */
+.against .frame:has(.slot)::before { inset: 20px 20px auto auto; width: 34px; height: 34px; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--warn) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(to bottom right, transparent calc(50% - 1px), var(--warn) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+.dot { position: absolute; right: 14%; top: 30%; width: clamp(34px, 11%, 52px); aspect-ratio: 1; border-radius: 50%; background: var(--d); }
+.against .slot strong { color: var(--sn-label-2); }
+figcaption { container-type: inline-size; padding-top: var(--sn-space-3); font-size: .9375rem; line-height: 1.4; }
+figcaption h2 { font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+figcaption p { color: var(--sn-label-2); text-wrap: pretty; }
+figcaption dl { margin-top: var(--sn-space-2); padding-top: var(--sn-space-2); border-top: 1px solid var(--sn-separator); font-size: .875rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--sn-space-3); }
+figcaption dt { color: var(--sn-label-2); }
+@container (max-width: 210px) { figcaption dl { grid-template-columns: 1fr; gap: 0; } figcaption dd + dt { margin-top: var(--sn-space-2); } }
+[data-view='client'] .internal { display: none !important; }
+
+.areas { margin-top: var(--sn-space-12); }
+.areas ul { display: flex; height: 132px; }
+.areas ul li { flex: var(--a) 1 0; min-width: 0; background: var(--c); color: var(--on); padding: var(--sn-space-3); display: flex; flex-direction: column; justify-content: space-between; font-size: .875rem; line-height: 1.3; overflow: hidden; }
+.areas ul li b { font-weight: 600; } .areas ul li.thin { padding: 0; }
+.areas ol { display: flex; flex-wrap: wrap; gap: var(--sn-space-1) var(--sn-space-6); padding-top: var(--sn-space-3); font-size: .9375rem; color: var(--sn-label-2); }
+.areas ol b { color: var(--sn-label); font-weight: 600; }
+
+.end { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--sn-space-8) var(--sn-space-12); margin-top: var(--sn-space-12); padding-top: var(--sn-space-6); border-top: 1px solid var(--sn-separator); }
+.end h2 { font: 400 1.5rem/1.15 var(--sn-font-serif); margin-bottom: var(--sn-space-3); }
+.end li { padding: var(--sn-space-2) 0; text-wrap: pretty; } .end li + li { border-top: 1px solid var(--sn-separator); }
+.end .fix { color: var(--warn); }
+
+@media (max-width: 860px) {
+  .claim, .lead { grid-template-columns: 1fr; }
+  .claim { padding-top: var(--sn-space-8); }
+  .lead > .pic .frame { min-height: 380px; }
+  .lead .stack { grid-template-rows: none; } .lead .stack .frame { min-height: 220px; }
+  .row { flex-wrap: wrap; row-gap: var(--sn-space-6); }
+  .row .pic { flex: 1 1 calc(50% - 8px); } .row .pic[data-size='2'] { flex-basis: 100%; }
+  .row .frame { height: 210px; }
+  .areas ul { height: 96px; } .areas ul li span { display: none; }
+}
+@media print {
+  @page { size: A3 landscape; margin: 12mm; }
+  :root { color-scheme: light; --sn-bg: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 10.5pt; } .page { padding: 0; max-width: none; } .switch { display: none; }
+  .claim { grid-template-columns: 1.7fr 1fr; padding: 12px 0 16px; } .claim h1 { font-size: 46pt; }
+  .lead { grid-template-columns: 7fr 5fr; } .wall { gap: 16px; } .lead { gap: 12px 16px; } .lead .stack { gap: 12px; } .lead > .pic .frame { min-height: 380px; } .frame, .lead .stack .frame { min-height: 130px; } .row { flex-wrap: nowrap; } .row .frame { height: 140px; } .slot { padding: 10px; } .slot strong { font-size: 15pt; max-width: 20ch; } .lead > .pic .slot strong { font-size: 28pt; }
+  .pic, .areas, .end { break-inside: avoid; } .areas, .end { margin-top: 14px; } .areas ul { height: 54px; } .end { padding-top: 10px; }
+  .end h2 { font-size: 14pt; margin-bottom: 4px; } .end li { padding: 4px 0; } [data-view='client'] .end ul { display: flex; gap: 32px; } [data-view='client'] .end li + li { border-top: 0; }
+}
+</style>
+</head>
+<body>
+<main class="page" id="page"></main>
+<script>
+/* Lays the board out from BOARD: the lead picture, two beside it, the rest in rows by size.
+   ?view=internal overrides BOARD.view, so both versions can be printed from one file. */
+const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+const COLOURS = BOARD.colours;
+const labelOn = (c) => {
+  const best = COLOURS.map((x) => x.value).sort((a, b) => ratio(b, c) - ratio(a, c))[0];
+  return ratio(best, c) >= 4.5 ? best : ratio('#ffffff', c) > ratio('#000000', c) ? '#ffffff' : '#000000';
+};
+const pictures = BOARD.pictures;
+const lead = pictures.find((p) => p.size === 3) ?? pictures[0];
+const others = pictures.filter((p) => p !== lead);
+/* Empty slots take the board's own colours, so its balance shows before the pictures are found. The smallest colour
+   never fills a slot: it appears as a dot, and only where the entry says mark: true. */
+const byArea = [...COLOURS].sort((a, b) => b.area - a.area);
+const accent = byArea.at(-1).value, fills = byArea.slice(0, -1).map((c) => c.value);
+const order = [2, 1, 0, 0, 1, 2, 0, 1, 0].map((i) => fills[i % fills.length]);
+
+function picture(p) {
+  const i = pictures.indexOf(p), c = order[i % order.length];
+  const inside = p.src
+    ? `<img src="${esc(p.src)}" alt="${esc(p.alt)}">`
+    : `<div class="slot" style="--c:${c};--on:${labelOn(c)}">${p.mark ? `<i class="dot" style="--d:${accent}"></i>` : ''}<small>${p.against ? 'Empty slot: the one to refuse' : `Empty slot ${i + 1}. Find or shoot:`}</small><strong>${esc(p.look)}</strong></div>`;
+  return `<figure class="pic${p.against ? ' against' : ''}" data-size="${p.size}" style="--grow:${p.size === 2 ? 1.5 : 1}"><div class="frame">${inside}</div><figcaption><h2>${esc(p.borrow)}</h2><p>${esc(p.note)}</p><dl class="internal"><dt>Decides</dt><dd>${esc(p.why)}</dd><dt>Leave behind</dt><dd>${esc(p.leave)}</dd><dt>Rights</dt><dd>${esc(p.rights)}</dd></dl></figcaption></figure>`;
+}
+const beside = others.slice(0, 2), rest = others.slice(2), rows = [];
+const per = rest.length <= 4 ? 4 : 3;
+for (let i = 0; i < rest.length; i += per) rows.push(rest.slice(i, i + per));
+
+const notes = [];
+if (pictures.length < 5 || pictures.length > 9) notes.push(`${pictures.length} pictures. Five to nine is a board; fewer is a hunch and more is a folder.`);
+if (pictures.filter((p) => p.size === 3).length !== 1) notes.push('There should be exactly one lead picture (size 3).');
+pictures.forEach((p, i) => { if (!p.borrow) notes.push(`Picture ${i + 1} does not say what is borrowed. Say it or remove it.`); if (p.src && !p.alt) notes.push(`Picture ${i + 1} has no alt text.`); });
+const said = pictures.map((p) => p.borrow.toLowerCase());
+if (new Set(said).size !== said.length) notes.push('Two pictures borrow the same quality. Keep the stronger one.');
+const empty = pictures.filter((p) => !p.src).length;
+if (empty) notes.push(`${empty} of ${pictures.length} slots are still empty.`);
+const total = COLOURS.reduce((s, c) => s + c.area, 0);
+if (total !== 100) notes.push(`The colour areas add to ${total}, not 100.`);
+
+const list = (title, items, cls = '') => `<section class="${cls}"><h2>${title}</h2><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
+document.title = `${BOARD.claim} · ${BOARD.project}`;
+const page = document.querySelector('#page');
+page.innerHTML = `
+<div class="bar"><p><b>${esc(BOARD.project)}</b> · ${esc(BOARD.date)}<span class="internal"> · internal, not for sending</span></p><div class="switch" role="group" aria-label="Version"><button type="button" data-set="client">Client</button><button type="button" data-set="internal">Internal</button></div></div>
+<header class="claim"><h1>${esc(BOARD.claim)}</h1><div><p>${esc(BOARD.means)}</p><p class="not">Not: <s>${esc(BOARD.not)}</s></p></div></header>
+<div class="wall"><div class="lead">${picture(lead)}${beside.length ? `<div class="stack">${beside.map(picture).join('')}</div>` : ''}</div>${rows.map((r) => `<div class="row">${r.map(picture).join('')}</div>`).join('')}</div>
+<section class="areas" aria-label="Colours by area"><ul>${COLOURS.map((c) => `<li class="${c.area < 8 ? 'thin' : ''}" style="--a:${c.area};--c:${c.value};--on:${labelOn(c.value)}">${c.area < 8 ? '' : `<b>${esc(c.name)}</b><span>${esc(c.job)}</span>`}</li>`).join('')}</ul><ol>${COLOURS.map((c) => `<li><b>${esc(c.name)}</b> ${c.area}%, ${esc(c.job.toLowerCase())}<span class="internal"> · ${c.value}</span></li>`).join('')}</ol></section>
+<div class="end">${list('To agree today', BOARD.agree)}${list('Risks', BOARD.risks, 'internal')}${notes.length ? list('Before this is sent', notes, 'internal fix') : ''}</div>`;
+const show = (v) => { page.dataset.view = v; page.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === v))); };
+page.addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (b) show(b.dataset.set); });
+show(new URLSearchParams(location.search).get('view') === 'internal' ? 'internal' : new URLSearchParams(location.search).get('view') === 'client' ? 'client' : BOARD.view);
+</script>
+</body>
+</html>

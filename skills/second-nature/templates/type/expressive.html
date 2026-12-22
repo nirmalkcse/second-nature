@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Nature: expressive type, move by move</title>
+<meta name="description" content="Static typographic moves for posters, covers, heroes and packs. Each is live text and copies as CSS.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e4dc,#121210);--fg:light-dark(#121210,#f1efe8);--soft:light-dark(#4f4d47,#aeaba1);--line:light-dark(#c4c1b6,#34332e)}
+*{box-sizing:border-box}html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1rem/1.45 system-ui,sans-serif;font-synthesis:none}
+.sheet{max-width:1480px;margin:auto;padding:clamp(20px,4vw,56px)}
+.top{display:grid;gap:12px 48px;padding-bottom:clamp(28px,5vw,64px)}
+h1{font-weight:700;font-size:clamp(2.25rem,1.3rem + 4vw,4.5rem);line-height:1;letter-spacing:-.035em;margin:0;max-width:12em;text-wrap:balance}
+.top p{margin:0;max-width:34rem;color:var(--soft);font-size:1.0625rem}
+section{border-top:1px solid var(--line);padding:18px 0 clamp(40px,6vw,80px)}
+section>header{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:baseline;margin-bottom:18px}
+h2{font-size:1.25rem;letter-spacing:-.01em;margin:0}section>header p{margin:0;color:var(--soft)}
+.row{display:grid;gap:36px 20px}.row+.row{margin-top:36px}
+.card{margin:0;min-width:0}.card>.m{aspect-ratio:var(--r)}
+figcaption{display:grid;grid-template-columns:1fr auto;gap:0 14px;padding-top:10px;align-items:start}
+figcaption b{display:block;font-size:1rem;line-height:1.3}figcaption span{color:var(--soft);font-size:.875rem;line-height:1.4}
+figcaption button{font:600 .8125rem/1 system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid light-dark(#8a877d,#77746a);background:transparent;color:inherit;cursor:copy;touch-action:manipulation}
+figcaption button:active{transform:scale(.97)}figcaption button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+@media(hover:hover){figcaption button:hover{background:var(--fg);color:var(--bg)}}
+output{position:fixed;inset:auto 0 24px;margin:auto;width:max-content;max-width:90vw;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;visibility:hidden}output.on{visibility:visible}
+@media print{section>header{break-after:avoid}.card{break-inside:avoid}figcaption button{display:none}}
+@media(min-width:640px){.row{grid-template-columns:1fr 1fr}}
+@media(min-width:1040px){.top{grid-template-columns:1fr auto;align-items:end}.row{display:flex}.card{flex:var(--r) 1 0}}
+</style>
+
+<!-- Every block below is copied by its button, after the shared block. -->
+<style id="css-base">
+.m { position: relative; container-type: inline-size; overflow: clip; isolation: isolate; font-synthesis: none; print-color-adjust: exact; }
+.m, .m * { box-sizing: border-box; }
+.m :is(p, i, b, em) { margin: 0; font-style: normal; font-weight: inherit; }
+.m .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.m .note { font: 500 max(13px, 2.5cqi)/1.35 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+</style>
+<style id="css-squeeze">
+/* palette: trail-marker */
+.squeeze { background: #ff8346; color: #141b0e; }
+.squeeze .word { position: absolute; inset: auto -.4cqi 5cqi 4cqi; display: flex; font: 900 24cqi/.8 Impact, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; }
+/* spare width is shared out unevenly, so any font closes up toward the edge */
+.squeeze i:nth-child(1) { flex-grow: 10 }
+.squeeze i:nth-child(2) { flex-grow: 6 }
+.squeeze i:nth-child(3) { flex-grow: 3 }
+.squeeze i:nth-child(4) { flex-grow: 1 }
+.squeeze i:nth-child(n+6) { margin-left: -.035em }
+.squeeze .note { position: absolute; inset: 5cqi auto auto 5cqi; max-width: 17em; }
+</style>
+<style id="css-sink">
+/* palette: espresso-bar */
+.sink { background: #241b15; color: #f5eee0; }
+.sink .word { position: absolute; left: 0; bottom: 0; font: 900 25cqi/1 "Arial Black", "Segoe UI Black", "Helvetica Neue", Roboto, sans-serif; letter-spacing: -.06em; white-space: nowrap; transform: translateY(23%); }
+.sink .note { position: absolute; inset: 7cqi auto auto 7cqi; color: #f97c3d; font-size: max(15px, 4.6cqi); }
+</style>
+<style id="css-return">
+/* palette: tide-table */
+.return { background: #003a54; color: #e5f1f4; }
+.return .word { position: absolute; left: 27cqi; top: -4cqi; font: 700 55cqi/1 "Bodoni 72", Didot, "Bodoni MT", Georgia, serif; white-space: nowrap; }
+.return .word + .word { left: -73cqi; } /* the same word, one frame width earlier */
+.return .note { position: absolute; inset: auto 5cqi 4.5cqi 5cqi; display: flex; justify-content: space-between; color: #8cd5e6; font-variant-numeric: tabular-nums; }
+</style>
+<style id="css-drift">
+/* palette: pea-shoot */
+.drift { background: #d3e688; color: #1c2819; }
+.drift .word { position: absolute; left: 5cqi; bottom: 9cqi; font: 400 15cqi/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; white-space: nowrap; }
+.drift i { display: inline-block; }
+.drift i:nth-child(5) { transform: translate(.05em, -.12em) rotate(5deg) }
+.drift i:nth-child(6) { transform: translate(.2em, -.5em) rotate(-9deg) }
+.drift i:nth-child(7) { transform: translate(.48em, -1.15em) rotate(16deg) }
+.drift i:nth-child(8) { transform: translate(.8em, -2.1em) rotate(-24deg) }
+.drift i:nth-child(9) { transform: translate(1.15em, -3.35em) rotate(38deg) }
+.drift .note { position: absolute; inset: 6cqi auto auto 6cqi; max-width: 14em; }
+</style>
+<style id="css-stairs">
+/* palette: lagoon */
+.stairs { background: #82e9e2; color: #05232c; }
+.stairs .word { padding: 6cqi; font: 800 19cqi/1.02 "Avenir Next", "Century Gothic", Futura, "Segoe UI", sans-serif; letter-spacing: -.05em; }
+.stairs i { display: block; margin-left: calc(var(--i) * 10.5cqi); white-space: nowrap; }
+.stairs .note { position: absolute; inset: auto auto 6cqi 7cqi; max-width: 9em; }
+</style>
+<style id="css-axis">
+/* palette: railway-poster */
+/* cqw, not cqi: on vertical text cqi measures the other axis */
+.axis { background: #07425d; color: #f8edd8; }
+.axis .word { position: absolute; font: 900 52cqw/.8 Impact, "Avenir Next Condensed", "Roboto Condensed", sans-serif; writing-mode: vertical-rl; white-space: nowrap; }
+.axis .up { left: 3cqw; bottom: 3cqw; transform: rotate(180deg); }
+.axis .down { right: 3cqw; top: 3cqw; color: #f0b54f; }
+.axis .note { position: absolute; right: 5cqi; bottom: 5cqi; text-align: right; }
+</style>
+<style id="css-path">
+/* palette: errata */
+.path { background: #68c093; color: #f7f4f2; }
+.path svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.path circle { fill: #161312; }
+.path text { font: 600 4.3px "Avenir Next", "Century Gothic", "Segoe UI", sans-serif; letter-spacing: .06px; fill: currentColor; }
+.path .label { position: absolute; inset: 50% auto auto 50%; width: 30cqi; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); display: grid; place-content: center; text-align: center; background: #68c093; color: #161312; }
+.path .label::after { content: ""; position: absolute; inset: 47%; border-radius: 50%; background: #161312; }
+.path .label span { display: block; margin-block: 0 9cqi; font: 700 max(12px, 3cqi)/1.1 "Avenir Next", "Segoe UI", sans-serif; }
+.path .label span + span { margin: 0; }
+</style>
+<style id="css-hole">
+/* palette: broadsheet */
+.hole { background: #ebcaac; color: #191512; }
+.hole .word { position: absolute; left: 3cqi; bottom: 3cqi; font: 900 37cqi/.8 "Arial Black", "Segoe UI Black", "Helvetica Neue", Roboto, sans-serif; letter-spacing: -.07em; white-space: nowrap; }
+.hole .gone { visibility: hidden; } /* the letter keeps its width */
+.hole .note { position: absolute; inset: 5cqi auto auto 5cqi; max-width: 15em; }
+</style>
+<style id="css-redact">
+/* palette: proof-sheet */
+.redact { background: #f6f5f1; color: #121210; }
+.redact .page { position: absolute; inset: 7cqi; display: grid; font: 700 max(15px, 5.6cqi)/1 "American Typewriter", "Rockwell", "Courier New", monospace; }
+.redact .line { display: flex; gap: .35em; align-items: center; white-space: nowrap; }
+.redact .line i { flex: var(--w, 1); height: 1em; background: currentColor; }
+</style>
+<style id="css-tiny">
+/* palette: lantern-festival */
+.tiny { background: #940111; color: #fbf4e6; }
+.tiny .note { position: absolute; left: 50%; top: 62%; max-width: 13em; font-size: 13px; text-wrap: balance; }
+</style>
+<style id="css-voices">
+/* palette: signal-box */
+.voices { background: #f6f5f1; color: #121e17; }
+.voices .talk { position: absolute; inset: 7cqi; display: flex; flex-direction: column; justify-content: space-between; }
+.voices .said { font: 600 max(14px, 3.6cqi)/1.2 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+.voices .meant { font: italic 400 14.5cqi/.95 "Bodoni 72", Didot, "Bodoni MT", Georgia, serif; color: #c7342d; padding-left: 7cqi; white-space: nowrap; }
+</style>
+<style id="css-loud">
+/* palette: swim-lane */
+.loud { background: #00172f; color: #eff7f7; }
+.loud .stack { position: absolute; inset: 5cqi; display: flex; flex-direction: column; justify-content: space-between; }
+.loud .big { font: 900 34cqi/.86 Impact, "Avenir Next Condensed", "Roboto Condensed", sans-serif; color: #8cd8eb; text-transform: uppercase; white-space: nowrap; }
+.loud .small { font: 500 max(15px, 5cqi)/1 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+</style>
+<style id="css-hang">
+/* palette: letterpress */
+.hang { background: #142c20; color: #f0efe4; }
+.hang dl { position: absolute; inset: 0; margin: 0; padding: 0 6cqi 0 0; display: grid; grid-template-columns: 24cqi 1fr; gap: 5cqi 2.2cqi; align-content: center; font: 400 7.6cqi/1.06 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+.hang dt { text-align: right; color: #ef774b; }
+.hang dd { margin: 0; }
+</style>
+<style id="css-trip">
+/* palette: marble-run */
+.trip { background: #ffa747; color: #131826; }
+.trip .word { position: absolute; left: 4cqi; bottom: 9cqi; font: 900 22cqi/.8 "Arial Black", "Segoe UI Black", "Helvetica Neue", Roboto, sans-serif; letter-spacing: -.06em; white-space: nowrap; }
+.trip i { display: inline-block; transform: translate(.02em, .1em) rotate(17deg); }
+.trip .note { position: absolute; inset: 5cqi auto auto 5cqi; }
+</style>
+<style id="css-slide">
+/* palette: kite-weather */
+.slide { background: #7dc0ee; color: #081025; }
+.slide .block { position: absolute; left: 5cqi; top: 50%; transform: translateY(-50%); font: 700 7.1cqi/1.24 "Cascadia Mono", Menlo, Consolas, "Roboto Mono", monospace; text-transform: uppercase; white-space: nowrap; }
+.slide .block span { display: block; }
+.slide .block .out { transform: translateX(17.5cqi); }
+</style>
+<style id="css-slice">
+/* palette: savanna */
+.slice { background: #f6c576; color: #2d1d16; }
+.slice .word { position: absolute; left: 3cqi; top: 50%; font: 900 45cqi/1 Impact, "Avenir Next Condensed", "Roboto Condensed", sans-serif; white-space: nowrap; transform: translateY(-46%); clip-path: polygon(-9% 0, 109% 0, 109% 44%, -9% 60%); }
+.slice .word + .word { clip-path: polygon(-9% 60%, 109% 44%, 109% 100%, -9% 100%); transform: translate(7cqi, -43%); }
+.slice .note { position: absolute; inset: auto 5cqi 4cqi 5cqi; }
+</style>
+<style id="css-big">
+/* palette: deep-current */
+.big-one { background: #031524; color: #57b3ce; }
+.big-one .word { position: absolute; left: -4cqi; top: -9cqi; font: 900 70cqi/.76 "Arial Black", "Segoe UI Black", "Helvetica Neue", Roboto, sans-serif; letter-spacing: -.09em; white-space: nowrap; }
+.big-one .note { position: absolute; inset: auto 6cqi 5cqi 6cqi; color: #f8aa66; }
+</style>
+<style id="css-fill">
+/* palette: matchbox */
+.fill { background: #e9c670; color: #251a17; }
+.fill .stack { position: absolute; inset: 5cqi; display: flex; flex-direction: column; justify-content: space-between; }
+.fill .stack span { display: block; width: max-content; font: 900 20cqi/.8 Impact, "Avenir Next Condensed", "Roboto Condensed", sans-serif; text-transform: uppercase; white-space: nowrap; }
+.fill .stack .plain { font: 700 6cqi/1 Rockwell, "Rockwell Nova", Georgia, serif; text-transform: none; }
+</style>
+<style id="css-echo">
+/* palette: grape-soda */
+.echo { background: #5e1a97; color: #f9f2fb; }
+.echo .rings { position: absolute; inset: 7cqi 0 auto; font: 700 10cqi/1.02 Rockwell, "Rockwell Nova", Georgia, serif; text-align: center; white-space: nowrap; }
+.echo .rings i { display: block; letter-spacing: var(--s); margin-right: calc(var(--s) * -1); } /* take back the last gap */
+.echo .note { position: absolute; inset: auto 0 6cqi; text-align: center; color: #9fe1a2; }
+</style>
+<style id="css-multiply">
+/* palette: toy-chest */
+.multiply { background: #fddc5b; color: #0d1936; }
+.multiply .word { position: absolute; left: 5cqi; bottom: 6cqi; font: 900 20cqi/.8 "Arial Black", "Segoe UI Black", "Helvetica Neue", Roboto, sans-serif; letter-spacing: -.07em; white-space: nowrap; }
+.multiply .loose i { position: absolute; left: var(--x); top: var(--y); font: 900 var(--s)/.7 "Arial Black", "Segoe UI Black", "Helvetica Neue", Roboto, sans-serif; color: #db1d1d; transform: rotate(var(--t)); }
+.multiply .note { position: absolute; inset: 6cqi auto auto 6cqi; max-width: 9em; }
+</style>
+<style id="css-refrain">
+/* palette: olive-grove */
+.refrain { background: #353c19; color: #bfc481; }
+.refrain ol { position: absolute; inset: 6cqi; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; font: 800 22cqi/.86 "Avenir Next", "Century Gothic", "Segoe UI", sans-serif; letter-spacing: -.05em; white-space: nowrap; }
+.refrain .now { color: #eff0e2; }
+</style>
+<style id="css-seam">
+/* palette: magnolia-branch */
+.seam { background: #f9c9d6; color: #332121; }
+.seam .pairs { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.6cqi; align-content: center; font: 400 10.6cqi/1.1 "Bodoni 72", Didot, "Bodoni MT", Georgia, serif; white-space: nowrap; }
+.seam .pairs :nth-child(odd) { text-align: right; font-style: italic; }
+</style>
+<style id="css-bridge">
+/* palette: slow-harbour */
+.bridge { background: linear-gradient(97deg, #ecf3f5 34%, #a4c5c7 34.1% 64%, #ecf3f5 64.1%); color: #1a2931; } /* bank, river, bank */
+.bridge .note { position: absolute; width: 24cqi; font-size: max(13px, 2.7cqi); }
+.bridge .north { left: 5cqi; top: 5cqi; }
+.bridge .south { right: 4cqi; bottom: 5cqi; }
+.bridge .span { position: absolute; inset: 50% 0 auto; transform: translateY(-50%); text-align: center; font: italic 400 7.4cqi/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; white-space: nowrap; }
+</style>
+<style id="css-cross">
+/* palette: observatory */
+.cross { --at: circle(31cqi at 62cqi 44cqi); background: #07101d; color: #ff735f; }
+.cross .disc, .cross .word { position: absolute; inset: 0; }
+.cross .disc { background: #ff735f; clip-path: var(--at); }
+.cross .word { font: 800 25cqi/1 "Avenir Next", "Century Gothic", "Segoe UI", sans-serif; letter-spacing: -.06em; white-space: nowrap; padding: 30cqi 0 0 4cqi; }
+.cross .word + .word { color: #07101d; clip-path: var(--at); } /* same word, same place, only inside the disc */
+.cross .disc + .word { color: #e8f0f4; }
+.cross .note { position: absolute; inset: 5cqi auto auto 5cqi; max-width: 11em; color: #e8f0f4; }
+</style>
+<style id="css-module">
+/* palette: riso-pink */
+.module { background: #ff789d; color: #10172d; }
+.module svg { position: absolute; left: 5cqi; top: 5cqi; width: 90cqi; fill: currentColor; shape-rendering: crispEdges; }
+.module .note { position: absolute; inset: auto 5cqi 4.5cqi 5cqi; }
+</style>
+<style id="css-pattern">
+/* palette: malachite-box */
+.pattern { background: #001c13; color: #79c49c; }
+.pattern svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pattern svg text { font: 700 27px "Bodoni 72", Didot, "Bodoni MT", Georgia, serif; fill: currentColor; text-anchor: middle; }
+.pattern .label { position: absolute; inset: auto 0 14cqi; padding: 5cqi 4cqi; background: #b3e5c9; color: #001c13; text-align: center; }
+.pattern .label b { display: block; font: 700 11cqi/1 "Bodoni 72", Didot, "Bodoni MT", Georgia, serif; padding-bottom: 2cqi; }
+</style>
+<style id="css-check">
+/* palette: cork-board */
+.check { background: #f2e6d5; color: #f2e6d5; }
+.check ul { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template: repeat(4, 1fr) / repeat(4, 1fr); font: 700 5.3cqi/1 "Bodoni 72", Didot, "Bodoni MT", Georgia, serif; }
+.check li { background: #2f241c; padding: .55em .5em; display: flex; align-items: end; }
+.check li:nth-child(4n+1) { grid-column: 1 }
+.check li:nth-child(4n+2) { grid-column: 3 }
+.check li:nth-child(4n+3) { grid-column: 2 }
+.check li:nth-child(4n+4) { grid-column: 4 }
+</style>
+</head><body><div class="sheet">
+<div class="top"><h1>Type that acts out what it says</h1>
+<p>One move for each piece, chosen from the subject. Everything here is live text on system fonts. Copy the CSS, with its markup in a comment, and put your own words in.</p></div>
+<main>
+<section><header><h2>Weight and pressure</h2><p>When something is urgent, full or heavy</p></header><div class="row">
+<figure class="card" style="--r:1.7"><div class="m squeeze"><p class="sr">Closing</p><p class="word" aria-hidden="true" data-fit="79"><i>C</i><i>L</i><i>O</i><i>S</i><i>I</i><i>N</i><i>G</i></p><p class="note">The doors shut thirty seconds before we leave.</p></div><figcaption><div><b>Squeeze</b><span>Space runs out letter by letter. Deadlines, capacity, last trains.</span></div><button type="button" data-copy="squeeze" data-name="Squeeze" aria-label="Copy the CSS for Squeeze">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:.86"><div class="m sink"><p class="note">Coffee from six.</p><p class="word" data-fit="100">Monday</p></div><figcaption><div><b>Sink</b><span>The word is too heavy for the frame. Burden, sleep, ballast.</span></div><button type="button" data-copy="sink" data-name="Sink" aria-label="Copy the CSS for Sink">Copy CSS</button></figcaption></figure>
+</div></section>
+<section><header><h2>Movement</h2><p>When something travels, returns or turns</p></header><div class="row">
+<figure class="card" style="--r:1.5"><div class="m return"><p class="word">tide</p><p class="word" aria-hidden="true">tide</p><p class="note"><span>High 04:12</span><span>Low 10:31</span><span>High 16:40</span></p></div><figcaption><div><b>Leave and return</b><span>Out on the right, back in on the left. Cycles and seasons.</span></div><button type="button" data-copy="return" data-name="Leave and return" aria-label="Copy the CSS for Leave and return">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1.25"><div class="m drift"><p class="sr">Dandelion</p><p class="word" aria-hidden="true"><i>d</i><i>a</i><i>n</i><i>d</i><i>e</i><i>l</i><i>i</i><i>o</i><i>n</i></p><p class="note">Please leave the lawn alone until June.</p></div><figcaption><div><b>Drift</b><span>Letters leave along one rising path. Travel, seeds, letting go.</span></div><button type="button" data-copy="drift" data-name="Drift" aria-label="Copy the CSS for Drift">Copy CSS</button></figcaption></figure>
+</div><div class="row">
+<figure class="card" style="--r:.8"><div class="m stairs"><p class="word"><i style="--i:0">down</i> <i style="--i:1">down</i> <i style="--i:2">down</i> <i style="--i:3">to the</i> <i style="--i:4">river</i></p><p class="note">Ninety steps from the car park.</p></div><figcaption><div><b>Staircase</b><span>Each line starts further along. Descent, process, rhythm.</span></div><button type="button" data-copy="stairs" data-name="Staircase" aria-label="Copy the CSS for Staircase">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:.8"><div class="m axis"><p class="word up">there</p><p class="word down">back</p><p class="note">Day return,<br>any train</p></div><figcaption><div><b>Two directions</b><span>One word climbs, one falls. Return trips, two languages, trade.</span></div><button type="button" data-copy="axis" data-name="Two directions" aria-label="Copy the CSS for Two directions">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1"><div class="m path"><svg viewBox="0 0 100 100" role="img" aria-label="Put the needle down, sit back, and hear the whole side through"><circle cx="50" cy="50" r="49"/><path id="groove" fill="none" d="M50 5.5Q61.5 7.2 66.8 9.5Q72 11.8 76.5 15.4Q81 19 84.4 23.6Q87.8 28.2 89.9 33.5Q92 38.7 92.7 44.4Q93.3 50 92.4 55.5Q91.6 61.1 89.3 66.3Q87.1 71.4 83.7 75.8Q80.2 80.2 75.7 83.5Q71.2 86.8 66 88.8Q60.9 90.8 55.5 91.4Q50 92.1 44.6 91.3Q39.2 90.4 34.2 88.3Q29.2 86.1 24.9 82.7Q20.7 79.3 17.5 74.9Q14.3 70.6 12.4 65.6Q10.4 60.6 9.8 55.3Q9.2 50 10 44.8Q10.8 39.5 12.9 34.6Q15 29.8 18.3 25.7Q21.6 21.6 25.8 18.5Q30 15.3 34.9 13.4Q39.7 11.5 44.9 10.9Q50 10.4 55.1 11.2Q60.2 11.9 64.9 14Q69.6 16.1 73.6 19.3Q77.6 22.4 80.6 26.5Q83.6 30.6 85.4 35.3Q87.3 40 87.8 45Q88.4 50 87.7 55Q86.9 59.9 84.9 64.5Q82.9 69 79.8 72.8Q76.7 76.7 72.8 79.6Q68.8 82.5 64.3 84.3Q59.7 86.1 54.9 86.7Q50 87.2 45.2 86.5Q40.4 85.7 36 83.8Q31.6 81.8 27.9 78.8Q24.2 75.8 21.4 72Q18.5 68.2 16.8 63.8Q15.1 59.4 14.6 54.7Q14.1 50 14.8 45.4Q15.5 40.8 17.4 36.5Q19.2 32.2 22.1 28.6Q25 25 28.7 22.3Q32.4 19.6 36.7 18Q41 16.3 45.5 15.8Q50 15.3 54.5 16Q58.9 16.7 63 18.5Q67.2 20.3 70.7 23.1Q74.1 25.9 76.8 29.4Q79.4 33 81 37.1Q82.5 41.3 83 45.6Q83.5 50 82.8 54.3Q82.2 58.6 80.5 62.5Q78.7 66.5 76 69.9Q73.3 73.3 69.8 75.8Q66.3 78.3 62.3 79.8Q58.4 81.4 54.2 81.8Q50 82.3 45.9 81.7Q41.7 81 37.9 79.3Q34.1 77.6 30.9 75Q27.6 72.4 25.2 69.1Q22.8 65.7 21.3 61.9Q19.8 58.1 19.4 54Q19 50 19.6 46Q20.2 42 21.9 38.4Q23.5 34.7 26 31.6Q28.5 28.5 31.7 26.1Q34.9 23.8 38.5 22.4Q42.2 21 46.1 20.6Q50 20.2 53.9 20.8Q57.7 21.4 61.2 22.9Q64.7 24.5 67.7 26.9Q70.7 29.3 72.9 32.4Q75.1 35.5 76.4 39Q77.8 42.5 78.2 46.3Q78.6 50 78 53.6Q77.4 57.3 75.9 60.7Q74.4 64.1 72.1 66.9Q69.8 69.8 66.8 71.9Q63.9 74.1 60.5 75.3Q57.1 76.6 53.5 77Q50 77.4 46.5 76.8Q43 76.2 39.8 74.8Q36.5 73.4 33.8 71.2Q31.1 68.9 29.1 66.1Q27 63.3 25.8 60Q24.5 56.8 24.1 53.4Q23.8 50 24.4 46.6Q24.9 43.3 26.3 40.2Q27.7 37.1 29.8 34.5Q31.9 31.9 34.6 30Q37.3 28.1 40.4 26.9Q43.5 25.7 46.8 25.4Q50 25.1 53.2 25.6Q56.4 26.1 59.3 27.5Q62.3 28.8 64.8 30.8Q67.2 32.8 69.1 35.3Q70.9 37.9 72 40.8Q73.1 43.8 73.4 46.9Q73.7 50 73.2 53Q72.7 56.1 71.5 58.9Q70.2 61.6 68.3 64Q66.3 66.3 63.8 68Q61.4 69.8 58.6 70.8Q55.9 71.9 53 72.2Q50 72.5 47.1 72Q44.2 71.5 41.6 70.3Q39 69.1 36.8 67.3Q34.5 65.5 32.9 63.1Q31.2 60.8 30.3 58.2Q29.3 55.6 29 52.8Q28.7 50 29.2 47.3Q29.7 44.5 30.8 42Q31.9 39.6 33.6 37.5Q35.4 35.4 37.6 33.8Q39.8 32.3 42.3 31.3Q44.8 30.4 47.4 30.2Q50 30 52.5 30.4Q55.1 30.8 57.5 31.9Q59.8 33 61.8 34.6Q63.7 36.3 65.2 38.3Q66.6 40.4 67.5 42.8Q68.4 45.1 68.6 47.5Q68.8 50 68.4 52.4Q68 54.8 67 57Q65.9 59.2 64.4 61Q62.9 62.9 61 64.3"/><text aria-hidden="true"><textPath href="#groove">Put the needle down, sit back and hear the whole side through, the slow ones and the odd ones, the song you always skip, the cough before the chorus, the crackle, the hush, and then the click at the end that tells you to get up and turn it over, because side two is where they hid the good one and nobody has said a word for twenty minutes, except to ask whose turn it is to make the tea</textPath></text></svg><p class="label"><span>Listening club</span><span>Thursday, 8 pm</span></p></div><figcaption><div><b>Follow the line</b><span>Words run along the object they describe. Records, routes, thread.</span></div><button type="button" data-copy="path" data-name="Follow the line" aria-label="Copy the CSS for Follow the line">Copy CSS</button></figcaption></figure>
+</div></section>
+<section><header><h2>Absence</h2><p>When something is missing, hidden or kept quiet</p></header><div class="row">
+<figure class="card" style="--r:1.5"><div class="m hole"><p class="sr">Team</p><p class="word" aria-hidden="true" data-fit="95">te<span class="gone">a</span>m</p><p class="note">We are one short. Weekend baker wanted, starting in May.</p></div><figcaption><div><b>Hold the hole</b><span>One letter goes and its space stays. Vacancies, loss, zero waste.</span></div><button type="button" data-copy="hole" data-name="Hold the hole" aria-label="Copy the CSS for Hold the hole">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1"><div class="m redact"><p class="page"><span class="line"><i style="--w:3"></i><i style="--w:5"></i><i style="--w:2"></i></span><span class="line"><i style="--w:2"></i>we <i style="--w:4"></i></span><span class="line"><i style="--w:5"></i><i style="--w:3"></i></span><span class="line">left <i style="--w:3"></i><i style="--w:2"></i></span><span class="line"><i style="--w:4"></i><i style="--w:1"></i><i style="--w:4"></i></span><span class="line"><i style="--w:3"></i>a light <i style="--w:1"></i></span><span class="line"><i style="--w:2"></i><i style="--w:6"></i></span><span class="line"><i style="--w:1"></i>on <i style="--w:5"></i></span><span class="line"><i style="--w:6"></i><i style="--w:2"></i></span></p></div><figcaption><div><b>Black out</b><span>Bars hide the page and leave one sentence. Secrets, archives, news.</span></div><button type="button" data-copy="redact" data-name="Black out" aria-label="Copy the CSS for Black out">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:.8"><div class="m tiny"><p class="note">The smallest cinema in town. Nine seats. One is yours.</p></div><figcaption><div><b>Small in a big room</b><span>Almost nothing, placed exactly. Confidence, silence, intimacy.</span></div><button type="button" data-copy="tiny" data-name="Small in a big room" aria-label="Copy the CSS for Small in a big room">Copy CSS</button></figcaption></figure>
+</div></section>
+<section><header><h2>Voice</h2><p>When it matters who is speaking, and how loudly</p></header><div class="row">
+<figure class="card" style="--r:.72"><div class="m voices"><div class="talk"><p class="said">How was school?</p><p class="meant">I ate alone</p><p class="said">Fine.</p><p class="meant">by the bins</p><p class="said">Anything happen?</p><p class="meant">ask me again</p><p class="said">No.</p></div></div><figcaption><div><b>Two voices</b><span>A second text runs between the lines. Thought under speech.</span></div><button type="button" data-copy="voices" data-name="Two voices" aria-label="Copy the CSS for Two voices">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1.35"><div class="m hang"><dl><dt>Rosa:</dt><dd>I came for one summer. That was nineteen years ago.</dd><dt>Sam:</dt><dd>She still says she is leaving in September.</dd></dl></div><figcaption><div><b>Hang the name</b><span>Names sit outside, words start on one line. Interviews, team pages.</span></div><button type="button" data-copy="hang" data-name="Hang the name" aria-label="Copy the CSS for Hang the name">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:.72"><div class="m loud"><p class="stack"><span class="small">Every</span> <span class="big" data-fit="90">child</span> <span class="small">under eleven</span> <span class="big" data-fit="90">swims</span> <span class="small">here for</span> <span class="big" data-fit="90">free</span></p></div><figcaption><div><b>Loud and quiet</b><span>The big words alone still tell the truth. Public notices.</span></div><button type="button" data-copy="loud" data-name="Loud and quiet" aria-label="Copy the CSS for Loud and quiet">Copy CSS</button></figcaption></figure>
+</div></section>
+<section><header><h2>Order, broken once</h2><p>When one thing refuses to behave</p></header><div class="row">
+<figure class="card" style="--r:1.5"><div class="m trip"><p class="sr">Wonky</p><p class="word" aria-hidden="true" data-fit="92">WO<i>N</i>KY</p><p class="note">Crooked carrots. Same soup, half the price.</p></div><figcaption><div><b>Trip one letter</b><span>One letter slips and the rest stay perfect. Wit, imperfection.</span></div><button type="button" data-copy="trip" data-name="Trip one letter" aria-label="Copy the CSS for Trip one letter">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1.35"><div class="m slide"><p class="block"><span>Keep in one column</span> <span>Keep off the grass</span> <span>Keep hold of hands</span> <span class="out">Let the string run</span> <span>Keep clear of dogs</span> <span>Keep sandwiches in</span></p></div><figcaption><div><b>One line slides out</b><span>A strict block, one line that leaves it. Freedom, dissent.</span></div><button type="button" data-copy="slide" data-name="One line slides out" aria-label="Copy the CSS for One line slides out">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1.15"><div class="m slice"><p class="word">fault</p><p class="word" aria-hidden="true">fault</p><p class="note">Stand on two plates at once. Guided walk, Sunday.</p></div><figcaption><div><b>Slice</b><span>The word is cut and the halves slip. Rupture, disagreement.</span></div><button type="button" data-copy="slice" data-name="Slice" aria-label="Copy the CSS for Slice">Copy CSS</button></figcaption></figure>
+</div></section>
+<section><header><h2>Scale</h2><p>When size is the message</p></header><div class="row">
+<figure class="card" style="--r:.8"><div class="m big-one"><p class="sr">Whale</p><p class="word" aria-hidden="true">wh<br>ale</p><p class="note">Hall four. Mind your head.</p></div><figcaption><div><b>Too big for the page</b><span>The frame cannot hold it. Awe, nerve, small formats.</span></div><button type="button" data-copy="big" data-name="Too big for the page" aria-label="Copy the CSS for Too big for the page">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:.8"><div class="m fill"><p class="stack"><span data-fit="90">Saturday</span> <span data-fit="90">flea</span> <span data-fit="90">market</span> <span class="plain" data-fit="90">under the railway arches</span> <span data-fit="90">eight till two</span></p></div><figcaption><div><b>Fill every line</b><span>Each line is sized to the same width. Markets, gigs, plenty.</span></div><button type="button" data-copy="fill" data-name="Fill every line" aria-label="Copy the CSS for Fill every line">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1.3"><div class="m cross"><i class="disc"></i><p class="word">eclipse</p><p class="word" aria-hidden="true">eclipse</p><p class="note">Look up at 11:14. Borrow our glasses.</p></div><figcaption><div><b>Cross the edge</b><span>The word changes colour where it meets the shape. Thresholds.</span></div><button type="button" data-copy="cross" data-name="Cross the edge" aria-label="Copy the CSS for Cross the edge">Copy CSS</button></figcaption></figure>
+</div></section>
+<section><header><h2>Repetition and time</h2><p>When it grows, rings or keeps happening</p></header><div class="row">
+<figure class="card" style="--r:.72"><div class="m refrain"><ol><li>not yet</li><li>not yet</li><li>not yet</li><li>not yet</li><li class="now">now</li><li>too late</li></ol></div><figcaption><div><b>Refrain</b><span>The same line until it changes. Habit, waiting, ripeness.</span></div><button type="button" data-copy="refrain" data-name="Refrain" aria-label="Copy the CSS for Refrain">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1.2"><div class="m echo"><p class="sr">Ding</p><p class="rings" aria-hidden="true"><i style="--s:0em">ding</i><i style="--s:.35em">ding</i><i style="--s:.8em">ding</i><i style="--s:1.4em">ding</i><i style="--s:2.15em">ding</i></p><p class="note">Bell ringers wanted. No experience, some biceps.</p></div><figcaption><div><b>Echo outward</b><span>Each repeat is spaced wider. Sound, reach, growth.</span></div><button type="button" data-copy="echo" data-name="Echo outward" aria-label="Copy the CSS for Echo outward">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1"><div class="m multiply"><p class="word" data-fit="90">popcorn</p><p class="loose" aria-hidden="true"><i style="--x:60cqi;--y:52cqi;--s:20cqi;--t:-12deg">o</i><i style="--x:36cqi;--y:36cqi;--s:16cqi;--t:20deg">o</i><i style="--x:68cqi;--y:20cqi;--s:44cqi;--t:14deg">o</i><i style="--x:14cqi;--y:48cqi;--s:12cqi;--t:0deg">o</i><i style="--x:46cqi;--y:9cqi;--s:22cqi;--t:-24deg">o</i></p><p class="note">Fresh for every showing.</p></div><figcaption><div><b>One letter multiplies</b><span>A round letter escapes and keeps coming. Production, play.</span></div><button type="button" data-copy="multiply" data-name="One letter multiplies" aria-label="Copy the CSS for One letter multiplies">Copy CSS</button></figcaption></figure>
+</div></section>
+<section><header><h2>Meeting</h2><p>When two things touch</p></header><div class="row">
+<figure class="card" style="--r:1.3"><div class="m seam"><p class="pairs"><span>Amina</span> <span>Jonas</span> <span>Saturday</span> <span>in June</span> <span>come early</span> <span>stay late</span> <span>bring cake</span> <span>or a song</span></p></div><figcaption><div><b>Seam</b><span>Two texts meet on one line. Weddings, before and after, credits.</span></div><button type="button" data-copy="seam" data-name="Seam" aria-label="Copy the CSS for Seam">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1.6"><div class="m bridge"><p class="note north">North bank. Boatyard, late bus home.</p><p class="span" data-fit="100">one hundred and twelve steps across</p><p class="note south">South bank. Bakery, morning sun.</p></div><figcaption><div><b>Bridge</b><span>One long line joins two short columns. Openings, turning points.</span></div><button type="button" data-copy="bridge" data-name="Bridge" aria-label="Copy the CSS for Bridge">Copy CSS</button></figcaption></figure>
+</div></section>
+<section><header><h2>Built from a rule</h2><p>When a name needs a system</p></header><div class="row">
+<figure class="card" style="--r:1.5"><div class="m module"><svg viewBox="0 0 17 7" role="img" aria-label="Tile"><path d="M0.04 0.04h.92v.92h-.92zM1.04 0.04h.92v.92h-.92zM2.04 0.04h.92v.92h-.92zM3.04 0.04h.92v.92h-.92zM4.04 0.04h.92v.92h-.92zM0.04 1.04h.92v.92h-.92zM1.04 1.04h.92v.92h-.92zM2.04 1.04h.92v.92h-.92zM3.04 1.04h.92v.92h-.92zM4.04 1.04h.92v.92h-.92zM2.04 2.04h.92v.92h-.92zM2.04 3.04h.92v.92h-.92zM2.04 4.04h.92v.92h-.92zM2.04 5.04h.92v.92h-.92zM2.04 6.04h.92v.92h-.92zM6.04 0.04h.92v.92h-.92zM6.04 2.04h.92v.92h-.92zM6.04 3.04h.92v.92h-.92zM6.04 4.04h.92v.92h-.92zM6.04 5.04h.92v.92h-.92zM6.04 6.04h.92v.92h-.92zM8.04 0.04h.92v.92h-.92zM8.04 1.04h.92v.92h-.92zM8.04 2.04h.92v.92h-.92zM8.04 3.04h.92v.92h-.92zM8.04 4.04h.92v.92h-.92zM8.04 5.04h.92v.92h-.92zM9.04 5.04h.92v.92h-.92zM10.04 5.04h.92v.92h-.92zM11.04 5.04h.92v.92h-.92zM8.04 6.04h.92v.92h-.92zM9.04 6.04h.92v.92h-.92zM10.04 6.04h.92v.92h-.92zM11.04 6.04h.92v.92h-.92zM13.04 0.04h.92v.92h-.92zM14.04 0.04h.92v.92h-.92zM15.04 0.04h.92v.92h-.92zM16.04 0.04h.92v.92h-.92zM13.04 1.04h.92v.92h-.92zM14.04 1.04h.92v.92h-.92zM15.04 1.04h.92v.92h-.92zM16.04 1.04h.92v.92h-.92zM13.04 2.04h.92v.92h-.92zM13.04 3.04h.92v.92h-.92zM14.04 3.04h.92v.92h-.92zM15.04 3.04h.92v.92h-.92zM13.04 4.04h.92v.92h-.92zM13.04 5.04h.92v.92h-.92zM14.04 5.04h.92v.92h-.92zM15.04 5.04h.92v.92h-.92zM16.04 5.04h.92v.92h-.92zM13.04 6.04h.92v.92h-.92zM14.04 6.04h.92v.92h-.92zM15.04 6.04h.92v.92h-.92zM16.04 6.04h.92v.92h-.92z"/></svg><p class="note">Handmade in batches of forty. Seconds sold on Fridays.</p></div><figcaption><div><b>Module letters</b><span>Squares only, no curves, one gap. Makers, machines, games.</span></div><button type="button" data-copy="module" data-name="Module letters" aria-label="Copy the CSS for Module letters">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:.72"><div class="m pattern"><svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="amp" width="50" height="50" patternUnits="userSpaceOnUse"><text x="12.5" y="21">&amp;</text><text x="37.5" y="21" transform="rotate(90 37.5 12.5)">&amp;</text><text x="12.5" y="46" transform="rotate(270 12.5 37.5)">&amp;</text><text x="37.5" y="46" transform="rotate(180 37.5 37.5)">&amp;</text></pattern></defs><rect width="100" height="140" fill="url(#amp)"/></svg><div class="label"><b>Mint &amp; Lime</b><p class="note">Loose tea, 100 g</p></div></div><figcaption><div><b>Letter as pattern</b><span>One glyph turned on a square grid. Packs, linings, shop bags.</span></div><button type="button" data-copy="pattern" data-name="Letter as pattern" aria-label="Copy the CSS for Letter as pattern">Copy CSS</button></figcaption></figure>
+<figure class="card" style="--r:1"><div class="m check"><ul><li>Chess</li><li>club</li><li>Wed.</li><li>7 pm</li><li>Bring</li><li>a friend</li><li>or a</li><li>grudge</li></ul></div><figcaption><div><b>Checkerboard</b><span>Words take turns with empty squares. Games, poems, credits.</span></div><button type="button" data-copy="check" data-name="Checkerboard" aria-label="Copy the CSS for Checkerboard">Copy CSS</button></figcaption></figure>
+</div></section>
+</main></div>
+<output role="status"></output>
+<script>
+// Fit: set each line to a share of its frame, once, in container units, so it holds at every width.
+for (const el of document.querySelectorAll('[data-fit]')) {
+  const probe = document.createElement('span');
+  probe.textContent = el.textContent;
+  const s = getComputedStyle(el);
+  probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${s.font};font-size:100px;letter-spacing:${parseFloat(s.letterSpacing) / parseFloat(s.fontSize) || 0}em;text-transform:${s.textTransform}`;
+  document.body.append(probe);
+  el.style.fontSize = `${(el.dataset.fit / probe.getBoundingClientRect().width * 100).toFixed(2)}cqi`;
+  probe.remove();
+}
+const css = (id) => document.getElementById(`css-${id}`).textContent.trim();
+const said = document.querySelector('output');
+let timer;
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const frame = b.closest('.card').querySelector('.m');
+  const ratio = getComputedStyle(b.closest('.card')).getPropertyValue('--r').trim();
+  const text = `${css('base')}\n\n${css(b.dataset.copy)}\n.${frame.classList[1]} { aspect-ratio: ${ratio}; }\n\n/* Markup:\n${frame.outerHTML}\n*/\n`;
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch {
+    const t = Object.assign(document.createElement('textarea'), { value: text });
+    document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); b.focus();
+  }
+  said.textContent = ok ? `Copied: ${b.dataset.name}` : 'Copying is blocked here. The CSS is in the page source.';
+  said.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => said.classList.remove('on'), 1800);
+});
+</script>
+</body></html>
