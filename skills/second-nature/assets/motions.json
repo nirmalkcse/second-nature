@@ -1,0 +1,3414 @@
+{
+ "families": [
+  {
+   "id": "arrive",
+   "name": "Arriving and leaving",
+   "say": "One thing gets an entrance. The rest is simply there."
+  },
+  {
+   "id": "cut",
+   "name": "Cuts and segues",
+   "say": "A change of place, told by one thing the two places share."
+  },
+  {
+   "id": "scroll",
+   "name": "Told by scrolling",
+   "say": "The reader holds the crank. Never take it from them."
+  },
+  {
+   "id": "camera",
+   "name": "The camera",
+   "say": "Someone is holding it. Decide who, and how heavy it is."
+  },
+  {
+   "id": "object",
+   "name": "Objects in space",
+   "say": "It stands on something, under a light you could point to."
+  },
+  {
+   "id": "light",
+   "name": "Material and light",
+   "say": "Light moves; the thing answers."
+  },
+  {
+   "id": "type",
+   "name": "Letters in motion",
+   "say": "Words are read first and watched second."
+  },
+  {
+   "id": "touch",
+   "name": "Things you handle",
+   "say": "It answers in the first frame, and has weight."
+  },
+  {
+   "id": "character",
+   "name": "Characters",
+   "say": "It notices, decides, then acts. In that order."
+  },
+  {
+   "id": "nature",
+   "name": "Forces and matter",
+   "say": "Pick the force first. Then let it do the work."
+  },
+  {
+   "id": "image",
+   "name": "Pictures",
+   "say": "The effect comes from what is in the picture."
+  },
+  {
+   "id": "data",
+   "name": "Numbers and states",
+   "say": "Motion shows what changed, by how much, and why."
+  },
+  {
+   "id": "wait",
+   "name": "Waiting, empty, done",
+   "say": "Say what is happening. Then make it pleasant."
+  },
+  {
+   "id": "hand",
+   "name": "Made by hand",
+   "say": "Step the time. Let the hand show."
+  }
+ ],
+ "pieces": [
+  {
+   "id": "mask-line",
+   "family": "arrive",
+   "name": "Lines from behind an edge",
+   "seen": "Each line of a headline slides up from a hidden edge and leaves through the top, faster than it came",
+   "from": "a theatre fly bar",
+   "how": "clip each line, move it by its own height, 60 ms apart",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "headline",
+    "title",
+    "brand",
+    "page"
+   ],
+   "still": "the line is there"
+  },
+  {
+   "id": "settle-in",
+   "family": "arrive",
+   "name": "Set down, not faded in",
+   "seen": "The object comes from slightly above and larger, lands, and its shadow tightens",
+   "from": "putting a cup on a table",
+   "how": "scale 1.04 to 1 with y −8 px, shadow blur halves, critically damped",
+   "ours": "physics.springAt",
+   "cost": "low",
+   "fits": [
+    "product",
+    "card",
+    "dialog"
+   ],
+   "still": "shown in place"
+  },
+  {
+   "id": "unfold",
+   "family": "arrive",
+   "name": "Unfolds from its crease",
+   "seen": "A panel opens in folds and the light on each fold changes",
+   "from": "a letter, a map",
+   "how": "hinged strips, angle from progress, shade by sine",
+   "ours": "transitions.foldPanel",
+   "cost": "low",
+   "fits": [
+    "disclosure",
+    "menu",
+    "invitation",
+    "map"
+   ],
+   "still": "opens at once"
+  },
+  {
+   "id": "unroll",
+   "family": "arrive",
+   "name": "Rolls out along the floor",
+   "seen": "A surface unrolls from a tube, thick at the roll, flat behind it",
+   "from": "a rug, a blueprint",
+   "how": "cylinder maths: arc length kept, radius shrinks as it empties",
+   "ours": "choreo",
+   "cost": "medium",
+   "fits": [
+    "plan",
+    "poster",
+    "menu"
+   ],
+   "still": "flat from the start"
+  },
+  {
+   "id": "assemble",
+   "family": "arrive",
+   "name": "Parts find their places",
+   "seen": "Pieces travel on arcs, overlap by a third, the last one clicks",
+   "from": "a flat-pack done by an expert",
+   "how": "exploded offsets per part, eased by distance, one accent at the end",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "product",
+    "brand",
+    "onboarding"
+   ],
+   "still": "assembled"
+  },
+  {
+   "id": "develop",
+   "family": "arrive",
+   "name": "Comes up like a print",
+   "seen": "The picture appears from its darkest tones, unevenly, edges last",
+   "from": "a darkroom tray",
+   "how": "threshold on luminance plus noise, 900 ms, once",
+   "ours": "lens",
+   "cost": "low",
+   "fits": [
+    "photograph",
+    "portfolio",
+    "archive"
+   ],
+   "still": "the finished picture"
+  },
+  {
+   "id": "stencil",
+   "family": "arrive",
+   "name": "Cut away to reveal",
+   "seen": "A shape is punched out and falls, showing what is behind",
+   "from": "a hole punch, a stencil",
+   "how": "mask path, the off-cut falls with spin",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "offer",
+    "event",
+    "launch"
+   ],
+   "still": "the hole is there"
+  },
+  {
+   "id": "curtain",
+   "family": "arrive",
+   "name": "Drawn aside",
+   "seen": "Two cloths part with a lag at the hem",
+   "from": "a stage curtain",
+   "how": "cloth hung from a moving rail, or two warped masks",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "event",
+    "opening",
+    "theatre"
+   ],
+   "still": "open"
+  },
+  {
+   "id": "leave-with",
+   "family": "arrive",
+   "name": "Leaves with what caused it",
+   "seen": "The item goes to where it now lives: the basket, the folder, the archive",
+   "from": "putting a letter in a tray",
+   "how": "shared element from place to place, scale to the target, 280 ms",
+   "ours": "transitions.sharedExpand",
+   "cost": "low",
+   "fits": [
+    "shop",
+    "mail",
+    "files"
+   ],
+   "still": "it is there; a line says so"
+  },
+  {
+   "id": "ink-in",
+   "family": "arrive",
+   "name": "Drawn before your eyes",
+   "seen": "A drawing is inked stroke by stroke in the order a hand would do it, pressure varying",
+   "from": "a pen",
+   "how": "stroke-dashoffset in hand order, width by speed",
+   "ours": "transitions.drawLine",
+   "cost": "low",
+   "fits": [
+    "illustration",
+    "map",
+    "signature",
+    "explainer"
+   ],
+   "still": "the finished drawing"
+  },
+  {
+   "id": "match-cut",
+   "family": "cut",
+   "name": "A shape becomes another",
+   "seen": "The round thing in one scene is the round thing in the next",
+   "from": "film editing",
+   "how": "align outline, size and position across the cut; cut on movement, no fade",
+   "ours": "story",
+   "cost": "medium",
+   "fits": [
+    "story",
+    "case study",
+    "campaign",
+    "timeline"
+   ],
+   "still": "a plain cut"
+  },
+  {
+   "id": "carry-over",
+   "family": "cut",
+   "name": "One object crosses the cut",
+   "seen": "The cover you pressed is the header of the next page",
+   "from": "handing something over",
+   "how": "view transition with a shared name, or shared bounds",
+   "ours": "transitions.sharedExpand",
+   "cost": "low",
+   "fits": [
+    "shop",
+    "portfolio",
+    "library",
+    "app"
+   ],
+   "still": "instant change"
+  },
+  {
+   "id": "iris",
+   "family": "cut",
+   "name": "Closes on the last thing you looked at",
+   "seen": "A circle closes on the pressed point and opens on the next scene",
+   "from": "a silent film camera",
+   "how": "clip-path circle, closing faster than opening, soft edge",
+   "ours": "transitions.themeWipe",
+   "cost": "low",
+   "fits": [
+    "game",
+    "brand",
+    "theme",
+    "lesson"
+   ],
+   "still": "a cut"
+  },
+  {
+   "id": "shutter",
+   "family": "cut",
+   "name": "Blades sweep across",
+   "seen": "Slats or a diagonal shutter pass once",
+   "from": "a leaf shutter, blinds",
+   "how": "clip-path polygon with staggered slats",
+   "ours": "transitions.themeWipe",
+   "cost": "low",
+   "fits": [
+    "photo",
+    "gallery",
+    "theme"
+   ],
+   "still": "a cut"
+  },
+  {
+   "id": "whip",
+   "family": "cut",
+   "name": "A whip pan between places",
+   "seen": "The view streaks sideways and lands in the next place, slightly past it",
+   "from": "a camera thrown round",
+   "how": "directional blur by speed, 220 ms out, 320 ms in, 3% overshoot",
+   "ours": "lens",
+   "cost": "medium",
+   "fits": [
+    "travel",
+    "sport",
+    "portfolio"
+   ],
+   "still": "a cut"
+  },
+  {
+   "id": "page-turn",
+   "family": "cut",
+   "name": "A sheet turns and can be caught",
+   "seen": "The page lifts at the corner, shades, and obeys the hand",
+   "from": "paper",
+   "how": "cone or cylinder curl, velocity kept when caught",
+   "ours": "lens",
+   "cost": "medium",
+   "fits": [
+    "magazine",
+    "catalogue",
+    "story",
+    "menu"
+   ],
+   "still": "next page"
+  },
+  {
+   "id": "tear",
+   "family": "cut",
+   "name": "Torn along a line",
+   "seen": "The strip parts with a ragged edge and curls",
+   "from": "a ticket stub",
+   "how": "noise edge, two clip paths, the loose part falls",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "ticket",
+    "offer",
+    "calendar",
+    "checkout"
+   ],
+   "still": "shown torn"
+  },
+  {
+   "id": "frost",
+   "family": "cut",
+   "name": "Frost creeps over and clears",
+   "seen": "Crystals grow from the edges, hold, melt",
+   "from": "a winter window",
+   "how": "displacement and a growth mask from the corners",
+   "ours": "lens",
+   "cost": "medium",
+   "fits": [
+    "weather",
+    "drink",
+    "travel",
+    "season"
+   ],
+   "still": "a cross-fade"
+  },
+  {
+   "id": "liquid",
+   "family": "cut",
+   "name": "One picture pours into the other",
+   "seen": "The old picture drains along the shapes in it",
+   "from": "wet ink",
+   "how": "displacement by the picture's own luminance, not by noise",
+   "ours": "lens",
+   "cost": "medium",
+   "fits": [
+    "fashion",
+    "drink",
+    "gallery",
+    "perfume"
+   ],
+   "still": "a cross-fade"
+  },
+  {
+   "id": "through-the-hole",
+   "family": "cut",
+   "name": "Goes in through a detail",
+   "seen": "The camera enters the letter O, the window, the keyhole",
+   "from": "a tracking shot",
+   "how": "scale about the detail's centre with exponential speed, swap when it fills the frame",
+   "ours": "story",
+   "cost": "medium",
+   "fits": [
+    "brand",
+    "story",
+    "property",
+    "museum"
+   ],
+   "still": "a cut"
+  },
+  {
+   "id": "pull-focus-cut",
+   "family": "cut",
+   "name": "Focus leaves one, finds the other",
+   "seen": "The near thing softens as the far one sharpens, then the near one is gone",
+   "from": "a focus puller",
+   "how": "blur by depth, crossing at the middle",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "product",
+    "people",
+    "menu",
+    "gallery"
+   ],
+   "still": "a cut"
+  },
+  {
+   "id": "light-change",
+   "family": "cut",
+   "name": "The room goes dark, another lights",
+   "seen": "One lamp goes out, a second comes up on the next subject",
+   "from": "stage lighting",
+   "how": "two light levels on one curve with a 120 ms gap in the dark",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "product range",
+    "theatre",
+    "night mode"
+   ],
+   "still": "both lit"
+  },
+  {
+   "id": "sound-bridge",
+   "family": "cut",
+   "name": "The next scene is heard first",
+   "seen": "A sound begins before its picture",
+   "from": "an L cut",
+   "how": "start audio 400 ms before the cut; off until asked for",
+   "ours": "feedback",
+   "cost": "low",
+   "fits": [
+    "film",
+    "story",
+    "music"
+   ],
+   "still": "a cut"
+  },
+  {
+   "id": "wipe-by-passer",
+   "family": "cut",
+   "name": "Something passes and the scene has changed",
+   "seen": "A bus, a door, a hand crosses the frame and hides the cut",
+   "from": "street filming",
+   "how": "mask pinned to the passing object's edge",
+   "ours": "story",
+   "cost": "medium",
+   "fits": [
+    "city",
+    "travel",
+    "retail"
+   ],
+   "still": "a cut"
+  },
+  {
+   "id": "split-flap-change",
+   "family": "cut",
+   "name": "The board turns over",
+   "seen": "Every cell flips to the new state, not all at once",
+   "from": "a station board",
+   "how": "per-cell turn, seeded order",
+   "ours": "transitions.splitFlap",
+   "cost": "low",
+   "fits": [
+    "travel",
+    "status",
+    "time",
+    "results"
+   ],
+   "still": "the new text"
+  },
+  {
+   "id": "hold-point",
+   "family": "scroll",
+   "name": "Arrive, hold, leave",
+   "seen": "The picture moves between ideas and stands still at each",
+   "from": "an exhibition",
+   "how": "sticky stage, progress mapped with flat parts at each stop",
+   "ours": "story",
+   "cost": "low",
+   "fits": [
+    "product",
+    "explainer",
+    "report"
+   ],
+   "still": "one still for each idea"
+  },
+  {
+   "id": "crank",
+   "family": "scroll",
+   "name": "The film moves with the hand",
+   "seen": "Scrolling turns a machine whose parts mesh",
+   "from": "a hand-cranked toy",
+   "how": "scroll to time through a critically damped follower, 80 to 120 ms",
+   "ours": "story",
+   "cost": "medium",
+   "fits": [
+    "engineering",
+    "craft",
+    "energy"
+   ],
+   "still": "key frames as stills"
+  },
+  {
+   "id": "walk-round",
+   "family": "scroll",
+   "name": "You walk round it",
+   "seen": "The object stays, the viewer circles and stops at the interesting side",
+   "from": "a sculpture hall",
+   "how": "camera on a curve, eased look-at, slower near stops",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "product",
+    "museum",
+    "vehicle"
+   ],
+   "still": "three stills"
+  },
+  {
+   "id": "cutaway",
+   "family": "scroll",
+   "name": "The case becomes glass",
+   "seen": "The shell slides off or is cut by a plane to show the works",
+   "from": "a sectioned engine",
+   "how": "clip plane with a lit cap, or exploded offsets",
+   "ours": "stage",
+   "cost": "high",
+   "fits": [
+    "engineering",
+    "medicine",
+    "watch"
+   ],
+   "still": "a labelled section"
+  },
+  {
+   "id": "growing-drawing",
+   "family": "scroll",
+   "name": "The diagram adds up",
+   "seen": "Each step adds one part to the same drawing",
+   "from": "a teacher at a board",
+   "how": "one drawing, states by step, only the new part moves",
+   "ours": "story",
+   "cost": "low",
+   "fits": [
+    "explainer",
+    "science",
+    "finance"
+   ],
+   "still": "all states, numbered"
+  },
+  {
+   "id": "journey-line",
+   "family": "scroll",
+   "name": "A line walks the map",
+   "seen": "The route is drawn as you read and stops where the story stops",
+   "from": "a finger on a map",
+   "how": "path length by section, camera follows with a lag",
+   "ours": "transitions.drawLine",
+   "cost": "low",
+   "fits": [
+    "travel",
+    "history",
+    "delivery"
+   ],
+   "still": "the whole route"
+  },
+  {
+   "id": "layer-peel",
+   "family": "scroll",
+   "name": "Peels to what is underneath",
+   "seen": "Skin, then muscle; paint, then wood",
+   "from": "tracing paper overlays",
+   "how": "stacked layers with a mask edge that follows scroll",
+   "ours": "story",
+   "cost": "medium",
+   "fits": [
+    "medicine",
+    "restoration",
+    "architecture"
+   ],
+   "still": "layers side by side"
+  },
+  {
+   "id": "time-of-day",
+   "family": "scroll",
+   "name": "The day passes",
+   "seen": "Light and shadow turn from morning to night over the page",
+   "from": "a window",
+   "how": "one value from 0 to 1 drives colour, sun angle and lamps",
+   "ours": "trace",
+   "cost": "medium",
+   "fits": [
+    "hotel",
+    "house",
+    "food",
+    "place"
+   ],
+   "still": "the best hour"
+  },
+  {
+   "id": "seasons",
+   "family": "scroll",
+   "name": "The same place, four times",
+   "seen": "Leaves, snow, light change while the place stays",
+   "from": "a time-lapse from one tripod",
+   "how": "locked camera, layers swap on a noise edge",
+   "ours": "lens",
+   "cost": "medium",
+   "fits": [
+    "garden",
+    "farm",
+    "travel",
+    "wine"
+   ],
+   "still": "four pictures"
+  },
+  {
+   "id": "speed-reads",
+   "family": "scroll",
+   "name": "Speed changes the picture",
+   "seen": "Slow shows detail, fast shows streaks and headings",
+   "from": "a train window",
+   "how": "smoothed scroll velocity to stretch and detail",
+   "ours": "story",
+   "cost": "medium",
+   "fits": [
+    "archive",
+    "history",
+    "long list"
+   ],
+   "still": "always the detail"
+  },
+  {
+   "id": "sticky-ledger",
+   "family": "scroll",
+   "name": "The number stays, its reasons pass",
+   "seen": "A total is pinned while each line that makes it goes by and adds",
+   "from": "a till receipt",
+   "how": "sticky figure, rolling digits at each step",
+   "ours": "micro.rollNumber",
+   "cost": "low",
+   "fits": [
+    "finance",
+    "impact",
+    "checkout"
+   ],
+   "still": "the full receipt"
+  },
+  {
+   "id": "side-by-side",
+   "family": "scroll",
+   "name": "One drag, two states",
+   "seen": "A divider moves between before and after and leans to the side you read",
+   "from": "a sliding door",
+   "how": "clip-path by pointer or keys, spring to 8% at the ends",
+   "ours": "tactile.scrubber",
+   "cost": "low",
+   "fits": [
+    "renovation",
+    "photo",
+    "health"
+   ],
+   "still": "both pictures"
+  },
+  {
+   "id": "pinned-caption",
+   "family": "scroll",
+   "name": "Captions hand over",
+   "seen": "Words swap in one place while the picture works above",
+   "from": "a gallery label",
+   "how": "word by word exchange in a fixed box",
+   "ours": "transitions.swapText",
+   "cost": "low",
+   "fits": [
+    "explainer",
+    "story",
+    "museum"
+   ],
+   "still": "captions beside pictures"
+  },
+  {
+   "id": "descent",
+   "family": "scroll",
+   "name": "Going down",
+   "seen": "Depth, pressure and light change with the page, true to scale",
+   "from": "a lift shaft",
+   "how": "linear scale, marks at true positions, light by depth",
+   "ours": "story",
+   "cost": "low",
+   "fits": [
+    "mine",
+    "sea",
+    "history",
+    "data"
+   ],
+   "still": "a tall chart"
+  },
+  {
+   "id": "crane",
+   "family": "camera",
+   "name": "A heavy camera on a crane",
+   "seen": "Starts late, moves slowly, settles without a bounce",
+   "from": "a film crane",
+   "how": "mass and damping, 1.2 to 2.4 s, one move at a time",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "product",
+    "architecture",
+    "brand"
+   ],
+   "still": "the last frame"
+  },
+  {
+   "id": "breath-held",
+   "family": "camera",
+   "name": "A hand-held camera, nearly still",
+   "seen": "Tiny drift that never repeats",
+   "from": "someone holding their breath",
+   "how": "two octaves of noise, under 0.3 degrees, off while reading",
+   "ours": "stage",
+   "cost": "low",
+   "fits": [
+    "documentary",
+    "people",
+    "food"
+   ],
+   "still": "still"
+  },
+  {
+   "id": "rack-focus",
+   "family": "camera",
+   "name": "Focus goes where attention goes",
+   "seen": "One thing turns sharp as another softens",
+   "from": "a focus puller",
+   "how": "focus distance eased in dioptres, not metres",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "product",
+    "table",
+    "portrait"
+   ],
+   "still": "all sharp"
+  },
+  {
+   "id": "push-in",
+   "family": "camera",
+   "name": "A slow push towards what matters",
+   "seen": "You notice it only when it stops",
+   "from": "a dolly",
+   "how": "4 to 8% over 6 s, ease in and out, once",
+   "ours": "stage",
+   "cost": "low",
+   "fits": [
+    "quote",
+    "portrait",
+    "product"
+   ],
+   "still": "the close frame"
+  },
+  {
+   "id": "dolly-zoom",
+   "family": "camera",
+   "name": "The room stretches, the face stays",
+   "seen": "Background rushes while the subject keeps its size",
+   "from": "a famous vertigo shot",
+   "how": "distance and field of view solved for constant size",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "shock",
+    "scale",
+    "story"
+   ],
+   "still": "two stills"
+  },
+  {
+   "id": "macro-skim",
+   "family": "camera",
+   "name": "Skimming a surface",
+   "seen": "The lens travels a millimetre above cloth, wood or skin",
+   "from": "a probe lens",
+   "how": "shallow focus, repeating detail, speed tied to scroll",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "textile",
+    "wood",
+    "watch",
+    "food"
+   ],
+   "still": "a macro photograph"
+  },
+  {
+   "id": "overhead",
+   "family": "camera",
+   "name": "Straight down on the table",
+   "seen": "Things are laid out and moved as on a kitchen table",
+   "from": "a copy stand",
+   "how": "orthographic or long lens, contact shadows, no perspective",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "recipe",
+    "kit",
+    "stationery",
+    "craft"
+   ],
+   "still": "the laid table"
+  },
+  {
+   "id": "follow-lag",
+   "family": "camera",
+   "name": "The camera is led",
+   "seen": "It follows late, looks a little ahead, and never overtakes",
+   "from": "a steadicam",
+   "how": "target plus velocity × 0.25 s, critically damped",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "game",
+    "map",
+    "tour"
+   ],
+   "still": "a wide view"
+  },
+  {
+   "id": "parallax-true",
+   "family": "camera",
+   "name": "Depth by real distances",
+   "seen": "Near things pass faster in exact proportion",
+   "from": "a train window",
+   "how": "shift by 1 ÷ distance, one light direction",
+   "ours": "story",
+   "cost": "low",
+   "fits": [
+    "place",
+    "travel",
+    "story"
+   ],
+   "still": "flat layers"
+  },
+  {
+   "id": "jewel",
+   "family": "object",
+   "name": "A humble thing lit like a jewel",
+   "seen": "One cork, one screw, one egg, on a real surface, close",
+   "from": "still-life photography",
+   "how": "soft key, dark flag, true contact shadow, long lens",
+   "ours": "stage",
+   "cost": "high",
+   "fits": [
+    "craft",
+    "food",
+    "hardware",
+    "launch"
+   ],
+   "still": "a photograph"
+  },
+  {
+   "id": "exploded",
+   "family": "object",
+   "name": "Comes apart along its own axis",
+   "seen": "Parts separate in the order you would take them out",
+   "from": "a service manual",
+   "how": "offsets along the assembly axis, overlap, labels in the page",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "product",
+    "repair",
+    "hardware"
+   ],
+   "still": "a labelled drawing"
+  },
+  {
+   "id": "turn-by-hand",
+   "family": "object",
+   "name": "Turned by a hand, with weight",
+   "seen": "Drag turns it, a throw carries, it settles facing you",
+   "from": "a thing on a turntable",
+   "how": "inertia with a gentle pull to good views",
+   "ours": "fidget.spinnable",
+   "cost": "medium",
+   "fits": [
+    "product",
+    "shoe",
+    "instrument"
+   ],
+   "still": "six views"
+  },
+  {
+   "id": "configure",
+   "family": "object",
+   "name": "Changes its material while you hold it",
+   "seen": "Leather becomes canvas from the touched point outwards",
+   "from": "a swatch laid on",
+   "how": "material blend with a spreading edge in object space",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "shop",
+    "furniture",
+    "car"
+   ],
+   "still": "swatches and pictures"
+  },
+  {
+   "id": "blueprint",
+   "family": "object",
+   "name": "The drawing becomes the thing",
+   "seen": "Lines rest exactly on the object, then the object is there",
+   "from": "a drafting table",
+   "how": "the same camera for lines and mesh; swap by a sweep",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "architecture",
+    "engineering",
+    "brand"
+   ],
+   "still": "drawing beside photo"
+  },
+  {
+   "id": "growth",
+   "family": "object",
+   "name": "Grows as its kind grows",
+   "seen": "Branches, shells or crystals add at the tip",
+   "from": "a plant, a shell",
+   "how": "rules in time order, thickness by age",
+   "ours": "shapes.phyllotaxis",
+   "cost": "medium",
+   "fits": [
+    "garden",
+    "science",
+    "bank",
+    "beauty"
+   ],
+   "still": "grown"
+  },
+  {
+   "id": "packed",
+   "family": "object",
+   "name": "It packs itself",
+   "seen": "Things nest into the box with nothing left over",
+   "from": "packing a suitcase",
+   "how": "pre-solved packing, arcs, last item presses down",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "delivery",
+    "travel",
+    "storage"
+   ],
+   "still": "the packed box"
+  },
+  {
+   "id": "sculpted",
+   "family": "object",
+   "name": "One mass becomes another",
+   "seen": "A pebble swells into a bottle with no seam",
+   "from": "clay",
+   "how": "blend of two distance fields, volume kept roughly even",
+   "ours": "trace",
+   "cost": "high",
+   "fits": [
+    "perfume",
+    "ceramics",
+    "brand"
+   ],
+   "still": "both forms"
+  },
+  {
+   "id": "diorama",
+   "family": "object",
+   "name": "A small world in a box",
+   "seen": "A room or a street you look into, lit from one side",
+   "from": "a museum case",
+   "how": "one scene per case, painted detail on simple shapes",
+   "ours": "stage",
+   "cost": "high",
+   "fits": [
+    "luxury",
+    "museum",
+    "holiday"
+   ],
+   "still": "a picture of it"
+  },
+  {
+   "id": "paper-model",
+   "family": "object",
+   "name": "Folded from a flat sheet",
+   "seen": "The net lifts, folds and closes",
+   "from": "a paper model",
+   "how": "hinges in a tree, fold order from the leaves",
+   "ours": "rig",
+   "cost": "medium",
+   "fits": [
+    "packaging",
+    "architecture",
+    "learning"
+   ],
+   "still": "the net and the box"
+  },
+  {
+   "id": "key-moves",
+   "family": "light",
+   "name": "The lamp is moved, not the object",
+   "seen": "Highlights travel over the form and explain it",
+   "from": "a photographer's assistant",
+   "how": "one softbox on an arc, exposure held",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "product",
+    "metal",
+    "face"
+   ],
+   "still": "the best light"
+  },
+  {
+   "id": "sheen-sweep",
+   "family": "light",
+   "name": "One pass of light over a surface",
+   "seen": "A single soft streak crosses once, on arrival",
+   "from": "a car showroom",
+   "how": "reflection of a strip light, 900 ms, never repeated",
+   "ours": "stage",
+   "cost": "low",
+   "fits": [
+    "metal",
+    "card",
+    "badge",
+    "award"
+   ],
+   "still": "no sweep"
+  },
+  {
+   "id": "caustics",
+   "family": "light",
+   "name": "Light through water or glass",
+   "seen": "Bright nets slide on the wall and the floor",
+   "from": "a pool ceiling",
+   "how": "two scaled wave layers multiplied, or traced",
+   "ours": "trace",
+   "cost": "medium",
+   "fits": [
+    "drink",
+    "spa",
+    "glass",
+    "sea"
+   ],
+   "still": "a still pattern"
+  },
+  {
+   "id": "window-light",
+   "family": "light",
+   "name": "A window's shadow crosses the room",
+   "seen": "Panes of light creep, a leaf stirs in them",
+   "from": "an afternoon",
+   "how": "projected mask with penumbra growing with distance",
+   "ours": "trace",
+   "cost": "low",
+   "fits": [
+    "home",
+    "hotel",
+    "reading",
+    "food"
+   ],
+   "still": "the light at one hour"
+  },
+  {
+   "id": "foil",
+   "family": "light",
+   "name": "Foil that turns with the hand",
+   "seen": "Colour shifts with angle, strongest at an edge",
+   "from": "a banknote",
+   "how": "colour by angle, only inside the printed shape",
+   "ours": "craft",
+   "cost": "low",
+   "fits": [
+    "card",
+    "ticket",
+    "certificate"
+   ],
+   "still": "flat metal ink"
+  },
+  {
+   "id": "wet-dry",
+   "family": "light",
+   "name": "Wet, then it dries",
+   "seen": "Dark and glossy after a touch, lighter from the edges in",
+   "from": "stone after rain",
+   "how": "wetness value: base darker, roughness lower, slow return",
+   "ours": "simulate",
+   "cost": "low",
+   "fits": [
+    "outdoor",
+    "textile",
+    "skin care"
+   ],
+   "still": "dry"
+  },
+  {
+   "id": "lamps-on",
+   "family": "light",
+   "name": "Lamps come on one by one",
+   "seen": "Windows light across a town in a human order",
+   "from": "dusk",
+   "how": "seeded times by street, warm-up curve per lamp",
+   "ours": "stage",
+   "cost": "low",
+   "fits": [
+    "city",
+    "energy",
+    "hotel",
+    "thanks"
+   ],
+   "still": "all lit"
+  },
+  {
+   "id": "candle",
+   "family": "light",
+   "name": "A flame's light on things",
+   "seen": "The light breathes and shadows lean",
+   "from": "a candle",
+   "how": "low-frequency noise on level and position, never periodic",
+   "ours": "trace",
+   "cost": "medium",
+   "fits": [
+    "restaurant",
+    "memorial",
+    "season"
+   ],
+   "still": "steady light"
+  },
+  {
+   "id": "patina",
+   "family": "light",
+   "name": "Age shows with use",
+   "seen": "Edges polish where hands go, corners dull",
+   "from": "a brass handle",
+   "how": "wear by curvature and touch count",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "heritage",
+    "tools",
+    "loyalty"
+   ],
+   "still": "shown worn"
+  },
+  {
+   "id": "flap-board",
+   "family": "type",
+   "name": "Turning flaps",
+   "seen": "Letters step through the alphabet and stop",
+   "from": "a departures board",
+   "how": "five steps at most, seeded delay, one click each",
+   "ours": "transitions.splitFlap",
+   "cost": "low",
+   "fits": [
+    "travel",
+    "time",
+    "status"
+   ],
+   "still": "the word"
+  },
+  {
+   "id": "settle-code",
+   "family": "type",
+   "name": "Settles into words",
+   "seen": "Letters of like width change, then lock from the front edge",
+   "from": "a lock finding its number",
+   "how": "same-width swaps so that nothing jumps",
+   "ours": "transitions.decodeText",
+   "cost": "low",
+   "fits": [
+    "label",
+    "tag",
+    "archive"
+   ],
+   "still": "the word"
+  },
+  {
+   "id": "weight-lean",
+   "family": "type",
+   "name": "Letters thicken where you are",
+   "seen": "Weight swells near the pointer or along a wave",
+   "from": "a hand pressing dough",
+   "how": "variable weight in fixed boxes",
+   "ours": "craft.weightField",
+   "cost": "low",
+   "fits": [
+    "headline",
+    "menu",
+    "type"
+   ],
+   "still": "even weight"
+  },
+  {
+   "id": "set-in-metal",
+   "family": "type",
+   "name": "Set like metal type",
+   "seen": "Sorts slide in from the case, a rule locks them, it prints",
+   "from": "a composing stick",
+   "how": "letter by letter on a rail, then one press with a tiny shake",
+   "ours": "choreo",
+   "cost": "medium",
+   "fits": [
+    "book",
+    "stationery",
+    "craft"
+   ],
+   "still": "the print"
+  },
+  {
+   "id": "runaround",
+   "family": "type",
+   "name": "Text makes room",
+   "seen": "Lines re-wrap as an object moves through them",
+   "from": "a magazine runaround",
+   "how": "measured shape, re-wrap at rest or under 60 lines",
+   "ours": null,
+   "cost": "medium",
+   "fits": [
+    "editorial",
+    "about",
+    "recipe"
+   ],
+   "still": "still wrap"
+  },
+  {
+   "id": "handwritten",
+   "family": "type",
+   "name": "Written by hand",
+   "seen": "A line is written at a writer's speed with lifts between words",
+   "from": "a pen on paper",
+   "how": "centre-line paths, speed by curvature",
+   "ours": "transitions.drawLine",
+   "cost": "medium",
+   "fits": [
+    "note",
+    "invitation",
+    "signature"
+   ],
+   "still": "written"
+  },
+  {
+   "id": "marquee-once",
+   "family": "type",
+   "name": "Passes once, then rests",
+   "seen": "A long line slides through and stops at its end",
+   "from": "a news ticker that ends",
+   "how": "one pass on hover or focus, then still",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "long title",
+    "music",
+    "file name"
+   ],
+   "still": "wrapped text"
+  },
+  {
+   "id": "word-swap",
+   "family": "type",
+   "name": "One word changes its mind",
+   "seen": "The word is struck and another takes its place, the line closes up",
+   "from": "an editor's pencil",
+   "how": "measured widths, strike, exchange",
+   "ours": "transitions.swapText",
+   "cost": "low",
+   "fits": [
+    "headline",
+    "tagline",
+    "form"
+   ],
+   "still": "the final word"
+  },
+  {
+   "id": "poured",
+   "family": "type",
+   "name": "Letters fill",
+   "seen": "A word fills like a glass, level and slightly late when tilted",
+   "from": "pouring",
+   "how": "level as a damped surface clipped to letters",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "drink",
+    "progress",
+    "goal"
+   ],
+   "still": "filled to the value"
+  },
+  {
+   "id": "kinetic-beat",
+   "family": "type",
+   "name": "Words on the beat",
+   "seen": "Each word lands on the voice and leaves space for the next",
+   "from": "a good reading",
+   "how": "times from the transcript, 80 ms early, two sizes at most",
+   "ours": "choreo",
+   "cost": "medium",
+   "fits": [
+    "film",
+    "social",
+    "podcast"
+   ],
+   "still": "the sentence"
+  },
+  {
+   "id": "hold-safe",
+   "family": "touch",
+   "name": "Hold to be sure",
+   "seen": "Pressure builds under the finger and can be let go",
+   "from": "a safety catch",
+   "how": "fills 900 ms, drains faster, commits once",
+   "ours": "tactile.holdToConfirm",
+   "cost": "low",
+   "fits": [
+    "delete",
+    "pay",
+    "send",
+    "danger"
+   ],
+   "still": "a second question"
+  },
+  {
+   "id": "pull-cord",
+   "family": "touch",
+   "name": "A cord you pull",
+   "seen": "Slack, tension, a click, it swings back",
+   "from": "a light cord",
+   "how": "rope with a stop, switch at 70%",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "light",
+    "blind",
+    "menu",
+    "toggle"
+   ],
+   "still": "a switch"
+  },
+  {
+   "id": "detent-dial",
+   "family": "touch",
+   "name": "A dial with clicks",
+   "seen": "It resists, then drops into each number",
+   "from": "a safe, a camera ring",
+   "how": "potential wells between stops, feedback at each",
+   "ours": "tactile.dial",
+   "cost": "low",
+   "fits": [
+    "time",
+    "volume",
+    "settings",
+    "camera"
+   ],
+   "still": "a number field"
+  },
+  {
+   "id": "plush-press",
+   "family": "touch",
+   "name": "Gives, then comes back",
+   "seen": "The surface dents under the finger, sides swell",
+   "from": "a cushion",
+   "how": "dent by pressure, slow return, volume kept",
+   "ours": "craft.plush",
+   "cost": "low",
+   "fits": [
+    "button",
+    "wellness",
+    "children"
+   ],
+   "still": "pressed colour"
+  },
+  {
+   "id": "paper-corner",
+   "family": "touch",
+   "name": "A corner you can lift",
+   "seen": "It lifts under the pointer and lies down if you leave",
+   "from": "a page corner",
+   "how": "curl by distance, turn past half",
+   "ours": "lens",
+   "cost": "medium",
+   "fits": [
+    "reader",
+    "note",
+    "offer"
+   ],
+   "still": "a button"
+  },
+  {
+   "id": "sling",
+   "family": "touch",
+   "name": "Pull back and let go",
+   "seen": "It stretches, aims, flies",
+   "from": "a catapult",
+   "how": "rubber band force, projected landing shown",
+   "ours": "fidget.elastic",
+   "cost": "low",
+   "fits": [
+    "game",
+    "send",
+    "reaction"
+   ],
+   "still": "a button"
+  },
+  {
+   "id": "snap-together",
+   "family": "touch",
+   "name": "Magnets that find each other",
+   "seen": "Near enough, it jumps the last few pixels and clicks",
+   "from": "magnets",
+   "how": "attraction inside 24 px, spring, one click",
+   "ours": "fidget.attract",
+   "cost": "low",
+   "fits": [
+    "builder",
+    "puzzle",
+    "layout"
+   ],
+   "still": "drop to place"
+  },
+  {
+   "id": "reorder-heavy",
+   "family": "touch",
+   "name": "Lifts out of the list",
+   "seen": "The row rises, neighbours make room before you let go",
+   "from": "a card in a rack",
+   "how": "lift, shadow, gap opens at half height",
+   "ours": "fidget.reorderable",
+   "cost": "low",
+   "fits": [
+    "list",
+    "playlist",
+    "plan"
+   ],
+   "still": "move buttons"
+  },
+  {
+   "id": "swipe-latch",
+   "family": "touch",
+   "name": "Slides to a latch",
+   "seen": "The row slides, resists, catches with a click",
+   "from": "a drawer",
+   "how": "rubber band after the latch, thrown past commits",
+   "ours": "fidget.swipeAction",
+   "cost": "low",
+   "fits": [
+    "mail",
+    "tasks",
+    "phone"
+   ],
+   "still": "buttons"
+  },
+  {
+   "id": "ink-stamp",
+   "family": "touch",
+   "name": "Stamped",
+   "seen": "A stamp comes down, the page gives, ink is uneven",
+   "from": "a rubber stamp",
+   "how": "70 ms down, 3 px page shake, seeded ink gaps",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "approve",
+    "visa",
+    "done",
+    "paid"
+   ],
+   "still": "the stamp"
+  },
+  {
+   "id": "scratch",
+   "family": "touch",
+   "name": "Scratched off",
+   "seen": "Silver dust comes away under the finger",
+   "from": "a scratch card",
+   "how": "mask painted by the stroke, clears at 60%",
+   "ours": "lens",
+   "cost": "low",
+   "fits": [
+    "offer",
+    "reveal",
+    "game"
+   ],
+   "still": "a button"
+  },
+  {
+   "id": "wind-up",
+   "family": "touch",
+   "name": "Wind it, let it run",
+   "seen": "Turns add energy; it runs down at its own pace",
+   "from": "a clockwork toy",
+   "how": "stored turns, constant friction, ticks slow at the end",
+   "ours": "fidget.spinnable",
+   "cost": "medium",
+   "fits": [
+    "timer",
+    "game",
+    "music"
+   ],
+   "still": "a time field"
+  },
+  {
+   "id": "soft-edge",
+   "family": "touch",
+   "name": "An edge that yields",
+   "seen": "The outline bends away from the pointer and springs back",
+   "from": "a rubber ring",
+   "how": "32 to 48 points on springs, area kept",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "button",
+    "brand",
+    "play"
+   ],
+   "still": "a plain outline"
+  },
+  {
+   "id": "rail-highlight",
+   "family": "touch",
+   "name": "One highlight for the group",
+   "seen": "The selected shade slides, stretches with speed, lands",
+   "from": "a bead on a wire",
+   "how": "one shared element, width leads, spring",
+   "ours": "craft.glideHighlight",
+   "cost": "low",
+   "fits": [
+    "tabs",
+    "menu",
+    "segmented"
+   ],
+   "still": "moves at once"
+  },
+  {
+   "id": "notices-you",
+   "family": "character",
+   "name": "It notices",
+   "seen": "Eyes first, then head, then body",
+   "from": "a cat",
+   "how": "gaze jumps, head follows after 80 ms, body after 200",
+   "ours": "rig",
+   "cost": "medium",
+   "fits": [
+    "mascot",
+    "children",
+    "help"
+   ],
+   "still": "a look to camera"
+  },
+  {
+   "id": "breathes",
+   "family": "character",
+   "name": "Alive when nothing happens",
+   "seen": "Uneven breath, a blink every few seconds, small shifts",
+   "from": "anyone waiting",
+   "how": "seeded intervals from human ranges, layered on the pose",
+   "ours": "rig",
+   "cost": "low",
+   "fits": [
+    "mascot",
+    "assistant",
+    "game"
+   ],
+   "still": "still"
+  },
+  {
+   "id": "listens",
+   "family": "character",
+   "name": "Listens to a form",
+   "seen": "Leans in while you type, looks away at a password",
+   "from": "a good shop assistant",
+   "how": "state machine on focus and input, never blocks",
+   "ours": "rig",
+   "cost": "medium",
+   "fits": [
+    "sign-up",
+    "help",
+    "children"
+   ],
+   "still": "still"
+  },
+  {
+   "id": "walks",
+   "family": "character",
+   "name": "Walks without sliding",
+   "seen": "Feet stay where they land",
+   "from": "a person",
+   "how": "gait cycle, planted feet by inverse kinematics",
+   "ours": "rig",
+   "cost": "high",
+   "fits": [
+    "game",
+    "guide",
+    "story"
+   ],
+   "still": "standing"
+  },
+  {
+   "id": "follows-through",
+   "family": "character",
+   "name": "Tail, hair and hem come late",
+   "seen": "Loose parts swing after the body stops",
+   "from": "a dog's ears",
+   "how": "spring chain, heavier at the tip",
+   "ours": "rig",
+   "cost": "medium",
+   "fits": [
+    "mascot",
+    "fashion",
+    "logo"
+   ],
+   "still": "at rest"
+  },
+  {
+   "id": "lip-sync",
+   "family": "character",
+   "name": "Speaks",
+   "seen": "Mouth shapes follow the sound, eyes do not stare",
+   "from": "an actor",
+   "how": "8 to 15 mouth shapes, 60 ms early, jaw damped",
+   "ours": "rig",
+   "cost": "high",
+   "fits": [
+    "assistant",
+    "lesson",
+    "film"
+   ],
+   "still": "captions"
+  },
+  {
+   "id": "puppet",
+   "family": "character",
+   "name": "Someone is working it",
+   "seen": "Strings, rods and joints are part of the charm",
+   "from": "a puppet",
+   "how": "limits, snaps, held poses on twos",
+   "ours": "rig",
+   "cost": "medium",
+   "fits": [
+    "story",
+    "theatre",
+    "brand"
+   ],
+   "still": "a posed puppet"
+  },
+  {
+   "id": "crowd",
+   "family": "character",
+   "name": "Many, none in step",
+   "seen": "Each has its own time, size and mood",
+   "from": "a stand at a match",
+   "how": "offsets by seed, three clips, distance detail",
+   "ours": "simulate",
+   "cost": "high",
+   "fits": [
+    "sport",
+    "event",
+    "charity"
+   ],
+   "still": "a crowd picture"
+  },
+  {
+   "id": "borrowed-walk",
+   "family": "character",
+   "name": "A recorded walk on a new body",
+   "seen": "A real performance on a figure of other proportions",
+   "from": "motion capture",
+   "how": "retarget by rest pose, plant the feet again",
+   "ours": "rig",
+   "cost": "high",
+   "fits": [
+    "sport",
+    "game",
+    "film"
+   ],
+   "still": "key poses"
+  },
+  {
+   "id": "washing-line",
+   "family": "nature",
+   "name": "Cloth on a line",
+   "seen": "Sheets fill, twist and drop as gusts pass",
+   "from": "a drying day",
+   "how": "cloth with drag and lift, gusts with a real spectrum",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "weather",
+    "textile",
+    "home"
+   ],
+   "still": "folded still"
+  },
+  {
+   "id": "wake",
+   "family": "nature",
+   "name": "A wake behind the hand",
+   "seen": "Water opens and closes after a finger",
+   "from": "a hand in a pond",
+   "how": "height field, drops at the pointer",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "sea",
+    "spa",
+    "drink"
+   ],
+   "still": "flat water"
+  },
+  {
+   "id": "pour",
+   "family": "nature",
+   "name": "Poured and levelling",
+   "seen": "Liquid falls, sloshes, finds its level",
+   "from": "a jug",
+   "how": "level surface plus damped slosh; particles only for the stream",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "drink",
+    "goal",
+    "paint"
+   ],
+   "still": "the level"
+  },
+  {
+   "id": "pile",
+   "family": "nature",
+   "name": "A pile that settles",
+   "seen": "Objects drop in, roll, rest",
+   "from": "emptying a bag",
+   "how": "rigid bodies in 2D, sleep when still",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "votes",
+    "donations",
+    "members"
+   ],
+   "still": "the heap"
+  },
+  {
+   "id": "flock",
+   "family": "nature",
+   "name": "A flock turning",
+   "seen": "A shape made of many that never breaks",
+   "from": "starlings",
+   "how": "neighbours only, seven nearest, spatial hash",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "nature",
+    "data",
+    "network"
+   ],
+   "still": "one moment of it"
+  },
+  {
+   "id": "smoke-thread",
+   "family": "nature",
+   "name": "A thread of steam",
+   "seen": "It rises, wavers, breaks",
+   "from": "a cup of tea",
+   "how": "curl noise on a ribbon, soft at the end",
+   "ours": "simulate",
+   "cost": "low",
+   "fits": [
+    "tea",
+    "food",
+    "morning"
+   ],
+   "still": "a still thread"
+  },
+  {
+   "id": "grass",
+   "family": "nature",
+   "name": "Wind through grass",
+   "seen": "A gust travels across the field as a line of light",
+   "from": "a hillside",
+   "how": "bend by a moving noise front, tips lag",
+   "ours": "stage",
+   "cost": "medium",
+   "fits": [
+    "farm",
+    "walking",
+    "golf"
+   ],
+   "still": "still field"
+  },
+  {
+   "id": "sand-timer",
+   "family": "nature",
+   "name": "Grains run through",
+   "seen": "The top dimples, the heap below slides",
+   "from": "an hourglass",
+   "how": "grain grid with toppling, true to the time",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "wait",
+    "timer",
+    "session"
+   ],
+   "still": "the time in words"
+  },
+  {
+   "id": "drip",
+   "family": "nature",
+   "name": "A drop gathers and falls",
+   "seen": "It swells, necks, falls, rings spread",
+   "from": "a tap",
+   "how": "surface shape by volume, release at a limit",
+   "ours": "simulate",
+   "cost": "low",
+   "fits": [
+    "water",
+    "progress",
+    "medicine"
+   ],
+   "still": "the ring"
+  },
+  {
+   "id": "torn-net",
+   "family": "nature",
+   "name": "A net under load",
+   "seen": "Load runs through threads, one gives",
+   "from": "a fishing net",
+   "how": "constraints with a breaking strain",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "risk",
+    "network",
+    "story"
+   ],
+   "still": "loads as widths"
+  },
+  {
+   "id": "snowfall",
+   "family": "nature",
+   "name": "Snow that settles on things",
+   "seen": "It drifts, and lies on the tops of words",
+   "from": "a still evening",
+   "how": "few flakes, three depths, height map on edges",
+   "ours": "simulate",
+   "cost": "low",
+   "fits": [
+    "season",
+    "travel",
+    "quiet"
+   ],
+   "still": "snow lying"
+  },
+  {
+   "id": "dots-resolve",
+   "family": "image",
+   "name": "Dots become a face",
+   "seen": "Print dots grow until the picture is there",
+   "from": "newsprint",
+   "how": "dot size by tone, screen angle fixed",
+   "ours": "craft.halftone",
+   "cost": "low",
+   "fits": [
+    "portrait",
+    "press",
+    "music"
+   ],
+   "still": "the picture"
+  },
+  {
+   "id": "depth-tilt",
+   "family": "image",
+   "name": "A photograph with depth",
+   "seen": "The view shifts a little and near things cover far ones",
+   "from": "a stereo card",
+   "how": "depth map with filled edges, under 2 degrees",
+   "ours": "lens",
+   "cost": "medium",
+   "fits": [
+    "travel",
+    "people",
+    "food"
+   ],
+   "still": "the photograph"
+  },
+  {
+   "id": "loupe",
+   "family": "image",
+   "name": "A lens over the picture",
+   "seen": "A round glass enlarges and bends its rim",
+   "from": "a loupe",
+   "how": "true magnification, slight barrel at the edge",
+   "ours": "lens",
+   "cost": "low",
+   "fits": [
+    "map",
+    "art",
+    "shop",
+    "textile"
+   ],
+   "still": "a larger picture"
+  },
+  {
+   "id": "contact-sheet",
+   "family": "image",
+   "name": "From sheet to frame",
+   "seen": "One frame of a contact sheet is circled and grows",
+   "from": "choosing a photograph",
+   "how": "shared element, grease pencil line drawn first",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "portfolio",
+    "archive"
+   ],
+   "still": "sheet and picture"
+  },
+  {
+   "id": "cinemagraph",
+   "family": "image",
+   "name": "Only one thing moves",
+   "seen": "Steam or a curtain moves in a still photograph",
+   "from": "a living photograph",
+   "how": "short loop with a hidden seam, masked",
+   "ours": "lens",
+   "cost": "low",
+   "fits": [
+    "food",
+    "hotel",
+    "fashion"
+   ],
+   "still": "the photograph"
+  },
+  {
+   "id": "time-slices",
+   "family": "image",
+   "name": "One picture, many hours",
+   "seen": "Strips of the same view at different times slide into place",
+   "from": "a day at one window",
+   "how": "aligned pictures, strip masks",
+   "ours": "lens",
+   "cost": "low",
+   "fits": [
+    "place",
+    "building",
+    "weather"
+   ],
+   "still": "the sliced picture"
+  },
+  {
+   "id": "scan-line",
+   "family": "image",
+   "name": "Read by a scanner",
+   "seen": "A bright line passes and leaves the picture behind it",
+   "from": "a flatbed scanner",
+   "how": "wipe with a light line, slight stretch when the hand slips",
+   "ours": "lens",
+   "cost": "low",
+   "fits": [
+    "document",
+    "archive",
+    "record shop"
+   ],
+   "still": "the picture"
+  },
+  {
+   "id": "relief",
+   "family": "image",
+   "name": "Light across a flat drawing",
+   "seen": "Paint, stitches or paper fibres stand up as the light moves",
+   "from": "raking light on a painting",
+   "how": "normal map from the picture's height, one lamp",
+   "ours": "lens",
+   "cost": "medium",
+   "fits": [
+    "art",
+    "textile",
+    "museum"
+   ],
+   "still": "raked light still"
+  },
+  {
+   "id": "stack-throw",
+   "family": "image",
+   "name": "A stack of prints you throw",
+   "seen": "The top print flies, turns a little and lands on the pile",
+   "from": "holiday photographs",
+   "how": "throw with spin by grab point, seeded rest angle",
+   "ours": "fidget.swipeAction",
+   "cost": "low",
+   "fits": [
+    "album",
+    "choice",
+    "dating",
+    "taste"
+   ],
+   "still": "next button"
+  },
+  {
+   "id": "odometer",
+   "family": "data",
+   "name": "Digits roll to the value",
+   "seen": "Only digits that changed move, up for more, down for less",
+   "from": "a mileage counter",
+   "how": "per digit, direction by sign, under 500 ms",
+   "ours": "micro.rollNumber",
+   "cost": "low",
+   "fits": [
+    "price",
+    "balance",
+    "score"
+   ],
+   "still": "the new number"
+  },
+  {
+   "id": "bars-trade",
+   "family": "data",
+   "name": "Bars change places",
+   "seen": "Rank changes while each bar keeps its identity",
+   "from": "runners on a track",
+   "how": "move by key, length and place on one clock",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "ranking",
+    "sport",
+    "sales"
+   ],
+   "still": "the new order"
+  },
+  {
+   "id": "true-events",
+   "family": "data",
+   "name": "Each spark is a real event",
+   "seen": "Orders or trains appear where they happen",
+   "from": "a control room",
+   "how": "server stream, one mark each, count beside it",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "operations",
+    "charity",
+    "delivery"
+   ],
+   "still": "a table"
+  },
+  {
+   "id": "marks-regroup",
+   "family": "data",
+   "name": "The same dots, sorted again",
+   "seen": "People stay the same dots as the question changes",
+   "from": "counters on a table",
+   "how": "one mark one unit, move by path, 700 ms",
+   "ours": "simulate",
+   "cost": "medium",
+   "fits": [
+    "survey",
+    "public",
+    "health"
+   ],
+   "still": "small multiples"
+  },
+  {
+   "id": "gauge-weight",
+   "family": "data",
+   "name": "A needle with mass",
+   "seen": "It swings past a little and settles; a jam shows as a jam",
+   "from": "a pressure gauge",
+   "how": "underdamped spring, noise only if real",
+   "ours": "tactile.dial",
+   "cost": "low",
+   "fits": [
+    "machine",
+    "energy",
+    "car"
+   ],
+   "still": "the reading"
+  },
+  {
+   "id": "fill-to-goal",
+   "family": "data",
+   "name": "Fills to where it is",
+   "seen": "The level rises to the true share and stops",
+   "from": "a measuring jug",
+   "how": "eased to value, mark at the goal",
+   "ours": "simulate",
+   "cost": "low",
+   "fits": [
+    "charity",
+    "storage",
+    "savings"
+   ],
+   "still": "the level"
+  },
+  {
+   "id": "odd-one-moves",
+   "family": "data",
+   "name": "Only the odd one moves",
+   "seen": "Forty things are still, one leans",
+   "from": "a crooked picture",
+   "how": "still by default, movement only for difference",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "monitoring",
+    "alarm",
+    "review"
+   ],
+   "still": "the odd one marked"
+  },
+  {
+   "id": "undo-rewind",
+   "family": "data",
+   "name": "Runs backwards",
+   "seen": "The action is played in reverse, faster",
+   "from": "rewinding tape",
+   "how": "same timeline, negative rate 1.6",
+   "ours": "transitions.collapseRemove",
+   "cost": "low",
+   "fits": [
+    "undo",
+    "editor",
+    "files"
+   ],
+   "still": "restored"
+  },
+  {
+   "id": "true-progress",
+   "family": "wait",
+   "name": "Work you can see",
+   "seen": "The thing is being made: pages stack, dough rises",
+   "from": "a kitchen hatch",
+   "how": "drawn from real progress, never a fake percentage",
+   "ours": "choreo",
+   "cost": "medium",
+   "fits": [
+    "upload",
+    "order",
+    "export"
+   ],
+   "still": "a line of text"
+  },
+  {
+   "id": "steps-done",
+   "family": "wait",
+   "name": "Each step is struck off",
+   "seen": "The list writes itself off",
+   "from": "a shopping list",
+   "how": "one stroke per finished step, times shown",
+   "ours": "transitions.drawLine",
+   "cost": "low",
+   "fits": [
+    "install",
+    "order",
+    "form"
+   ],
+   "still": "ticks"
+  },
+  {
+   "id": "quiet-pulse",
+   "family": "wait",
+   "name": "It is still alive",
+   "seen": "One small thing breathes, slower than a heart",
+   "from": "a sleeping dog",
+   "how": "5 to 6 s a breath, pauses after 30 s",
+   "ours": "micro",
+   "cost": "low",
+   "fits": [
+    "connection",
+    "recording",
+    "listening"
+   ],
+   "still": "a word"
+  },
+  {
+   "id": "empty-stage",
+   "family": "wait",
+   "name": "An empty place, ready",
+   "seen": "A chair, a hook, an unlit lamp that reacts when you come near",
+   "from": "a theatre before the show",
+   "how": "one object, one answer to touch",
+   "ours": "rig",
+   "cost": "low",
+   "fits": [
+    "empty list",
+    "first use",
+    "search"
+   ],
+   "still": "the drawing"
+  },
+  {
+   "id": "offline-moored",
+   "family": "wait",
+   "name": "Tied up until the tide",
+   "seen": "The boat rocks at its mooring; it leaves when the line is back",
+   "from": "a harbour",
+   "how": "state shown as a scene, text says what is saved",
+   "ours": "simulate",
+   "cost": "low",
+   "fits": [
+    "offline",
+    "retry",
+    "travel"
+   ],
+   "still": "text"
+  },
+  {
+   "id": "finish-click",
+   "family": "wait",
+   "name": "Done, with a click",
+   "seen": "A last part seats, light changes once, nothing explodes",
+   "from": "closing a good box",
+   "how": "120 ms press, one sound, one light change",
+   "ours": "feedback",
+   "cost": "low",
+   "fits": [
+    "paid",
+    "sent",
+    "saved",
+    "level"
+   ],
+   "still": "done in words"
+  },
+  {
+   "id": "error-stuck",
+   "family": "wait",
+   "name": "It will not go in",
+   "seen": "The key turns a little and stops",
+   "from": "a jammed key",
+   "how": "6 px, twice, then the reason in words",
+   "ours": "feedback",
+   "cost": "low",
+   "fits": [
+    "login",
+    "payment",
+    "code"
+   ],
+   "still": "the reason"
+  },
+  {
+   "id": "on-twos",
+   "family": "hand",
+   "name": "Twelve pictures a second",
+   "seen": "It steps, and each pose is worth holding",
+   "from": "cel animation",
+   "how": "quantise time for the figure, not the camera",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "brand",
+    "story",
+    "children",
+    "food"
+   ],
+   "still": "the key pose"
+  },
+  {
+   "id": "cut-paper",
+   "family": "hand",
+   "name": "Paper on a table",
+   "seen": "Fibres, soft shadows, a slight miss in the register",
+   "from": "cut-paper film",
+   "how": "layers with height, shadow by height, seeded jitter per frame",
+   "ours": "choreo",
+   "cost": "medium",
+   "fits": [
+    "recipe",
+    "charity",
+    "explainer"
+   ],
+   "still": "the last frame"
+  },
+  {
+   "id": "clay",
+   "family": "hand",
+   "name": "Thumbprints that move",
+   "seen": "Surfaces boil a little; shapes squash and keep volume",
+   "from": "clay animation",
+   "how": "smooth union, new print normals every two frames",
+   "ours": "trace",
+   "cost": "high",
+   "fits": [
+    "children",
+    "toy",
+    "bakery"
+   ],
+   "still": "a clay still"
+  },
+  {
+   "id": "line-boil",
+   "family": "hand",
+   "name": "A drawing that breathes",
+   "seen": "The outline is redrawn three times, over and over",
+   "from": "hand-inked film",
+   "how": "three seeded versions at 8 a second",
+   "ours": "choreo",
+   "cost": "low",
+   "fits": [
+    "illustration",
+    "poster",
+    "music"
+   ],
+   "still": "one version"
+  },
+  {
+   "id": "roto",
+   "family": "hand",
+   "name": "Traced from life",
+   "seen": "A real movement as a drawing, uneven and true",
+   "from": "rotoscoping",
+   "how": "trace footage you may use, on twos, cleaned to few lines",
+   "ours": "choreo",
+   "cost": "high",
+   "fits": [
+    "sport",
+    "dance",
+    "music",
+    "title"
+   ],
+   "still": "key drawings"
+  },
+  {
+   "id": "collage",
+   "family": "hand",
+   "name": "Things cut from other things",
+   "seen": "Mixed scales, scissors edges, wrong shadows on purpose",
+   "from": "a scrapbook film",
+   "how": "pinned layers, hinged limbs, on twos",
+   "ours": "rig",
+   "cost": "medium",
+   "fits": [
+    "culture",
+    "event",
+    "music"
+   ],
+   "still": "the collage"
+  },
+  {
+   "id": "flip-book",
+   "family": "hand",
+   "name": "Flicked by a thumb",
+   "seen": "Pages fall and the drawing runs",
+   "from": "a flip-book",
+   "how": "frame by scroll or drag, page edge visible",
+   "ours": "story",
+   "cost": "low",
+   "fits": [
+    "game",
+    "gift",
+    "portfolio"
+   ],
+   "still": "sixteen frames"
+  },
+  {
+   "id": "replacement",
+   "family": "hand",
+   "name": "One face after another",
+   "seen": "Heads are swapped, not bent",
+   "from": "replacement animation",
+   "how": "sprite set by sound or mood, held two frames",
+   "ours": "rig",
+   "cost": "medium",
+   "fits": [
+    "mascot",
+    "title",
+    "advert"
+   ],
+   "still": "one face"
+  },
+  {
+   "id": "projector",
+   "family": "hand",
+   "name": "Shown on a projector",
+   "seen": "Gate weave, a hair in the gate, warm falloff, then it ends",
+   "from": "a small cinema",
+   "how": "seeded weave under 1 px, one hair, no added scratches",
+   "ours": "lens",
+   "cost": "low",
+   "fits": [
+    "archive",
+    "wedding",
+    "music"
+   ],
+   "still": "the frame"
+  }
+ ],
+ "cases": [
+  {
+   "id": "launch",
+   "name": "A product launch",
+   "words": [
+    "launch",
+    "product page",
+    "reveal",
+    "announcement"
+   ],
+   "lead": "jewel",
+   "support": [
+    "hold-point",
+    "exploded",
+    "key-moves",
+    "odometer"
+   ],
+   "tempo": "slow, long holds",
+   "never": "spinning on the spot, a void with rim light",
+   "budget": "3 MB, one scene"
+  },
+  {
+   "id": "shop",
+   "name": "A shop with plain photographs",
+   "words": [
+    "shop",
+    "store",
+    "ecommerce",
+    "catalogue"
+   ],
+   "lead": "leave-with",
+   "support": [
+    "loupe",
+    "carry-over",
+    "depth-tilt",
+    "odometer"
+   ],
+   "tempo": "quick; nothing over 300 ms",
+   "never": "effects on every card",
+   "budget": "60 KB of script"
+  },
+  {
+   "id": "configurator",
+   "name": "A configurator",
+   "words": [
+    "configurator",
+    "custom",
+    "colours",
+    "options"
+   ],
+   "lead": "configure",
+   "support": [
+    "turn-by-hand",
+    "key-moves",
+    "odometer"
+   ],
+   "tempo": "answers in one frame",
+   "never": "loading between colours",
+   "budget": "1.5 MB, 30 draws"
+  },
+  {
+   "id": "hardware",
+   "name": "Tools and machines",
+   "words": [
+    "hardware",
+    "tool",
+    "machine",
+    "engineering",
+    "industrial"
+   ],
+   "lead": "exploded",
+   "support": [
+    "cutaway",
+    "crank",
+    "gauge-weight"
+   ],
+   "tempo": "exact, mechanical, no bounce",
+   "never": "glow, floating parts",
+   "budget": "2 MB"
+  },
+  {
+   "id": "repair",
+   "name": "Repair and assembly help",
+   "words": [
+    "repair",
+    "manual",
+    "assembly",
+    "instructions",
+    "how to"
+   ],
+   "lead": "assemble",
+   "support": [
+    "overhead",
+    "hold-point",
+    "undo-rewind"
+   ],
+   "tempo": "at the reader's pace",
+   "never": "music, camera moves",
+   "budget": "1 MB, works offline"
+  },
+  {
+   "id": "watch",
+   "name": "Watches and jewellery",
+   "words": [
+    "watch",
+    "jewellery",
+    "luxury",
+    "ring"
+   ],
+   "lead": "macro-skim",
+   "support": [
+    "rack-focus",
+    "sheen-sweep",
+    "cutaway"
+   ],
+   "tempo": "slow, heavy, silent",
+   "never": "sparkles",
+   "budget": "3 MB"
+  },
+  {
+   "id": "fashion",
+   "name": "Fashion",
+   "words": [
+    "fashion",
+    "clothes",
+    "lookbook",
+    "collection"
+   ],
+   "lead": "whip",
+   "support": [
+    "liquid",
+    "follows-through",
+    "contact-sheet"
+   ],
+   "tempo": "cut on the beat",
+   "never": "parallax on every photograph",
+   "budget": "video first, 2 MB"
+  },
+  {
+   "id": "textile",
+   "name": "Cloth and interiors",
+   "words": [
+    "textile",
+    "fabric",
+    "curtain",
+    "bedding",
+    "interior"
+   ],
+   "lead": "washing-line",
+   "support": [
+    "macro-skim",
+    "relief",
+    "configure"
+   ],
+   "tempo": "soft, late at the edges",
+   "never": "stiff cloth",
+   "budget": "200 KB"
+  },
+  {
+   "id": "food",
+   "name": "Restaurants and recipes",
+   "words": [
+    "restaurant",
+    "food",
+    "recipe",
+    "cafe",
+    "bakery"
+   ],
+   "lead": "cut-paper",
+   "support": [
+    "overhead",
+    "smoke-thread",
+    "window-light",
+    "handwritten"
+   ],
+   "tempo": "warm, unhurried",
+   "never": "steam on everything",
+   "budget": "150 KB"
+  },
+  {
+   "id": "drink",
+   "name": "Drinks",
+   "words": [
+    "drink",
+    "coffee",
+    "tea",
+    "wine",
+    "beer",
+    "water"
+   ],
+   "lead": "pour",
+   "support": [
+    "caustics",
+    "poured",
+    "develop"
+   ],
+   "tempo": "slow pour, quick settle",
+   "never": "splash crowns",
+   "budget": "1 MB"
+  },
+  {
+   "id": "perfume",
+   "name": "Perfume and beauty",
+   "words": [
+    "perfume",
+    "beauty",
+    "cosmetics",
+    "skin care"
+   ],
+   "lead": "sculpted",
+   "support": [
+    "caustics",
+    "liquid",
+    "rack-focus"
+   ],
+   "tempo": "one long breath",
+   "never": "flying petals",
+   "budget": "rendered film, 2 MB"
+  },
+  {
+   "id": "hotel",
+   "name": "Hotels and places",
+   "words": [
+    "hotel",
+    "travel",
+    "resort",
+    "property",
+    "house"
+   ],
+   "lead": "time-of-day",
+   "support": [
+    "window-light",
+    "through-the-hole",
+    "time-slices"
+   ],
+   "tempo": "a day in one scroll",
+   "never": "drone clichés",
+   "budget": "1 MB"
+  },
+  {
+   "id": "travel",
+   "name": "Journeys",
+   "words": [
+    "flight",
+    "train",
+    "ferry",
+    "route",
+    "trip"
+   ],
+   "lead": "journey-line",
+   "support": [
+    "flap-board",
+    "match-cut",
+    "parallax-true"
+   ],
+   "tempo": "steady, on time",
+   "never": "spinning globes",
+   "budget": "200 KB"
+  },
+  {
+   "id": "map",
+   "name": "Maps and terrain",
+   "words": [
+    "map",
+    "terrain",
+    "trail",
+    "mountain",
+    "geography"
+   ],
+   "lead": "journey-line",
+   "support": [
+    "loupe",
+    "parallax-true",
+    "descent"
+   ],
+   "tempo": "follows the finger",
+   "never": "tilting for show",
+   "budget": "600 KB"
+  },
+  {
+   "id": "museum",
+   "name": "Museums and archives",
+   "words": [
+    "museum",
+    "archive",
+    "exhibition",
+    "history",
+    "art"
+   ],
+   "lead": "relief",
+   "support": [
+    "loupe",
+    "develop",
+    "diorama",
+    "pinned-caption"
+   ],
+   "tempo": "long looks",
+   "never": "page-turn sounds",
+   "budget": "1 MB"
+  },
+  {
+   "id": "editorial",
+   "name": "Long reads",
+   "words": [
+    "article",
+    "magazine",
+    "essay",
+    "journalism",
+    "news"
+   ],
+   "lead": "growing-drawing",
+   "support": [
+    "hold-point",
+    "pinned-caption",
+    "layer-peel"
+   ],
+   "tempo": "still while reading",
+   "never": "motion beside the text being read",
+   "budget": "150 KB"
+  },
+  {
+   "id": "science",
+   "name": "Explaining science",
+   "words": [
+    "science",
+    "physics",
+    "biology",
+    "explain",
+    "education"
+   ],
+   "lead": "growing-drawing",
+   "support": [
+    "cutaway",
+    "marks-regroup",
+    "undo-rewind"
+   ],
+   "tempo": "one change at a time",
+   "never": "decoration that looks like data",
+   "budget": "200 KB"
+  },
+  {
+   "id": "medicine",
+   "name": "Medicine and the body",
+   "words": [
+    "medicine",
+    "health",
+    "hospital",
+    "anatomy",
+    "surgery"
+   ],
+   "lead": "cutaway",
+   "support": [
+    "layer-peel",
+    "drip",
+    "steps-done"
+   ],
+   "tempo": "calm, no surprises",
+   "never": "red flashes, realism by default",
+   "budget": "1 MB, stills first"
+  },
+  {
+   "id": "wellness",
+   "name": "Rest and wellbeing",
+   "words": [
+    "wellness",
+    "sleep",
+    "meditation",
+    "therapy"
+   ],
+   "lead": "quiet-pulse",
+   "support": [
+    "window-light",
+    "plush-press",
+    "wake"
+   ],
+   "tempo": "five to six seconds a breath",
+   "never": "streaks, confetti",
+   "budget": "80 KB"
+  },
+  {
+   "id": "grief",
+   "name": "Farewells and hard news",
+   "words": [
+    "funeral",
+    "memorial",
+    "grief",
+    "hospice",
+    "loss"
+   ],
+   "lead": "candle",
+   "support": [
+    "handwritten",
+    "settle-in"
+   ],
+   "tempo": "almost none",
+   "never": "anything playful",
+   "budget": "40 KB"
+  },
+  {
+   "id": "public",
+   "name": "Public services",
+   "words": [
+    "government",
+    "council",
+    "public",
+    "form",
+    "tax",
+    "benefits"
+   ],
+   "lead": "steps-done",
+   "support": [
+    "finish-click",
+    "error-stuck"
+   ],
+   "tempo": "instant",
+   "never": "anything that delays",
+   "budget": "10 KB"
+  },
+  {
+   "id": "finance",
+   "name": "Money people trust",
+   "words": [
+    "bank",
+    "finance",
+    "invoice",
+    "payment",
+    "insurance"
+   ],
+   "lead": "odometer",
+   "support": [
+    "sticky-ledger",
+    "finish-click",
+    "hold-safe"
+   ],
+   "tempo": "short, exact, no bounce",
+   "never": "coins, rockets",
+   "budget": "20 KB"
+  },
+  {
+   "id": "dashboard",
+   "name": "A dashboard used all day",
+   "words": [
+    "dashboard",
+    "monitoring",
+    "operations",
+    "admin",
+    "analytics"
+   ],
+   "lead": "odd-one-moves",
+   "support": [
+    "odometer",
+    "bars-trade",
+    "true-events"
+   ],
+   "tempo": "still until it matters",
+   "never": "things that pulse all day",
+   "budget": "30 KB"
+  },
+  {
+   "id": "tool",
+   "name": "Working software",
+   "words": [
+    "app",
+    "software",
+    "saas",
+    "tool",
+    "editor",
+    "productivity"
+   ],
+   "lead": "rail-highlight",
+   "support": [
+    "reorder-heavy",
+    "undo-rewind",
+    "carry-over"
+   ],
+   "tempo": "under 200 ms",
+   "never": "entrances on every visit",
+   "budget": "20 KB"
+  },
+  {
+   "id": "mail",
+   "name": "Messages and lists",
+   "words": [
+    "mail",
+    "messages",
+    "inbox",
+    "tasks",
+    "chat"
+   ],
+   "lead": "swipe-latch",
+   "support": [
+    "leave-with",
+    "undo-rewind",
+    "reorder-heavy"
+   ],
+   "tempo": "at the finger's speed",
+   "never": "bounce",
+   "budget": "20 KB"
+  },
+  {
+   "id": "signup",
+   "name": "Sign-up and forms",
+   "words": [
+    "sign up",
+    "login",
+    "form",
+    "onboarding"
+   ],
+   "lead": "listens",
+   "support": [
+    "error-stuck",
+    "finish-click",
+    "steps-done"
+   ],
+   "tempo": "never blocks typing",
+   "never": "shaking twice as long as needed",
+   "budget": "60 KB"
+  },
+  {
+   "id": "checkout",
+   "name": "Checkout",
+   "words": [
+    "checkout",
+    "cart",
+    "basket",
+    "payment"
+   ],
+   "lead": "sticky-ledger",
+   "support": [
+    "finish-click",
+    "hold-safe",
+    "tear"
+   ],
+   "tempo": "quick, sure",
+   "never": "distraction near the pay button",
+   "budget": "15 KB"
+  },
+  {
+   "id": "waiting",
+   "name": "Waiting",
+   "words": [
+    "loading",
+    "progress",
+    "upload",
+    "queue",
+    "wait"
+   ],
+   "lead": "true-progress",
+   "support": [
+    "steps-done",
+    "sand-timer",
+    "quiet-pulse"
+   ],
+   "tempo": "honest",
+   "never": "fake percentages",
+   "budget": "20 KB"
+  },
+  {
+   "id": "empty",
+   "name": "Empty and lost pages",
+   "words": [
+    "empty state",
+    "404",
+    "not found",
+    "first use",
+    "offline"
+   ],
+   "lead": "empty-stage",
+   "support": [
+    "offline-moored",
+    "notices-you"
+   ],
+   "tempo": "one answer to touch",
+   "never": "jokes that hide the way out",
+   "budget": "30 KB"
+  },
+  {
+   "id": "event",
+   "name": "Events and tickets",
+   "words": [
+    "event",
+    "concert",
+    "festival",
+    "ticket",
+    "conference",
+    "theatre"
+   ],
+   "lead": "tear",
+   "support": [
+    "curtain",
+    "on-twos",
+    "crowd",
+    "iris"
+   ],
+   "tempo": "with the music",
+   "never": "countdowns by habit",
+   "budget": "300 KB"
+  },
+  {
+   "id": "music",
+   "name": "Music",
+   "words": [
+    "music",
+    "album",
+    "band",
+    "record",
+    "radio"
+   ],
+   "lead": "line-boil",
+   "support": [
+    "kinetic-beat",
+    "scan-line",
+    "roto",
+    "projector"
+   ],
+   "tempo": "on the beat, never beside it",
+   "never": "spectrum bars",
+   "budget": "300 KB"
+  },
+  {
+   "id": "film",
+   "name": "Films and series",
+   "words": [
+    "film",
+    "movie",
+    "series",
+    "cinema",
+    "trailer"
+   ],
+   "lead": "match-cut",
+   "support": [
+    "push-in",
+    "sound-bridge",
+    "projector",
+    "pull-focus-cut"
+   ],
+   "tempo": "cut on movement",
+   "never": "whooshes",
+   "budget": "video first"
+  },
+  {
+   "id": "sport",
+   "name": "Sport",
+   "words": [
+    "sport",
+    "football",
+    "running",
+    "race",
+    "fitness",
+    "team"
+   ],
+   "lead": "roto",
+   "support": [
+    "bars-trade",
+    "whip",
+    "crowd",
+    "borrowed-walk"
+   ],
+   "tempo": "fast in, long follow-through",
+   "never": "speed lines everywhere",
+   "budget": "500 KB"
+  },
+  {
+   "id": "game",
+   "name": "Games",
+   "words": [
+    "game",
+    "play",
+    "arcade",
+    "puzzle"
+   ],
+   "lead": "sling",
+   "support": [
+    "walks",
+    "pile",
+    "snap-together",
+    "iris"
+   ],
+   "tempo": "exaggerated, then calm",
+   "never": "shaking the text",
+   "budget": "2 MB"
+  },
+  {
+   "id": "children",
+   "name": "For children",
+   "words": [
+    "children",
+    "kids",
+    "toy",
+    "nursery",
+    "school"
+   ],
+   "lead": "clay",
+   "support": [
+    "notices-you",
+    "plush-press",
+    "snap-together",
+    "puppet"
+   ],
+   "tempo": "clear cause and effect",
+   "never": "rewards for staying longer",
+   "budget": "500 KB"
+  },
+  {
+   "id": "lesson",
+   "name": "Lessons and courses",
+   "words": [
+    "lesson",
+    "course",
+    "learning",
+    "training",
+    "quiz"
+   ],
+   "lead": "growing-drawing",
+   "support": [
+    "puppet",
+    "hold-point",
+    "marks-regroup"
+   ],
+   "tempo": "the learner sets the pace",
+   "never": "celebrating every tap",
+   "budget": "200 KB"
+  },
+  {
+   "id": "charity",
+   "name": "Charities and causes",
+   "words": [
+    "charity",
+    "donation",
+    "cause",
+    "volunteer",
+    "climate"
+   ],
+   "lead": "pile",
+   "support": [
+    "fill-to-goal",
+    "cut-paper",
+    "true-events"
+   ],
+   "tempo": "sincere",
+   "never": "guilt by music",
+   "budget": "200 KB"
+  },
+  {
+   "id": "report",
+   "name": "Reports and impact",
+   "words": [
+    "report",
+    "annual",
+    "impact",
+    "sustainability",
+    "numbers"
+   ],
+   "lead": "sticky-ledger",
+   "support": [
+    "marks-regroup",
+    "growing-drawing",
+    "odometer"
+   ],
+   "tempo": "one number at a time",
+   "never": "counting up from zero for everything",
+   "budget": "150 KB"
+  },
+  {
+   "id": "portfolio",
+   "name": "A portfolio or studio",
+   "words": [
+    "portfolio",
+    "studio",
+    "agency",
+    "designer",
+    "photographer"
+   ],
+   "lead": "contact-sheet",
+   "support": [
+    "carry-over",
+    "page-turn",
+    "whip"
+   ],
+   "tempo": "confident, few moves",
+   "never": "a cursor that follows",
+   "budget": "300 KB"
+  },
+  {
+   "id": "brand",
+   "name": "A brand's own movement",
+   "words": [
+    "brand",
+    "logo",
+    "identity",
+    "ident"
+   ],
+   "lead": "stencil",
+   "support": [
+    "on-twos",
+    "match-cut",
+    "kinetic-beat"
+   ],
+   "tempo": "one gesture, used everywhere",
+   "never": "logo spins",
+   "budget": "vector, 40 KB"
+  },
+  {
+   "id": "architecture",
+   "name": "Buildings",
+   "words": [
+    "architecture",
+    "building",
+    "construction",
+    "real estate"
+   ],
+   "lead": "blueprint",
+   "support": [
+    "layer-peel",
+    "time-of-day",
+    "crane"
+   ],
+   "tempo": "slow, level horizon",
+   "never": "flying through walls",
+   "budget": "2 MB"
+  },
+  {
+   "id": "car",
+   "name": "Cars and vehicles",
+   "words": [
+    "car",
+    "vehicle",
+    "bike",
+    "motorcycle",
+    "electric"
+   ],
+   "lead": "key-moves",
+   "support": [
+    "walk-round",
+    "cutaway",
+    "configure"
+   ],
+   "tempo": "low, heavy, smooth",
+   "never": "smoke",
+   "budget": "4 MB, stills on phones"
+  },
+  {
+   "id": "farm",
+   "name": "Farms, gardens, outdoors",
+   "words": [
+    "farm",
+    "garden",
+    "plant",
+    "nature",
+    "outdoor",
+    "flower"
+   ],
+   "lead": "growth",
+   "support": [
+    "grass",
+    "seasons",
+    "wet-dry"
+   ],
+   "tempo": "the weather's own time",
+   "never": "falling leaves over text",
+   "budget": "300 KB"
+  },
+  {
+   "id": "weather",
+   "name": "Weather",
+   "words": [
+    "weather",
+    "forecast",
+    "climate",
+    "season"
+   ],
+   "lead": "washing-line",
+   "support": [
+    "snowfall",
+    "frost",
+    "wake"
+   ],
+   "tempo": "what the sky is doing now",
+   "never": "icons that spin",
+   "budget": "200 KB"
+  },
+  {
+   "id": "social",
+   "name": "Short films for phones",
+   "words": [
+    "social",
+    "reel",
+    "story",
+    "short",
+    "vertical"
+   ],
+   "lead": "kinetic-beat",
+   "support": [
+    "whip",
+    "on-twos",
+    "wipe-by-passer"
+   ],
+   "tempo": "first frame earns the second",
+   "never": "captions that bounce",
+   "budget": "video, 9:16"
+  },
+  {
+   "id": "slides",
+   "name": "Talks and slides",
+   "words": [
+    "presentation",
+    "slides",
+    "keynote",
+    "pitch",
+    "talk"
+   ],
+   "lead": "growing-drawing",
+   "support": [
+    "light-change",
+    "push-in",
+    "bars-trade"
+   ],
+   "tempo": "the speaker is the clock",
+   "never": "builds on every bullet",
+   "budget": "video or CSS"
+  },
+  {
+   "id": "invitation",
+   "name": "Invitations and cards",
+   "words": [
+    "invitation",
+    "wedding",
+    "birthday",
+    "card",
+    "greeting"
+   ],
+   "lead": "unfold",
+   "support": [
+    "handwritten",
+    "ink-stamp",
+    "foil"
+   ],
+   "tempo": "a small ceremony",
+   "never": "falling petals",
+   "budget": "100 KB"
+  },
+  {
+   "id": "assistant",
+   "name": "Assistants and voice",
+   "words": [
+    "assistant",
+    "ai",
+    "voice",
+    "chatbot",
+    "agent"
+   ],
+   "lead": "listens",
+   "support": [
+    "quiet-pulse",
+    "breathes",
+    "settle-code"
+   ],
+   "tempo": "answers before it performs",
+   "never": "glowing orbs",
+   "budget": "60 KB"
+  },
+  {
+   "id": "delivery",
+   "name": "Delivery and logistics",
+   "words": [
+    "delivery",
+    "logistics",
+    "shipping",
+    "parcel",
+    "courier"
+   ],
+   "lead": "packed",
+   "support": [
+    "journey-line",
+    "true-events",
+    "flap-board"
+   ],
+   "tempo": "on time",
+   "never": "vans that drive for ever",
+   "budget": "100 KB"
+  },
+  {
+   "id": "energy",
+   "name": "Energy and utilities",
+   "words": [
+    "energy",
+    "electricity",
+    "solar",
+    "water",
+    "utility"
+   ],
+   "lead": "lamps-on",
+   "support": [
+    "gauge-weight",
+    "crank",
+    "descent"
+   ],
+   "tempo": "steady",
+   "never": "lightning",
+   "budget": "200 KB"
+  }
+ ]
+}

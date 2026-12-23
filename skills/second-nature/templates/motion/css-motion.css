@@ -1,0 +1,113 @@
+/*
+ * second-nature · templates/motion/css-motion.css
+ *
+ * Movement without a library: springs as tokens, arriving and leaving, things tied to the scroll, one thing carried
+ * from state to state or page to page. Everything runs off the main thread. No dependencies; tested in Chrome only
+ * (the browser on this machine). Support, December 2026 (MDN data), and what happens without it:
+ *
+ *   linear()                      Chrome 113, Firefox 112, Safari 17.2     the plain curve before it is used
+ *   @starting-style               Chrome 117, Firefox 129, Safari 17.5     it appears at once
+ *   animation-timeline            Chrome 115, Firefox 159, Safari 26       the finished state, standing still
+ *   view transitions in a page    Chrome 111, Firefox 144, Safari 18       the change is instant
+ *   between pages                 Chrome 126, Firefox 162, Safari 18.2     an ordinary page load
+ *
+ * Load after tokens.css if you have it; it needs nothing from it. The finished state is always the default, and
+ * every movement is added on top. Reduced motion is written with each pattern, not as one switch at the end.
+ *
+ * EDIT HERE: the springs. Made with  node scripts/spring.mjs --duration 0.5 --bounce 0
+ */
+
+:root {
+  /* A spring cut to its curve and its length: use the two together.  transition: translate var(--swift-time) var(--swift) */
+  --micro: linear(0, 0.0281 2.78%, 0.0952 5.56%, 0.1821 8.33%, 0.3699 13.89%, 0.4584 16.67%, 0.5393 19.44%, 0.6114 22.22%, 0.6745 25%, 0.729 27.78%, 0.7756 30.56%, 0.815 33.33%, 0.8481 36.11%, 0.8986 41.67%, 0.9331 47.22%, 0.9563 52.78%, 0.9716 58.33%, 0.9906 72.22%, 1);
+  --micro-time: 296ms;    /* a press let go */
+  --swift: linear(0, 0.0136 1.89%, 0.0484 3.77%, 0.0974 5.66%, 0.1552 7.55%, 0.3452 13.21%, 0.4656 16.98%, 0.5719 20.75%, 0.6189 22.64%, 0.7009 26.42%, 0.7676 30.19%, 0.821 33.96%, 0.8631 37.74%, 0.8959 41.51%, 0.9317 47.17%, 0.9556 52.83%, 0.9713 58.49%, 0.9842 66.04%, 0.9914 73.58%, 1);
+  --swift-time: 442ms;    /* menus, tabs, a notice */
+  --smooth: linear(0, 0.0051 1.12%, 0.0189 2.25%, 0.0397 3.37%, 0.0965 5.62%, 0.1659 7.87%, 0.3552 13.48%, 0.4627 16.85%, 0.5589 20.22%, 0.6422 23.6%, 0.7125 26.97%, 0.7709 30.34%, 0.8186 33.71%, 0.8572 37.08%, 0.897 41.57%, 0.9263 46.07%, 0.9519 51.69%, 0.9715 58.43%, 0.9832 65.17%, 0.9918 74.16%, 1);
+  --smooth-time: 737ms;   /* a picture opening, a sheet */
+  --release: linear(0, 0.008 1.54%, 0.0298 3.08%, 0.0624 4.62%, 0.1034 6.15%, 0.2017 9.23%, 0.421 15.38%, 0.5257 18.46%, 0.621 21.54%, 0.7048 24.62%, 0.7763 27.69%, 0.8358 30.77%, 0.8841 33.85%, 0.9381 38.46%, 0.9637 41.54%, 0.9898 46.15%, 1.0049 50.77%, 1.0124 55.38%, 1.0147 64.62%, 1);
+  --release-time: 542ms;  /* let go after a drag: it may pass its place a little */
+  --leave: cubic-bezier(0.4, 0, 1, 1);
+  --leave-time: 160ms;    /* leaving is quicker and plainer than arriving */
+}
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root { --micro: cubic-bezier(0.22, 1, 0.36, 1); --swift: cubic-bezier(0.22, 1, 0.36, 1); --smooth: cubic-bezier(0.22, 1, 0.36, 1); --release: cubic-bezier(0.22, 1, 0.36, 1); --micro-time: 160ms; --swift-time: 260ms; --smooth-time: 420ms; --release-time: 320ms; }
+}
+
+/* 1. Press. Down at once, back on a spring.   <button class="m-press"> */
+.m-press { transition: scale var(--micro-time) var(--micro); }
+.m-press:active { scale: 0.97; transition-duration: 0ms; }
+@media (prefers-reduced-motion: reduce) { .m-press:active { scale: none; opacity: 0.75; } }
+
+/* 2. Arrive and leave.   <div class="m-notice" popover> or <dialog class="m-notice">
+      Written on `translate`, so a transform of your own is left alone. Interrupted halfway, it turns back from where it is. */
+.m-notice {
+  opacity: 0; translate: 0 10px;
+  transition: opacity var(--leave-time) var(--leave), translate var(--leave-time) var(--leave), display var(--leave-time) allow-discrete, overlay var(--leave-time) allow-discrete;
+}
+.m-notice:is([open], :popover-open) { opacity: 1; translate: 0 0; transition: opacity 180ms ease-out, translate var(--swift-time) var(--swift), display 0ms allow-discrete, overlay 0ms allow-discrete; }
+@starting-style { .m-notice:is([open], :popover-open) { opacity: 0; translate: 0 14px; } }
+@media (prefers-reduced-motion: reduce) { .m-notice, .m-notice:is([open], :popover-open) { translate: 0 0; } @starting-style { .m-notice:is([open], :popover-open) { translate: 0 0; } } }
+
+/* 3. Tied to the scroll. No script. The scroll is the clock, so the curve is linear and there is nothing to pause.
+      With reduced motion the reading bar stays (it is information) and the pictures stand still. */
+@supports (animation-timeline: view()) {
+  /* How far the page has been read.   <div class="m-read" aria-hidden="true"> */
+  .m-read { position: fixed; inset: 0 0 auto; height: 4px; background: currentColor; transform-origin: 0 50%; animation: m-grow linear both; animation-timeline: scroll(root); }
+  [dir="rtl"] .m-read { transform-origin: 100% 50%; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* A window on to a picture: the frame opens while the picture inside stays the size it is.
+       <figure class="m-window"><img></figure>   Use it once on a page. On every picture it is only noise. */
+    .m-window { animation: m-open linear both; animation-timeline: view(); animation-range: entry 20% cover 48%; }
+
+    /* The near things pass faster than the far ones.   <div class="m-depth"><img style="--far: 1"><img style="--far: .3"></div>
+       The drift is small on purpose: large parallax is what makes people ill. */
+    .m-depth { overflow: clip; view-timeline: --depth block; }
+    .m-depth > * { /* make each layer 60px taller than the frame at both ends, or an edge shows */ animation: m-drift linear both; animation-timeline: --depth; }
+
+    /* Cards laid on one another: each steps back a little while the next one covers it. */
+    .m-stack { view-timeline: --stack block; }
+    .m-stack > li:not(:last-child) > * { transform-origin: 50% 0; animation: m-back linear both; animation-timeline: --stack; animation-range: exit-crossing calc(var(--i) * var(--m-stack-each)) exit-crossing calc((var(--i) + 1) * var(--m-stack-each)); }
+  }
+}
+/* <ol class="m-stack"><li><article>…</article></li>…</ol>   Cards of one height, up to eight. The holding is plain sticky and works
+   everywhere; on a low screen, or with reduced motion, it is an ordinary list, so no text can end up under a card. */
+.m-stack { --m-stack-each: 78svh; list-style: none; margin: 0; padding: 0; }
+.m-stack > li { height: var(--m-stack-each); box-sizing: border-box; padding-bottom: 24px; }
+.m-stack > li > * { height: 100%; box-sizing: border-box; }
+@media (max-height: 559px), (prefers-reduced-motion: reduce) { .m-stack > li { height: auto; } }
+@media (min-height: 560px) and (prefers-reduced-motion: no-preference) { .m-stack > li { position: sticky; top: 24px; } }
+.m-stack > :nth-child(1) { --i: 0; } .m-stack > :nth-child(2) { --i: 1; } .m-stack > :nth-child(3) { --i: 2; } .m-stack > :nth-child(4) { --i: 3; }
+.m-stack > :nth-child(5) { --i: 4; } .m-stack > :nth-child(6) { --i: 5; } .m-stack > :nth-child(7) { --i: 6; } .m-stack > :nth-child(8) { --i: 7; }
+.m-window { overflow: clip; }
+@keyframes m-grow { from { transform: scaleX(0); } }
+@keyframes m-open { from { clip-path: inset(9% 14% round 28px); } to { clip-path: inset(0% 0% round 0px); } }
+@keyframes m-drift { from { translate: 0 calc(var(--far, 0) * 48px); } to { translate: 0 calc(var(--far, 0) * -48px); } }
+@keyframes m-back { to { scale: 0.94; } }
+
+/* 4. One thing carried across. In a page:
+        const go = (change) => document.startViewTransition ? document.startViewTransition(change) : change();
+      and between pages of one site, nothing but the next rule on both. Give the same name to the thing in each state,
+      and take the name away from every other one: a name used twice at once cancels the transition. Name the picture itself, not the rounded frame round it: the corners
+      are drawn on the moving frame below, so they keep their size. */
+@view-transition { navigation: auto; }
+.m-carried { view-transition-name: carried; view-transition-class: m-object; }   /* only the one that travels */
+.m-bar { view-transition-name: bar; }                                          /* what stays put, so that it does not blink */
+
+::view-transition-old(root) { animation: m-fade-out 120ms linear both; }
+::view-transition-new(root) { animation: m-fade-in 240ms linear 60ms both; }
+::view-transition-group(.m-object) { overflow: clip; border-radius: var(--m-carried-round, 12px); animation-duration: var(--smooth-time); animation-timing-function: var(--smooth); }
+/* The two pictures fill the moving frame and are cropped by it, so neither is stretched on the way. */
+::view-transition-image-pair(.m-object) { isolation: auto; }
+::view-transition-old(.m-object), ::view-transition-new(.m-object) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
+::view-transition-old(.m-object) { animation: none; }
+::view-transition-new(.m-object) { animation: m-fade-in 140ms linear both; }
+@keyframes m-fade-in { from { opacity: 0; } }
+@keyframes m-fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing travels: the old page gives way to the new one in a short cross-fade. */
+  ::view-transition-group(*) { animation-duration: 0s !important; }
+  ::view-transition-old(*) { animation: m-fade-out 160ms linear both !important; }
+  ::view-transition-new(*) { animation: m-fade-in 160ms linear both !important; }
+}

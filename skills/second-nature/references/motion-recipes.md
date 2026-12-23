@@ -8,7 +8,7 @@
 
 1. Native CSS and the browser
 2. `assets/physics.js`
-3. Motion (v14.14.0)
+3. Motion (v15.0.3)
 4. GSAP (v3.15.1)
 5. Lottie, dotLottie and Rive
 6. Three.js and React Three Fiber
@@ -176,9 +176,9 @@ draggable(card, {
 ```
 Guard rails: deciding on projected position lets a flick dismiss and makes a slow drag travel; use about 0.5 for harmless actions and 0.85 for consequential ones (`physics.js`). Keep a dismiss button and an undo. Fallback: the button.
 
-## 3. Motion (v14.14.0)
+## 3. Motion (v15.0.3)
 
-Package `motion`; React imports from `motion/react`, vanilla from `motion`. `MotionConfig reducedMotion`, `LazyMotion`, `useSpring` and `stagger` were checked against Motion's documentation (3 December 2026); other names are from memory.
+Package `motion`; React imports from `motion/react`, vanilla from `motion`. `MotionConfig reducedMotion`, `LazyMotion`, `useSpring` and `stagger` were checked against Motion's documentation (3 December 2026); other names are from memory. Every import below exists in 15.0.3 (tested); a kit that was run is in `templates/motion/motion-kit.tsx`.
 
 ### 3.1 Presence, layout, shared layout and gestures
 **Use for:** React enter and exit, a tab indicator or card moving between positions, tap and drag. **Not for:** what CSS does, or long timelines (GSAP).
@@ -294,7 +294,7 @@ new IntersectionObserver(([e]) => { if (!reduce) e.isIntersecting ? lot.play() :
 ```
 Guard rails: show a poster image until `load` so nothing shifts. Pause off-screen and when `document.hidden`. Under reduced motion show the final frame, since the end state carries the meaning. Give the canvas `role="img"` and a label, or `aria-hidden` if decorative. Motion that auto-plays over 5 seconds needs a pause control (WCAG 2.2, SC 2.2.2). `DotLottie.preload()` fetches the WASM early. Fallback: a static SVG or PNG. With `lottie-web`: `lottie.loadAnimation({ container, path, renderer: 'svg', loop: false, autoplay: false })` then `goToAndPlay(0, true)` on interaction (the second argument means the value is a frame). For an asset that must react to input, `new Rive({ src, canvas, stateMachine: 'Main', autoplay: true })` loads a state machine. The older `stateMachines` option and `rive.stateMachineInputs('Main')`, which returns inputs with `value` and `fire()`, still exist in 2.57.1 but are marked deprecated, so read Rive's current documentation before building on inputs. The still-frame, pause and label rules of 5.1 apply. `lottie-web` is mature and slow-moving; choose dotLottie for new work (toolkit.md). Fallback for both: the still.
 
-## 6. Three.js (v0.187.0) and React Three Fiber (v9.8.2, drei 10.7.9)
+## 6. Three.js (v0.188.0) and React Three Fiber (v9.8.2, drei 10.7.9)
 
 R3F's `frameloop="demand"`, `invalidate`, `dpr` and `PerformanceMonitor` were checked against its documentation this session. The `OrbitControls` import path, constructor, `enableDamping`, `dampingFactor` (default 0.05), `change` event and `dispose()` were checked against the Three.js source; the rest of the Three.js code is from memory.
 

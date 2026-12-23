@@ -35,11 +35,19 @@ export { palette, scale, contrast, apca, checkContrast, level as contrastLevel, 
 import * as conceptScript from '../skills/second-nature/scripts/concept.mjs';
 import * as widenScript from '../skills/second-nature/scripts/widen.mjs';
 import * as palettesScript from '../skills/second-nature/scripts/palettes.mjs';
+import * as motionScript from '../skills/second-nature/scripts/motion.mjs';
+import * as meshScript from '../skills/second-nature/scripts/mesh.mjs';
 import * as palettesModule from '../skills/second-nature/assets/palettes.js';
 export { measure as measurePage } from '../skills/second-nature/scripts/browser.mjs';
 export { distinct } from '../skills/second-nature/scripts/distinct.mjs';
 export { gate, settle } from '../skills/second-nature/scripts/gate.mjs';
 export { proof } from '../skills/second-nature/scripts/proof.mjs';
+/** Films a page in an installed browser and says what stutters, never rests, or moves the way everything moves. */
+export { film } from '../skills/second-nature/scripts/film.mjs';
+/** Choosing how something moves: pieces, kinds of work, a dealt set, and a curve from what it should feel like. */
+export const motion = Object.freeze({ pieces: motionScript.PIECES, cases: motionScript.CASES, families: motionScript.FAMILIES, find: motionScript.find, for: motionScript.caseFor, deal: motionScript.deal, ease: motionScript.ease });
+/** A GLB or glTF, measured and checked against a budget. */
+export const mesh = (file, use = 'product') => { const facts = meshScript.inspect(meshScript.readModel(file)), checks = meshScript.check(facts, use); return { ok: checks.every((c) => c.ok || !c.stop), facts, checks }; };
 /** Questions, the typical version, dealt concepts, component recasts and the board to choose from. */
 export const concepts = Object.freeze({ questions: conceptScript.questions, typical: conceptScript.typical, deal: conceptScript.deal, recast: conceptScript.recast, board: conceptScript.board });
 /** Ideas past the first: the wording to ask with, the draw, and the worn looks it drops. */

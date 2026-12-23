@@ -18,7 +18,7 @@ const test = (name, fn) => tests.push([name, fn]);
 const EXPECTED = [
   'version', 'SecondNatureError',
   'palette', 'scale', 'contrast', 'apca', 'checkContrast', 'contrastLevel', 'onColor', 'ensureContrast', 'harmony', 'hex', 'SCHEMES', 'parseColour', 'color',
-  'concepts', 'widen', 'palettes', 'measurePage', 'distinct', 'gate', 'settle', 'proof',
+  'concepts', 'widen', 'palettes', 'measurePage', 'distinct', 'gate', 'settle', 'proof', 'film', 'motion', 'mesh',
   'tokens', 'scaleTokens', 'TOKEN_FORMATS',
   'spring', 'springCSS', 'springCurve', 'rubberBand', 'rubberBandClamp', 'momentum', 'projectedProgress', 'nearest', 'SPRINGS', 'physics',
   'shapes', 'squircles', 'squircle', 'concentric',

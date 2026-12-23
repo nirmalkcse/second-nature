@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drying day: Stromness, Thursday</title>
+<meta name="description" content="A forecast with one answer: when the washing will be dry. The wind on the line is the wind in the forecast.">
+<meta name="theme-color" content="#a9bbb4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a9bbb4'/%3E%3Cpath d='M0 9q16 5 32 0' fill='none' stroke='%2317302f' stroke-width='1.6'/%3E%3Cpath d='M7 10q9 3 18 0l2 16q-5-3-10 0t-11 0z' fill='%23fbf9f1'/%3E%3C/svg%3E">
+<style>
+/* Late summer in Orkney: sea-glass sky, heather on the far hills, cut barley, and three dyes that grow there: madder, weld, woad. */
+:root {
+  --ink: #17302f; --ink-2: #2b4644; --sky: #a9bbb4; --turf: #1f2b1c; --linen: #f6f3e7; --linen-2: #d3d6bf; --weld: #e9c559;
+  --face: "Gill Sans Nova", "Gill Sans", "Gill Sans MT", "Optima", "Candara", "Trebuchet MS", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--turf); -webkit-text-size-adjust: 100%; }
+body { font: 400 17px/1.5 var(--face); word-spacing: .07em; color: var(--ink); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+
+.day { position: relative; height: 100svh; min-height: 620px; max-height: 1200px; overflow: hidden; background: linear-gradient(#a3b6b1, #d9ddca 40%, #59633c 41%, var(--turf)); }
+#line { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: 0; -webkit-user-select: none; user-select: none; touch-action: pan-y; opacity: 0; transition: opacity .7s; }
+#line[data-ready] { opacity: 1; }
+#ring { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 2px var(--linen); opacity: 0; pointer-events: none; transition: opacity .15s; }
+#ring[data-held] { border-width: 5px; }
+
+.head { position: absolute; inset: 0 0 auto; padding: clamp(20px, 3.4vw, 48px) clamp(20px, 3.9vw, 56px); display: grid; grid-template-columns: auto minmax(0, 27em); justify-content: space-between; align-items: end; column-gap: 48px; pointer-events: none; }
+.where { grid-column: 1 / -1; display: flex; gap: 0 28px; }
+.where span:last-child { margin-left: auto; }
+h1 { font-weight: 400; font-size: clamp(66px, 9.6vw, 156px); line-height: .86; letter-spacing: -.035em; margin: .16em 0 0 -.045em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.why { padding-bottom: .35em; text-wrap: pretty; font-kerning: none; }
+
+.foot { position: absolute; inset: auto 0 0; background: linear-gradient(#141c1000, #141c1080 38%, #141c10d0); padding: 56px clamp(20px, 3.9vw, 56px) clamp(18px, 2.4vw, 30px); color: var(--linen); }
+.now { display: flex; align-items: baseline; gap: 18px; min-height: 2em; }
+.now output { font-variant-numeric: tabular-nums lining-nums; }
+.now b { font-weight: 400; font-size: 28px; letter-spacing: -.01em; margin-right: 10px; }
+.now button { margin-left: 12px; white-space: nowrap; background: none; border: 0; padding: 12px 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+@media (hover: hover) { .now button:hover, .wash button:hover { color: var(--weld); } }
+
+/* The hour: a peg on a line. */
+.hours { position: relative; height: 62px; }
+.hours svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hours input { position: absolute; inset: 0 -16px auto; width: calc(100% + 32px); height: 44px; margin: 0; -webkit-appearance: none; appearance: none; background: none; cursor: grab; }
+.hours input:active { cursor: grabbing; }
+.hours input::-webkit-slider-runnable-track { height: 44px; background: none; }
+.hours input::-moz-range-track { height: 44px; background: none; }
+.hours input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 44px; border: 0; background: none; }
+.hours input::-moz-range-thumb { width: 32px; height: 44px; border: 0; border-radius: 0; background: none; }
+.hours input:focus-visible { outline: 0; }
+.hours input:focus-visible + svg .peg { outline: 2px solid var(--weld); outline-offset: 5px; }
+.hours text { fill: var(--linen); font-size: 15px; text-anchor: middle; font-variant-numeric: tabular-nums lining-nums; }
+.hours .dry { fill: var(--weld); }
+
+.rest { background: var(--turf); color: var(--linen); padding: clamp(28px, 5vw, 72px) clamp(20px, 3.9vw, 56px) clamp(40px, 6vw, 88px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 7vw, 120px); }
+h2 { font-weight: 400; font-size: 28px; line-height: 1.2; letter-spacing: -.01em; margin-bottom: 14px; }
+.wash { list-style: none; padding: 0; }
+.wash li { display: grid; grid-template-columns: 1fr auto 6.2em; align-items: center; column-gap: 20px; border-top: 1px solid #4b583f; min-height: 52px; }
+.wash li:last-child { border-bottom: 1px solid #4b583f; }
+.wash span { color: var(--linen-2); font-variant-numeric: tabular-nums lining-nums; }
+.wash button { justify-self: end; background: none; border: 0; min-height: 44px; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; }
+th, td { font-weight: 400; text-align: right; padding: 7px 0; border-top: 1px solid #4b583f; }
+th:first-child { text-align: left; }
+thead th { border: 0; color: var(--linen-2); vertical-align: bottom; line-height: 1.25; }
+tr[data-now] > * { color: var(--weld); }
+.note { margin-top: 28px; max-width: 34em; color: var(--linen-2); text-wrap: pretty; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .day { height: calc(100svh - 28px); min-height: 600px; }
+  .head { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: clamp(54px, 17.6vw, 104px); margin-top: .3em; }
+  .where { flex-wrap: wrap; gap: 0 20px; } .where span:nth-child(2) { order: 3; width: 100%; }
+  .why { padding: .7em 0 0; max-width: 21.5em; line-height: 1.4; }
+  .now { flex-wrap: wrap; gap: 0; } .now output { width: 100%; } .now button { margin: 0; }
+  .now b { font-size: 24px; }
+  .rest { grid-template-columns: minmax(0, 1fr); }
+  .wash li { column-gap: 12px; grid-template-columns: 1fr auto 5.4em; }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="day" aria-label="Forecast">
+  <canvas id="line" tabindex="0" role="application" aria-label="A washing line in a garden above the sea" aria-describedby="keys"></canvas>
+  <div id="ring" aria-hidden="true"></div>
+  <div class="head">
+    <p class="where"><span>Stromness, Orkney</span><span>Thursday 3 September</span><span>Sample forecast</span></p>
+    <h1 id="answer">Dry by 14:20</h1>
+    <p class="why" id="why">A steady south-westerly and dry air from eleven. The towel is last. Have it all in by five, when the showers come.</p>
+  </div>
+  <div class="foot">
+    <div class="now"><output id="now" for="hour"><b>13:10</b></output><button id="still" type="button">Hold the wind</button></div>
+    <div class="hours">
+      <input id="hour" type="range" min="570" max="1200" step="5" value="790" aria-label="Time of day">
+      <svg id="rail" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <p class="sr" id="keys">Arrow keys move a hand over the washing. Space takes hold and lets go. Pull hard to free the pegs, and let go above the basket. The list below does the same with buttons.</p>
+</section>
+<section class="rest" aria-label="Details">
+  <div><h2>On the line</h2><ul class="wash" id="wash"></ul>
+    <p class="note">Drying is worked out minute by minute from the wind, the sun and how much water the air can still take, for cotton spun at 1,200 turns and hung out at 09:30 in a sheltered garden. It is an estimate, and the weather here is a sample, not today’s.</p></div>
+  <div><h2>Hour by hour</h2>
+    <table><thead><tr><th scope="col">From</th><th scope="col">Wind<br>km/h</th><th scope="col">Air<br>°C</th><th scope="col">Damp<br>in the air</th><th scope="col">Sky</th></tr></thead><tbody id="table"></tbody></table>
+  </div>
+</section>
+<p class="sr" role="status" id="say"></p>
+</main>
+
+<script>
+// @module Shapes skills/second-nature/assets/shapes.js
+// @module Sim skills/second-nature/assets/simulate.js
+
+'use strict';
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m) % 60).padStart(2, '0')}`;
+
+/* ── The forecast. DEMO DATA: a made-up but ordinary early September day. ── */
+const OUT = 570, END = 1200;
+//            hour  °C   damp% km/h  from°  cloud  rain mm/h
+const DAY = [[9, 12.4, 84, 13, 215, .82, 0], [10, 13.2, 80, 15, 218, .74, 0], [11, 14.1, 74, 17, 222, .48, 0], [12, 14.9, 69, 19, 225, .30, 0], [13, 15.4, 66, 21, 226, .22, 0], [14, 15.6, 66, 22, 228, .24, 0],
+  [15, 15.4, 69, 23, 230, .40, 0], [16, 14.8, 75, 25, 232, .66, 0], [17, 13.7, 86, 29, 236, .92, 1.6], [18, 13.1, 88, 27, 242, .80, .7], [19, 12.6, 83, 22, 250, .42, 0], [20, 12.0, 82, 18, 255, .30, 0]];
+const weather = (m) => {
+  const x = clamp(m / 60 - 9, 0, 11), i = Math.min(10, Math.floor(x)), f = x - i, [, air, damp, wind, from, cloud, rain] = DAY[i].map((v, k) => mix(v, DAY[i + 1][k], f));
+  return { air, damp, wind, from, cloud, rain: m < 1000 ? 0 : rain };
+};
+/** Where the sun is over 59° N, 3.3° W on 3 September, British Summer Time. Angles in radians, bearing from north. */
+const sunAt = (m) => {
+  const lat = 1.0320, dec = .1283, H = ((m - 792) / 4) * Math.PI / 180;
+  const up = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
+  return { up, bearing: Math.PI + Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) };
+};
+
+/* ── The washing: size in metres, dry cloth and water in kg/m², and how it lets light through. ── */
+const WASH = [
+  { id: 'towel', name: 'Towel', w: .72, h: 1.18, x: -2.06, pegs: [0, 1], cols: 12, rows: 19, fabric: { density: .46, stretch: 900, shear: 26, bend: 6e-4 }, water: .245, through: .05, gather: .93 },
+  { id: 'shirt', name: 'Shirt', w: .78, h: .70, x: -2.98, pegs: [.30, .70], cols: 17, rows: 15, drag: .92, fabric: { density: .27, stretch: 900, shear: 9, bend: 1.6e-4 }, water: .115, through: .30, double: true, gather: .94 },
+  { id: 'sheet', name: 'Sheet', w: 2.16, h: 1.62, x: -1.04, pegs: [0, .27, .52, .76, 1], cols: 33, rows: 26, fabric: { density: .125, stretch: 1200, shear: 5, bend: 5e-5 }, water: .075, through: .50, gather: .92 },
+  { id: 'socks', name: 'Socks', w: .19, h: .40, x: 1.42, pegs: [.34], cols: 6, rows: 12, fabric: { density: .34, stretch: 500, shear: 30, bend: 5e-4 }, water: .175, drag: .55, through: .04, three: .185 },
+  { id: 'tea', name: 'Tea towel', w: .48, h: .70, x: 2.26, pegs: [0, 1], cols: 10, rows: 14, fabric: { density: .19, stretch: 1500, shear: 14, bend: 2e-4 }, water: .10, drag: .85, through: .24, gather: .92 },
+];
+/** Minute by minute: Penman's two reasons to dry, sun on the cloth and thirst in the air, less what shelter costs. */
+for (const c of WASH) {
+  c.wet = new Float32Array(END - OUT + 1); c.dry = null;
+  let left = c.water;
+  for (let m = OUT; m <= END; m++) {
+    c.wet[m - OUT] = left / c.water;
+    const w = weather(m), es = .6108 * Math.exp((17.27 * w.air) / (w.air + 237.3)), slope = (4098 * es) / (w.air + 237.3) ** 2;
+    const sun = Math.max(0, Math.sin(sunAt(m).up)) * 900 * (1 - .72 * w.cloud) * .35, thirst = 1206 * es * (1 - w.damp / 100) * .0132 * Math.sqrt(w.wind / 3.6 * .6);
+    const rate = ((slope * sun + thirst) / (slope + .066) / 2.45e6) * 60 * .272; // kg/m² a minute
+    left = clamp(left - rate * Math.min(1, left / c.water / .3) + (w.rain / 60) * .3, 0, c.water);
+    if (c.dry === null && left < .05 * c.water) c.dry = Math.round(m / 5) * 5;
+  }
+}
+const wetAt = (c, m) => c.wet[clamp(Math.round(m), OUT, END) - OUT];
+
+/* ── The scene in metres. X along the line, Y up, Z toward us. We look a little west of south. ── */
+const LOOK = 200 * Math.PI / 180, LINE_Y = 2.02, HALF = 3.25;
+const world = Sim.createWorld({ substeps: 8, damping: .25 });
+const wind = world.wind = Sim.createWind({ speed: 3, gust: .3, scale: 10, seed: 11 });
+const rope = world.rope({ from: [-HALF, LINE_Y, 0], to: [HALF, LINE_Y, 0], count: 68, weight: .22, stiffness: 5200, slack: .006, collide: false });
+const onRope = (x) => clamp((x + HALF) / (2 * HALF) * (rope.count - 1), 0, rope.count - 1.001);
+
+/** Outlines in metres from the top left corner. The shirt hangs by its tail, so the pegs leave no mark where it shows. */
+const SHIRT = [[.17, 0], [.61, 0], [.605, .36], [.70, .60], [.605, .645], [.545, .50], [.47, .545], [.31, .545], [.235, .50], [.175, .645], [.08, .60], [.175, .36]];
+const SOCK = [[.015, 0], [.115, 0], [.118, .20], [.13, .255], [.18, .31], [.186, .35], [.165, .378], [.13, .38], [.07, .325], [.02, .27], [.012, .2]];
+const inside = (poly, x, y, pad = 0) => {
+  let hit = false, near = 1e9;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [a, b] = poly[i], [c, d] = poly[j];
+    if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) hit = !hit;
+    const t = clamp(((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)); near = Math.min(near, Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t));
+  }
+  return hit || near < pad;
+};
+const pieces = []; // one for each thing drawn: { item, cloth, layer, poly }
+for (const item of WASH) {
+  item.state = 'line'; item.pieces = []; item.links = []; item.at = null;
+  const poly = item.id === 'shirt' ? SHIRT : item.id === 'socks' ? SOCK : null;
+  for (let k = 0; k < (item.three ? 3 : item.double ? 2 : 1); k++) {
+    const x0 = item.x + k * (item.three || 0), z0 = item.double ? (k ? .012 : -.012) : 0;
+    const flip = item.three && k === 1; // one sock was pegged the other way round
+    const cloth = world.cloth({
+      cols: item.cols, rows: item.rows, width: item.w, height: item.h, fabric: item.fabric, radius: .012, squash: 5, rub: item.id === 'towel' ? .16 : .06, drag: item.drag || 1.05, lift: .22, touch: false,
+      at: (u, v) => [x0 + (flip ? 1 - u : u) * item.w, LINE_Y - .06 - v * item.h, z0 + .035 * Math.sin(u * item.w * 15 + k) * (.3 + v)],
+      shape: poly && ((u, v) => { const a = u * item.w, b = v * item.h; for (const p of [-.35, 0, .35]) for (const q of [-.35, 0, .35]) if (inside(poly, a + (p * item.w) / (item.cols - 1), b + (q * item.h) / (item.rows - 1), .012)) return true; return false; }),
+    });
+    const piece = { item, cloth, layer: k, flip, poly, x0 };
+    item.pieces.push(piece); pieces.push(piece);
+  }
+  if (item.double) { // sewn at the sides, the shoulders and the sleeves; open at the tail
+    const [a, b] = item.pieces.map((p) => p.cloth), list = [], cells = item.cols - 1, solid = (k, j) => k >= 0 && j >= 0 && k < cells && j < item.rows - 1 && a.solid[j * cells + k];
+    for (let j = 1; j < item.rows; j++) for (let k = 0; k < item.cols; k++) { const n = solid(k, j) + solid(k - 1, j) + solid(k, j - 1) + solid(k - 1, j - 1); if (n && n < 4) list.push([a.first + j * item.cols + k, b.first + j * item.cols + k]); }
+    world.sew(list);
+  }
+}
+const pegAt = (piece, u) => piece.cloth.at(piece.flip ? 1 - u : u, 0);
+/** Peg an item to the rope, or put its pegs back. */
+const along = (piece, u) => { const { item } = piece, k = piece.flip ? 1 - u : u; return piece.x0 + item.w * (.5 + (k - .5) * (item.gather || 1)); };
+const peg = (item) => {
+  unpeg(item);
+  for (const piece of item.double ? [item.pieces[0], item.pieces[1]] : item.pieces) for (const u of item.pegs) {
+    const i = pegAt(piece, u), x = along(piece, u), r = onRope(x), a = rope.first + Math.floor(r);
+    item.links.push(world.link(i, a, { c: a + 1, t: r % 1, length: .012, onBreak: (l) => { item.links = item.links.filter((o) => o !== l); } }));
+  }
+};
+const unpeg = (item) => { for (const l of [...item.links]) l.cut(); item.links = []; };
+WASH.forEach(peg);
+
+/* ── The hour drives everything: sun, wind, damp, sky. `shown` follows `hour` with a little weight. ── */
+let hour = 790, shown = 790, light = null;
+const lin = (hex) => [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
+const SKY = { high: lin('#8fb0b0'), low: lin('#dfe3cf'), greyHigh: lin('#a3afab'), greyLow: lin('#cdd1c4'), lateHigh: lin('#8fa5ad'), lateLow: lin('#efcb9c'), wetHigh: lin('#8b9896'), wetLow: lin('#b4bcb2') };
+const setHour = (m) => {
+  const w = weather(m), s = sunAt(m), low = 1 - smooth(.10, .42, s.up), grey = smooth(.35, .9, w.cloud), wet = smooth(0, 1.2, w.rain);
+  const turn = s.bearing - LOOK, up = Math.max(s.up, .02), from = (w.from + 180) * Math.PI / 180 - LOOK;
+  const direct = (1 - .93 * grey) * smooth(0, .12, s.up);
+  let high = mix3(mix3(SKY.high, SKY.lateHigh, low), SKY.greyHigh, grey), horizon = mix3(mix3(SKY.low, SKY.lateLow, low), SKY.greyLow, grey);
+  high = mix3(high, SKY.wetHigh, wet); horizon = mix3(horizon, SKY.wetLow, wet);
+  light = {
+    minute: m, sun: [Math.sin(turn) * Math.cos(up), Math.sin(up), -Math.cos(turn) * Math.cos(up)], turn, up,
+    sunColour: mix3([1.3, 1.2, 1.03], [1.35, .86, .47], low).map((c) => c * direct), direct, high, horizon,
+    sky: mix3(high, horizon, .45).map((c) => c * mix(.86, 1.16, grey) * mix(1, .8, low) * mix(1, 1.18, wet)), cloud: w.cloud, rain: w.rain,
+  };
+  wind.speed = (w.wind / 3.6) * .4; // from ten metres up on the hill to a line behind a garden wall
+  wind.heading = [Math.sin(from), 0, -Math.cos(from)];
+  for (const item of WASH) for (const { cloth } of item.pieces) cloth.soak(wetAt(item, m) * item.water);
+};
+setHour(hour);
+
+/* ── Camera: held level, so upright things stay upright, and shifted like an old plate camera. ── */
+const cam = { eye: [0, 1.72, 8], yaw: 0, fx: 1, fy: 1, sx: 0, sy: 0, w: 1, h: 1, view: new Float32Array(16) };
+let pan = 0, panTo = 0; // on a narrow screen a sideways swipe walks along the line
+const basket = { x: 2.5, y: 0, z: 1.25, r: .27, top: .35, h: .34 };
+const frame = (w, h) => {
+  const tall = w / h < .8;
+  cam.w = w; cam.h = h;
+  if (tall) { cam.eye = [-2.3 + pan, 1.66, 5]; cam.yaw = .36; cam.fy = clamp(3.35 * w / h, 1.45, 2.2); cam.sx = 0; cam.sy = .24 - (.33 / 5.2) * cam.fy; Object.assign(basket, { x: -.36, z: 1.72 }); }
+  else { cam.eye = [-.85, 1.68, 5.6]; cam.yaw = .125; cam.fy = Math.min(1.56 * (w / h), 2.62); cam.sx = -.012; cam.sy = .29 - (.34 / 5.6) * cam.fy; Object.assign(basket, { x: 2.32, z: .85 }); }
+  cam.fx = (cam.fy * h) / w;
+  const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), [x, y, z] = cam.eye;
+  // clip = projection × turn × move, written out
+  const R = [c, 0, s, 0, 1, 0, -s, 0, c], n = .2, f = 60, m = cam.view;
+  for (let k = 0; k < 3; k++) {
+    const a = R[k], b = R[3 + k], d = R[6 + k];
+    m[k * 4] = cam.fx * a - cam.sx * d; m[k * 4 + 1] = cam.fy * b - cam.sy * d; m[k * 4 + 2] = (d * (f + n)) / (n - f); m[k * 4 + 3] = -d;
+  }
+  for (let k = 0; k < 4; k++) m[12 + k] = -(m[k] * x + m[4 + k] * y + m[8 + k] * z);
+  m[14] += (2 * f * n) / (n - f);
+  cam.right = [c, 0, s]; cam.back = [-s, 0, c];
+};
+const project = (x, y, z, out) => {
+  const m = cam.view, w = m[3] * x + m[7] * y + m[11] * z + m[15];
+  out[0] = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5) * cam.w; out[1] = (.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5) * cam.h; out[2] = w;
+  return out;
+};
+/** The ray through a pixel, as a direction for each metre of depth. */
+const ray = (px, py) => {
+  const a = ((px / cam.w) * 2 - 1 + 0 - cam.sx) / cam.fx, b = (1 - (py / cam.h) * 2 - cam.sy) / cam.fy;
+  return [cam.right[0] * a - cam.back[0], b, cam.right[2] * a - cam.back[2]];
+};
+
+/* ── Cloth as a dyer and a seamstress would see it: painted once, at about half a millimetre a dot. ── */
+const DYE = { linen: '#f5f2e8', madder: '#b2453a', weld: '#e3b437', woad: '#375d78', green: '#5f7d55', thread: '#d8d2c0' };
+const paintPiece = function* (piece) {
+  const { item, poly, layer } = piece, dots = Math.min(item.id === 'sheet' ? 470 : 640, 1024 / item.w), W = Math.round(item.w * dots), H = Math.round(item.h * dots);
+  const make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.scale(dots, dots); g.lineCap = 'round'; return g; };
+  const g = make(); yield; const t = make(); yield; const { w, h } = item; // g: colour and outline. t: how much light the layers let by, white for one
+  const trace = (c) => { c.beginPath(); poly.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
+  const band = (c, colour, x, y, a, b) => { c.fillStyle = colour; c.fillRect(x, y, a, b); };
+  const stitch = (x1, y1, x2, y2, colour = 'rgba(60,50,40,.28)') => { for (const [c, s] of [[g, colour], [t, '#6b6b6b']]) { c.strokeStyle = s; c.lineWidth = .0022; c.setLineDash([.0065, .005]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]); } };
+  const hem = (x, y, a, b) => band(t, '#7d7d7d', x, y, a, b);
+  band(t, '#fff', 0, 0, w, h);
+  if (poly) { for (const c of [g]) { trace(c); c.lineJoin = 'round'; c.save(); c.clip(); } }
+  if (item.id === 'sheet') {
+    band(g, DYE.linen, 0, 0, w, h);
+    for (const [y, s] of [[.085, .005], [.098, .012], [.118, .005]]) band(g, '#6d8ea3', 0, h - y - s, w, s);
+    hem(0, 0, w, .028); hem(0, h - .07, w, .07); hem(0, 0, .011, h); hem(w - .011, 0, .011, h);
+    stitch(0, .028, w, .028); stitch(0, h - .07, w, h - .07); stitch(.011, 0, .011, h); stitch(w - .011, 0, w - .011, h);
+    band(g, '#efe9da', 1.52, .98, .17, .13); hem(1.52, .98, .17, .13); // somebody mended it
+    for (const l of [[1.525, .985, 1.685, .985], [1.525, 1.105, 1.685, 1.105], [1.525, .985, 1.525, 1.105], [1.685, .985, 1.685, 1.105]]) stitch(...l, 'rgba(178,69,58,.8)');
+  } else if (item.id === 'towel') {
+    band(g, '#f3ebd9', 0, 0, w, h);
+    for (let y = .10; y < h - .12; y += .098) band(g, DYE.madder, 0, y, w, .052);
+    for (const y of [.05, h - .075]) { band(g, '#e2d5ba', 0, y, w, .022); hem(0, y, w, .022); }
+    hem(0, 0, w, .018); hem(0, 0, .012, h); hem(w - .012, 0, .012, h); stitch(0, .018, w, .018);
+    g.clearRect(0, h - .02, w, .02); g.strokeStyle = '#e8dcc3'; g.lineWidth = .003;
+    for (let x = .004; x < w; x += .0065) { g.beginPath(); g.moveTo(x, h - .024); g.lineTo(x + .003 * Math.sin(x * 900), h - .002); g.stroke(); }
+  } else if (item.id === 'tea') {
+    band(g, '#efece0', 0, 0, w, h);
+    g.globalAlpha = .82;
+    for (const e of [.045, .062]) { band(g, DYE.woad, e, 0, .009, h); band(g, DYE.woad, w - e - .009, 0, .009, h); band(g, DYE.woad, 0, e, w, .009); band(g, DYE.woad, 0, h - e - .009, w, .009); }
+    g.globalAlpha = .34; for (let x = .115; x < w - .1; x += .042) band(g, DYE.woad, x, 0, .0035, h); for (let y = .115; y < h - .1; y += .042) band(g, DYE.woad, 0, y, w, .0035); g.globalAlpha = 1;
+    for (const [x, y, a, b] of [[0, 0, w, .014], [0, h - .014, w, .014], [0, 0, .012, h], [w - .012, 0, .012, h]]) hem(x, y, a, b);
+    stitch(0, .014, w, .014); stitch(0, h - .014, w, h - .014);
+  } else if (item.id === 'shirt') {
+    band(g, DYE.weld, 0, 0, w, h);
+    const line = (list, a, colour) => { t.strokeStyle = '#777'; t.lineWidth = a; t.beginPath(); list.forEach(([x, y], i) => (i ? t.lineTo(x, y) : t.moveTo(x, y))); t.stroke(); if (colour) { g.strokeStyle = colour; g.lineWidth = .0025; g.beginPath(); list.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); } };
+    line([[.17, .008], [.61, .008]], .018); line([[.175, .36], [.175, 0]], .014); line([[.605, .36], [.605, 0]], .014);
+    line([[.605, .36], [.545, .50]], .012, 'rgba(110,70,10,.45)'); line([[.175, .36], [.235, .50]], .012, 'rgba(110,70,10,.45)');
+    line([[.612, .64], [.70, .596]], .036); line([[.168, .64], [.08, .596]], .036);
+    if (layer === 1) { // the front, toward us
+      hem(.372, 0, .036, .54); stitch(.374, .01, .374, .53); stitch(.406, .01, .406, .53);
+      for (let y = .05; y < .5; y += .083) { g.fillStyle = '#8c5a1c'; g.beginPath(); g.arc(.39, y + .001, .0075, 0, 7); g.fill(); g.fillStyle = '#f3ead2'; g.beginPath(); g.arc(.39, y, .0065, 0, 7); g.fill(); g.fillStyle = '#7a6a4e'; for (const [a, b] of [[-1, -1], [1, 1], [1, -1], [-1, 1]]) g.fillRect(.39 + a * .0018 - .0007, y + b * .0018 - .0007, .0014, .0014); }
+      hem(.448, .30, .085, .085); for (const l of [[.448, .30, .448, .385], [.533, .30, .533, .385], [.448, .30, .533, .30]]) stitch(...l, 'rgba(110,70,10,.6)');
+    }
+    const collar = [[.31, .55], [.47, .55], [.478, .512], [.428, .462], [.39, .515], [.352, .462], [.302, .512]];
+    if (layer === 1) { g.fillStyle = '#d29f28'; g.strokeStyle = 'rgba(110,70,10,.6)'; g.lineWidth = .003; g.beginPath(); collar.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.stroke(); } else { band(g, '#d29f28', .30, .515, .18, .04); }
+    hem(.31, .49, .16, .06);
+  } else {
+    const odd = layer === 1;
+    band(g, odd ? DYE.madder : DYE.woad, 0, 0, w, h);
+    if (odd) for (let y = .055; y < .22; y += .034) band(g, '#e8c25a', 0, y, w, .012);
+    g.fillStyle = odd ? '#7c2f2a' : '#d9cfae'; g.beginPath(); g.arc(.185, .37, .05, 0, 7); g.fill(); g.beginPath(); g.arc(.02, .30, .042, 0, 7); g.fill(); band(g, odd ? '#7c2f2a' : '#d9cfae', 0, 0, w, .018);
+    g.globalAlpha = .16; for (let x = 0; x < w; x += .0052) band(g, '#000', x, .018, .0018, .05); g.globalAlpha = 1;
+  }
+  if (poly) { g.restore(); const cut = make(); cut.fillStyle = '#fff'; trace(cut); cut.lineJoin = 'round'; cut.lineWidth = .006; cut.strokeStyle = '#fff'; cut.fill(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(cut.canvas, 0, 0); g.globalCompositeOperation = 'source-over'; }
+  piece.colour = g.canvas; piece.layers = t.canvas;
+  return piece;
+};
+
+/* ── Shaders ── */
+const LIGHT = `
+uniform vec3 uSun, uSunC, uSky, uEye; uniform mat4 uToSun;
+uniform highp sampler2DShadow uShade; uniform sampler2D uTint;
+float hash(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+/* How much sun arrives, and what colour it has after any cloth in the way. */
+vec3 sunAt(vec3 P, float wide, float lift){
+  vec4 q = uToSun * vec4(P, 1.); vec3 s = q.xyz * .5 + .5;
+  if (s.x < .002 || s.y < .002 || s.x > .998 || s.y > .998) return vec3(1.);
+  float a = 6.2832 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); vec3 sum = vec3(0.);
+  for (int i = 0; i < 9; i++) { float r = sqrt((float(i) + .5) / 9.) * wide; vec2 o = r * vec2(cos(a), sin(a)); a += 2.39996;
+    float open = texture(uShade, vec3(s.xy + o * vec2(.111, .2), s.z - lift)); sum += mix(texture(uTint, s.xy + o * vec2(.111, .2)).rgb, vec3(1.), open); }
+  return sum / 9.;
+}
+vec3 film(vec3 c){ c = mix(c, .62 + .38 * (1. - exp((.62 - c) / .38)), step(.62, c)); return mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+`;
+const GUST = `
+uniform sampler2D uGust; uniform vec4 uWind; /* heading x z, speed, metres gone by */
+float gust(vec2 p){ float along = dot(p, uWind.xy), across = p.x * uWind.y - p.y * uWind.x;
+  float m = (uWind.w - along + .55 * sin(across * 1.32) + .2 * sin(across * 3.96 + 1.9)) / .25; float i = floor(m);
+  return mix(texelFetch(uGust, ivec2(int(mod(i, 2048.)), 0), 0).r, texelFetch(uGust, ivec2(int(mod(i + 1., 2048.)), 0), 0).r, m - i); }
+`;
+const TURF = `vec3 turfAt(vec2 p){ float k = texture(uNoise, p * .11).b, k2 = texture(uNoise, p * vec2(.9, .5)).b, k3 = texture(uNoise, p * vec2(3.1, 1.6)).b; return mix(vec3(.060, .088, .030), vec3(.165, .180, .062), clamp(k * .9 + (k2 - .5) * .9 + (k3 - .5) * .7, 0., 1.)); }`;
+const HEAD = '#version 300 es\nprecision highp float; precision highp int;\n';
+const SHADERS = {
+  back: [`out vec2 vP; void main(){ vP = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(vP, 1., 1.); }`,
+  LIGHT + GUST + `in vec2 vP; out vec4 o; uniform vec3 uRight, uBack, uHigh, uLow; uniform vec4 uLens; uniform vec4 uAir; /* cloud, rain, late, drift */ uniform sampler2D uNoise; ` + TURF + `
+  float n(vec2 p){ return texture(uNoise, p).b; }
+  float bump(float x, float c, float w, float h){ float t = clamp(1. - abs(x - c) / w, 0., 1.); return h * t * t * (3. - 2. * t); }
+  void main(){
+    vec3 d = normalize(uRight * ((vP.x - uLens.z) / uLens.x) + vec3(0., (vP.y - uLens.w) / uLens.y, 0.) - uBack);
+    float level = length(d.xz), e = d.y / level, a = atan(d.x, -d.z), sunA = atan(uSun.x, -uSun.z);
+    vec3 c; float near = 1.;
+    if (e > 0.) {
+      float t = 1. - exp(-e * 3.4); c = mix(uLow, uHigh, t);
+      float da = a - sunA; float glow = exp(-(da * da * 2.2 + (e - tan(asin(uSun.y))) * (e - tan(asin(uSun.y))) * 3.5)); c += uSunC * glow * .16;
+      // long flat cloud, as it lies over the sea
+      vec2 q = d.xz / (d.y + .09) ; float s = n(q * vec2(.035, .10) + vec2(uAir.w, .1)) * .62 + n(q * vec2(.09, .30) + vec2(uAir.w * 1.7, .4)) * .38;
+      float body = smoothstep(.66 - uAir.x * .34, .92 - uAir.x * .22, s) * smoothstep(.0, .10, e) * mix(.55, .8, uAir.x);
+      vec3 lit = mix(uLow * 1.12 + uSunC * .10, uLow * .80, uAir.x * .8 + uAir.y * .2); c = mix(c, lit, body);
+      // the hills across the water
+      float r1 = bump(a, -.42, .30, .040) + bump(a, -.13, .19, .070) + bump(a, .10, .16, .061) + bump(a, .30, .22, .030) + bump(a, .62, .5, .018) + bump(a, 1.15, .3, .034) + (n(vec2(a * .55, .3)) - .5) * .014 + (n(vec2(a * 2.3, .7)) - .5) * .004;
+      float r2 = bump(a, -.62, .42, .034) + bump(a, .02, .5, .017) + bump(a, .55, .28, .040) + bump(a, .92, .22, .015) + (n(vec2(a * .9, .13)) - .5) * .009;
+      float px = 1.2 / (uLens.y * 450.); float slope = n(vec2(a * 1.7, e * 5.)) - .5;
+      vec3 heather = vec3(.235, .165, .225) + slope * .07;
+      c = mix(c, mix(heather, uLow, .60) * mix(1., .82, uAir.x), smoothstep(px, -px, e - r1));
+      c = mix(c, mix(heather * vec3(.95, 1.02, .92) + slope * .05, uLow, .36) * mix(1., .82, uAir.x), smoothstep(px, -px, e - r2));
+      c = mix(c, uLow * .97, .62 * exp(-e * 95.)); // haze on the water
+    } else {
+      float far = uEye.y / max(-e, 1e-4); vec3 P = uEye + vec3(d.x, d.y, d.z) / level * far; P.y = 0.;
+      // sea
+      vec3 sea = mix(uLow * vec3(.62, .74, .76), uHigh * vec3(.34, .46, .48), smoothstep(0., .022, -e));
+      float swell = n(vec2(a * 3., -e * 60. + uWind.w * .0016)) - .5; sea *= 1. + swell * .35;
+      float da = a - sunA, glitter = smoothstep(.60, .78, n(vec2(a * 9., -e * 130. + uWind.w * .004)) * .6 + n(vec2(a * 23. + uWind.w * .003, -e * 260.)) * .4) * exp(-da * da * 9.);
+      c = sea + uSunC * glitter * .55;
+      // barley, with the gusts running through it
+      float shore = -.0215 - (n(vec2(a * .8, .5)) - .5) * .006, edge = smoothstep(.0006, -.0006, e - shore);
+      float g = gust(P.xz * .55), ear = n(vec2(a * 14., e * 46.)) * .5 + n(vec2(a * 41., e * 12.)) * .5;
+      vec3 barley = mix(vec3(.50, .355, .135), vec3(.74, .58, .27), clamp(.42 + g * .24 + (ear - .5) * .9, 0., 1.));
+      barley = mix(barley, uLow, .16 * smoothstep(-.09, -.02, e)) * (uSky * 1.12 + uSunC * .34); c = mix(c, barley, edge);
+      // dry stone wall
+      float wz = -7.4, tw = (wz - uEye.z) / (d.z / level); vec3 W = uEye + d / level * tw;
+      float top = .86 + (n(vec2(W.x * .11, .2)) - .5) * .16 + (n(vec2(W.x * .9, .8)) - .5) * .07;
+      if (tw > 0. && W.y < top + .02 && W.y > -.02) {
+        float y = W.y + (n(vec2(W.x * .16, .6)) - .5) * .10 + (n(vec2(W.x * 1.1, .2)) - .5) * .022, row = y / .085 + .55 * sin(y * 41.) , ri = floor(row), r0 = hash(vec2(ri, 3.)), sx = W.x / (.20 + .42 * r0) + r0 * 9. + (n(vec2(W.x * .7, ri * .13)) - .5) * .5;
+        vec2 cell = vec2(fract(sx), fract(row)); float id = hash(vec2(floor(sx), ri)), gap = smoothstep(.0, .05, min(cell.x, 1. - cell.x)) * smoothstep(.0, .24 + .2 * id, min(cell.y, 1. - cell.y));
+        vec3 stone = mix(vec3(.150, .140, .118), vec3(.34, .31, .245), id * id) * (.7 + .6 * n(W.xy * vec2(1.1, 4.))); stone = mix(stone, vec3(.52, .49, .30), smoothstep(.62, .74, n(W.xy * .7 + 3.)) * .65); stone = mix(stone, vec3(.17, .19, .09), smoothstep(.45, .0, W.y) * .45);
+        vec3 lit = stone * mix(.22, 1., gap) * (uSky * (.75 + .5 * cell.y) + uSunC * .25 * smoothstep(top - .07, top, W.y) + uSunC * max(0., uSun.x) * .15);
+        c = mix(c, lit, smoothstep(.012, -.004, W.y - top));
+      } else if (P.z > wz) {
+        vec3 turf = turfAt(P.xz) * (.86 + .5 * (n(P.xz * vec2(9., 5.)) - .3));
+        float reach = top * length(uSun.xz) / max(uSun.y, .05), shadeWall = smoothstep(-.12, .12, (P.z - wz) * 1. - reach * (-uSun.z / max(length(uSun.xz), .01)));
+        vec3 sun = sunAt(P, .035, .0012) * shadeWall;
+        c = turf * (uSky * .92 + uSunC * sun * (.35 + uSun.y * 1.25));
+        c *= mix(1., .72, uAir.y) * mix(.30, 1., smoothstep(uEye.z - 1.9, uEye.z - 5.2, P.z));
+      }
+    }
+    o = vec4(film(c) + (hash(gl_FragCoord.xy) - .5) / 160., 1.);
+  }`],
+
+  cloth: [`layout(location=0) in vec2 g; uniform sampler2D uPos; uniform ivec3 uGrid; /* row, cols, rows */ uniform mat4 uView; uniform float uPush; out vec3 vP, vN, vU, vV; out vec2 vUv; out float vHollow;
+  vec3 raw(int i, int j){ return texelFetch(uPos, ivec2(i, uGrid.x + j), 0).xyz; }
+  vec3 px(int i, int j){ int c = uGrid.y; return i < 0 ? 2. * raw(0, j) - raw(1, j) : i >= c ? 2. * raw(c - 1, j) - raw(c - 2, j) : raw(i, j); }
+  vec3 at(int i, int j){ int r = uGrid.z; return j < 0 ? 2. * px(i, 0) - px(i, 1) : j >= r ? 2. * px(i, r - 1) - px(i, r - 2) : px(i, j); }
+  vec4 W(float t){ float s = 1. - t; return vec4(s*s*s, 3.*t*t*t - 6.*t*t + 4., 3.*s*s*s - 6.*s*s + 4., t*t*t) / 6.; }
+  vec4 S(float t){ float s = 1. - t; return vec4(-s*s, 3.*t*t - 4.*t, -3.*s*s + 4.*s, t*t) / 2.; }
+  void main(){
+    ivec2 c = min(ivec2(floor(g)), ivec2(uGrid.y - 1, uGrid.z - 1)); vec2 f = g - vec2(c); vec4 wx = W(f.x), wy = W(f.y), sx = S(f.x), sy = S(f.y);
+    vec4 bx = vec4(1. - f.x, 3. * f.x - 2., 1. - 3. * f.x, f.x), by = vec4(1. - f.y, 3. * f.y - 2., 1. - 3. * f.y, f.y); vec3 P = vec3(0.), U = vec3(0.), V = vec3(0.), M = vec3(0.);
+    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { vec3 p = at(c.x + i - 1, c.y + j - 1); P += p * wx[i] * wy[j]; U += p * sx[i] * wy[j]; V += p * wx[i] * sy[j]; M += p * (bx[i] * wy[j] + wx[i] * by[j]); }
+    vN = normalize(cross(V, U)); vHollow = dot(M, vN) / length(U) * .42; vU = normalize(U); vV = normalize(V); P += vN * uPush; vP = P; vUv = g / vec2(uGrid.yz - 1);
+    gl_Position = uView * vec4(P, 1.);
+  }`,
+  LIGHT + `in vec3 vP, vN, vU, vV; in vec2 vUv; in float vHollow; out vec4 o; uniform sampler2D uColour, uLayers, uNoise; uniform vec2 uSize; uniform vec4 uCloth; /* lets through, wet, pile, creases */ uniform vec3 uGroundC;
+  void main(){
+    vec4 dye = texture(uColour, vUv); if (dye.a < .03) discard;
+    vec2 m = vUv * uSize; float layers = texture(uLayers, vUv).r, wet = uCloth.y;
+    vec3 V = normalize(uEye - vP); 
+    // creases from the spin, slubs in the yarn, loops of the pile
+    vec2 cr = texture(uNoise, m * .62).rg - .5, cr2 = texture(uNoise, m * 1.9 + .3).rg - .5; float slub = texture(uNoise, m * vec2(2.1, 47.)).b * .5 + texture(uNoise, m * vec2(47., 2.1) + .5).b * .5, loops = texture(uNoise, m * 31.).b * .6 + texture(uNoise, m * 9.).b * .4;
+    vec2 bend = (cr * 1.25 + cr2 * .55) * uCloth.w * mix(1., 1.25, wet);
+    vec2 fold = fract(m / vec2(.54, .405) + .0) - .5; vec2 press = exp(-abs(fold) * vec2(.54, .405) * 130.) * sign(fold) * step(1.5, uSize.x) * .16 * (1. - .6 * wet); bend += press;
+    vec3 N = normalize(vN + vU * bend.x + vV * bend.y); if (dot(vN, V) < 0.) N = -N;
+    float face = dot(N, uSun), hollow = dot(vN, V) < 0. ? -vHollow : vHollow;
+    vec3 a = pow(dye.rgb, vec3(2.2)); a *= mix(1., .90 + .20 * slub, .7 - uCloth.z * .5) * mix(1., .78 + .5 * loops, uCloth.z);
+    a = mix(a, pow(a, vec3(1.35)) * .70, wet); // water in the yarn: less light comes back, and more goes through
+    float through = uCloth.x * layers * mix(1., 1.25, wet) * mix(1., .80 + .40 * slub, .6);
+    vec3 sun = sunAt(vP + uSun * .02, .006, .0016) * uSunC;
+    float ao = clamp(1. - hollow * 2., .5, 1.14) * mix(1., .9, wet);
+    vec3 body = pow(a, vec3(1.35)); // light that has been through the dye is stronger in colour
+    float toward = pow(max(dot(-V, uSun), 0.), 5.);
+    vec3 c = a * sun * smoothstep(-.12, 1., face) * 1.02 + body * sun * through * smoothstep(-.10, .9, -face) * (1.15 + .9 * toward);
+    float up = N.y * .5 + .5; vec3 around = mix(uGroundC, uSky, up);
+    c += a * around * ao * .92 + body * through * mix(uGroundC, uSky, 1. - up) * .55;
+    c += uSky * pow(1. - max(dot(N, V), 0.), 4.) * mix(.05, .16, uCloth.z) * (1. - wet);
+    c += uSunC * sun * pow(max(dot(reflect(-uSun, N), V), 0.), 22.) * .10 * wet;
+    o = vec4(film(c), clamp((dye.a - .5) / max(fwidth(dye.a), .001) + .5, 0., 1.));
+  }`],
+  clothShade: [null, `precision highp float; in vec3 vP; in vec2 vUv; out vec4 o; uniform sampler2D uColour, uLayers; uniform vec4 uCloth;
+  void main(){ vec4 d = texture(uColour, vUv); if (d.a < .5) discard; o = vec4(pow(d.rgb, vec3(2.8)) * uCloth.x * texture(uLayers, vUv).r * .8, 1.); }`],
+
+  stroke: [GUST + `layout(location=0) in vec3 a; layout(location=1) in vec3 b; layout(location=2) in vec4 s; /* end, side, width, stiffness */ layout(location=3) in vec3 ink;
+  uniform mat4 uView; uniform vec3 uFrom; uniform float uSway; uniform vec4 uFlat; out vec3 vP, vInk; out float vSide;
+  vec3 sway(vec3 p){ if (uSway == 0.) return p; float h = p.y * p.y * s.w * uSway * (uWind.z * .22) * (1. + .55 * gust(p.xz)); p.x += uWind.x * h + s.w * uSway * .012 * p.y * sin(uWind.w * 1.9 + p.x * 9.); p.z += uWind.y * h; p.y -= h * h * .4 / max(p.y, .2); return p; }
+  void main(){ vec3 A = sway(a), B = sway(b), P = mix(A, B, s.x), D = normalize(B - A + 1e-5), V = uFlat.w > 0. ? uFlat.xyz : normalize(uFrom - P); P += normalize(cross(D, V)) * s.y * s.z; vP = P; vInk = ink; vSide = s.y; gl_Position = uView * vec4(P, 1.); }`,
+  LIGHT + `in vec3 vP, vInk; in float vSide; out vec4 o; void main(){ vec3 sun = sunAt(vP + uSun * .03, .008, .001); float rim = .35 + .9 * smoothstep(.2, 1., abs(vSide)); o = vec4(film(vInk * (uSky * (.75 + .25 * vSide) + uSunC * sun * .6 * rim)), 1.); }`],
+  strokeShade: [null, `precision highp float; in vec3 vP; out vec4 o; void main(){ o = vec4(0., 0., 0., 1.); }`],
+
+  solid: [`layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec3 uv; uniform mat4 uView; out vec3 vP, vN, vU; void main(){ vP = a; vN = n; vU = uv; gl_Position = uView * vec4(a, 1.); }`,
+  LIGHT + `in vec3 vP, vN, vU; out vec4 o; uniform sampler2D uNoise; uniform vec3 uGroundC;
+  void main(){ vec3 N = normalize(vN), V = normalize(uEye - vP), a; float dark = 1., thin = 0.;
+    if (vU.z < .5) { float w = texture(uNoise, vU.xy * vec2(1., .7)).b, r = smoothstep(.60, .70, w + .12 * texture(uNoise, vU.xy * 5.).b); a = mix(vec3(.10, .19, .175), vec3(.26, .105, .045), r) * (.8 + .4 * w); }
+    else if (vU.z < 1.5) { vec2 q = vU.xy; float row = floor(q.y), over = mod(floor(q.x) + row, 2.); float bow = sin(3.1416 * fract(q.x)), y = fract(q.y) - .5;
+      N = normalize(N + vec3(0., y * 1.6, 0.) + N * 0. + (over > .5 ? bow : -bow) * .25 * vec3(N.z, 0., -N.x) * cos(3.1416 * fract(q.x)));
+      dark = (over > .5 ? .55 + .5 * bow : .42) * smoothstep(.5, .28, abs(y)) + .10; a = mix(vec3(.42, .245, .10), vec3(.60, .40, .19), hash(vec2(row, floor(q.x * .5)))); if (dot(N, V) < 0.) { N = -N; dark *= .55; } thin = 0.; }
+    else { a = mix(vec3(.55, .40, .22), vec3(.68, .53, .32), texture(uNoise, vU.xy * vec2(3., 40.)).b); }
+    vec3 sun = sunAt(vP + N * .012 + uSun * .015, .006, .0014) * uSunC; float up = N.y * .5 + .5;
+    vec3 c = a * dark * (mix(uGroundC, uSky, up) + sun * max(dot(N, uSun), 0.)); c += sun * pow(max(dot(reflect(-uSun, N), V), 0.), 30.) * .12 * dark + uSky * pow(1. - max(dot(N, V), 0.), 4.) * .25 * dark;
+    o = vec4(film(c), 1.); }`],
+  solidShade: [null, `precision highp float; in vec3 vP; out vec4 o; void main(){ o = vec4(0., 0., 0., 1.); }`],
+
+  tuft: [GUST + `uniform sampler2D uNoise; ` + TURF + `layout(location=0) in vec3 q; /* along, side, blade */ layout(location=1) in vec4 s; /* x z height turn */ layout(location=2) in vec2 w; /* tint, width */ uniform mat4 uView; uniform vec3 uFrom; out vec3 vP; out vec3 vK, vT;
+  void main(){ float k = q.z, t = q.x, a = s.w * 6.2832 + k * 2.1, h = s.z * (1. - .22 * k); vec2 lean = vec2(cos(a), sin(a)) * h * (.28 + .22 * k); float g = max(0., uWind.z * .10 * (1. + .8 * gust(s.xy + lean)));
+    lean += uWind.xy * g * h * 1.1 + vec2(cos(s.w * 40. + uWind.w * 2.3), sin(s.w * 70. + uWind.w * 2.9)) * h * .05 * g; vec3 P = vec3(s.x + lean.x * t * t, h * t * (1. - .25 * t * min(1., dot(lean, lean) / (h * h + 1e-5))), s.y + lean.y * t * t);
+    vec3 F = normalize(vec3(uFrom.x - P.x, 0., uFrom.z - P.z)); P += vec3(F.z, 0., -F.x) * q.y * w.y * (1. - t * t * .92); vP = P; vK = vec3(w.x, t, clamp((s.z - .03) * 9., 0., 1.)); vT = turfAt(s.xy); gl_Position = uView * vec4(P, 1.); }`,
+  LIGHT + `in vec3 vP, vK, vT; out vec4 o; void main(){ vec3 a = mix(vT * mix(.8, 1.35, vK.x), mix(vec3(.075, .105, .032), vec3(.205, .210, .068), vK.x), vK.z * .7); a = mix(a, vec3(.46, .36, .15), smoothstep(.86, 1., vK.x) * .8 * vK.z); vec3 sun = sunAt(vP + vec3(0., .01, 0.), .02, .0012) * uSunC; vec3 V = normalize(uEye - vP);
+    float back = pow(max(dot(-V, uSun), 0.), 2.); vec3 c = a * mix(.30, 1., smoothstep(uEye.z - 1.9, uEye.z - 5.2, vP.z)) * mix(mix(.85, .42, vK.z), 1.15, vK.y) * (uSky + sun * (.45 + 1.7 * back * vK.y)); o = vec4(film(c), 1.); }`],
+
+  rain: [`uniform mat4 uView; uniform vec4 uWind; uniform vec3 uEye, uRight; uniform float uClock; out float vA; float h(float n){ return fract(sin(n * 91.3458) * 47453.5453); }
+  void main(){ float i = float(gl_InstanceID); vec3 c = uEye + vec3((h(i) - .5) * 11., 0., -1.2 - h(i + .3) * 7.5); float fall = 5.2 + h(i + .7); c.y = 4.2 - mod(h(i + .9) * 9. + uClock * fall, 4.8); c.x += uWind.x * uWind.z * (4.2 - c.y) / fall; vec3 v = vec3(uWind.x * uWind.z, -fall, uWind.y * uWind.z) * .034; vec2 k = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)); vec3 P = c + v * k.y + uRight * (k.x - .5) * .0026; vA = k.y; gl_Position = uView * vec4(P, 1.); }`,
+  `in float vA; out vec4 o; uniform vec3 uSky; uniform float uRain; void main(){ o = vec4(vec3(.86, .9, .88), 4. * vA * (1. - vA) * .52 * uRain); }`],
+};
+SHADERS.clothShade[0] = SHADERS.cloth[0]; SHADERS.strokeShade[0] = SHADERS.stroke[0]; SHADERS.solidShade[0] = SHADERS.solid[0];
+
+/** The fine still thing: noise with its slope, tiling, so that creases and stone cost one look-up each. */
+const noiseTile = (N = 256) => {
+  const random = Shapes.mulberry32(5), h = new Float32Array(N * N), v = new Float32Array(N * N);
+  const layer = (cells, amount, ridge, into) => {
+    const g = new Float32Array(cells * cells).map(() => random());
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const a = (x / N) * cells, b = (y / N) * cells, i = a | 0, j = b | 0, f = a - i, k = b - j, s = f * f * (3 - 2 * f), t = k * k * (3 - 2 * k), I = (i + 1) % cells, J = (j + 1) % cells;
+      let n = mix(mix(g[j * cells + i], g[j * cells + I], s), mix(g[J * cells + i], g[J * cells + I], s), t);
+      if (ridge) { n = 1 - Math.abs(n * 2 - 1); n *= n; }
+      into[y * N + x] += n * amount;
+    }
+  };
+  for (const [c, a] of [[5, .5], [11, .32], [23, .2]]) layer(c, a, true, h);
+  for (const [c, a] of [[8, .5], [16, .25], [32, .14], [64, .11]]) layer(c, a, false, v);
+  const out = new Uint8Array(N * N * 4), at = (x, y) => h[((y + N) % N) * N + ((x + N) % N)];
+  let lo = 9, hi = -9; for (const x of v) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4; out[i] = 127.5 + clamp((at(x + 1, y) - at(x - 1, y)) * 3.2, -1, 1) * 127; out[i + 1] = 127.5 + clamp((at(x, y + 1) - at(x, y - 1)) * 3.2, -1, 1) * 127; out[i + 2] = 255 * (v[y * N + x] - lo) / (hi - lo); out[i + 3] = 255; }
+  return out;
+};
+
+/** Everything that stands still: posts, basket, dry seed heads, grass. */
+let STANDING = null;
+const standing = () => {
+  const random = Shapes.mulberry32(23), solid = [], strokes = [];
+  const quad = (a, b, c, d) => solid.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const lathe = (cx, cz, profile, seg, kind, turns, inside = 1) => {
+    for (let r = 0; r < profile.length - 1; r++) for (let i = 0; i < seg; i++) {
+      const v = (k, j) => { const [R, y] = profile[k], a = (j / seg) * Math.PI * 2, [R0, y0] = profile[Math.max(k - 1, 0)], [R1, y1] = profile[Math.min(k + 1, profile.length - 1)], l = Math.hypot(R1 - R0, y1 - y0) || 1, nr = ((y1 - y0) / l) * inside, ny = (-(R1 - R0) / l) * inside; return [cx + Math.cos(a) * R, y, cz + Math.sin(a) * R, Math.cos(a) * nr, ny, Math.sin(a) * nr, (j / seg) * turns, y * (kind === 1 ? 34 : 1), kind]; };
+      quad(v(r, i), v(r + 1, i), v(r + 1, i + 1), v(r, i + 1));
+    }
+  };
+  for (const s of [-1, 1]) {
+    lathe(s * (HALF + .035), 0, [[.052, 0], [.05, .02], [.036, .05], [.034, 2.1], [.045, 2.115], [.047, 2.14], [.032, 2.17], [.026, 2.2], [0, 2.215]], 20, 0, 1.4);
+  }
+  const line = (a, b, width, bend, ink) => { for (const [e, s] of [[0, -1], [0, 1], [1, -1], [1, -1], [0, 1], [1, 1]]) strokes.push(...a, ...b, e, s, width / 2, bend, ...ink); };
+  // hogweed gone to seed, and dock: they grow where the mower cannot reach
+  const plants = [[-.28, -.95, 1.42], [.05, -1.25, 1.18], [.42, -.82, 1.30], [.98, -1.1, 1.52], [1.3, -.86, 1.06], [-1.5, -1.3, 1.22], [-3.05, -.75, 1.12], [2.95, -.95, 1.36], [3.7, -.6, 1.15], [-3.9, -.5, 1.4], [-3.62, -.9, 1.05], [2.2, -1.3, 1.1]];
+  for (const [x, z, tall] of plants) {
+    const bend = .05 + random() * .05, ink = [.20 + random() * .06, .135, .062], lean = (random() - .5) * .16, P = (t) => [x + lean * t * t, tall * t, z + lean * .4 * t * t];
+    for (let k = 0; k < 7; k++) line(P(k / 7), P((k + 1) / 7), .013 - k * .0011, bend, ink);
+    const umbel = (c, R, rays) => { for (let k = 0; k < rays; k++) {
+      const a = (k / rays) * 6.283 + random(), r = R * Math.sqrt((k % 3 + .7) / 3), tip = [c[0] + Math.cos(a) * r, c[1] + R * (.62 - .3 * (r / R) ** 2), c[2] + Math.sin(a) * r];
+      line(c, tip, .0035, bend, ink);
+      for (let q = 0; q < 7; q++) { const b = q * .9 + a, s = .017 + random() * .012, seed = [tip[0] + Math.cos(b) * s, tip[1] + .012 + random() * .01, tip[2] + Math.sin(b) * s]; line(tip, seed, .002, bend, ink); line(seed, [seed[0], seed[1] + .008, seed[2]], .0075, bend, [.25, .17, .08]); }
+    } };
+    umbel(P(1), .115 + random() * .035, 16);
+    for (let k = 0; k < 2; k++) { const t = .5 + k * .2, from = P(t), a = random() * 6.28, tip = [from[0] + Math.cos(a) * .17, from[1] + .24, from[2] + Math.sin(a) * .17]; line(from, tip, .006, bend, ink); umbel(tip, .06 + random() * .02, 9); }
+  }
+  const tufts = [];
+  for (let k = 0; tufts.length < 32000 * 6 && k < 120000; k++) {
+    const z = -7.1 + Math.pow(random(), .7) * 11.4, x = -7.5 + random() * 15, foot = Math.min(Math.hypot(x - HALF, z), Math.hypot(x + HALF, z)), rough = Math.exp(-((z + 1.05) ** 2) * 2.2) * .85 + Math.exp(-foot * 5) + (z < -6.4 ? .9 : 0);
+    if (random() > .72 + rough) continue;
+    tufts.push(x, z, .012 + random() * .022 + rough * (.05 + random() * .19), random(), random() ** 1.6, .0026 + random() * .0022);
+  }
+  return { solid, strokes: Float32Array.from(strokes), tufts: Float32Array.from(tufts), lathe, posts: solid.length };
+};
+/** The basket stands where the layout puts it. */
+const basketMesh = () => {
+  const all = STANDING.solid; all.length = STANDING.posts;
+  const { x, z, r, top, h } = basket, wall = (d) => Array.from({ length: 9 }, (_, i) => [r + (top - r) * (i / 8) ** .8 + d, .004 + h * (i / 8)]);
+  STANDING.lathe(x, z, wall(.012), 72, 1, 60); STANDING.lathe(x, z, wall(-.004), 72, 1, 60, -1);
+  for (const k of [0, 1, 2]) STANDING.lathe(x, z, Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * 6.2832; return [top + .006 + Math.cos(a) * .017, h + (k - 1) * .012 + Math.sin(a) * .013]; }), 72, 1, 44 + k * 7);
+  STANDING.lathe(x, z, [[0, .02], [r, .02]], 40, 1, 40);
+  for (const s of [-1, 1]) { // handles
+    const n = 18, pt = (i) => { const a = Math.PI * (i / n); return [x + s * (top + .005) + s * Math.sin(a) * .035, h + Math.sin(a) * .10, z + Math.cos(a) * .10]; };
+    for (let i = 0; i < n; i++) for (let q = 0; q < 8; q++) {
+      const v = (I, Q) => { const c = pt(I), e = pt(Math.min(I + 1, n)), f = pt(Math.max(I - 1, 0)), T = [e[0] - f[0], e[1] - f[1], e[2] - f[2]], l = Math.hypot(...T), a = (Q / 8) * 6.2832, B = [s, 0, 0], t = T.map((u) => u / l), C = [t[1] * B[2] - t[2] * B[1], t[2] * B[0] - t[0] * B[2], t[0] * B[1] - t[1] * B[0]], N = B.map((b, i) => b * Math.cos(a) + C[i] * Math.sin(a)); return [c[0] + N[0] * .012, c[1] + N[1] * .012, c[2] + N[2] * .012, ...N, I * .9 + Q * .125, Q / 4, 1]; };
+      const a = v(i, q), b = v(i + 1, q), c = v(i + 1, q + 1), d = v(i, q + 1); all.push(...a, ...b, ...c, ...a, ...c, ...d);
+    }
+  }
+  return Float32Array.from(all);
+};
+
+/* ── Drawing with the GPU. Returns null when there is none, and the plain picture stays. ── */
+const FINE = 3, MAP = 2048, ROWS = pieces.reduce((n, p) => n + p.cloth.rows, 0), WIDE = 40;
+/** A generator: it hands back control between pieces of work, so that the page never stops answering while it is made ready. */
+const renderer = function* (canvas) {
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, failIfMajorPerformanceCaveat: true, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  gl.getExtension('OES_texture_float_linear');
+  const made = [], keep = (x, kill) => { made.push(() => gl[kill](x)); return x; };
+  const programs = {};
+  for (const [name, [vs, fs]] of Object.entries(SHADERS)) {
+    const p = keep(gl.createProgram(), 'deleteProgram');
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, HEAD + src); gl.compileShader(s); gl.attachShader(p, s); gl.deleteShader(s); }
+    gl.linkProgram(p); programs[name] = { p, u: {} };
+  }
+  const ready = gl.getExtension('KHR_parallel_shader_compile');
+  yield;
+  while (ready && Object.values(programs).some((o) => !gl.getProgramParameter(o.p, ready.COMPLETION_STATUS_KHR))) yield;
+  for (const [name, o] of Object.entries(programs)) {
+    if (!gl.getProgramParameter(o.p, gl.LINK_STATUS)) { console.error(name, gl.getProgramInfoLog(o.p), ...gl.getAttachedShaders(o.p).map((s) => gl.getShaderInfoLog(s))); return null; }
+    for (let i = 0; i < gl.getProgramParameter(o.p, gl.ACTIVE_UNIFORMS); i++) { const { name: n } = gl.getActiveUniform(o.p, i); o.u[n] = gl.getUniformLocation(o.p, n); }
+    yield;
+  }
+  const texture = (unit, w, h, inner, format, type, data, filter = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => {
+    const t = keep(gl.createTexture(), 'deleteTexture'); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    if (data instanceof HTMLCanvasElement) { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, inner, format, type, data); } else gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, type, data);
+    const mip = filter === 'mip'; if (mip) { gl.generateMipmap(gl.TEXTURE_2D); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameteri(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mip ? gl.LINEAR : filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    return t;
+  };
+  // units: 0 shadow depth, 1 shadow tint, 2 noise, 3 gusts, 4 cloth positions, 5 dye, 6 layers, 7 spare for uploads
+  const depth = texture(0, MAP, MAP, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  const tint = texture(1, MAP, MAP, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  yield; const noise = noiseTile(); yield;
+  texture(2, 256, 256, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, noise, 'mip', gl.REPEAT);
+  texture(3, 2048, 1, gl.R32F, gl.RED, gl.FLOAT, wind.table, gl.NEAREST);
+  const places = new Float32Array(WIDE * ROWS * 4), spots = texture(4, WIDE, ROWS, gl.RGBA32F, gl.RGBA, gl.FLOAT, places, gl.NEAREST);
+  const fbo = keep(gl.createFramebuffer(), 'deleteFramebuffer');
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tint, 0);
+
+  const buffer = (data, use = gl.STATIC_DRAW, kind = gl.ARRAY_BUFFER) => { const b = keep(gl.createBuffer(), 'deleteBuffer'); gl.bindBuffer(kind, b); gl.bufferData(kind, data, use); return b; };
+  const vao = (list) => { const v = keep(gl.createVertexArray(), 'deleteVertexArray'); gl.bindVertexArray(v); for (const [b, stride, parts] of list) { gl.bindBuffer(gl.ARRAY_BUFFER, b); for (const [at, size, offset, every] of parts) { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, stride * 4, offset * 4); if (every) gl.vertexAttribDivisor(at, 1); } } return v; };
+  const empty = keep(gl.createVertexArray(), 'deleteVertexArray');
+  let row = 0;
+  for (const piece of pieces) {
+    const { cols, rows, solid } = piece.cloth, C = (cols - 1) * FINE + 1, R = (rows - 1) * FINE + 1, g = new Float32Array(C * R * 2), index = [];
+    for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) { g[(j * C + i) * 2] = i / FINE; g[(j * C + i) * 2 + 1] = j / FINE; if (i < C - 1 && j < R - 1 && solid[Math.floor(j / FINE) * (cols - 1) + Math.floor(i / FINE)]) { const a = j * C + i; index.push(a, a + C, a + 1, a + 1, a + C, a + C + 1); } }
+    piece.row = row; row += rows;
+    piece.vao = vao([[buffer(g), 2, [[0, 2, 0]]]]); buffer(Uint16Array.from(index), gl.STATIC_DRAW, gl.ELEMENT_ARRAY_BUFFER); piece.n = index.length; gl.bindVertexArray(null);
+    piece.dye = texture(7, 0, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, piece.colour, 'mip'); yield; piece.seams = texture(7, 0, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, piece.layers, 'mip'); yield;
+  }
+  const STROKE = [[0, 3, 0], [1, 3, 3], [2, 4, 6], [3, 3, 10]], SOLID = [[0, 3, 0], [1, 3, 3], [2, 3, 6]];
+  const stems = vao([[buffer(STANDING.strokes), 13, STROKE]]), ropeData = new Float32Array((rope.count - 1) * 6 * 13), ropeBuffer = buffer(ropeData, gl.DYNAMIC_DRAW), ropeVao = vao([[ropeBuffer, 13, STROKE]]);
+  let still = basketMesh(); const stillBuffer = buffer(still), stillVao = vao([[stillBuffer, 9, SOLID]]);
+  const pegData = new Float32Array(16 * 72 * 9), pegBuffer = buffer(pegData, gl.DYNAMIC_DRAW), pegVao = vao([[pegBuffer, 9, SOLID]]);
+  const blade = []; for (let k = 0; k < 3; k++) for (let t = 0; t < 3; t++) { const a = t / 3, b = (t + 1) / 3; blade.push(a, -1, k, a, 1, k, b, -1, k, b, -1, k, a, 1, k, b, 1, k); }
+  const tufts = vao([[buffer(Float32Array.from(blade)), 3, [[0, 3, 0]]], [buffer(STANDING.tufts), 6, [[1, 4, 0, 1], [2, 2, 4, 1]]]]);
+  gl.bindVertexArray(null);
+
+  /* Pegs: two prongs astride the rope, leaning with the cloth. */
+  let pegCount = 0;
+  const FACES = [[0, 1, 2], [0, -1, 2], [1, 1, 2], [1, -1, 2], [2, 1, 0], [2, -1, 0]];
+  const pegsNow = () => {
+    let o = 0; const v = world.view; pegCount = 0;
+    for (const item of WASH) for (let q = 0; q < item.links.length; q++) {
+      if (item.double && q >= item.pegs.length) break;
+      const l = item.links[q], a = l.a * 3, b = l.b * 3, c = l.c * 3, below = l.a * 3 + item.cols * 3;
+      const X = mix(v[b], v[c], l.t), Y = mix(v[b + 1], v[c + 1], l.t), Z = mix(v[b + 2], v[c + 2], l.t);
+      let dx = (v[a] - v[below]) * .8, dy = v[a + 1] - v[below + 1] + .02, dz = (v[a + 2] - v[below + 2]) * .8; const d = Math.hypot(dx, dy, dz) || 1; dx /= d; dy /= d; dz /= d;
+      for (const s of [-1, 1]) {
+        const at = [X, Y, Z], ax = [[1, -dx / Math.max(dy, .3), 0], [dx, dy, dz], [0, -dz, dy]], half = [.0052, .036, .0042], mid = [0, -.004, s * .0052];
+        for (const [f, sign] of FACES) {
+          const u = (f + 1) % 3, w = (f + 2) % 3, corner = (i, j) => { const k = [0, 0, 0]; k[f] = sign * half[f]; k[u] = i * half[u]; k[w] = j * half[w]; if (k[1] > 0) k[2] += s * .0035; for (let c = 0; c < 3; c++) pegData[o + c] = at[c] + ax[0][c] * (k[0] + mid[0]) + ax[1][c] * (k[1] + mid[1]) + ax[2][c] * (k[2] + mid[2]); for (let c = 0; c < 3; c++) pegData[o + 3 + c] = ax[f][c] * sign; pegData[o + 6] = k[0] * 9 + q; pegData[o + 7] = k[1] * 3; pegData[o + 8] = 2; o += 9; };
+          corner(-1, -1); corner(1, -1); corner(1, 1); corner(-1, -1); corner(1, 1); corner(-1, 1); pegCount += 6;
+        }
+      }
+    }
+  };
+  const ropeNow = () => {
+    let o = 0; const v = world.view, f = rope.first * 3;
+    for (let k = 0; k < rope.count - 1; k++) for (const [e, s] of [[0, -1], [0, 1], [1, -1], [1, -1], [0, 1], [1, 1]]) { const a = f + k * 3; ropeData[o++] = v[a]; ropeData[o++] = v[a + 1]; ropeData[o++] = v[a + 2]; ropeData[o++] = v[a + 3]; ropeData[o++] = v[a + 4]; ropeData[o++] = v[a + 5]; ropeData[o++] = e; ropeData[o++] = s; ropeData[o++] = .0052; ropeData[o++] = 0; ropeData[o++] = .55; ropeData[o++] = .50; ropeData[o++] = .38; }
+  };
+
+  const toSun = new Float32Array(16), ground = [.12, .13, .05];
+  const aim = () => {
+    const [x, y, z] = light.sun, r = Math.hypot(x, z), R = [-z / r, 0, x / r], U = [y * R[2] - z * R[1], z * R[0] - x * R[2], x * R[1] - y * R[0]], c = [-.1, 1, 0];
+    const up = U[1] < 0 ? U.map((k) => -k) : U, S = [1 / 4.5, 1 / 2.5, -1 / 7];
+    for (let k = 0; k < 3; k++) { toSun[k * 4] = R[k] * S[0]; toSun[k * 4 + 1] = up[k] * S[1]; toSun[k * 4 + 2] = light.sun[k] * S[2]; toSun[k * 4 + 3] = 0; }
+    for (let k = 0; k < 3; k++) toSun[12 + k] = -(toSun[k] * c[0] + toSun[4 + k] * c[1] + toSun[8 + k] * c[2]);
+    toSun[15] = 1;
+  };
+  let here = null;
+  const use = (name) => {
+    here = programs[name]; const { p, u } = here; gl.useProgram(p);
+    const i = (n, v) => u[n] && gl.uniform1i(u[n], v), v3 = (n, v) => u[n] && gl.uniform3f(u[n], v[0], v[1], v[2]);
+    i('uShade', 0); i('uTint', 1); i('uNoise', 2); i('uGust', 3); i('uPos', 4); i('uColour', 5); i('uLayers', 6);
+    v3('uSun', light.sun); v3('uSunC', light.sunColour); v3('uSky', light.sky); v3('uEye', cam.eye); v3('uGroundC', ground); v3('uFrom', cam.eye); v3('uRight', cam.right); v3('uBack', cam.back);
+    if (u.uToSun) gl.uniformMatrix4fv(u.uToSun, false, toSun);
+    if (u.uWind) gl.uniform4f(u.uWind, wind.heading[0], wind.heading[2], wind.speed, wind.travelled);
+    return u;
+  };
+  const drawCloths = (u, matrix, shade) => {
+    gl.uniformMatrix4fv(u.uView, false, matrix);
+    for (const piece of pieces) {
+      const { item, cloth } = piece, wet = wetAt(item, light.minute);
+      gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, piece.dye); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, piece.seams);
+      gl.uniform3i(u.uGrid, piece.row, cloth.cols, cloth.rows); if (u.uSize) gl.uniform2f(u.uSize, item.w, item.h); if (u.uPush) gl.uniform1f(u.uPush, item.double ? (piece.layer ? -.004 : .004) : 0);
+      gl.uniform4f(u.uCloth, item.through, wet, item.id === 'towel' ? 1 : item.three ? .5 : 0, item.id === 'towel' ? .12 : item.three ? .1 : item.id === 'tea' ? .22 : .30);
+      gl.bindVertexArray(piece.vao); gl.drawElements(gl.TRIANGLES, piece.n, gl.UNSIGNED_SHORT, 0);
+    }
+  };
+  const drawSolids = (matrix, u) => { gl.uniformMatrix4fv(u.uView, false, matrix); gl.bindVertexArray(stillVao); gl.drawArrays(gl.TRIANGLES, 0, still.length / 9); gl.bindVertexArray(pegVao); gl.drawArrays(gl.TRIANGLES, 0, pegCount); };
+  const drawStrokes = (matrix, u, flat) => { gl.uniformMatrix4fv(u.uView, false, matrix); gl.uniform4f(u.uFlat, light.sun[0], light.sun[1], light.sun[2], flat); gl.uniform1f(u.uSway, 1); gl.bindVertexArray(stems); gl.drawArrays(gl.TRIANGLES, 0, STANDING.strokes.length / 13); gl.uniform1f(u.uSway, 0); gl.bindVertexArray(ropeVao); gl.drawArrays(gl.TRIANGLES, 0, ropeData.length / 13); };
+
+  return {
+    gl, scale: 1,
+    layout() { still = basketMesh(); gl.bindBuffer(gl.ARRAY_BUFFER, stillBuffer); gl.bufferData(gl.ARRAY_BUFFER, still, gl.STATIC_DRAW); },
+    draw(t) {
+      const w = Math.round(cam.w * this.scale * Math.min(devicePixelRatio || 1, 2)), h = Math.round(cam.h * this.scale * Math.min(devicePixelRatio || 1, 2));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      const v = world.view;
+      for (const { cloth, row } of pieces) for (let j = 0, i = cloth.first * 3; j < cloth.rows; j++) for (let k = 0, o = (row + j) * WIDE * 4; k < cloth.cols; k++, i += 3, o += 4) { places[o] = v[i]; places[o + 1] = v[i + 1]; places[o + 2] = v[i + 2]; }
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, spots); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, WIDE, ROWS, gl.RGBA, gl.FLOAT, places);
+      ropeNow(); gl.bindBuffer(gl.ARRAY_BUFFER, ropeBuffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, ropeData);
+      pegsNow(); gl.bindBuffer(gl.ARRAY_BUFFER, pegBuffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pegData, 0, pegCount * 9);
+      aim();
+      // what the sun sees
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, MAP, MAP); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (light.direct > .02) { drawCloths(use('clothShade'), toSun, true); drawSolids(toSun, use('solidShade')); drawStrokes(toSun, use('strokeShade'), 1); }
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, depth); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tint);
+      // what we see
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); drawCloths(use('cloth'), cam.view, false); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      drawSolids(cam.view, use('solid')); drawStrokes(cam.view, use('stroke'), 0);
+      let u = use('tuft'); gl.uniformMatrix4fv(u.uView, false, cam.view); gl.bindVertexArray(tufts); gl.drawArraysInstanced(gl.TRIANGLES, 0, blade.length / 3, Math.round((STANDING.tufts.length / 6) * mix(.4, 1, (this.scale - .5) * 2)));
+      u = use('back'); gl.uniform3f(u.uHigh, ...light.high); gl.uniform3f(u.uLow, ...light.horizon); gl.uniform4f(u.uLens, cam.fx, cam.fy, cam.sx, cam.sy); gl.uniform4f(u.uAir, light.cloud, Math.min(1, light.rain), 0, .2 + light.minute * .0009 + wind.travelled * .00004);
+      gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
+      if (light.rain > .02) { u = use('rain'); gl.uniformMatrix4fv(u.uView, false, cam.view); gl.uniform1f(u.uClock, t); gl.uniform1f(u.uRain, Math.min(1, light.rain * 1.1)); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round(420 * Math.min(1, light.rain + .25))); gl.depthMask(true); gl.disable(gl.BLEND); }
+      gl.bindVertexArray(null);
+    },
+    destroy() { for (const kill of made) kill(); },
+  };
+};
+
+/* ── Without a GPU: the same washing, settled, on a plain canvas. ── */
+const plain = (canvas) => {
+  const g = canvas.getContext('2d');
+  return {
+    layout() {},
+    draw() {
+      const r = Math.min(devicePixelRatio || 1, 2); canvas.width = cam.w * r; canvas.height = cam.h * r; g.setTransform(r, 0, 0, r, 0, 0);
+      const css = (c) => `rgb(${c.map((v) => Math.round(255 * Math.pow(clamp(v), 1 / 2.2))).join()})`, sky = g.createLinearGradient(0, 0, 0, cam.h * .45), y = (e) => cam.h * (.5 - (e * cam.fy + cam.sy) * .5);
+      sky.addColorStop(0, css(light.high)); sky.addColorStop(1, css(light.horizon)); g.fillStyle = sky; g.fillRect(0, 0, cam.w, cam.h);
+      for (const [from, colour] of [[0, '#8fa39f'], [-.0215, '#b39a5e'], [-.055, '#5b5a4c'], [-.112, '#6b7343']]) { g.fillStyle = colour; g.fillRect(0, y(from), cam.w, cam.h); }
+      const low = g.createLinearGradient(0, y(-.112), 0, cam.h); low.addColorStop(0, '#6b734300'); low.addColorStop(1, '#1f2b1c'); g.fillStyle = low; g.fillRect(0, y(-.112), cam.w, cam.h);
+      g.fillStyle = '#b5a9aa'; g.globalAlpha = .8; g.beginPath(); g.moveTo(0, y(0));
+      for (let x = 0; x <= cam.w; x += 6) { const d = ray(x, 0), a = Math.atan2(d[0], -d[2]), bump = (c, w, h) => { const t = clamp(1 - Math.abs(a - c) / w); return h * t * t * (3 - 2 * t); }; g.lineTo(x, y(bump(-.42, .3, .04) + bump(-.13, .19, .07) + bump(.1, .16, .061) + bump(.55, .28, .04) + bump(1.15, .3, .034) + .004)); }
+      g.lineTo(cam.w, y(0)); g.fill(); g.globalAlpha = 1;
+      const p = [0, 0, 0], q = [0, 0, 0]; g.lineCap = 'round';
+      { const c = (dx, h) => project(basket.x + dx, h, basket.z, [0, 0, 0]), a = c(-basket.top, basket.h), b = c(basket.top, basket.h), d = c(basket.r, 0), e = c(-basket.r, 0); g.fillStyle = '#8a6a3a'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.lineTo(e[0], e[1]); g.fill(); g.strokeStyle = '#5f4726'; g.lineWidth = 2; for (let k = 1; k < 8; k++) { const m = c(-mix(basket.r, basket.top, k / 8), basket.h * k / 8), n = c(mix(basket.r, basket.top, k / 8), basket.h * k / 8); g.beginPath(); g.moveTo(m[0], m[1]); g.lineTo(n[0], n[1]); g.stroke(); } } g.strokeStyle = '#36564f'; g.lineWidth = Math.max(5, cam.h * .014);
+      for (const s of [-1, 1]) { project(s * (HALF + .035), 0, 0, p); project(s * (HALF + .035), 2.2, 0, q); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+      g.strokeStyle = '#5c5a45'; g.lineWidth = 1.6; Sim.drawRope(g, world, rope, { project });
+      for (const piece of pieces) {
+        piece.paint ||= (() => { const c = piece.colour, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return (u, v) => { const i = (Math.min(c.height - 1, Math.floor(v * c.height)) * c.width + Math.min(c.width - 1, Math.floor(u * c.width))) * 4; return d[i + 3] > 128 ? [d[i], d[i + 1], d[i + 2]] : null; }; })();
+        Sim.drawCloth(g, world, piece.cloth, { project, paint: piece.paint, refine: 4, light: [.35, .25, .9] });
+      }
+    },
+    destroy() {},
+  };
+};
+
+/* ── Hands: yours, and the one that works when you press a button. ── */
+const canvas = $('line'), chores = [];
+const TUB = () => Sim.tub(basket.x, basket.y, basket.z, basket.r - .015, basket.h, basket.top - .015, .03);
+/** An invisible funnel, so that cloth let go above the basket gathers into it, and a heap for it to fall on. */
+const funnel = () => {
+  const { x, z, r, h } = basket, heap = Sim.ball(x, .085, z, r * .84);
+  return [heap, (px, py, pz, n) => { const a = px - x, c = pz - z, d = Math.sqrt(a * a + c * c) || 1e-9, wall = r - .03 + Math.max(0, py - h * .8) * .55 + Math.min(py, h) * .2; n[0] = -a / d; n[1] = .25; n[2] = -c / d; return wall - d; }, Sim.floor(.03)];
+};
+const cloths = (item) => item.pieces.map((p) => p.cloth);
+world.colliders = [Sim.floor(0), TUB()];
+const middle = (item) => { const p = world.view; let x = 0, y = 0, z = 0, n = 0; for (const c of cloths(item)) for (let i = c.first; i < c.first + c.count; i += 3) if (world.inverseMass[i]) { x += p[i * 3]; y += p[i * 3 + 1]; z += p[i * 3 + 2]; n++; } return [x / n, y / n, z / n]; };
+const say = (text) => { $('say').textContent = text; };
+const put = (item, state) => {
+  item.state = state;
+  const kept = state === 'basket' ? funnel() : null;
+  for (const c of cloths(item)) { c.colliders = kept; c.drag = state === 'line' || state === 'hand' ? (item.drag || 1.05) : .12; c.rubOld ??= c.bend.rub; c.bend.rub = state === 'basket' ? .5 : c.rubOld; }
+  tell();
+};
+const stopChore = (item) => { for (let k = chores.length - 1; k >= 0; k--) if (chores[k].item === item) { chores[k].grips.forEach((g) => g.release()); chores.splice(k, 1); } };
+/** Carry an item by the hand-holds `grips` along a path. Runs on the world's own clock, so it can be stopped anywhere. */
+const chore = (item, grips, seconds, path, done) => { const from = grips.map((g) => [...g.to]); chores.push({ item, grips, t: 0, seconds, from, path, done }); };
+const doChores = () => {
+  for (const c of [...chores]) {
+    c.t = Math.min(1, c.t + world.dt / c.seconds); const e = c.t * c.t * c.t * (c.t * (c.t * 6 - 15) + 10);
+    c.grips.forEach((g, k) => { const [x, y, z] = c.path(k, e, c.from[k]); g.move(x, y, z); });
+    if (c.t === 1) { chores.splice(chores.indexOf(c), 1); c.grips.forEach((g) => g.release()); c.done(); }
+  }
+};
+const holds = (item) => { const out = []; for (const p of item.pieces) for (const u of item.pegs) out.push([p, u, world.grab(pegAt(p, u), { radius: .05, compliance: 1e-4 })]); return out; };
+const takeIn = (item) => {
+  stopChore(item); unpeg(item); put(item, 'hand');
+  const list = holds(item), wide = item.w * .16, { x, z } = basket;
+  chore(item, list.map((l) => l[2]), item.id === 'sheet' ? 1.7 : 1.25, (k, e, a) => {
+    const u = list[k][1] - .5, lift = Math.sin(e * Math.PI) * .34, top = Math.min(1.75, .55 + item.h * .55);
+    return [mix(a[0], x + u * wide, e), mix(a[1], top, e) + lift, mix(a[2], z, e)];
+  }, () => { put(item, 'basket'); say(`${item.name} is in the basket.`); });
+};
+const hangOut = (item) => {
+  stopChore(item); unpeg(item); put(item, 'hand');
+  const list = holds(item);
+  chore(item, list.map((l) => l[2]), item.id === 'sheet' ? 1.9 : 1.4, (k, e, a) => {
+    const [p, u] = list[k], x = along(p, u), r = onRope(x), i = (rope.first + Math.floor(r)) * 3, v = world.position, up = Math.sin(e * Math.PI) * .5;
+    return [mix(a[0], x, e), mix(a[1], mix(v[i + 1], v[i + 4], r % 1) - .008, e) + up, mix(a[2], v[i + 2], e)];
+  }, () => { peg(item); put(item, 'line'); say(`${item.name} is back on the line.`); });
+};
+
+/* ── What the page says ── */
+const small = (n) => ['no', 'one', 'two', 'three', 'four', 'five'][n];
+const left = () => WASH.filter((c) => c.state !== 'basket');
+function tell() {
+  const on = left(), last = on.reduce((a, c) => (!a || c.dry > a.dry ? c : a), null), first = on.reduce((a, c) => (!a || c.dry < a.dry ? c : a), null), plural = (c) => (c.id === 'socks' ? 'are' : 'is');
+  $('answer').textContent = last ? `Dry by ${clock(last.dry)}` : 'All in';
+  const reason = on.length === WASH.length ? 'A steady south-westerly, and dry air from eleven.' : last && last.dry > 780 ? 'The breeze picks up after noon.' : 'The first dry air comes at eleven.';
+  $('why').textContent = !last ? 'Nothing on the line, so the showers at five can do what they like.'
+    : `${reason} The ${last.name.toLowerCase()} ${plural(last)} ${on.length > 1 ? 'last' : 'all that is left out'}${on.length > 2 ? `; the ${first.name.toLowerCase()} ${plural(first)} ready by ${clock(first.dry)}` : ''}. Have ${on.length > 1 ? 'it all' : 'it'} in by five, when the showers come.`;
+  for (const item of WASH) {
+    const wet = wetAt(item, hour), what = wet < .05 ? 'dry' : wet < .3 ? 'nearly dry' : wet < .75 ? 'damp' : 'wet';
+    item.row.children[1].textContent = item.state === 'basket' ? `In, ${what}` : item.state === 'grass' ? `On the grass, ${what}` : hour >= item.dry && what === 'dry' ? 'Dry now' : hour >= item.dry ? 'Rained on' : `Dry by ${clock(item.dry)}`;
+    const b = item.row.children[2]; b.textContent = item.state === 'basket' ? 'Hang out' : item.state === 'grass' ? 'Pick up' : 'Take in'; b.setAttribute('aria-label', `${b.textContent}: ${item.name.toLowerCase()}`);
+  }
+}
+for (const item of [...WASH].sort((a, b) => a.dry - b.dry)) {
+  const li = document.createElement('li'); li.append(item.name, document.createElement('span'), document.createElement('button')); li.prepend(document.createElement('b')); const b = li.firstChild; b.style.fontWeight = 400; b.textContent = item.name; b.nextSibling.remove();
+  li.lastChild.type = 'button'; li.lastChild.onclick = () => { (item.state === 'line' || item.state === 'hand' ? takeIn : hangOut)(item); move(); };
+  item.row = li; $('wash').append(li);
+}
+$('table').innerHTML = DAY.map(([h, air, damp, wd, , cloud, rain]) => `<tr data-hour="${h}"><th scope="row">${String(h).padStart(2, '0')}:00</th><td>${wd}</td><td>${Math.round(air)}</td><td>${damp}%</td><td>${rain > 1 ? 'showers' : rain ? 'a shower' : cloud > .7 ? 'grey' : cloud > .45 ? 'some cloud' : 'sun'}</td></tr>`).join('');
+
+/* The hour, as a peg on a line of its own. The line sags under it. */
+const rail = $('rail'), slider = $('hour');
+const drawRail = () => {
+  const W = rail.clientWidth || 1, t = (hour - OUT) / (END - OUT), X = t * W, sag = (x) => 14 + (x < X ? x / Math.max(X, 1) : (W - x) / Math.max(W - X, 1)) * 5, at = (m) => ((m - OUT) / (END - OUT)) * W;
+  const last = left().reduce((a, c) => Math.max(a, c.dry), 0), step = W < 560 ? 3 : 1;
+  let s = `<path d="M0 14L${X} 19L${W} 14" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+  s += `<path d="M${at(1000)} ${sag(at(1000)) + 9}H${at(1130)}" stroke="#a9c4c6" stroke-width="7" stroke-dasharray="1.5 5"/>`;
+  for (let h = 10; h <= 20; h++) { const x = at(h * 60); s += `<path d="M${x} ${sag(x) + 1}v6" stroke="currentColor" stroke-width="1.5"/>`; if ((h - 10) % step === 0 && (!last || Math.abs(x - at(last)) > 36)) s += `<text x="${Math.min(x, W - 10)}" y="55">${h}</text>`; }
+  if (last) s += `<path class="dry" d="M${at(last)} ${sag(at(last)) + 1}l5 10h-10z"/><text class="dry" x="${at(last)}" y="55">${clock(last)}</text>`;
+  s += `<g class="peg" transform="translate(${X} 19)"><path d="M-6.5-17q2.8-2 5.6 0l.3 13q-2 2.2.2 4.6l-.3 19q-3.4 1.6-4.4-1z" fill="#dcb67c"/><path d="M6.5-17q-2.8-2-5.6 0l-.3 13q2 2.2-.2 4.6l.3 19q3.4 1.6 4.4-1z" fill="#c69a5c"/><path d="M-6.8-5.5h13.6" stroke="#59605c" stroke-width="2"/></g>`;
+  rail.innerHTML = s;
+};
+const readOut = () => {
+  const w = weather(hour), from = ['south', 'south-west', 'west'][clamp(Math.round((w.from - 180) / 45), 0, 2)];
+  $('now').innerHTML = `<b>${clock(hour)}</b>${Math.round(w.air)} °C, ${from} wind ${Math.round(w.wind)} km/h${w.rain > .1 ? ', rain' : ''}`;
+  slider.setAttribute('aria-valuetext', `${clock(hour)}, ${left().map((c) => `${c.name.toLowerCase()} ${wetAt(c, hour) < .05 ? 'dry' : `${Math.round(wetAt(c, hour) * 100)}% damp`}`).join(', ')}`);
+  for (const tr of $('table').children) tr.toggleAttribute('data-now', +tr.dataset.hour === Math.floor(hour / 60));
+};
+
+/* ── Putting it together ── */
+let art = null, loop = null, hands = null, quality = 1;
+let rest = 0;
+const move = () => { // after any change: carry on, or, when stillness was asked for, show where it ends
+  if (!loop) return;
+  if (loop.paused && !loop.running) {
+    shown = hour; setHour(shown); drawRail(); clearTimeout(rest);
+    let k = 0; while (chores.length && ++k < 7) loop.settle(.4); // a carry is shown finished
+    loop.settle(k ? .5 : .1);
+    const slice = (n) => { if (!loop.paused) return; loop.settle(.1); if (n) rest = setTimeout(slice, 0, n - 1); };
+    rest = setTimeout(slice, 160, 9); // then let the cloth come to where this wind would hold it
+  } else loop.wake();
+};
+const clocked = { // the hour glides to where the slider is, and chores keep time with the world
+  dt: world.dt, get asleep() { return Math.abs(shown - hour) < .5 && !chores.length && Math.abs(panTo - pan) < .002; }, blend() {},
+  step() { doChores(); if (Math.abs(panTo - pan) >= .002) { pan += (panTo - pan) * .16; frame(cam.w, cam.h); } if (shown !== hour) { shown += (hour - shown) * .12; if (Math.abs(shown - hour) < .5) shown = hour; setHour(shown); } },
+};
+const layout = () => {
+  const r = canvas.getBoundingClientRect(); frame(r.width, r.height); world.colliders = [Sim.floor(0), TUB()];
+  for (const item of WASH) if (item.state === 'basket') for (const c of cloths(item)) c.colliders = funnel();
+  art?.layout(); drawRail(); world.wake(); if (loop) { if (loop.running) return; art.draw(0); }
+};
+const start = function* () {
+  STANDING ||= standing(); yield;
+  art = yield* renderer(canvas);
+  if (!art) { const c = canvas.cloneNode(false); if (canvas.getContext('2d')) art = plain(canvas); else { canvas.replaceWith(c); art = plain(c); } }
+};
+const S3 = [0, 0, 0];
+const pickAt = (x, y) => { const i = world.pick(x, y, { project, within: hands?.mark.on ? 48 : matchMedia('(pointer: coarse)').matches ? 34 : 24, only: (b) => b.kind === 'cloth' }); return i; };
+/** A pixel to a place: on the sheet of air the hand started in, easing toward the basket as it comes near it. */
+const place = (x, y, held) => {
+  const d = ray(x, y), e = cam.eye, h = held ? held.deep : 8;
+  project(basket.x, basket.h, basket.z, S3); const rim = S3[2], near = smooth(cam.w * .20 + 60, cam.w * .06 + 20, Math.hypot(x - S3[0], (y - S3[1]) * .6)), k = held ? mix(h - .85 * (held.out || 0), rim, near) : h; // once free it is carried in front of the rest
+  return [e[0] + d[0] * k, Math.max(.03, e[1] + d[1] * k), e[2] + d[2] * k];
+};
+const itemOf = (i) => WASH.find((c) => cloths(c).includes(world.bodyOf(i)));
+const connect = () => {
+  const ring = $('ring');
+  hands = Sim.grabbable(canvas, world, {
+    grab: { radius: .09, compliance: 1.5e-4 }, stride: 16, pick: (x, y) => { const i = pickAt(x, y); return i < 0 ? null : i; },
+    toSim: (x, y, held) => { if (held && held.deep === undefined) { const v = world.view, i = held.what * 3; held.deep = project(v[i], v[i + 1], v[i + 2], S3)[2]; } return place(x, y, held); },
+    onGrab(g) { const item = g.item = itemOf(g.what); stopChore(item); if (item.state === 'basket' || item.state === 'grass') put(item, 'hand'); for (const l of item.links) { l.force = 0; l.strength = 26 + item.water * 20; } canvas.style.cursor = 'grabbing'; loop.wake(); },
+    onMove(g) { if (!g.item.links.length) g.out = Math.min(1, (g.out || 0) + .07); loop.wake(); },
+    onDrop(g) {
+      const item = g.item; for (const l of item.links) l.strength = Infinity; canvas.style.cursor = '';
+      if (!item.links.length) {
+        const [x, y, z] = g.to, gap = Math.hypot(x - basket.x, z - basket.z);
+        if (gap < .75) { put(item, 'basket'); say(`${item.name} is in the basket.`); }
+        else if (y > 1.45 && Math.abs(x) < HALF) hangOut(item);
+        else { put(item, 'grass'); say(`${item.name} is on the grass.`); }
+      }
+      move();
+    },
+    onMark(m) { ring.style.transform = `translate(${m.x}px, ${m.y}px)`; ring.style.opacity = m.on ? 1 : 0; ring.toggleAttribute('data-held', m.held); if (m.on) loop?.wake(); },
+  });
+  hands.mark.x = cam.w * .5; hands.mark.y = cam.h * .52; hands.mark.set = true;
+};
+let swipe = null;
+canvas.addEventListener('pointerdown', (e) => { if (!hands?.held && cam.w / cam.h < .8) swipe = { id: e.pointerId, x: e.clientX, from: panTo }; });
+canvas.addEventListener('pointermove', (e) => { if (!swipe || swipe.id !== e.pointerId) return; if (hands.held) swipe = null; else { panTo = clamp(swipe.from - (e.clientX - swipe.x) / cam.w * 2.9, -1.15, 2.1); if (loop.paused) pan = panTo; frame(cam.w, cam.h); loop.wake(); } });
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { swipe = null; });
+slider.addEventListener('input', () => { hour = +slider.value; readOut(); tell(); drawRail(); move(); });
+$('still').addEventListener('click', () => { if (loop.paused) loop.resume(); else loop.pause(); label(); });
+const label = () => { $('still').textContent = loop.paused ? 'Let it blow' : 'Hold the wind'; };
+canvas.addEventListener('pointermove', (e) => { if (hands?.held || e.pointerType !== 'mouse') return; const b = canvas.getBoundingClientRect(); canvas.style.cursor = pickAt(e.clientX - b.left, e.clientY - b.top) < 0 ? '' : 'grab'; });
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); loop.pause(); label(); });
+canvas.addEventListener('webglcontextrestored', () => { const g = start(), on = () => { if (g.next().done) { art.scale = quality; loop.resume(); label(); } else setTimeout(on); }; on(); });
+
+const box = canvas.getBoundingClientRect(); frame(box.width, box.height);
+tell(); readOut(); drawRail();
+// words first; then the washing, a slice at a time
+const jobs = [...pieces.map((p) => { let g; return () => !(g ||= paintPiece(p)).next().done; }), ...Array.from({ length: 40 }, () => () => { for (let k = 0; k < 6; k++) world.step(); }), ((g) => () => !(g ||= start()).next().done)(null), () => {
+  loop = Sim.play([world, clocked], (t) => art.draw(t), { el: canvas, autoplay: !!art.gl, onQuality: (q) => { art.scale = quality = q; } });
+  canvas.dataset.ready = ''; label(); connect(); layout(); window.__line = { basket, world, loop, WASH, wind, takeIn, hangOut, art: () => art, setHour: (m) => { slider.value = m; slider.dispatchEvent(new Event('input')); }, project };
+  new ResizeObserver(layout).observe(canvas);
+}];
+const next = () => { const end = performance.now() + 12; while (jobs.length && performance.now() < end) if (jobs[0]() === true) break; else jobs.shift(); if (jobs.length) setTimeout(next); };
+requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(next)));
+</script>
+</body>
+</html>

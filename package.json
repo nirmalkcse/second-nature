@@ -99,6 +99,34 @@
       "types": "./types/transitions.d.ts",
       "default": "./skills/second-nature/assets/transitions.js"
     },
+    "./choreo": {
+      "types": "./types/choreo.d.ts",
+      "default": "./skills/second-nature/assets/choreo.js"
+    },
+    "./rig": {
+      "types": "./types/rig.d.ts",
+      "default": "./skills/second-nature/assets/rig.js"
+    },
+    "./stage": {
+      "types": "./types/stage.d.ts",
+      "default": "./skills/second-nature/assets/stage.js"
+    },
+    "./trace": {
+      "types": "./types/trace.d.ts",
+      "default": "./skills/second-nature/assets/trace.js"
+    },
+    "./simulate": {
+      "types": "./types/simulate.d.ts",
+      "default": "./skills/second-nature/assets/simulate.js"
+    },
+    "./lens": {
+      "types": "./types/lens.d.ts",
+      "default": "./skills/second-nature/assets/lens.js"
+    },
+    "./story": {
+      "types": "./types/story.d.ts",
+      "default": "./skills/second-nature/assets/story.js"
+    },
     "./craft.css": "./skills/second-nature/assets/craft.css",
     "./transitions.css": "./skills/second-nature/assets/transitions.css",
     "./tokens.css": "./skills/second-nature/assets/tokens.css",

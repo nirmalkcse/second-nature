@@ -55,7 +55,7 @@ export function findBrowser() {
   return null;
 }
 
-const TYPES = { '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.htm': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.txt': 'text/plain', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json' };
 export const VIEWS = Object.freeze([{ name: 'desk', width: 1440, height: 900 }, { name: 'phone', width: 390, height: 844 }]);
 const FLAGS = ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--mute-audio', '--disable-background-networking'];
 
@@ -102,10 +102,11 @@ export function cropPNG(file, width) {
 
 const fail = (message, code) => Object.assign(new Error(message), { code });
 
-/** Measure a file or an http(s) address at each view. With `heights` ({ desk: px, phone: px }) from an earlier measure, only takes the pictures. Rejects with code ENOBROWSER, ENOTARGET or EMEASURE. */
-export async function measure(target, { views = VIEWS, shots = null, screens = 1, heights = null, timeoutMs = 60_000 } = {}) {
-  const browser = findBrowser();
-  if (!browser) throw fail('No Chrome, Edge, Chromium or Brave found. Install one, or point SN_BROWSER at a browser.', 'ENOBROWSER');
+/**
+ * Serve a file's folder, or pass an http(s) address through, on a local port. `extra(req, res, path)` may answer first.
+ * Returns { base, path, remote, close() }.
+ */
+export async function serve(target, extra = async () => false) {
   const remote = /^https?:\/\//i.test(target);
   let origin = null, dir = null, path;
   if (remote) { const u = new URL(target); origin = u.origin; path = u.pathname + u.search; } else {
@@ -113,12 +114,9 @@ export async function measure(target, { views = VIEWS, shots = null, screens = 1
     if (!existsSync(file) || !statSync(file).isFile()) throw fail(`No such file: ${target}`, 'ENOTARGET');
     dir = dirname(file); path = `/${encodeURIComponent(basename(file))}`;
   }
-  let finish; const done = new Promise((r) => { finish = r; });
   const server = createServer(async (req, res) => {
     try {
-      if (req.url === '/__sn/run') return res.writeHead(200, { 'content-type': 'text/html' }).end(harness(path, views));
-      if (req.url.startsWith('/__sn/frame')) { const q = new URL(req.url, 'http://x').searchParams; return res.writeHead(200, { 'content-type': 'text/html' }).end(frame(path, Number(q.get('w')), Number(q.get('h')), Number(q.get('y')) || 0)); }
-      if (req.url === '/__sn/done') { let body = ''; for await (const c of req) body += c; res.end('ok'); return finish(JSON.parse(body)); }
+      if (await extra(req, res, path)) return;
       if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
       if (origin) {
         const r = await fetch(origin + req.url, { headers: { accept: req.headers.accept || '*/*', 'user-agent': req.headers['user-agent'] || '' }, redirect: 'follow' });
@@ -130,7 +128,20 @@ export async function measure(target, { views = VIEWS, shots = null, screens = 1
     } catch (e) { if (!res.headersSent) res.writeHead(502); res.end(String(e.message)); }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${server.address().port}`;
+  return { base: `http://127.0.0.1:${server.address().port}`, path, remote, close() { server.closeAllConnections?.(); server.close(); } };
+}
+
+/** Measure a file or an http(s) address at each view. With `heights` ({ desk: px, phone: px }) from an earlier measure, only takes the pictures. Rejects with code ENOBROWSER, ENOTARGET or EMEASURE. */
+export async function measure(target, { views = VIEWS, shots = null, screens = 1, heights = null, timeoutMs = 60_000 } = {}) {
+  const browser = findBrowser();
+  if (!browser) throw fail('No Chrome, Edge, Chromium or Brave found. Install one, or point SN_BROWSER at a browser.', 'ENOBROWSER');
+  let finish; const done = new Promise((r) => { finish = r; });
+  const { base, path, remote, close } = await serve(target, async (req, res, at) => {
+    if (req.url === '/__sn/run') { res.writeHead(200, { 'content-type': 'text/html' }).end(harness(at, views)); return true; }
+    if (req.url.startsWith('/__sn/frame')) { const q = new URL(req.url, 'http://x').searchParams; res.writeHead(200, { 'content-type': 'text/html' }).end(frame(at, Number(q.get('w')), Number(q.get('h')), Number(q.get('y')) || 0)); return true; }
+    if (req.url === '/__sn/done') { let body = ''; for await (const c of req) body += c; res.end('ok'); finish(JSON.parse(body)); return true; }
+    return false;
+  });
   const profile = mkdtempSync(join(tmpdir(), 'sn-measure-'));
   let child; let timer;
   try {
@@ -163,8 +174,7 @@ export async function measure(target, { views = VIEWS, shots = null, screens = 1
   } finally {
     clearTimeout(timer);
     child?.kill();
-    server.closeAllConnections?.();
-    server.close();
+    close();
     for (let i = 0; i < 5; i++) { try { rmSync(profile, { recursive: true, force: true }); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
   }
 }

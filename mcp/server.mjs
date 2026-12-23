@@ -107,12 +107,12 @@ function readText(path) {
 
 // ------------------------------------------------------------------ running scripts
 
-function runScript(script, args) {
+function runScript(script, args, timeout = TIMEOUT_MS) {
   const file = join(SCRIPTS, script);
   if (!existsSync(file)) throw new ToolError(`Script ${script} is not installed with this copy of Second Nature.`);
   return new Promise((done) => {
     execFile(process.execPath, [file, ...args], {
-      cwd: process.cwd(), timeout: TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024, windowsHide: true, encoding: 'utf8',
+      cwd: process.cwd(), timeout, maxBuffer: 8 * 1024 * 1024, windowsHide: true, encoding: 'utf8',
     }, (error, stdout, stderr) => {
       const code = error ? (typeof error.code === 'number' ? error.code : null) : 0;
       const timedOut = Boolean(error && (error.killed || error.signal) && code === null);
@@ -373,10 +373,44 @@ export const SCRIPT_TOOLS = [
       pages: S.arr('HTML files relative to the project folder, or http://localhost addresses.', { type: 'string' }, { minItems: 1, maxItems: 6 }),
       reach: S.str('How strict to be about sameness (default ours).', { enum: ['finer', 'ours', 'memorable'] }),
       kind: S.str('A tool may be more conventional than a page; a poster has no controls to check.', { enum: ['page', 'tool', 'poster'] }),
+      film: S.bool('Also film each page: movement joins the measured floor. About half a minute more a page.'),
       json: S.bool('Return data instead of text.'),
     }, ['pages']),
-    args: (a) => [...localPages(need(a, 'pages')), ...(has(a, 'reach') ? ['--reach', a.reach] : []), ...(has(a, 'kind') ? ['--kind', a.kind] : []), ...(a.json ? ['--json'] : [])],
+    args: (a) => [...localPages(need(a, 'pages')), ...(has(a, 'reach') ? ['--reach', a.reach] : []), ...(has(a, 'kind') ? ['--kind', a.kind] : []), ...(a.film ? ['--film'] : []), ...(a.json ? ['--json'] : [])],
+    slow: (a) => (a.film ? 90_000 * a.pages.length : 20_000 * a.pages.length),
     okCodes: { 1: 'Nothing got through; the reasons are listed.' },
+  },
+  {
+    name: 'motion', title: 'Choose how it moves', script: 'motion.mjs',
+    description: '144 pieces of motion and 50 kinds of work. find by place, material or action; for: the lead, support, tempo and budget for a kind of work; deal: a set to try with a less expected lead; show one; ease: a CSS linear() curve from overshoot and anticipation; list. Runs scripts/motion.mjs.',
+    inputSchema: S.obj({
+      action: S.str('What to do.', { enum: ['find', 'for', 'deal', 'show', 'ease', 'list'] }),
+      input: S.str('Words, a kind of work, or a piece id.'),
+      cost: S.str('find: no more than one level of cost.', { enum: ['low', 'medium', 'high'] }),
+      subject: S.str('deal: what it is for, with one true detail.'),
+      seed: S.int('deal: another set for the same subject.', { minimum: 1 }),
+      ms: S.int('ease: time to arrive.', { minimum: 80, maximum: 6000 }),
+      overshoot: S.int('ease: percent past the end.', { minimum: 0, maximum: 40 }),
+      anticipate: S.int('ease: percent drawn back first.', { minimum: 0, maximum: 30 }),
+      json: S.bool('Return data instead of text.'),
+    }, ['action']),
+    args: (a) => [need(a, 'action'), ...(has(a, 'input') ? [noFlag(a.input, 'input')] : []), ...['cost', 'subject', 'seed', 'ms', 'overshoot', 'anticipate'].flatMap((k) => (has(a, k) ? [`--${k}`, String(noFlag(a[k], k))] : [])), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Nothing fits.' },
+  },
+  {
+    name: 'film', title: 'Does it move well?', script: 'film.mjs',
+    description: 'Film a page in a browser on this machine: late frames while scrolling and under the pointer, script time, movement that never rests, what remains for people who asked for less motion, and usual habits. A file in the project folder, or a page served from this machine. Runs scripts/film.mjs.',
+    inputSchema: S.obj({ page: S.str('An HTML file relative to the project folder, or an http://localhost address.'), press: S.str('A selector to press and film.'), phone: S.bool('At phone size, with touch.'), json: S.bool('Return data instead of text.') }, ['page']),
+    args: (a) => [...localPages([need(a, 'page')]), ...(has(a, 'press') ? ['--press', noFlag(a.press, 'press')] : []), ...(a.phone ? ['--phone'] : []), ...(a.json ? ['--json'] : [])],
+    slow: () => 100_000,
+    okCodes: { 1: 'Something must be fixed; it is listed.' },
+  },
+  {
+    name: 'mesh', title: 'Is this model ready to ship?', script: 'mesh.mjs',
+    description: 'Check a GLB or glTF in the project folder: triangles, draw calls, texture memory, real size, missing normals or UVs, stretched and mirrored seams, against a budget for its use. Runs scripts/mesh.mjs.',
+    inputSchema: S.obj({ model: S.str('A .glb or .gltf file relative to the project folder.'), for: S.str('Which budget it has to meet (default product).', { enum: ['hero', 'product', 'small', 'many'] }), json: S.bool('Return data instead of text.') }, ['model']),
+    args: (a) => [confine(process.cwd(), need(a, 'model'), 'model'), ...(has(a, 'for') ? ['--for', a.for] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'It must be fixed first; the reasons are listed.' },
   },
   {
     name: 'distinct', title: 'How typical is this page?', script: 'distinct.mjs',
@@ -492,8 +526,9 @@ async function callTool(name, args = {}) {
   try {
     if (tool.run) return { content: [{ type: 'text', text: tool.run(args) }], isError: false };
     const argv = tool.args(args);
-    const r = await runScript(tool.script, argv);
-    if (r.timedOut) return { content: [{ type: 'text', text: `${tool.script} did not finish within ${TIMEOUT_MS / 1000} s.` }], isError: true };
+    const limit = Math.max(TIMEOUT_MS, tool.slow?.(args) ?? 0); // filming takes as long as it takes to watch
+    const r = await runScript(tool.script, argv, limit);
+    if (r.timedOut) return { content: [{ type: 'text', text: `${tool.script} did not finish within ${limit / 1000} s.` }], isError: true };
     const out = [r.stdout.trimEnd(), r.stderr.trim() && `stderr:\n${r.stderr.trim()}`].filter(Boolean).join('\n\n');
     if (r.code === 0) return { content: [{ type: 'text', text: out || '(no output)' }], isError: false };
     const verdict = tool.okCodes?.[r.code];

@@ -1,6 +1,6 @@
 ---
 name: second-nature
-description: "Design, redesign, build and review anything visual, and refuse to show weak work: interfaces on any stack, identity, posters, print, packaging, decks, social, ads, email, illustration and motion. Asks a few questions, deals concepts that differ in kind, builds with checked colour, type, components and physics-based motion, then measures and blind-judges the result so that nothing generic gets through. Use when someone asks to design, build, restyle, redesign, animate, critique or fix a screen, a site, a flow, a deck, a poster, a logo, a brand, a palette or a typeface choice; says premium, polished, minimal, unique, Apple-like or on-brand; or says something looks cheap, generic, templated, cluttered, janky or AI-made. Also use when a visual result is requested with no quality bar stated. Do not use for backend code, data pipelines, infrastructure or plain prose with nothing to lay out."
+description: "Design, redesign, build and review anything visual, and refuse to show weak work: interfaces on any stack, identity, posters, print, packaging, decks, social, ads, email, illustration, motion and 3D. Asks a few questions, deals concepts that differ in kind, builds with checked colour, type, components and physics-based motion, then measures and blind-judges the result so that nothing generic gets through. Use when someone asks to design, build, restyle, redesign, animate, critique or fix a screen, a site, a flow, a deck, a poster, a logo, a brand, a palette or a typeface choice; says premium, polished, minimal, unique, Apple-like or on-brand; or says something looks cheap, generic, templated, cluttered, janky or AI-made. Also use when a visual result is requested with no quality bar stated. Do not use for backend code, data pipelines, infrastructure or plain prose with nothing to lay out."
 ---
 
 # Second Nature
@@ -37,8 +37,8 @@ Decide this first. It decides how much of the skill you use.
 2. **Name the typical version**: `concept.mjs typical page`. Replace 3, 6 or 9 of its twelve choices, by the reach agreed.
 3. **Deal** three concepts that share nothing: `concept.mjs deal page --subject "…"`. For the one memorable idea, take the unlikely: `node scripts/widen.mjs ask concept --subject "…"`, then `draw`.
 4. **Sketch** three first views with real words. Show them on one board; let the person choose by looking.
-5. **Build** the chosen one, with one or two components recast: `concept.mjs recast hero`. Colours: `node scripts/palettes.mjs find …`. Faces: `node scripts/type.mjs pair …`.
-6. **Gate it**: `node scripts/gate.mjs page.html --reach ours --blind judging`. Measured faults and too much sameness stop it. Someone who did not make it judges the rest, blind. Fix at most three rounds, or drop it.
+5. **Build** the chosen one, with one or two components recast: `concept.mjs recast hero`. Colours: `node scripts/palettes.mjs find …`. Faces: `node scripts/type.mjs pair …`. How it moves: `node scripts/motion.mjs deal <kind of work> --subject "…"`: one lead, and the rest still.
+6. **Gate it**: `node scripts/gate.mjs page.html --reach ours --blind judging`, with `--film` when it moves. Measured faults and too much sameness stop it. Someone who did not make it judges the rest, blind. Fix at most three rounds, or drop it.
 7. **Show only what got through**, and say in one line what was dropped and why.
 8. **Lock and learn**: `lock.mjs write page.html`, `proof.mjs before after` for a redesign, `learn.mjs note corrected "…"` for what they say.
 
@@ -88,7 +88,14 @@ Reading everything is the expensive mistake. In testing, agents that opened a do
 | The words | [writing.md](references/writing.md) |
 | Checking that everyone can use it | [accessibility.md](references/accessibility.md); other languages and scripts: [internationalization.md](references/internationalization.md) |
 | Ethics, privacy, sustainability, children, older people, cultures | The file in [responsibility/](references/INDEX.md) for it |
-| A scroll-told page, 3D, a product film | [immersion.md](references/immersion.md) · [video.md](references/video.md) |
+| How it should move | `scripts/motion.mjs for <kind of work>` · [use-cases](references/motion/use-cases.md) · [inventory](references/motion/inventory.md): 144 pieces · [typical](references/motion/typical.md): what to avoid |
+| Animation craft: timing, arcs, follow-through, stop motion, rotoscope | [animation](references/motion/animation.md) · [stop-motion](references/motion/stop-motion.md) · `assets/choreo.js` |
+| Characters: rigs, IK, blend shapes, retargeting | [characters](references/motion/characters.md) · `assets/rig.js` |
+| 3D: form, materials, light, lenses, ray tracing | [form](references/motion/form.md) · [light](references/motion/light.md) · `assets/stage.js` · `assets/trace.js` · `scripts/mesh.mjs` |
+| Cloth, water, piles, flocks | [simulation](references/motion/simulation.md) · `assets/simulate.js` |
+| Picture effects, shaders, transitions between pictures | [effects](references/motion/effects.md) · `assets/lens.js` |
+| A scroll-told page, cuts and segues, a product film | [scroll-stories](references/motion/scroll-stories.md) · [film](references/motion/film.md) · `assets/story.js` · [immersion.md](references/immersion.md) · [video.md](references/video.md) |
+| three.js, GSAP, Motion, Rive, native; making it smooth | [stacks](references/motion/stacks.md) · [smoothness](references/motion/smoothness.md) · `templates/motion/` · `scripts/film.mjs` |
 | A design system, tokens, a Figma file, a particular stack | [systems.md](references/systems.md) · [figma.md](references/figma.md) · [stacks.md](references/stacks.md); `scripts/tokens.mjs`, `scripts/figma-audit.mjs` |
 | Research, testing, numbers, leading a team, handing work over | [methods](references/methods.md) · [quantitative-ux](references/quantitative-ux.md) · [leadership](references/leadership.md) · [briefs-handoff](references/briefs-handoff.md) |
 | Justifying a decision with research | One entry from [principles/INDEX.md](references/principles/INDEX.md): 568 named effects, each graded |
@@ -235,6 +242,8 @@ Use these before writing your own. Every file, script and function signature: [t
 | Things people touch: springs, drags, dials, carousels | `assets/physics.js` · `tactile.js` · `fidget.js` · `craft.js` · `feedback.js` |
 | Dates, long lists | `assets/calendar.js` · `scroll.js` |
 | Shapes and corners | `assets/shapes.js` · `squircle.js` |
+| Movement: choosing it, making it, proving it | `scripts/motion.mjs` · `choreo.js` · `rig.js` · `simulate.js` · `lens.js` · `story.js` · `scripts/film.mjs` |
+| 3D without a library; a model before it ships | `assets/stage.js` · `trace.js` · `scripts/mesh.mjs` |
 | Exact sizes for any format; files to start from | `scripts/format.mjs "a4 poster"` · `templates/` |
 | Checking and fixing code | `scripts/audit.mjs` · `scripts/improve.mjs --diff` · `scripts/figma-audit.mjs` |
 | Another platform | `scripts/tokens.mjs` · `scripts/spring.mjs` · `assets/SecondNature.swift` |

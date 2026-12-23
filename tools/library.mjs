@@ -49,6 +49,7 @@ export const PARTS = [
   ['Interaction craft', ['microinteractions', 'scrolling', 'delight', 'sensory', 'immersion', 'motion-recipes', 'performance-recipes']],
   ['Structure: flows, navigation and words', ['flows', 'navigation', 'disclosure', 'guidance', 'writing', 'ai-interfaces']],
   ['Components', ['components', 'components/inventory', 'components/actions', 'components/selection', 'components/dates-times', 'components/forms', 'components/navigation', 'components/overlays', 'components/data', 'components/feedback', 'components/content']],
+  ['Motion and 3D', ['motion/use-cases', 'motion/inventory', 'motion/typical', 'motion/animation', 'motion/stop-motion', 'motion/characters', 'motion/form', 'motion/light', 'motion/simulation', 'motion/effects', 'motion/scroll-stories', 'motion/film', 'motion/stacks', 'motion/smoothness']],
   ['Media: designing anything', ['media/print-production', 'media/stationery-occasions', 'media/editorial', 'media/posters-outdoor', 'media/packaging', 'media/environmental', 'media/presentations', 'media/documents', 'media/social', 'media/advertising-email', 'media/photography', 'media/illustration', 'media/motion-graphics', 'media/brand-guidelines', 'media/premium-brands']],
   ['Screens', ['screens/marketing', 'screens/product', 'screens/commerce']],
   ['Platforms', ['platforms/web', 'platforms/apple', 'platforms/cross-platform', 'platforms/games-consoles-os', 'platforms/emerging']],

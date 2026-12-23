@@ -473,11 +473,29 @@ export function measurePage(target: string, options?: { views?: { name: string; 
 export function distinct(target: string, options?: Record<string, any>): Promise<{ score: number; band: string; found: { id: string; what: string; ask: string; weight: number }[]; [field: string]: any }>;
 export interface GateResult { target: string; status: 'through' | 'needs eyes' | 'stopped'; door: 'floor' | 'sameness' | 'judgement' | null; sameness: number; limit: number; round: number; checks: { id: string; ok: boolean; stop: boolean; said: string }[]; found: Record<string, any>[]; judged?: { ok: boolean; mean: number; weakest: { id: string; score: number; because: string } } }
 /** Doors one and two for each page; with `blind`, also a folder of numbered screenshots for a judge. */
-export function gate(targets: string[], options?: { reach?: Reach; kind?: 'page' | 'tool' | 'poster'; blind?: string | null }): Promise<{ reach: Reach; kind: string; limit: number; results: GateResult[]; blind?: string; key?: string }>;
+export function gate(targets: string[], options?: { reach?: Reach; kind?: 'page' | 'tool' | 'poster'; blind?: string | null; film?: boolean; press?: string | null }): Promise<{ reach: Reach; kind: string; limit: number; results: GateResult[]; blind?: string; key?: string }>;
 /** Door three: a judge's answers against the key gate() wrote. `void` says why a judge was set aside. */
 export function settle(verdicts: Record<string, Record<string, { because: string; score: number }>>, key: Record<string, any>): { results: GateResult[]; void?: string; control?: number; [field: string]: any };
 /** What changed between two versions of a page, measured. With `out`, writes a page showing both. */
 export function proof(before: string, after: string, options?: { out?: string | null; title?: string }): Promise<{ rows: { group: string; name: string; before: number; after: number; unit: string; better: boolean | null }[]; better: number; worse: number; note: string; out: string | null; [field: string]: any }>;
+export interface Check { id: string; ok: boolean; stop: boolean; said: string }
+export interface Take { ms: number; beats: number[]; calls: number; script: number; draws: number; triangles: number }
+/** Films a page in an installed browser: frames while scrolling, under the pointer and after a press, whether it rests, and what it shows people who asked for less motion. `out` saves a strip of frames. */
+export function film(target: string, options?: { press?: string | null; phone?: boolean; out?: string | null; seconds?: number; timeoutMs?: number }): Promise<{ ok: boolean; checks: Check[]; found: { id: string; weight: number; what: string; ask: string }[]; typical: number; scroll?: Take; pointer?: Take; press?: Take; strip?: string; [field: string]: any }>;
+export interface MotionPiece { id: string; family: string; name: string; seen: string; from: string; how: string; ours: string | null; cost: 'low' | 'medium' | 'high'; fits: string[]; still: string }
+export interface MotionCase { id: string; name: string; words: string[]; lead: string; support: string[]; tempo: string; never: string; budget: string }
+/** Choosing how something moves: pieces, kinds of work, a dealt set, and a curve from what it should feel like. */
+export const motion: {
+  pieces: MotionPiece[]; cases: MotionCase[]; families: { id: string; name: string; say: string }[];
+  find(words: string, options?: { cost?: 'low' | 'medium' | 'high' | null; family?: string | null; limit?: number }): MotionPiece[];
+  for(words: string): MotionCase | null;
+  /** A lead that is not the expected one, a handoff, something to handle and a way to wait. Same subject and seed, same set. */
+  deal(kind: string, options?: { subject?: string; seed?: number }): { kind: string; name: string; subject: string; lead: MotionPiece; handoff: MotionPiece; touch: MotionPiece; wait: MotionPiece; tempo: string; never: string; budget: string; usual: MotionPiece };
+  /** `overshoot` and `anticipate` in percent. `ms` in the result is the whole curve, settling included. */
+  ease(options?: { ms?: number; overshoot?: number; anticipate?: number }): { css: string; ms: number; overshoot: number; peakAt: number };
+};
+/** A GLB or glTF file, measured and checked against a budget (default product). */
+export function mesh(file: string, use?: 'hero' | 'product' | 'small' | 'many'): { ok: boolean; facts: Record<string, any>; checks: Check[] };
 /** The palette library and the tools that make any palette usable. */
 export const palettes: {
   find(options?: { words?: string; theme?: string; mode?: 'light' | 'dark'; near?: string; count?: number }): Palette[];
