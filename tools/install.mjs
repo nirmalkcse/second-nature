@@ -34,7 +34,8 @@ import { join, resolve, relative, dirname, sep } from 'node:path';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SN_TOKEN = '<second-nature>';
 const TARGETS = ['codex', 'gemini', 'cursor', 'copilot', 'opencode'];
-const COMMANDS = ['audit', 'critique', 'direction', 'effort', 'flow', 'palette'];
+/** The commands that were built, read from the folder: a list written by hand here once forgot the seventh. */
+const COMMANDS = (() => { try { return readdirSync(join(ROOT, 'dist', 'skills')).filter((n) => existsSync(join(ROOT, 'dist', 'skills', n, 'SKILL.md'))).sort(); } catch { return []; } })();
 const SKIP_IN_SKILL = new Set(['evals']); // test material, not needed by an installed skill
 
 const fwd = (p) => p.split(sep).join('/');

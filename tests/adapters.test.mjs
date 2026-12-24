@@ -173,6 +173,7 @@ test('install: a dry run writes nothing; --yes copies and fills in the skill pat
   for (const f of userFiles.filter((x) => /[\\/](agents|commands)[\\/]/.test(x) && !/skills/.test(x))) {
     assert.ok(!readFileSync(f, 'utf8').includes(SN_TOKEN), `${f} still has ${SN_TOKEN}`);
   }
+  for (const c of readdirSync(join(ROOT, 'dist', 'skills'))) assert.ok(existsSync(join(tmp, 'h', '.agents', 'skills', c, 'SKILL.md')), `the command ${c} is installed`);
   for (const f of ['.agents/skills/second-nature/SKILL.md', '.agents/skills/critique/SKILL.md', '.codex/agents/visual_critic.toml', '.gemini/agents/visual-critic.md',
     '.gemini/commands/second-nature/audit.toml', '.cursor/agents/visual-critic.md', '.copilot/agents/visual-critic.agent.md', '.config/opencode/agents/visual-critic.md']) {
     assert.ok(existsSync(join(tmp, 'h', f)), f);

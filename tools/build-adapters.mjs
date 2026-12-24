@@ -157,7 +157,7 @@ Second Nature is a design skill: interfaces on any platform, plus visual identit
 - Before designing, building or reviewing anything visual, activate the \`second-nature\` skill (or call the MCP tool \`skill_instructions\`). It is the way of working: one command to start, look and repair, and a blind judge before anything is shown.
 - For depth on one topic, call \`library_index\`, then \`library_read\` with one file. Read only what the task needs.
 - Measure instead of guessing: \`palette\` and \`contrast\` for colour, \`tokens\` for design tokens, \`spring\` for motion, \`effort\` for task cost, \`direction\` for an aesthetic starting point, \`audit\` for code, \`mark\` for logos and icons.
-- Commands: \`/second-nature:audit\`, \`:critique\`, \`:direction\`, \`:effort\`, \`:flow\`, \`:palette\`.
+- Commands: ${Object.keys(cmds.commands).sort().map((c, i) => `\`${i ? '' : '/second-nature'}:${c}\``).join(', ')}.
 - Reviewers (sub-agents, read-only): ${ag.agents.map((a) => `\`@${a.name}\``).join(', ')}.
 
 Match the effort to the request: a one-line fix needs one rule, not a redesign. Keep the project's own brand and conventions; apply the rules inside them.
