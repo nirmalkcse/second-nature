@@ -216,6 +216,7 @@ export const RULES = [
         const need = large ? 3 : 4.5;
         const ratio = contrast(fg.hex, bg.hex);
         if (ratio >= need) continue;
+        if (assumed && ratio < 2) continue; // words that would vanish on the page were made for something darker or lighter than the page: only a browser can tell (sn gate)
         const what = `${short(fgDecl.value)} on ${bg.text ?? bg.hex}${assumed ? ' (the page background; this text may sit on another surface)' : ''}`;
         const message = `${block.selector || 'inline style'}: ${what} measures ${fmt(ratio)}, needs ${need}:1${large ? ' (large text)' : ''}`;
         const fgHere = block.decls.includes(fgDecl) && fgDecl.editable && !fgR.viaVar && !translucent;

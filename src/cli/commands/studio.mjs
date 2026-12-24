@@ -1,5 +1,5 @@
 /**
- * sn start · pack · look · fix · judge · run · states · chains · measure · rights · logo · motion · film · mesh · concept · widen · gate · distinct · proof · lock · learn · palettes · type · page · typecheck
+ * sn start · pack · look · fix · judge · run · next · try · states · chains · measure · rights · logo · motion · film · mesh · concept · widen · gate · distinct · proof · lock · learn · palettes · type · page · typecheck
  *
  * Each runs its script in skills/second-nature/scripts with the options the registry lists, so the
  * command and `node scripts/…` never disagree. --json asks the script for JSON and wraps it.

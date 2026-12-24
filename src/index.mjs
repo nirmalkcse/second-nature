@@ -50,6 +50,8 @@ import * as repairScript from '../skills/second-nature/scripts/repair.mjs';
 import * as packScript from '../skills/second-nature/scripts/pack.mjs';
 import * as judgeScript from '../skills/second-nature/scripts/judge.mjs';
 import * as measureScript from '../skills/second-nature/scripts/measure.mjs';
+import * as nextScript from '../skills/second-nature/scripts/next.mjs';
+import { attempt as tryPage } from '../skills/second-nature/scripts/try.mjs';
 import * as statesScript from '../skills/second-nature/scripts/states.mjs';
 import * as chainsScript from '../skills/second-nature/scripts/chains.mjs';
 import * as rightsScript from '../skills/second-nature/scripts/rights.mjs';
@@ -66,6 +68,10 @@ export const repairs = Object.freeze({ list: repairScript.list, get: repairScrip
 export const judgement = Object.freeze({ levels: judgeScript.LEVELS, faults: judgeScript.FAULTS, level: judgeScript.level, fit: judgeScript.fit, prepare: judgeScript.prepare, settle: judgeScript.settle, ballot: judgeScript.ballot });
 /** Did it work? Shares, differences, preferences and times with their widths, and how many people to ask. */
 export const measure = Object.freeze({ plan: measureScript.plan, share: measureScript.share, versus: measureScript.versus, prefer: measureScript.prefer, times: measureScript.times, sus: measureScript.sus, need: measureScript.need });
+/** Use a page: every control, state and width, the keyboard, a server that does not answer. Only files and addresses of this machine. */
+export const attempt = (target, options) => tryPage(target, options);
+/** The one thing to do now, and whether the last change made it better. Keeps versions in .second-nature/next. */
+export const nextStep = (target, options) => nextScript.next(target, options);
 /** A flow as data: what is wrong with it, the walks that test it, a table, a diagram and a page of its states. Run it with 'second-nature-design/machine'. */
 export const flows = Object.freeze({ check: statesScript.check, paths: statesScript.paths, gaps: statesScript.gaps, draw: statesScript.draw, sheet: statesScript.sheet, kinds: statesScript.kinds, kind: (id) => JSON.parse(statesScript.kind(id)), rules: statesScript.RULES });
 /** A large application in parts: a plan to start from, its faults and its gain, where it stands, and a brief for each part. */

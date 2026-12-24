@@ -118,10 +118,10 @@ function reach(file) {
 export async function serve(target, extra = async () => false) {
   const remote = /^https?:\/\//i.test(target);
   let origin = null, dir = null, path, root, above;
-  if (remote) { const u = new URL(target); origin = u.origin; path = u.pathname + u.search; } else {
-    const file = resolve(target);
+  if (remote) { const u = new URL(target); origin = u.origin; path = u.pathname + u.search + u.hash; } else {
+    const hash = !existsSync(resolve(target)) && /#[^/\\]*$/.exec(target)?.[0], file = resolve(hash ? target.slice(0, -hash.length) : target); // page.html#settings
     if (!existsSync(file) || !statSync(file).isFile()) throw fail(`No such file: ${target}`, 'ENOTARGET');
-    dir = dirname(file); ({ root, above } = reach(file)); path = `/${relative(root, file).split(sep).map(encodeURIComponent).join('/')}`;
+    dir = dirname(file); ({ root, above } = reach(file)); path = `/${relative(root, file).split(sep).map(encodeURIComponent).join('/')}${hash || ''}`;
   }
   const server = createServer(async (req, res) => {
     try {

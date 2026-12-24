@@ -132,6 +132,10 @@
       "types": "./types/lens.d.ts",
       "default": "./skills/second-nature/assets/lens.js"
     },
+    "./fill": {
+      "types": "./types/fill.d.ts",
+      "default": "./skills/second-nature/assets/fill.js"
+    },
     "./machine": {
       "types": "./types/machine.d.ts",
       "default": "./skills/second-nature/assets/machine.js"

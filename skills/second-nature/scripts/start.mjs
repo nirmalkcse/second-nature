@@ -2,25 +2,29 @@
 /**
  * second-nature · start.mjs
  *
- * Where to begin. Give it the request in the words it came in; it says what kind of work this is, how far it may go,
- * the exact size, what this project has already decided, and the one card to work from. About 700 tokens instead of a
- * reading list, so that the effort goes into the design.
+ * Where to begin. Give it the request in the words it came in, however short. It looks into the folder, says what kind of work this
+ * is and how far it may go, what people want from this trade and what its pages usually look like, what may be assumed, the one
+ * question worth asking, and the steps in order. About 800 tokens instead of a reading list.
  *
  *   node start.mjs "a flex banner, 10 by 4 feet, for a school science fair"
+ *   node start.mjs "make this look better" --dir ./shop                  it reads the pages there and says which kind they are
  *   node start.mjs "make the checkout calmer" --dir ./shop
  *   node start.mjs "logo, menu and website for a dosa counter"         several pieces, in the order to make them
  *   --as <card>     you know better which card it is       --dir <folder>  the project (default: here)       --json   data
  *
  * Lanes: "fit in" is a change to something that has a look already, and good means nobody notices.
  * "Stand out" is a piece with a face of its own, and good means nobody takes it for somebody else's.
+ * "Renew" is "make this better": the words, the data and what works stay, the look may change as far as it needs.
  *
  * It matches words, it does not understand them. On 100 requests written by somebody who had not seen its words it named the
  * right card for 67 of 92, was sure and wrong for 3, and saw all 8 that nobody could place. Unsure, it offers a short choice.
  *
- * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, start, text. Importing runs nothing.
+ * What it knows of a trade is judgement (assets/trades.json); a project may put its own in .second-nature/trades.json.
+ *
+ * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, survey, start, text. Importing runs nothing.
  */
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { questions } from './concept.mjs';
 import { load as formats, search } from './format.mjs';
@@ -121,36 +125,79 @@ export function known({ dir = '.' } = {}) {
   return out;
 }
 
+/* ── What nobody told us ───────────────────────────────────────────────── */
+
+let ours = null;
+/** What people want from this trade, its usual look, where a true thing hides, and the one question. Null when nobody has written the trade down. */
+export function trade(task, { dir = '.' } = {}) {
+  const line = plain(task), get = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')).trades || []; } catch { return []; } }; ours ||= get(fileURLToPath(new URL('../assets/trades.json', import.meta.url)));
+  let best = null; for (const t of [...get(join(resolve(dir), '.second-nature', 'trades.json')), ...ours]) for (const w of t.words || []) { const x = plain(w).trim(), at = [x, `${x}s`, `${x}es`].map((f) => line.indexOf(` ${f} `)).filter((i) => i >= 0)[0]; if (at === undefined) continue; const long = x.length; if (!best || long > best.long) best = { t: { ...t, called: x }, long }; }
+  return best?.t || null;
+}
+
+const SKIP = /^(node_modules|\.git|dist|build|out|coverage|vendor|\..*)$/, PAGE = /\.(html?|jsx|tsx|vue|svelte|astro)$/i;
+/** The pages that are there already: { pages: [{ file, title, card }], stack }. Reads at most 40 files, three folders deep. */
+export function survey(dir = '.') {
+  const root = resolve(dir), pages = []; let stack = null; const at = (p) => relative(root, p).split(sep).join('/'); let looked = 0;
+  const walk = (d, deep) => { let names = []; try { names = readdirSync(d).sort(); } catch { return; } for (const n of names) { if (SKIP.test(n) || looked >= 40) continue; const p = join(d, n); let s; try { s = statSync(p); } catch { continue; } if (s.isDirectory()) { if (deep < 3) walk(p, deep + 1); } else if (PAGE.test(n) && s.size < 2e6 && !/\.(test|spec|stories)\./.test(n)) { looked++; const t = readFileSync(p, 'utf8'); pages.push({ file: at(p), ...kindOf(t) }); } } };
+  if (existsSync(root) && statSync(root).isDirectory()) walk(root, 0);
+  try { const d = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')); const all = { ...d.dependencies, ...d.devDependencies }; stack = ['next', 'nuxt', 'astro', '@sveltejs/kit', '@angular/core', 'react-native', 'react', 'vue', 'svelte', 'solid-js'].find((x) => all[x]) || null; if (all.tailwindcss) stack = [stack, 'tailwindcss'].filter(Boolean).join(' with '); } catch { /* no package.json */ }
+  pages.sort((a, b) => /(^|\/)index\./.test(b.file) - /(^|\/)index\./.test(a.file) || a.file.split('/').length - b.file.split('/').length || b.weight - a.weight); return { pages, stack };
+}
+function kindOf(t) {
+  const n = (re) => (t.match(re) || []).length, title = (/<title[^>]*>([^<]{1,80})/i.exec(t)?.[1] || /<h1[^>]*>([^<]{1,80})/i.exec(t)?.[1] || '').trim(), rows = n(/<(table|thead)\b/gi) * 4 + n(/<tr\b/gi), fields = n(/<(input|select|textarea)\b/gi), prices = n(/[$€£₹]\s?\d/g), text = t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
+  const says = `${title} ${/<h1[^>]*>([\s\S]{0,120}?)<\/h1>/i.exec(t)?.[1] || ''}`.toLowerCase(), work = /\b(dashboard|admin|orders|users|settings|inventory|stock|tickets|reports|customers|console|analytics)\b/.test(says) || /\b(sidebar|dashboard|admin)\b/i.test(t.slice(0, 6000));
+  const card = rows >= 4 || (work && fields + rows > 1) || work ? 'saas' : /add to (cart|basket|bag)|checkout/i.test(t) ? 'shop' : fields >= 4 && text < 3000 ? 'saas' : 'website'; return { title, card, form: fields >= 4 && rows < 4, weight: t.length };
+}
+
+/** "Better", "nicer", "this is ugly": a wish about the look of something that is there, naming no part of it. */
+const BETTER = /\b(better|nicer|prettier|improve|beautif\w+|ugly|awful|horrible|terrible|hideous|boring|bland|cheap|dated|outdated|old fashioned|moderni[sz]e|modern|professional|polish(?:ed)?|refresh|restyle|make ?over|clean(?:er)?(?: up)?|looks? (?:bad|off|wrong|amateurish))\b/;
+/** Work that is a page and lives in a browser: these are tried out, not only looked at. */
+const LIVE = { website: 'page', shop: 'page', app: 'app', saas: 'tool', system: 'tool', assistant: 'tool', desktop: 'tool', plugin: 'tool' };
+const FRESH = /\b(new|create|build|need|want|make (?:me|us)|design (?:a|an|me|us)|start)\b/;
+
 export function start(task, { dir = '.', as = null } = {}) {
-  const r = route(task, { dir, as }), packs = load({ dir }), p = r.lead ? packs.get(r.lead) : null, has = known({ dir });
-  const size = sizeIn(task, p?.kind === 'medium' ? r.because : []), kind = p && ASK[p.id];
-  const ask = p && r.lane === 'out' && kind ? questions(kind, { redesign: /\bre ?(design|brand|do|fresh)/.test(task.toLowerCase()) }).round1.slice(0, 4).map((q) => ({ ask: q.ask, else: q.ifUnknown })) : [];
-  return { task, ...r, name: p?.name || null, for: p?.for || null, size, known: has, ask, pack: p, packs };
+  let r = route(task, { dir, as }); const packs = load({ dir }), line = plain(task).trim(), has = known({ dir }), there = survey(dir), better = BETTER.test(line) || / (?:fix|sort out|help with|do something about) (?:it|this|that|these)(?: up| please)? $/.test(` ${line} `);
+  // "Make this look better" names no kind of work, because the work is lying there: read it off the page.
+  const page = there.pages[0], renew = !!page && better && (r.lane !== 'out' || !FRESH.test(line)) && (!r.lead || !r.named || packs.get(r.lead)?.kind === 'element' || !!LIVE[r.lead]);
+  if (renew && !as && (!r.lead || !r.named || packs.get(r.lead)?.kind === 'element')) r = { ...route(task, { dir, as: page.card }), because: [page.title ? `${page.file}, "${page.title}"` : page.file], named: true, unsure: false };
+  const p = r.lead ? packs.get(r.lead) : null, live = p && LIVE[p.id], of = trade(renew ? `${task} ${page.title}` : task, { dir }) || (renew && p ? (ours || []).find((t) => t.id === { saas: 'work-tool', shop: 'online-shop' }[p.id]) || null : null);
+  const size = live && !/\d\s*(?:x|×|by)\s*\d/.test(task) && !STORE.test(task.toLowerCase()) ? null : sizeIn(task, p?.kind === 'medium' ? r.because : []), kind = p && ASK[p.id], lane = renew && p ? 'renew' : r.lane;
+  const old = lane === 'out' && kind ? questions(kind, { redesign: /\bre ?(design|brand|do|fresh)/.test(task.toLowerCase()) }).round1.slice(0, 4).map((q) => ({ id: q.id, ask: q.ask, else: q.ifUnknown })) : [];
+  const ask = lane === 'out' && p ? (of && live ? [{ id: 'trade', ask: of.ask, else: of.else }] : old.filter((q) => q.id !== 'truth').slice(0, 1)) : [];
+  return { task, ...r, lane, name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
 }
 
 const show = (s) => (!s ? null : s.unit === null ? `${s.said}: say the unit` : s.said ? `${s.w} × ${s.h} ${s.unit} (${s.said})` : `${s.sure ? '' : 'probably '}${s.w} × ${s.h} ${s.unit}${s.bleed ? `, bleed ${s.bleed}` : ''} (${s.name}${s.sure || !s.others.length ? '' : `; or ${s.others.slice(0, 2).join(', ')}`})`);
-/** The answer as text, under about 700 tokens. */
+const LANES = { in: 'to fit in', out: 'to stand out', renew: 'to renew' };
+/** The answer as text, under about 1000 tokens. */
 export function text(s) {
   const out = [], say = (title, rows) => { if (rows.length) out.push('', title, ...rows.map((r) => `  ${r}`)); };
   if (!s.pack || (s.unsure && !s.named)) { // nobody named it: offer a choice, not a whole card that may be the wrong one
     const near = [s.lead, ...s.others].filter(Boolean).map((id) => s.packs.get(id)), rest = [...s.packs.values()].filter((p) => !near.includes(p)), names = (kind) => rest.filter((p) => p.kind === kind).map((p) => p.id).join(', '), wide = Math.max(0, ...near.map((p) => p.id.length));
     return [`These words do not name a kind of work.${s.lane === 'in' ? ' If it is a small change, read nothing: match what is there, then run sn audit and sn look on the result.' : ''}`, ...(near.length ? ['Nearest, best guess first:', ...near.map((p) => `  ${p.id.padEnd(wide)}  ${p.for}`)] : []), `${near.length ? 'Other kinds' : 'Kinds'} of work: ${names('medium')}.`, `Parts of design: ${names('element')}.`, 'You understand the request better than a word list does: choose one and run it again with --as, for example --as poster.'].join('\n');
   }
-  const p = s.pack, k = s.known;
-  out.push(`${p.name}, ${s.lane === 'out' ? 'to stand out' : 'to fit in'}${s.size ? ` · ${show(s.size)}` : ''}`, p.for);
+  const p = s.pack, k = s.known, t = s.trade, page = s.there.pages[0]?.file || 'index.html', kind = s.live || 'poster', phone = p.id === 'app' || p.id === 'website' || p.id === 'shop', num = (l) => l.map((x, i) => `${i + 1}. ${x}`);
+  out.push(`${p.name}, ${LANES[s.lane] || LANES.out}${s.size ? ` · ${show(s.size)}` : ''}${s.lane === 'renew' ? ` · ${s.there.pages.slice(0, 3).map((x) => x.file).join(', ')}${s.there.stack ? ` (${s.there.stack})` : ''}` : ''}`, p.for);
   if (s.unsure) out.push(`Not sure: it could also be ${s.unsure} (run again with --as ${s.unsure}).`);
   if (s.parts.length > 1) out.push(`${s.parts.length} pieces. Make them in this order, one at a time, and run sn lock write on the first so the rest follow it: ${s.parts.join(', ')}. This is the card for ${s.lead}.`);
   say('Already decided here', [...(k.lock ? [k.lock.plain ? 'DESIGN.md: read it first; it outranks everything below.' : `DESIGN.md: ${[k.lock.concept && `"${k.lock.concept}"`, `${k.lock.colours.slice(0, 5).join(' ')}`, k.lock.faces.join(', ')].filter(Boolean).join(' · ')}`] : []), ...(k.brand ? [`${k.brand}: colours, type and mark come from it.`] : []), ...k.lessons]);
   if (s.lane === 'in') {
     say('Keep it small', ['Change what was asked for and nothing else. The tokens and components in the project outrank this card.']);
-    say('Decide', p.decide.slice(0, 3).map((d, i) => `${i + 1}. ${d.ask} ${d.pick}`));
+    say('Decide', num(p.decide.slice(0, 3).map((d) => `${d.ask} ${d.pick}`))); say('Do', p.do.map((d) => d.run || d.act));
+  } else if (s.lane === 'renew') {
+    say('Ask nothing. Keep, and change', ['Keep the words, the data, the order of the work, the ids that scripts use, and the brand colour. The look may change as far as it needs.', 'What does not work yet is part of the job: mend it, or say plainly that it still does nothing.']);
+    if (t) say(`What people want here (${t.name}), first thing first`, num(t.wants)); say('Decide', num(p.decide.slice(0, 3).map((d) => `${d.ask} ${d.pick}`)));
+    say('Do, in this order', num([`sn next ${page} --kind ${kind}   what does not work, what cannot be read, what is seen first; and a picture of every state`, 'Write down what must be seen first, second and last: data-stop="1", "2", "3". Then change the order, the sizes and the space before any colour.', `sn next ${page} again after each change. It says the one thing to do now, and when a change made it worse.`, 'Tell them what you kept, what you changed and why, and what still does nothing.']));
   } else {
-    say('Ask once. If nobody can answer, take the answer in brackets and say so', s.ask.map((q, i) => `${i + 1}. ${q.ask} [${q.else}]`));
-    say('Decide, in this order', p.decide.map((d, i) => `${i + 1}. ${d.ask} ${d.pick}`));
-    say('Write down before drawing', ['What is seen first, second and last, and one word for how it should feel. Mark them in the file: data-stop="1", "2", "3".']);
+    if (t) { if (s.live) say(`What people want here (${t.name}), first thing first`, num(t.wants)); say(`What the usual one looks like${s.live ? '' : ` (${t.name})`}. Refuse most of it`, [`${t.usual.join('; ')}.`]); say('Where something true hides, that no rival could use', [`${t.true.join('; ')}.`]); } else if (s.live) say('Nobody has written this trade down. Do it before you draw, a line each', ['What five things does somebody come for, first thing first?', 'What does nearly every one of them look like? Ten things. Refuse most of them.', 'What object, habit or hour belongs to this work and to no rival?']);
+    if (s.ask.length) say(s.live ? 'One question, if somebody is there. Do not wait for the answer' : 'Ask once. If nobody can answer, go on with what stands in brackets', [`${s.ask[0].ask} [${s.ask[0].else}]`]);
+    say('Take the rest as given, and tell them with the result, so that one word changes it', [...s.given.map((q) => `${q.ask} [${q.else}]`), s.live ? 'Names, prices, hours, addresses that nobody gave: never invented. Mark each data-fill="street" and add assets/fill.js: the page then asks its owner.' : 'Names, dates, prices that nobody gave: never invented. A labelled gap, listed when you hand it over.']);
+    say('Decide, in this order', num(p.decide.map((d) => `${d.ask} ${d.pick}`))); say('Write down before drawing', ['What is seen first, second and last, and one word for how it should feel. Mark them in the file: data-stop="1", "2", "3".']);
+    if (s.live) say('Do, in this order', num([`sn widen ask concept --subject "…"   five unlikely ideas from the true things above; then sn widen draw ideas.json`, `Three rough first screens with the same real words, each from another idea. sn concept board a.html b.html c.html${phone ? ' --phone' : ''} --png roughs.png, and choose by looking.`, 'Build the chosen one, with every want in its place. No photographs? Draw, or let type and colour carry it; never a grey box.', `sn next index.html --kind ${kind}   after each change. It uses the page, looks at it and says the one thing to do now, until nothing stops it.`, 'Tell them: the idea in a sentence, what you took as given, what only they can fill in.']));
+    else say('Do', p.do.map((d) => d.run || d.act));
   }
-  say('Do', p.do.map((d) => d.run || d.act));
-  say('Not finished while', p.stops.map((x) => `${x.fault} [${x.seen}]`));
+  say('Not finished while', p.stops.slice(0, s.live && s.lane === 'out' ? 3 : 4).map((x) => `${x.fault} [${x.seen}]`));
   const more = [...s.others, ...p.with].filter((x, i, a) => a.indexOf(x) === i && x !== p.id).slice(0, 4);
   out.push('', `Open a file only for a stated trouble: sn pack ${p.id} lists them.${more.length ? ` Other cards, when you reach them: ${more.join(', ')}.` : ''}`);
   return out.join('\n');

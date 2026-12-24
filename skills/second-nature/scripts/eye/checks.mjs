@@ -82,9 +82,9 @@ export function look(shot, { kind = 'page', stops = null } = {}) {
   const { image, bare, width: W, height: H, texts = [], pictures = [], scale = 1 } = shot, short = Math.min(W, H), checks = [], facts = {};
   const add = (id, ok, said, { stop = false, value } = {}) => checks.push({ id, ok, stop: stop && !ok, said, ...(value === undefined ? {} : { value }) });
   const seen = squint(image), grey = squint(image, { grey: true }), first = seen.regions[0]; let second = seen.regions[1];
-  const marked = Object.entries(stops || shot.stops || {}).sort(([a], [b]) => a - b).map(([n, b]) => ({ n: Number(n), says: b.says || '', box: b.w <= 1.001 && b.x <= 1 && b.y <= 1 && b.h <= 1.001 ? b : { x: b.x / W, y: b.y / H, w: b.w / W, h: b.h / H } }));
+  const marked = Object.entries(stops || shot.stops || {}).sort(([a], [b]) => a - b).map(([n, b]) => ({ n: Number(n), says: b.says || '', box: b.w <= 1.001 && b.x <= 1 && b.y <= 1 && b.h <= 1.001 ? b : { x: b.x / W, y: b.y / H, w: b.w / W, h: b.h / H } })).filter((m) => m.box.y < 1 && m.box.y + m.box.h > 0 && m.box.x < 1 && m.box.x + m.box.w > 0); // a stop on another screen is not judged here
   const named = (r) => { // what stands where the strongest mass is: the largest words there, or a picture, or a place
-    if (!r) return 'nothing'; const mine = marked.filter((m) => m.says && r.cx >= m.box.x && r.cx <= m.box.x + m.box.w && r.cy >= m.box.y && r.cy <= m.box.y + m.box.h).sort((p, q) => p.box.w * p.box.h - q.box.w * q.box.h)[0]; if (mine) return `stop ${mine.n}, ${quote(mine.says)}`; const at = (b) => { const x = b.x / W, y = b.y / H; return r.cx >= x - 0.02 && r.cx <= x + b.w / W + 0.02 && r.cy >= y - 0.02 && r.cy <= y + b.h / H + 0.02; };
+    if (!r) return 'nothing'; if (r.w >= 0.6 && r.h <= 0.14 && (r.cy < 0.16 || r.cy > 0.86)) return `the bar across the ${r.cy < 0.5 ? 'top' : 'bottom'}`; const mine = marked.filter((m) => m.says && r.cx >= m.box.x && r.cx <= m.box.x + m.box.w && r.cy >= m.box.y && r.cy <= m.box.y + m.box.h).sort((p, q) => p.box.w * p.box.h - q.box.w * q.box.h)[0]; if (mine) return `stop ${mine.n}, ${quote(mine.says)}`; const at = (b) => { const x = b.x / W, y = b.y / H; return r.cx >= x - 0.02 && r.cx <= x + b.w / W + 0.02 && r.cy >= y - 0.02 && r.cy <= y + b.h / H + 0.02; };
     const word = texts.filter((t) => { const x = (t.x + t.w / 2) / W, y = (t.y + t.h / 2) / H; return x >= r.x - 0.01 && x <= r.x + r.w + 0.01 && y >= r.y - 0.01 && y <= r.y + r.h + 0.01; }).sort((a, b) => b.size - a.size)[0], pic = pictures.filter(at).sort((a, b) => a.w * a.h - b.w * b.h)[0];
     const place = `${r.cy < 0.36 ? 'top' : r.cy > 0.64 ? 'bottom' : 'middle'} ${r.cx < 0.36 ? 'left' : r.cx > 0.64 ? 'right' : 'centre'}`;
     return word && (!pic || word.size > short * 0.04) ? `${quote(word.text)} (${place})` : pic ? `${pic.alt ? quote(pic.alt) : `the ${pic.kind === 'img' ? 'picture' : pic.kind === 'svg' ? 'drawing' : pic.kind}`} (${place})` : word ? `${quote(word.text)} (${place})` : `the ${place}`;
@@ -96,11 +96,12 @@ export function look(shot, { kind = 'page', stops = null } = {}) {
   if (!first) add('first-read', K.plain === true && false, 'Nothing stands out from the ground at all.', { value: 0 });
   else { const lead = second ? round(1 / Math.max(0.01, second.pull)) : 99; facts.lead = lead; add('first-read', lead >= 1.15, second ? (lead >= 1.15 ? `${facts.first} comes first, ${Math.min(lead, 99)} times as strong as ${facts.second}` : `Two things pull equally: ${facts.first} and ${facts.second}. Decide which comes first and quiet the other.`) : `${facts.first} comes first, alone`, { value: lead }); }
   if (marked.length) {
-    const pulls = marked.map((m) => ({ ...m, ...pullOf(seen, m.box) })), one = pulls[0], rank = pulls.map((p) => p.box);
-    const beaten = one.ratio < 0.8, late = pulls.findIndex((p, i) => i && rank[i] > rank[i - 1] * 1.15);
+    const pulls = marked.map((m) => ({ ...m, box_: m.box, ...pullOf(seen, m.box) })), one = pulls[0], rank = pulls.map((p) => p.box);
+    // A piece of the stop, or the ground it stands on, is no rival to it: a lit window does not compete with the words painted on it.
+    const b1 = one.box_, own = (r) => { if (!r) return false; const w = Math.min(r.x + r.w, b1.x + b1.w) - Math.max(r.x, b1.x), h = Math.min(r.y + r.h, b1.y + b1.h) - Math.max(r.y, b1.y); return w > 0 && h > 0 && ((w * h) / (r.w * r.h) > 0.4 || (w * h) / (b1.w * b1.h) > 0.6); }, beaten = one.ratio < 0.8 && !own(one.where), late = pulls.findIndex((p, i) => i && rank[i] > rank[i - 1] * 1.15);
     facts.stops = pulls.map(({ n, says, box, rival, ratio: q }) => ({ n, says, pull: round(box, 3), rival: round(rival, 3), ratio: round(q) }));
     add('stop-order', !beaten && late < 0, beaten ? `Stop 1${one.says ? ` ${quote(one.says)}` : ''} has ${Math.round(one.ratio * 100)}% of the pull of ${named(one.where)}, which nobody asked for.` : late > 0 ? `Stop ${pulls[late].n} is louder than stop ${pulls[late - 1].n}.` : 'The declared order is the order of strength.', { stop: beaten && !K.dense, value: round(one.ratio) }); // on working and game screens it only speaks: it was never tried on sound ones, and it rates a small solid shape above large letters
-    const inGrey = pullOf(grey, marked[0].box); add('grey-first', inGrey.ratio >= 0.75, inGrey.ratio >= 0.75 ? 'Stop 1 still leads without colour.' : `Without colour, stop 1 falls to ${Math.round(inGrey.ratio * 100)}% of ${named(inGrey.where)}. Give it a difference in lightness.`, { value: round(inGrey.ratio) });
+    const inGrey = pullOf(grey, marked[0].box); const holds = inGrey.ratio >= 0.75 || own(inGrey.where); add('grey-first', holds, holds ? 'Stop 1 still leads without colour.' : `Without colour, stop 1 falls to ${Math.round(inGrey.ratio * 100)}% of ${named(inGrey.where)}. Give it a difference in lightness.`, { value: round(inGrey.ratio) });
   }
 
   // 2. Words on what they sit on
@@ -144,7 +145,8 @@ export function look(shot, { kind = 'page', stops = null } = {}) {
   // 4. Edges and gaps
   if (words.length && K.margin) {
     const frame = W * 0.9 < Math.max(...words.map((t) => t.x + t.w)) || Math.min(...words.map((t) => t.x)) < W * 0.1, need = K.margin * short;
-    const close = words.map((t) => ({ t, d: Math.min(t.x, W - t.x - t.w, ...(K.full || kind === 'slide' ? [t.y, H - t.y - t.h] : [t.y])) })).filter((e) => e.d < need && e.d > -t0(e.t)).sort((a, b) => a.d - b.d);
+    const top = (t) => t.y + Math.max(0, t.h / 2 - t.size * 0.42); // where the letters begin, not their line
+    const close = words.map((t) => ({ t, d: Math.min(t.x, W - t.x - t.w, ...(K.full || kind === 'slide' ? [top(t), H - t.y - t.h + top(t) - t.y] : [top(t)])) })).filter((e) => e.d < need && e.d > -t0(e.t)).sort((a, b) => a.d - b.d);
     // Words that lie on other words. A small line over a letter many times its size can be meant, so that is only a note; so is a slight touch.
     const band = (t) => ({ x: t.x, y: t.y + t.h / 2 - t.size * 0.36, w: t.w, h: t.size * 0.72 }), over = [];
     for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) {

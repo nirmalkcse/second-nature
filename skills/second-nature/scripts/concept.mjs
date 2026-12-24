@@ -12,7 +12,7 @@
  *        [--reach finer|ours|memorable] [--feel calm,night] [--brand "#hex"] [--keep structure,colour]
  *        [--round 2] [--history <file>] [--save]
  *   node concept.mjs recast [<component>]                 other forms a component can take
- *   node concept.mjs board <a.html> <b.html> … [--out f]  sketches side by side, to choose from
+ *   node concept.mjs board <a.html> <b.html> … [--out f] [--phone] [--png roughs.png]  sketches side by side, to choose from
  *   --json on any command prints data.
  *
  * The same subject, medium and round always deal the same hand. With --save the hand is noted in
@@ -166,7 +166,7 @@ export function recast(name) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /** One page showing sketches side by side at the same size, phone or desk, with a letter to choose by. */
-export function board(files, { title = 'Which one is closest?', from = '.', names = [] } = {}) {
+export function board(files, { title = 'Which one is closest?', from = '.', names = [], phone = false } = {}) {
   const href = (f) => (/^https?:/.test(f) ? f : relative(from, f).replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace(/%2E%2E/g, '..'));
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
@@ -187,7 +187,7 @@ iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0;background:#
 figcaption{display:flex;gap:12px;align-items:baseline;padding-top:12px}figcaption b{font-size:22px}figcaption span{color:var(--q);flex:1}
 a{color:inherit;display:inline-block;padding:10px 0}
 </style></head><body>
-<header><h1>${esc(title)}</h1><fieldset><legend hidden>Size</legend><label><input type="radio" name="s" id="desk" checked>Desk</label><label><input type="radio" name="s" id="phone">Phone</label></fieldset></header>
+<header><h1>${esc(title)}</h1><fieldset><legend hidden>Size</legend><label><input type="radio" name="s" id="desk"${phone ? '' : ' checked'}>Desk</label><label><input type="radio" name="s" id="phone"${phone ? ' checked' : ''}>Phone</label></fieldset></header>
 <main>
 ${files.map((f, i) => `<figure><div class="v"><iframe src="${esc(href(f))}" title="Concept ${'ABCD'[i] || i + 1}"></iframe></div><figcaption><b>${'ABCD'[i] || i + 1}</b><span>${esc(names[i] || '')}</span><a href="${esc(href(f))}">Open full size</a></figcaption></figure>`).join('\n')}
 </main>
@@ -238,7 +238,7 @@ export function describe(r) {
   return out.join('\n');
 }
 
-function main(argv) {
+async function main(argv) {
   const flag = (n) => argv.includes(`--${n}`);
   const valued = new Set(['subject', 'reach', 'feel', 'brand', 'keep', 'round', 'history', 'out', 'title', 'names', 'count']);
   const option = (n, fallback) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback; };
@@ -253,7 +253,7 @@ function main(argv) {
     print(q, ['Ask once, together. Drop any the brief, the files or the site already answer.', '', ...q.round1.flatMap(show), 'After the sketches:', '', ...q.round2.flatMap(show)].join('\n'));
   } else if (command === 'typical') {
     const t = typical(rest[0]);
-    print(t, [`The typical ${t.medium}: what nearly everyone makes`, '', ...t.choices.map((c, i) => `${String(i + 1).padStart(2)}  ${c}`), '', 'Replace 3 (finer), 6 (ours) or 9 (memorable). Write what replaces each, and why this subject wants it.'].join('\n'));
+    print(t, [`The typical ${t.medium}: what nearly everyone makes`, '', ...t.choices.map((c, i) => `${String(i + 1).padStart(2)}  ${c}`), '', 'How many to replace: three of them for a finer version, six for one clearly theirs, nine for one that is remembered. Write what replaces each, and why this subject wants it.'].join('\n'));
   } else if (command === 'deal') {
     const o = { subject: option('subject', ''), reach: option('reach', 'ours'), feel: list('feel'), brand: option('brand', null), keep: list('keep'), round: Number(option('round', 1)), count: Number(option('count', 3)) };
     const history = option('history', HISTORY);
@@ -268,8 +268,9 @@ function main(argv) {
     if (rest.length < 2) throw new Error('board needs two to four HTML files.');
     for (const f of rest) if (!/^https?:/.test(f) && !existsSync(f)) throw new Error(`No such file: ${f}`);
     const out = resolve(option('out', 'concepts.html'));
-    writeFileSync(out, board(rest.slice(0, 4), { from: dirname(out), title: option('title', undefined), names: list('names') }));
-    print({ out }, `wrote ${option('out', 'concepts.html')}`);
+    const phone = flag('phone'), png = option('png', null); writeFileSync(out, board(rest.slice(0, 4), { from: dirname(out), title: option('title', undefined), names: list('names'), phone }));
+    if (png) { const { contact } = await import('./drive.mjs'); await contact(rest.slice(0, 4), { phone, out: resolve(png) }); }
+    print({ out, png }, `wrote ${option('out', 'concepts.html')}${png ? ` and ${png}: look at it, small and then full size` : ''}`);
   } else {
     console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(8, 21).map((l) => l.replace(/^ \* ?/, '')).join('\n'));
     process.exitCode = command ? 2 : 0;
@@ -277,5 +278,5 @@ function main(argv) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  try { main(process.argv.slice(2)); } catch (error) { console.error(error.message); process.exitCode = 2; }
+  await main(process.argv.slice(2)).catch((error) => { console.error(error.message); process.exitCode = error.code === 'ENOBROWSER' ? 3 : 2; });
 }

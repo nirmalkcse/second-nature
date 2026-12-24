@@ -52,6 +52,12 @@ await ok('a declared first stop that something else beats stops the design', () 
   const wrong = C.look(shot, { kind: 'poster', stops: { 1: { x: 0.7, y: 0.8, w: 0.12, h: 0.08 } } }), right = C.look(shot, { kind: 'poster', stops: { 1: { x: 0.07, y: 0.11, w: 0.39, h: 0.62 }, 2: { x: 0.7, y: 0.8, w: 0.12, h: 0.08 } } });
   assert.equal(find(wrong, 'stop-order').stop, true); assert.equal(find(right, 'stop-order').ok, true);
 });
+await ok('the ground a thing stands on, and a piece of it, are no rivals to it; a thing beside it is', () => {
+  const lit = paint(1000, 700, [90, 70, 140], [[60, 120, 520, 520, [244, 196, 80]], [160, 200, 300, 60, [36, 32, 50]], [160, 280, 240, 60, [36, 32, 50]]]), at = (x, y, w, h) => ({ 1: { x, y, w, h, says: 'Open until 3' } });
+  assert.notEqual(find(C.look({ image: lit, width: 1000, height: 700 }, { kind: 'page', stops: at(150, 190, 330, 160) }), 'stop-order').stop, true);
+  const rival = paint(1000, 700, [240, 240, 240], [[60, 300, 120, 24, [90, 90, 90]], [560, 120, 360, 420, [210, 30, 30]]]); assert.equal(find(C.look({ image: rival, width: 1000, height: 700 }, { kind: 'page', stops: at(50, 290, 140, 44) }), 'stop-order').stop, true);
+  assert.equal(find(C.look({ image: rival, width: 1000, height: 700 }, { kind: 'page', stops: at(50, 1800, 140, 44) }), 'stop-order'), undefined);
+});
 await ok('an order that rests on hue alone is found out', () => { const r = C.look({ image: paint(800, 500, [128, 128, 128], [[80, 120, 260, 260, [222, 76, 60]], [560, 200, 110, 110, [30, 30, 30]]]), width: 800, height: 500 }, { kind: 'poster', stops: { 1: { x: 0.1, y: 0.24, w: 0.33, h: 0.52 } } }); assert.equal(find(r, 'stop-order').ok, true); assert.equal(find(r, 'grey-first').ok, false); });
 
 console.log('Words');

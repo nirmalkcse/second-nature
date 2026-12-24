@@ -1,0 +1,93 @@
+/**
+ * second-nature · drive.mjs
+ *
+ * Opens a page in the browser on this machine and works it like a person: real presses, real keys, any width, any setting.
+ * Used by try.mjs. Chrome's protocol goes over a pipe, so nothing is installed and no port is opened.
+ *
+ *   await browse('page.html', async (b) => {
+ *     const p = await b.tab({ width: 390, height: 844, phone: true });
+ *     await p.load(); await p.press(x, y); await p.key('Tab'); await p.type('hello'); const png = await p.shot();
+ *   });
+ *
+ * What a page sends elsewhere while it is worked: reading is let through, anything that could change something (POST, PUT, PATCH, DELETE to
+ * another address) is stopped and written down. `offline` makes every request fail.
+ *
+ * Exports: browse, contact, KEYS.
+ */
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { findBrowser, serve } from './browser.mjs';
+
+const fail = (message, code) => Object.assign(new Error(message), { code }), sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+export const KEYS = Object.freeze({ Tab: [9, ''], Enter: [13, '\r'], Escape: [27, ''], Space: [32, ' '], ArrowRight: [39, ''], ArrowLeft: [37, ''], ArrowDown: [40, ''], ArrowUp: [38, ''] });
+
+function connect(child) {
+  const out = child.stdio[3], inn = child.stdio[4]; let id = 0, rest = ''; const waiting = new Map(), ears = new Map(); inn.setEncoding('utf8');
+  inn.on('data', (d) => { rest += d; for (let i; (i = rest.indexOf('\0')) >= 0;) { const m = JSON.parse(rest.slice(0, i)); rest = rest.slice(i + 1); if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); if (m.error) w?.no(new Error(m.error.message)); else w?.yes(m.result); } else ears.get(`${m.sessionId}|${m.method}`)?.(m.params); } });
+  const end = () => { for (const w of waiting.values()) w.no(new Error('The browser closed.')); waiting.clear(); }; child.on('exit', end); child.on('error', end); out.on('error', () => {});
+  return { send: (method, params = {}, sessionId) => new Promise((yes, no) => { waiting.set(++id, { yes, no }); out.write(`${JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })}\0`); }), on: (session, e, fn) => ears.set(`${session}|${e}`, fn) };
+}
+
+/** Opens a browser on `target` for as long as `use` runs. inject: source text that runs in the page before its own scripts. */
+export async function browse(target, use, { inject = '', timeoutMs = 180_000 } = {}) {
+  const browser = findBrowser(); if (!browser) throw fail('No Chrome, Edge, Chromium or Brave found. Install one, or point SN_BROWSER at a browser.', 'ENOBROWSER');
+  const { base, path, close } = await serve(target), profile = mkdtempSync(join(tmpdir(), 'sn-drive-')); let ended = false;
+  const child = spawn(browser.path, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', '--hide-scrollbars', '--disable-background-networking', '--disable-gpu', `--user-data-dir=${profile}`, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
+  const late = setTimeout(() => { ended = true; child.kill(); }, timeoutMs);
+  try {
+    const cdp = connect(child);
+    const tab = async ({ width = 1280, height = 900, phone = false, media = {} } = {}) => {
+      const { browserContextId } = await cdp.send('Target.createBrowserContext'), { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId }), { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+      const s = (m, p) => cdp.send(m, p, sessionId), on = (e, f) => cdp.on(sessionId, e, f), log = { errors: [], requests: [], stopped: [], missing: [], downloads: 0, dialogs: [], moved: [] }; let offline = false, loadedOnce = null, going = false;
+      const run = async (expression) => { const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+      const size = (w, h = height, touch = phone) => s('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: touch });
+      const settings = (features) => s('Emulation.setEmulatedMedia', { features: Object.entries(features).map(([name, value]) => ({ name, value })) });
+      await s('Page.enable'); await s('Runtime.enable'); await s('Network.enable'); await size(width); await settings(media); if (phone) await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+      if (inject) await s('Page.addScriptToEvaluateOnNewDocument', { source: inject });
+      on('Runtime.exceptionThrown', (p) => log.errors.push((p.exceptionDetails.exception?.description || p.exceptionDetails.text || '').split('\n')[0].slice(0, 200)));
+      on('Page.javascriptDialogOpening', (p) => { log.dialogs.push(p.message); s('Page.handleJavaScriptDialog', { accept: p.type !== 'beforeunload' ? true : true }).catch(() => {}); });
+      on('Page.loadEventFired', () => loadedOnce?.()); on('Network.responseReceived', (p) => { if (p.response.status >= 400 && !/favicon\.ico$/.test(p.response.url)) log.missing.push(p.response.url.replace(base, '')); });
+      on('Page.downloadWillBegin', () => { log.downloads++; });
+      await s('Page.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
+      await s('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+      on('Fetch.requestPaused', ({ requestId, request, resourceType, frameId }) => {
+        const own = request.url.startsWith(base) || /^(data|blob|about):/.test(request.url), nav = resourceType === 'Document', answer = (m, p = {}) => s(m, { requestId, ...p }).catch(() => {});
+        if (nav && !going) { log.moved.push(request.url.startsWith(base) ? request.url.slice(base.length) : request.url); return answer('Fetch.failRequest', { errorReason: 'Aborted' }); } // a press that leaves the page: written down, not followed
+        if (!nav && ['XHR', 'Fetch', 'EventSource', 'Ping'].includes(resourceType)) log.requests.push(`${request.method} ${request.url.replace(base, '')}`);
+        if (offline && !nav) return answer('Fetch.failRequest', { errorReason: 'InternetDisconnected' });
+        if (!own && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) { log.stopped.push(`${request.method} ${request.url}`); return answer('Fetch.failRequest', { errorReason: 'BlockedByClient' }); }
+        return answer('Fetch.continueRequest');
+      });
+      const settle = async (most = 900) => run(`__sn.settle(${most})`).catch(async () => { await sleep(150); });
+      const load = async ({ fresh = true } = {}) => {
+        if (fresh) await s('Storage.clearDataForOrigin', { origin: base, storageTypes: 'all' }).catch(() => {}); going = true; const loaded = new Promise((r) => { loadedOnce = r; }), went = await s('Page.navigate', { url: base + path }); if (went.errorText) throw fail(`Could not open ${target}: ${went.errorText}`, 'ENOTARGET');
+        await Promise.race([loaded, sleep(15_000)]); loadedOnce = null; await run('Promise.race([document.fonts.ready.then(()=>1),new Promise(r=>setTimeout(r,2500))])').catch(() => {}); going = false; await settle(1500);
+      };
+      const mouse = (type, x, y, more) => s('Input.dispatchMouseEvent', { type, x, y, ...more });
+      return {
+        s, run, log, size, settings, load, settle, base, path,
+        hover: (x, y) => mouse('mouseMoved', x, y),
+        press: async (x, y) => { await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }); await mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 }); },
+        key: async (name, modifiers = 0) => { const [code, text] = KEYS[name], what = { key: name === 'Space' ? ' ' : name, code: name, windowsVirtualKeyCode: code, modifiers }; await s('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...what, ...(text ? { text } : {}) }); await s('Input.dispatchKeyEvent', { type: 'keyUp', ...what }); },
+        type: (text) => s('Input.insertText', { text }),
+        cut: (v) => { offline = v; },
+        shot: async (clip = null, format = 'png') => Buffer.from((await s('Page.captureScreenshot', { format, ...(format === 'jpeg' ? { quality: 78 } : {}), ...(clip ? { clip: { ...clip, scale: 1 } } : {}) })).data, 'base64'),
+        write: async (html) => { const { frameTree } = await s('Page.getFrameTree'); await s('Page.setDocumentContent', { frameId: frameTree.frame.id, html }); await sleep(250); },
+        shut: () => cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}),
+      };
+    };
+    return await use({ tab, name: browser.name, base });
+  } catch (e) { throw ended ? fail(`It did not finish in ${timeoutMs / 1000} s.`, 'EMEASURE') : e.code ? e : fail(`The page could not be worked: ${e.message}`, 'EMEASURE'); } finally {
+    clearTimeout(late); child.kill(); close(); for (let i = 0; i < 6; i++) { try { rmSync(profile, { recursive: true, force: true }); break; } catch { await sleep(200); } }
+  }
+}
+
+/** The first screens of several files side by side in one PNG, lettered, to choose from by looking. */
+export async function contact(files, { phone = false, out, labels = [] } = {}) {
+  const W = phone ? 390 : 1280, H = phone ? 844 : 900, cell = phone ? 390 : 640, tall = Math.round((cell * H) / W), shots = [];
+  for (const f of files) shots.push(await browse(f, async (b) => { const p = await b.tab({ width: W, height: H, phone }); await p.load(); return (await p.shot(null, 'jpeg')).toString('base64'); }, { inject: 'window.__sn={settle:(m)=>new Promise((r)=>setTimeout(r,Math.min(m,900)))}' }));
+  const cols = phone ? Math.min(4, files.length) : Math.min(2, files.length), wide = cols * (cell + 24) + 24, esc = (t) => String(t).replace(/[&<>]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[x]);
+  return browse(files[0], async (b) => { const t = await b.tab({ width: wide, height: 900 }); await t.write(`<!doctype html><style>body{margin:24px 0 24px 24px;font:20px/1.3 system-ui;background:#fff;color:#1c1c1c;display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:24px}figure{margin:0}img{width:${cell}px;height:${tall}px;display:block;outline:1px solid #bbb}figcaption{padding-top:8px}</style>${shots.map((s, i) => `<figure><img src="data:image/jpeg;base64,${s}"><figcaption>${'ABCD'[i]} ${esc(labels[i] || '')}</figcaption></figure>`).join('')}`); const h = await t.run('Math.ceil(document.documentElement.scrollHeight)'); await t.size(wide, h, false); writeFileSync(out, await t.shot({ x: 0, y: 0, width: wide, height: h })); return out; });
+}

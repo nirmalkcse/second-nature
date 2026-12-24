@@ -397,6 +397,20 @@ export const SCRIPT_TOOLS = [
     okCodes: { 1: 'No repair matches these words.' },
   },
   {
+    name: 'next', title: 'The one thing to do now', script: 'next.mjs',
+    description: 'Run after every change to a page, an app screen or a poster in the project folder. It uses the page (every control, state and width, the keyboard, a dead server), measures it, looks at it from a distance, and says the one thing to do now, whether the last change made it better or worse, and which version was the best. Writes its pictures and versions to .second-nature/next. Runs scripts/next.mjs.',
+    inputSchema: S.obj({ page: S.str('An HTML file or picture relative to the project folder.'), kind: S.str('What it is.', { enum: ['page', 'app', 'tool', 'poster', 'banner', 'social', 'slide', 'document', 'card', 'pack', 'mark'] }), all: S.bool('Everything found, not only the next thing.'), quick: S.bool('A shorter trial.'), json: S.bool('Return data instead of text.') }, ['page']),
+    args: (a) => [confine(process.cwd(), need(a, 'page'), 'page'), ...(has(a, 'kind') ? ['--kind', a.kind] : []), ...(a.all ? ['--all'] : []), ...(a.quick ? ['--quick'] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Something stops it; it is named.' }, slow: () => 170_000,
+  },
+  {
+    name: 'try', title: 'Use the page', script: 'try.mjs',
+    description: 'Presses every control of an HTML file in the project folder and walks the states it finds, at all widths, with large text, longer words, dark, by keyboard, and with the server cut off. Lists what does nothing and what breaks. Nothing that could change something elsewhere leaves this machine. Writes nothing. Runs scripts/try.mjs.',
+    inputSchema: S.obj({ page: S.str('An HTML file relative to the project folder.'), phone: S.bool('At 390 px, by touch.'), quick: S.bool('Only the first press, fewer widths.'), json: S.bool('Return data instead of text.') }, ['page']),
+    args: (a) => [confine(process.cwd(), need(a, 'page'), 'page'), ...['phone', 'quick', 'json'].filter((k) => a[k]).map((k) => `--${k}`)],
+    okCodes: { 1: 'Something does not work; it is listed.' }, slow: () => 150_000,
+  },
+  {
     name: 'states', title: 'Prove a flow before it is drawn', script: 'states.mjs',
     description: 'A user interface flow as a state machine in JSON (a part of what XState 5 reads). check: stuck and unreachable states, calls with no answer to failure, waits without end, states nobody described. paths: walks that use every arrow, as tests. gaps: states against events. draw: Mermaid text. list, new: flows to start from (load, save, pay, edit, remove, upload, signin, sync). Runs scripts/states.mjs.',
     inputSchema: S.obj({ action: S.str('What to do.', { enum: ['list', 'new', 'check', 'paths', 'gaps', 'draw'] }), input: S.str('new: the name of a flow. The others: the JSON file, relative to the project folder.'), sneak: S.bool('paths: also every event sent where it means nothing.'), json: S.bool('Return data instead of text.') }, ['action']),

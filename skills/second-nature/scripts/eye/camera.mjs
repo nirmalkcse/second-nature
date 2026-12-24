@@ -47,6 +47,8 @@ function collect() {
     if (ok && el.parentElement) ok = shown(el.parentElement);
     seen.set(el, ok); return ok;
   };
+  /** Words that lie under a bar which stays put are covered by it now and free a moment later: they are not in the picture. */
+  const barred = (el, q) => { const x = q.x + q.width / 2, y = q.y + q.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; const top = document.elementFromPoint(x, y); if (!top || top === el || el.contains(top) || top.contains(el)) return false; for (let n = top; n && n !== document.body; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position)) return !n.contains(el); return false; };
   const texts = [], walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
   let block = 0; const blocks = new Map();
   for (let n; (n = walk.nextNode()) && texts.length < 3000;) {
@@ -54,7 +56,7 @@ function collect() {
     const cs = getComputedStyle(el), r = document.createRange(); r.selectNodeContents(n);
     const svg = el.ownerSVGElement, m = svg && el.getScreenCTM && el.getScreenCTM(), grow = m ? Math.hypot(m.c, m.d) : 1, lines = [];
     for (const q of r.getClientRects()) { // the fragments of one line are joined
-      if (q.width < 1 || q.height < 1) continue; const was = lines.at(-1);
+      if (q.width < 1 || q.height < 1 || barred(el, q)) continue; const was = lines.at(-1);
       if (was && Math.abs(was.y - q.y) < q.height * 0.4) { const right = Math.max(was.x + was.w, q.right); was.x = Math.min(was.x, q.x); was.w = right - was.x; } else lines.push({ x: q.x, y: q.y, w: q.width, h: q.height });
     }
     const home = el.closest('h1,h2,h3,h4,h5,h6,p,li,dt,dd,button,a,figcaption,td,th,label,blockquote,text') || el;

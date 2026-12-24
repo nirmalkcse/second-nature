@@ -99,6 +99,22 @@ export const COMMANDS = [
     requires: 'scripts/run.mjs',
   },
   {
+    name: 'next', group: 'loop', module: 'studio', summary: 'After every change: uses the page, looks at it, says the one thing to do now, and whether the change made it better',
+    usage: 'sn next <file or address> [--kind page|app|tool|poster …] [--all] [--quick] [--flow flow.json] | <file> --back', args: '<file or address>',
+    options: [O('kind', 'string', 'page (default), app, tool, poster, banner, social, slide, card, pack, mark …'), O('all', 'boolean', 'Everything it found, not only the next thing.'), O('back', 'boolean', 'Put the best version so far in the place of this one.'), O('quick', 'boolean', 'A shorter trial.'), O('flow', 'string', 'A flow (sn states) whose states must all be seen.')],
+    examples: ['sn next index.html', 'sn next app.html --kind app', 'sn next index.html --back'],
+    exits: { 1: 'something stops it', 3: 'no browser found' },
+    requires: 'scripts/next.mjs',
+  },
+  {
+    name: 'try', group: 'loop', module: 'studio', summary: 'Use a page: press every control, walk its states, all widths, large text, the keyboard, a server that does not answer',
+    usage: 'sn try <file or local address> [--phone] [--sheet states.png] [--flow flow.json] [--presses 60] [--quick]', args: '<file or local address>',
+    options: [O('phone', 'boolean', 'At 390 px, by touch.'), O('sheet', 'string', 'Every state it found on one picture (PNG).'), O('flow', 'string', 'A flow whose states must all be seen.'), O('presses', 'number', 'How many presses at most (60).'), O('quick', 'boolean', 'Only the first press, fewer widths.'), O('force', 'boolean', 'Write over the picture.')],
+    examples: ['sn try index.html --sheet states.png', 'sn try app.html --phone', 'sn try http://localhost:3000/'],
+    exits: { 1: 'something does not work', 3: 'no browser found' },
+    requires: 'scripts/try.mjs',
+  },
+  {
     name: 'states', group: 'loop', module: 'studio', summary: 'Prove a flow before it is drawn: where it gets stuck, which failure has no answer, and the walks that test it',
     usage: 'sn states list | new <flow> [--out flow.json] | check <file …> | paths <file> [--sneak] | gaps <file> | draw <file> | sheet <file> --out page.html', args: 'list | new | check | paths | gaps | draw | sheet',
     options: [O('sneak', 'boolean', 'paths: also every event sent where it means nothing.'), O('out', 'string', 'Write it to a file.'), O('force', 'boolean', 'Write over that file.')],
@@ -134,7 +150,7 @@ export const COMMANDS = [
   },
   {
     name: 'concept', aliases: ['concepts'], group: 'studio', module: 'studio', summary: 'Questions, the typical version, three concepts that share nothing, recast components',
-    usage: 'sn concept questions|typical <medium> | deal <medium> --subject "…" | recast [component] | board <a.html> <b.html>…',
+    usage: 'sn concept questions|typical <medium> | deal <medium> --subject "…" | recast [component] | board <a.html> <b.html>… [--phone] [--png roughs.png]',
     args: 'questions | typical | deal | recast | board',
     options: [
       O('subject', 'string', 'deal: what it is for, with one true detail.'),
@@ -146,7 +162,7 @@ export const COMMANDS = [
       O('count', 'number', 'deal: how many concepts, 1 to 4 (default 3).'),
       O('save', 'boolean', 'deal: note the hand in .second-nature/ so later deals differ.'),
       O('redesign', 'boolean', 'questions: for work that already exists.'),
-      O('out', 'string', 'board: the file to write (default concepts.html).'),
+      O('out', 'string', 'board: the file to write (default concepts.html).'), O('phone', 'boolean', 'board: open at phone size.'), O('png', 'string', 'board: also one picture of them all.'),
       O('title', 'string', 'board: the question above the sketches.'),
       O('names', 'list', 'board: a name under each sketch.'),
     ],

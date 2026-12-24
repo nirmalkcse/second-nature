@@ -105,6 +105,7 @@ const nameOf = (t) => (/^https?:/.test(t) ? t : basename(t));
 
 /** Doors one and two for each target. With `blind`, also a folder of numbered screenshots and the sheet for a judge. */
 export async function gate(targets, { reach = 'ours', kind = 'page', blind = null, film: filmed = false, press = null } = {}) {
+  if (kind === 'app') kind = 'page'; // a phone app is a page that is met on a phone, and the phone is measured either way
   if (!LIMIT[kind]) throw new Error(`--kind is ${Object.keys(LIMIT).join(' or ')}.`);
   const limit = LIMIT[kind][reach];
   if (limit === undefined) throw new Error(`--reach is ${Object.keys(LIMIT.page).join(', ')}.`);

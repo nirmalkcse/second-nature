@@ -15,37 +15,39 @@ Good design is over before anybody notices it: the poster is read in a second, t
 sn start "<the request, in the words it came in>" [--dir <project>]
 ```
 
-It names the kind of work, the lane, the exact size, what this project has already decided, what to decide now, and what stops the work. That is the reading. Do not open more files to be thorough: people using this skill got no better results from more reading, only slower ones.
+It reads the folder, names the kind of work and the lane, and says what people want from this trade, what its usual look is, what to take as given and the steps in order. That is the reading. More reading gave no better results, only slower ones.
 
-**Fit in**: a change to something that has a look. Good means nobody notices. Follow what exists; the project's tokens, components and platform outrank everything here. A small fix gets a small fix.
+**Fit in**: a small change to something that has a look. Follow what exists; it outranks everything here.
+**Renew**: "make this better". Words, data and what works stay. Ask nothing: show it.
 **Stand out**: a piece with a face of its own. Good means nobody takes it for somebody else's.
 
-Nobody to answer the questions? Answer them yourself and say what you assumed.
+One line is enough to begin. Ask at most one question and do not wait for the answer. Say what you took as given, each with its other choice, so that one word changes it. What only they know is a marked gap that the page itself asks for (`assets/fill.js`), never an invention.
 
 ## 2. Declare before you draw
 
 Write three things down, and put them in the file:
 
-- What is seen **first, second and last**: `data-stop="1"`, `"2"`, `"3"`. One element each. If two things want to be first, the brief is not settled. Somebody who reads only the first line must have the news, and the wit comes second. Every fact in the brief has its place in that order, none of them tiny.
+- What is seen **first, second and last**: `data-stop="1"`, `"2"`, `"3"`. One element each. If two want to be first, the brief is not settled. Whoever reads only the first line must have the news; the wit comes second.
 - **One word** for how it should feel. Check every choice against it.
-- **What is true only of this subject**, as something you could point at: its material, its place, the shape of its day, the way its people talk. The idea comes from there, not from the category.
+- **What is true only of this subject**, as something you could point at: its material, its place, the shape of its day. The idea comes from there, not from the category.
 
-To stand out, name the usual version first and refuse most of it (`sn concept typical page`), then take an idea that a colleague would not have guessed (`sn widen ask concept --subject "…"`). Colour covers as much as the piece can carry. One thing is unmistakably large. One element is memorable and the rest is quiet. If a competitor's name would fit on it, it is not done.
+To stand out, refuse most of the usual version and take an idea a colleague would not have guessed (`sn widen ask concept --subject "…"`). Colour covers as much as the piece can carry. One thing is unmistakably large. One element is memorable and the rest is quiet. If a competitor's name would fit on it, it is not done.
 
 ## 3. Make it with real content
 
-Real words, real lengths, real numbers; a missing fact is a labelled gap, never an invention. Exact size from `sn format`. Colour, type and motion from `sn palettes`, `sn type`, `sn motion`, or from the brand file. For screens, the floor in `references/interface.md` always applies. Start from a file in `templates/` when one fits its size and purpose, never because of how it looks.
+Real words, real lengths, real numbers. Exact size from `sn format`; colour, type and motion from `sn palettes`, `sn type`, `sn motion`, or from the brand file. For screens, the floor in `references/interface.md` always applies.
 
-For a piece with a face, make three small and rough, side by side, that differ in kind and not in colour. Choose one by looking. Finish only that one.
+For a piece with a face, make three small and rough, side by side (`sn concept board`), each from another idea and not another colour. Choose one by looking. Finish only that one.
 
-## 4. Look, repair, look again
+## 4. After every change, one command
 
 ```
-sn look <file or address> --kind <poster, page, app …> --out look.png     what the eye meets first, what is wrong, and the one repair to make now
-sn look … --done room,rank                                                 after a repair: the next one
+sn next <file or address> --kind <page, app, tool, poster …>
 ```
 
-Look at the picture yourself, small and then full size, before you read the findings. Then make **the one** repair it names, unless your own eye sees something worse: put the order right, take things away, change size, space, tone, colour, and only then detail. Look again. Decoration never repairs a weak order. Stop after three rounds: if it is still weak, the idea is, so go back to step 2.
+It uses the page like an impatient person (every control, every state, every width, the keyboard, a dead server), looks at it from across the room, and says **the one thing to do now**: what does not work, then what cannot be read, then what is seen first, then the finish. Look at its pictures yourself before you believe it, and overrule it when your eye sees something worse.
+
+It keeps every version. Later is not better: when it says a change made things worse, `--back` returns the best one. When it says that three changes gained nothing, the idea is weak: go back to step 2. A button that does nothing is not a detail. Never report as working what it calls dead.
 
 Things with rules of their own have a check of their own, named on the card: `sn pdf`, `sn sign`, `sn host`, `sn film`, `sn audit`, `sn gate`, `sn brand check`.
 

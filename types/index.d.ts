@@ -528,6 +528,11 @@ export const measure: {
   sus(rows: number[][]): Record<string, any>;
   need(options: { margin?: number; from?: number; to?: number; split?: number; p?: number }): { people: number; [field: string]: any };
 };
+export interface TryFinding { rule: string; level: 'must' | 'should'; where: string; say: string; fix: string }
+/** Use a page: every control, state and width, the keyboard, a server that does not answer. Only files and addresses of this machine. */
+export function attempt(target: string, options?: { phone?: boolean; presses?: number; quick?: boolean; sheet?: string | null; flow?: Record<string, any> | null; budget?: number }): Promise<{ target: string; browser: string; at: number; controls: number; presses: number; states: string[]; widths: [number, number, number]; tabs: number; dark: boolean; cut: boolean; stopped: string[]; findings: TryFinding[]; sheet: string | null; seconds: number }>;
+/** The one thing to do now, and whether the last change made it better. Keeps versions in .second-nature/next. */
+export function nextStep(target: string, options?: { kind?: string; quick?: boolean; flow?: Record<string, any> | null; dir?: string }): Promise<{ e: Record<string, any>; list: { group: string; id: string; say: string; fix: string; where: string }[]; version: number; change: Record<string, any> | null; asks: string[]; verdict: 'DOES NOT WORK' | 'CANNOT BE READ' | 'WRONG ORDER' | 'SHOW' }>;
 export interface PlanFinding { rule: string; level: 'must' | 'should'; at: string; say: string; why: string }
 export interface FlowReport { id: string; states: number; places: number; steps: number; findings: PlanFinding[]; allowed: (PlanFinding & { reason: string })[]; cut: boolean }
 export interface FlowStep { event: string; do: string; given: string[]; then: { states: string[]; sees: string[] } }
