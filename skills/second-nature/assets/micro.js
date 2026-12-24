@@ -471,10 +471,18 @@ export function copyButton(el, getText, { resetMs = 1500, feedback = defaultFeed
  * ignored: no double submit. Busy appears only if the work outlasts `delay`, stays at
  * least `minimum`, then the result shows for `resultMs` and the button returns to idle.
  * The outcome is also announced, and played as a success or error notification.
+ *
+ * Silence is not a refusal. When `action` has not answered after `limit` (20 s), the button gives up
+ * waiting and says so: state `unknown`, where the work may or may not have been done. `action`
+ * gets `{ signal }` as its second argument, which is aborted then: pass it to fetch. A late answer
+ * is ignored. Say "not saved" only when the server said so.
  */
-export function asyncButton(el, action, { delay = 150, minimum = 400, resultMs = 1600, feedback = defaultFeedback, messages = { done: 'Done', failed: 'That did not work. Try again.' } } = {}) {
+export function asyncButton(el, action, { delay = 150, minimum = 400, resultMs = 1600, limit = 20_000, feedback = defaultFeedback, messages = {} } = {}) {
+  const words = { done: 'Done', failed: 'That did not work. Try again.', unknown: 'No answer came. It may still have worked: look before you try again.', ...messages };
   let running = false;
   let resetTimer = null;
+  let late = null;
+  let turn = 0;
   if (!el.dataset.state) el.dataset.state = 'idle';
 
   const gate = busyGate({
@@ -487,12 +495,13 @@ export function asyncButton(el, action, { delay = 150, minimum = 400, resultMs =
       running = false;
       el.removeAttribute('aria-busy');
       el.removeAttribute('aria-disabled');
-      el.dataset.state = ok ? 'done' : 'failed';
+      // a button drawn before there was a third answer has no words for it: it goes back to rest, and the message is still said
+      el.dataset.state = ok === null ? (el.querySelector?.('[data-when="unknown"]') ? 'unknown' : 'idle') : ok ? 'done' : 'failed';
       feedback.play(ok ? 'success' : 'error');
-      announce(ok ? messages.done : messages.failed);
+      announce(ok === null ? words.unknown : ok ? words.done : words.failed);
       resetTimer = setTimeout(() => {
         el.dataset.state = 'idle';
-      }, resultMs);
+      }, ok === null ? resultMs * 3 : resultMs);
     },
   });
 
@@ -506,11 +515,25 @@ export function asyncButton(el, action, { delay = 150, minimum = 400, resultMs =
     el.setAttribute('aria-busy', 'true');
     el.setAttribute('aria-disabled', 'true');
     gate.start();
+    const mine = ++turn;
+    const stop = typeof AbortController === 'function' ? new AbortController() : null;
+    const over = (ok) => {
+      if (mine !== turn) return; // the answer of a press that was given up on
+      turn++;
+      clearTimeout(late);
+      gate.finish(ok);
+    };
+    if (limit > 0 && Number.isFinite(limit)) {
+      late = setTimeout(() => {
+        stop?.abort();
+        over(null);
+      }, limit);
+    }
     Promise.resolve()
-      .then(() => action(event))
+      .then(() => action(event, { signal: stop?.signal }))
       .then(
-        () => gate.finish(true),
-        () => gate.finish(false),
+        () => over(true),
+        () => over(false),
       );
   };
 
@@ -518,6 +541,8 @@ export function asyncButton(el, action, { delay = 150, minimum = 400, resultMs =
   return {
     destroy() {
       gate.cancel();
+      turn++;
+      clearTimeout(late);
       clearTimeout(resetTimer);
       el.removeEventListener('click', onClick);
       el.removeAttribute('aria-busy');

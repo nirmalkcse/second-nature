@@ -83,7 +83,7 @@ Every recipe, numbered as in `micro.css`. Haptic and sound are the names `feedba
 | 03 | Checkbox | This one is done | `.sn-m-check` | box `--sn-dur-fast`; tick drawn in `--sn-dur-base` | `selection` | tick appears with the fill |
 | 04 | Switch | It is on now, with no Save | `.sn-m-switch` | thumb `--sn-spring-snappy`; track `--sn-dur-base` | `light` as it seats | thumb changes side at once |
 | 05 | Copy | It is on the clipboard | `copyButton()`, `.sn-m-swap` | swap `--sn-dur-fast`; holds 1.5 s | `light`; `error` if refused | labels cross-fade, no rise |
-| 06 | Busy, then result | Working; worked; did not | `asyncButton()`, `.sn-m-async` | busy after 150 ms for 400 ms or more; result 1.6 s | `success` or `error` with the result | spinner breathes, not turns |
+| 06 | Busy, then result | Working; worked; did not; no answer | `asyncButton()`, `.sn-m-async` | busy after 150 ms for 400 ms or more; result 1.6 s; gives up after 20 s and says that it does not know | `success` or `error` with the result | spinner breathes, not turns |
 | 07 | Refused entry | That was not accepted | `.sn-m-shake`, `replay()` | `--sn-dur-slow`, ease-out, ±6 px, once | `error` | no shake: edge and message |
 | 08 | Field focus | Typing goes here | `.sn-m-labelled`, `.sn-m-msg` | colour, `--sn-dur-instant` | none | unchanged |
 | 09 | Number changes | The total moved, and which way | `rollNumber()` | one line per digit, `--sn-spring-swift` | `selection` on the control that caused it | digits swap at once |
@@ -290,6 +290,7 @@ The words are part of the micro-interaction: often the only part a screen reader
 | Focus return | When a toast closes, a row is removed or an overlay shuts, focus goes to the trigger or the nearest neighbour, never to the top of the page | `toast()`; the list in `demo/micro.html` |
 | Disabled cursor | `not-allowed` when disabled, `progress` when busy, never `pointer` on what will not act | `.sn-m-async`, `.sn-m-switch` |
 | Double submit | Lock on the first press with `aria-disabled` (it keeps focus; `disabled` throws it away) and ignore the rest | `asyncButton()` |
+| A wait without an end, or silence called "not saved" | Stop waiting after a limit, say that it may have worked, and offer a way to find out | `asyncButton()`, state `unknown` |
 | Width that holds | State labels share a cell; changing figures are tabular | `.sn-m-swap`, `.sn-m-roll` |
 | First paint | Nothing performs on load: `@starting-style` runs then too, so rows already present carry `data-settled` | `.sn-m-item` |
 | Small visual, full target | A 22 px box under a 44 px input; a 31 px switch with a wider hit area | `.sn-m-check`, `.sn-m-switch` |

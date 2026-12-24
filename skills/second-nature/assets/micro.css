@@ -126,6 +126,7 @@
   :is([data-state='busy'] > .sn-m-swap, .sn-m-swap[data-state='busy']) > [data-when='busy'],
   :is([data-state='done'] > .sn-m-swap, .sn-m-swap[data-state='done']) > [data-when='done'],
   :is([data-state='failed'] > .sn-m-swap, .sn-m-swap[data-state='failed']) > [data-when='failed'],
+  :is([data-state='unknown'] > .sn-m-swap, .sn-m-swap[data-state='unknown']) > [data-when='unknown'],
   [aria-pressed='false'] > .sn-m-swap > [data-when='off'],
   [aria-pressed='true'] > .sn-m-swap > [data-when='on'] {
     opacity: 1;
@@ -429,12 +430,15 @@
                  <span data-when="busy"><span class="sn-m-spinner" aria-hidden="true"></span>Saving</span>
                  <span data-when="done"><svg class="sn-m-tick" …></svg>Saved</span>
                  <span data-when="failed">Not saved</span>
+                 <span data-when="unknown">No answer yet</span>
                </span>
              </button>
      asyncButton() in micro.js locks the control on the first press (no double
      submit), shows busy only if the work outlasts 150 ms, keeps it for at
-     least 400 ms once shown, then shows the result. aria-disabled is used, not
-     disabled, so keyboard focus is not thrown away. Width never changes. */
+     least 400 ms once shown, then shows the result. After 20 s without an answer it stops waiting
+     and says that it does not know: silence is not "not saved". aria-disabled
+     is used, not disabled, so keyboard focus is not thrown away. Width never
+     changes. */
   .sn-m-async[aria-busy='true'] {
     cursor: progress;
   }

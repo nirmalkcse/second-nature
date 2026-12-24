@@ -119,8 +119,11 @@ export function copyButton(el: HTMLElement, getText: (...args: any[]) => any, op
  * ignored: no double submit. Busy appears only if the work outlasts `delay`, stays at
  * least `minimum`, then the result shows for `resultMs` and the button returns to idle.
  * The outcome is also announced, and played as a success or error notification.
+ *
+ * Silence is not a refusal. After `limit` ms (20 000) without an answer the state is `unknown`
+ * and `messages.unknown` is said. `action` gets `{ signal }` as its second argument, aborted then.
  */
-export function asyncButton(el: HTMLElement, action: (...args: any[]) => any, options?: { delay?: number; minimum?: number; resultMs?: number; feedback?: any; messages?: Record<string, any> }): Controller;
+export function asyncButton(el: HTMLElement, action: (event: Event, more: { signal?: AbortSignal }) => any, options?: { delay?: number; minimum?: number; resultMs?: number; limit?: number; feedback?: any; messages?: { done?: string; failed?: string; unknown?: string } }): Controller;
 
 /**
  * "Saving", "Saved", "Not saved", without flicker.

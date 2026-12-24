@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   diffDigits, rollDirection, busyWindow, busyGate, pausableTimer, tooltipDelay, countState, scrollTopVisible, alternate,
 } from '../skills/second-nature/assets/micro.js';
+import * as micro from '../skills/second-nature/assets/micro.js';
 
 const asset = (name) => readFileSync(new URL(`../skills/second-nature/assets/${name}`, import.meta.url), 'utf8');
 let passed = 0;
@@ -231,6 +232,18 @@ test('micro.css: each replayable animation has two identical keyframe sets', () 
   }
 });
 
+await (async () => {
+  const button = (third = true) => { const at = new Map(), ears = []; return { dataset: {}, said: [], setAttribute: (k, v) => at.set(k, v), removeAttribute: (k) => at.delete(k), getAttribute: (k) => at.get(k) ?? null, addEventListener: (_, f) => ears.push(f), removeEventListener() {}, querySelector: () => (third ? {} : null), press() { for (const f of ears) f({ preventDefault() {} }); } }; };
+  const wait = (ms) => new Promise((r) => { setTimeout(r, ms); }), quiet = { play() {} }, fast = { delay: 5, minimum: 5, resultMs: 20, limit: 40, feedback: quiet };
+  const a = button(); let calls = 0, cut = null; micro.asyncButton(a, (e, { signal }) => { calls++; cut = signal; return new Promise(() => {}); }, fast); a.press(); a.press(); await wait(1);
+  assert.equal(calls, 1, 'a second press while it waits is ignored'); assert.equal(a.getAttribute('aria-busy'), 'true'); await wait(70);
+  assert.equal(a.dataset.state, 'unknown'); assert.equal(a.getAttribute('aria-busy'), null); assert.equal(cut.aborted, true); a.press(); await wait(1); assert.equal(calls, 2, 'it can be pressed again');
+  const b = button(false); micro.asyncButton(b, () => new Promise(() => {}), fast); b.press(); await wait(70); assert.equal(b.dataset.state, 'idle', 'a button without words for the third answer goes back to rest');
+  const c = button(); let yes; micro.asyncButton(c, () => new Promise((r) => { yes = r; }), fast); c.press(); await wait(70); yes(); await wait(10); assert.notEqual(c.dataset.state, 'done', 'an answer that comes after it gave up is not believed');
+  const d = button(); micro.asyncButton(d, () => Promise.reject(new Error('no')), fast); d.press(); await wait(15); assert.equal(d.dataset.state, 'failed'); const e = button(); micro.asyncButton(e, () => 1, fast); e.press(); await wait(15); assert.equal(e.dataset.state, 'done');
+  passed++; console.log('  ok  a button that waits gives up after a while, says that it does not know, and never calls silence a refusal');
+})();
+
 test('micro.js and micro.css agree on class names and state attributes', () => {
   const classes = new Set([...js.matchAll(/['"`. ](sn-m-[a-z-]+)/g)].map((m) => m[1]));
   assert.ok(classes.size >= 8);
@@ -238,7 +251,7 @@ test('micro.js and micro.css agree on class names and state attributes', () => {
   for (const attribute of ['data-state', 'data-warm', 'data-dismissed', 'data-leaving', 'data-visible', 'data-flash', 'data-roll', 'data-tick', 'data-sn-m-theme']) {
     assert.ok(code.includes(`[${attribute}`), `micro.css has no rule for ${attribute}`);
   }
-  for (const state of ['idle', 'busy', 'done', 'failed']) assert.ok(code.includes(`[data-when='${state}']`), state);
+  for (const state of ['idle', 'busy', 'done', 'failed', 'unknown']) assert.ok(code.includes(`[data-when='${state}']`), state);
 });
 
 test('the guide quotes the assets verbatim', () => {
