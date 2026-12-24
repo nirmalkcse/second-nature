@@ -37,7 +37,7 @@ To stand out, refuse most of the usual version and take an idea a colleague woul
 
 Real words, real lengths, real numbers. Exact size from `sn format`; colour, type and motion from `sn palettes`, `sn type`, `sn motion`, or from the brand file. For screens, the floor in `references/interface.md` always applies.
 
-For a piece with a face, make three small and rough, side by side (`sn concept board`), each from another idea and not another colour. Choose one by looking. Finish only that one.
+For a piece with a face, make three small and rough, side by side (`sn concept board`), each from another idea and not another colour. Choose one by looking. Finish only that one. If you drew a figure, cover the words and ask somebody fresh what it is.
 
 ## 4. After every change, one command
 
@@ -45,7 +45,7 @@ For a piece with a face, make three small and rough, side by side (`sn concept b
 sn next <file or address> --kind <page, app, tool, poster …>
 ```
 
-It uses the page like an impatient person (every control, every state, every width, the keyboard, a dead server), looks at it from across the room, and says **the one thing to do now**: what does not work, then what cannot be read, then what is seen first, then the finish. Look at its pictures yourself before you believe it, and overrule it when your eye sees something worse.
+It uses the page like an impatient person (every control, state and width, the keyboard, each form sent to a server that fails), looks at it from across the room, and says **the one thing to do now**: what does not work, then what cannot be read, then what is seen first, then the finish. Look at its pictures yourself before you believe it, and overrule it when your eye sees something worse.
 
 It keeps every version. Later is not better: when it says a change made things worse, `--back` returns the best one. When it says that three changes gained nothing, the idea is weak: go back to step 2. A button that does nothing is not a detail. Never report as working what it calls dead.
 

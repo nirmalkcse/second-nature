@@ -250,3 +250,27 @@ wants: is this urgent; what do I do now; when is my appointment; what did they s
 usual: a heart line; blue on white; a friendly doctor; a plus sign; "your health, our priority"
 true: the letter people keep on the fridge; the questions forgotten at the door; the hour before
 ask: Is it for patients, or for staff? | else: for patients
+
+swimming pool | swimming pool, outdoor pool, lido, pool, baths, open air pool, swimming baths, leisure pool
+wants: open today, and until when; how warm the water is, measured when; what it costs; may my child come alone; what happens in rain or thunder; how to get there
+usual: a blue wave; a photograph under water; rounded letters; a splash; "dive in"; a slider of happy families; opening hours in a PDF
+true: the board where the temperature is chalked; the first swimmer of the morning; what is painted on the bottom; the depth marks; what stands round the water
+ask: Is it for people who swim lengths, or for families who stay all day? | else: families who stay all day
+
+music lessons | music lessons, violin lessons, piano lessons, guitar lessons, singing lessons, drum lessons, music teacher, music school, piano teacher
+wants: from what age, and is it too late for me; where, and who the teacher is; when there is a free hour; what a lesson costs; do I need an instrument first
+usual: the instrument photographed from close by; flying notes; a treble clef as a logo; a grid of happy children; "discover your passion"; strips to tear off
+true: what the hand does first; the pencil marks in the book; the first tune everybody learns; the sizes an instrument comes in; the neighbours
+ask: Is it for children, for grown-ups who begin, or for both? | else: both
+
+shift planning | rota, roster, shift, shifts, shift plan, shift planner, staff schedule, duty roster, who works when
+wants: who is on now, and is anybody missing; every name of the week at once; who may fill a gap without breaking a rule; what a change does to somebody's hours; the plan on paper
+usual: a calendar in ten pastel colours; cards to drag; a dashboard with percentages; round faces; an empty plan on the first day; "effortless scheduling"
+true: the sheet on the staff room wall with its crossings out; the call when somebody is ill; who has the keys; the handover; the shift nobody wants
+ask: Does one person plan it, or does everybody swap among themselves? | else: one person plans it
+
+physiotherapy | physiotherapy, physiotherapist, physio, osteopath, chiropractor, podiatrist, clinic, medical practice, surgery appointment, doctor's practice
+wants: can you help with this pain; when is the next free time; what a first visit costs and how long it takes; what to bring or wear; what if I cannot come; the number for something urgent
+usual: a spine in blue; hands on a back; a skeleton; green and white; "your journey to recovery"; a form that begins with name and address
+true: the exercise sheet and where it hangs at home; what people point at; the couch and its paper roll; the first thing that is asked; the stairs to the door
+ask: Do people book a time themselves, or ask first? | else: they book a time themselves

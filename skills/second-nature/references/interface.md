@@ -28,6 +28,10 @@
 
 **Which control?** One of 2 to 5: radios, or a segmented control when it switches a view at once. One of up to 15: a select; more: a field that filters. Several: checkboxes. At once: a switch; on Save: a checkbox. About right: a slider with its number; exact: a field. Over the page, the lowest that works: inline, popover, side panel, sheet, dialog, new page. Undo beats "Are you sure?".
 
+**What comes first in a form?** What they came for: where it hurts, which day, which size. Name and number last. What is about to be sent, and what it costs, stands beside the button.
+
+**And after Send?** One press sends once. The fields hold still until the answer, and the confirmation repeats what the server took, not what the fields say by then. Refused: say why, and what helps; a time that has just gone needs another time, not "try again". No answer after 20 s: say that it may have arrived, and how to find out. After Back, draw the page from the form again. `sn try` does all of this to every form.
+
 **What does it cost?** A decision costs about 1.35 s, a hand moving between keyboard and pointer 0.4 s, a click 0.2 s. Remove a decision before a click.
 
 **Which corner?** Inside another rounded shape: outer less the gap. A lone control on touch: fully round. Otherwise the nearest step.

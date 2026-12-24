@@ -42,6 +42,8 @@ const LARGE = /\b(re ?design|re ?brand|from scratch|new (?:brand|identity|logo|l
 const AFTER = / (?:for|about|of|on|in|to|from|announcing|promoting|advertising|like|selling|showing|using|with|inside|into|at) /;
 /** "The first screen of a phone app" is still an app: these words only name a part of the thing that follows. */
 const PART = / (?:screens?|pages?|designs?|sets?|series|versions?|drafts?|states?|look|layout|redesign|covers?|kind|sort|piece) of /g;
+/** "Something to plan who works when" is a tool, though nobody called it one: for work, or for the pocket. */
+const TOOL = /\b(?:something|some way|a way|anything|somewhere) (?:to|that|where|which|for)\b.*\b(?:plan(?:s|ning)?|tracks?|tracking|manage|organi[sz]e|schedule|record|log|remind(?:s)?|remember|split|calculate|keep(?:s)? track|book(?:s|ing)?|follow|check|sort|find out)\b/, WORK = /\b(?:staff|team|shifts?|employees?|colleagues?|clients?|customers?|orders?|stock|invoices?|patients?|home|office|warehouse|company|business|works|workers?|deliveries|jobs?|volunteers?)\b/;
 /** Several pieces are made in this order, because each one settles things for the next. */
 const ORDER = ['rebrand', 'logo', 'colour', 'type', 'icons', 'favicon', 'website', 'app', 'saas', 'shop'];
 /** The questions in concept.mjs know these kinds of work. */
@@ -60,7 +62,7 @@ export function route(task, { dir = '.', as = null } = {}) {
   const packs = load({ dir }), line = plain(task), hits = [], count = line.trim().split(' ').length, hint = clues(dir), taken = hint.not.flatMap((x) => { const out = []; for (let i = line.indexOf(x); i >= 0; i = line.indexOf(x, i + 1)) out.push([i, i + x.length]); return out; });
   if (!line.trim()) throw usage('Say what is wanted: sn start "a menu for a dosa counter"');
   // Where each clause turns from what it is to what it is for.
-  const clauses = []; { let at = 0; for (const piece of line.split(/(?<= and | then | plus | also )/)) { const m = AFTER.exec(piece.replace(PART, (x) => x.replace(/ of $/, ' -- '))); clauses.push({ from: at, turn: at + (m ? m.index : piece.length), to: at + piece.length }); at += piece.length; } }
+  const clauses = []; { let at = 0; for (const piece of line.split(/(?<= and | then | plus | also )|(?= (?:need|needs|want|wants|would like|looking for) (?:a|an|some|our|my|the|new|to have) )/)) { const m = AFTER.exec(piece.replace(PART, (x) => x.replace(/ of $/, ' -- ')).replace(/looking for /, 'looking --- ')); clauses.push({ from: at, turn: at + (m ? m.index : piece.length), to: at + piece.length }); at += piece.length; } }
   const weigh = (i) => { const c = clauses.find((x) => i >= x.from && i < x.to) || clauses.at(-1); return i <= c.turn ? 1 : 0.38; };
   for (const p of packs.values()) {
     const found = [], own = new Set([p.name, p.id.replace(/-/g, ' ')].map((x) => plain(x).trim())); // called by its own name counts for more
@@ -80,6 +82,7 @@ export function route(task, { dir = '.', as = null } = {}) {
   const called = hits.some((h) => h.named >= 1); for (const h of hits) if (called && h.named < 0.9) h.score = Math.min(h.score, 0.95); // a kind of work that was named beats one that was hinted at
   const live = hits.filter((h) => h.found.length || h.near.length).sort((a, b) => b.score - a.score || a.at - b.at);
   if (as) { const p = card(as, { dir }); const lead = { id: p.id, kind: p.kind, score: 9, named: 9, found: [], near: [], at: 0 }; const rest = live.filter((h) => h.id !== p.id); return settle(p.id, [lead, ...rest], packs, line, [], dir); }
+  if (TOOL.test(line) && !live.some((h) => h.kind === 'medium' && h.named >= 0.9)) { const id = WORK.test(line) ? 'saas' : 'app', p = packs.get(id); return { ...settle(id, [{ id, kind: p.kind, score: 2, named: 1, found: [], near: [], at: 0 }, ...live.filter((h) => h.id !== id)], packs, line, [], dir), taken: id === 'saas' ? 'a tool for people at work. In the pocket of each of them: --as app' : 'an app for the pocket. A tool for people at work: --as saas' }; }
   if (!live.length) return { lead: null, others: [], parts: [], lane: LARGE.test(line) ? 'out' : SMALL.test(line) ? 'in' : null, because: [], unsure: true };
   // Several pieces asked for by name, each before its own "for": a list of works.
   const piece = live.filter((h) => h.kind === 'medium' || ['logo', 'favicon', 'icons'].includes(h.id)), media = piece.filter((h) => h.named >= 1 || (piece.some((o) => o.named >= 1) && h.found.some((f) => f.thin && f.k >= 1 && new RegExp(`(?:,|\\band|\\bplus)\\s+(?:an? |the |our |new )*${f.w}`).test(task.toLowerCase())))); // in a list, a name with two meanings is a name
@@ -164,7 +167,8 @@ export function start(task, { dir = '.', as = null } = {}) {
   const page = there.pages[0], renew = !!page && better && (r.lane !== 'out' || !FRESH.test(line)) && (!r.lead || !r.named || packs.get(r.lead)?.kind === 'element' || !!LIVE[r.lead]);
   if (renew && !as && (!r.lead || !r.named || packs.get(r.lead)?.kind === 'element')) r = { ...route(task, { dir, as: page.card }), because: [page.title ? `${page.file}, "${page.title}"` : page.file], named: true, unsure: false };
   const p = r.lead ? packs.get(r.lead) : null, live = p && LIVE[p.id], of = trade(renew ? `${task} ${page.title}` : task, { dir }) || (renew && p ? (ours || []).find((t) => t.id === { saas: 'work-tool', shop: 'online-shop' }[p.id]) || null : null);
-  const size = live && !/\d\s*(?:x|×|by)\s*\d/.test(task) && !STORE.test(task.toLowerCase()) ? null : sizeIn(task, p?.kind === 'medium' ? r.because : []), kind = p && ASK[p.id], lane = renew && p ? 'renew' : r.lane;
+  const size = live && !/\d\s*(?:x|×|by)\s*\d/.test(task) && !STORE.test(task.toLowerCase()) ? null : sizeIn(task, p?.kind === 'medium' ? r.because : []), kind = p && ASK[p.id], bare = !there.pages.length && ![there.stack].flat().filter(Boolean).length && !has.lock && !has.brand,
+    lane = renew && p ? 'renew' : r.lane === 'in' && live && bare && !SMALL.test(line) ? 'out' : r.lane; // where nothing is, there is nothing to fit into
   const old = lane === 'out' && kind ? questions(kind, { redesign: /\bre ?(design|brand|do|fresh)/.test(task.toLowerCase()) }).round1.slice(0, 4).map((q) => ({ id: q.id, ask: q.ask, else: q.ifUnknown })) : [];
   const ask = lane === 'out' && p ? (of && live ? [{ id: 'trade', ask: of.ask, else: of.else }] : old.filter((q) => q.id !== 'truth').slice(0, 1)) : [];
   return { task, ...r, lane, name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
@@ -181,6 +185,7 @@ export function text(s) {
   }
   const p = s.pack, k = s.known, t = s.trade, page = s.there.pages[0]?.file || 'index.html', kind = s.live || 'poster', phone = p.id === 'app' || p.id === 'website' || p.id === 'shop', num = (l) => l.map((x, i) => `${i + 1}. ${x}`);
   out.push(`${p.name}, ${LANES[s.lane] || LANES.out}${s.size ? ` · ${show(s.size)}` : ''}${s.lane === 'renew' ? ` · ${s.there.pages.slice(0, 3).map((x) => x.file).join(', ')}${s.there.stack ? ` (${s.there.stack})` : ''}` : ''}`, p.for);
+  if (s.taken) out.push(`Nobody said what it should be. Taken as ${s.taken}.`);
   if (s.unsure) out.push(`Not sure: it could also be ${s.unsure} (run again with --as ${s.unsure}).`);
   if (s.parts.length > 1) out.push(`${s.parts.length} pieces. Make them in this order, one at a time, and run sn lock write on the first so the rest follow it: ${s.parts.join(', ')}. This is the card for ${s.lead}.`);
   say('Already decided here', [...(k.lock ? [k.lock.plain ? 'DESIGN.md: read it first; it outranks everything below.' : `DESIGN.md: ${[k.lock.concept && `"${k.lock.concept}"`, `${k.lock.colours.slice(0, 5).join(' ')}`, k.lock.faces.join(', ')].filter(Boolean).join(' · ')}`] : []), ...(k.brand ? [`${k.brand}: colours, type and mark come from it.`] : []), ...k.lessons]);

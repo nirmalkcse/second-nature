@@ -26,7 +26,7 @@
   "stops": [
     { "fault": "One differs from the rest in line, light or corners.", "seen": "the sheet, in black" },
     { "fault": "At its smallest size it is noise.", "seen": "120 px, at arm’s length" },
-    { "fault": "Hands, tools or uniforms are wrong.", "seen": "ask somebody who does that job" },
+    { "fault": "A hand, a body or a tool is drawn wrong, or taken for something else: a hand for a comb.", "seen": "cover the words and ask somebody fresh what it is; then somebody who does that job" },
     { "fault": "Words are drawn into the picture.", "seen": "imagine it in another language" }
   ],
   "misses": [
