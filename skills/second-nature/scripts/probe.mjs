@@ -70,7 +70,7 @@ export function probe(win) {
       for (const which of ['::after', '::before']) {
         const q = win.getComputedStyle(e, which); if (q.content === 'none' || q.display === 'none' || q.position !== 'absolute') continue;
         if (px(q.width) < get(e).w * 0.9 || px(q.height) < get(e).h * 0.9 || Number(q.opacity) < 0.05) continue;
-        const m = /^matrix\(([^,]+),[^,]+,[^,]+,([^,]+)/.exec(q.transform); if ((m && (Math.abs(m[1]) < 0.9 || Math.abs(m[2]) < 0.9)) || /^inset\([^)]*100%/.test(q.clipPath)) continue; // a layer waiting to grow
+        const m = /^matrix\(([^,]+),[^,]+,[^,]+,([^,]+)/.exec(q.transform); if ((m && (Math.abs(m[1]) < 0.9 || Math.abs(m[2]) < 0.9)) || /^inset\([^)]*100%/.test(q.clipPath) || (q.scale && q.scale !== 'none' && q.scale.split(' ').some((n) => Math.abs(parseFloat(n)) < 0.9))) continue; // a layer waiting to grow, by transform or by the scale property
         const l = paint(q, Number(q.opacity)); if (l?.picture) return null; if (l?.colours.length) layers.push(l);
       }
       const l = paint(cs, e === root ? 1 : fadeOf(e)); if (!l) continue; if (l.picture) return null; if (!l.colours.length) continue;
