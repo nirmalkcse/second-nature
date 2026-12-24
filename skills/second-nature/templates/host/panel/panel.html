@@ -1,0 +1,123 @@
+<!doctype html>
+<!--
+  A panel that lives inside somebody else's program. Made for 300 to 400 px, holds from 170 to 800.
+  host.css     maps the host's colours, font and sizes to the --h- names used below. One file for each host, in maps/.
+  panel.css    the panel. It names no colour of its own except in the mark.
+  panel.js     which state is showing, and what the buttons do.
+  States       next first working empty error offline denied long. See one with ?state=empty, or set data-state on html.
+  Sample       Kestle is an invented ferry line. Replace every word, name and figure.
+-->
+<html lang="en" data-state="next" data-states="next first working empty error offline denied long">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Kestle sailings</title>
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="maps/chrome-side-panel.css">
+</head>
+<body>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="runs" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.2 8.2l2 2 3.7-4.2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="doubt" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 8a6.5 6.5 0 0 0 13 0z" fill="currentColor"/></symbol>
+  <symbol id="stays" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.4 12.6l9.2-9.2" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<header class="bar">
+  <!-- The brand appears here and nowhere else: one mark, in the host's ink, with the brand's one colour under the waterline. -->
+  <span class="brand"><svg viewBox="0 0 1420 1420" width="18" height="18" aria-hidden="true"><path d="M0 0L0 800L1420 800L1420 0ZM356 800L356 210L592 210L592 594L712 210L962 210L792 688L831 800Z" fill="currentColor"/><path class="below" d="M0 800L0 1420L1420 1420L1420 800ZM921 800L1064 1210L808 1210L717 950L682 1048L682 1210L446 1210L446 800Z"/></svg>Kestle</span>
+  <span class="pick" data-for="next working empty error offline denied"><select aria-label="Crossing to"><option>Orrin Quay</option><option>Skerrow</option><option>Merrack Sound</option></select></span>
+  <span class="pick" data-for="long"><select aria-label="Überfahrt nach"><option>Saint Brannoc's Landing beim alten Leuchtturm</option></select></span>
+</header>
+
+<main class="body">
+
+  <p class="note" data-for="offline" role="status"><strong>You are offline.</strong> This is the board as it was at 12:52.</p>
+
+  <section class="board" data-for="next offline" aria-label="Next sailings">
+    <article class="next">
+      <h1 class="line"><time>13:55</time><span class="state doubt"><svg class="glyph" aria-hidden="true"><use href="#doubt"/></svg>In doubt</span></h1>
+      <p>The slip may hold 1.2&nbsp;m of water when she lands. Sula needs 1.4&nbsp;m.</p>
+      <figure class="tide">
+        <div class="sea">
+          <!-- Height of the tide from 12:00 to 18:00, on a scale of 1.1 to 2.6 m. panel.js draws it again from real heights. -->
+          <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="short" d="M9.7 30.8L13 32.1L17.2 33.4L21.3 34.5L25.5 35.2L29.7 35.5L33.8 35.6L38 35.2L42.2 34.6L46.3 33.6L50.5 32.3L54.3 30.8z"/><path class="need" d="M0 30.8H100"/><path class="water" d="M0 26.2L8.3 30.3L16.7 33.3L25 35.1L33.3 35.6L41.7 34.7L50 32.5L58.3 29.1L66.7 24.7L75 19.7L83.3 14.3L91.7 8.9L100 3.8"/></svg>
+          <i class="boat" data-at="36.1 88.8"></i><i class="boat clear" data-at="65.3 63.7"></i>
+          <span class="mark">needs 1.4&nbsp;m</span>
+        </div>
+        <figcaption><span>12:00</span><span>15:00</span><span>18:00</span></figcaption>
+        <span class="sr">Tide at Orrin Quay: lowest at about 14:00, under 1.4 metres until about 15:15.</span>
+      </figure>
+      <p class="when">We decide by <time>13:20</time>.</p>
+    </article>
+    <div class="later">
+      <h2>Later today</h2>
+      <ul id="later">
+        <li><time>15:40</time><div><span class="state runs"><svg class="glyph" aria-hidden="true"><use href="#runs"/></svg>Running</span></div></li>
+        <li><time>17:55</time><div><span class="state doubt"><svg class="glyph" aria-hidden="true"><use href="#doubt"/></svg>In doubt</span><p>Gusts near 38&nbsp;knots. The limit is 40.</p></div></li>
+        <li><time>19:20</time><div><span class="state stays"><svg class="glyph" aria-hidden="true"><use href="#stays"/></svg>Not running</span><p>Gusts of 44&nbsp;knots.</p></div></li>
+      </ul>
+      <p class="read">Read from the harbour board at <time>12:52</time></p>
+    </div>
+  </section>
+
+  <section class="board" data-for="long" lang="de" aria-label="Nächste Abfahrten">
+    <article class="next">
+      <h1 class="line"><time>13:55</time><span class="state doubt"><svg class="glyph" aria-hidden="true"><use href="#doubt"/></svg>Voraussichtlich nicht planmäßig</span></h1>
+      <p>Bei der Ankunft stehen am Anleger möglicherweise nur 1,2&nbsp;m Wasser. Die Fähre Sula benötigt mindestens 1,4&nbsp;m.</p>
+      <p class="when">Wir entscheiden spätestens um <time>13:20</time> Uhr.</p>
+    </article>
+    <div class="later">
+      <h2>Weitere Abfahrten heute</h2>
+      <ul>
+        <li><time>15:40</time><div><span class="state runs"><svg class="glyph" aria-hidden="true"><use href="#runs"/></svg>Verkehrt planmäßig</span></div></li>
+        <li><time>17:55</time><div><span class="state stays"><svg class="glyph" aria-hidden="true"><use href="#stays"/></svg>Verkehrt nicht</span><p>Sturmwarnung für den Merrack-Sund: Windgeschwindigkeitsüberschreitung ab 17:30 Uhr.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="say" data-for="first">
+    <h1>Where are you going?</h1>
+    <ul class="ways">
+      <li><button type="button" data-go="next"><strong>Orrin Quay</strong><span>25 minutes, next at 13:55</span></button></li>
+      <li><button type="button" data-go="next"><strong>Skerrow</strong><span>40 minutes, next at 15:05</span></button></li>
+      <li><button type="button" data-go="next"><strong>Merrack Sound</strong><span>1 hour 10, next at 16:30</span></button></li>
+    </ul>
+    <p class="read">You can change this at the top at any time.</p>
+  </section>
+
+  <!-- As tall as what replaces it, so nothing jumps. It does not move: a panel is seen out of the corner of the eye. -->
+  <section class="wait" data-for="working" aria-busy="true">
+    <p role="status">Reading the tide gauge at Orrin Quay</p>
+    <i class="b big"></i><i class="b w8"></i><i class="b sea-wait"></i><i class="b w4"></i>
+    <i class="b row"></i><i class="b row"></i><i class="b row"></i>
+  </section>
+
+  <section class="say" data-for="empty">
+    <h1>No more sailings today</h1>
+    <p>The first tomorrow is at <time>07:05</time>, with 2.8&nbsp;m of water at the slip.</p>
+  </section>
+
+  <section class="say" data-for="error" role="alert">
+    <h1>The harbour board did not answer</h1>
+    <p>We do not know how things stand now. At <time>12:52</time> the 13:55 was in doubt and the 15:40 was running.</p>
+  </section>
+
+  <section class="say" data-for="denied">
+    <h1>Let Kestle read the dates you select</h1>
+    <p>With them it can say which sailing each delivery catches. It reads nothing else and keeps nothing.</p>
+  </section>
+
+</main>
+
+<footer class="act" data-for="next">
+  <button type="button" class="primary" data-tell aria-pressed="false">Tell me when you decide</button>
+</footer>
+<footer class="act" data-for="long" lang="de"><button type="button" class="primary">Benachrichtigen, sobald entschieden ist</button></footer>
+<footer class="act" data-for="empty"><button type="button" class="primary" data-tell aria-pressed="false">Tell me if that changes</button></footer>
+<footer class="act" data-for="error offline"><button type="button" class="primary" data-go="working">Try again</button></footer>
+<footer class="act two" data-for="denied"><button type="button" class="primary" data-go="next">Allow</button><button type="button" class="quiet" data-go="next">Carry on without</button></footer>
+
+<script src="panel.js"></script>
+</body>
+</html>

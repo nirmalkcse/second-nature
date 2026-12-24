@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Textile: tied and dipped</title>
+<style>html { background: #14246b; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } canvas { position: absolute; left: 50%; top: 0; margin-left: -800px; }</style>
+<body><canvas width="1600" height="800"></canvas>
+<script>
+  // Tie-dye worked out as it happens: cloth is gathered and bound with thread, the thread keeps the dye out, and dye creeps under it.
+  const cv = document.querySelector('canvas'), c = cv.getContext('2d'), W = 1600, H = 800, im = c.createImageData(W, H), d = im.data;
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, f = (t) => t * t * (3 - 2 * t);
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = f(x - i), v = f(y - j); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+  const fbm = (x, y) => noise(x, y) * .5 + noise(x * 2.1 + 5, y * 2.1) * .25 + noise(x * 4.3, y * 4.3 + 9) * .15 + noise(x * 9, y * 9) * .1, step = (a, b, x) => f(Math.max(0, Math.min(1, (x - a) / (b - a))));
+  // One large knot in the middle, a ring of small ones round it, then rows of dots to the edge of the cloth.
+  const knots = [[800, 400, 176, 1]]; for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * Math.PI; knots.push([800 + 238 * Math.cos(a), 400 + 238 * Math.sin(a), 19, i + 3]); } for (let i = 0; i < 40; i++) { const a = (i + .5) / 40 * 2 * Math.PI; knots.push([800 + 302 * Math.cos(a), 400 + 302 * Math.sin(a), 15, i + 40]); }
+  for (let j = -1; j < 14; j++) for (let i = -1; i < 27; i++) { const x = i * 62 + (j % 2 ? 31 : 0) + 10, y = j * 62 + 28; if (Math.hypot(x - 800, y - 400) > 372) knots.push([x + (hash(i, j) - .5) * 7, y + (hash(j, i) - .5) * 7, 17 + hash(i, j + 50) * 4, i * 31 + j + 200]); }
+  const near = new Map(); for (const k of knots.slice(1)) for (let y = Math.floor((k[1] - 40) / 50); y <= (k[1] + 40) / 50; y++) for (let x = Math.floor((k[0] - 40) / 50); x <= (k[0] + 40) / 50; x++) { const id = x * 1000 + y; near.set(id, [...(near.get(id) || []), k]); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let dye = .84 + .34 * (fbm(x / 130, y / 130) - .5) + .10 * (fbm(x / 22, y / 60) - .5);
+    { // the large knot: cloth folded like an umbrella, bound five times on its way to the point
+      const dx = x - 800, dy = y - 400, a = Math.atan2(dy, dx), q = Math.hypot(dx, dy) / 176, wob = (noise(Math.cos(a) * 7 + 9, Math.sin(a) * 7 + 9) - .5) * .05, r = q + wob;
+      if (q < 1.25) {
+        const ray = noise((a + 3.2) * 11, r * 2.2), pleat = Math.abs(Math.sin(a * 22 + ray * 2.4)); let white = 0;
+        for (const [at, w, s] of [[.955, .045, 1], [.77, .038, .95], [.585, .05, .95], [.38, .04, .9], [.16, .07, 1]]) white = Math.max(white, s * Math.exp(-(((r - at) / w) ** 2)) * (.72 + .5 * pleat));
+        const veil = step(1.02, .9, q) * (.18 + .55 * pleat * ray); dye = dye * (1 - Math.min(1, Math.max(white, veil * .75)));
+      }
+    }
+    for (const [kx, ky, r, s] of near.get(Math.floor(x / 50) * 1000 + Math.floor(y / 50)) || []) { const dx = x - kx, dy = y - ky, a = Math.atan2(dy, dx), q = Math.hypot(dx, dy) / r + (noise(Math.cos(a) * 2.4 + s, Math.sin(a) * 2.4 + s * .7) - .5) * .32; if (q > 1.5) continue; const w = Math.exp(-(((q - .66) / .24) ** 2)) * (.82 + .3 * Math.abs(Math.sin(a * 7 + s))); dye *= 1 - Math.min(1, w); }
+    // The weave: two sets of threads, each a little different, and light across the puckers the thread left behind.
+    const warp = .5 + .5 * Math.sin(x * 2.1 + noise(x / 3, y / 90) * 2), weft = .5 + .5 * Math.sin(y * 2.1 + noise(x / 90, y / 3) * 2), thread = (.93 + .07 * warp) * (.93 + .07 * weft) * (.95 + .1 * hash(x, y)), k = Math.max(0, Math.min(1, dye));
+    const i = (y * W + x) * 4, L = (a, b, e) => { const t = Math.pow(k, .9); return t < .5 ? a + (b - a) * t * 2 : b + (e - b) * (t - .5) * 2; }; d[i] = L(246, 92, 16) * thread; d[i + 1] = L(243, 128, 30) * thread; d[i + 2] = L(232, 205, 108) * thread; d[i + 3] = 255;
+  }
+  c.putImageData(im, 0, 0);
+  // Two soft creases where it was folded to dry.
+  for (const [x0, w] of [[266, 1], [1334, 1]]) { const g = c.createLinearGradient(x0 - 26, 0, x0 + 26, 0); g.addColorStop(0, 'rgba(0,0,20,0)'); g.addColorStop(.46, 'rgba(0,0,20,.2)'); g.addColorStop(.52, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x0 - 26, 0, 52, H); }
+  window.ready = true;
+</script></body>
+</html>

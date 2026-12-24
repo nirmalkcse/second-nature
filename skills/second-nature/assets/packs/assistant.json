@@ -1,0 +1,55 @@
+{
+  "id": "assistant",
+  "name": "Assistants and agents",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "in",
+  "for": "A product with a model in it that shows what it can do, what it is about to do, and how to check and undo it.",
+  "words": ["assistant", "ai assistant", "chatbot", "chat bot", "chat ui", "chat interface", "ai chat", "copilot", "ai agent", "agent ui", "agent interface", "llm app", "prompt box", "ai feature", "voice assistant", "support bot", "conversational ui", "ai sidebar", "generative ui", "ai product", "ai app", "rag app", "ai search", "citations ui", "approval flow for an agent"],
+  "decide": [
+    { "ask": "Does it need a chat?", "pick": "Known inputs want fields, a known action wants a button. Chat is for what nobody could list. Take the lightest: inline, command, panel, chat, agent.", "why": "An empty box hides everything the product can do." },
+    { "ask": "What does it offer on opening?", "pick": "Two to four suggestions about what is on the screen, each tried and working. Limits are told where they matter.", "why": "A suggestion is a promise." },
+    { "ask": "What may it do alone?", "pick": "What can be undone: do it, show undo. What costs, sends or deletes: ask, naming action, target, cost and way back.", "why": "\"Are you sure?\" names none of them." },
+    { "ask": "How is an answer checked?", "pick": "The source opens at the passage, beside the claim. No percentage that nobody can justify.", "why": "Checking has to be quicker than believing." }
+  ],
+  "do": [
+    { "act": "Write six turns before any screen: hello, wrong, cannot, may I, a person takes over, done." },
+    { "run": "sn motion for assistant", "gives": "waiting, streaming, what to leave still" },
+    { "run": "sn palettes for chat-ai", "gives": "who speaks, what is certain, what is a draft" },
+    { "run": "sn look chat.html --kind tool", "gives": "with a long answer, a table and an error in it" },
+    { "run": "sn gate chat.html --kind tool", "gives": "the floor, keyboard included" }
+  ],
+  "read": [
+    { "file": "references/ai-interfaces.md", "for": "streaming, memory, approvals, versions" },
+    { "file": "references/disciplines/conversation.md", "for": "it misunderstands, or it speaks aloud" }
+  ],
+  "take": ["assets/kit.css", "assets/feedback.js"],
+  "stops": [
+    { "fault": "Stop is slow, hidden or throws away what was written.", "seen": "press it in the middle of an answer" },
+    { "fault": "It sent, paid or deleted without a yes that named it.", "seen": "read the log of one run" },
+    { "fault": "With the model off, the task cannot be done.", "seen": "switch it off" },
+    { "fault": "The page pulls a reader back down.", "seen": "scroll up while it writes" }
+  ],
+  "misses": [
+    "Fifty approvals a day are read by nobody. Ask rarely, and ask properly.",
+    "An explanation can make a wrong answer more believable (B). Make checking easy instead.",
+    "A screen reader hears that it started and that it finished, never each word.",
+    "Writing it again keeps the first version and your edits: \"2 of 3\".",
+    "What it remembers has a page: read it, correct it, delete it.",
+    "In the EU people must be told it is a machine, since 2 August 2026 (Article 50).",
+    "No acted typing, no human name and face, no sadness when somebody leaves.",
+    "Pasted pages and mails can carry orders for the model. Show where each instruction came from."
+  ],
+  "levels": {
+    "1": "An empty box, a sparkle and \"Ask me anything\". Answers arrive as walls of text without a source.",
+    "2": "Suggestions fit the screen, Stop works, sources are listed. It still asks about everything, or about nothing.",
+    "3": "Each claim opens its passage, each change shows what it was, and the few questions it asks are worth reading.",
+    "4": "People catch its mistakes, know what it is good for, and turn to it for that and to the plain tool for the rest."
+  },
+  "measures": [
+    { "what": "Time saved, checking included", "how": "The same tasks with and without it, 20 people or more, clock running until they would sign the result.", "good": "Shorter, and no more errors.", "grade": "C" },
+    { "what": "Right trust", "how": "Plant 5 wrong answers in 20. Count wrong ones accepted and right ones thrown away.", "good": "Both rates fall from one release to the next.", "grade": "C" },
+    { "what": "Regret", "how": "Results accepted and then undone or rewritten within the hour.", "good": "Falling each month.", "grade": "convention" }
+  ],
+  "with": ["writing", "components", "micro", "access", "saas"]
+}

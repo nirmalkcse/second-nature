@@ -1,0 +1,56 @@
+{
+  "id": "pdf",
+  "name": "PDF document",
+  "kind": "medium",
+  "group": "document",
+  "lane": "out",
+  "for": "A file that answers on its first page and can be searched, read aloud, filed and printed in grey.",
+  "words": ["pdf", "pdf report", "report", "proposal", "business proposal", "project proposal", "quotation", "price quote", "invoice", "invoice template", "fillable form", "pdf form", "printable form", "case study", "case study pdf", "white paper", "whitepaper", "cv", "resume", "résumé", "curriculum vitae", "one-pager", "one pager", "datasheet", "data sheet", "tender document", "statement of work", "accessible pdf", "tagged pdf", "fact sheet", "user manual", "contract layout"],
+  "decide": [
+    { "ask": "Read on a screen, printed, filled in or kept?", "pick": "Choose one. For the public, a web page first and the PDF second. To fill in, an HTML form.", "why": "Browsers flatten form fields when they print to PDF." },
+    { "ask": "What does page one answer?", "pick": "Report: the finding and its figure. Proposal: price, dates, what is not included. Invoice: total, due date, how to pay.", "why": "Many readers never see page two." },
+    { "ask": "Whose paper?", "pick": "A4 or Letter. Keep within 174 × 243 mm and one layout prints on both.", "why": "Computed, with 18 mm margins." },
+    { "ask": "How long will they look?", "pick": "Always page x of y. From about nine pages: contents and bookmarks. Table heads repeat; no heading stays alone at a foot.", "why": "A document is searched more often than it is read." }
+  ],
+  "do": [
+    { "run": "sn new report --fields", "gives": "a template: cover, finding, tables, notes" },
+    { "run": "sn page a4 --recipe sidenotes --css", "gives": "margins with room for notes" },
+    { "run": "sn pdf print report.html report.pdf", "gives": "tags, bookmarks, title, language" },
+    { "run": "sn pdf check report.pdf --for access", "gives": "what fails, page by page" },
+    { "act": "Print two pages in grey on an office printer." }
+  ],
+  "read": [
+    { "file": "references/media/pdf-files.md", "for": "tags, bookmarks, a form, or a check that fails" },
+    { "file": "references/media/documents.md", "for": "a proposal, CV or case study you have not made before" },
+    { "file": "references/dataviz.md", "for": "a table or chart hides its point" }
+  ],
+  "take": ["templates/pdf/long-report.html", "templates/pdf/invoice.html", "templates/print/report.html", "templates/print/cv.html"],
+  "stops": [
+    { "fault": "Text cannot be selected, or headings are not tagged.", "seen": "sn pdf check" },
+    { "fault": "The total, the due date or the end of the offer is not found in five seconds.", "seen": "hand it to somebody" },
+    { "fault": "A row splits, or a table goes on without its head.", "seen": "turn every page" },
+    { "fault": "\"Click here\", or a key that needs colour.", "seen": "the grey print" }
+  ],
+  "misses": [
+    "Tagged does not mean PDF/UA. Say \"passes our checks\" and no more.",
+    "Playwright writes no tags unless told: tagged: true, outline: true. Chrome's command line does.",
+    "A browser's PDF is RGB without bleed: good for an office, not for a press.",
+    "Bank details are text to copy, not a picture. Test by pasting them.",
+    "A case study needs the starting figure, the period and the method, or its result means nothing.",
+    "CV: one column, contact details in the body and not the header, under 2.5 MB (Greenhouse).",
+    "US public bodies serving 50,000 people or more: WCAG 2.1 AA by 26 April 2027.",
+    "A soft shadow can spill onto the page before. Use a line."
+  ],
+  "levels": {
+    "1": "A cover with a stock picture, then text from edge to edge. The figure that matters is on page nine.",
+    "2": "Page one answers, heads repeat, figures align, bookmarks work. It looks like the template it came from.",
+    "3": "A reader can stop after any page with something true. Notes sit beside their claims, and grey prints lose nothing.",
+    "4": "People quote its page numbers and copy its table. A screen reader and a tired buyer each finish it."
+  },
+  "measures": [
+    { "what": "Find and say", "how": "10 people in two rounds of 5 look for each key fact, then say it in their own words.", "good": "8 of 10 do both (UK guidance for leaflets).", "grade": "B" },
+    { "what": "The answer", "how": "For a proposal or invoice: days until a reply, and questions that the page should have answered.", "good": "Fewer of both than the last ten sent.", "grade": "convention" },
+    { "what": "Read aloud", "how": "One person who uses a screen reader finds the total, the table and the end.", "good": "No help needed.", "grade": "convention" }
+  ],
+  "with": ["type", "charts", "access", "print", "writing"]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "poster",
+  "name": "Poster",
+  "kind": "medium",
+  "group": "print",
+  "lane": "out",
+  "for": "One idea that stops a person who is walking past, then answers what, when and where at arm's length.",
+  "words": ["poster", "flyer", "leaflet", "handbill", "gig poster", "event poster", "film poster", "movie poster", "a2", "a3 print", "playbill", "notice"],
+  "decide": [
+    { "ask": "From how far, and for how long?", "pick": "Set the stopping distance first. The title needs about 3 mm of letter height for each metre.", "why": "Distance sets the size of type. The size of the paper does not." },
+    { "ask": "What is the one thing?", "pick": "One picture or one shape made of words, holding most of the area and most of the contrast.", "why": "Two equal things share the one second between them, and neither is seen." },
+    { "ask": "Can the words be the picture?", "pick": "Try it once with type alone before looking for an image.", "why": "It costs nothing, and it is rarely what the next poster on the wall has done." },
+    { "ask": "What is the second glance?", "pick": "What, when, where, how to get in: in that order, in one block.", "why": "People who have stopped look for the date first." }
+  ],
+  "do": [
+    { "run": "sn format \"a2 poster\"", "gives": "size, bleed, safe area" },
+    { "run": "sn concept deal poster --subject \"…\"", "gives": "three concepts that share nothing" },
+    { "act": "Mark the order in the file: data-stop=\"1\" on the one thing, 2 on the date block, 3 on the rest." },
+    { "run": "sn look poster.html --kind poster", "gives": "what is really seen first, in colour, in grey, small" },
+    { "run": "sn fix next look.json", "gives": "one repair at a time" }
+  ],
+  "read": [
+    { "file": "references/media/posters-outdoor.md", "for": "letter sizes by distance, and poster traditions" },
+    { "file": "references/type/expressive.md", "for": "the words are the picture" },
+    { "file": "references/media/print-production.md", "for": "it goes to a printer" }
+  ],
+  "take": ["templates/print/poster.html", "templates/print/flyer.html"],
+  "stops": [
+    { "fault": "Something other than stop 1 is seen first.", "seen": "sn look: stop-order" },
+    { "fault": "Words too faint for what they sit on, or lost in part of a picture.", "seen": "sn look: contrast, text-on-picture" },
+    { "fault": "At 200 px tall nobody can say what it is about.", "seen": "sn look: small-first, then a person" },
+    { "fault": "The date, place or way in is missing or wrong.", "seen": "read it against the brief" }
+  ],
+  "misses": [
+    "It will hang among other posters. Judge it on a wall of ten, not alone.",
+    "Dusk, street light and dirt take colour away first: lightness has to carry it.",
+    "A notice says the news in its first line. In our trial a joke before the news lost, though people liked the joke.",
+    "Sponsors' logos need a quiet strip of their own, agreed before the layout.",
+    "The same idea has to survive as a square post and a wide screen.",
+    "Paper colour is part of the palette. Uncoated stock dulls strong colour.",
+    "Fold lines and staples go through the middle."
+  ],
+  "levels": {
+    "1": "Everything is centred and about the same size. A picture fills a box above the words.",
+    "2": "One thing leads and the facts can be found, but the picture and the words are neighbours, not one idea.",
+    "3": "Picture and words cannot be parted. It works in grey and at 200 px, and gives a near reader something more.",
+    "4": "People ask for a copy. The idea is told in one line by someone who saw it once, and nobody else could have used it."
+  },
+  "measures": [
+    { "what": "One-second read", "how": "Show it for one second to 20 people and ask what it is for.", "good": "16 of 20 are right.", "grade": "estimate" },
+    { "what": "Stopping power on a wall", "how": "Put it among nine others from the same place, one glance, ask which they remember.", "good": "More than twice chance.", "grade": "estimate" },
+    { "what": "Action", "how": "A code or address used only on this poster.", "good": "A figure agreed before printing.", "grade": "C" }
+  ],
+  "with": ["type", "composition", "colour", "banner", "print"]
+}

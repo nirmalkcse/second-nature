@@ -76,7 +76,7 @@ await test('modern era: server/discover, resultType on every result, unsupported
   assert.equal(tool.result.isError, false);
 });
 
-const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'gate', 'logo', 'motion', 'film', 'mesh', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
+const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'look', 'fix', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
 
 await test('tools/list: the expected tools, in a fixed order, each with an object schema', async () => {
   const r = await c.request('tools/list', {});
@@ -107,6 +107,20 @@ const CALLS = [
   ['mark', { action: 'grid', icon: true }, /<svg/],
   ['concept', { action: 'deal', medium: 'poster', subject: 'a tide mill', count: 2 }, /\S/],
   ['widen', { action: 'ask', what: 'headline', subject: 'a tide mill' }, /tide mill/],
+  ['start', { request: 'a flex banner, 10 by 4 feet' }, /Large banner[\s\S]*3048 × 1219/],
+  ['card', { card: 'poster', part: 'levels' }, /\S/],
+  ['look', { design: 'tests/fixtures/plain.html' }, /first[\s\S]*holds/],
+  ['fix', { action: 'for', input: 'nothing stands out', medium: 'poster' }, /rank/],
+  ['measure', { action: 'rate', values: ['16/20'] }, /80%/],
+  ['rights', { path: 'tests/fixtures' }, /\S/],
+  ['brand_check', { action: 'check', brand: 'skills/second-nature/templates/brand/brand.json' }, /\S/],
+  ['host', { host: 'figma-plugin' }, /Figma/],
+  ['sign', { action: 'plan', size: '6x2m', distance: '40m' }, /\d+ mm/],
+  ['pdf_check', { file: 'tests/fixtures/one-page.pdf' }, /\S/],
+  ['snippet', { action: 'find', input: 'one-time code' }, /code/],
+  ['mail_check', { file: 'skills/second-nature/templates/email/ferry-in-doubt.html' }, /CLEAN/],
+  ['icons', { action: 'match', input: 'Segoe UI', size: 16 }, /stroke-width/],
+  ['writing_system', { language: 'tamil' }, /line height/],
   ['gate', { pages: ['tests/fixtures/plain.html'] }, /\S/],
   ['logo', { action: 'deal', input: 'bakery', name: 'Alder' }, /stretch/],
   ['motion', { action: 'deal', input: 'bakery', subject: 'a tide mill' }, /LEAD/],
@@ -162,6 +176,13 @@ await test('path traversal is refused everywhere', async () => {
     ['gate', { pages: ['https://example.com/'] }],
     ['gate', { pages: ['file:///etc/hosts'] }],
     ['distinct', { page: '../x.html' }],
+    ['look', { design: 'https://example.com/' }],
+    ['look', { design: '../../x.png' }],
+    ['rights', { path: '..' }],
+    ['pdf_check', { file: 'C:/Windows/x.pdf' }],
+    ['brand_check', { action: 'scan', brand: 'skills/second-nature/templates/brand/brand.json', paths: ['https://example.com/'] }],
+    ['host', { panel: '../../x.html' }],
+    ['sign', { action: 'check', size: '6x2m', distance: '40m', art: '../../x.svg' }],
     ['film', { page: 'https://example.com/' }],
     ['mesh', { model: '../../x.glb' }],
     ['audit', { paths: [ROOT] }],
@@ -173,6 +194,7 @@ await test('path traversal is refused everywhere', async () => {
     assert.equal(r.result.isError, true, `${name} ${JSON.stringify(args)} was not refused`);
     assert.doesNotMatch(text(r), /"name": "second-nature"|\[fonts\]|root:/, 'no file content leaks');
   }
+  for (const [name, args] of [['look', { design: 'tests/fixtures/plain.html', only: '--out' }], ['start', { request: '--dir' }], ['rights', { path: '--write' }]]) { const r = await call(c, name, args); assert.ok(r.error || r.result.isError, `${name}: an option cannot be smuggled in as a value`); }
   const res = await c.request('resources/read', { uri: 'sn://references/../../../package.json' });
   assert.ok(res.error, 'resource traversal refused');
   const fromRoot = await call(c, 'library_read', { path: 'SKILL.md' });

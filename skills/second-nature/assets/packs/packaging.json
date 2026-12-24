@@ -1,0 +1,55 @@
+{
+  "id": "packaging",
+  "name": "Packaging and labels",
+  "kind": "medium",
+  "group": "print",
+  "lane": "out",
+  "for": "A pack found from two metres, understood in the hand, lawful in small type and opened without a knife.",
+  "words": ["packaging", "package design", "pack design", "box design", "product box", "label", "label design", "product label", "bottle label", "jar label", "food label", "pouch", "sachet", "carton", "food packaging", "cosmetic packaging", "beer can", "beer label", "wine label", "shrink sleeve", "dieline", "mailer box", "gift box", "tote bag", "t-shirt", "tshirt", "t-shirt design", "merch", "merchandise", "hang tag", "sticker", "point of sale", "shelf-ready case"],
+  "decide": [
+    { "ask": "What will it stand among?", "pick": "Photograph the shelf. Take the colour, outline or quiet that nobody there has.", "why": "It has to be found before it can be read." },
+    { "ask": "What must be on it?", "pick": "Nutrition table, allergens, quantity, barcode, maker: placed first, at legal size. The design gets what is left.", "why": "Added last, they take the best place on the back." },
+    { "ask": "Which face is seen?", "pick": "The lid in a chiller, the side in a narrow bay, a stamp-sized front online.", "why": "The front is often not the side that sells." },
+    { "ask": "How do varieties differ?", "pick": "Colour and word together, in the same place on each; everything else stays the same.", "why": "People come back for the one they had, not for the range." }
+  ],
+  "do": [
+    { "act": "Get the dieline from the converter. Never draw your own." },
+    { "run": "sn concept deal packaging --subject \"…\"", "gives": "three that share nothing" },
+    { "run": "sn palettes for packaging-range", "gives": "varieties that stay one family" },
+    { "run": "sn look pack.html --kind pack", "gives": "what is found first, and small" },
+    { "act": "Print, cut, fold. Stand five together among rivals; photograph from 2 m and from above." }
+  ],
+  "read": [
+    { "file": "references/media/packaging.md", "for": "legal sizes, barcodes, films and finishes" },
+    { "file": "references/media/print-production.md", "for": "white ink, foil, spot colour" }
+  ],
+  "take": ["templates/pattern/swatches.html"],
+  "stops": [
+    { "fault": "From 2 m neither the brand nor the kind of thing can be told.", "seen": "the photograph of the dummy" },
+    { "fault": "Required text has an x-height under 1.2 mm (EU; 0.9 on packs under 80 cm²).", "seen": "measure the print" },
+    { "fault": "The barcode is red, reversed, under 80% or has no quiet zone.", "seen": "scan the printed proof" },
+    { "fault": "Print runs over glue, or words over a fold.", "seen": "switch the dieline on" }
+  ],
+  "misses": [
+    "Change one learned cue at a time. Tropicana changed them all in 2009; sales fell 20% in weeks (reported, disputed).",
+    "Clear film and metal swallow colour. White ink goes underneath, on a layer of its own.",
+    "Five side by side make one picture. See that it is a band and not a stutter.",
+    "A shrink sleeve squeezes the art: work on the maker's distorted grid.",
+    "Open it with wet hands and a weak grip.",
+    "Recycling marks come from the scheme in each country, not from an icon set.",
+    "The EU allows 50% empty space at most in shipping and online boxes from 2030.",
+    "Merchandise: 150 ppi sRGB for shirts, and a mark redrawn for thread."
+  ],
+  "levels": {
+    "1": "The logo in the middle of a flat front, three claims in stars, the legal text shrunk to fit.",
+    "2": "Brand, thing and variety are clear, legal text is right, the barcode scans. It looks like the shelf it stands on.",
+    "3": "One shape or colour is found first from the far end of the aisle, and the sides, lid and inside carry the idea on.",
+    "4": "People ask for it by describing it, keep the box, and know a new variety for one of the family before reading it."
+  },
+  "measures": [
+    { "what": "Find it", "how": "A shelf picture with rivals, 30 people, timed; then: what is it?", "good": "Faster than the old pack, and 90% name the right kind of product.", "grade": "C" },
+    { "what": "The right variety", "how": "Ask 10 people to take one variety from a full row, quickly.", "good": "Nobody takes the wrong one.", "grade": "convention" },
+    { "what": "Opening", "how": "10 people, some over 70, open and close it without help.", "good": "All do, without scissors.", "grade": "convention" }
+  ],
+  "with": ["colour", "logo", "photography", "print", "patterns"]
+}

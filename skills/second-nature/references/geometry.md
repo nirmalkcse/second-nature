@@ -53,7 +53,7 @@ Two consequences that surprise people:
 | **SwiftUI** | `RoundedRectangle(cornerRadius: 20, style: .continuous)`; `.clipShape(.rect(cornerRadius: 20, style: .continuous))`. On iOS 26+: `ConcentricRectangle()` and `.containerShape(…)` for corners that follow their container |
 | **UIKit / Core Animation** | `layer.cornerRadius = 20; layer.cornerCurve = .continuous` |
 | **AppKit** | `layer.cornerCurve = .continuous` on a layer-backed view |
-| **CSS** | `corner-shape: squircle` or `superellipse(k)` with `border-radius` (Chromium 139+ at the time of writing; not yet in Safari or Firefox — check current support). Always inside `@supports` |
+| **CSS** | `corner-shape: squircle` or `superellipse(k)` with `border-radius` (Chromium 139+, and Safari 27.3 by MDN's compatibility data, December 2026; not Firefox). Always inside `@supports` |
 | **Figma / Sketch** | Corner smoothing 60% ("iOS") |
 | **React Native** | `borderCurve: 'continuous'` (iOS only) |
 | **Flutter** | `RoundedSuperellipseBorder` / `ClipRSuperellipse` (3.32+); `ContinuousRectangleBorder` on older versions (a different, squarer curve) |

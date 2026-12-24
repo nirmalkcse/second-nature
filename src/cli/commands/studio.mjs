@@ -1,5 +1,5 @@
 /**
- * sn logo · motion · film · mesh · concept · widen · gate · distinct · proof · lock · learn · palettes · type · page · typecheck
+ * sn start · pack · look · fix · judge · run · measure · rights · logo · motion · film · mesh · concept · widen · gate · distinct · proof · lock · learn · palettes · type · page · typecheck
  *
  * Each runs its script in skills/second-nature/scripts with the options the registry lists, so the
  * command and `node scripts/…` never disagree. --json asks the script for JSON and wraps it.
@@ -15,6 +15,7 @@ export async function run(ctx) {
   const args = [...positional.map(String)];
   for (const { name, type } of command.options) {
     const v = opts[name]; if (v === undefined || v === false) continue;
+    if (type === 'each') { for (const one of v) args.push(`--${name}`, one); continue; }
     args.push(`--${name}`, ...(type === 'boolean' ? [] : [Array.isArray(v) ? v.join(',') : String(v)]));
   }
   if (ctx.json) {

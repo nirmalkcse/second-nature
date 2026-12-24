@@ -1,0 +1,221 @@
+<!doctype html>
+<!--
+  snippet: commands
+  name: Command palette
+  group: app
+  words: command palette, command menu, command k, cmd k, ctrl k, quick search, spotlight, quick open, keyboard shortcut, launcher, jump to
+  for: One field that goes to any place and does any action by name, for people who know what they want, with a button for people who do not know the keys.
+  needs: Nothing. COMMANDS is the list: a name, a group, the words people use for it, and what it does.
+  keys: Control or Command and K opens and closes. Down and Up choose, Enter does it, Escape clears first and then closes.
+  states: closed · open, with what was used last · found · nothing found, says what to try · done, and said so
+  change: The names, as verbs people say. Add the words of other programs to each: "remove" finds Delete.
+  wrong: The only way to an action. Everything in here must also be a button somewhere, or most people never find it.
+  wrong: A search that wants the name exactly. Match the start of any word, and the words people know from elsewhere.
+  see: references/components/actions.md, Menus and commands · references/components/overlays.md
+  proof: press Control+k ; is $('.s-command').open && at('#command') ; type rem ; is text('#command-list [aria-selected=true]').startsWith('Delete') && $('#command').getAttribute('aria-activedescendant') === $('#command-list [aria-selected=true]').id ; press Escape ; is $('#command').value === '' && $('.s-command').open ; type new ; press Enter ; is !$('.s-command').open && /New sailing/.test($('.s-command-said').textContent) ; press Control+k ; is /Used last/.test(text('#command-list')) && text('#command-list [role=option]').startsWith('New sailing')
+  proof: focus [data-commands] ; press Enter ; is at('#command') ; press ArrowDown 2 ; is $$('#command-list [role=option]').findIndex((o) => o.ariaSelected === 'true') === 2 ; press ArrowUp 3 ; is $$('#command-list [role=option]').at(-1).ariaSelected === 'true' ; type zzz ; is /Nothing called/.test(text('.s-command-none')) && !$('#command').getAttribute('aria-activedescendant') ; press Escape 2 ; is !$('.s-command').open && at('[data-commands]')
+  pose: press Control+k ; is at('#command') ; press ArrowDown
+  pose: press Control+k ; is at('#command') ; type zzz ; is seen('.s-command-none')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Command palette</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-scrim: var(--sn-scrim, rgb(12 20 16 / 0.44)); /* over the page, under a dialog */
+      --s-shade: var(--sn-shadow-3, 0 1px 2px rgb(12 20 16 / 0.12), 0 10px 30px rgb(12 20 16 / 0.14)); /* under what floats */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+    /* hidden */
+    .s-hidden:not(:focus, :active) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* @own */
+    [data-commands] kbd {
+      margin-inline-start: calc(var(--s-gap) * 0.25); color: var(--s-soft); font: inherit; font-size: var(--s-small); font-weight: 400;
+    }
+    .s-command {
+      box-sizing: border-box; inline-size: min(36rem, 100% - var(--s-gap) * 2); max-inline-size: none;
+      max-block-size: min(28rem, 100dvh - var(--s-gap) * 2); margin: min(12dvh, calc(var(--s-gap) * 6)) auto auto; padding: 0; overflow: hidden;
+      border: 1px solid var(--s-line); border-radius: calc(var(--s-corner) * 2); background: var(--s-lift); color: var(--s-ink);
+      box-shadow: var(--s-shade);
+    }
+    @media (max-width: 30em) { .s-command { margin-block-start: var(--s-gap); } } /* high enough for the keyboard of a phone */
+    .s-command[open] { display: flex; flex-direction: column; }
+    .s-command::backdrop { background: var(--s-scrim); }
+    .s-command .s-field {
+      flex: none; padding: var(--s-gap); border-width: 0 0 1px; border-color: var(--s-edge); border-radius: 0; background: transparent;
+      outline: none; box-shadow: inset 0 2px 0 var(--s-act);
+    }
+    .s-command [role='listbox'] {
+      flex: 1 1 auto; min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: calc(var(--s-gap) * 0.25);
+      scroll-padding-block: calc(var(--s-gap) * 0.5);
+    }
+    .s-command [role='listbox']:empty { display: none; }
+    .s-command [role='group'] > span {
+      display: block; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75) calc(var(--s-gap) * 0.25); color: var(--s-soft);
+      font-size: var(--s-small);
+    }
+    .s-command [role='option'] {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--s-gap); min-block-size: var(--s-hit);
+      padding-inline: calc(var(--s-gap) * 0.75); border-radius: var(--s-corner); cursor: pointer;
+    }
+    .s-command [role='option'] small { color: var(--s-soft); font-size: var(--s-small); }
+    .s-command [aria-selected='true'] { background: var(--s-tint); box-shadow: inset 3px 0 0 var(--s-act); }
+    .s-command [aria-selected='true']:dir(rtl) { box-shadow: inset -3px 0 0 var(--s-act); }
+    .s-command-none { margin: 0; padding: var(--s-gap); }
+    .s-command-none:empty { display: none; }
+    @media (pointer: coarse) { [data-commands] kbd { display: none; } } /* no keys to press */
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sailings</h1>
+    <p>Everything in the palette is also a button on its own page.</p>
+    <!-- @html -->
+    <button class="s-button" data-quiet type="button" data-commands>Go to or do <kbd>Ctrl K</kbd></button>
+    <p class="s-command-said" role="status"></p>
+
+    <dialog class="s-command" aria-label="Go to or do">
+      <label class="s-hidden" for="command">Go to or do</label>
+      <input class="s-field" id="command" role="combobox" aria-expanded="true" aria-controls="command-list" aria-autocomplete="list" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="Type a place or an action" autofocus>
+      <div id="command-list" role="listbox" aria-label="Places and actions"></div>
+      <p class="s-command-none" role="status"></p>
+    </dialog>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const box = document.querySelector('.s-command'), input = box.querySelector('input'), list = box.querySelector('[role=listbox]'),
+      none = box.querySelector('.s-command-none'), said = document.querySelector('.s-command-said'),
+      opener = document.querySelector('[data-commands]');
+    const apple = /Mac|iPhone|iPad/.test(navigator.platform), KEEP = 's-commands'; if (apple) opener.querySelector('kbd').textContent = '⌘K';
+
+    /* Your places and actions. words: what people call it elsewhere. act: what it does. */
+    const COMMANDS = [
+      { name: 'New sailing', group: 'Do', words: 'add create plan trip', act: () => {} },
+      { name: 'Delete this sailing', group: 'Do', words: 'remove bin trash cancel', act: () => {} },
+      { name: 'Print the crew list', group: 'Do', words: 'paper pdf export', act: () => {} },
+      { name: 'Sailings', group: 'Go to', words: 'home start trips', act: () => {} },
+      { name: 'Crew', group: 'Go to', words: 'people team members', act: () => {} },
+      { name: 'Settings', group: 'Go to', words: 'preferences options account', act: () => {} },
+    ];
+
+    const plain = (s) => s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, ''), LAST = 'Used last'; let shown = [], at = -1;
+    const used = () => { try { return JSON.parse(localStorage.getItem(KEEP)) || []; } catch { return []; } };
+    function match(c, typed) { // every word typed must start a word of the name or of its other words
+      const name = plain(c.name).split(/\s+/), other = plain(`${c.words} ${c.group}`).split(/\s+/); let score = 0;
+      for (const w of plain(typed).split(/\s+/).filter(Boolean)) {
+        const i = name.findIndex((n) => n.startsWith(w));
+        if (i >= 0) score += 3 - Math.min(2, i);
+        else if (other.some((n) => n.startsWith(w))) score += 0.5;
+        else return -1;
+      }
+      return score;
+    }
+    function draw() {
+      const typed = input.value.trim(), recent = used().map((n) => COMMANDS.find((c) => c.name === n)).filter(Boolean);
+      const rows = typed ? COMMANDS.map((c) => [c, match(c, typed)]).filter(([, s]) => s >= 0).sort((a, b) => b[1] - a[1]).map(([c]) => [c, '']) : [...recent.map((c) => [c, LAST]), ...COMMANDS.filter((c) => !recent.includes(c)).map((c) => [c, c.group])];
+      const groups = new Map(); shown = []; for (const [c, g] of rows) groups.set(g, [...(groups.get(g) || []), c]);
+      list.replaceChildren(...[...groups].map(([name, all], n) => { const g = document.createElement('div'); g.role = 'group'; if (name) {
+        const t = document.createElement('span'); t.id = `command-g${n}`; t.textContent = name; g.setAttribute('aria-labelledby', t.id);
+        g.append(t);
+      } else g.setAttribute('aria-label', 'Found');
+        for (const c of all) {
+          const o = document.createElement('div'), b = document.createElement('span'); o.role = 'option'; o.id = `command-${shown.length}`;
+          b.textContent = c.name; o.append(b);
+          if (name !== c.group) { const s = document.createElement('small'); s.textContent = c.group; o.append(s); }
+          o.addEventListener('click', () => run(c)); g.append(o); shown.push(c);
+        }
+        return g; }));
+      none.textContent = shown.length ? '' : `Nothing called “${typed}”. Try one word, such as crew or print.`; choose(shown.length ? 0 : -1);
+    }
+    function choose(i) {
+      at = i;
+      for (const o of list.querySelectorAll('[role=option]')) o.setAttribute('aria-selected', String(o.id === `command-${i}`));
+      if (i < 0) return input.removeAttribute('aria-activedescendant');
+      input.setAttribute('aria-activedescendant', `command-${i}`); document.getElementById(`command-${i}`).scrollIntoView({ block: 'nearest' });
+    }
+    function run(c) {
+      box.close();
+      try {
+        localStorage.setItem(KEEP, JSON.stringify([c.name, ...used().filter((n) => n !== c.name)].slice(0, 3)));
+      } catch { /* nothing is remembered */ }
+      c.act(); said.textContent = `Done: ${c.name}.`;
+    }
+    function open() { input.value = ''; said.textContent = ''; draw(); box.showModal(); list.scrollTop = 0; }
+
+    opener.addEventListener('click', open);
+    addEventListener('keydown', (e) => {
+      if ((apple ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault(); if (box.open) box.close(); else if (!document.querySelector('dialog:modal')) open();
+      }
+    });
+    input.addEventListener('input', draw);
+    input.addEventListener('keydown', (e) => {
+      if (e.isComposing) return; const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (step && shown.length) {
+        e.preventDefault(); choose((at + step + shown.length) % shown.length);
+      } else if (e.key === 'Enter' && at >= 0) {
+        e.preventDefault(); run(shown[at]);
+      } else if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; draw(); }
+    });
+    box.addEventListener('pointerdown', (e) => {
+      if (e.target === box) {
+        const r = box.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close();
+      }
+    });
+  </script>
+</body>
+</html>

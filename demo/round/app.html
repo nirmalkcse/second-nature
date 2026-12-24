@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>App: a recorder that listens</title>
+<style>
+  html { background: #fff; } main { position: absolute; left: 50%; top: 0; width: 1600px; height: 800px; margin-left: -800px; overflow: hidden; color: #0b0b0c; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+  body { margin: 0; height: 800px; position: relative; overflow: hidden; } main > * { position: absolute; margin: 0; }
+  svg { left: 0; top: 0; } p { left: 0; width: 1600px; text-align: center; }
+  .name { top: 44px; font-size: 29px; font-weight: 600; } .time { top: 80px; font-size: 104px; line-height: 1.1; font-weight: 300; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  button { left: 624px; top: 224px; width: 352px; height: 352px; border: 0; border-radius: 50%; background: #ff2d20; } button::after { content: ""; position: absolute; inset: 122px; border-radius: 22px; background: #fff; }
+  .said { top: 622px; font-size: 35px; line-height: 1.32; font-weight: 400; } .said span { color: #707076; } i { display: inline-block; width: 4px; height: 36px; margin-left: 5px; vertical-align: -6px; background: #ff2d20; }
+</style>
+<body><main>
+  <svg width="1600" height="800" aria-hidden="true"></svg>
+  <p class="name">Paati’s pepper rasam</p>
+  <p class="time" data-stop="2">4:17</p>
+  <button aria-label="Stop recording" data-stop="1"></button>
+  <p class="said" data-stop="3"><span>First the tamarind. Then the pepper,</span><br>crushed, never powdered<i></i></p>
+</main>
+<script>
+  const svg = document.querySelector('svg'), hash = (n) => { const s = Math.sin(n * 91.7) * 43758.5; return s - Math.floor(s); };
+  // A voice, not noise: syllables inside words, words inside breaths.
+  const loud = (i) => { const word = Math.max(0, Math.sin(i * .21) * .7 + Math.sin(i * .083 + 1) * .6), breath = Math.max(.05, Math.min(1, .55 + .8 * Math.sin(i * .034 + 2))); return 7 + 190 * word * breath * (.35 + .65 * hash(i)); };
+  window.at = (t) => {
+    const shift = t * 9, whole = Math.floor(shift), part = shift - whole; let bars = '';
+    for (let k = 0; k < 74; k++) { const x = 800 - 206 - (k + part) * 14 + 14 - 14; if (x < -14) break; const h = loud(400 + whole - k); bars += `<rect x="${(x - 3.5).toFixed(1)}" y="${(400 - h / 2).toFixed(1)}" width="7" height="${h.toFixed(1)}" rx="3.5"/>`; }
+    let rest = ''; for (let x = 1006; x < 1600; x += 14) rest += `<circle cx="${x}" cy="400" r="2.6"/>`;
+    svg.innerHTML = `<g fill="#0b0b0c">${bars}</g><g fill="#c3c3c8">${rest}</g>`;
+  };
+  at(0); window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "id": "print",
+  "name": "Small printed pieces",
+  "kind": "medium",
+  "group": "print",
+  "lane": "out",
+  "for": "Something held, posted, written on or kept: it fits its envelope, takes ink, and its smallest line reads in the light it is used in.",
+  "words": ["business card", "visiting card", "name card", "letterhead", "stationery", "compliment slip", "envelope", "restaurant menu", "cafe menu", "café menu", "drinks menu", "wine list", "takeaway menu", "price list", "wedding invitation", "wedding card", "invitation", "invitation card", "invite", "save the date", "certificate", "diploma", "award certificate", "brochure", "trifold", "tri-fold", "trifold brochure", "postcard", "greeting card", "thank you card", "gift voucher", "gift card", "name badge", "order of service", "loyalty card", "menu", "food menu", "menu card", "lunch menu", "dinner menu"],
+  "decide": [
+    { "ask": "What will be done to it?", "pick": "Written on: uncoated. Posted: draw it from the envelope inwards. Names added later by laser printer: foil has to survive its heat.", "why": "The hand and the post decide the paper before the eye does." },
+    { "ask": "What is looked for first?", "pick": "Card: the name, one way to reach you. Invitation: what, who, when with its weekday, where, reply by. Menu: the dish; the price after its description.", "why": "Everything else may be small." },
+    { "ask": "Where is the money spent?", "pick": "On one thing: the paper, or one finish, or one special ink.", "why": "Foil, varnish and emboss on one face look like a printer's sample." },
+    { "ask": "How is it folded and cut?", "pick": "Fold a blank dummy of the real paper first. No words over a fold, no thin border.", "why": "Every cut drifts a little, and a border measures the drift." }
+  ],
+  "do": [
+    { "run": "sn new business-card --fields", "gives": "also menu, invitation, certificate, letterhead-a4" },
+    { "run": "sn canvas business-card-eu --css --bleed", "gives": "exact page with 3 mm bleed" },
+    { "run": "sn render card.html --pdf --param output=marks --yes", "gives": "a PDF with cut marks" },
+    { "run": "sn pdf check card.pdf --for print", "gives": "bleed, ink, thin lines, soft pictures" },
+    { "act": "Print at 100%, cut it, and read it where it will be read." }
+  ],
+  "read": [
+    { "file": "references/media/stationery-occasions.md", "for": "order of words, address windows, etiquette" },
+    { "file": "references/media/print-production.md", "for": "folds, foil, paper, talking to a printer" }
+  ],
+  "take": ["templates/print/business-card.html", "templates/print/menu.html", "templates/print/invitation.html", "templates/print/certificate.html"],
+  "stops": [
+    { "fault": "Contact lines under 7 pt, or a menu under 10 pt in evening light.", "seen": "read it there, at arm's length" },
+    { "fault": "Words within 3 mm of the cut, or a picture that stops at it.", "seen": "sn pdf check --for print" },
+    { "fault": "The longest real name or dish does not fit.", "seen": "set that one first" },
+    { "fault": "It does not go into its envelope, or the address misses the window.", "seen": "fold it and post it" }
+  ],
+  "misses": [
+    "In a tri-fold the tucked-in panel is narrower: 100, 100 and 97 mm on A4 (convention).",
+    "Weigh the whole suite before printing: square, stiff or heavy envelopes cost more to post.",
+    "No menu has a golden spot. People read it through like a book (Yang 2012, B).",
+    "Card sizes differ: 85 × 55 mm in the UK, 90 × 55 in India and Australia, 3.5 × 2 in in the US.",
+    "Small black type prints in black ink alone, or its edges show colour.",
+    "In a rack only the top third of a leaflet or card is seen (convention).",
+    "Office printers leave 4 to 5 mm bare at each edge: a letterhead keeps out of it.",
+    "A certificate needs a number somebody can check, 50 to 60 mm for a signature, and space for the longest name."
+  ],
+  "levels": {
+    "1": "Four faces, a border, a shadow behind the logo, and the telephone number in six points.",
+    "2": "One face or two, true sizes, clean cut, the right paper for the pen. It could carry another firm's name.",
+    "3": "Paper, format and words come from one thought about the giver. The back, the envelope and the fold are part of it.",
+    "4": "It is kept on a shelf after its date has passed. People turn it over, feel the edge and ask who printed it."
+  },
+  "measures": [
+    { "what": "Read in place", "how": "10 people in two rounds of 5, in the real light: find one price, one time, one number.", "good": "8 of 10 find each within ten seconds.", "grade": "convention" },
+    { "what": "Replies in time", "how": "Invitations: the share that answers by the date without being asked again.", "good": "A figure agreed before posting.", "grade": "convention" },
+    { "what": "Reprint", "how": "What did somebody correct by hand or by sticker in three months?", "good": "Nothing.", "grade": "convention" }
+  ],
+  "with": ["type", "poster", "logo", "pdf", "photography"]
+}

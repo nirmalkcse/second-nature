@@ -64,7 +64,7 @@ Terms are convention in wayfinding practice. Under the US ADA 2010 Standards, si
 
 ## 4. Legibility at distance
 
-Three references, from smallest to largest letters. Use the one that matches the audience and the law.
+Three references, from smallest to largest letters. Use the one that matches the audience and the law. They are for a sign that faces the reader. A board along the road, seen from the side, needs far larger letters: `sn sign plan --side on` and [large-format.md](large-format.md) give the figure.
 
 | Reference | Rule | At 3 m | At 10 m | At 20 m |
 | --- | --- | --- | --- | --- |

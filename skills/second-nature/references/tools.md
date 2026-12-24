@@ -15,6 +15,19 @@ Paths are relative to the skill folder. Open an asset only to copy from it.
 
 | File | Use it for |
 | --- | --- |
+| `scripts/start.mjs` · `scripts/pack.mjs` | Begin here: say the job in plain words and get the kind of work, its size and one card · every card, by name. |
+| `scripts/eye.mjs` | Steps back from any design (page, picture, SVG, PDF page): what is seen first, what is wrong, one repair to make now. `--kind poster`, `--dark`, `--out shows.png`. |
+| `scripts/repair.mjs` · `assets/repairs.json` | Moves that make weak work better, one at a time and in order: `next look.json`, `for "nothing stands out"`. |
+| `scripts/judge.mjs` | A place on a scale of 0 to 100 with its width, from blind pairs by somebody who did not make it: `prepare`, then `score`. What each level looks like for a kind of work: `pack poster --levels`. |
+| `scripts/run.mjs` | Many designs, cheapest check first, side by side, nothing measured twice. |
+| `scripts/measure.mjs` · `scripts/rights.mjs` | Did it work, of how many people, how sure · whose each font, picture and film is. |
+| `scripts/brand.mjs` | One `brand.json` in; themes for web, Office and code, a kit and a guide out; `scan` finds the old look in pages and code. |
+| `scripts/pdf.mjs` · `scripts/mail.mjs` | Print, check and mend PDFs · what goes wrong with an e-mail in real inboxes. |
+| `scripts/sign.mjs` · `scripts/host.mjs` | Signs and banners at their real size and distance · panels and windows inside 17 other programs. |
+| `scripts/icons.mjs` · `scripts/game.mjs` | Icons that belong to the typeface and to each other, and every file for an app · nine-slice panels, a screen at its distance, store pictures. |
+| `scripts/frame.mjs` · `scripts/light.mjs` · `scripts/pattern.mjs` | Margins, a grid and three arrangements for any size, or laid over a finished piece · one lamp: shadows that agree, gradients that do not band · repeats woven, block printed, stitched, marbled or made from a mark, and a check for any tile. |
+| `scripts/snippet.mjs` · `assets/snippets/` | 28 hard parts of pages and apps with every state worked out: `find "one-time code"`, then `show`. |
+| `scripts/scripts.mjs` · `assets/writing-systems.json` | What 15 writing systems need from a page, and a check of what the page does to them. |
 | `scripts/concept.mjs` | Questions, the typical version, three concepts that share nothing, recast components, and a board to choose from. |
 | `scripts/widen.mjs` | Five unlikely ideas instead of the likeliest one: prints the wording, throws out the worn, draws. |
 | `scripts/gate.mjs` | Decides what may be shown: measured floor, sameness, then a blind judging folder. |
@@ -55,7 +68,7 @@ Paths are relative to the skill folder. Open an asset only to copy from it.
 | `assets/calendar.js` · `calendar.css` | Dates as ISO strings in every locale: `calendarGrid`, `dateField`, `dateRangePicker` with presets, `timeField`, `timeWheel`, `timeZoneSelect`, plus pure date helpers. Keyboard, screen reader and right-to-left handled. |
 | `assets/scroll.js` · `scroll.css` | Scrolling that stays native: `virtualList` (thousands of rows), `snapCarousel`, `collapsingHeader`, `pullToRefresh`, `rememberScroll`, `frameMonitor` (measured refresh rate and long frames). Never hijacks the wheel. |
 | `assets/keywords.css` | The most used treatments as words in one attribute: `data-sn="press glass reveal lift squircle"`. |
-| `assets/formats.json` · `scripts/format.mjs` | 312 formats (paper, cards, posters, slides, social, ads, email, app stores, video) with size, bleed, safe area, colour and source. `node scripts/format.mjs "instagram story"`; `--svg` writes a canvas with trim, bleed and safe guides; `--css` an `@page` rule. |
+| `assets/formats.json` · `scripts/format.mjs` | 375 formats (paper, cards, posters, slides, social, ads, email, app stores, video) with size, bleed, safe area, colour and source. `node scripts/format.mjs "instagram story"`; `--svg` writes a canvas with trim, bleed and safe guides; `--css` an `@page` rule. |
 | `scripts/figma-audit.mjs` | Audits a Figma file from JSON the person exported: contrast, small text, sprawl of sizes and colours, off-scale gaps, touch targets, unbound fills. |
 | `templates/` | Ready-to-fill files: print (business card, letterheads, certificate, invitation, greeting card, poster, flyer, menu, CV, report), an HTML slide deck, social posts, an email, and Markdown kits (briefs, case study, proposal, brand book, handoff). |
 | `sn` (npm package `second-nature-design`) | The same tools as one command line (`sn palette`, `sn format`, `sn improve`, `sn new`, `sn render` and more) and as importable functions. `INVENTORY.md` at the repository root lists everything. |

@@ -1,0 +1,56 @@
+{
+  "id": "film",
+  "name": "Short film and titles",
+  "kind": "medium",
+  "group": "motion",
+  "lane": "out",
+  "for": "Thirty seconds that make sense without sound, show the thing doing its work once, and end on one request.",
+  "words": ["film", "product film", "product video", "launch video", "launch film", "promo video", "promo", "explainer", "explainer video", "title sequence", "opening titles", "film titles", "end card", "end credits", "lower thirds", "video thumbnails", "thumbnails for a series", "video series", "showreel", "trailer", "teaser", "video intro", "demo video", "screen recording", "video ad", "brand film", "storyboard", "animated video", "reel", "video"],
+  "decide": [
+    { "ask": "Where does it play?", "pick": "Fix shapes and length first: wide, tall, square. Plan a framing for each; a crop cuts off the hands.", "why": "In a feed the first second is the title, and most of it is watched muted (convention)." },
+    { "ask": "What is seen once, whole?", "pick": "The product doing its one job, start to finish, in one unbroken shot. Everything else serves it.", "why": "Quick cuts hide whether it works." },
+    { "ask": "What do the words weigh?", "pick": "Write and time the voice first: about 150 words a minute, so 75 for thirty seconds (convention).", "why": "The picture fits the words far more cheaply than the words fit the picture." },
+    { "ask": "Where is the length locked?", "pick": "In a grey cut with your own voice. Change the length there, never after animating.", "why": "Later, two seconds can cost a week (estimate)." }
+  ],
+  "do": [
+    { "run": "sn motion deal film --subject \"…\"", "gives": "how it may move, and what to leave still" },
+    { "run": "sn motion for launch", "gives": "pace, weight, what to avoid" },
+    { "run": "sn film page.html --out strip.png", "gives": "late frames, and a strip to judge" },
+    { "run": "sn look still.png --kind still", "gives": "whether one frame reads alone" },
+    { "run": "sn rights media/", "gives": "music, clips and fonts nobody can account for" }
+  ],
+  "read": [
+    { "file": "references/motion/film.md", "for": "shots do not cut together" },
+    { "file": "references/video.md", "for": "script, capture, captions, export" },
+    { "file": "references/media/motion-graphics.md", "for": "lower thirds, loudness, safe areas" }
+  ],
+  "take": ["templates/social/youtube-thumbnail.html", "assets/story.js"],
+  "stops": [
+    { "fault": "Muted, nobody can say what it was about.", "seen": "one stranger, once" },
+    { "fault": "A line leaves before it is read twice: 0.3 s a word and 1 s more (convention).", "seen": "read it aloud, twice" },
+    { "fault": "The cut suggests a result that did not happen.", "seen": "ask the people who were there" },
+    { "fault": "Something flashes over three times a second.", "seen": "step through the frames" }
+  ],
+  "misses": [
+    "The still before play is what most people see. Choose the product at work, not frame 0, not the logo.",
+    "Thumbnails for a series are one set: same place, same type, three words, read at 160 px.",
+    "Put the next subject where the eye already is. A jump of a third of the frame costs time (estimate).",
+    "Let the next sound come 6 to 20 frames before its picture (convention).",
+    "A slow logo at the start spends the only second you had. Two to four seconds at the end are enough.",
+    "Loudness: about -14 LUFS for the web (convention), -23 for European broadcast (EBU R 128).",
+    "Captions: two lines, 42 characters each (Netflix), and out of the bottom 35% on Reels.",
+    "Ask for a version without words and one without music. The second language needs both."
+  ],
+  "levels": {
+    "1": "A logo flies in, music swells, stock hands type, words slide from every side.",
+    "2": "One message, steady captions, clean sound. Each shot is as long as the last, and the logo waits for the end.",
+    "3": "The product is seen working, cuts land on movement, and quick shots gather round one that stays.",
+    "4": "People retell it as something that happened. Any frame could be the poster, and it is watched again without reward."
+  },
+  "measures": [
+    { "what": "One thing kept", "how": "Play it once, muted, to 20 to 30 people. A day later: what does it do, and whose is it?", "good": "80% say what it does.", "grade": "C" },
+    { "what": "Who stayed", "how": "The share still watching at 3 seconds, halfway and at the end, against your last film.", "good": "Higher at all three, in the same place.", "grade": "C" },
+    { "what": "Captions", "how": "5 people read every line aloud as it plays.", "good": "Nobody runs out of time.", "grade": "convention" }
+  ],
+  "with": ["motion-graphics", "animation", "photography", "social", "writing"]
+}

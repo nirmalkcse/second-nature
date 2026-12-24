@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Second Nature: the fruit</title>
+<style>
+  body { margin: 0; width: 1600px; height: 800px; position: relative; overflow: hidden; background: #f0860b; }
+  canvas { position: absolute; inset: 0; width: 1600px; height: 800px; }
+  p { position: absolute; margin: 0; top: 400px; transform: translateY(-54%); font: 600 160px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.035em; color: #fff; }
+  .a { right: 1012px; } .b { left: 1012px; }
+</style>
+<canvas width="1600" height="800"></canvas>
+<p class="a" data-stop="2">Second</p><p class="b" data-stop="3">Nature</p>
+<script type="module">
+  import { sphere, capsule, extrude, plane, matte, skin, glaze } from '../../skills/second-nature/assets/trace.js';
+  import { focalFor, picture } from './round.js';
+  const R = .04, D = 1;
+  // A leaf is an outline cut from a thin sheet, then bent along its length.
+  const side = [[0, 0], [.0028, .004], [.0056, .010], [.0066, .016], [.0054, .022], [.0028, .027], [0, .031]];
+  const leaf = (size, bow) => extrude([...side, ...side.slice(1, -1).reverse().map(([x, y]) => [-x, y])].map(([x, y]) => [x * size, y * size]), .0007).turn('y', 90).bend(bow);
+  const veins = 'm.base*=.8+.55*smoothstep(.0002,.0011,abs(p.z))-.22*smoothstep(.55,1.,sin((p.y-abs(p.z)*1.1)*1500.));';
+  picture({
+    objects: [
+      { name: 'ground', shape: plane(0, 1, 0).at(0, -R, 0), material: matte([.95, .19, .001]) },
+      { name: 'fruit', shape: sphere(R).cut(sphere(.005).at(0, R + .0036, 0), .007), material: skin([.95, .235, .002], .0018, { coatRough: .24, bump: '.00016*smoothstep(.45,.75,noise(p*520.))+.00035*fbm(p*70.)', paint: 'm.base*=mix(vec3(1.),vec3(1.02,.86,.6),smoothstep(.02,-.04,p.y));m.base=mix(m.base,vec3(.55,.42,.02),smoothstep(.0085,.002,length(p.xz))*step(0.,p.y)*.55);' }) },
+      { name: 'stem', shape: capsule(.0013, .016).turn('z', -5).at(0, R * .985 - .006, 0), material: matte([.23, .36, .02]) },
+      { name: 'left', shape: leaf(1, 1500).turn('x', 38).turn('z', 34).turn('y', 14).at(-.0008, R * .985 + .0085, 0), bound: [-.012, R + .02, 0, .034], material: glaze([.26, .50, .010], .34, { paint: veins }) },
+      { name: 'right', shape: leaf(.84, -1700).turn('x', 42).turn('z', -38).turn('y', -18).at(.0008, R * .985 + .0085, 0), bound: [.012, R + .02, 0, .034], material: glaze([.34, .60, .014], .34, { paint: veins }) },
+    ],
+    sky: { zenith: [1.1, 1.05, 1], horizon: [1.3, 1.15, 1], ground: [.5, .2, .05] },
+    softboxes: [{ rect: [[-.62, .8, .1], [.24, .18, 0], [0, 0, .3]], light: [46, 44, 41], hidden: true }],
+    camera: { from: [0, D * Math.sin(.2), D * Math.cos(.2)], at: [0, 0, 0], focal: focalFor(R, D), fstop: 16, focus: D - R * .8, exposure: .92 },
+  });
+</script>
+</html>

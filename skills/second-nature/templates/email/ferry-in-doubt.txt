@@ -1,0 +1,16 @@
+Kestle
+Thu 24 Dec, 05:30
+
+16:30 to Far Ness is in doubt: wind.
+
+We say yes or no by 14:30.
+
+Move me to the 14:10:
+https://kestle.example/move?from=16:30&to=14:10
+
+Or wait. There is nothing else to do.
+
+--
+You asked us to write when your boat is in doubt.
+Unsubscribe: https://kestle.example/stop
+Kestle, 1 Long Pier, Skerra. An invented ferry line.

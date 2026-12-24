@@ -125,7 +125,7 @@ Typical turnaround is days for news and weeks for magazines and books (conventio
 
 ## 6. Icon families
 
-Construction rules (24-unit grid, keylines, stroke, pixel fitting) are in [../identity.md](../identity.md), section 7; icons in use, sizing to text and accessible names in [../imagery.md](../imagery.md), section 6. What a family needs beyond that:
+To choose, match and check a whole set, start with [icon-sets.md](icon-sets.md) and `sn icons`. Construction rules (24-unit grid, keylines, stroke, pixel fitting) are in [../identity.md](../identity.md), section 7; icons in use, sizing to text and accessible names in [../imagery.md](../imagery.md), section 6. What a family needs beyond that:
 
 | Decision | Choose | Why |
 | --- | --- | --- |

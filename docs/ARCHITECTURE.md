@@ -1,6 +1,32 @@
+<img src="gallery/bands/architecture.webp" width="100%" alt="">
+
 # How quality is produced
 
 For people who maintain this toolkit. The method a designer follows is `skills/second-nature/references/signature.md`; this page explains the machine under it and why it is built this way.
+
+## The spine
+
+Every piece of work, on any surface, passes the same nine points. Each is one command that can be used alone.
+
+```
+ START      what kind of work, what size, how far to go; hands over ONE card             sn start
+ DECLARE    what is seen first, second and last, written into the file                   data-stop="1"
+ MAKE       parts that are already right: formats, palettes, faces, templates, snippets  sn format, palettes, snippet …
+ LOOK       step back; the first thing seen, the faults, the next repair                 sn look
+ REPAIR     one move, then look again; three rounds, then the idea is at fault           sn fix
+ CHECK      the rules of the surface: a press, a road, an inbox, a host program          sn pdf, sign, mail, host …
+ JUDGE      blind pairs by somebody who did not make it; may say "cannot tell"           sn judge
+ KEEP       colours, sizes, faces and corrections stay with the project                  sn lock, learn, brand
+ MEASURE    did it work, of how many people, how sure                                    sn measure
+```
+
+Five decisions hold it together.
+
+1. **One card, not a manual.** A card is data (`assets/packs/*.json`), prints in one short read, names at most three guides to open, and may only name commands, options and files that exist. A test reads all of them. A project can put its own in `.second-nature/packs/`.
+2. **The maker declares, the machine disagrees.** The eye does not guess what ought to matter. It compares what was declared with what is met first, and that comparison needs no taste.
+3. **Cheap before dear.** Text checks, then a drawn page, then a camera, then a judge. `sn run` stops at the first door that shuts, and an answer is kept until the file, the tool or its settings change.
+4. **A checker has to earn its place.** It must catch faults planted by a script and stay silent on finished work (`tools/calibrate-eye.mjs`). A check that cries wolf is taken out.
+5. **Short beats long.** The skill is held under 7 KB and the screen floor under 8 KB by a test, because in a small blind trial the 35 KB version did no better (`benchmark/RESULTS.md`).
 
 ## Four loops
 

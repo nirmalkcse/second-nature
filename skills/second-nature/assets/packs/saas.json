@@ -1,0 +1,56 @@
+{
+  "id": "saas",
+  "name": "SaaS and dashboards",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "in",
+  "for": "A tool for all-day work: what needs somebody comes first, frequent tasks take few steps, nothing shifts under the hand.",
+  "words": ["saas", "dashboard", "admin panel", "admin dashboard", "web app", "settings page", "settings screen", "data table", "crm", "erp", "analytics dashboard", "back office", "internal tool", "onboarding flow", "control panel", "user management", "billing page", "monitoring screen", "kpi", "admin screen", "reporting tool", "b2b software", "table view", "list view", "empty state", "command palette", "sidebar menu", "settings menu", "side menu"],
+  "decide": [
+    { "ask": "Which three tasks fill the day?", "pick": "Write them down with how often each is done. They get the fewest steps and a key of their own.", "why": "Everything else may cost one more click; these may not." },
+    { "ask": "What does the dashboard say first?", "pick": "The state in one line, then what needs somebody. Two to five figures, each with its comparison and its period.", "why": "A figure with nothing to compare it to cannot be acted on." },
+    { "ask": "Table, list or cards?", "pick": "Compared across: a table, 32 to 40 px rows, figures right-aligned. Scanned and opened: a list. Cards only for things that differ in kind.", "why": "Cards make people remember one figure while they look for the next." },
+    { "ask": "Does it stand at 10,000 rows, and at none?", "pick": "Build that fixture first: long names, gaps, 40 columns. Never used, cleared, no match and failed each say something else.", "why": "A layout drawn on eight tidy rows is redrawn after launch." }
+  ],
+  "do": [
+    { "act": "Read the tokens and two screens that exist. Reuse before you draw." },
+    { "run": "sn effort --compare \"M P B M P B\" \"M K\"", "gives": "seconds saved on a frequent task" },
+    { "run": "sn audit src/", "gives": "missing focus, states, labels" },
+    { "run": "sn look screen.html --kind tool", "gives": "what is loudest, in colour and in grey" },
+    { "run": "sn lock check screen.html", "gives": "where it drifts from DESIGN.md" },
+    { "run": "sn gate screen.html --kind tool", "gives": "the floor, where convention counts for more" }
+  ],
+  "read": [
+    { "file": "references/screens/product.md", "for": "a kind of screen you have not built: import, billing, roles, sync" },
+    { "file": "references/components/data.md", "for": "the table has to sort, pin, select or shrink to a phone" }
+  ],
+  "take": ["assets/kit.css", "assets/tokens.css"],
+  "stops": [
+    { "fault": "Status is told by colour alone.", "seen": "sn look, the grey panel" },
+    { "fault": "A bulk action does not say how many, or cannot be undone.", "seen": "select a page out of a longer list, delete" },
+    { "fault": "Back loses the filters, the place or the typing.", "seen": "filter, open a row, go back" },
+    { "fault": "A person without the right meets a dead button and no reason.", "seen": "sign in with the lowest role" }
+  ],
+  "misses": [
+    "\"Select all\" means this page. Say \"12 selected, 40 more match\" and offer them.",
+    "The default is the design: most people never change a setting (Mackay 1991, B).",
+    "An hour-old figure looks as fresh as a live one: print its time. Zero is 0; \"no data\" is a dash.",
+    "Cancelling belongs in the same place as upgrading.",
+    "Everything that is dragged needs a way without dragging (WCAG 2.5.7).",
+    "A setting locked by an administrator says who locked it and whom to ask.",
+    "The last administrator leaving, an expired invitation, one person in two teams.",
+    "On a screen read all day from across a room, say where to go and in what order. Words on pictures of things lost to flat shapes in our trial."
+  ],
+  "levels": {
+    "1": "Every figure sits in the same card with an icon, columns are centred, and an empty screen says \"No data\".",
+    "2": "Columns line up, states exist, the main action keeps its place. The dashboard reports but does not say what to do.",
+    "3": "The first line names what needs somebody. The three daily tasks work from the keyboard, and 10,000 rows feel like ten.",
+    "4": "Other teams add screens without a designer and nobody can tell which. People keep it open all day and complain when it is moved."
+  },
+  "measures": [
+    { "what": "Task done without help", "how": "Real tasks, no hints: 5 people in each round to find faults, 20 or more before quoting a rate.", "good": "Above 78%, the usual rate in published tests (reported).", "grade": "B" },
+    { "what": "Ease, by questionnaire (SUS)", "how": "About 18 answers place it within 10 points, about 60 within 5.", "good": "Above 68, the usual score (reported).", "grade": "B" },
+    { "what": "Time on the most frequent task", "how": "The same 10 people on the old and the new version, again after a week.", "good": "No slower after the week than before the change.", "grade": "convention" }
+  ],
+  "with": ["components", "charts", "spacing", "access", "micro"]
+}

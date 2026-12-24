@@ -11,7 +11,8 @@
  *   node format.mjs a4 --json                   the entry as JSON
  *   node format.mjs --list [group]              every id, or one group (print-paper, business-card,
  *                                               stationery, poster, packaging, signage, editorial, slides,
- *                                               social, video, ads, email, app-store, web, podcast, merch, other)
+ *                                               social, video, ads, email, app-store, store-art, desktop-icon,
+ *                                               installer, web, podcast, merch, other)
  *   node format.mjs a4 --convert px [--dpi 300] size, bleed and safe in mm, in, px or pt
  *   node format.mjs a4 --svg [--bleed] [--guides] [--out a4.svg]
  *                                               an SVG canvas in the entry's unit (mm or in for print, px for
@@ -28,17 +29,24 @@
  * withBleed, toSVG, toCSS, describe, run, UNITS, GROUPS.
  * Importing this module runs nothing.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const DATA = new URL('../assets/formats.json', import.meta.url);
 
 export const UNITS = ['mm', 'in', 'px', 'pt'];
-export const GROUPS = ['print-paper', 'business-card', 'stationery', 'poster', 'packaging', 'signage', 'editorial', 'slides', 'social', 'video', 'ads', 'email', 'app-store', 'web', 'podcast', 'merch', 'other'];
+export const GROUPS = ['print-paper', 'business-card', 'stationery', 'poster', 'packaging', 'signage', 'editorial', 'slides', 'social', 'video', 'ads', 'email', 'app-store', 'store-art', 'desktop-icon', 'installer', 'web', 'podcast', 'merch', 'other'];
+const OURS = ['id', 'name', 'group', 'medium', 'width', 'height', 'unit', 'aspect', 'fluid', 'bleed', 'safe', 'dpi', 'ppi', 'fps', 'colour', 'file', 'notes', 'source', 'checked', 'status', 'aka'];
 
 /** The database: { version, about, frameRates, frameRateRules, entries: [...] }. */
 export function load(path = DATA) {
-  return JSON.parse(readFileSync(path, 'utf8'));
+  const db = JSON.parse(readFileSync(path, 'utf8')); if (path !== DATA) return db;
+  const taken = new Set(db.entries.map((e) => e.id)); // sizes that live with the tools that use them: signs, shop windows, program icons
+  for (const [file, key] of db.beside || []) {
+    const at = new URL(`../assets/${file}`, import.meta.url); if (!existsSync(at)) continue;
+    for (const e of JSON.parse(readFileSync(at, 'utf8'))[key]) if (!taken.has(e.id)) { taken.add(e.id); db.entries.push(Object.fromEntries(OURS.filter((k) => e[k] !== undefined).map((k) => [k, e[k]]))); }
+  }
+  return db;
 }
 
 /** Exact id lookup, case-insensitive. */

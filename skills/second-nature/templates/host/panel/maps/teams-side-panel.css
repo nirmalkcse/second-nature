@@ -1,0 +1,23 @@
+/* Teams gives the name of a theme, not colours: host.js puts it on html as data-theme. The values are Fluent's tokens for each theme.
+   Teams leaves 20 px beside the frame already, so the panel runs to its own edge with little padding. */
+:root {
+  color-scheme: light;
+  --h-ground: #ffffff; --h-ink: #242424; --h-soft: #616161; --h-raise: #ffffff; --h-line: #e0e0e0; --h-edge: #616161; --h-hover: #f5f5f5;
+  --h-accent: #5b5fc7; --h-accent-hover: #4f52b2; --h-on-accent: #ffffff; --h-focus: #000000; --h-warn: #a35c00; --h-bad: #b10e1c;
+  --h-font: "Segoe UI", system-ui, sans-serif;
+  --h-size: 14px;
+  --h-small: 12px;
+  --h-control: 32px;
+  --h-radius: 4px;
+  --h-pad: 12px;
+}
+:root[data-theme="dark"], :root[data-theme="glass"] {
+  color-scheme: dark;
+  --h-ground: #292929; --h-ink: #ffffff; --h-soft: #d6d6d6; --h-raise: #333333; --h-line: #525252; --h-edge: #adadad; --h-hover: #3d3d3d;
+  --h-accent: #4f52b2; --h-accent-hover: #5b5fc7; --h-focus: #ffffff; --h-warn: #f2a33a; --h-bad: #f1707b;
+}
+:root[data-theme="contrast"] {
+  color-scheme: dark;
+  --h-ground: #000000; --h-ink: #ffffff; --h-soft: #ffffff; --h-raise: #000000; --h-line: #ffffff; --h-edge: #ffffff; --h-hover: #000000;
+  --h-accent: #ffffff; --h-accent-hover: #1aebff; --h-on-accent: #000000; --h-focus: #1aebff; --h-warn: #ffff00; --h-bad: #1aebff;
+}

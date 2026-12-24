@@ -1,0 +1,24 @@
+/* A browser gives an extension no colours and no font: only the computer's light, dark and forced-colours settings.
+   So the neutral greys here are ours, and this is the one kind of host where the main button may carry your own accent. */
+:root {
+  color-scheme: light dark;
+  --h-ground: light-dark(#ffffff, #1f1f1f);
+  --h-ink: light-dark(#1f1f1f, #e8e8e8);
+  --h-soft: light-dark(#5c5f62, #b0b3b6);
+  --h-raise: light-dark(#ffffff, #2b2b2b);
+  --h-line: light-dark(#e3e3e3, #3a3a3a);
+  --h-edge: light-dark(#8c8f92, #6f7377);
+  --h-hover: light-dark(#f1f2f3, #333333);
+  --h-accent: light-dark(#082542, #b9e4d5);
+  --h-accent-hover: light-dark(#295269, #d6f0e6);
+  --h-on-accent: light-dark(#ffffff, #021829);
+  --h-focus: light-dark(#0b57d0, #a8c7fa);
+  --h-warn: light-dark(#a86500, #f0b43c);
+  --h-bad: light-dark(#b3261e, #f2b8b5);
+  --h-font: system-ui, sans-serif;
+  --h-size: 13px;
+  --h-small: 12px;
+  --h-control: 32px;
+  --h-radius: 6px;
+  --h-pad: 16px;
+}

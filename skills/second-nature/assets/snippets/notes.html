@@ -1,0 +1,135 @@
+<!doctype html>
+<!--
+  snippet: notes
+  name: Notes beside the text, and a pull quote
+  group: web, print
+  words: footnotes, footnote, sidenotes, side notes, margin notes, endnotes, references, citations, pull quote, pullquote, quote, blockquote, reading, essay
+  for: Notes that stand beside their line where there is room, open under it on a phone, and gather at the end on paper. A quote pulled out of the text that is not read out twice.
+  needs: Nothing. Without the script the marks are links to the notes at the end, and back. Mark the words to pull with data-pull.
+  keys: Enter on a mark opens its note, or goes to it where it stands beside. Escape returns to the mark.
+  states: beside · closed, on a narrow page · open under the line · at the end, on paper and without the script
+  change: The room beside is the second column of .s-read. The width where notes move out is in @container.
+  wrong: A note only at the end of a long page. Few go there, and fewer find the way back.
+  wrong: A pull quote typed a second time. It is read out twice, and it goes out of date when the text is changed.
+  see: references/typography.md · references/media/editorial.md
+  proof-desk: focus #ref-1 ; is seen('#beside-1') && getComputedStyle($('#beside-1')).float !== 'none' && $('#beside-1').getBoundingClientRect().left > $('.s-read p').getBoundingClientRect().right - 1 ; press Enter ; is at('#beside-1') ; press Escape ; is at('#ref-1') && $$('.s-pull[aria-hidden=true]').length === 1 && !seen('.s-notes')
+  proof-phone: focus #ref-1 ; is !seen('#beside-1') ; press Enter ; is seen('#beside-1') && $('#ref-1').getAttribute('aria-expanded') === 'true' && $('#beside-1').getBoundingClientRect().top > $('#ref-1').getBoundingClientRect().top ; press Enter ; is !seen('#beside-1') && at('#ref-1')
+  proof: tab ; is $$('.s-read [role=doc-noteref]').every((a) => $(a.getAttribute('href')))
+  pose: focus #ref-1 ; press Enter ; is seen('#beside-1')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes beside the text</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+
+    /* @own */
+    .s-read { --room: 14rem; container: s-read / inline-size; } /* how wide a note is when it stands beside */
+    .s-read > * { max-inline-size: 36rem; margin-inline: auto; }
+    .s-read p { margin-block: 0 var(--s-gap); }
+    .s-read [role='doc-noteref'] {
+      position: relative; padding-inline: 0.25em; color: var(--s-link); font-size: 0.75em; font-weight: 600; line-height: 1;
+      vertical-align: super; text-decoration: none;
+    }
+    .s-read [role='doc-noteref']::after { content: ''; position: absolute; inset: -14px -8px; } /* a finger needs more than a small figure */
+    .s-read [role='doc-noteref'][aria-expanded='true'] { background: var(--s-tint); }
+    .s-beside {
+      display: block; margin-block: calc(var(--s-gap) * 0.5); padding: calc(var(--s-gap) * 0.5) var(--s-gap);
+      border-inline-start: 2px solid var(--s-act); background: var(--s-tint); color: var(--s-ink); font-size: var(--s-small);
+    }
+    .s-beside[hidden] { display: none; }
+    .s-beside b { margin-inline-end: 0.5em; }
+    .s-pull {
+      margin-block: calc(var(--s-gap) * 1.5); padding-block-start: calc(var(--s-gap) * 0.5); border-block-start: 2px solid var(--s-act);
+      font-size: var(--s-large); font-weight: 600; line-height: 1.3; text-wrap: balance;
+    }
+    .s-notes {
+      padding-block-start: var(--s-gap); border-block-start: 1px solid var(--s-line); color: var(--s-soft); font-size: var(--s-small);
+    }
+    .s-notes h2 { margin: 0; font-size: inherit; }
+    .s-notes ol { padding-inline-start: 1.5em; }
+    .s-notes a { color: var(--s-link); }
+    @media screen { .s-read[data-on] .s-notes { display: none; } }
+    @container s-read (min-width: 54rem) { /* room beside: the notes stand level with their marks, and push each other down */
+      .s-read > * { inline-size: 36rem; margin-inline: 0 auto; }
+      .s-beside, .s-beside[hidden] {
+        display: block; float: inline-end; clear: inline-end; inline-size: var(--room); margin-block: 0.25em var(--s-gap);
+        margin-inline-end: calc(var(--room) * -1 - var(--s-gap) * 3); padding-block: 0; padding-inline: calc(var(--s-gap) * 0.75) 0;
+        border-inline-start-width: 1px; border-inline-start-color: var(--s-line); background: none; color: var(--s-soft);
+      }
+      .s-read [role='doc-noteref'][aria-expanded='true'] { background: none; }
+    }
+    @media print { .s-beside, .s-beside[hidden], .s-notes [role='doc-backlink'] { display: none; } }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    .s-read { max-inline-size: 57rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    .s-read h1 { font-size: var(--s-large); }
+  </style>
+</head>
+<body>
+  <!-- @html -->
+  <article class="s-read">
+    <h1>What a seed remembers</h1>
+    <p>The oldest packet on the shelf is from 1971. It holds a pea that nobody sells any more, saved by one family for four generations.<a href="#note-1" id="ref-1" role="doc-noteref">1</a> <span data-pull>A seed that is kept is not kept for long</span>: it has to be sown, or it is only a memory of itself.</p>
+    <p>That is why the library lends and does not store. A packet goes out in spring, and two come back in autumn. The plants they came from stood in this valley, in this wind, and the ones that could not bear it left no seed.</p>
+    <p>Not all of it works. Carrots cross with the wild ones by the road, and then the roots come out white.<a href="#note-2" id="ref-2" role="doc-noteref">2</a> We write that on the packet too. It is worth knowing which of your neighbours grows what.</p>
+    <section class="s-notes" role="doc-endnotes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Notes</h2>
+      <ol>
+        <li id="note-1">The packet says "Ash Lane, for the wet corner". It is the only record there is. <a href="#ref-1" role="doc-backlink">Back to the text</a></li>
+        <li id="note-2">Wild carrot is the same species, so leave half a kilometre between them. <a href="#ref-2" role="doc-backlink">Back to the text</a></li>
+      </ol>
+    </section>
+  </article>
+  <!-- @end -->
+  <script type="module">
+    for (const text of document.querySelectorAll('.s-read')) {
+      text.dataset.on = '';
+      for (const mark of text.querySelectorAll('[role=doc-noteref]')) {
+        const from = document.getElementById(mark.hash.slice(1)), note = document.createElement('span'), number = document.createElement('b'),
+          n = mark.textContent;
+        note.className = 's-beside'; note.id = `beside-${n}`; note.role = 'note'; note.tabIndex = -1; note.hidden = true;
+        number.textContent = n; note.append(number, ...[...from.cloneNode(true).childNodes].filter((x) => x.role !== 'doc-backlink'));
+        mark.after(note);
+        const beside = () => getComputedStyle(note).float !== 'none', tell = () => {
+          if (beside()) mark.removeAttribute('aria-expanded'); else mark.setAttribute('aria-expanded', String(!note.hidden));
+        };
+        mark.setAttribute('aria-label', `Note ${n}`); mark.setAttribute('aria-controls', note.id);
+        mark.addEventListener('click', (e) => { e.preventDefault(); if (beside()) note.focus(); else { note.hidden = !note.hidden; tell(); } });
+        for (const el of [mark, note]) el.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return; if (!beside()) { note.hidden = true; tell(); } mark.focus();
+        });
+        new ResizeObserver(tell).observe(text);
+      }
+      for (const words of text.querySelectorAll('[data-pull]')) { // said once in the text, shown twice
+        const pull = document.createElement('aside'); pull.className = 's-pull'; pull.setAttribute('aria-hidden', 'true');
+        pull.textContent = `${words.textContent.trim()}.`; words.closest('p').after(pull);
+      }
+    }
+  </script>
+</body>
+</html>

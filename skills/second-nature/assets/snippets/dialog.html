@@ -1,0 +1,235 @@
+<!doctype html>
+<!--
+  snippet: dialog
+  name: Dialog and side sheet
+  group: app, web
+  words: dialog, modal, modal dialog, popup, pop up, side sheet, drawer, slide over, side panel, sheet, overlay, lightbox, edit form, unsaved changes, confirm
+  for: A window over the page on the browser's own dialog: the page behind holds still, the keyboard stays inside and returns to where it was, and typed words are not lost by a stray press.
+  needs: Nothing. data-dialog on any button names the dialog it opens. Replace save(), marked STAND-IN.
+  keys: Escape closes it, and asks first when something was typed. Tab stays inside. Enter saves.
+  states: closed · open · changed, asked before leaving · saving, still open · not saved, says why inside · longer than the window · on a phone, at the lower edge
+  change: data-side makes it a sheet along one side. A press outside closes only a dialog without a form. The first thing with autofocus gets the keyboard.
+  wrong: A div with a dark layer. Tab walks out behind it, a screen reader reads the page under it, and Back on an Android phone leaves the page.
+  wrong: Closing it as soon as Save is pressed. When the save fails, there is nothing left to correct.
+  instead: Choices that hang from a button: sn snippet menu. A delete that can be undone needs no dialog: sn snippet undo.
+  see: references/components/overlays.md, Modal dialog, Sheet, Drawer
+  proof: focus [data-dialog=edit] ; press Enter ; is $('#edit').matches(':modal') && at('#edit [name=stop]') && getComputedStyle(document.documentElement).overflowY === 'hidden' ; press Escape ; is !$('#edit').open && at('[data-dialog=edit]') ; press Enter ; is at('#edit [name=stop]') ; press End ; type s ; press Escape ; is $('#edit').open && seen('#edit [data-ask]') && at('#edit [data-stay]') ; press Enter ; is !seen('#edit [data-ask]') && at('#edit [name=stop]') ; press Enter ; is !$('#edit').open && text('[data-value]') === 'Brack Points' && at('[data-dialog=edit]')
+  proof: focus [data-dialog=edit] ; press Enter ; is at('#edit [name=stop]') ; offline ; press Enter ; is /not saved/i.test(text('#edit .s-wrong')) && $('#edit').open
+  proof: focus [data-dialog=notes] ; press Space ; is $('#notes').open && at('#notes h2') ; tab ; is at('#notes a') ; back-tab ; tab 3 ; is $('#notes').contains(document.activeElement) || document.activeElement === document.body ; press Escape ; is !$('#notes').open && at('[data-dialog=notes]')
+  pose: focus [data-dialog=edit] ; press Enter ; is at('#edit [name=stop]') ; type x ; press Escape ; is seen('#edit [data-ask]')
+  pose: focus [data-dialog=notes] ; press Enter ; is $('#notes').open
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dialog and side sheet</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-scrim: var(--sn-scrim, rgb(12 20 16 / 0.44)); /* over the page, under a dialog */
+      --s-shade: var(--sn-shadow-3, 0 1px 2px rgb(12 20 16 / 0.12), 0 10px 30px rgb(12 20 16 / 0.14)); /* under what floats */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+      --s-quick: var(--sn-dur-fast, 160ms); /* how long a change takes */
+      --s-ease: var(--sn-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); /* and how it slows down */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    :root:has(dialog:modal) { /* the page holds still, and keeps the room its scrollbar had */
+      overflow: hidden; padding-inline-end: var(--scrollbar, 0px);
+    }
+    .s-dialog-openers { display: flex; flex-wrap: wrap; gap: calc(var(--s-gap) * 0.5); }
+    .s-dialog {
+      box-sizing: border-box; inline-size: min(30rem, 100% - var(--s-gap) * 2); max-inline-size: none;
+      max-block-size: calc(100dvh - var(--s-gap) * 2); margin: auto; padding: 0; border: 1px solid var(--s-line);
+      border-radius: calc(var(--s-corner) * 2); background: var(--s-lift); color: var(--s-ink); box-shadow: var(--s-shade);
+      overscroll-behavior: contain;
+    }
+    .s-dialog::backdrop { background: var(--s-scrim); }
+    .s-dialog[open], .s-dialog[open] > form { display: flex; flex-direction: column; min-block-size: 0; }
+    .s-dialog h2 {
+      margin: 0; padding: var(--s-gap) calc(var(--s-gap) * 1.25) calc(var(--s-gap) * 0.5); font-size: var(--s-large); line-height: 1.25;
+    }
+    .s-dialog-body { /* only this part scrolls: the title and the buttons stay */
+      flex: 1 1 auto; min-block-size: 0; overflow: auto; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.25) var(--s-gap);
+    }
+    .s-dialog-body p { margin-block: 0 var(--s-gap); }
+    .s-dialog-body a { color: var(--s-link); }
+    .s-dialog-body .s-wrong:not(:empty) { margin-block: calc(var(--s-gap) * 0.5) 0; }
+    .s-dialog-foot {
+      display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--s-gap) * 0.5);
+      padding: calc(var(--s-gap) * 0.75) calc(var(--s-gap) * 1.25) var(--s-gap); border-block-start: 1px solid var(--s-line);
+    }
+    .s-dialog-foot[hidden] { display: none; }
+    .s-dialog-foot p { flex-basis: 100%; margin: 0; font-weight: 600; }
+    .s-dialog[data-side] {
+      inline-size: min(24rem, 100% - var(--s-gap) * 3); block-size: 100dvh; max-block-size: none; margin-block: 0; margin-inline: auto 0;
+      border-width: 0; border-inline-start-width: 1px; border-radius: 0; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    }
+    @media (max-width: 30em) { /* under the thumb */
+      .s-dialog:not([data-side]) {
+        inline-size: 100%; margin-block-end: 0; border-width: 1px 0 0; border-end-start-radius: 0; border-end-end-radius: 0;
+        padding-block-end: env(safe-area-inset-bottom);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .s-dialog {
+        --from: 0 calc(var(--s-gap) * 0.75); transition: opacity var(--s-quick) var(--s-ease), translate var(--s-quick) var(--s-ease);
+      }
+      .s-dialog[data-side] { --from: calc(var(--s-gap) * 2) 0; }
+      .s-dialog[data-side]:dir(rtl) { --from: calc(var(--s-gap) * -2) 0; }
+      .s-dialog[open] { @starting-style { opacity: 0; translate: var(--from); } }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 30rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Your crossing</h1>
+    <p>From Alder Quay to <b data-value>Brack Point</b>, 14:20 tomorrow.</p>
+    <!-- @html -->
+    <div class="s-dialog-openers">
+      <button class="s-button" type="button" data-dialog="edit">Change the stop</button>
+      <button class="s-button" data-quiet type="button" data-dialog="notes">On the day</button>
+    </div>
+
+    <dialog class="s-dialog" id="edit" aria-labelledby="edit-title">
+      <form method="dialog" novalidate>
+        <h2 id="edit-title">Change the stop</h2>
+        <div class="s-dialog-body">
+          <label class="s-label" for="stop">Where to</label>
+          <input class="s-field" id="stop" name="stop" value="Brack Point" autocomplete="off" autofocus required aria-describedby="edit-wrong">
+          <p class="s-wrong" id="edit-wrong" role="alert"></p>
+        </div>
+        <div class="s-dialog-foot" data-usual>
+          <button class="s-button">Save</button>
+          <button class="s-button" data-quiet type="button" data-close>Cancel</button>
+        </div>
+        <div class="s-dialog-foot" data-ask role="alert" hidden>
+          <p>Leave without saving?</p>
+          <button class="s-button" type="button" data-stay>Keep editing</button>
+          <button class="s-button" data-quiet type="button" data-leave>Leave</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="s-dialog" id="notes" data-side aria-labelledby="notes-title">
+      <h2 id="notes-title" tabindex="-1" autofocus>On the day</h2>
+      <div class="s-dialog-body">
+        <p>Gates close three minutes before sailing. The clock on the pier is the one that counts.</p>
+        <p>Bicycles go on first and come off last. Hold on to yours until the crew takes it.</p>
+        <p>In a north wind the boat may leave from pier 2. A <a href="#pier">sign at the gate</a> says so.</p>
+      </div>
+      <div class="s-dialog-foot"><button class="s-button" data-quiet type="button" data-close>Close</button></div>
+    </dialog>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    /* STAND-IN: send the form to your server and throw, with a reason, when it was not saved. */
+    async function save(data) {
+      await new Promise((r) => setTimeout(r, 200)); if (!navigator.onLine) throw new Error('there is no connection');
+    }
+
+    for (const opener of document.querySelectorAll('[data-dialog]')) opener.addEventListener('click', () => {
+      const dialog = document.getElementById(opener.dataset.dialog);
+      document.documentElement.style.setProperty('--scrollbar', `${innerWidth - document.documentElement.clientWidth}px`); dialog.showModal();
+      dialog.dispatchEvent(new CustomEvent('opened'));
+    });
+
+    for (const dialog of document.querySelectorAll('.s-dialog')) {
+      const form = dialog.querySelector('form'), ask = dialog.querySelector('[data-ask]'), usual = dialog.querySelector('[data-usual]'),
+        wrong = dialog.querySelector('.s-wrong');
+      let start = '', last = null, busy = false;
+      const now = () => (form ? JSON.stringify([...new FormData(form)]) : ''), question = (on) => { ask.hidden = !on; usual.hidden = on; };
+      const leave = () => {
+        if (busy) return;
+        if (now() === start || !ask) return dialog.close();
+        last = document.activeElement; question(true); ask.querySelector('[data-stay]').focus();
+      };
+
+      dialog.addEventListener('opened', () => { form?.reset(); start = now(); if (ask) question(false); if (wrong) wrong.textContent = ''; });
+      // Escape, and Back on Android. A browser may let a second Escape through: that is its right
+      dialog.addEventListener('cancel', (e) => { if (e.target !== dialog) return; e.preventDefault(); leave(); });
+      // outside, and nothing to lose
+      if (!form) dialog.addEventListener('pointerdown', (e) => {
+        const r = dialog.getBoundingClientRect();
+        if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+      });
+      for (const b of dialog.querySelectorAll('[data-close]')) b.addEventListener('click', leave);
+      ask?.querySelector('[data-stay]').addEventListener('click', () => {
+        question(false); (last && dialog.contains(last) ? last : form.querySelector('.s-field')).focus();
+      });
+      ask?.querySelector('[data-leave]').addEventListener('click', () => dialog.close());
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        const bad = form.querySelector(':invalid');
+        if (bad) { wrong.textContent = `${bad.labels[0].textContent} is missing`; return bad.focus(); }
+        const button = form.querySelector('.s-button'), data = new FormData(form); busy = true; button.setAttribute('aria-disabled', 'true');
+        button.textContent = 'Saving'; wrong.textContent = '';
+        try {
+          await save(data);
+          for (const [k, v] of data) form.elements[k].defaultValue = v;
+          dialog.close('saved'); dialog.dispatchEvent(new CustomEvent('saved', { detail: data }));
+        } catch (why) {
+          wrong.textContent = `Not saved: ${why.message}. Your words are still here.`;
+        } finally { busy = false; button.removeAttribute('aria-disabled'); button.textContent = 'Save'; }
+      });
+    }
+
+    /* @page: not part of the snippet */
+    document.getElementById('edit').addEventListener('saved', (e) => {
+      document.querySelector('[data-value]').textContent = e.detail.get('stop');
+    });
+  </script>
+</body>
+</html>

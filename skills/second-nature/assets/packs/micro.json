@@ -1,0 +1,54 @@
+{
+  "id": "micro",
+  "name": "Microinteractions",
+  "kind": "element",
+  "group": "motion",
+  "lane": "in",
+  "for": "A small answer to a press or a wait that says what happened, and is still welcome the thousandth time.",
+  "words": ["microinteraction", "micro interaction", "micro animation", "hover effect", "hover state", "hover animation", "button animation", "press effect", "press feedback", "tap feedback", "loading state", "loading indicator", "spinner", "skeleton screen", "progress bar", "toast", "toast notification", "snackbar", "copy button", "like button", "undo", "success state", "haptic", "interface sound", "pull to refresh", "swipe action", "long press"],
+  "decide": [
+    { "ask": "What will the thousandth time be like?", "pick": "Design that first: no added wait, no sound, no celebration. Then add the words the first time needs.", "why": "What delights once and delays for ever gets switched off." },
+    { "ask": "Which one thing does it say?", "pick": "I felt that. I am working. It is done. It failed. If it says none of them, take it out.", "why": "An effect that answers nothing teaches people to ignore the ones that do." },
+    { "ask": "What starts it, and what ends it?", "pick": "Write down the trigger, the rule, the answer and the end, and what a second press does halfway.", "why": "Most faults live in the second press." },
+    { "ask": "How loud may it be?", "pick": "Press: shrink to 0.97 at once. Done: one word for 1.5 s. Bounce: only on something small, chosen and good.", "why": "Play next to an error, a payment or a deletion looks careless." }
+  ],
+  "do": [
+    { "act": "Copy the piece from assets/micro.js: press, copyButton, asyncButton, toast, rollNumber, autosaveIndicator." },
+    { "run": "sn spring --preset snappy", "gives": "the curve, for each platform" },
+    { "run": "sn film page.html --press \"<button>\"", "gives": "frames from press to answer, jumps, a strip" },
+    { "act": "Run it at 80 ms, 600 ms, 2 s and failing. Then do it twenty times in a row." }
+  ],
+  "read": [
+    { "file": "references/microinteractions.md", "for": "exact times and recipes" },
+    { "file": "references/components/feedback.md", "for": "which sign for which wait" }
+  ],
+  "take": ["assets/micro.js", "assets/micro.css"],
+  "stops": [
+    { "fault": "Nothing has changed 100 ms after the press.", "seen": "sn film, then count frames" },
+    { "fault": "It says Saved before it is.", "seen": "cut the network and press Save" },
+    { "fault": "A second press sends a second order.", "seen": "press twice, fast" },
+    { "fault": "The message is only movement, colour or sound.", "seen": "reduced motion, in grey, muted" }
+  ],
+  "misses": [
+    "Under 150 ms show no busy sign at all. Once shown, keep it 400 ms, or it flickers.",
+    "Save, Saving and Saved share one cell, so the button never changes width.",
+    "Started from the keyboard, nothing moves. The focus ring never fades in.",
+    "Three archives in a row are one message: 3 archived.",
+    "A toast waits while the pointer or the keyboard is on it, and Undo has a second route.",
+    "Tooltips: 500 ms before the first, none for the next one along.",
+    "A long press is a short cut, never the only way. Show from 150 ms that it is being read.",
+    "After a row is deleted, the keyboard goes to its neighbour, not to the top of the page."
+  ],
+  "levels": {
+    "1": "Everything grows a little on hover, by the same ease. A press shows nothing until the page has answered.",
+    "2": "Every press answers at once, waits are shown, and each outcome is in words. A calm version exists.",
+    "3": "A slow network, a second press and a failure each have a designed answer. Nothing changes width, and nothing plays twice.",
+    "4": "People miss it when they use another product, and cannot say what it was."
+  },
+  "measures": [
+    { "what": "First answer", "how": "Count frames from the press to the first change, with sn film.", "good": "100 ms or less: 6 frames at 60 a second.", "grade": "B" },
+    { "what": "Knowing it worked", "how": "Five people do the action, look away, and say whether it worked.", "good": "All know, and can say how.", "grade": "convention" },
+    { "what": "The twentieth time", "how": "One person does it twenty times in a row.", "good": "Nothing they wish away.", "grade": "convention" }
+  ],
+  "with": ["transitions", "components", "writing", "access"]
+}

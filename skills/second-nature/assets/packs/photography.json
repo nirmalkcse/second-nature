@@ -1,0 +1,55 @@
+{
+  "id": "photography",
+  "name": "Photography",
+  "kind": "element",
+  "group": "pictures",
+  "lane": "out",
+  "for": "Pictures that prove something, look as if one person took them all, and still work when cropped to a strip.",
+  "words": ["photo", "photograph", "photography", "photo shoot", "product photo", "product photography", "food photography", "headshot", "team photos", "portrait photo", "stock photo", "stock image", "hero image", "hero photo", "image style", "image treatment", "crop", "cropping", "colour grade", "color grade", "colour grading", "color grading", "photo editing", "retouch", "retouching", "duotone", "background removal", "ai image", "generated image", "generated picture"],
+  "decide": [
+    { "ask": "What does the picture do?", "pick": "It shows the thing itself, proves a claim, or makes somebody feel it. If it only fills space, leave it out.", "why": "People skip decoration, and it is the heaviest part of the page." },
+    { "ask": "Real, stock or generated?", "pick": "Real first. Stock only after a reverse image search. Generated never for a person, place or product people will take as real.", "why": "A picture that turns out false takes the rest down with it." },
+    { "ask": "Which crops are coming?", "pick": "Of a 6000 × 4000 frame, only the middle 2250 × 3375 survives 16:9, 4:5, 1:1 and 9:16. Keep the subject there.", "why": "Somebody will crop it, and it may be a machine." },
+    { "ask": "What makes them one set?", "pick": "Light from the same side, heads the same size, one horizon. Correct each alone, then one look over all.", "why": "A look laid over uncorrected pictures makes them differ more." }
+  ],
+  "do": [
+    { "act": "Lay them all out small, side by side. Take away the odd one, then the next." },
+    { "act": "Grade in this order: exposure, white, match to a master, light, single colours, look, grain." },
+    { "run": "sn rights photos/", "gives": "whose each is, and what is unproved" },
+    { "run": "sn look page.html", "gives": "words lost in part of a picture" }
+  ],
+  "read": [
+    { "file": "references/media/photography.md", "for": "a shoot, a brief, retouching, consent" },
+    { "file": "references/color/grading.md", "for": "many sources must look like one" },
+    { "file": "references/media/illustration.md", "for": "rules for generated pictures" }
+  ],
+  "take": ["templates/color/grade-plan.md", "templates/color/moodboard.html"],
+  "stops": [
+    { "fault": "No licence, or no consent from the people in it. Editorial use only never sells anything.", "seen": "sn rights, then the papers" },
+    { "fault": "The same picture is on other sites.", "seen": "reverse image search" },
+    { "fault": "Too few pixels: under 300 for each printed inch, or twice its size on screen.", "seen": "width in pixels ÷ width used" },
+    { "fault": "A generated picture passes for a real event or person.", "seen": "say so beside it; EU law since 2 August 2026" }
+  ],
+  "misses": [
+    "From 30 cm a nose looks about 30% wider than from 1.5 m. Step back and crop.",
+    "Set exposure and grade for each skin. Dark skin wants more care with the light, not just more of it.",
+    "The label hidden in a generated file is often stripped on upload. Write it in the caption as well.",
+    "The colour of the product must survive the look. Mask it, and check it against the real thing.",
+    "Reshaped bodies must be labelled in France and Norway. Better not to do it.",
+    "Phone pictures carry the place they were taken. Remove it before publishing.",
+    "Do not flip people or words: partings, badges and rings change sides.",
+    "Let people look into the page, not out of it."
+  ],
+  "levels": {
+    "1": "Pictures from several places, each with its own light. Smiling strangers fill the boxes.",
+    "2": "Every picture shows something real. One ratio and one look, and the crops were chosen.",
+    "3": "Laid side by side, you cannot say which came from elsewhere. Each has one subject and works as a strip and as a square.",
+    "4": "Only somebody who was there could have taken them. People know whose they are before they see the name."
+  },
+  "measures": [
+    { "what": "One set", "how": "Put in two pictures from outside; ask 10 people which do not belong.", "good": "All find those two, and only those.", "grade": "estimate" },
+    { "what": "What it proves", "how": "Without its caption, ask 10 people what the picture tells them about the firm.", "good": "7 say what the brief says.", "grade": "estimate" },
+    { "what": "Real enough", "how": "Count returns or complaints that say not as pictured.", "good": "Fewer than before.", "grade": "C" }
+  ],
+  "with": ["colour", "composition", "website", "shop", "social"]
+}

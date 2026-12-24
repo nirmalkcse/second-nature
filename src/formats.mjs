@@ -25,6 +25,11 @@ export function formatData() {
   const path = optional('assets', 'formats.json');
   if (!path) throw envError('assets/formats.json is not part of this copy of Second Nature.', 'Update the package to get format specifications.', 'ENOFORMATS');
   DATA = JSON.parse(readFileSync(path, 'utf8'));
+  const taken = new Set((DATA.entries || []).map((e) => e.id));
+  for (const [file, key] of DATA.beside || []) { // as scripts/format.mjs does: sizes that live with the tools that use them
+    const at = optional('assets', file); if (!at) continue;
+    for (const { noText, smallestShown, format, maxBytes, hosts, ...e } of JSON.parse(readFileSync(at, 'utf8'))[key]) if (!taken.has(e.id)) { taken.add(e.id); DATA.entries.push(e); }
+  }
   return DATA;
 }
 

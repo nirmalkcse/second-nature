@@ -1,0 +1,181 @@
+<!doctype html>
+<!--
+  snippet: list-states
+  name: Every face of one list
+  group: app, web
+  words: empty state, loading state, skeleton, skeleton screen, spinner, error state, offline, offline state, no data, first use, retry, stale data, loading list, states
+  for: One list that is honest while it loads, when it is empty, when it fails and when there is no connection, and that never throws away what it already had.
+  needs: Nothing. Replace fetchList(), marked STAND-IN. show() decides which face is on.
+  keys: Try again keeps the keyboard, and hands it to the list when that arrives.
+  states: loading, after a third of a second · still loading · empty, first time · full · failed · offline, with what was kept · back online, brought up to date
+  change: The words of each face, and what a row is. The grey rows have the height of real rows, so nothing jumps when they arrive.
+  wrong: The grey rows at once. An answer in 200 ms then flickers. Wait a moment before showing that anything is being waited for.
+  wrong: An error in place of a list that was on the screen a second ago. Keep the rows, and say how old they are.
+  pose: is seen('.s-list li') ; focus [name=face][value=ok] ; press ArrowRight ; is seen('.s-list-face')
+  pose: is seen('.s-list li') ; offline ; is seen('.s-list-note') ; online ; offline ; is seen('.s-list-note')
+  pose: focus [name=face][value=ok] ; press ArrowRight 3 ; is seen('.s-list li[aria-hidden]')
+  see: references/components/feedback.md, Skeleton, Empty state, Error state
+  proof: is /Ash Lane/.test(text('.s-list ul')) ; focus [name=face][value=ok] ; press ArrowRight ; is seen('.s-list-face') && $('[value=empty]').checked ; press ArrowRight ; is /could not/i.test(text('.s-list-note')) ; focus .s-list [data-again] ; press Enter ; is /Ash Lane/.test(text('.s-list ul')) && at('.s-list ul') && !seen('.s-list-note')
+  proof: is /Ash Lane/.test(text('.s-list ul')) ; focus [name=face][value=ok] ; press ArrowRight 3 ; is $('.s-list').getAttribute('aria-busy') === 'true' ; is $$('.s-list li[aria-hidden]').length === 3 ; is /Bringing/.test(text('.s-list [role=status]'))
+  proof: is /Ash Lane/.test(text('.s-list ul')) ; offline ; is /no connection/i.test(text('.s-list-note')) && /Ash Lane/.test(text('.s-list ul')) ; online ; is !seen('.s-list-note') ; tab ; is at('[name=face]')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Every face of one list</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* hidden */
+    .s-hidden:not(:focus, :active) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* @own */
+    .s-list ul { margin: 0; padding: 0; list-style: none; }
+    .s-list ul:focus { outline: none; }
+    .s-list li {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-gap); padding-block: calc(var(--s-gap) * 0.75);
+      border-block-end: 1px solid var(--s-line);
+    }
+    .s-list li span { color: var(--s-soft); }
+    .s-list li[aria-hidden]::before, .s-list li[aria-hidden]::after {
+      content: ''; block-size: 1.5em; border-radius: var(--s-corner);
+      background: linear-gradient(var(--s-tint) 0 0) center / 100% 0.9em no-repeat;
+    }
+    .s-list li[aria-hidden]::before { inline-size: 45%; }
+    .s-list li[aria-hidden]::after { inline-size: 25%; }
+    .s-list-note {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--s-gap) * 0.5) var(--s-gap);
+      padding: calc(var(--s-gap) * 0.75) var(--s-gap); border-inline-start: 3px solid var(--s-bad); background: var(--s-tint);
+    }
+    .s-list-note p { flex: 1 1 12rem; margin: 0; }
+    .s-list-face p { margin-block: 0 calc(var(--s-gap) * 0.5); }
+    .s-list-face .s-button { margin-block-start: calc(var(--s-gap) * 0.5); }
+    .s-list [hidden] { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .s-list li[aria-hidden] { animation: s-list-wait 1.6s ease-in-out infinite alternate; }
+      @keyframes s-list-wait { from { opacity: 1; } to { opacity: 0.45; } }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    .s-faces {
+      display: flex; flex-wrap: wrap; gap: 0 var(--s-gap); margin: calc(var(--s-gap) * 3) 0 0; padding: var(--s-gap) 0 0; border: 0;
+      border-block-start: 1px dashed var(--s-edge); color: var(--s-soft);
+    }
+    .s-faces legend { padding-inline-end: calc(var(--s-gap) * 0.5); }
+    .s-faces label { display: inline-flex; align-items: center; gap: calc(var(--s-gap) * 0.25); min-block-size: var(--s-hit); }
+    .s-faces input { accent-color: var(--s-act); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="loans">Seeds on loan</h1>
+    <!-- @html -->
+    <div class="s-list">
+      <p class="s-hidden" role="status"></p>
+      <div class="s-list-note" hidden><p></p><button class="s-button" data-quiet type="button" data-again>Try again</button></div>
+      <ul aria-labelledby="loans" tabindex="-1"></ul>
+      <div class="s-list-face" hidden>
+        <p><b>Nothing on loan yet.</b></p>
+        <p>Take a packet from the shelf and scan its label. It appears here with the day it is due back.</p>
+        <button class="s-button" type="button">Scan a label</button>
+      </div>
+    </div>
+    <!-- @end -->
+    <fieldset class="s-faces"><legend>See each face</legend>
+      <label><input type="radio" name="face" value="ok" checked> Full</label>
+      <label><input type="radio" name="face" value="empty"> Empty</label>
+      <label><input type="radio" name="face" value="fail"> Failed</label>
+      <label><input type="radio" name="face" value="slow"> Slow</label>
+    </fieldset>
+  </main>
+  <script type="module">
+    const root = document.querySelector('.s-list'), list = root.querySelector('ul'), note = root.querySelector('.s-list-note'),
+      face = root.querySelector('.s-list-face'), status = root.querySelector('[role=status]'), again = root.querySelector('[data-again]');
+    const PATIENCE = 300, LONG = 8000;
+    let kept = null, at = 0, ask = 0; // the last good answer, and when it came
+
+    /* STAND-IN: fetch your list, return the rows, and throw when it fails. */
+    let mood = 'ok';
+    async function fetchList() {
+      const now = mood;
+      if (mood === 'fail') mood = 'ok';
+      await new Promise((r) => setTimeout(r, now === 'slow' ? 9000 : 60));
+      if (!navigator.onLine) throw new TypeError('offline');
+      if (now === 'fail') throw new Error('failed');
+      return now === 'empty' ? [] : [{ name: 'Ash Lane pea', due: 'due 14 October' }, { name: 'Dun carrot', due: 'due 14 October' }, { name: 'Fern lettuce', due: 'due 2 November' }];
+    }
+
+    const row = (s) => {
+      const li = document.createElement('li');
+      if (!s) { li.setAttribute('aria-hidden', 'true'); return li; }
+      const b = document.createElement('b'), span = document.createElement('span'); b.textContent = s.name; span.textContent = s.due;
+      li.append(b, span);
+      return li;
+    };
+    const ago = () => {
+      const m = Math.round((Date.now() - at) / 60000);
+      return m < 1 ? 'a moment ago' : m < 60 ? `${m} min ago` : new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(at);
+    };
+
+    function show(state) { // the one place where a face is chosen
+      const old = kept?.length > 0; root.setAttribute('aria-busy', String(state === 'loading')); note.hidden = !/failed|offline/.test(state);
+      face.hidden = !(state === 'ready' && !kept.length);
+      if (state === 'ready' || old) list.replaceChildren(...(kept || []).map(row));
+      else list.replaceChildren(...(state === 'loading' ? [0, 0, 0].map(row) : []));
+      if (!note.hidden) note.querySelector('p').textContent = `${state === 'offline' ? 'No connection.' : 'The list could not be brought.'}${old ? ` This is how it was ${ago()}.` : state === 'offline' ? ' It comes by itself when you are back.' : ''}`;
+      status.textContent = { loading: 'Bringing the list.', ready: kept?.length ? `${kept.length} seeds on loan.` : 'Nothing on loan yet.' }[state] || note.querySelector('p').textContent;
+    }
+    async function load() {
+      const mine = ++ask, had = root.contains(document.activeElement), slow = setTimeout(() => show('loading'), PATIENCE), long = setTimeout(() => {
+        status.textContent = 'Still bringing the list. The connection is slow.';
+      }, LONG);
+      try {
+        const got = await fetchList(); if (mine !== ask) return; kept = got; at = Date.now(); show('ready'); if (had) list.focus();
+      } catch { if (mine === ask) show(navigator.onLine ? 'failed' : 'offline'); } finally { clearTimeout(slow); clearTimeout(long); }
+    }
+    again.addEventListener('click', load);
+    addEventListener('online', load); addEventListener('offline', () => show('offline'));
+    load();
+
+    /* @page: not part of the snippet */
+    document.querySelector('.s-faces').addEventListener('change', (e) => { mood = e.target.value; if (mood === 'slow') kept = null; load(); });
+  </script>
+</body>
+</html>

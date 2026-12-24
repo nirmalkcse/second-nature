@@ -1,0 +1,55 @@
+{
+  "id": "3d",
+  "name": "3D",
+  "kind": "element",
+  "group": "pictures",
+  "lane": "out",
+  "for": "An object you want to pick up: edges that catch the light, one lamp that explains the form, a file a cheap phone opens.",
+  "words": ["3d", "3d model", "3d render", "3d rendering", "3d scene", "3d object", "3d illustration", "product render", "blender", "cinema 4d", "three.js", "threejs", "webgl", "webgpu", "glb", "gltf", "photoreal", "photorealistic render", "cgi", "cad model", "product configurator", "depth of field", "texture baking", "gaussian splat"],
+  "decide": [
+    { "ask": "Must it turn?", "pick": "If people see one side, render a still: 50 to 200 KB and no script. Live 3D is for what they turn, open or choose.", "why": "A live scene costs battery, waiting and a fallback." },
+    { "ask": "What does its outline say?", "pick": "Fill it black at the size it will be seen. Fix the form there, then in grey clay under one lamp, then add materials.", "why": "Materials hide bad form in the studio and lose that cover in a browser." },
+    { "ask": "Where is the lamp?", "pick": "One clear light, a dark line where the thing meets the ground, and something for the shine to reflect.", "why": "Gloss with nothing around it looks like plastic." },
+    { "ask": "Where does the viewer stand?", "pick": "As far off as a person would. Distance makes perspective, not the lens; heavy blur makes a toy.", "why": "People judge size by it without knowing." },
+    { "ask": "What may it weigh?", "pick": "On the web, the main object: 3 MB, 150,000 triangles, 60 draws, 96 MB of video memory (our suggestion).", "why": "Memory, not the download, is what crashes phones." }
+  ],
+  "do": [
+    { "run": "sn mesh model.glb --for hero", "gives": "weight, draws, memory, scale, seams, each with its fix" },
+    { "run": "sn film page.html --phone", "gives": "frames dropped while it turns" },
+    { "run": "sn look render.png --kind still", "gives": "what is seen first, in grey, small" },
+    { "act": "Move one lamp slowly round it: dents, seams and flat patches show." }
+  ],
+  "read": [
+    { "file": "references/motion/form.md", "for": "modelling, export, compression" },
+    { "file": "references/motion/light.md", "for": "it looks like plastic" }
+  ],
+  "take": ["templates/motion/three-stage.js", "assets/stage.js", "assets/trace.js"],
+  "stops": [
+    { "fault": "In black nobody can name it.", "seen": "fill the outline and ask" },
+    { "fault": "It floats.", "seen": "look for the dark line under it" },
+    { "fault": "Seams, holes or dents that turn inside out.", "seen": "sn mesh, then the moving lamp" },
+    { "fault": "An empty box while it loads, or with no WebGL.", "seen": "switch it off: a still must be there" }
+  ],
+  "misses": [
+    "No real edge is sharp. Round every one, at least 1.5 px wide on screen, so it catches a line of light.",
+    "Video memory is not file size: one 13 MB lamp took 96 MB, and 21 MB once its textures were KTX2.",
+    "The tone curve shifts a brand colour. Use a neutral one, or lay the logo over it in HTML.",
+    "A client’s CAD file may show parts nobody should see. Ask before you publish it.",
+    "Nothing real is evenly shiny. Let roughness wander by 0.05 to 0.15.",
+    "Metal is yes or no. Rust, paint and dust lie on top and are not metal.",
+    "Model in real metres, or in AR the chair is as big as a house.",
+    "Strong denoising turns cloth and skin to wax. Compare with a noisy frame."
+  ],
+  "levels": {
+    "1": "Knife-sharp edges, even shine, a grey void. It hovers, and the page waits for it.",
+    "2": "Soft edges, one light, a proper contact with the ground. It opens on a phone, and there is a still.",
+    "3": "Close up you can say what each part is made of and how it was used. The light was placed for this form.",
+    "4": "People ask where to buy it, or who took the photograph."
+  },
+  "measures": [
+    { "what": "The outline", "how": "Show the black outline to 10 people for two seconds.", "good": "8 name it.", "grade": "estimate" },
+    { "what": "Taken for a photograph", "how": "Put it among nine photographs of the same kind; ask 15 people which one was made on a computer.", "good": "About one in ten picks it, no better than a guess.", "grade": "estimate" },
+    { "what": "First sight", "how": "Time until the object shows on a two-year-old phone on mobile data.", "good": "The still within 2.5 s; no stall when the model takes over.", "grade": "convention" }
+  ],
+  "with": ["photography", "animation", "surface", "website", "packaging"]
+}

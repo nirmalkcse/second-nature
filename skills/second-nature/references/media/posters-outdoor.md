@@ -63,6 +63,8 @@ export const ptFromCapMm = (capMm, capRatio = 0.7) => capMm / capRatio / (25.4 /
 // capHeightMm(5) → 13.9; ptFromCapMm(13.9) → 56
 ```
 
+**The table is for a sign that faces the reader.** A shop fascia lies flat to the road and is read from the side, at about 30 degrees, by people going past. The sign industry's own standard then uses an index of 10, not 30: letter height in inches is (lanes × 10 + setback in feet) ÷ 5. In metric, **mm = 16.7 × (lanes × 3.05 + setback in metres)** (USSC Foundation 2018; metric form computed). Two lanes and a 3 m setback need capitals of 152 mm. The table above would give 25 to 51 mm, three to six times too small. `sn sign plan` does both sums, and adds the time a driver has.
+
 How to use the table:
 
 - **It is a floor, not a target.** It is the size at which a person with modest acuity can just read a short word in good conditions. Headlines on a poster should be two to four times the floor so they read at a glance, not with effort (estimate).
@@ -135,14 +137,15 @@ A flyer is a poster that is handed over, so it is read at arm's length, often on
 | --- | --- | --- |
 | Roll-up (pull-up) banner | 850 × 2000 mm in metric markets; 33 × 81 in (838 × 2057 mm) in the US; also 24, 47 in wide | The base cassette hides the bottom of the print: suppliers specify 3 to 6 in (75 to 150 mm) bottom safe area (supplier templates, reported) |
 | Hemmed banner with grommets | Made to order | Keep text 25 to 50 mm clear of hems and eyelets (convention, varies by maker) |
-| Mesh banner | Made to order | Perforated so wind passes through; fine type breaks up across the holes: keep type large and bold |
+| Mesh banner | Made to order | Coarse: fine type breaks up across the holes, so keep type large and bold. It eases the wind less than sellers say (below) |
 | Fabric (tension) banner | Made to frame | Dye-sublimated; check the frame's template for the hidden edge |
 
 - **The top half does the work.** At an event the lower third of a roll-up is hidden by tables, chairs and people. Logo, one line of proposition and the image belong above about 1.2 m from the floor (convention).
 - **Read from 3 to 5 m:** the floor in section 2 gives 8 to 14 mm cap height; in practice the headline is several times that.
 - **One banner, one sentence.** Bullet lists and paragraphs on a roll-up are not read; put them in a leaflet beside it.
 - **Use the supplier's template** for the exact stand model: cassette heights and top rails differ between stands (supplier templates, reported).
-- **Resolution** for large-format banners: 100 to 150 ppi at final size is common practice (convention, varies by printer); vector type always.
+- **Resolution follows the distance, not the size.** The eye stops seeing single dots at about 87 ÷ metres ppi (computed, 1 arc-minute). Send roughly twice that and never under 50 at full size: 180 ppi for a stand read at 1 m, 90 at 2 m, 50 from 3.5 m (proposal; the printer's sheet wins; `sn sign plan` works it out). A 6 × 3 m banner at 300 ppi is a 10 GB file that looks no different. Type stays vector.
+- **Wind is an engineer's question.** A 6 × 3 m banner takes about 375 kgf at 60 km/h and 1,040 at 100 (computed, drag 1.2). Slits do almost nothing: in a wind tunnel, vents over 3% of the area cut the load by about 2% (Mason and Roberts 2016). Make it smaller, add fixing points, take it down in a storm.
 
 ## 7. Billboards and out-of-home
 

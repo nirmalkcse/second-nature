@@ -1,0 +1,56 @@
+{
+  "id": "email",
+  "name": "Email",
+  "kind": "medium",
+  "group": "campaign",
+  "lane": "out",
+  "for": "A message that keeps its subject's promise, reads with pictures off and colours turned over, and is easy to stop.",
+  "words": ["email", "e-mail", "newsletter", "html email", "email template", "email newsletter", "welcome email", "receipt email", "email receipt", "order confirmation", "order confirmation email", "password reset email", "transactional email", "email campaign", "marketing email", "drip campaign", "email header", "email signature", "mailchimp", "mjml", "cold email", "digest email"],
+  "decide": [
+    { "ask": "What should they do or know?", "pick": "One thing. It is in the subject, truthfully, and again in the first two lines. One main link.", "why": "The subject is read by everybody and the rest by some." },
+    { "ask": "Notice or magazine?", "pick": "Receipt: total, date, order number, what happens next. Newsletter: one lead, then short ones.", "why": "A receipt that sells first is searched for in anger later." },
+    { "ask": "How is it built?", "pick": "One column of about 600 px, tables for layout. Classic Outlook draws with Word until at least 2035 (reported).", "why": "Modern layout collapses there, and those are often the people at work." },
+    { "ask": "What if pictures are off and dark mode is on?", "pick": "Every word is text, the button is a link with a ground, the logo stands on a plate of its own.", "why": "Some programs turn your colours over without asking." }
+  ],
+  "do": [
+    { "run": "sn new newsletter --fields", "gives": "a table layout with a plain-text twin" },
+    { "run": "sn concept deal email --subject \"…\"", "gives": "three that share nothing" },
+    { "run": "sn mail check email.html", "gives": "what Gmail cuts, Outlook drops and dark mode hides" },
+    { "run": "sn mail look email.html --out sheet.png", "gives": "as made, colours turned over, pictures off, on a phone" },
+    { "act": "Send it to Gmail, Outlook and Apple Mail: light, dark, pictures off. Click every link." }
+  ],
+  "read": [
+    { "file": "references/media/email-files.md", "for": "how to build it so that every inbox shows it" },
+    { "file": "references/media/advertising-email.md", "for": "sender rules, dark mode, the campaign" },
+    { "file": "references/writing.md", "for": "the subject line or the bad news" }
+  ],
+  "take": ["templates/email/ferry-in-doubt.html", "templates/email/newsletter.html", "templates/email/newsletter.txt"],
+  "stops": [
+    { "fault": "The HTML is over 102 KB: Gmail cuts it, and the unsubscribe link with it (C).", "seen": "the file size, after the sending tool" },
+    { "fault": "With pictures off it says nothing.", "seen": "turn them off" },
+    { "fault": "A dark logo on a clear ground vanishes.", "seen": "dark mode in Gmail and Outlook" },
+    { "fault": "No one-click unsubscribe, no postal address.", "seen": "headers and footer" }
+  ],
+  "misses": [
+    "The line after the subject is yours: 40 to 100 characters. Left empty, it often says \"View in browser\".",
+    "Complaints decide whether the next one arrives: under 0.1%, never 0.3% (Gmail).",
+    "Replies must reach a person. A no-reply address shuts the door just when somebody wants to talk.",
+    "Receipts are searched for a year later: shop, order number and item as text.",
+    "The plain-text part is written, not stripped from the HTML.",
+    "Unsubscribing takes effect within 48 hours and asks for no password.",
+    "A forwarded copy loses its styles. Read it once that way.",
+    "A greeting with an empty name (\"Hi ,\") goes to everybody whose name is missing. Test with no data."
+  ],
+  "levels": {
+    "1": "One large picture with the words inside it. On a slow phone, an empty frame and a grey link.",
+    "2": "Text is text, one column, the button works, dark mode is legible. The subject could belong to any sender.",
+    "3": "The first two lines are enough. Outlook, Gmail and Apple Mail show the same message, and the plain text is good to read.",
+    "4": "People look for it when it is late, reply to it, and forward it with a line of their own."
+  },
+  "measures": [
+    { "what": "Find it later", "how": "10 people in two rounds of 5 look for the total, the date and how to return, on a phone.", "good": "8 of 10 find all three.", "grade": "convention" },
+    { "what": "The one link", "how": "Clicks on the main link for each hundred delivered, against your last five issues.", "good": "Above their middle value.", "grade": "C" },
+    { "what": "Complaints", "how": "The spam rate in Gmail Postmaster Tools, over a month.", "good": "Below 0.1%.", "grade": "convention" }
+  ],
+  "with": ["writing", "type", "access", "photography", "shop"]
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<!--
+  snippet: menu
+  name: Menu button
+  group: app, web
+  words: menu, menu button, dropdown, drop down, dropdown menu, more menu, options menu, kebab, three dots, actions menu, context menu, popover, popover menu, anchor position
+  for: A button with a list of actions that opens beside it, turns over at an edge of the window, and works from the keyboard as menus do.
+  needs: Nothing. The popover is the browser's own. Its placing by CSS needs Chrome 129, Safari 26 or Firefox 147; elsewhere the script puts it in place.
+  keys: Enter, Space or Down opens at the first action, Up at the last. Arrows go round, Home and End jump, a letter goes to the next action that starts with it. Escape closes and returns.
+  states: closed · open · turned over at an edge · an action that is off, and says why · a dangerous action apart from the rest
+  change: The actions. Listen for "choose" on the menu: event.detail is the data-do of the one pressed.
+  wrong: Links to pages inside role="menu". A menu is for actions. Navigation is a list of links, with Tab and no arrows.
+  wrong: Leaving out an action that is off. People look for it, and then for the fault in themselves. Keep it, and say why.
+  instead: A choice that stays chosen is a select or a radio group: assets/kit.css.
+  see: references/components/overlays.md, Menu · references/components/actions.md, Menus and commands
+  proof: focus .s-menu-button ; press ArrowDown ; is at('[data-do=rename]') && $('.s-menu-button').getAttribute('aria-expanded') === 'true' ; is Math.abs($('.s-menu').getBoundingClientRect().top - $('.s-menu-button').getBoundingClientRect().bottom) < 14 ; press ArrowDown ; press ArrowDown ; is at('[data-do=share]') ; press Enter ; is seen('.s-menu') && /only you/i.test(text('[data-do=share]')) ; type d ; is at('[data-do=delete]') ; press ArrowDown ; is at('[data-do=rename]') ; press Escape ; is !seen('.s-menu') && at('.s-menu-button') ; press ArrowUp ; is at('[data-do=delete]') ; press Home ; press Enter ; is text('[data-said]') === 'rename' && at('.s-menu-button') && !seen('.s-menu')
+  proof: focus .s-menu-button ; press Space ; is at('[data-do=rename]') ; tab ; is !seen('.s-menu')
+  pose: focus .s-menu-button ; press ArrowDown ; is at('[data-do=rename]')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu button</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-shade: var(--sn-shadow-3, 0 1px 2px rgb(12 20 16 / 0.12), 0 10px 30px rgb(12 20 16 / 0.14)); /* under what floats */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+      --s-quick: var(--sn-dur-fast, 160ms); /* how long a change takes */
+      --s-ease: var(--sn-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); /* and how it slows down */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+
+    /* @own */
+    .s-menu-button svg { inline-size: 0.65em; }
+    .s-menu {
+      box-sizing: border-box; position: fixed; inset: auto; min-inline-size: 13rem; max-inline-size: calc(100vi - var(--s-gap) * 2);
+      max-block-size: calc(100dvh - var(--s-gap) * 2); margin: 0; padding: calc(var(--s-gap) * 0.25); overflow: auto;
+      border: 1px solid var(--s-line); border-radius: calc(var(--s-corner) + var(--s-gap) * 0.25); background: var(--s-lift);
+      color: var(--s-ink); box-shadow: var(--s-shade);
+    }
+    @supports (position-area: block-end) {
+      .s-menu {
+        position-anchor: auto; position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; margin-block: calc(var(--s-gap) * 0.25);
+      }
+    }
+    .s-menu button {
+      display: block; box-sizing: border-box; inline-size: 100%; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 0; border-radius: var(--s-corner); background: none; color: inherit;
+      font: inherit; text-align: start; cursor: pointer;
+    }
+    .s-menu button:focus { outline-offset: -2px; }
+    .s-menu button:is(:focus, :active) { background: var(--s-tint); }
+    .s-menu [aria-disabled='true'] { color: var(--s-soft); cursor: default; }
+    .s-menu small { display: block; font-size: var(--s-small); }
+    .s-menu [data-danger] { color: var(--s-bad); }
+    .s-menu hr { margin: calc(var(--s-gap) * 0.25) 0; border: 0; border-block-start: 1px solid var(--s-line); }
+    @media (prefers-reduced-motion: no-preference) {
+      .s-menu:popover-open { transition: opacity var(--s-quick) var(--s-ease);
+      @starting-style { opacity: 0; } }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 30rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Fern lettuce</h1>
+    <!-- @html -->
+    <button class="s-button s-menu-button" data-quiet type="button" id="seed-more" popovertarget="seed-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="seed-menu">More
+      <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <div class="s-menu" id="seed-menu" popover role="menu" aria-labelledby="seed-more">
+      <button type="button" role="menuitem" tabindex="-1" data-do="rename">Rename</button>
+      <button type="button" role="menuitem" tabindex="-1" data-do="copy">Make a copy</button>
+      <button type="button" role="menuitem" tabindex="-1" data-do="share" aria-disabled="true">Share <small>Only you can see this list</small></button>
+      <hr>
+      <button type="button" role="menuitem" tabindex="-1" data-do="delete" data-danger>Delete</button>
+    </div>
+    <!-- @end -->
+    <p>Last pressed: <span data-said>nothing yet</span></p>
+  </main>
+  <script type="module">
+    for (const button of document.querySelectorAll('.s-menu-button')) {
+      const menu = document.getElementById(button.getAttribute('aria-controls')), items = [...menu.querySelectorAll('[role=menuitem]')],
+        to = (i) => items[(i + items.length) % items.length].focus();
+      let last = false, word = '', when = 0;
+
+      function place() { // only where the browser cannot do it: below the button, above when there is no room, inside the window
+        const b = button.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight,
+          under = b.bottom + h + 8 <= innerHeight || b.top < h + 8, from = getComputedStyle(button).direction === 'rtl' ? b.right - w : b.left;
+        menu.style.top = `${under ? b.bottom + 4 : b.top - h - 4}px`; menu.style.left = `${Math.max(8, Math.min(from, innerWidth - w - 8))}px`;
+      }
+      menu.addEventListener('toggle', (e) => {
+        const open = e.newState === 'open'; button.setAttribute('aria-expanded', String(open)); if (!open) return;
+        if (!CSS.supports('position-area', 'block-end')) place(); to(last ? -1 : 0); last = false;
+      });
+      button.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault(); last = e.key === 'ArrowUp'; menu.showPopover({ source: button });
+        }
+      });
+
+      menu.addEventListener('keydown', (e) => {
+        const at = items.indexOf(document.activeElement), step = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[e.key];
+        if (step !== undefined) { e.preventDefault(); return to(step); }
+        // out of the menu, and on from the button with the next Tab
+        if (e.key === 'Tab') { e.preventDefault(); menu.hidePopover(); return button.focus(); }
+        if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) { // letters pressed quickly make a word
+          word = Date.now() - when < 600 ? word + e.key.toLowerCase() : e.key.toLowerCase(); when = Date.now();
+          const from = word.length > 1 ? at : at + 1,
+            found = items.map((_, i) => (from + i) % items.length).find((i) => items[i].textContent.trim().toLowerCase().startsWith(word));
+          if (found !== undefined) to(found);
+        }
+      });
+      // one highlight, not two
+      menu.addEventListener('pointerover', (e) => {
+        const i = items.indexOf(e.target.closest('[role=menuitem]')); if (i >= 0 && e.pointerType === 'mouse') to(i);
+      });
+      menu.addEventListener('click', (e) => {
+        const item = e.target.closest('[role=menuitem]'); if (!item || item.getAttribute('aria-disabled') === 'true') return;
+        menu.hidePopover(); button.focus(); menu.dispatchEvent(new CustomEvent('choose', { detail: item.dataset.do }));
+      });
+    }
+
+    /* @page: not part of the snippet */
+    document.getElementById('seed-menu').addEventListener('choose', (e) => { document.querySelector('[data-said]').textContent = e.detail; });
+  </script>
+</body>
+</html>

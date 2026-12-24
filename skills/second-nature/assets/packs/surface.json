@@ -1,0 +1,57 @@
+{
+  "id": "surface",
+  "name": "Surface",
+  "kind": "element",
+  "group": "foundations",
+  "lane": "in",
+  "for": "Layers that read as near or far under one light, with edges that hold in both themes and on paper.",
+  "words": ["surface", "shadow", "drop shadow", "box shadow", "elevation", "glass effect", "glassmorphism", "liquid glass", "frosted glass", "backdrop blur", "translucent", "neumorphism", "border", "border radius", "rounded corner", "corner radius", "squircle", "card style", "layering", "looks flat", "inner shadow", "outline style"],
+  "decide": [
+    { "ask": "What lies on what?", "pick": "Three or four levels, named: page, card, menu, dialog. The higher it is, the sooner it goes away.", "why": "More levels than that and people stop reading them." },
+    { "ask": "What shows the level?", "pick": "In light themes a shadow. In dark ones a lighter surface with a thin light edge.", "why": "A shadow cannot be seen on a dark page." },
+    { "ask": "Where is the light?", "pick": "One lamp, above. Higher means further down, wider and fainter, never darker.", "why": "Two directions look like two pictures pasted together." },
+    { "ask": "How round?", "pick": "One family of corners. An inner corner is the outer one less the gap between them.", "why": "Equal corners inside each other leave a fat, uneven rim." },
+    { "ask": "Is glass worth it?", "pick": "Only over something that moves beneath it, filled 65 to 85%, and never glass on glass.", "why": "Over a plain ground it is a grey box that costs battery." }
+  ],
+  "do": [
+    { "run": "sn tokens --scale radius", "gives": "corners that belong together" },
+    { "run": "sn improve src/ --only scatter", "gives": "shadows and corners that nearly match" },
+    { "run": "sn light make --ground \"#…\" --levels 4 --show lamp.html", "gives": "one family of shadows, and its dark twin" },
+    { "run": "sn light check styles.css", "gives": "shadows from two lamps, black on colour, a mixed set" },
+    { "act": "Put glass over white, black, a busy photograph and small text." }
+  ],
+  "read": [
+    { "file": "references/premium.md", "for": "shadow, edge and gradient recipes" },
+    { "file": "references/materials-depth.md", "for": "glass, and how levels work" },
+    { "file": "references/geometry.md", "for": "corners look pinched or uneven" }
+  ],
+  "take": ["assets/tokens.css", "assets/squircle.js"],
+  "stops": [
+    { "fault": "Words on glass fail over something it can cover.", "seen": "the four grounds above" },
+    { "fault": "Shadows fall two ways, or come in eight kinds.", "seen": "sn light check" },
+    { "fault": "In the dark theme a menu melts into the page.", "seen": "take its shadow off: is there still an edge?" },
+    { "fault": "An inner corner is fatter than the outer one.", "seen": "400% zoom" }
+  ],
+  "misses": [
+    "A black shadow on a coloured ground makes a grey smudge. Tint it with the ground’s hue.",
+    "High-contrast modes take shadows away. Every card and menu needs an edge it can keep.",
+    "Do not animate a shadow: fade a second one in over the first.",
+    "A pale photograph melts into a pale page. Give pictures an inner edge at about 10%.",
+    "A border around something that already has a shadow doubles the edge. Use a thin translucent ring.",
+    "Clipping a shape clips its shadow and its focus ring too.",
+    "A smooth corner needs about 1.6 times the radius to look as round as a plain one.",
+    "In print a shadow is a picture. On flexible packs use a hard, shifted shape instead."
+  ],
+  "levels": {
+    "1": "A grey border and a soft black shadow on everything, whatever it is. In the dark theme only the borders are left.",
+    "2": "Three levels, one light, one family of corners. Both themes show what is on top.",
+    "3": "Most cards lost their box and nothing went missing. Shadows take the ground’s colour, and corners run parallel at 400%.",
+    "4": "Asked about shadows, people say there are none. Asked what is on top, nobody hesitates."
+  },
+  "measures": [
+    { "what": "What is on top", "how": "Show 5 people a still of each theme; ask them to number the layers.", "good": "The same order from all five.", "grade": "convention" },
+    { "what": "Words on glass", "how": "sn contrast at the worst point over white, black, a busy photograph and small text.", "good": "4.5:1 or more.", "grade": "A" },
+    { "what": "How many kinds", "how": "Count different shadows and corners in the code.", "good": "No more shadows than levels; five corners or fewer.", "grade": "estimate" }
+  ],
+  "with": ["colour", "components", "spacing", "patterns"]
+}

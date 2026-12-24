@@ -1,0 +1,55 @@
+{
+  "id": "colour",
+  "name": "Colour",
+  "kind": "element",
+  "group": "foundations",
+  "lane": "out",
+  "for": "Every colour has a job, words can be read in both themes, and the printed piece still belongs to the same brand.",
+  "words": ["colour", "color", "palette", "colour scheme", "color scheme", "colour palette", "color palette", "dark mode", "dark theme", "light theme", "brand colour", "brand color", "accent colour", "accent color", "background colour", "background color", "contrast", "colour contrast", "color contrast", "recolour", "recolor", "cmyk", "pantone", "spot colour", "spot color", "swatch", "hue", "status colours", "status colors"],
+  "decide": [
+    { "ask": "Where does the hue come from?", "pick": "The subject, its material, or the photograph in use. Not a table of moods.", "why": "What people feel about a colour follows what it reminds them of, and that is learned and local." },
+    { "ask": "What is each colour for?", "pick": "Ground, ink, main, support, accent. Give each an area too: in a tool the accent stays under a tenth.", "why": "Equal areas make equal claims, so nothing leads." },
+    { "ask": "Does it hold in grey?", "pick": "Set lightness first and hue last. Colours that touch must differ in lightness.", "why": "About 8% of men see some hues as one; everybody sees lightness." },
+    { "ask": "Where must it survive?", "pick": "Choose on the hardest material first. Ink loses vivid orange, green and blue; a screen can copy ink.", "why": "Going from screen to print always loses something, and the client sees the loss." },
+    { "ask": "What is dark mode?", "pick": "A second design: raised things get lighter, strong colours lose some chroma, text stops short of white.", "why": "Turned inside out, shadows vanish and strong colours glow." }
+  ],
+  "do": [
+    { "run": "sn palettes find <words>", "gives": "checked palettes; or adapt \"#…,#…\" to mend yours" },
+    { "run": "sn contrast \"<text>\" \"<ground>\"", "gives": "WCAG and APCA together" },
+    { "run": "sn tokens \"<colour>\" --format css", "gives": "light and dark at once" },
+    { "run": "sn look page.html --kind page", "gives": "the same order in grey?" }
+  ],
+  "read": [
+    { "file": "references/color/combining.md", "for": "two colours fight, or go muddy" },
+    { "file": "references/color/materials.md", "for": "ink, cloth, paint and screen must match" }
+  ],
+  "take": ["templates/color/colour-plan.md", "templates/color/colour-spec.md"],
+  "stops": [
+    { "fault": "Text under 4.5:1, or large text and controls under 3:1, in either theme.", "seen": "sn contrast" },
+    { "fault": "Red and green are the only difference between good and bad.", "seen": "print it in grey" },
+    { "fault": "Two strong hues of equal lightness touch, and the edge shimmers.", "seen": "half-close your eyes" },
+    { "fault": "Ink was promised a colour only a screen can make.", "seen": "a proof on the real paper" }
+  ],
+  "misses": [
+    "Text on a gradient or picture passes only if it passes at its worst point.",
+    "WCAG’s sum flatters pairs of dark colours: a dark-mode grey can pass and still read badly. Look at APCA too, 75 for body text.",
+    "White-backed pictures, logos and charts break dark mode more often than the interface does.",
+    "A plain grey beside a strong colour takes on the opposite tint. Tint your greys on purpose.",
+    "Two materials that match by a window can part under shop lights. Compare under three lamps.",
+    "Red means a rising price in mainland China, Taiwan and Korea.",
+    "Small print is set in black ink alone. A grey built from four inks goes fuzzy when a plate shifts.",
+    "Uncoated paper darkens tints and dulls strong colour: approve it on that stock."
+  ],
+  "levels": {
+    "1": "Five strong colours of about equal area, straight from a palette site. Some text is faint, and dark mode is the light one inverted.",
+    "2": "One ground, one ink, one accent, all readable. The accent marks the main action and nothing else. It would suit any firm.",
+    "3": "The palette comes from the subject and holds in grey. Each theme was drawn, and charts, states and pictures have colours of their own.",
+    "4": "Two swatches name the brand with no logo. The pair holds on screen, paper, cloth and paint, with a tolerance and a measured sample on file."
+  },
+  "measures": [
+    { "what": "Readable pairs", "how": "Every text and ground in use, both themes, through sn contrast.", "good": "None under 4.5:1, or 3:1 for large text and controls.", "grade": "A" },
+    { "what": "Told apart without hue", "how": "Print the states and series in grey; ask 5 people to match each to its name.", "good": "All five right.", "grade": "convention" },
+    { "what": "Recognised by colour", "how": "Show 20 people who know the brand its two colours among five rivals’ pairs.", "good": "10 of 20 choose it, where guessing gives about 3.", "grade": "estimate" }
+  ],
+  "with": ["logo", "charts", "access", "print", "surface"]
+}

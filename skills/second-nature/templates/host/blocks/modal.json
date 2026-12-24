@@ -1,0 +1,17 @@
+{
+  "type": "modal",
+  "callback_id": "choose_crossing",
+  "title": { "type": "plain_text", "text": "Where are you going?" },
+  "submit": { "type": "plain_text", "text": "Show sailings" },
+  "close": { "type": "plain_text", "text": "Not now" },
+  "blocks": [
+    { "type": "input", "block_id": "crossing", "label": { "type": "plain_text", "text": "Crossing" },
+      "element": { "type": "radio_buttons", "action_id": "to", "options": [
+        { "value": "orrin", "text": { "type": "plain_text", "text": "Orrin Quay" }, "description": { "type": "plain_text", "text": "25 minutes, next at 13:55, in doubt" } },
+        { "value": "skerrow", "text": { "type": "plain_text", "text": "Skerrow" }, "description": { "type": "plain_text", "text": "40 minutes, next at 15:05" } },
+        { "value": "merrack", "text": { "type": "plain_text", "text": "Merrack Sound" }, "description": { "type": "plain_text", "text": "1 hour 10, next at 16:30" } }
+      ] } },
+    { "type": "input", "optional": true, "block_id": "tell", "label": { "type": "plain_text", "text": "Messages" },
+      "element": { "type": "checkboxes", "action_id": "when", "options": [{ "value": "doubt", "text": { "type": "plain_text", "text": "Tell me here when one is in doubt" } }] } }
+  ]
+}

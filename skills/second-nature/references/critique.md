@@ -156,7 +156,7 @@ No jury publishes a causal study of its own winners. What follows is the overlap
 **What juries penalise**
 
 - **Effects with no function.** Heavy motion that blocks content, scroll-jacking, and loads that stall on a mid-range phone.
-- **Template work:** the tells in [SKILL.md](../SKILL.md) (gradient headline, three identical cards, copy that fits any firm).
+- **Template work:** the faults seen in a second in [interface.md](interface.md) (gradient headline, three identical cards, copy that fits any firm).
 - **Claims the work cannot support.** An "intuitive" or "accessible" label with a failed contrast check beneath it.
 - **A beautiful first screen and nothing behind it.** Entries that cannot show a second state: empty, error, long content.
 - **Unclear brief fit,** which breaks every rubric above: relevance to the brief in older D&AD wording, hackathon "does it solve the stated problem".
@@ -195,7 +195,7 @@ Ten dimensions, each scored 0 to 4, for a total out of 40. Anchors are given for
 - **Evidence for each score.** Write the screen, the state or the measurement it rests on. A score with no evidence is a mood.
 - **Score what is there, not what was intended.** A case study that promises motion not shipped scores the shipped work. Intent informs critique, not the score.
 - **A Breaks-trust finding caps its dimension at 1.** Keyboard unreachable caps Accessibility at 1; input blocked during animation caps Feedback and motion at 1; a fabricated number caps Originality and honesty at 1 ([review.md §4](review.md) defines the severities).
-- **"Not assessed" is a score of its own.** If the work could not be run, mark Feedback and motion, Performance and Accessibility "not assessed" and say the total is partial. Do not guess a feel from code ([SKILL.md](../SKILL.md)).
+- **"Not assessed" is a score of its own.** If the work could not be run, mark Feedback and motion, Performance and Accessibility "not assessed" and say the total is partial. Do not guess a feel from code.
 - **Score each dimension before the total,** and the total last, so the number does not pull the parts.
 - **Anchor with a reference.** Score against the anchors, not against the previous entry in the pile.
 - **Round down on doubt.** A 4 means the evidence is there.
@@ -278,7 +278,7 @@ Further counters: **rubric anchors** (section 6), **blind review** where the mak
 A juror sees dozens of entries and spends minutes on each. Make the work legible in that time without making it shallow.
 
 1. **The story in one sentence.** For whom, what task, what changes: "A nurse hands over a shift in under two minutes without losing a note." Put it first on the entry.
-2. **The one moment.** Choose the single interaction that shows the idea and make it excellent. Everything else is quieter ([SKILL.md](../SKILL.md), the signature-moment rule).
+2. **The one moment.** Choose the single interaction that shows the idea and make it excellent. Everything else is quieter ([signature.md](signature.md)).
 3. **Show it running.** A recording of the real build, at real speed, plus a live link. A mock-up does not show feedback, performance or states.
 4. **Show the unglamorous states:** empty, loading, error, offline, long text, small screen, large text, dark mode, keyboard. These are where most entries fail and where a jury learns the work is real.
 5. **State the constraints.** Time, device, data, team, platform. A juror credits what was achieved within them and cannot do so if they are hidden.

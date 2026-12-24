@@ -1,0 +1,53 @@
+{
+  "id": "favicon",
+  "name": "Favicon and app icon",
+  "kind": "element",
+  "group": "identity",
+  "lane": "in",
+  "for": "A mark you can pick out among twenty tabs and a full dock, in every size and shape a system will cut it to.",
+  "words": ["favicon", "app icon", "application icon", "tab icon", "browser tab icon", "dock icon", "launcher icon", "notification area icon", "menu bar icon", "taskbar icon", "maskable icon", "adaptive icon", "touch icon", "home screen icon", "pwa icon", "store icon", "extension icon", "ico file", "icns"],
+  "decide": [
+    { "ask": "What is left at 16 px?", "pick": "One shape in two tones, no words. Redraw it on the 16 px grid; do not shrink the logo.", "why": "A line thinner than a pixel is a grey smear." },
+    { "ask": "Bare, or on a tile?", "pick": "It must show on a light tab and a dark one. Safari ignores a dark version, so the plain one has to work on both.", "why": "A dark shape with no ground vanishes in a dark window." },
+    { "ask": "Where will it live?", "pick": "List them: tab, phone home screen, launcher, Mac menu bar, Windows tray, store. Each cuts or tints it its own way.", "why": "The mask is the system’s, not yours." },
+    { "ask": "Who are the neighbours?", "pick": "Photograph the real row of rivals and leave them the colour most of them use.", "why": "In a dock, people find a colour and an outline before a drawing." }
+  ],
+  "do": [
+    { "run": "sn logo kit mark.svg --small small.svg --title \"…\" --out logo/", "gives": "the web set, from your drawings" },
+    { "run": "sn mark kit", "gives": "the lines for the page head, and the manifest" },
+    { "run": "sn format \"app icon\"", "gives": "store sizes and rules" },
+    { "act": "Put it among twenty real tabs and in a real dock, light and dark." }
+  ],
+  "read": [
+    { "file": "references/identity.md", "for": "what each platform asks for" }
+  ],
+  "take": ["assets/logo.js"],
+  "stops": [
+    { "fault": "At 16 px it is a blob.", "seen": "100% zoom, on an ordinary screen" },
+    { "fault": "Android’s mask cuts into it.", "seen": "lay a circle of 80% over the maskable one" },
+    { "fault": "It sits in a black square on an iPhone.", "seen": "the 180 px file must have no transparency" },
+    { "fault": "You drew round corners or a shadow, and the system adds its own.", "seen": "the file must be square and full to the edge" }
+  ],
+  "misses": [
+    "It takes three drawings, not one: for 16, for 24 to 32, and for 48 up.",
+    "A Mac menu bar icon is black and clear only, 16 to 18 pt high. The system colours it.",
+    "Apple also shows it dark, clear and tinted. One that needs two hues goes flat.",
+    "Windows tray icons start hidden, so no message may depend on one. Make 16, 20, 24 and 32 px.",
+    "The maskable file is a separate one. Used everywhere, its wide margin makes the icon look small.",
+    "Badges sit on a top corner: keep the telling part away from it.",
+    "Google Search shows it beside your name; it wants a square, better above 48 px.",
+    "A Windows .ico holds at least 16, 24, 32, 48 and 256 px."
+  ],
+  "levels": {
+    "1": "The whole logo, name included, shrunk to a square. In a tab it is a grey smudge.",
+    "2": "One clear shape on its own ground. Every file is there, and no system cuts into it.",
+    "3": "Small sizes were redrawn on the pixel grid. It holds light, dark, tinted and in one colour, and it is not the neighbours’ colour.",
+    "4": "People press it without reading. The outline alone, in one flat colour, is enough to name the product."
+  },
+  "measures": [
+    { "what": "Finding the tab", "how": "Twenty real tabs; ask 10 people to press yours, and time it.", "good": "All right, median under 2 seconds.", "grade": "estimate" },
+    { "what": "Told from rivals", "how": "Show it at 16 px for one second among nine from the same trade; ask 20 people to point to it.", "good": "15 of 20.", "grade": "estimate" },
+    { "what": "Every place", "how": "Install it, pin it, share it, on one device of each kind.", "good": "No cut, no black square, no smear.", "grade": "convention" }
+  ],
+  "with": ["logo", "icons", "website", "app", "desktop"]
+}

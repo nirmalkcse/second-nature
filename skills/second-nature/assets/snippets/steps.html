@@ -1,0 +1,243 @@
+<!doctype html>
+<!--
+  snippet: steps
+  name: Form in steps
+  group: web, app
+  words: multi step form, multi-step form, form in steps, wizard, stepper form, checkout form, application form, onboarding form, error summary, check your answers, back button, long form, form progress, progress of a form, step indicator, contact form
+  for: A long form a few questions at a time. The browser's Back goes to the step before with everything still typed, and the last step shows all the answers to check.
+  needs: Nothing. Without its script it is one long form that still sends. Replace send(), marked STAND-IN.
+  keys: Enter goes on, as a form does. Each step puts the keyboard at its heading. One fault: at the field. More: at a list of links to the fields.
+  states: each step · one fault · several faults · checking the answers · changing one answer · sending · no connection · sent · reloaded · opened at a step too far
+  change: Add a section with data-step and a heading. A message for a field that is wrong goes in data-wrong. Fields that must not be kept in the browser, such as card numbers, get data-private.
+  wrong: Steps that are not in the history. Back then leaves the form, and most people press it to change an answer.
+  wrong: Going through every later step again after one Change. Here Next returns straight to the answers.
+  see: references/components/forms.md, Multi-step forms
+  proof: clear ; fresh ; focus #name ; type Ada Pell ; press Enter ; is at('#email') && /email/.test(text('#email-wrong')) ; type ada@example.com ; press Enter ; is location.search === '?step=plot' && at('[data-step=plot] h2') ; back ; is $('#name').value === 'Ada Pell' && seen('#email') && !seen('[data-step=plot]') ; forward ; is at('[data-step=plot] h2') ; tab ; press Space ; is $('[name=size]:checked') ; press Enter ; is location.search === '?step=check' && /Ada Pell/.test(text('[data-step=check]')) ; focus [data-change=you] ; press Enter ; is location.search === '?step=you' ; focus #name ; press Enter ; is location.search === '?step=check' ; focus .s-steps-row button:not([data-back]) ; press Enter ; is /We have it/.test(text('.s-steps'))
+  proof: clear ; go ?step=check ; is location.search === '?step=you' && seen('#name') ; focus #name ; press Enter ; is at('.s-steps-wrong') && $$('.s-steps-wrong a').length === 2 ; tab ; press Enter ; is at('#name') ; type Bo ; reload ; is $('#name').value === 'Bo'
+  pose: go ?step=you ; focus #name ; press Enter ; is seen('.s-steps-wrong')
+  pose: focus #name ; type Ada Pell ; focus #email ; type ada@example.com ; press Enter ; is at('[data-step=plot] h2') ; tab ; press Space ; press Enter ; is seen('[data-step=check]')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask for a plot</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-steps, .s-steps section { display: grid; gap: var(--s-gap); }
+    .s-steps :is(h2, p, ul, dl, dd) { margin: 0; }
+    .s-steps [hidden] { display: none; }
+    .s-steps h2 { font-size: 1.125em; line-height: 1.25; }
+    .s-steps fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .s-steps textarea { display: block; resize: vertical; }
+    .s-steps-pick { display: flex; align-items: center; gap: calc(var(--s-gap) * 0.5); min-block-size: var(--s-hit); }
+    .s-steps-pick input { flex: none; inline-size: 1.25em; block-size: 1.25em; margin: 0; accent-color: var(--s-act); }
+    .s-steps-wrong { padding: var(--s-gap); border: 1px solid var(--s-bad); border-radius: var(--s-corner); }
+    .s-steps-wrong ul { padding-inline-start: 1.25em; }
+    .s-steps-wrong a { display: block; padding-block: calc(var(--s-gap) * 0.25); color: var(--s-bad); }
+    .s-steps-row { display: flex; flex-wrap: wrap; gap: calc(var(--s-gap) * 0.5); }
+    .s-steps dl > div {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-gap); padding-block: calc(var(--s-gap) * 0.75);
+      border-block-start: 1px solid var(--s-line);
+    }
+    .s-steps dt { color: var(--s-soft); font-size: var(--s-small); }
+    .s-steps dd { grid-column: 1; overflow-wrap: anywhere; white-space: pre-line; }
+    .s-steps dl .s-button { grid-column: 2; grid-row: 1 / span 2; }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 30rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ask for a plot</h1>
+    <!-- @html -->
+    <form class="s-steps" action="/plots" method="post" novalidate>
+      <p class="s-hint" data-at></p>
+      <div class="s-steps-wrong" tabindex="-1" role="alert" hidden><b>Two things need you</b><ul></ul></div>
+      <section data-step="you">
+        <h2 tabindex="-1">About you</h2>
+        <div>
+          <label class="s-label" for="name">Name</label>
+          <p class="s-wrong" id="name-wrong"></p>
+          <input class="s-field" id="name" name="name" autocomplete="name" required data-wrong="Type your name" aria-describedby="name-wrong">
+        </div>
+        <div>
+          <label class="s-label" for="email">Email</label>
+          <p class="s-wrong" id="email-wrong"></p>
+          <input class="s-field" id="email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required data-wrong="Type an email, such as ada@example.com" aria-describedby="email-wrong">
+        </div>
+      </section>
+      <section data-step="plot">
+        <h2 tabindex="-1">The plot</h2>
+        <fieldset aria-describedby="size-wrong">
+          <legend class="s-label">Size</legend>
+          <p class="s-wrong" id="size-wrong"></p>
+          <label class="s-steps-pick"><input type="radio" name="size" value="Half, 60 square metres" required data-wrong="Choose a size"> Half, 60 square metres</label>
+          <label class="s-steps-pick"><input type="radio" name="size" value="Whole, 120 square metres"> Whole, 120 square metres</label>
+        </fieldset>
+        <div>
+          <label class="s-label" for="note">Anything we should know (optional)</label>
+          <p class="s-wrong" id="note-wrong"></p>
+          <textarea class="s-field" id="note" name="note" rows="3" aria-describedby="note-wrong"></textarea>
+        </div>
+      </section>
+      <section data-step="check">
+        <h2 tabindex="-1">Check your answers</h2>
+        <dl></dl>
+      </section>
+      <p class="s-wrong" data-failed role="alert"></p>
+      <div class="s-steps-row">
+        <button class="s-button">Send</button>
+        <button class="s-button" data-plain type="button" data-back hidden>Back</button>
+      </div>
+    </form>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const form = document.querySelector('.s-steps'), sections = [...form.querySelectorAll('[data-step]')],
+      names = sections.map((s) => s.dataset.step), LAST = names.at(-1), KEEP = 's-steps';
+    const at = form.querySelector('[data-at]'), wrong = form.querySelector('.s-steps-wrong'), failed = form.querySelector('[data-failed]'),
+      next = form.querySelector('.s-steps-row .s-button'), back = form.querySelector('[data-back]'), title = document.title;
+
+    /* STAND-IN: post new FormData(form). It throws when nothing was sent. */
+    async function send() { await new Promise((r) => setTimeout(r, 200)); if (!navigator.onLine) throw new TypeError('offline'); }
+
+    const fields = (step) => [...sections[names.indexOf(step)].querySelectorAll('[name]')],
+      heading = (step) => sections[names.indexOf(step)].querySelector('h2');
+    // a radio group counts once
+    const bad = (step) => fields(step).filter((f, i, all) => !f.validity.valid && all.findIndex((x) => x.name === f.name) === i);
+    const step = () => { const s = new URLSearchParams(location.search).get('step'); return names.includes(s) ? s : names[0]; };
+    const address = (s) => { const q = new URLSearchParams(location.search); q.set('step', s); return `?${q}`; };
+
+    /* What was typed outlives a reload and a wrong turn, in this tab only. */
+    const keep = () => {
+      try {
+        sessionStorage.setItem(KEEP, JSON.stringify([...new FormData(form)].filter(([k, v]) => typeof v === 'string' && !form.querySelector(`[name="${k}"][data-private]`))));
+      } catch { /* storage is off or full: the form still works */ }
+    };
+    try {
+      for (const [k, v] of JSON.parse(sessionStorage.getItem(KEEP)) || []) { const f = form.elements[k]; if (f) f.value = v; }
+    } catch { /* nothing kept */ }
+    form.addEventListener('input', keep);
+
+    function clean() {
+      wrong.hidden = true; failed.textContent = '';
+      for (const f of form.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+      for (const p of form.querySelectorAll('section .s-wrong')) p.textContent = '';
+    }
+    function answers() {
+      sections.at(-1).querySelector('dl').replaceChildren(...names.slice(0, -1).flatMap((s) => [...new Set(fields(s).map((f) => f.name))].map((name) => {
+        const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'),
+          b = document.createElement('button'), first = form.querySelector(`[name="${name}"]`),
+          label = (first.closest('fieldset')?.querySelector('legend') || first.labels[0]).textContent.replace(/ \(optional\)/, '');
+        dt.textContent = label; dd.textContent = new FormData(form).getAll(name).join(', ') || 'Nothing'; b.type = 'button';
+        b.className = 's-button'; b.dataset.plain = ''; b.dataset.change = s; b.textContent = 'Change';
+        b.setAttribute('aria-label', `Change ${label.toLowerCase()}`); b.addEventListener('click', () => go(s, true)); row.append(dt, dd, b);
+        return row;
+      })));
+    }
+    function draw(focus = true) {
+      const now = step(), n = names.indexOf(now); clean(); for (const s of sections) s.hidden = s.dataset.step !== now;
+      at.textContent = `Step ${n + 1} of ${names.length}`;
+      document.title = `${heading(now).textContent}, step ${n + 1} of ${names.length}: ${title}`; back.hidden = n === 0;
+      next.textContent = now === LAST ? 'Send' : 'Next';
+      if (now === LAST) answers();
+      if (focus) { heading(now).focus(); form.scrollIntoView({ block: 'nearest' }); }
+    }
+    function go(s, changing = false) { history.pushState({ deep: (history.state?.deep || 0) + 1, changing }, '', address(s)); draw(); }
+    function refuse(list) {
+      for (const f of list) {
+        f.setAttribute('aria-invalid', 'true'); document.getElementById(`${f.id || f.name}-wrong`).textContent = f.dataset.wrong;
+      }
+      if (list.length === 1) return list[0].focus();
+      wrong.querySelector('b').textContent = `${list.length} things need you`;
+      wrong.querySelector('ul').replaceChildren(...list.map((f) => {
+        const li = document.createElement('li'), a = document.createElement('a'); f.id ||= `${f.name}-first`; a.href = `#${f.id}`;
+        a.textContent = f.dataset.wrong; a.addEventListener('click', (e) => { e.preventDefault(); f.focus(); }); li.append(a);
+        return li;
+      }));
+      wrong.hidden = false; wrong.focus();
+    }
+
+    let busy = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy) return; const now = step(); clean();
+      if (now !== LAST) {
+        const list = bad(now);
+        if (list.length) return refuse(list);
+        const open = names.find((s) => s !== LAST && bad(s).length);
+        return go(history.state?.changing ? open || LAST : names[names.indexOf(now) + 1]);
+      }
+      busy = true; next.setAttribute('aria-disabled', 'true'); next.textContent = 'Sending';
+      try {
+        await send(); sessionStorage.removeItem(KEEP); history.replaceState(null, '', location.pathname); document.title = `Sent: ${title}`;
+        const done = document.createElement('h2'); done.tabIndex = -1; done.textContent = 'We have it. You will hear from us within a week.';
+        form.replaceChildren(done); done.focus();
+      } catch {
+        failed.textContent = 'Nothing was sent: there is no connection. Your answers are still here.';
+      } finally { busy = false; next.removeAttribute('aria-disabled'); if (next.isConnected) next.textContent = 'Send'; }
+    });
+    back.addEventListener('click', () => {
+      if (history.state?.deep) history.back(); else { history.replaceState(null, '', address(names[names.indexOf(step()) - 1])); draw(); }
+    });
+    addEventListener('popstate', () => draw());
+
+    // a link to a step too far opens the first one that is missing something
+    const early = names.slice(0, names.indexOf(step())).find((s) => bad(s).length);
+    if (early) history.replaceState(null, '', address(early));
+    draw(false);
+  </script>
+</body>
+</html>

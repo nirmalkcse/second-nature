@@ -1,0 +1,55 @@
+{
+  "id": "deck",
+  "name": "Slide deck",
+  "kind": "medium",
+  "group": "document",
+  "lane": "out",
+  "for": "Slides whose titles alone tell the argument, one message each, large enough for the last row.",
+  "words": ["deck", "slide deck", "slides", "slide", "presentation", "powerpoint", "powerpoint template", "pptx", "keynote", "google slides", "pitch deck", "investor deck", "sales deck", "board deck", "conference talk", "talk slides", "webinar slides", "lecture slides", "all-hands slides", "quarterly review", "title slide", "speaker notes"],
+  "decide": [
+    { "ask": "Shown by you, or sent?", "pick": "Two files. Shown: few words, you say the rest. Sent: whole sentences that stand without you.", "why": "One file for both is too full for the room and too thin for the inbox." },
+    { "ask": "What should they say on the way out?", "pick": "One sentence. Then write each title as a claim that leads to it, and read the titles alone.", "why": "If the titles do not argue, the slides cannot." },
+    { "ask": "How far away is the last row?", "pick": "Six picture heights: 24 pt at least. Eight: 31. On a call: 18 (estimate from the AVIXA rule, 13.3 × 7.5 in slide).", "why": "Point sizes mean nothing without the room." },
+    { "ask": "What is the evidence on each?", "pick": "One picture, chart or number that shows the claim, with its source and date. Not a list.", "why": "Claim plus picture beat topic plus bullets (110 students, B)." }
+  ],
+  "do": [
+    { "act": "Write only the titles. Cut until they argue." },
+    { "run": "sn new deck --mode present", "gives": "the room version; --mode read for the one you send" },
+    { "run": "sn concept deal deck --subject \"…\"", "gives": "three looks that share nothing" },
+    { "run": "sn look deck.html --kind slide", "gives": "what is seen first, small and in grey" },
+    { "act": "Open it on a second computer, without your fonts." }
+  ],
+  "read": [
+    { "file": "references/media/presentations.md", "for": "a board paper, a pitch or a long talk" },
+    { "file": "references/dataviz.md", "for": "the chart needs explaining" }
+  ],
+  "take": ["templates/slides/deck.html"],
+  "stops": [
+    { "fault": "A title is a topic (\"Market\") and not a claim.", "seen": "read the titles aloud" },
+    { "fault": "The last row cannot read the smallest words.", "seen": "stand six picture heights away" },
+    { "fault": "Two messages share a slide.", "seen": "ask which one matters" },
+    { "fault": "Colours or faces were set by hand, slide by slide.", "seen": "change the theme and see what stays behind" }
+  ],
+  "misses": [
+    "Builds collapse into one page in a PDF. Make each step its own slide.",
+    "A title outside the title placeholder leaves the slide nameless for a screen reader.",
+    "Backup slides are numbered A1, A2. Questions come by number.",
+    "Four slides in a row with one layout, and people look at their phones (estimate). Change the picture, not the template.",
+    "Keep the outer 5% empty: projectors and call windows crop.",
+    "Mark a forecast as a forecast on the chart itself, not in a footnote.",
+    "The logo belongs on the first slide and the last.",
+    "24 pt is a different size on a 5.6 in slide than on a 7.5 in one. Scale by height when a deck changes tools."
+  ],
+  "levels": {
+    "1": "Topic titles over bullets, a logo in every corner, a chart pasted as a picture.",
+    "2": "Each slide makes one claim, sizes suit the room, sources are there. Every slide has the same layout.",
+    "3": "The titles read as one paragraph, each picture proves its line, and a dense slide is followed by a quiet one.",
+    "4": "A week later people retell it in the same order, and somebody has borrowed the drawing."
+  },
+  "measures": [
+    { "what": "One day later", "how": "Ask 10 to 15 who were there for the main point and the one number.", "good": "80% give the point.", "grade": "C" },
+    { "what": "Titles alone", "how": "Give the list of titles to 5 people who were not there; they retell the argument.", "good": "Four tell the same story.", "grade": "convention" },
+    { "what": "The decision", "how": "Was the decision named at the start taken in the room?", "good": "Yes, or a date for it.", "grade": "convention" }
+  ],
+  "with": ["charts", "writing", "type", "animation", "pdf"]
+}

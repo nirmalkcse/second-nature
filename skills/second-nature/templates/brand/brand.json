@@ -1,0 +1,111 @@
+{
+  "$schema": "second-nature/brand-1",
+  "id": "kestle",
+  "version": "2.0.0",
+  "updated": "2026-12-24",
+  "names": [{ "en": "Kestle" }],
+  "languages": ["en", "ar", "ta"],
+  "owner": { "role": "Head of brand", "contact": "brand@kestle.example" },
+  "domain": "kestle.example",
+  "url": "https://kestle.example/brand/",
+  "idea": {
+    "is": "The tide decides. We tell you early.",
+    "proof": "Sailings in doubt are named by 05:30, before anybody has left home",
+    "poles": ["plain", "early"],
+    "never": ["countdown clocks", "smiling crews from a picture library", "waves drawn as decoration"]
+  },
+  "logos": [
+    { "id": "name", "file": "logo/kestle.svg", "variant": "primary", "orientation": "horizontal", "background": "light-bg", "minimum": { "px": 20, "mm": 6 }, "clear": "0.5h", "slots": ["nav_header", "letterhead", "email_header"], "use": "On topsides green or white: signs, headers, tickets" },
+    { "id": "name_night", "file": "logo/kestle-night.svg", "variant": "primary", "orientation": "horizontal", "background": "dark-bg", "minimum": { "px": 20, "mm": 6 }, "clear": "0.5h", "slots": ["nav_header", "ad_end_card"], "use": "On night blue: dark screens, deck displays after dusk" },
+    { "id": "k", "file": "logo/kestle-k.svg", "variant": "icon", "orientation": "square", "background": "light-bg", "minimum": { "px": 16, "mm": 5 }, "clear": "0.25h", "slots": ["app_icon", "favicon", "profile_mark"], "use": "Where the name is already there: app icon, favicon, a corner" },
+    { "id": "name_one_ink", "file": "logo/kestle-one-ink.svg", "variant": "primary", "orientation": "horizontal", "background": "transparent-bg", "inks": 1, "minimum": { "px": 20, "mm": 24 }, "clear": "0.5h", "slots": ["embroidery", "stamp", "vinyl"], "use": "One ink: thread, stamps, cut vinyl, a fax from the harbour office" },
+    { "id": "k_one_ink", "file": "logo/kestle-k-one-ink.svg", "variant": "icon", "orientation": "square", "background": "transparent-bg", "inks": 1, "minimum": { "px": 16, "mm": 5 }, "clear": "0.25h", "slots": ["watermark"], "use": "One ink, small: ticket corners, receipts" }
+  ],
+  "colors": {
+    "topsides": { "hex": "#b9e4d5", "cmyk": [29, 0, 17, 0], "proofed": false, "use": "Pale sea green, the side of the hull. The ground of nearly everything" },
+    "boot_top": { "hex": "#ffffff", "cmyk": [0, 0, 0, 0], "proofed": false, "use": "White: the stripe at the waterline, and the paper for tables" },
+    "antifouling": { "hex": "#943320", "cmyk": [0, 86, 100, 39], "proofed": false, "only": "below the waterline", "use": "Red oxide" },
+    "ink": { "hex": "#082542", "cmyk": [100, 56, 0, 70], "proofed": false, "use": "Navy: words, buttons, the name above the waterline" },
+    "buoy": { "hex": "#f6c919", "cmyk": [0, 14, 95, 4], "proofed": false, "only": "one thing on a surface: the next sailing, or the one thing to do" },
+    "ink_soft": { "hex": "#295269", "use": "Small print" },
+    "night": { "hex": "#021829", "use": "The ground of the dark theme" },
+    "night_deck": { "hex": "#0b293c", "use": "Raised surfaces in the dark theme" },
+    "topsides_dim": { "hex": "#9bc1b4", "use": "Small print in the dark theme" },
+    "antifouling_lit": { "hex": "#de6b4f", "only": "below the waterline, on night blue" },
+    "winter_sea": { "hex": "#c9deec", "use": "The ground of the winter timetable" }
+  },
+  "themes": {
+    "light": { "page": "topsides", "surface": "boot_top", "text": "ink", "quiet": "ink_soft", "brand": "antifouling", "on_brand": "boot_top", "action": "ink", "on_action": "boot_top", "link": "ink", "focus": "ink", "next": "buoy", "on_next": "ink" },
+    "dark": { "page": "night", "surface": "night_deck", "text": "topsides", "quiet": "topsides_dim", "brand": "antifouling", "on_brand": "boot_top", "action": "topsides", "on_action": "night", "link": "boot_top", "focus": "boot_top", "next": "buoy", "on_next": "night" },
+    "winter": { "extends": "light", "every": "year", "from": "11-01", "until": "02-28", "may": ["page"], "page": "winter_sea", "why": "The winter timetable is another timetable. People who pick up last summer's should see it" },
+    "east_pier": { "extends": "light", "region": "east", "may": ["page"], "page": "boot_top", "why": "The east pier stands in full sun, and white reads from further off" }
+  },
+  "share": { "topsides": [0.35, 0.8], "boot_top": [0.03, 0.4], "antifouling": [0.08, 0.3], "ink": [0.03, 0.2], "buoy": [0, 0.04] },
+  "type": {
+    "roles": { "display": "Barlow Condensed", "text": "Barlow", "data": "Barlow Condensed" },
+    "uses": ["web", "app", "office", "server"],
+    "scale": [14, 17, 22, 36, 64, 120],
+    "fonts": [
+      { "family": "Barlow Condensed", "weights": [600, 700], "stretch": 75, "licence": { "name": "OFL-1.1", "web": true, "app": true, "office": true, "server": true, "checked": "2026-12-24", "note": "Not bundled here. Without it a page shows the first stand-in it finds" }, "scripts": ["Latn"], "instead": { "web": ["Bahnschrift", "DIN Alternate", "Franklin Gothic Medium Cond"], "office": "Franklin Gothic Medium Cond", "Arab": "Dubai", "Taml": "Nirmala UI", "Deva": "Nirmala UI" } },
+      { "family": "Barlow", "weights": [400, 600], "licence": { "name": "OFL-1.1", "web": true, "app": true, "office": true, "server": true, "checked": "2026-12-24", "note": "Not bundled here" }, "scripts": ["Latn"], "instead": { "web": ["Bahnschrift", "DIN Alternate", "Franklin Gothic Book"], "office": "Franklin Gothic Book", "Arab": "Dubai", "Taml": "Nirmala UI", "Deva": "Nirmala UI" } }
+    ]
+  },
+  "shape": {
+    "corner": 0, "line": 2,
+    "band": { "is": "the waterline", "edge": "foot", "fill": "antifouling", "stripe": "boot_top" },
+    "cut": { "at": 0.41, "by": 0.08, "low": 0.2, "high": 0.7 },
+    "note": "One level line. What is under it stands to the side by 8% of the letter height. It rises and falls with the tide, and with nothing else"
+  },
+  "motion": { "waterline": { "duration": "900ms", "easing": "cubic-bezier(.45,0,.25,1)", "note": "Up or down, never sideways, never in a loop" } },
+  "voice": {
+    "traits": [
+      { "is": "the time first", "not": "the feeling first", "yes": "14:10 sails. 16:30 is in doubt: wind.", "no": "We're sorry to share that some afternoon services may be impacted." },
+      { "is": "plain", "not": "cheerful", "yes": "Cars board from 13:40. Walk on until 14:05.", "no": "Get ready to embark on your island adventure!" }
+    ],
+    "terms": [{ "use": "sailing", "not": ["voyage", "crossing experience"] }, { "use": "in doubt", "not": ["impacted", "subject to disruption"] }],
+    "prohibited_terms": ["seamless", "journey", "apologise for any inconvenience"],
+    "casing": "sentence", "spell": ["Kestle"]
+  },
+  "rules": [
+    "Everything has one waterline, and it is level. Red oxide lives below it.",
+    "Yellow is what comes next: the next sailing, or the one thing to do. If two things are yellow, one of them is wrong.",
+    "Say the time, then the boat, then the reason."
+  ],
+  "guide": { "form": "bands" },
+  "architecture": { "kind": "master", "members": [{ "id": "kestle_freight", "name": "Kestle Freight", "kind": "sub_brand", "may": ["page"] }, { "id": "tolmie_slip", "name": "Tolmie Slip Boatyard", "kind": "endorsed", "line": "part of Kestle", "until": "2029-06-30" }] },
+  "partners": { "order": "brand_first", "gap": "1h", "divider": "none", "weight_ratio": [0.9, 1.1], "max_marks": 3, "note": "A partner stands above the waterline, in ink, never in the red" },
+  "customer_theme": { "may": ["brand", "logo"], "keep": ["focus", "danger", "text"], "on_low_contrast": "derive_action" },
+  "regions": [{ "id": "east", "languages": ["ar"], "where": "The east pier: signs, tickets and the counter", "rule": "Arabic first, at least as large as the English", "level": "must" }],
+  "rebrand": {
+    "why": "Northway Boats and two smaller lines became one company with one timetable in 2026",
+    "from": { "names": ["Northway Boats", "Northway"], "logos": ["old/northway-2016.svg", "old/northway-2016-roundel.svg", "old/northway-2009.svg"], "colors": ["#1b4f9c", "#4a90c4"], "fonts": ["Trebuchet MS"] },
+    "formerly": "formerly Northway Boats",
+    "keep": [{ "asset": "the red below the waterline", "fame": 0.58, "uniqueness": 0.71, "n": 240, "asked": "2026-09", "note": "Painted on every hull since 1961, and never used on paper" }],
+    "phases": [
+      { "id": "inside", "from": "2027-02-01", "until": "2027-02-28", "owner": "Office manager", "rule": "Staff first: they are asked before anybody else" },
+      { "id": "screens", "from": "2027-03-01", "until": "2027-03-31", "owner": "Head of digital" },
+      { "id": "misleads", "from": "2027-03-01", "until": "2027-04-30", "owner": "Harbour master", "rule": "Whatever sends people to the wrong boat if it stays old" },
+      { "id": "print", "from": "2027-03-01", "until": "2028-03-31", "owner": "Buyer", "rule": "On reorder. Nothing is thrown away" },
+      { "id": "boats", "from": "2027-10-01", "until": "2029-06-30", "owner": "Yard", "rule": "At dry dock, with the paint that is due anyway" }
+    ],
+    "places": [
+      { "place": "Email signatures, badges, slides", "owner": "Office manager", "count": 140, "unit_cost": 0, "currency": "GBP", "phase": "inside", "renewed": "once", "if_old": "Staff do not believe it either" },
+      { "place": "Website and booking", "owner": "Head of digital", "count": 1, "unit_cost": 18000, "currency": "GBP", "phase": "screens", "renewed": "once", "if_old": "People pay a name they do not know", "misleads": true },
+      { "place": "App icon and store pages", "owner": "Head of digital", "count": 2, "unit_cost": 600, "currency": "GBP", "phase": "screens", "renewed": "once", "if_old": "Nobody finds the app" },
+      { "place": "Pier signs", "owner": "Harbour master", "count": 22, "unit_cost": 410, "currency": "GBP", "phase": "misleads", "renewed": "every 8 years", "if_old": "People queue at the wrong slip", "misleads": true },
+      { "place": "Safety cards on board", "owner": "Marine superintendent", "count": 900, "unit_cost": 1.2, "currency": "GBP", "phase": "misleads", "renewed": "every survey", "if_old": "They name a company that no longer sails the boat", "misleads": true },
+      { "place": "Printed timetables", "owner": "Buyer", "count": 40000, "unit_cost": 0.11, "currency": "GBP", "phase": "print", "renewed": "twice a year", "if_old": "Last season's times are read as this season's" },
+      { "place": "Ticket rolls", "owner": "Buyer", "count": 300, "unit_cost": 6.5, "currency": "GBP", "phase": "print", "renewed": "on reorder", "if_old": "Little" },
+      { "place": "Crew jackets", "owner": "Marine superintendent", "count": 64, "unit_cost": 48, "currency": "GBP", "phase": "print", "renewed": "every 3 years", "if_old": "Little" },
+      { "place": "Hulls and funnels", "owner": "Yard", "count": 5, "unit_cost": 7400, "currency": "GBP", "phase": "boats", "renewed": "every 2 to 3 years", "if_old": "A boat with the old name on the new timetable" }
+    ],
+    "old_ends": "2029-06-30",
+    "old_kept_in_use": ["The heritage boat Northway Lass keeps her name and her roundel"],
+    "roll_back_if": "Fewer than 40% of regular passengers name us from the hull colours alone, in two waves"
+  },
+  "trademarks": [{ "registry": "UKIPO", "mark": "KESTLE", "number": "pending", "status": "pending", "nice_classes": [39] }],
+  "exceptions": [
+    { "what": "logo without clear space", "where": "life-jacket label", "why": "The label is 18 mm wide", "until": "2027-12-31", "path": "labels/**", "checks": ["clear-space"] },
+    { "what": "the old name in the archive", "where": "history pages", "why": "It was the name then", "until": "2036-12-31", "path": "**/history/**", "checks": ["old-name", "old-mark", "old-colour"] }
+  ]
+}

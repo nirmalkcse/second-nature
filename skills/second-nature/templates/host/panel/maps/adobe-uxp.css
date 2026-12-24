@@ -1,0 +1,25 @@
+/* Adobe UXP (Photoshop, Premiere): the host's variables follow its four themes. Plain values only after the commas:
+   Adobe's list of styles has no light-dark() or color-mix(). Not yet run inside an Adobe program. */
+:root {
+  --h-ground: var(--uxp-host-background-color, #323232);
+  --h-ink: var(--uxp-host-text-color, #eaeaea);
+  --h-soft: var(--uxp-host-text-color-secondary, #b9b9b9);
+  --h-raise: var(--uxp-host-background-color, #323232);
+  --h-line: var(--uxp-host-border-color, #1f1f1f);
+  --h-edge: var(--uxp-host-text-color-secondary, #b9b9b9);
+  --h-hover: var(--uxp-host-widget-hover-background-color, #474747);
+  --h-accent: var(--uxp-host-text-color, #eaeaea);
+  --h-accent-hover: var(--uxp-host-text-color-secondary, #b9b9b9);
+  --h-on-accent: var(--uxp-host-background-color, #323232);
+  --h-focus: var(--uxp-host-link-text-color, #4b9cf5);
+  --h-warn: var(--uxp-host-text-color, #eaeaea);
+  --h-bad: var(--uxp-host-text-color, #eaeaea);
+  --h-brand: currentColor; /* the one-ink form of the mark: oxide cannot be seen on all four greys */
+  --h-font: "Adobe Clean", "Source Sans 3", system-ui, sans-serif;
+  --h-size: var(--uxp-host-font-size, 12px);
+  --h-small: var(--uxp-host-font-size-smaller, 11px);
+  --h-control: 28px;
+  --h-radius: 14px;
+  --h-pad: 12px;
+}
+select { border-radius: 4px; }

@@ -1,0 +1,6 @@
+{
+  "display_information": { "name": "Kestle", "description": "The next sailings, and which are in doubt", "background_color": "#082542" },
+  "features": { "bot_user": { "display_name": "Kestle", "always_online": true }, "slash_commands": [{ "command": "/sailings", "description": "Show the next sailings", "usage_hint": "[Orrin Quay | Skerrow | Merrack Sound]", "should_escape": false }] },
+  "oauth_config": { "scopes": { "bot": ["commands", "chat:write"] } },
+  "settings": { "interactivity": { "is_enabled": true }, "org_deploy_enabled": false, "socket_mode_enabled": true }
+}

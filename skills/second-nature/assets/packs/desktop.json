@@ -1,0 +1,57 @@
+{
+  "id": "desktop",
+  "name": "Desktop program",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "out",
+  "for": "A program whose window, menus and keys do what the others on that machine do, so that only its work feels new.",
+  "words": ["desktop app", "desktop program", "desktop software", "windows app", "windows program", "mac app", "macos app", "linux app", "electron app", "tauri app", "wpf", "winui", "winforms", "qt app", "tray icon", "system tray", "menu bar app", "installer", "setup wizard", "title bar", "program window", "preferences window", "splash screen", "gnome app"],
+  "decide": [
+    { "ask": "What belongs to each system?", "pick": "Window frame, menus, shortcuts, file dialogs and scrollbars: Windows' on Windows, the Mac's on a Mac. Share what is inside.", "why": "Redo is Ctrl+Y on one and Shift+Cmd+Z on the other. Hands know which." },
+    { "ask": "Where does every command live?", "pick": "Write the list first: name, place, shortcut on each system, when it is off. On a Mac the menu bar holds them all.", "why": "Toolbars, right-click and search are then three views of one list." },
+    { "ask": "How dense?", "pick": "Used all day: rows of 24 to 28 px (estimate). Otherwise 32 to 36. Text 14 px on Windows, 13 pt on a Mac.", "why": "Web spacing halves what an expert can see at once." },
+    { "ask": "What folds at half a screen?", "pick": "It works at 500 px wide, the size of a snapped window. Say which panel goes first.", "why": "People put two programs side by side." }
+  ],
+  "do": [
+    { "run": "sn host windows-window", "gives": "frame, type and least size; also macos-window, gnome-window" },
+    { "run": "sn look window.html --kind tool --size 500x700", "gives": "what is left at half a screen" },
+    { "run": "sn effort --compare \"H P B P B H\" \"K K\"", "gives": "what a shortcut saves" },
+    { "act": "Test at 125% and 150% scale and in high contrast." },
+    { "act": "Drag it to a second screen, close it, unplug that screen, open it." },
+    { "act": "Install, update and remove it on a clean machine." }
+  ],
+  "read": [
+    { "file": "references/platforms/hosts.md", "for": "window frames, tray and menu-bar icons" },
+    { "file": "references/platforms/cross-platform.md", "for": "title bars, menus and shells on each system" },
+    { "file": "references/platforms/apple.md", "for": "what a Mac program is expected to do" }
+  ],
+  "take": ["templates/host/window"],
+  "stops": [
+    { "fault": "It opens on a screen that is no longer there.", "seen": "the unplugged screen" },
+    { "fault": "The only way in is the tray icon.", "seen": "Windows hides new ones in the overflow" },
+    { "fault": "A white flash comes before a dark window.", "seen": "a cold start, filmed" },
+    { "fault": "A task cannot be finished without the mouse.", "seen": "put the mouse away for ten minutes" }
+  ],
+  "misses": [
+    "The pointer stays an arrow over buttons. The hand is for links.",
+    "An inactive window goes quiet: title, selection and accent all fade.",
+    "Labels and buttons cannot be selected as text. Content can.",
+    "Small icons are redrawn, not shrunk: 16, 20, 24 and 32 px for the tray, 256 for the .ico.",
+    "A Mac menu bar icon is one colour with a clear ground; the system tints it.",
+    "Corners go square when a Windows window is maximised or snapped.",
+    "The installer: one screen, one button, no offers, and an uninstaller that says what it leaves.",
+    "Hidden in the tray, it should do nothing: no polling, no animation."
+  ],
+  "levels": {
+    "1": "A web page in a window: hand pointer, no menu, everything selectable, one fixed size.",
+    "2": "Native frame, menus and shortcuts work, the size is remembered. Spacing is still that of a website.",
+    "3": "Every command is in one list and on the keyboard. It snaps, scales, goes quiet when inactive and starts without a flash.",
+    "4": "Experts stop using the mouse within a week. On each system people take it for a program made only for theirs."
+  },
+  "measures": [
+    { "what": "Keys alone", "how": "5 people who use that system daily do three tasks without a mouse.", "good": "All three done; nobody looks up a key that other programs share.", "grade": "convention" },
+    { "what": "Start", "how": "Ten cold starts on an ordinary machine, filmed, from click to first usable control.", "good": "No slower than the last release, and no flash.", "grade": "convention" },
+    { "what": "Install and remove", "how": "5 strangers install it, open it and remove it.", "good": "No question asked aloud, nothing left behind.", "grade": "convention" }
+  ],
+  "with": ["components", "icons", "favicon", "access", "spacing"]
+}

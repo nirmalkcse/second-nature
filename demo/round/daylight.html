@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chart: a year of light in Reykjavík</title>
+<style>
+  html { background: #46102f; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } svg { position: absolute; left: 50%; top: 0; margin-left: -800px; }
+  @media (max-width: 900px) { .wide { display: none; } }
+</style>
+<body>
+<svg width="1600" height="800" viewBox="0 0 1600 800" font-family="'Gill Sans MT','Gill Sans',sans-serif" role="img" aria-label="365 rays round a circle, one for each day of 2027 in Reykjavík, each as long as that day's light: 21 hours 8 minutes in June, 4 hours 7 minutes in December"></svg>
+<script>
+  // Nothing is typed in here: each day is worked out from the place, the date and the height of the Sun.
+  const LAT = 64.147, RAD = Math.PI / 180, X = 800, Y = 400, R = 176, HOUR = 8.4;
+  const light = (day) => { // hours from sunrise to sunset, with the air's bending and the Sun's own size (-0.833 degrees)
+    const n = (Date.UTC(2027, 0, day, 13, 28) - Date.UTC(2000, 0, 1, 12)) / 864e5, g = (357.529 + .98560028 * n) * RAD, far = (280.459 + .98564736 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * RAD, dec = Math.asin(Math.sin(23.436 * RAD) * Math.sin(far)); // the Almanac Office's short formula, at midday there
+    return 24 / Math.PI * Math.acos(Math.max(-1, Math.min(1, (Math.sin(-.833 * RAD) - Math.sin(LAT * RAD) * Math.sin(dec)) / (Math.cos(LAT * RAD) * Math.cos(dec)))));
+  };
+  const days = Array.from({ length: 365 }, (_, i) => light(i + 1)), say = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} h ${m % 60} min`; };
+  const long = days.indexOf(Math.max(...days)), short = days.indexOf(Math.min(...days)), turn = (i) => (i / 365) * 360 - 90 + 180 * 0, point = (i, r) => [X + r * Math.cos(turn(i) * RAD), Y + r * Math.sin(turn(i) * RAD)].map((v) => v.toFixed(1));
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), tint = (h) => `rgb(${h < 12 ? mix([222, 84, 92], [255, 150, 92], (h - 4) / 8) : mix([255, 150, 92], [255, 226, 140], (h - 12) / 9.2)})`;
+  let s = days.map((h, i) => { const a = point(i, R + 12), b = point(i, R + 12 + h * HOUR); return `<path d="M${a}L${b}" stroke="${tint(h)}" stroke-width="2"/>`; }).join('');
+  s += `<circle cx="${X}" cy="${Y}" r="${R}" fill="#ffd34d" data-stop="1"/><g fill="#46102f" text-anchor="middle"><text x="800" y="395" font-size="59" font-weight="700" letter-spacing="-1.5" data-stop="2">Reykjavík</text><text x="800" y="434" font-size="26">365 days, each as</text><text x="800" y="464" font-size="26">long as its light</text></g>`;
+  const date = (i) => new Date(Date.UTC(2027, 0, i + 1)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const note = (i, x, y, name, side) => { const h = days[i], [px, py] = point(i, R + 12 + h * HOUR); return `<g class="wide" fill="#ffe9c9"><path d="M${px} ${py}L${x} ${y}" stroke="#ffe9c9" stroke-width="1.5" fill="none"/><text x="${x + side * 14}" y="${y - 4}" font-size="54" font-weight="700" text-anchor="${side > 0 ? 'start' : 'end'}">${say(h)}</text><text x="${x + side * 14}" y="${y + 28}" font-size="28" text-anchor="${side > 0 ? 'start' : 'end'}">${name}</text></g>`; };
+  s += note(long, 1060, 700, date(long), 1) + note(short, 540, 130, date(short), -1);
+  document.querySelector('svg').innerHTML = s; document.title = `${long + 1} ${say(days[long])} ${short + 1} ${say(days[short])}`; window.ready = true;
+</script>
+</body>
+</html>

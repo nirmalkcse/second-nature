@@ -1,0 +1,161 @@
+<!doctype html>
+<!--
+  snippet: tabs
+  name: Tabs that become a list
+  group: web, app
+  words: tabs, tab bar, tabbed, tab panel, tablist, tabs on mobile, responsive tabs, accordion on mobile, tabs or accordion, segmented
+  for: Tabs where there is room, and on a phone the same sections as a list that opens one under the other. The one that is open is in the address.
+  needs: Nothing. Without its script every section is simply there, with its heading. Hidden sections are still found by the browser's own search, where it can.
+  keys: One stop for all the tabs. Left and Right move and open, Home and End jump, Tab goes on into the section. In the list each heading is a button.
+  states: tabs · list · one open · several open, in the list · opened by a link · found by a search in the page · printed, all open
+  change: WIDE is the width where tabs begin: the width at which your longest set of names fits on one line. Two to six sections.
+  wrong: Tabs that slide sideways on a phone. The last ones are never seen. A list shows every name at once.
+  wrong: Every tab in the tab order. It takes six presses to pass them. One stop, and arrows inside.
+  see: references/components/navigation.md, Tabs
+  proof-desk: focus [role=tab][aria-selected=true] ; is text(':focus') === 'Sowing' && $$('[role=tab][tabindex="0"]').length === 1 ; press ArrowRight ; is at('#keep-tab') && seen('#keep [data-body]') && !seen('#sow [data-body]') && location.hash === '#keep' ; press End ; is at('#return-tab') ; press ArrowRight ; is at('#sow-tab') ; press Tab ; is !at('[role=tab]')
+  proof-desk: go #return ; is $('#return-tab').getAttribute('aria-selected') === 'true' && seen('#return [data-body]')
+  proof-phone: is $$('.s-tabs h2 button').length === 3 && !$('[role=tablist]') && $$('.s-tabs h2 button').every((b) => b.offsetWidth > 200) ; focus #keep h2 button ; press Enter ; is seen('#keep [data-body]') && seen('#sow [data-body]') && $('#keep h2 button').getAttribute('aria-expanded') === 'true' ; press Enter ; is !seen('#keep [data-body]')
+  proof: press Tab ; is document.activeElement !== document.body ; size 1100x700 ; is $$('[role=tab]').length === 3 && $$('[role=tabpanel]:not([hidden])').length === 1 ; size 320x640 ; is !$('[role=tab]') && $$('.s-tabs h2 button').length === 3
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabs that become a list</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+
+    /* @own */
+    .s-tabs [role='tablist'] { display: flex; gap: calc(var(--s-gap) * 1.5); border-block-end: 1px solid var(--s-line); }
+    .s-tabs button {
+      box-sizing: border-box; min-block-size: var(--s-hit); padding: calc(var(--s-gap) * 0.5) 0; border: 0; background: none; color: inherit;
+      font: inherit; font-weight: 600; text-align: start; cursor: pointer;
+    }
+    .s-tabs [role='tab'] { position: relative; color: var(--s-soft); }
+    .s-tabs [role='tab'][aria-selected='true'] { color: var(--s-ink); }
+    .s-tabs [role='tab'][aria-selected='true']::after {
+      content: ''; position: absolute; inset: auto 0 -1px; border-block-end: 3px solid var(--s-act);
+    }
+    .s-tabs h2 { margin: 0; font-size: inherit; }
+    .s-tabs:not([data-tabs]) section { border-block-end: 1px solid var(--s-line); }
+    .s-tabs h2 button { display: flex; align-items: center; justify-content: space-between; gap: var(--s-gap); inline-size: 100%; }
+    .s-tabs h2 button::after {
+      content: ''; flex: none; inline-size: 0.5em; block-size: 0.5em; margin-inline-end: 0.25em; border: solid currentColor;
+      border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -0.15em;
+    }
+    .s-tabs h2 button[aria-expanded='true']::after { rotate: 225deg; translate: 0 0.15em; }
+    .s-tabs[data-tabs] h2 { display: none; } /* the tab carries the name */
+    .s-tabs [data-body] > * { margin-block: calc(var(--s-gap) * 0.75) var(--s-gap); }
+    @media (hover: hover) and (pointer: fine) { .s-tabs button:hover { color: var(--s-link); } }
+    @media print {
+      .s-tabs [role='tablist'] { display: none; }
+      .s-tabs h2, .s-tabs [data-body] { display: block !important; content-visibility: visible !important; }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 40rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Fern lettuce</h1>
+    <!-- @html -->
+    <div class="s-tabs" aria-label="About this seed">
+      <section id="sow">
+        <h2>Sowing</h2>
+        <div data-body><p>Sow from February under glass, or from April outside. Cover with half a centimetre of soil and keep it damp until it shows, which takes about nine days.</p></div>
+      </section>
+      <section id="keep">
+        <h2>Saving seed</h2>
+        <div data-body><p>Let three plants go up to flower. Seed is ready when it comes away in your fingers. Shake the heads into a paper bag on a dry afternoon.</p></div>
+      </section>
+      <section id="return">
+        <h2>Bringing it back</h2>
+        <div data-body><p>Two packets for each one you took, by the end of October. Write the year on them. A handful is enough for a packet.</p></div>
+      </section>
+    </div>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const WIDE = matchMedia('(min-width: 40em)');
+
+    for (const root of document.querySelectorAll('.s-tabs')) {
+      const sections = [...root.children].map((el) => ({ el, id: el.id, body: el.querySelector('[data-body]'), head: el.querySelector('h2'), name: el.querySelector('h2').textContent }));
+      const label = root.getAttribute('aria-label'), wanted = () => sections.find((s) => `#${s.id}` === location.hash);
+      let now = wanted() || sections[0], opened = new Set([now]);
+      // hidden, yet found by a search in the page
+      const shut = (s, on) => { if (on) s.body.setAttribute('hidden', 'until-found'); else s.body.removeAttribute('hidden'); };
+      const say = (s) => history.replaceState(history.state, '', `#${s.id}`);
+
+      function asTabs() {
+        const list = document.createElement('div'); list.role = 'tablist'; list.setAttribute('aria-label', label); root.dataset.tabs = '';
+        for (const s of sections) {
+          const t = s.tab = document.createElement('button'); t.type = 'button'; t.role = 'tab'; t.id = `${s.id}-tab`; t.textContent = s.name;
+          s.body.id = `${s.id}-body`; t.setAttribute('aria-controls', s.body.id); t.addEventListener('click', () => choose(s));
+          s.body.role = 'tabpanel'; s.body.setAttribute('aria-labelledby', t.id); list.append(t);
+        }
+        list.addEventListener('keydown', (e) => {
+          const at = sections.indexOf(now), ahead = getComputedStyle(list).direction === 'rtl' ? -1 : 1,
+            to = { ArrowRight: at + ahead, ArrowLeft: at - ahead, Home: 0, End: -1 }[e.key];
+          if (to === undefined) return;
+          e.preventDefault(); choose(sections.at(to % sections.length)); now.tab.focus();
+        });
+        root.prepend(list); show();
+      }
+      function asList() {
+        for (const s of sections) {
+          const b = s.tab = document.createElement('button'); b.type = 'button'; b.textContent = s.name; s.body.id = `${s.id}-body`;
+          b.setAttribute('aria-controls', s.body.id);
+          b.addEventListener('click', () => { if (opened.has(s)) opened.delete(s); else { opened.add(s); now = s; say(s); } show(); });
+          s.head.replaceChildren(b);
+        }
+        show();
+      }
+      function show() {
+        const tabs = 'tabs' in root.dataset;
+        for (const s of sections) {
+          const on = tabs ? s === now : opened.has(s); shut(s, !on);
+          if (tabs) {
+            s.tab.setAttribute('aria-selected', String(on)); s.tab.tabIndex = on ? 0 : -1;
+            if (on) s.body.tabIndex = 0;
+            else s.body.removeAttribute('tabindex');
+          } else s.tab.setAttribute('aria-expanded', String(on));
+        }
+      }
+      function choose(s) { now = s; opened = new Set([s]); show(); say(s); }
+      function build() {
+        const had = root.contains(document.activeElement); root.querySelector('[role=tablist]')?.remove(); delete root.dataset.tabs;
+        for (const s of sections) {
+          s.head.textContent = s.name; for (const a of ['role', 'aria-labelledby', 'tabindex']) s.body.removeAttribute(a);
+        }
+        if (WIDE.matches) asTabs(); else asList(); if (had) now.tab.focus(); // the window was turned: the keyboard stays with the section
+      }
+      for (const s of sections) s.body.addEventListener('beforematch', () => {
+        if ('tabs' in root.dataset) choose(s); else { opened.add(s); show(); }
+      });
+      WIDE.addEventListener('change', build);
+      addEventListener('hashchange', () => { const s = wanted(); if (s) { now = s; opened.add(s); show(); } }); build();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<!--
+  snippet: code
+  name: One-time code
+  group: web, app
+  words: one time code, one-time code, otp, otp field, verification code, sms code, sign in code, login code, two factor, 2fa, six digits, pin, passcode, six boxes
+  for: One field for a code from a text or a mail. The phone can fill it in, a whole message can be pasted, and every refusal says what to do next.
+  needs: Nothing. Replace ask(), marked STAND-IN, with your server.
+  keys: Enter sends it. After a refusal the code is selected, so typing replaces it.
+  states: empty · too short · checking · wrong · run out, new one sent · no connection · waiting to send again · done
+  change: SIZE for another length, and the words. The code is never sent by itself when the last number lands: add that only if a wrong code costs the person nothing.
+  wrong: Six boxes. Paste, autofill and Backspace all break. The six lines here are drawn behind one field.
+  wrong: maxlength="6". "123 456" pasted from the message loses its last number. The script strips the space, so no limit is needed.
+  instead: End the text message with a last line of the form @example.com #123456. It ties the code to your site, and no other site is offered it.
+  see: references/components/forms.md, One-time code
+  proof: focus #code ; paste Your code is 123 456. It works for 10 minutes. ; is $('#code').value === '123456' ; press Enter ; is /Signed in/.test(text('.s-code [role=status]'))
+  proof: tab ; is at('#code') ; type 12 34 ; is $('#code').value === '1234' ; press Enter ; is /typed 4/.test(text('#code-wrong')) && at('#code') ; type 000000 ; is $('#code').value === '000000' ; press Enter ; is /run out/.test(text('#code-wrong')) && $('#code').value === ''
+  proof: focus #code ; type 123456 ; press ArrowLeft 3 ; press Backspace ; is $('#code').value === '12456' && $('#code').selectionStart === 2 ; type 3 ; offline ; press Enter ; is /No connection/.test(text('#code-wrong')) && $('#code').value === '123456'
+  pose: focus #code ; type 1234 ; press Enter ; is text('#code-wrong')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One-time code</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-mono: var(--sn-font-mono, ui-monospace, Consolas, monospace); /* a face with figures of one width */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-code { display: grid; justify-items: start; gap: calc(var(--s-gap) * 0.75); }
+    .s-code > * { margin: 0; }
+    .s-code-field {
+      --digits: 6; inline-size: calc(var(--digits) * 1.6ch + var(--s-gap) * 1.5 + 0.4ch); max-inline-size: 100%; padding-block: calc(var(--s-gap) * 0.75);
+      font-family: var(--s-mono); font-size: 1.3em; letter-spacing: 0.6ch;
+      /* the places, drawn behind the one field */
+      background-image: repeating-linear-gradient(to right, var(--s-edge) 0 1ch, transparent 1ch 1.6ch); background-size: calc(var(--digits) * 1.6ch) 2px;
+      background-position: calc(var(--s-gap) * 0.75) calc(100% - var(--s-gap) * 0.5); background-repeat: no-repeat;
+    }
+    .s-code-row { display: flex; flex-wrap: wrap; gap: calc(var(--s-gap) * 0.5); margin-block-start: calc(var(--s-gap) * 0.25); }
+    .s-code [role='status']:empty { display: none; }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 26rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- @html -->
+    <form class="s-code" action="/sign-in/code" method="post" novalidate>
+      <h1>Enter the code we sent you</h1>
+      <p class="s-hint" id="code-hint">Six numbers, in a text to the phone ending 42.</p>
+      <label class="s-label" for="code">Code</label>
+      <input class="s-field s-code-field" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" enterkeyhint="done" dir="ltr" required aria-describedby="code-hint code-wrong">
+      <p class="s-wrong" id="code-wrong" role="alert"></p>
+      <div class="s-code-row">
+        <button class="s-button">Continue</button>
+        <button class="s-button" data-plain type="button" data-again>Send a new code</button>
+      </div>
+      <p class="s-hint" role="status"></p>
+    </form>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const form = document.querySelector('.s-code'), field = form.elements.code, wrong = form.querySelector('#code-wrong'),
+      status = form.querySelector('[role=status]');
+    const go = form.querySelector('.s-button'), again = form.querySelector('[data-again]'), SIZE = 6, WAIT = 30;
+
+    /* STAND-IN: ask your server. It answers 'ok', 'wrong' or 'old', and throws when there is no connection. */
+    async function ask(code) {
+      await new Promise((r) => setTimeout(r, 250));
+      if (!navigator.onLine) throw new TypeError('offline');
+      return code === '123456' ? 'ok' : code === '000000' ? 'old' : 'wrong';
+    }
+
+    /* Figures of any script become 0 to 9. A code inside a sentence is found; anything else that is not a figure goes. */
+    function tidy(text) {
+      const plain = text.normalize('NFKC').replace(/\p{Nd}/gu, (d) => {
+        const at = d.codePointAt(0);
+        let zero = at; while (at - zero < 9 && /\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero--;
+        return at - zero;
+      });
+      const whole = plain.match(new RegExp(`(?<!\\d)(?:\\d[ -]?){${SIZE}}(?!\\d)`));
+      return (whole ? whole[0] : plain).replace(/\D/g, '');
+    }
+
+    field.addEventListener('input', (e) => {
+      if (e.isComposing) return;
+      const clean = tidy(field.value), before = tidy(field.value.slice(0, field.selectionStart)).length;
+      if (clean !== field.value) { field.value = clean; field.setSelectionRange(before, before); }
+      wrong.textContent = ''; field.removeAttribute('aria-invalid');
+    });
+
+    function refuse(why) {
+      status.textContent = ''; wrong.textContent = why; field.setAttribute('aria-invalid', 'true'); field.focus(); field.select();
+    }
+
+    function wait() { // one new code at a time, and the button says when
+      const until = Date.now() + WAIT * 1000; again.setAttribute('aria-disabled', 'true');
+      const tick = () => {
+        const left = Math.ceil((until - Date.now()) / 1000);
+        if (left > 0) {
+          again.textContent = `Send a new code in ${left} s`; setTimeout(tick, 1000);
+        } else { again.textContent = 'Send a new code'; again.removeAttribute('aria-disabled'); }
+      };
+      tick();
+    }
+
+    let busy = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy) return; // pressed twice
+      const code = field.value;
+      if (code.length !== SIZE) return refuse(code ? `The code has ${SIZE} numbers. You have typed ${code.length}.` : 'Type the code from the message.');
+      busy = true; go.setAttribute('aria-disabled', 'true'); status.textContent = 'Checking the code.';
+      try {
+        const answer = await ask(code);
+        if (answer === 'ok') status.textContent = 'Signed in.'; // then: location.assign('/')
+        else if (answer === 'old') {
+          field.value = ''; refuse('That code has run out. We have sent you a new one.'); wait();
+        } else refuse('That is not the code we sent. Look in the newest message.');
+      } catch {
+        refuse('No connection. Your code is still here: try again in a moment.');
+      } finally { busy = false; go.removeAttribute('aria-disabled'); }
+    });
+
+    again.addEventListener('click', () => {
+      if (again.hasAttribute('aria-disabled')) return;
+      wait(); status.textContent = 'New code sent. The old one no longer works.'; field.value = ''; field.focus();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Product: a camera with one ring</title>
+<style>html { background: #a9b7e6; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } main { position: absolute; left: 50%; margin-left: -800px; width: 1600px; height: 800px; } canvas, svg { position: absolute; inset: 0; }</style>
+<body><main><canvas width="1600" height="800"></canvas>
+<svg width="1600" height="800" viewBox="0 0 1600 800" font-family="'Bahnschrift','DIN Alternate',sans-serif" fill="#f3f3f0" text-anchor="middle"><defs><path id="o" d="M800 400m-131 0a131 131 0 1 1 262 0a131 131 0 1 1 -262 0"/></defs><text font-size="16.5" letter-spacing="2.2"><textPath href="#o" startOffset="25%">HALDEN 35 mm  f/2</textPath></text></svg></main>
+<script type="module">
+  import { box, cone, cylinder, sphere, plane, matte, metal, glaze } from '../../skills/second-nature/assets/trace.js';
+  import { focalForDisc, picture } from './round.js';
+  // Seen from the front: z comes towards us. The leather is two sizes of bump, the ribs in the lens hood stop stray light.
+  const D = 1.6, R = .031, turned = (shape) => shape.turn('x', 90);
+  // Behind the front glass are more glasses, each coated, and each gives back its own small coloured picture of the lamp.
+  const ghosts = `vec2 q=p.xy;float r=length(q);vec3 g=vec3(0.);
+    ${[[-.0052, .0060, .0058, '.17,.015,.24'], [-.0018, .0022, .0088, '.004,.10,.12'], [.0030, -.0034, .0046, '.20,.075,.008'], [.0068, -.0076, .0030, '.05,.02,.22'], [0, 0, .0150, '.006,.004,.030']].map(([x, y, w, c]) => `{float t=length(q-vec2(${x.toFixed(4)},${y.toFixed(4)}));g+=vec3(${c})*(smoothstep(${w.toFixed(4)},${(w * .93).toFixed(5)},t)*(.35+.65*smoothstep(0.,${w.toFixed(4)},t)));}`).join('')}
+    m.base+=g*smoothstep(.0195,.0175,r);m.base*=smoothstep(.0207,.0192,r);`;
+  picture({ objects: [
+      { name: 'wall', shape: plane(0, 0, 1).at(0, 0, -.05), material: matte([.33, .42, .80]) },
+      { name: 'body', shape: box(.136, .070, .030, .0145).at(0, -.0015, 0), material: matte([.022, .022, .024], { rough: .55, coat: .5, coatRough: .5, bump: 'float n=noise(p*2300.),q=noise(p*1250.+3.);return .00014*smoothstep(.35,.7,n)+.00015*smoothstep(.4,.7,q)' }) },
+      { name: 'top', shape: box(.1364, .0165, .0304, .0070).at(0, .0315, 0).union(box(.030, .010, .026, .003).at(.0, .0405, 0), .003), material: metal([.80, .80, .79], .27, { bump: '.000012*noise(p*vec3(300.,5000.,5000.))' }) },
+      { name: 'base', shape: box(.1364, .0060, .0304, .0029).at(0, -.0345, 0), material: metal([.80, .80, .79], .27) },
+      { name: 'dial', shape: cylinder(.0092, .0065, .0008).at(.0455, .0395, 0), material: metal([.80, .80, .79], .3, { bump: 'return .0004*step(.5,fract(atan(p.z,p.x)/6.2831853*48.))*smoothstep(.0086,.009,length(p.xz))' }) },
+      { name: 'button', shape: cylinder(.0050, .0072, .0012).at(.0275, .0395, 0), material: glaze([.86, .10, .015], .2) },
+      { name: 'finder', shape: box(.0185, .0105, .004, .0014).at(-.0475, .0315, .0145), material: matte([.01, .01, .01]) },
+      { name: 'pane', shape: box(.0155, .0078, .0012, .0008).at(-.0475, .0315, .0168), material: glaze([.02, .035, .075], .02) },
+      { name: 'patch', shape: box(.0075, .0062, .0012, .0008).at(.0135, .0315, .0154), material: glaze([.16, .10, .02], .03) },
+      { name: 'lamp', shape: cylinder(.0022, .002, .0004).turn('x', 90).at(.0560, .0170, .0142), material: glaze([.9, .1, .02], .15) },
+      { name: 'mount', shape: turned(cylinder(.0332, .004, .0006)).at(0, 0, .014), material: metal([.80, .80, .79], .22) },
+      { name: 'barrel', shape: turned(cylinder(R, .0165, .0006).cut(cone(.0205, .0284, .0125).at(0, .0052, 0))).at(0, 0, .0165), material: matte([.018, .018, .019], { rough: .42, coat: .6, coatRough: .3, bump: 'float r=length(p.xy);return .00016*smoothstep(.3,.7,fract(r*1150.))*step(r,.0275)*smoothstep(.0205,.0215,r)' }) },
+      { name: 'ring', shape: turned(cylinder(.0306, .0014, .0004).cut(cylinder(.0288, .004).at(0, -.001, 0))).at(0, 0, .0325), material: glaze([.90, .11, .012], .18) },
+      { name: 'front', shape: sphere(.034).meet(turned(cylinder(.0207, .06))).at(0, 0, -.0036), material: glaze([.003, .004, .008], .008, { ior: 1.75, paint: ghosts }) },
+    ],
+    sky: { zenith: [.9, .95, 1.1], horizon: [.55, .6, .8], ground: [.3, .34, .5] },
+    softboxes: [{ rect: [[-.75, .55, .5], [.5, .32, 0], [.1, 0, .55]], light: [15, 14.6, 14], hidden: true }, { rect: [[.75, -.2, .9], [0, .7, 0], [.14, 0, -.3]], light: [5, 5.6, 7], hidden: true }],
+    camera: { from: [0, 0, D], at: [0, 0, 0], focal: focalForDisc(R, D - .033), fstop: 22, focus: D - .025, exposure: .78 } });
+</script></body>
+</html>

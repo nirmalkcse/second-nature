@@ -1,0 +1,56 @@
+{
+  "id": "plugin",
+  "name": "Plug-in, extension or add-in",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "in",
+  "for": "A small tool inside somebody else's program: it wears the host's colours and keys and shows a result at once.",
+  "words": ["plugin", "plug-in", "browser extension", "chrome extension", "firefox add-on", "edge extension", "figma plugin", "vs code extension", "vscode extension", "editor extension", "word add-in", "excel add-in", "outlook add-in", "office add-in", "powerpoint add-in", "google docs add-on", "wordpress plugin", "shopify app", "slack app", "teams app", "photoshop plugin", "side panel", "sidebar panel", "extension popup", "task pane", "add-in", "add-on", "web store listing"],
+  "decide": [
+    { "ask": "Which host, and which slot in it?", "pick": "Popup, side panel, task pane, dialog or command. Read that host's limits before drawing.", "why": "A Chrome popup ends at 800 × 600; Word's pane is 329 px wide on a small laptop." },
+    { "ask": "Does it need a panel?", "pick": "First try a command, a menu entry or a mark in the text. A panel only if there is something to compare or set.", "why": "Each panel takes room from the work it is meant to help." },
+    { "ask": "What is there on opening?", "pick": "The result for what is open or selected now. No welcome, no logo, no sign-in until it is needed.", "why": "People open it in the middle of something." },
+    { "ask": "How narrow?", "pick": "Build at 300 px; check 280, 360 and 480 wide and 200 high (estimate). Tables become label and value.", "why": "The person sets the width, not you." }
+  ],
+  "do": [
+    { "run": "sn host list", "gives": "hosts and their slots" },
+    { "run": "sn host figma-plugin", "gives": "sizes, colour variables, reasons for refusal" },
+    { "run": "sn host start figma-plugin", "gives": "a panel wired to the host's theme" },
+    { "run": "sn host check panel.html", "gives": "fixed widths, own colours, lost focus" },
+    { "run": "sn host sheet panel.html", "gives": "every width in light, dark and high contrast" }
+  ],
+  "read": [
+    { "file": "references/platforms/hosts.md", "for": "sizes, themes and refusals, host by host" },
+    { "file": "references/platforms/cross-platform.md", "for": "how far to follow a host's conventions" },
+    { "file": "references/components/overlays.md", "for": "focus gets lost in a popup or dialog" }
+  ],
+  "take": ["templates/host/panel"],
+  "stops": [
+    { "fault": "A fixed width over 280 px, or a sideways scroll.", "seen": "sn host check" },
+    { "fault": "It stays light when the host turns dark, or ignores high contrast.", "seen": "switch the theme while it is open" },
+    { "fault": "Typing is lost by clicking outside.", "seen": "browser popups close at once: type, click away, reopen" },
+    { "fault": "It opens by itself, or takes a key from the host.", "seen": "a clean profile with the usual extensions" }
+  ],
+  "misses": [
+    "The store page is half the work. In Chrome's store, items without the 440 × 280 tile rank after those with one.",
+    "Cut long paths in the middle: the file's name is at the end.",
+    "Keep the height while loading, or the host's own page jumps.",
+    "Office draws a menu over the top right corner of a pane: leave 34 × 32 px free.",
+    "Chrome refuses an extension with more than one purpose. Name that purpose in one line.",
+    "Slack takes blocks, not layouts: 50 in a message, 100 in a modal.",
+    "WordPress refuses notices that cannot be dismissed and credit links that are on by default.",
+    "Store screenshots shrink: Chrome shows 1280 × 800 at 640 × 400. Set their words twice as large."
+  ],
+  "levels": {
+    "1": "A tiny website in a box: its own colours and header, a welcome screen, a scrollbar sideways.",
+    "2": "It takes the host's colours and type and fits every width, but still opens on a menu instead of an answer.",
+    "3": "It opens on the result for what is selected, remembers half-typed text, and works from the host's own command list.",
+    "4": "Users think the host made it, and miss it on a machine where it is not installed."
+  },
+  "measures": [
+    { "what": "First result", "how": "5 people who use the host daily install it and get one result.", "good": "Within a minute, with nothing to read.", "grade": "estimate" },
+    { "what": "Fit", "how": "Show 10 users a screenshot and ask what looks foreign in it.", "good": "Fewer than three point at the panel.", "grade": "estimate" },
+    { "what": "Kept", "how": "Share still installed and used after 30 days.", "good": "Better than your last version.", "grade": "C" }
+  ],
+  "with": ["components", "access", "icons", "favicon", "writing"]
+}

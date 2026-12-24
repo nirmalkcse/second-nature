@@ -1,0 +1,211 @@
+<!doctype html>
+<!--
+  snippet: upload
+  name: Upload
+  group: web, app
+  words: upload, file upload, drag and drop upload, drop zone, dropzone, attach files, attachment, upload progress, retry upload, paste a picture, image upload, photo upload
+  for: Files chosen, dropped or pasted, each with its own progress, its own reason when it fails, and its own way to try again.
+  needs: Nothing. Replace send(), marked STAND-IN; the real one is written out beside it.
+  keys: The button is the file field itself, so Space and Enter open the chooser. Each row has its own Cancel, Try again or Remove.
+  states: empty · file over the area · refused, with the limit · waiting · sending · stopped · failed · done · the same file twice
+  change: LIMITS, and the sentence that states them. Say them before anyone chooses. Check again on the server: a name can lie.
+  wrong: Dropping as the only way in. It cannot be done with a keyboard, a switch or most phones (WCAG 2.2, SC 2.5.7).
+  wrong: Letting a file that misses the area open in the tab. The page and everything typed is gone, so the whole window catches it here.
+  see: references/components/forms.md, File upload
+  proof: focus #files ; choose #files pier.jpg:120000 ; is /Done/.test(text('.s-files li')) && /1 of 1/.test(text('.s-upload [role=status]')) ; tab ; is at('.s-files button') ; press Enter ; is $$('.s-files li').length === 0 && at('#files')
+  proof: choose #files broken-gate.jpg:90000 huge.jpg:9000000 notes.txt:20:text/plain ; is $$('.s-files li').length === 3 && /larger than 5 MB/.test(text('.s-files')) && /not a picture/.test(text('.s-files')) ; is $('[data-do=again]') ; focus [data-do=again] ; press Enter ; is /Done/.test(text('.s-files li')) && $('.s-files li').contains(document.activeElement)
+  proof: drop .s-upload-area tide.png:5000:image/png tide.png:5000:image/png ; is $$('.s-files li').length === 1 && /Done/.test(text('.s-files'))
+  pose: choose #files broken-gate.jpg:90000 pier-at-low-tide.jpg:1900000 notes.txt:20:text/plain ; is /lost/.test(text('.s-files'))
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-upload-area {
+      position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--s-gap) * 0.5) var(--s-gap);
+      padding: calc(var(--s-gap) * 1.5); border: 1px dashed var(--s-edge); border-radius: var(--s-corner);
+    }
+    .s-upload-area[data-over] { border-style: solid; border-color: var(--s-act); background: var(--s-tint); }
+    .s-upload-area p { margin: 0; }
+    .s-upload-area .s-hint { flex-basis: 100%; }
+    .s-upload-area input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; } /* out of sight, still in the tab order */
+    .s-upload-area input:focus-visible + label { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    @media (pointer: coarse) { .s-upload-or { display: none; } }
+    .s-upload > [role='status'] { min-block-size: 1.5em; margin-block: calc(var(--s-gap) * 0.75) 0; }
+    .s-files { margin: calc(var(--s-gap) * 0.5) 0 0; padding: 0; list-style: none; }
+    .s-files li {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s-gap);
+      padding-block: calc(var(--s-gap) * 0.5); border-block-start: 1px solid var(--s-line);
+    }
+    .s-files bdi { overflow-wrap: anywhere; }
+    .s-files small { grid-column: 1; color: var(--s-soft); font-size: var(--s-small); }
+    .s-files [data-state='failed'] small { color: var(--s-bad); }
+    .s-files .s-button { grid-column: 2; grid-row: 1 / span 2; }
+    .s-files progress {
+      grid-column: 1 / -1; appearance: none; inline-size: 100%; block-size: 3px; margin-block-start: calc(var(--s-gap) * 0.5); border: 0;
+      background: var(--s-tint);
+    }
+    .s-files progress::-webkit-progress-bar { background: var(--s-tint); }
+    .s-files progress::-webkit-progress-value { background: var(--s-act); }
+    .s-files progress::-moz-progress-bar { background: var(--s-act); }
+    .s-files li:not([data-state='sending']) progress { display: none; }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Report a damaged pier</h1>
+    <!-- @html -->
+    <div class="s-upload">
+      <div class="s-upload-area">
+        <input id="files" type="file" accept="image/*" multiple aria-describedby="files-hint">
+        <label class="s-button" data-quiet for="files">Choose pictures</label>
+        <p class="s-upload-or">or drop them here</p>
+        <p class="s-hint" id="files-hint">Up to 6 pictures, 5 MB each.</p>
+      </div>
+      <p class="s-hint" role="status"></p>
+      <ul class="s-files" aria-label="Your pictures"></ul>
+    </div>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const root = document.querySelector('.s-upload'), area = root.querySelector('.s-upload-area'), field = root.querySelector('input'),
+      list = root.querySelector('.s-files'), status = root.querySelector('[role=status]');
+    const LIMITS = { count: 6, bytes: 5e6, type: /^image\// }, ATONCE = 2;
+
+    /* STAND-IN. The real one, because fetch still cannot say how far an upload has come:
+       const send = (file, { signal, progress }) => new Promise((yes, no) => {
+         const x = new XMLHttpRequest(), body = new FormData(); body.append('file', file); x.open('POST', '/files');
+         x.upload.onprogress = (e) => progress(e.loaded / e.total); x.onerror = () => no(new Error('The connection was lost'));
+         x.onload = () => (x.status < 300 ? yes() : no(new Error(x.status === 413 ? 'Too large for the server' : 'The server would not take it')));
+         signal.addEventListener('abort', () => { x.abort(); no(signal.reason); }); x.send(body); }); */
+    const tried = new Set();
+    async function send(file, { signal, progress }) {
+      for (let i = 1; i <= 5; i++) {
+        await new Promise((r) => setTimeout(r, 40));
+        if (signal.aborted) throw signal.reason;
+        progress(i / 5);
+        if (i === 3 && (!navigator.onLine || (file.name.startsWith('broken') && !tried.has(file.name)))) {
+          tried.add(file.name); throw new Error('The connection was lost');
+        }
+      }
+    }
+
+    const items = [], size = (n) => (n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toFixed(1).replace('.0', '')} MB`);
+    const WORDS = { waiting: ['Waiting', 'drop', 'Cancel'], sending: ['Sending', 'stop', 'Cancel'], failed: ['', 'again', 'Try again'], refused: ['', 'drop', 'Remove'], done: ['Done', 'drop', 'Remove'] };
+
+    function show(item, state, why = '') {
+      item.state = state;
+      const [word, act, label] = WORDS[state], { li, file } = item; li.dataset.state = state === 'refused' ? 'failed' : state;
+      li.querySelector('small').textContent = `${why || word}, ${size(file.size)}`;
+      const b = li.querySelector('button'); b.dataset.do = act; b.textContent = label; b.setAttribute('aria-label', `${label}: ${file.name}`);
+      const sent = items.filter((i) => i.state === 'done').length, bad = items.filter((i) => /failed|refused/.test(i.state)).length,
+        going = items.some((i) => /waiting|sending/.test(i.state));
+      // one sentence at the start and one at the end, not one for every file
+      if (!going) status.textContent = items.length ? `${sent} of ${items.length} sent.${bad ? ` ${bad} need${bad === 1 ? 's' : ''} you.` : ''}` : '';
+      else if (state === 'waiting') status.textContent = 'Sending.';
+    }
+    function add(files) {
+      for (const file of files) {
+        const key = `${file.name}|${file.size}|${file.lastModified}`; if (items.some((i) => i.key === key)) continue; // the same one twice
+        const li = document.createElement('li'), item = { key, file, li };
+        li.innerHTML = '<bdi></bdi><small></small><button type="button" class="s-button" data-plain></button><progress max="1" value="0"></progress>';
+        li.querySelector('bdi').textContent = file.name; li.querySelector('progress').setAttribute('aria-label', `Sending ${file.name}`);
+        items.push(item); list.append(li);
+        li.addEventListener('click', (e) => { if (e.target.closest('button')) act(item, e.target.closest('button').dataset.do); });
+        const why = !LIMITS.type.test(file.type) ? 'This is not a picture' : file.size > LIMITS.bytes ? `This is larger than ${size(LIMITS.bytes)}` : !file.size ? 'This file is empty' : items.filter((i) => i.state !== 'refused').length > LIMITS.count ? `Only ${LIMITS.count} at a time` : '';
+        show(item, why ? 'refused' : 'waiting', why);
+      }
+      next();
+    }
+    async function next() {
+      if (items.filter((i) => i.state === 'sending').length >= ATONCE) return;
+      const item = items.find((i) => i.state === 'waiting');
+      if (!item) return;
+      item.stop = new AbortController(); const bar = item.li.querySelector('progress'); bar.value = 0; show(item, 'sending'); next();
+      try {
+        await send(item.file, { signal: item.stop.signal, progress: (n) => { bar.value = n; } }); show(item, 'done');
+      } catch (e) { if (items.includes(item)) show(item, 'failed', item.stop.signal.aborted ? 'Stopped' : e.message); }
+      next();
+    }
+    function act(item, what) {
+      if (what === 'again') { show(item, 'waiting'); return next(); }
+      if (what === 'stop') return item.stop.abort();
+      const at = items.indexOf(item); items.splice(at, 1); item.li.remove(); const near = items[Math.min(at, items.length - 1)];
+      if (near) {
+        near.li.querySelector('button').focus(); show(near, near.state, near.li.querySelector('small').textContent.split(', ')[0]);
+      } else { field.focus(); status.textContent = ''; }
+    }
+
+    field.addEventListener('change', () => { add([...field.files]); field.value = ''; }); // so the same file can be chosen again
+    let over = 0; // entering a child leaves the parent, so count
+    area.addEventListener('dragenter', () => { over++; area.setAttribute('data-over', ''); });
+    area.addEventListener('dragleave', () => { if (--over <= 0) { over = 0; area.removeAttribute('data-over'); } });
+    area.addEventListener('drop', (e) => { over = 0; area.removeAttribute('data-over'); add([...e.dataTransfer.files]); });
+    // a near miss must not open the file in this tab
+    for (const type of ['dragover', 'drop']) addEventListener(type, (e) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
+    });
+    addEventListener('paste', (e) => {
+      const files = [...e.clipboardData?.files || []]; if (files.length) { e.preventDefault(); add(files); }
+    });
+    addEventListener('beforeunload', (e) => { if (items.some((i) => /waiting|sending/.test(i.state))) e.preventDefault(); });
+  </script>
+</body>
+</html>

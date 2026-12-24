@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  snippet: bottom-bar
+  name: Bar along the bottom of a phone
+  group: app, web
+  words: bottom bar, bottom navigation, tab bar, mobile navigation, mobile nav, bottom nav, bottom tabs, thumb, safe area, notch, home indicator, phone menu, hamburger, hamburger menu
+  for: Three to five places within reach of the thumb: clear of the line at the bottom of the phone, never over the last row of the page, and out of the way while someone types.
+  needs: viewport-fit=cover in the viewport line, or the space for the phone's own line is always nought.
+  keys: Links, so Tab and Enter. They come before the page, on a phone and on a desktop alike.
+  states: on a phone, along the bottom · away while a field has the keyboard · two rows at very large text · on a wide window, a plain row at the top
+  change: The places, each with a word under its sign. WCAG asks for no words here; people do: a sign alone is guessed wrong too often (heuristic).
+  wrong: The last row of the page under the bar. The page needs a foot as high as the bar, and the bar grows with the text.
+  wrong: A bar that stays above the keyboard of the phone and covers the field. There are about 300 px left then (estimate). Take it away.
+  instead: More than five places: the first four here, and the rest in a side sheet (sn snippet dialog) behind a button called Menu.
+  see: references/components/navigation.md, Bottom tab bar · references/platforms/
+  proof-phone: is Math.abs($('.s-bar').getBoundingClientRect().bottom - innerHeight) < 2 && parseFloat(getComputedStyle(document.body).paddingBottom) >= $('.s-bar').offsetHeight - 1 ; tab ; is at('.s-bar a[aria-current]') ; focus #place ; is !seen('.s-bar') ; focus .last ; is seen('.s-bar') && $('.last').getBoundingClientRect().bottom <= $('.s-bar').getBoundingClientRect().top
+  proof-desk: is $('.s-bar').getBoundingClientRect().top < 80 && parseFloat(getComputedStyle(document.body).paddingBottom) < 40 ; focus #place ; is seen('.s-bar') ; size 375x700 ; is Math.abs($('.s-bar').getBoundingClientRect().bottom - innerHeight) < 2
+  proof: tab 4 ; is at('.s-bar li:last-child a') ; press Enter ; is location.hash === '#you'
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bar along the bottom of a phone</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-bar { border-block-end: 1px solid var(--s-line); background: var(--s-lift); }
+    .s-bar ul {
+      display: flex; flex-wrap: wrap; margin: 0;
+      padding: 0 max(calc(var(--s-gap) * 0.25), env(safe-area-inset-right)) 0 max(calc(var(--s-gap) * 0.25), env(safe-area-inset-left));
+      list-style: none;
+    }
+    .s-bar li { flex: 0 0 auto; }
+    .s-bar a {
+      position: relative; display: flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box;
+      min-block-size: max(var(--s-hit), 3rem); padding: calc(var(--s-gap) * 0.25) var(--s-gap); color: var(--s-soft); text-decoration: none;
+    }
+    .s-bar a:focus-visible { outline-offset: -3px; }
+    .s-bar svg { flex: none; inline-size: 1.5rem; block-size: 1.5rem; }
+    .s-bar a[aria-current] { color: var(--s-ink); font-weight: 600; }
+    .s-bar a[aria-current]::before { /* not by colour alone */
+      content: ''; position: absolute; inset: auto var(--s-gap) 0; border-block-end: 3px solid var(--s-act);
+    }
+    .s-bar a:active { background: var(--s-tint); }
+    @media (max-width: 40em) {
+      .s-bar {
+        position: fixed; inset: auto 0 0; z-index: 10; border-block: 1px solid var(--s-line); border-block-end: 0;
+        padding-block-end: env(safe-area-inset-bottom);
+      }
+      .s-bar li { flex: 1 1 4.25rem; }
+      .s-bar a {
+        flex-direction: column; gap: calc(var(--s-gap) * 0.125); min-block-size: 3.25rem; padding-inline: calc(var(--s-gap) * 0.25);
+        font-size: var(--s-small); line-height: 1.2;
+      }
+      .s-bar a[aria-current]::before { inset: 0 25% auto; }
+      .s-bar[data-away] { display: none; }
+      body { padding-block-end: var(--bar-block, calc(var(--s-hit) + var(--s-gap) + env(safe-area-inset-bottom))); }
+      :root { /* nothing that takes the keyboard stops underneath */
+        scroll-padding-block-end: calc(var(--bar-block, var(--s-hit)) + var(--s-gap));
+      }
+    }
+    @media print { .s-bar { display: none; } }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    .next { margin: calc(var(--s-gap) * 1.5) 0 0; padding: 0; list-style: none; }
+    .next a {
+      display: flex; align-items: center; min-block-size: var(--s-hit); border-block-end: 1px solid var(--s-line); color: inherit;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- @html -->
+  <nav class="s-bar" aria-label="Main">
+    <ul>
+      <li><a href="#boats" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h18l-3 5H6zM6 14V8h9l3 6M10 8V4" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Boats</a></li>
+      <li><a href="#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Map</a></li>
+      <li><a href="#tickets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Tickets</a></li>
+      <li><a href="#you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>You</a></li>
+    </ul>
+  </nav>
+  <!-- @end -->
+  <main>
+    <h1>Next from Alder Quay</h1>
+    <label class="s-label" for="place">Where to</label>
+    <input class="s-field" id="place" autocomplete="off">
+    <ol class="next">
+      <li><a href="#a">14:20 to Brack Point</a></li><li><a href="#b">14:40 to Eastholm</a></li><li><a href="#c">15:10 to Brack Point</a></li><li><a href="#d">15:30 to Dunmarrow</a></li><li><a href="#e">16:00 to Brack Point</a></li><li><a href="#f">16:20 to Eastholm</a></li><li><a href="#g">16:50 to Brack Point</a></li><li><a href="#h">17:10 to Dunmarrow</a></li><li><a href="#i" class="last">17:40 to Brack Point</a></li>
+    </ol>
+  </main>
+  <script type="module">
+    const bar = document.querySelector('.s-bar'), touch = matchMedia('(pointer: coarse)'),
+      TYPED = 'textarea, select, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=file])';
+    // as high as it is, at any size of text
+    new ResizeObserver(() => {
+      if (bar.offsetHeight) document.documentElement.style.setProperty('--bar-block', `${bar.offsetHeight}px`);
+    }).observe(bar);
+
+    /* A field has the keyboard and the phone has put its own on the screen: the bar goes, and comes back after. */
+    addEventListener('focusin', (e) => bar.toggleAttribute('data-away', touch.matches && e.target.matches(TYPED)));
+    // a moment, so that a press on a button below does not miss
+    addEventListener('focusout', () => setTimeout(() => {
+      if (!document.activeElement?.matches(TYPED)) bar.removeAttribute('data-away');
+    }, 100));
+    // only for an app that changes its page by itself
+    for (const a of bar.querySelectorAll('a')) a.addEventListener('click', () => {
+      for (const b of bar.querySelectorAll('[aria-current]')) b.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page');
+    });
+  </script>
+</body>
+</html>

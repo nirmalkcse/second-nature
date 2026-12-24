@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+  snippet: language
+  name: Language switch
+  group: web, app
+  words: language, language switch, language switcher, language picker, locale, translation, translate, multilingual, hreflang, flags, right to left, rtl, arabic
+  for: Each language by its own name, on the same page and not the front one, with an offer in the reader's language and never a redirect.
+  needs: A page for each language, and the head part on every one of them. Direction comes from dir on <html>, which the server writes.
+  keys: Links, so Tab and Enter. The offer comes after the switch and can be put away.
+  states: this page · another language · an offer, when the browser asks for a language there is · the offer put away · right to left
+  change: The list, in the same order everywhere. hreflang takes the language, and a region only when the pages differ by region.
+  wrong: Flags. A flag is a country, and most languages have several or none.
+  wrong: Sending people elsewhere by their address or their browser. They cannot get back, and neither can a search engine. Offer it, once.
+  see: references/internationalization.md
+  proof: focus .s-lang [lang=ar] ; press Enter ; is document.documentElement.dir === 'rtl' && document.documentElement.lang === 'ar' && $('.s-lang [aria-current]').lang === 'ar' && getComputedStyle($('main')).direction === 'rtl' ; focus .s-lang [lang=de] ; press Enter ; is document.documentElement.lang === 'de' && document.documentElement.dir === 'ltr' && /Saatgut/.test(text('main > p'))
+  proof: go ?lang=de ; is seen('.s-lang-offer') && $('.s-lang-offer').lang === 'en' ; focus .s-lang-offer button ; press Enter ; is !seen('.s-lang-offer') && at('.s-lang [aria-current]') ; reload ; wait 50 ; is !seen('.s-lang-offer') && document.documentElement.lang === 'de'
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Language switch</title>
+  <!-- @head -->
+  <!-- the same page in each language, on every one of them, itself included -->
+  <link rel="alternate" hreflang="en" href="?lang=en">
+  <link rel="alternate" hreflang="de" href="?lang=de">
+  <link rel="alternate" hreflang="ar" href="?lang=ar">
+  <link rel="alternate" hreflang="x-default" href="?lang=en">
+  <!-- @end -->
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+
+    /* @own */
+    .s-lang { margin-block-end: calc(var(--s-gap) * 1.5); }
+    .s-lang ul { display: flex; flex-wrap: wrap; gap: 0 calc(var(--s-gap) * 1.25); margin: 0; padding: 0; list-style: none; }
+    .s-lang a { display: inline-flex; align-items: center; min-block-size: var(--s-hit); color: var(--s-link); }
+    .s-lang [aria-current] { color: inherit; font-weight: 600; text-decoration: none; }
+    .s-lang-offer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-gap);
+      margin: calc(var(--s-gap) * 0.5) 0 0; padding-inline-start: var(--s-gap); border-radius: var(--s-corner); background: var(--s-tint);
+    }
+    .s-lang-offer[hidden] { display: none; }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- @html -->
+    <nav class="s-lang" aria-label="Language">
+      <ul>
+        <li><a href="?lang=en" hreflang="en" lang="en" aria-current="true">English</a></li>
+        <li><a href="?lang=de" hreflang="de" lang="de">Deutsch</a></li>
+        <li><a href="?lang=ar" hreflang="ar" lang="ar" dir="rtl">العربية</a></li>
+      </ul>
+      <p class="s-lang-offer" hidden><a></a> <button class="s-button" data-plain type="button"></button></p>
+    </nav>
+    <!-- @end -->
+    <h1 data-t="title">Hollow Lane Seed Library</h1>
+    <p data-t="text">Borrow a packet of seed in spring and bring back two in autumn.</p>
+    <script>
+      /* Only here: one file stands in for three pages. Your server writes lang, dir, the words and aria-current. */
+      const lang = new URLSearchParams(location.search).get('lang'), words = { de: ['Saatgutbücherei Hohlweg', 'Im Frühling ein Päckchen Saatgut leihen, im Herbst zwei zurückbringen.'], ar: ['مكتبة بذور هولو لين', 'استعر كيسًا من البذور في الربيع وأعد كيسين في الخريف.'] }[lang];
+      if (words) {
+        document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
+        document.querySelector('[data-t=title]').textContent = words[0]; document.querySelector('[data-t=text]').textContent = words[1];
+        document.querySelector('.s-lang [aria-current]').removeAttribute('aria-current'); document.querySelector(`.s-lang ul [lang=${lang}]`).setAttribute('aria-current', 'true');
+      }
+    </script>
+  </main>
+  <script type="module">
+    /* The offer is written in the language it offers, for the person who cannot read this page. */
+    const OFFER = { en: ['Read this page in English', 'No'], de: ['Diese Seite auf Deutsch lesen', 'Nein'], ar: ['اقرأ هذه الصفحة بالعربية', 'لا'] },
+      KEEP = 's-lang-no';
+    const nav = document.querySelector('.s-lang'), offer = nav.querySelector('.s-lang-offer'), links = [...nav.querySelectorAll('ul a')];
+
+    const base = (tag) => new Intl.Locale(tag).language, here = base(document.documentElement.lang), reads = navigator.languages.map(base);
+    // someone who reads this one too needs no offer
+    const best = reads.includes(here) ? null : links.find((a) => a.lang === reads.find((r) => links.some((x) => x.lang === r)));
+    let no = false; try { no = localStorage.getItem(KEEP) === '1'; } catch { /* storage is off: it may ask again */ }
+    if (best && !no) {
+      const [words, away] = OFFER[best.lang], a = offer.querySelector('a'), b = offer.querySelector('button'); offer.lang = best.lang;
+      offer.dir = best.dir || 'ltr'; a.href = best.href; a.hreflang = best.lang; a.textContent = words; b.textContent = away;
+      offer.hidden = false;
+      b.addEventListener('click', () => {
+        offer.hidden = true; nav.querySelector('[aria-current]').focus();
+        try { localStorage.setItem(KEEP, '1'); } catch { /* for this page only */ }
+      });
+    }
+    for (const a of links) a.addEventListener('click', () => { a.hash = location.hash; }); // the same place on the page
+  </script>
+</body>
+</html>

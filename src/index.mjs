@@ -43,6 +43,58 @@ export { measure as measurePage } from '../skills/second-nature/scripts/browser.
 export { distinct } from '../skills/second-nature/scripts/distinct.mjs';
 export { gate, settle } from '../skills/second-nature/scripts/gate.mjs';
 export { proof } from '../skills/second-nature/scripts/proof.mjs';
+
+/* ── the loop: start, look, fix, judge, measure ─────────────────────────── */
+import * as eyeScript from '../skills/second-nature/scripts/eye.mjs';
+import * as repairScript from '../skills/second-nature/scripts/repair.mjs';
+import * as packScript from '../skills/second-nature/scripts/pack.mjs';
+import * as judgeScript from '../skills/second-nature/scripts/judge.mjs';
+import * as measureScript from '../skills/second-nature/scripts/measure.mjs';
+import * as rightsScript from '../skills/second-nature/scripts/rights.mjs';
+import { start as startScript } from '../skills/second-nature/scripts/start.mjs';
+/** Where to begin with a request: the kind of work, the lane, the size, what is already decided and the card to work from. */
+export const start = (request, options) => { const { packs, ...answer } = startScript(request, options); return answer; };
+/** One card for each part of design and each kind of work. `dir` is the project whose own cards join in. */
+export const cards = Object.freeze({ get: packScript.card, list: packScript.list, text: packScript.text, faults: packScript.faults, blank: packScript.blank });
+/** Look at designs as if from across the room: what is seen first, what is wrong, and the one repair to make now. */
+export const look = (targets, options) => eyeScript.see([targets].flat(), options);
+/** The ladder of repairs: list, search in plain words, and the next move for a look. */
+export const repairs = Object.freeze({ list: repairScript.list, get: repairScript.rung, search: repairScript.search, next: repairScript.next });
+/** The Design Judgement Scale: levels, places with their width, blind folders and what the answers mean. */
+export const judgement = Object.freeze({ levels: judgeScript.LEVELS, faults: judgeScript.FAULTS, level: judgeScript.level, fit: judgeScript.fit, prepare: judgeScript.prepare, settle: judgeScript.settle, ballot: judgeScript.ballot });
+/** Did it work? Shares, differences, preferences and times with their widths, and how many people to ask. */
+export const measure = Object.freeze({ plan: measureScript.plan, share: measureScript.share, versus: measureScript.versus, prefer: measureScript.prefer, times: measureScript.times, sus: measureScript.sus, need: measureScript.need });
+/** Whose each font, picture and icon is: read from the files and from RIGHTS.md. */
+export const rights = Object.freeze({ scan: rightsScript.scan, font: rightsScript.fontFacts, picture: rightsScript.pictureFacts, svg: rightsScript.svgFacts, table: rightsScript.writeTable });
+/* ── work with rules of its own ─────────────────────────────────────────── */
+import * as brandScript from '../skills/second-nature/scripts/brand.mjs';
+import * as hostScript from '../skills/second-nature/scripts/host.mjs';
+import * as iconScript from '../skills/second-nature/scripts/icons.mjs';
+import * as mailScript from '../skills/second-nature/scripts/mail.mjs';
+import * as pdfScript from '../skills/second-nature/scripts/pdf.mjs';
+import { readPDF } from '../skills/second-nature/scripts/eye/pdf-read.mjs';
+import * as signScript from '../skills/second-nature/scripts/sign.mjs';
+import * as snippetScript from '../skills/second-nature/scripts/snippet.mjs';
+import * as systemScript from '../skills/second-nature/scripts/scripts.mjs';
+/** One brand file: read it, check it, build themes and a guide from it, and look for the old look elsewhere. */
+export const brand = Object.freeze({ load: brandScript.load, complete: brandScript.complete, check: brandScript.checkFile, outputs: brandScript.outputs, scan: brandScript.scan, theme: brandScript.customerTheme });
+/** PDF files: what is wrong with one for its use, mending what can be mended, and printing a page to one. */
+export const pdf = Object.freeze({ check: (file, options) => pdfScript.checkPDF(readPDF(file), options), mend: pdfScript.mendPDF, print: pdfScript.printPDF });
+/** Signs and banners: a spec from size, distance and speed, and the letters, resolution and seams that follow from it. */
+export const signs = Object.freeze({ spec: signScript.makeSpec, plan: signScript.plan });
+/** What goes wrong with an HTML e-mail in real inboxes. */
+export const mail = Object.freeze({ check: mailScript.judge, clients: mailScript.clients });
+/** Panels and windows inside other programs: the facts of each host, and a check in its sizes and themes. */
+export const hosts = Object.freeze({ list: () => hostScript.load().hosts, find: hostScript.find, check: hostScript.check });
+/** Icons: open sets by words, the picture people expect for an idea, a check that a folder is one family, and the files an app needs. */
+export const icons = Object.freeze({ sets: iconScript.findSets, ideas: iconScript.findIdeas, check: iconScript.checkAll, kit: iconScript.iconKit });
+/** Hard parts of pages and apps with every state worked out. */
+export const snippets = Object.freeze({ list: () => [...snippetScript.load().values()], find: (wish, options) => snippetScript.find(wish, options).fits, get: snippetScript.snippet, parts: snippetScript.parts });
+/** What a writing system needs from a page. */
+export const writingSystems = Object.freeze({ list: () => systemScript.load().systems, find: systemScript.find });
+/** Many designs, cheapest check first, nothing measured twice. */
+export { run as checkMany } from '../skills/second-nature/scripts/run.mjs';
+
 /** Films a page in an installed browser and says what stutters, never rests, or moves the way everything moves. */
 export { film } from '../skills/second-nature/scripts/film.mjs';
 /** Choosing how something moves: pieces, kinds of work, a dealt set, and a curve from what it should feel like. */

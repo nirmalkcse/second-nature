@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Book: The Well</title>
+<style>html { background: #060708; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } main { position: absolute; left: 50%; margin-left: -800px; width: 1600px; height: 800px; } canvas { position: absolute; inset: 0; }
+  p { position: absolute; margin: 0; width: 1600px; text-align: center; color: #fff; font-family: Centaur, "Palatino Linotype", serif; }   .t { top: 82px; font-size: 122px; line-height: 1; letter-spacing: -.02em; } .w { top: 32px; font-size: 42px; }</style>
+<body><main><canvas width="1600" height="800"></canvas><p class="t" data-stop="2">The Well</p><p class="w" data-stop="3">Ines Adair</p></main>
+<script type="module">
+  import { cylinder, ellipsoid, matte } from '../../skills/second-nature/assets/trace.js';
+  import { focalForDisc, picture } from './round.js';
+  // Standing at the bottom, looking up. Courses of cut stone, each shifted by half a block, all the way to the sky.
+  const TOP = 6, R = 1, stone = 'float a=atan(p.z,p.x)/6.2831853*18.,y=p.y/.30,row=floor(y);a+=.5*mod(row,2.)+.18*chance(vec3(row,1.,4.));vec2 c=vec2(fract(a),fract(y)),e=min(c,1.-c)*vec2(.35,.30);float id=chance(vec3(floor(mod(a,18.)),row,2.)),gap=min(e.x,e.y);';
+  picture({ objects: [
+      { name: 'wall', shape: cylinder(1.6, TOP).at(0, 0, 0).cut(cylinder(R, TOP + 2).at(0, -1, 0)), material: matte([.40, .38, .35], { rough: .8, bump: `${stone}return smoothstep(.0,.030,gap)*.030+.012*id+.010*fbm(p*9.)+.004*fbm(p*40.)`, paint: `${stone}m.base*=mix(.55,1.,smoothstep(1.,5.,p.y))*(.55+.75*id)*(.35+.65*smoothstep(.0,.02,gap))*(.75+.5*fbm(p*4.));m.base=mix(m.base,vec3(.10,.17,.05),smoothstep(.50,.72,fbm(p*2.3+7.))*smoothstep(1.,4.5,p.y)*.8);` }) },
+      // Somebody has heard something, and leans over the edge.
+      { name: 'head', shape: ellipsoid(.112, .13, .132).at(-.10, TOP + .30, .56).union(ellipsoid(.062, .06, .17).at(-.10, TOP + .30, .70), .05).union(ellipsoid(.30, .13, .17).at(-.10, TOP + .30, .93), .07), material: matte([.012, .011, .012]) },
+    ],
+    sun: { dir: [.30, 1, -.36], light: [120, 104, 84], size: 1.2 },
+    sky: { glsl: 'vec3 q=d/max(d.y,.05);float n=fbm(vec3(q.xz*5.2+vec2(3.1,1.4),1.7)),w=smoothstep(.50,.78,n);return mix(vec3(1.6,5.2,13.5),vec3(19.,19.5,20.),w)' },
+    camera: { from: [0, .0, 0], at: [0, TOP, 0], up: [0, 0, -1], focal: focalForDisc(R, TOP), fstop: 16, focus: 4, exposure: .125 } }, { samples: 900 });
+</script></body>
+</html>

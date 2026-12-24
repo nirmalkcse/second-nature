@@ -1,0 +1,55 @@
+{
+  "id": "spacing",
+  "name": "Spacing",
+  "kind": "element",
+  "group": "foundations",
+  "lane": "in",
+  "for": "Gaps that say what belongs together before a word is read, from one family of steps, down to the lines between.",
+  "words": ["spacing", "white space", "whitespace", "padding", "margin", "gap", "gutter", "line height", "line spacing", "leading", "vertical rhythm", "spacing scale", "divider", "hairline", "ruled line", "separator", "cramped", "too tight", "breathing room", "uneven gaps", "dashed line"],
+  "decide": [
+    { "ask": "What belongs together?", "pick": "Give the space around a group one and a half to two times the space inside it.", "why": "Nearness is read before headings, boxes or colour." },
+    { "ask": "What are the steps?", "pick": "4, 8, 12, 16, 24, 32, 48, 64, 96. Neighbours differ by a quarter or more.", "why": "A smaller difference looks like a slip." },
+    { "ask": "What separates two things?", "pick": "Space, then a change of tone, then a hairline, then a box. Use the first that works, and only that.", "why": "Every line is one more thing to look at." },
+    { "ask": "How tall is a line?", "pick": "1.4 to 1.6 to read, 1.05 to 1.25 for large headings, more as lines get longer.", "why": "Loose headings fall apart; tight paragraphs run together." },
+    { "ask": "How heavy are the rules?", "pick": "Two weights: a hairline, and one as thick as the letters’ stems.", "why": "In-between weights look like mistakes." }
+  ],
+  "do": [
+    { "run": "sn tokens --scale space", "gives": "the steps, as tokens" },
+    { "run": "sn improve src/ --only off-scale-spacing,tight-leading", "gives": "gaps that belong to no step" },
+    { "run": "sn page a5 --size 10 --leading 14 --css", "gives": "in print: margins and lines that agree" },
+    { "act": "Blur it until no word can be read. The groups must still be right." }
+  ],
+  "read": [
+    { "file": "references/layout.md", "for": "which gap goes where" },
+    { "file": "references/geometry.md", "for": "equal numbers look unequal" }
+  ],
+  "take": ["assets/tokens.css"],
+  "stops": [
+    { "fault": "A heading floats halfway between two blocks.", "seen": "the gap above must beat the gap below" },
+    { "fault": "Near misses: 14, 16 and 17 px side by side.", "seen": "sn improve" },
+    { "fault": "Every gap is the same, so nothing groups.", "seen": "blur it" },
+    { "fault": "Words are cut when people widen the spacing.", "seen": "line height 1.5, letters 0.12em, words 0.16em" }
+  ],
+  "misses": [
+    "A line of text carries empty space above and below: 24 px measured looks like more. Trim it (text-box) or allow for it.",
+    "Two rules close together make a third thing: the white band between them.",
+    "A rule starts where the text starts, and never sits under the last row.",
+    "Seen from afar, a line needs 0.6 mm of thickness for each metre. Hairlines vanish on a banner.",
+    "A label and its value pushed to opposite edges lose each other beyond about 25em.",
+    "For a dense view, tighten space and type together, never the area that can be pressed.",
+    "Dashes should start and end whole: stretch the gap until they do.",
+    "Arabic, Devanagari and Thai need 1.6 to 1.8, so a mixed page is set for them."
+  ],
+  "levels": {
+    "1": "Gaps are whatever was left over. Boxes and lines do the grouping, and headings float between blocks.",
+    "2": "All gaps come from one set of steps. The groups survive a blur, and each heading sits with what it heads.",
+    "3": "Most boxes and lines are gone and nothing was lost. The space inside text is allowed for, so columns share edges and baselines.",
+    "4": "With words and colours covered, the rhythm still tells you whose page it is."
+  },
+  "measures": [
+    { "what": "Grouping", "how": "Blur a print until it cannot be read; ask 5 people to circle what belongs together.", "good": "Five sets of the same circles.", "grade": "convention" },
+    { "what": "Stray values", "how": "sn improve on the whole project.", "good": "None off the steps, but for those with a reason beside them.", "grade": "convention" },
+    { "what": "Room to grow", "how": "Set the four WCAG text-spacing values on every page.", "good": "Nothing cut, nothing on top of anything.", "grade": "convention" }
+  ],
+  "with": ["layout", "type", "components", "surface"]
+}

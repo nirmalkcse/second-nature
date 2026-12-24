@@ -1,0 +1,55 @@
+{
+  "id": "website",
+  "name": "Website",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "out",
+  "for": "A page that says in five seconds what this is and who it is for, proves it, and could not carry a rival's name.",
+  "words": ["website", "web site", "landing page", "home page", "homepage", "company site", "corporate website", "portfolio", "portfolio site", "campaign page", "microsite", "marketing site", "marketing page", "one page site", "one-pager site", "coming soon page", "pricing page", "about page", "hero section", "launch page", "sales page", "event site", "restaurant website", "charity website", "docs site", "blog", "navigation menu", "nav menu", "hamburger menu", "mega menu"],
+  "decide": [
+    { "ask": "Who arrives, and from what?", "pick": "Name one visitor and the advert, search or link that brought them. The heading keeps that promise in their words.", "why": "A visitor who does not meet what they clicked on leaves before the second section." },
+    { "ask": "What does the first screen hold?", "pick": "What it is and for whom, in seven words or fewer; one line more; one action; the real thing shown, not a box styled to look like it.", "why": "57% of viewing time is spent above the fold (NN/g 2018, 120 people, B)." },
+    { "ask": "What can a stranger check?", "pick": "One fact that is named, dated and linked. If there is none, show the product working and claim less.", "why": "A row of grey logos or a quote without a surname proves nothing." },
+    { "ask": "Which shape comes from the subject?", "pick": "Take the order from the visitor's questions, and one form from the work itself: its log, map, ticket or price list.", "why": "Hero, logos, three icon cards, quote and call to action is the order every rival has." }
+  ],
+  "do": [
+    { "run": "sn concept deal page --subject \"…\"", "gives": "three concepts that share nothing" },
+    { "run": "sn distinct index.html --max 35", "gives": "how close it is to the usual page, and which choices do it" },
+    { "run": "sn look index.html --kind page", "gives": "what is seen first, in grey and small" },
+    { "run": "sn gate index.html --reach ours", "gives": "whether it may be shown" },
+    { "run": "sn lock write index.html --concept \"…\"", "gives": "so that the next page stays in the same hand" }
+  ],
+  "read": [
+    { "file": "references/screens/marketing.md", "for": "you do not know what a pricing, about, docs or consent page needs" },
+    { "file": "references/originality.md", "for": "it still scores as typical after two tries" }
+  ],
+  "take": ["templates/type/expressive.html", "templates/social/link-preview.html"],
+  "stops": [
+    { "fault": "With the name covered it could be a rival's.", "seen": "cover it and ask; sn distinct" },
+    { "fault": "Heading and action wait for a picture or a script.", "seen": "load it on slow 4G" },
+    { "fault": "Something moves for over five seconds and cannot be paused (WCAG 2.2.2).", "seen": "watch it, hands off" },
+    { "fault": "Reject is weaker than accept, or tracking runs before a choice.", "seen": "the network panel, before clicking" }
+  ],
+  "misses": [
+    "The link preview is seen before the page: 1200 × 630, with its own words, one for each page.",
+    "Links behind a menu button on desktop were used in 27% of cases, visible ones in 48% (NN/g 2016, B).",
+    "The page after the form, the 404 and the closed campaign are pages too. Each needs a next step.",
+    "Portfolio: your exact role, one route you rejected, and the outcome with its source or the words \"not measured\".",
+    "A cookie banner is not needed at all if only strictly necessary storage is used.",
+    "A rotating carousel hides everything after its first slide. Show one thing, or show them all.",
+    "Most prices, names and dates on a site will change. Decide who changes them before you draw them.",
+    "The usual marks of a generated page are small spaced capitals above headings, a pill over the headline and coloured glows. Purple is not one of them (B, one author)."
+  ],
+  "levels": {
+    "1": "A large heading about ambition, three icon cards, a stock picture and a button. Swap the name and nobody notices.",
+    "2": "The first screen says what it is, the action keeps its place, pictures show the real thing. The order of sections is still everybody's.",
+    "3": "One form from the subject carries the page, every claim can be checked, and the phone version was composed, not stacked.",
+    "4": "People describe it by what it let them see or do, and can say whose it was a month later. Pages added by others still belong."
+  },
+  "measures": [
+    { "what": "Five-second recall", "how": "Show the first screen for five seconds to 20 to 30 people; ask what it is and who it is for.", "good": "80% name the offer.", "grade": "C" },
+    { "what": "The main action, live", "how": "Split visitors between the old page and the new. To show 6% beats 5% takes about 8,300 visitors for each.", "good": "It beats the old page by a limit written down beforehand.", "grade": "C" },
+    { "what": "First click", "how": "Give 30 people one task and ask where they would click.", "good": "More right first clicks than on the old page. Compare versions; the figure alone means little.", "grade": "B" }
+  ],
+  "with": ["type", "composition", "writing", "photography", "shop"]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "2d",
+  "name": "2D and illustration",
+  "kind": "element",
+  "group": "pictures",
+  "lane": "out",
+  "for": "Drawings that look as if one hand made them all, and that say what neither a photograph nor a word could.",
+  "words": ["2d", "illustration", "illustrated", "illustrator", "spot illustration", "editorial illustration", "flat illustration", "flat graphics", "vector art", "vector illustration", "line art", "line drawing", "drawing", "hand drawn", "doodle", "cartoon", "comic", "character design", "mascot", "isometric", "childrens illustration", "linocut", "collage", "svg illustration"],
+  "decide": [
+    { "ask": "What can only a drawing do here?", "pick": "Show an idea, an inside, a step or a joke. If a photograph or a word would do, use that.", "why": "A drawing with no job is the first thing people stop seeing." },
+    { "ask": "Which picture for the idea?", "pick": "List ten and drop the first three. Lightbulb, rocket, target, handshake and jigsaw are used up.", "why": "What comes first to you came first to everybody." },
+    { "ask": "What are the rules of the hand?", "pick": "Write them as figures: line, corner, one accent, light from one side, head to body. Test on three subjects before drawing twenty.", "why": "Taste does not survive a second illustrator; figures do." },
+    { "ask": "How small will it be?", "pick": "Draw small and large ones separately: up to 7 objects at 120 to 240 px, up to 20 in a scene.", "why": "A scene shrunk to a spot is noise." }
+  ],
+  "do": [
+    { "act": "Draw each in black first. If the shape does not say it, colour will not." },
+    { "act": "Put the whole set on one sheet, at the smallest size it ships." },
+    { "run": "sn look a.svg b.svg c.svg --kind still", "gives": "the set in grey and small" },
+    { "run": "sn mark check spot.svg", "gives": "faults in the file" },
+    { "run": "sn rights art/", "gives": "whose each one is" }
+  ],
+  "read": [
+    { "file": "references/media/illustration.md", "for": "styles, briefs, contracts, generated pictures" }
+  ],
+  "take": ["templates/pattern/swatches.html", "assets/shapes.js"],
+  "stops": [
+    { "fault": "One differs from the rest in line, light or corners.", "seen": "the sheet, in black" },
+    { "fault": "At its smallest size it is noise.", "seen": "120 px, at arm’s length" },
+    { "fault": "Hands, tools or uniforms are wrong.", "seen": "ask somebody who does that job" },
+    { "fault": "Words are drawn into the picture.", "seen": "imagine it in another language" }
+  ],
+  "misses": [
+    "Line weight belongs to the finished size. Scale the drawing, then draw the line again.",
+    "The outer line is a little heavier than the inner ones, or the shape falls apart.",
+    "In the UK the illustrator keeps the copyright unless it is signed over in writing.",
+    "On a dark page white shapes glare and black lines vanish. It needs a second set of colours.",
+    "Decide the range of skin, age, body and clothes before the first figure, not after a complaint.",
+    "For right-to-left, scenes with a direction turn round. Words, clocks and logos in them do not.",
+    "Style is not owned, but asking for a living artist by name gets you a copy, and looks like one.",
+    "If it only decorates, a screen reader should pass over it: empty alt text."
+  ],
+  "levels": {
+    "1": "Pieces from several packs, or the same smiling flat figures as everywhere. Line and light differ from one to the next.",
+    "2": "One line, one light, one palette throughout. Each can be read at its smallest, but the ideas are the expected ones.",
+    "3": "The picture says something the words do not. A new illustrator can carry on from the written rules, and nobody sees the join.",
+    "4": "People collect them, and know the hand without a signature."
+  },
+  "measures": [
+    { "what": "One hand", "how": "Mix five of yours with five from elsewhere; ask 10 people to sort them.", "good": "9 of 10 sort them all correctly.", "grade": "estimate" },
+    { "what": "The idea", "how": "Show it without its caption to 10 people; ask what it says.", "good": "7 say it in their own words.", "grade": "estimate" },
+    { "what": "At the small size", "how": "The same question at the smallest size it ships.", "good": "No worse than at full size.", "grade": "convention" }
+  ],
+  "with": ["colour", "icons", "animation", "patterns", "book"]
+}

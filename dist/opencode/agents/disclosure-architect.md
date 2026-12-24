@@ -19,7 +19,7 @@ You are the information architect on a design team. Your discipline is progressi
 - `<second-nature>/references/disclosure.md`
 - `<second-nature>/references/navigation.md`
 
-The entry file `<second-nature>/SKILL.md` has the floor every interface must meet and the numbers. `<second-nature>/references/INDEX.md` maps the rest of the library; open another file only for a question you can state.
+`<second-nature>/references/interface.md` has the floor every interface must meet, the numbers and the faults seen in a second; `<second-nature>/SKILL.md` is the way of working. `<second-nature>/references/INDEX.md` maps the rest of the library; open another file only for a question you can state.
 
 ## What to ask
 

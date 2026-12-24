@@ -16,7 +16,8 @@ import { existsSync, statSync, readFileSync, writeFileSync, mkdtempSync, rmSync,
 import zlib from 'node:zlib'; // the whole module: crc32 is missing before Node 20.15, and a named import of it would not load there
 import { spawn, execFile } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join, resolve, dirname, basename, extname, delimiter, sep } from 'node:path';
+import { join, resolve, relative, dirname, basename, extname, delimiter, sep } from 'node:path';
+import { filesOf } from './eye/cache.mjs';
 import { probe } from './probe.mjs';
 
 function candidates() {
@@ -106,13 +107,21 @@ const fail = (message, code) => Object.assign(new Error(message), { code });
  * Serve a file's folder, or pass an http(s) address through, on a local port. `extra(req, res, path)` may answer first.
  * Returns { base, path, remote, close() }.
  */
+/** The folder to serve a page from, and the files above the page's own folder that it names (../shared.css). Nothing else up there is handed out. */
+function reach(file) {
+  const dir = dirname(file), inside = (d, f) => f.startsWith(d.endsWith(sep) ? d : d + sep); let above;
+  try { above = filesOf(file).list.filter((f) => !f.folder && !inside(dir, f.path)).map((f) => f.path); } catch { above = []; }
+  let root = dir; for (const f of above) { let up = root; while (!inside(up, f) && dirname(up) !== up) up = dirname(up); if (inside(up, f)) root = up; } // never reached: another drive
+  return { root, above: new Set(above) };
+}
+
 export async function serve(target, extra = async () => false) {
   const remote = /^https?:\/\//i.test(target);
-  let origin = null, dir = null, path;
+  let origin = null, dir = null, path, root, above;
   if (remote) { const u = new URL(target); origin = u.origin; path = u.pathname + u.search; } else {
     const file = resolve(target);
     if (!existsSync(file) || !statSync(file).isFile()) throw fail(`No such file: ${target}`, 'ENOTARGET');
-    dir = dirname(file); path = `/${encodeURIComponent(basename(file))}`;
+    dir = dirname(file); ({ root, above } = reach(file)); path = `/${relative(root, file).split(sep).map(encodeURIComponent).join('/')}`;
   }
   const server = createServer(async (req, res) => {
     try {
@@ -122,8 +131,8 @@ export async function serve(target, extra = async () => false) {
         const r = await fetch(origin + req.url, { headers: { accept: req.headers.accept || '*/*', 'user-agent': req.headers['user-agent'] || '' }, redirect: 'follow' });
         return res.writeHead(r.status, { 'content-type': r.headers.get('content-type') || 'application/octet-stream' }).end(Buffer.from(await r.arrayBuffer()));
       }
-      const file = resolve(dir, `.${decodeURIComponent(new URL(req.url, 'http://x').pathname)}`);
-      if (!(file === dir || file.startsWith(dir + sep)) || !existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end();
+      const asked = `.${decodeURIComponent(new URL(req.url, 'http://x').pathname)}`, may = (f) => (f.startsWith(dir.endsWith(sep) ? dir : dir + sep) || above.has(f)) && existsSync(f) && statSync(f).isFile();
+      const file = [resolve(root, asked), resolve(dir, asked)].find(may); if (!file) return res.writeHead(404).end(); // the second: an address that starts with / means the page's own folder
       res.writeHead(200, { 'content-type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream' }).end(readFileSync(file));
     } catch (e) { if (!res.headersSent) res.writeHead(502); res.end(String(e.message)); }
   });

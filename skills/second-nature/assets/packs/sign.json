@@ -1,0 +1,56 @@
+{
+  "id": "sign",
+  "name": "Signs and wayfinding",
+  "kind": "medium",
+  "group": "place",
+  "lane": "out",
+  "for": "Words fixed to a building, found and believed by people who are driving past, lost, in a hurry or reading by touch.",
+  "words": ["sign", "signage", "signboard", "sign board", "shop board", "shop sign", "store sign", "shopfront sign", "storefront sign", "name board", "fascia", "fascia sign", "wayfinding", "way finding", "directional sign", "door sign", "room sign", "office signs", "hospital signage", "exhibition panel", "exhibition design", "museum label", "interpretation panel", "multilingual sign", "bilingual sign", "monument sign", "pylon sign", "neon sign", "floor map", "you are here map", "braille sign", "parking sign"],
+  "decide": [
+    { "ask": "Which choice does it serve, and where is that made?", "pick": "Walk the route with a stranger. One sign before each choice, one after it to confirm.", "why": "Signs put where there is a free wall are found by people who are already lost." },
+    { "ask": "Which languages, in what order and size?", "pick": "Look up the local rule first, then find the shortest lawful name. Tamil Nadu: Tamil, English, others at 5 : 3 : 2 (reported).", "why": "The law sets the proportions before the designer does." },
+    { "ask": "How tall are the letters?", "pick": "Flat beside a road: 16.7 mm × (lanes × 3.05 + metres set back). Two lanes, 3 m back: 152 mm capitals (B).", "why": "The rule for facing signs gives 51 mm for the same shop." },
+    { "ask": "What is the place called?", "pick": "One name each, the same on the wall, the map, the letter and the lips of the people at the desk.", "why": "Two names for one place is the commonest reason people get lost (convention)." }
+  ],
+  "do": [
+    { "run": "sn sign plan --size 12x4ft --side on --lanes 2 --setback 3m --scripts tamil,english", "gives": "letters for each" },
+    { "run": "sn concept deal signage --subject \"…\"", "gives": "three that share nothing" },
+    { "run": "sn palettes for wayfinding", "gives": "zones people can name" },
+    { "run": "sn sign check board.html --size 12x4ft --side on --distance 9m", "gives": "too small, too faint, too near" },
+    { "act": "Tape a paper one up at full size. Look again at dusk, and from a seated height." }
+  ],
+  "read": [
+    { "file": "references/media/large-format.md", "for": "letter sizes from the side, two scripts, city rules" },
+    { "file": "references/media/environmental.md", "for": "tactile signs, sign families, exhibition words" },
+    { "file": "references/internationalization.md", "for": "a second script looks weaker than the first" }
+  ],
+  "take": ["templates/sign/board-multilingual.html"],
+  "stops": [
+    { "fault": "A script is broken: spaced Arabic, wrong joins, false bold.", "seen": "a person who reads it, not software" },
+    { "fault": "A destination is named once, then vanishes before it is reached.", "seen": "walk it with the plans" },
+    { "fault": "A safety sign was restyled to match.", "seen": "compare with ISO 7010" },
+    { "fault": "Lettering and wall are close in lightness.", "seen": "70% apart in light reflectance (Smithsonian)" }
+  ],
+  "misses": [
+    "Equal points are not equal sizes. Beside Latin, Tamil needs about 1.2 times, Arabic 1.2 to 1.4 (computed; finish by eye).",
+    "Tactile room signs hang on the latch side of the door, letters 48 to 60 in from the floor (ADA).",
+    "A map on a wall is turned the way the reader faces. North at the top is for paper.",
+    "An old sign is worse than none. Say who changes it, and make that part cheap.",
+    "Five to seven destinations on one sign, grouped by direction (convention).",
+    "Museum words: 50 to 60 for an object, 130 to 150 for a section (V&A).",
+    "Tamil names ran about 1.7 times as long as English ones (six phrases, small sample).",
+    "Gloss opposite a window is a mirror for half the day."
+  ],
+  "levels": {
+    "1": "The logo enlarged on a panel. Second language small and thin, arrow in the middle, letters sized on a laptop.",
+    "2": "Letters suit the distance, languages follow the rule, one arrow and one grid. Signs stand where there was space.",
+    "3": "Each sign stands before a choice, every script has its own proper weight, and material and light belong to the building.",
+    "4": "Nobody asks the way, and the signs are what visitors photograph. When a department moves, one part is changed."
+  },
+  "measures": [
+    { "what": "Arrival", "how": "10 strangers in two rounds, given only a destination. Count stops, wrong turns and questions.", "good": "Eight arrive without asking. Ten people find faults; they prove nothing about the rate.", "grade": "convention" },
+    { "what": "Symbols", "how": "Show each in place to 50 people: \"What does it mean?\"", "good": "67% right (ISO 3864) or 85% (ANSI), and almost nobody reads the opposite.", "grade": "convention" },
+    { "what": "Read from the street", "how": "20 to 30 people at true distance and slant, 3 to 5 seconds.", "good": "80% give the name and the trade.", "grade": "C" }
+  ],
+  "with": ["banner", "type", "icons", "colour", "access"]
+}

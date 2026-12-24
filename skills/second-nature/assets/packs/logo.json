@@ -1,0 +1,54 @@
+{
+  "id": "logo",
+  "name": "Logo",
+  "kind": "element",
+  "group": "identity",
+  "lane": "out",
+  "for": "A mark somebody can draw from memory a week later, that a stamp, a stitch and a 16 px tab can all carry.",
+  "words": ["logo", "wordmark", "word mark", "lettermark", "monogram", "brand mark", "emblem", "crest", "symbol for", "logotype", "redraw the mark"],
+  "decide": [
+    { "ask": "What must it survive?", "pick": "List every condition in the brief (smallest size, one colour, stitch, stencil, a second script). Each one applies to every file.", "why": "Most rejected marks fail a condition that was written down on the first day." },
+    { "ask": "What happens here and nowhere else?", "pick": "Ten one-sentence ideas from the client's own work; keep the one where two facts become one shape.", "why": "A shape taken from the trade in general belongs to every rival." },
+    { "ask": "Name, letter or picture?", "pick": "The name alone, unless it is long or must live in a square. Then a letter or picture beside it.", "why": "A new organisation has to teach its name first; a picture alone asks people to learn two things." },
+    { "ask": "What can go?", "pick": "Draw in black. Take away one part at a time until the idea breaks, then put the last one back.", "why": "What is left is what people can redraw." }
+  ],
+  "do": [
+    { "run": "sn logo usual", "gives": "shapes that belong to nobody: avoid these" },
+    { "run": "sn logo deal <field> --name \"…\" --subject \"fact, fact, fact\"", "gives": "five starts that differ in kind" },
+    { "run": "sn logo draw mark.mjs --out mark.svg", "gives": "at least three, in black" },
+    { "run": "sn logo test a.svg b.svg c.svg --rivals rivals/", "gives": "16 px, one colour, likeness, balance" },
+    { "run": "sn logo sheet a.svg b.svg c.svg --word \"…\" --out sheet.html", "gives": "all of them, same conditions: choose here" },
+    { "run": "sn logo kit mark.svg name.svg --title \"…\" --out logo/", "gives": "every file, only for the one chosen" }
+  ],
+  "read": [
+    { "file": "references/logo/ideas.md", "for": "every idea so far could belong to a rival" },
+    { "file": "references/logo/drawing.md", "for": "it looks lumpy, thin or uneven" },
+    { "file": "references/logo/lettering.md", "for": "the name carries the mark" }
+  ],
+  "take": ["templates/logo/brief.md", "templates/logo/presentation.html"],
+  "stops": [
+    { "fault": "At 16 px, or in one colour, it is no longer the same thing.", "seen": "sn logo test" },
+    { "fault": "It needs its colour, a gradient or a caption to be understood.", "seen": "print it in black and show a stranger" },
+    { "fault": "It could stand on a rival's van.", "seen": "--rivals, then a trade mark search by a person" }
+  ],
+  "misses": [
+    "A second drawing for small sizes: fewer parts, wider gaps.",
+    "The reversed version. White on dark looks heavier, so its strokes need thinning.",
+    "The name in the other scripts it will be read in, drawn to match rather than typed.",
+    "Who owns it: the font licence for the lettering, and a transfer in writing.",
+    "How it looks beside other logos, at equal area rather than equal height.",
+    "Embroidery and engraving close any gap under about 1 mm."
+  ],
+  "levels": {
+    "1": "A borrowed picture beside the name in a default face. It needs colour to work, and blurs at 32 px.",
+    "2": "One clean shape that holds at 16 px and in black. Spacing is even, but the idea would suit other firms in the trade.",
+    "3": "Two facts about this client in one shape. Curves and gaps were corrected by eye, and there is a small drawing and a reversed one.",
+    "4": "People redraw it from memory after one look. Its rule reaches lettering, pattern and motion without the mark being repeated."
+  },
+  "measures": [
+    { "what": "Memory", "how": "Show it for five seconds among others; ask 20 people to pick it out ten minutes later (sn logo recall).", "good": "Clearly above the rivals shown beside it, with the interval given.", "grade": "C" },
+    { "what": "Drawing from memory", "how": "Ask 10 people to sketch it the next day.", "good": "Seven keep the one part that carries the idea.", "grade": "convention" },
+    { "what": "Smallest working size", "how": "Shrink until two of five people name it wrongly.", "good": "16 px on a screen, 8 mm in print.", "grade": "convention" }
+  ],
+  "with": ["favicon", "colour", "type", "rebrand"]
+}

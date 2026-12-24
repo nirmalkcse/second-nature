@@ -1,0 +1,20 @@
+/* The site as it was in 2016. #northway-blue lives in the header, the links and every button. */
+:root { --blue: #1b4f9c; --light: #4a90c4; --grey: #f4f6f8 }
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.55 "Trebuchet MS", Tahoma, sans-serif; color: #333333; background: #ffffff }
+a { color: var(--blue) }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px }
+header { border-bottom: 4px solid var(--light) }
+header .wrap { display: flex; align-items: center; justify-content: space-between; height: 104px }
+header img { height: 52px; display: block }
+nav a { margin-left: 26px; text-decoration: none; font-weight: bold }
+.hero { background: linear-gradient(#1b4f9c, #4a90c4); color: #ffffff; padding: 72px 0 }
+.hero h1 { font-size: 42px; line-height: 1.15; margin: 0 0 12px; max-width: 620px; font-weight: normal }
+.hero p { max-width: 520px; margin: 0 0 28px; font-size: 18px }
+.button { display: inline-block; background: #ffffff; color: #1b4f9c; border-radius: 24px; padding: 12px 28px; font-weight: bold; text-decoration: none }
+.routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 48px 0 }
+.routes div { background: var(--grey); border-radius: 8px; padding: 22px 24px; border-top: 3px solid #1b4f9c }
+.routes h2 { font-size: 20px; margin: 0 0 6px; color: #1b4f9c }
+.routes p { margin: 0 }
+footer { background: #16407f; color: #ffffff; padding: 30px 0; font-size: 14px }
+footer a { color: #ffffff }

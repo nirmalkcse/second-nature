@@ -1,0 +1,55 @@
+{
+  "id": "charts",
+  "name": "Charts and tables",
+  "kind": "element",
+  "group": "words and data",
+  "lane": "in",
+  "for": "A figure that answers one question at a glance, and stands up to a hostile reader who has the numbers.",
+  "words": ["chart", "graph", "bar chart", "line chart", "pie chart", "donut chart", "area chart", "scatter plot", "histogram", "sparkline", "heatmap", "heat map", "choropleth", "data visualisation", "data visualization", "data viz", "dataviz", "infographic", "statistics", "table of figures", "table of numbers", "financial table", "legend", "axis labels", "survey results"],
+  "decide": [
+    { "ask": "What should they say after looking?", "pick": "Write that sentence. It becomes the title. If they need exact values, make a table.", "why": "A title that names the topic leaves the work to the reader." },
+    { "ask": "Which form?", "pick": "Compare: sorted bars. Over time: a line. Spread: a histogram, not an average. Share: one stacked bar, or a pie of two to four slices.", "why": "People judge position and length far better than angle and area." },
+    { "ask": "Where does the scale begin?", "pick": "Bars at zero, always. A line may start elsewhere if the axis says so. Never two scales in one chart.", "why": "A cut bar turns 5% into what looks like half." },
+    { "ask": "Where are the names?", "pick": "On the lines and bars, not in a key. Label the last value, the extremes, and what the title mentions.", "why": "A key sends the eye to and fro for every line." },
+    { "ask": "What gets colour?", "pick": "All grey, then one colour for the thing in the title.", "why": "Colour works as a pointer only while it is rare." }
+  ],
+  "do": [
+    { "run": "sn palettes chart --count 5", "gives": "series that differ in lightness too, and how close they come" },
+    { "run": "sn look chart.html --kind slide", "gives": "what is read first" },
+    { "run": "sn review --medium data", "gives": "the list to hold it against" },
+    { "act": "Print it in grey, cover the key, and ask someone what it says." }
+  ],
+  "read": [
+    { "file": "references/dataviz.md", "for": "which form, small screens, libraries" },
+    { "file": "references/components/data.md", "for": "a table that sorts, scrolls or is edited" }
+  ],
+  "take": ["templates/pdf/long-report.html"],
+  "stops": [
+    { "fault": "A bar chart does not start at zero.", "seen": "read the axis" },
+    { "fault": "Missing data is drawn as zero, or a line runs across the gap.", "seen": "compare with the raw numbers" },
+    { "fault": "Only colour tells the series apart.", "seen": "print it in grey" },
+    { "fault": "No unit, no date or no source.", "seen": "send it to someone without the page round it" }
+  ],
+  "misses": [
+    "A map of counts shows where people live. Map rates.",
+    "Symbols sized by value grow in area, not in width, or twice looks like four times.",
+    "On a phone draw it again: fewer ticks, squarer, names on the lines. Do not shrink it.",
+    "A thin exact line claims exactness. Show the range when the numbers are estimates.",
+    "A number alone says nothing. Put the target or the last period beside it.",
+    "Tables: numbers to the right, one count of decimals in a column, the unit in the heading.",
+    "Whatever the title claims can be seen without hovering, and heard in the text beside it.",
+    "Live figures never change places while somebody is reading them."
+  ],
+  "levels": {
+    "1": "The program’s usual colours, a key at the side, a grid line on every tick. The title names the topic.",
+    "2": "The right form, honest scales, names on the lines. The title says what was found.",
+    "3": "One look gives the point and a second gives the detail. It holds in grey, on a phone, and read out.",
+    "4": "It is copied into other people’s slides unaltered, and a critic with the data finds nothing to correct."
+  },
+  "measures": [
+    { "what": "The point", "how": "Show it for ten seconds to 10 people; ask what it says.", "good": "8 give the title’s finding in their own words.", "grade": "estimate" },
+    { "what": "Reading a value", "how": "Ask 5 people for three values from it.", "good": "Each within half a tick.", "grade": "convention" },
+    { "what": "A hostile reader", "how": "Give the chart and its data to someone who would like it to be wrong.", "good": "Nothing misleading found.", "grade": "convention" }
+  ],
+  "with": ["colour", "saas", "deck", "writing", "access"]
+}

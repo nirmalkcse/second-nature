@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roll-up 850 × 2000 mm · Kestle (sample)</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the colours, the face.
+     Kestle, an island ferry line, is invented: replace all of it.
+
+     The idea is THE WATERLINE. The stand is a hull seen from the quay: the message stands in
+     the water at chest height, and what is below it carries only the draught marks of a ship.
+     People and tables hide that part, so it holds no words anybody needs. Yellow is a sailing
+     and nothing else: a printed stand cannot know the next one, so it names the first boat.
+
+     Every number in the drawing is a real millimetre on the finished stand.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const TEXT = {
+  name: 'Kestle',                          // drawn from MARK below; leave MARK null to set it in the face
+  what: ['Ferries to the', 'three islands'],
+  headline: ['The', 'tide', 'decides'],    // one word on each line; the last one stands in the water
+  promise: 'We tell you early.',
+  sailing: ['05:50', 'first boat'],        // the yellow plate; null leaves it out
+  proof: ['Sailings in doubt', 'named by 05:30.'],  // read from two metres; [] leaves it out
+};
+const HULL = {
+  water: 748,     // top of the white stripe: eyes are at about 400 from the top, a table edge at about 1250
+  stripe: 16,     // the stripe; the letters are cut above it and go on below it
+  under: 0.41,    // how much of the last line is under water: here the bar of the E ends on the line
+  bend: 0.08,     // how far the water moves it sideways, as a share of the letter height
+  side: 60,       // clear space left and right
+  marks: [6, 5, 4, 3, 2],  // the draught marks; [] leaves them out
+};
+</script>
+<style>
+:root {
+  --topsides: #b9e4d5;     /* pale sea green: the side of the hull, and lettering under water */
+  --stripe: #ffffff;       /* the stripe at the waterline, and words on the red */
+  --oxide: #943320;        /* red oxide: below the waterline and nowhere else */
+  --ink: #082542;          /* navy: all words above the water */
+  --buoy: #f6c919;         /* one thing on a surface: a sailing */
+  --mark: #b9674f;         /* draught marks: part of the hull, not of the message */
+  --face: "Barlow Condensed", Bahnschrift, "DIN Alternate", "Franklin Gothic Medium Cond", "Arial Narrow", sans-serif;
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════
+  CHECK IT, then look at it from where people stand:
+    node sign.mjs check rollup.html --size 850x2000mm --distance 8m --near 2m --finish rollup
+    node sign.mjs see   rollup.html --size 850x2000mm --distance 8m
+
+  SEND IT. Print to PDF from Chrome or Edge: margins "None", background graphics on.
+  The page is 860 × 2010 mm: full size with 5 mm of bleed all round. Every maker has a
+  template of their own, and theirs wins: ask how much the base takes (here 150 mm) and
+  whether they print on film that lies flat, because vinyl curls at the edges.
+  The PDF is RGB with the face embedded: outline the type and convert to their profile.
+
+  Press G, or add ?guides, for the base, the top rail and the line to keep words above.
+     ════════════════════════════════════════════════════════════════════ -->
+<style>
+@page { size: 860mm 2010mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 14px; background: #e7eaea; font: 13px/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #3c4648; }
+#art { position: relative; height: min(90vh, calc(94vw * 2000 / 850)); aspect-ratio: 850 / 2000; overflow: hidden; }
+#art svg { position: absolute; left: calc(-100% * 5 / 850); top: calc(-100% * 5 / 2000); width: calc(100% * 860 / 850); height: calc(100% * 2010 / 2000); }
+.note { margin: 0; }
+text { font-family: var(--face); font-stretch: condensed; font-weight: 700; }
+.guides { display: none; }
+[data-guides] .guides { display: block; }
+@media print {
+  body { display: block; background: none; }
+  #art { width: 860mm; height: 2010mm; aspect-ratio: auto; }
+  #art svg { inset: 0; width: 100%; height: 100%; }
+  .note, .guides { display: none !important; }
+}
+</style>
+<!-- The drawn parts: the mark, the letters of the headline, the figures. Outlines 1000 high, stems 236 wide.
+     For another brand paste its own mark here. A headline that needs a letter not drawn below is set in --face instead. -->
+<script>
+const MARK = { width: 3445, d: 'M0 590L0 0L236 0L236 384L356 0L606 0L436 478L475 590ZM674 590L674 0L1130 0L1130 192L910 192L910 404L1094 404L1094 590L1094 590ZM1394.6 590L1325 548C1240 496 1200 420 1200 288L1200 258C1200 86 1295 -14 1472.5 -14C1650 -14 1745 86 1745 258L1745 335L1513 335L1513 258C1513 200 1501 172 1472.5 172C1444 172 1432 200 1432 258C1432 322 1456 352 1514 388L1620 452C1674.5 485.3 1710.5 528.5 1729.3 590ZM1944 590L1944 198L1797 198L1797 0L2327 0L2327 198L2180 198L2180 590ZM2399 590L2399 0L2635 0L2635 590ZM2903 590L2903 0L3359 0L3359 192L3139 192L3139 404L3323 404L3323 590L3323 590ZM555 590L698 1000L442 1000L351 740L316 838L316 1000L80 1000L80 590ZM1174 590L990 590L990 808L1216 808L1216 1000L754 1000L754 590ZM1809.3 590C1819.8 624.4 1825 664.6 1825 712L1825 742C1825 914 1730 1014 1552.5 1014C1375 1014 1280 914 1280 742L1280 665L1512 665L1512 742C1512 800 1524 828 1552.5 828C1581 828 1593 800 1593 742C1593 678 1569 648 1511 612L1474.6 590ZM2260 590L2260 1000L2024 1000L2024 590ZM2715 590L2715 802L2925 802L2925 1000L2479 1000L2479 590ZM3403 590L3219 590L3219 808L3445 808L3445 1000L2983 1000L2983 590Z' };
+const LETTERS = {
+  T: [530, 'M0 0L530 0L530 198L383 198L383 1000L147 1000L147 198L0 198Z'],
+  H: [572, 'M0 0L236 0L236 404L336 404L336 0L572 0L572 1000L336 1000L336 590L236 590L236 1000L0 1000Z'],
+  E: [462, 'M0 0L456 0L456 192L236 192L236 404L420 404L420 590L236 590L236 808L462 808L462 1000L0 1000Z'],
+  I: [236, 'M0 0L236 0L236 1000L0 1000Z'],
+  D: [549, 'M0 0L262 0C450 0 549 90 549 262L549 738C549 910 450 1000 262 1000L0 1000ZM236 186L236 814L252 814C298 814 313 790 313 734L313 266C313 210 298 186 252 186Z'],
+  C: [545, 'M545 372L313 372L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 610L545 610L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258Z'],
+  S: [545, 'M545 335L313 335L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258C232 322 256 352 314 388L420 452C505 504 545 580 545 712L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 665L232 665L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742C313 678 289 648 231 612L125 548C40 496 0 420 0 288L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258Z'],
+  K: [618, 'M0 0L236 0L236 384L356 0L606 0L436 478L618 1000L362 1000L271 740L236 838L236 1000L0 1000Z'],
+  L: [446, 'M0 0L236 0L236 802L446 802L446 1000L0 1000Z'],
+  '0': [545, 'M272.5 -14C95 -14 0 86 0 258L0 742C0 914 95 1014 272.5 1014C450 1014 545 914 545 742L545 258C545 86 450 -14 272.5 -14ZM272.5 172C301 172 313 200 313 258L313 742C313 800 301 828 272.5 828C244 828 232 800 232 742L232 258C232 200 244 172 272.5 172Z'],
+  '1': [336, 'M100 1000L100 322L0 322L0 176C76 170 122 120 138 0L336 0L336 1000Z'],
+  '2': [545, 'M0 345L232 345L232 258C232 200 244 172 272.5 172C301 172 313 200 313 258C313 326 296 376 252 452L0 884L0 1000L545 1000L545 808L276 808L432 540C510 408 545 344 545 258C545 86 450 -14 272.5 -14C95 -14 0 86 0 258Z'],
+  '3': [545, 'M0 325L232 325L232 258C232 200 244 172 272.5 172C301 172 313 200 313 258L313 322C313 382 296 404 240 404L176 404L176 588L240 588C298 588 313 612 313 672L313 742C313 800 301 828 272.5 828C244 828 232 800 232 742L232 672L0 672L0 742C0 914 95 1014 272.5 1014C450 1014 545 914 545 742L545 660C545 570 512 516 440 494C512 468 545 412 545 325L545 258C545 86 450 -14 272.5 -14C95 -14 0 86 0 258Z'],
+  '4': [606, 'M286 0L530 0L530 616L606 616L606 802L530 802L530 1000L304 1000L304 802L0 802L0 616ZM304 300L184 616L304 616Z'],
+  '5': [545, 'M34 0L511 0L511 190L238 190L232 366C256 338 292 322 338 322C470 322 545 418 545 578L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 672L232 672L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 590C313 532 301 504 272.5 504C246 504 234 522 230 558L14 558Z'],
+  '6': [545, 'M545 335L313 335L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258L232 432C256 402 292 386 338 386C470 386 545 480 545 640L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258ZM272.5 560C244 560 232 588 232 646L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 646C313 588 301 560 272.5 560Z'],
+  '7': [500, 'M0 0L500 0L500 178L300 1000L56 1000L262 194L0 194Z'],
+  '8': [545, 'M272.5 -14C95 -14 0 80 0 240L0 306C0 398 34 456 104 488C34 520 0 582 0 678L0 756C0 920 95 1014 272.5 1014C450 1014 545 920 545 756L545 678C545 582 511 520 441 488C511 456 545 398 545 306L545 240C545 80 450 -14 272.5 -14ZM272.5 164C301 164 313 188 313 240L313 330C313 382 301 406 272.5 406C244 406 232 382 232 330L232 240C232 188 244 164 272.5 164ZM272.5 572C301 572 313 598 313 654L313 752C313 806 301 832 272.5 832C244 832 232 806 232 752L232 654C232 598 244 572 272.5 572Z'],
+  '9': [545, 'M0 665L232 665L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 568C289 598 253 614 207 614C75 614 0 520 0 360L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742ZM272.5 440C301 440 313 412 313 354L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258L232 354C232 412 244 440 272.5 440Z'],
+  ':': [236, 'M0 236L236 236L236 442L0 442ZM0 628L236 628L236 834L0 834Z'],
+};
+/** Words in drawn outlines, one capital high = 1000: { width, shapes }, or null when a letter is not drawn. */
+function drawn(text) {
+  let x = 0; const out = [];
+  for (const c of text.toUpperCase()) { if (c === ' ') { x += 200; continue; } const l = LETTERS[c]; if (!l) return null; out.push(`<path fill-rule="evenodd" transform="translate(${x} 0)" d="${l[1]}"/>`); x += l[0] + 66; }
+  return { width: x - 66, shapes: out.join('') };
+}
+</script>
+</head>
+<body>
+<main id="art">
+  <svg viewBox="-5 -5 860 2010" role="img" aria-label="Roll-up: a hull with its message standing in the water">
+    <text id="probe" visibility="hidden" aria-hidden="true"></text>
+    <g id="board"></g>
+    <g class="guides" fill="none" stroke="#e5007d" stroke-width="3">
+      <rect x="0" y="0" width="850" height="2000"/>
+      <path d="M0 20H850M0 1850H850" stroke-dasharray="18 10"/>
+      <path d="M0 1150H850" stroke="#0a84ff" stroke-dasharray="18 10"/>
+    </g>
+  </svg>
+</main>
+<p class="note">850 × 2,000 mm, drawn at any size. G shows the top rail, the base and the line that tables hide.</p>
+<script>
+(() => {
+  const W = 850, H = 2000;
+  const $ = (id) => document.getElementById(id), root = document.documentElement;
+  const pen = document.createElement('canvas').getContext('2d'), esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // The face that is really used: capital height, and the reach of a word, as shares of the type size
+  const probe = document.querySelector('#probe'), face = () => { const c = getComputedStyle(probe); return `${c.fontWeight} condensed 1000px ${c.fontFamily}`; };
+  const ink = (t) => { pen.font = face(); const m = pen.measureText(t); return { cap: pen.measureText('H').actualBoundingBoxAscent / 1000 || 0.71, left: -m.actualBoundingBoxLeft / 1000, wide: (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 1000 }; };
+  /** Words in the face: x is the left edge of the ink, or its right edge with end = true. Heights are capitals in mm. */
+  const say = (t, x, base, cap, fill, { end = false, more = '' } = {}) => { const i = ink(t), size = cap / i.cap; return `<text x="${x - (end ? i.left + i.wide : i.left) * size}" y="${base}" font-size="${size}" fill="${fill}" ${more}>${esc(t)}</text>`; };
+  const reach = (t, cap) => { const i = ink(t); return (i.wide * cap) / i.cap; };
+  /** Hull words, as wide per capital height as they come: drawn when every letter is drawn, else in the face. */
+  const hull = (t) => { const d = drawn(t); return d ? { wide: d.width / 1000, at: (x, top, cap) => `<g transform="translate(${x} ${top}) scale(${cap / 1000})">${d.shapes}</g>` } : { wide: reach(t.toUpperCase(), 1), at: (x, top, cap, fill, hidden) => say(t.toUpperCase(), x, top + cap, cap, fill, { more: hidden ? 'aria-hidden="true"' : '' }) }; };
+  const stop = (n, title, body) => `<g data-stop="${n}"><title>${esc(title)}</title>${body}</g>`;
+  /** The buoy: a plate with a time and what it is. { wide, at(x, y) } */
+  const plate = ([time, what], tall) => { const f = drawn(time), cap = tall * 0.56, gap = tall * 0.24, timeWide = f ? (f.width * cap) / 1000 : reach(time, cap), small = cap * 0.74, wide = gap * 2 + timeWide + (what ? gap * 0.8 + reach(what, small) : 0); return { wide, at: (x, y) => { const top = y + (tall - cap) / 2; return `<rect x="${x}" y="${y}" width="${wide}" height="${tall}" fill="var(--buoy)"/>${f ? `<g fill="var(--ink)" transform="translate(${x + gap} ${top}) scale(${cap / 1000})">${f.shapes}</g>` : say(time, x + gap, top + cap, cap, 'var(--ink)')}${what ? say(what, x + gap + timeWide + gap * 0.8, top + cap, small, 'var(--ink)') : ''}`; } }; };
+
+  function layout() {
+    const { water, stripe, under, bend, side, marks } = HULL, sea = water + stripe, room = W - side * 2, out = [];
+    out.push(`<defs><clipPath id="air"><rect x="-5" y="-5" width="${W + 10}" height="${water + 5}"/></clipPath><clipPath id="sea"><rect x="-5" y="${sea}" width="${W + 10}" height="${H + 5 - sea}"/></clipPath></defs>`,
+      `<rect x="-5" y="-5" width="${W + 10}" height="${water + 6}" fill="var(--topsides)"/><rect x="-5" y="${water}" width="${W + 10}" height="${stripe + 1}" fill="var(--stripe)"/><rect x="-5" y="${sea}" width="${W + 10}" height="${H + 5 - sea}" fill="var(--oxide)"/>`);
+    // Draught marks: figures with a dash, as on a ship's bow. The last ones go down into the base
+    marks.forEach((n, i) => { const at = 1350 + i * 156, f = drawn(String(n)); out.push(`<g aria-hidden="true" fill="var(--mark)"><g transform="translate(${W - side - (f.width * 64) / 1000} ${at - 64}) scale(0.064)">${f.shapes}</g><rect x="${W - side - 92}" y="${at - 9}" width="42" height="9"/></g>`); });
+
+    // Headline: the longest line fills the width, and the last one stands in the water
+    const lines = TEXT.headline.map(hull), cap = room / Math.max(lines.at(-1).wide + bend, ...lines.slice(0, -1).map((l) => l.wide)), step = cap * 1.13, top = water - cap * (1 - under), foot = sea + cap * under, last = lines.at(-1);
+    out.push(stop(1, TEXT.headline.join(' '), `<g fill="var(--ink)">${lines.slice(0, -1).map((l, i) => l.at(side, top - step * (lines.length - 1 - i), cap, 'var(--ink)')).join('')}</g><g clip-path="url(#air)"><g fill="var(--ink)">${last.at(side, top, cap, 'var(--ink)')}</g></g><g clip-path="url(#sea)"><g fill="var(--topsides)">${last.at(side + cap * bend, top + stripe, cap, 'var(--topsides)', true)}</g></g>`));
+
+    const mark = 74; out.push(stop(4, TEXT.name, MARK ? `<path fill="var(--ink)" transform="translate(${side} 60) scale(${mark / 1000})" d="${MARK.d}"/>` : hull(TEXT.name).at(side, 60, mark, 'var(--ink)')));
+    TEXT.what.forEach((t, i) => out.push(say(t, W - side, 60 + mark - (TEXT.what.length - 1 - i) * 40, 27, 'var(--ink)', { end: true })));
+
+    // Under the water: the promise as wide as the headline allows, then the sailing beside its proof
+    const big = Math.min(74, room / reach(TEXT.promise, 1)); let y = foot + 58 + big; out.push(say(TEXT.promise, side, y, big, 'var(--stripe)', { more: 'data-stop="3"' })); y += 52;
+    let x = side; if (TEXT.sailing) { const p = plate(TEXT.sailing, 104); out.push(stop(2, TEXT.sailing.join(' '), p.at(side, y))); x += p.wide + 30; }
+    const small = Math.min(27, ...TEXT.proof.map((t) => (W - side - x) / reach(t, 1))); TEXT.proof.forEach((t, i) => out.push(say(t, x, y + 42 + i * 42, small, 'var(--stripe)')));
+    $('board').innerHTML = out.join('');
+  }
+  if (new URLSearchParams(location.search).has('guides')) root.dataset.guides = '';
+  addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'g') root.toggleAttribute('data-guides'); });
+  layout(); document.fonts?.ready.then(layout);
+})();
+</script>
+</body>
+</html>

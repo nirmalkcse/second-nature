@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "1.0.0",
+  "id": "00000000-0000-4000-8000-000000000000",
+  "developer": { "name": "Kestle", "websiteUrl": "https://example.org", "privacyUrl": "https://example.org/privacy", "termsOfUseUrl": "https://example.org/terms" },
+  "name": { "short": "Kestle", "full": "Kestle sailings" },
+  "description": { "short": "The next sailings, and which are in doubt.", "full": "The next sailings on your crossing, which of them are in doubt, and when that will be decided." },
+  "icons": { "color": "icons/color.png", "outline": "icons/outline.png" },
+  "accentColor": "#082542",
+  "configurableTabs": [
+    { "configurationUrl": "https://example.org/panel.html?state=first&theme={app.theme}", "canUpdateConfiguration": true, "scopes": ["groupChat"], "context": ["meetingSidePanel", "meetingChatTab", "meetingDetailsTab"] }
+  ],
+  "validDomains": ["example.org"]
+}

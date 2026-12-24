@@ -1,0 +1,56 @@
+{
+  "id": "snippets",
+  "name": "Snippets",
+  "kind": "element",
+  "group": "interface",
+  "lane": "in",
+  "for": "The hard parts of a page or app, taken from a worked version and fitted in, not written again with the usual faults.",
+  "words": ["snippet", "code snippet", "page section", "site header", "sticky header", "navbar", "nav bar", "navigation bar", "site footer", "sign in form", "login form", "login", "sign up form", "one time code", "otp field", "file upload", "cookie banner", "consent banner", "search box", "autocomplete", "multi step form", "checkout form", "contact form", "pricing table", "comparison table", "faq section", "testimonial section", "image carousel", "product carousel", "infinite scroll", "404 page", "print stylesheet"],
+  "decide": [
+    { "ask": "Is it one of the hard ones?", "pick": "Sign-in code, sticky header, filtering list, upload, cookie choice, form in steps: start from a worked one. A row of text does not need it.", "why": "These parts fail in ways their maker never meets." },
+    { "ask": "Does the project have one already?", "pick": "Search it first. A second kind of dialog is a fault, even a better one.", "why": "People learn a product once." },
+    { "ask": "What stays and what changes?", "pick": "Keep its structure, keyboard and states. Replace its colours, type, spacing and words with yours.", "why": "The first three took the work; the rest gives away where it came from." },
+    { "ask": "What happens on the bad day?", "pick": "Offline, expired, pressed twice, Back, 320 px wide, twice the words: an answer for each.", "why": "That is the difference between a demonstration and a part." }
+  ],
+  "do": [
+    { "run": "sn snippet find \"<words>\"", "gives": "what there is" },
+    { "run": "sn snippet <id> --to <folder>", "gives": "the code, its states, what it needs" },
+    { "run": "sn improve <file>", "gives": "values that are nearly yours, and should be yours" },
+    { "run": "sn film page.html --press \"<button>\"", "gives": "jumps as it opens and closes" },
+    { "act": "Cut the network, press twice, go Back, paste a code, print it." }
+  ],
+  "read": [
+    { "file": "references/components/snippets.md", "for": "what each one solves and what to change" },
+    { "file": "references/components/forms.md", "for": "sign-in, codes, addresses, payment" },
+    { "file": "references/platforms/web.md", "for": "phone bars, keyboard, safe areas" }
+  ],
+  "take": ["assets/kit.css", "assets/scroll.js"],
+  "stops": [
+    { "fault": "It arrives in its own clothes: another corner, grey or font.", "seen": "sn improve: scatter" },
+    { "fault": "Back loses what was typed, filtered or scrolled to.", "seen": "go forward, then Back" },
+    { "fault": "It refuses a pasted password or code.", "seen": "paste one" },
+    { "fault": "On a phone a bar or the keyboard covers the field in use.", "seen": "a real phone" }
+  ],
+  "misses": [
+    "A sign-in code is one field, not six: autocomplete=\"one-time-code\", so the phone can fill it in.",
+    "Refusing cookies takes no more presses than accepting, and the button is as loud.",
+    "100vh hides the last line behind a phone’s bars: use dvh or svh. 100vw adds a sideways scroll.",
+    "A sticky header covers the heading a link jumps to. Give headings a scroll margin.",
+    "Filters, tabs and page number live in the address, or nobody can send a link to what they see.",
+    "Receipts, tickets and recipes get printed. Hide the navigation and keep tables whole.",
+    "Password rules: length, not symbols. NIST asks for 15 characters alone, or 8 with a second factor.",
+    "The closing movement of a native dialog is skipped in Firefox. Nothing breaks, so leave it."
+  ],
+  "levels": {
+    "1": "It works on the maker’s screen with three tidy items. It brought its own font, and longer words break it.",
+    "2": "It wears the project’s type and colours, works by keyboard, and has its loading, empty and error faces.",
+    "3": "Back, a lost connection, a second press and a phone keyboard all leave it whole. Nobody can say which parts came from outside.",
+    "4": "Other teams lift it out unchanged. Each choice has its reason written beside it, and so does what was left out."
+  },
+  "measures": [
+    { "what": "Finishing", "how": "Ask 5 people to do the whole step (sign in, upload, filter) on their own phone.", "good": "All finish without help.", "grade": "convention" },
+    { "what": "The bad day", "how": "Offline, expired, pressed twice, Back, 320 px, twice the words: one at a time.", "good": "Each ends in words that say what to do next.", "grade": "convention" },
+    { "what": "Drop-off", "how": "Count who starts and who completes, before and after.", "good": "More complete, with the width given by sn measure versus.", "grade": "C" }
+  ],
+  "with": ["components", "access", "website", "app", "writing"]
+}

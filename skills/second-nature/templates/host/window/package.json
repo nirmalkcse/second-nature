@@ -1,0 +1,9 @@
+{
+  "name": "{{slug}}",
+  "productName": "Kestle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The day's sailings, and which of them are in doubt.",
+  "main": "main.cjs",
+  "scripts": { "start": "electron ." }
+}

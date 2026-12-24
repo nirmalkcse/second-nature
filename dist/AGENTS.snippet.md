@@ -3,7 +3,7 @@
 
 Use Second Nature for any design work: interfaces on any platform, visual identity, print, presentations, social media and photography.
 
-- Full rules: `<install path>/skills/second-nature/SKILL.md` (or the `second-nature` MCP tool `skill_instructions`). Read it before designing or reviewing; open `references/INDEX.md` and one reference file only when a task turns on that topic.
+- Full rules: `<install path>/skills/second-nature/SKILL.md` (or the `second-nature` MCP tool `skill_instructions`). Read it before designing or reviewing, then begin with `node <install path>/skills/second-nature/scripts/start.mjs "<the request>"`, which prints the one card the job needs. For a screen, `references/interface.md` holds the floor.
 - Match the effort to the request. Keep the project's own brand, tokens and conventions; apply these rules inside them.
 
 The floor, whatever else the task asks:
@@ -16,4 +16,4 @@ The floor, whatever else the task asks:
 - Nothing untrue: no invented numbers, reviews or logos, no fake urgency. A missing fact is a labelled gap.
 
 Measure instead of guessing (from the skill folder, or the MCP tools of the same names):
-`node scripts/palette.mjs "#D11F41"` · `node scripts/palette.mjs --check <text> <bg>` · `node scripts/tokens.mjs <colour> --format css` · `node scripts/spring.mjs --preset snappy` · `node scripts/effort.mjs "M P B"` · `node scripts/audit.mjs src`
+`node scripts/eye.mjs page.html` · `node scripts/palette.mjs "#D11F41"` · `node scripts/palette.mjs --check <text> <bg>` · `node scripts/tokens.mjs <colour> --format css` · `node scripts/spring.mjs --preset snappy` · `node scripts/effort.mjs "M P B"` · `node scripts/audit.mjs src`

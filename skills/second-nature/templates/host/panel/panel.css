@@ -1,0 +1,125 @@
+/* The panel. Every colour, font and size comes from host.css (the --h- names), which is loaded after this file so that it has the last word.
+   This file only arranges them.
+   Laid out with flex and margins, no grid and no gap, because one host (Adobe UXP) lists neither. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  background: var(--h-ground); color: var(--h-ink);
+  font-family: var(--h-font); font-size: var(--h-size); font-weight: 400; line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, p, ul, figure { margin: 0; padding: 0; font: inherit; }
+ul { list-style: none; }
+h1, h2, p, button, .state { overflow-wrap: anywhere; hyphens: auto; }
+strong { font-weight: 600; }
+p { text-wrap: pretty; }
+time { font-variant-numeric: tabular-nums; }
+button, select { font: inherit; color: inherit; margin: 0; }
+.defs { position: absolute; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* One state at a time. An element names the states it belongs to. */
+[data-for] { display: none !important; }
+[data-state="next"] [data-for~="next"], [data-state="first"] [data-for~="first"], [data-state="working"] [data-for~="working"],
+[data-state="empty"] [data-for~="empty"], [data-state="error"] [data-for~="error"], [data-state="offline"] [data-for~="offline"],
+[data-state="denied"] [data-for~="denied"], [data-state="long"] [data-for~="long"] { display: block !important; }
+
+/* ── The bar, the part that scrolls, the action ── */
+.bar { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 40px; padding: 5px var(--h-pad); border-bottom: 1px solid var(--h-line); }
+.body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px var(--h-pad) 16px; }
+.act { flex: none; padding: 10px var(--h-pad) 12px; border-top: 1px solid var(--h-line); }
+
+.brand { display: flex; flex: none; align-items: center; margin-right: 12px; font-weight: 600; }
+.brand svg { flex: none; margin-right: 7px; }
+.below { fill: #943320; fill: var(--h-brand, light-dark(#943320, #de6b4f)); } /* red oxide, and its lit form for dark hosts */
+.pick { min-width: 0; }
+select {
+  display: block; width: 100%; max-width: 190px; height: var(--h-control); padding: 0 4px; text-overflow: ellipsis;
+  background-color: var(--h-raise); color: var(--h-raise-ink, var(--h-ink)); border: 1px solid var(--h-edge); border-radius: var(--h-radius);
+}
+
+/* ── The next sailing: the reason the panel is open ── */
+.line { display: flex; flex-wrap: wrap; align-items: baseline; margin-bottom: 4px; }
+.line time { margin-right: 10px; font-size: 1.85em; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.state { display: inline-flex; align-items: baseline; font-weight: 600; }
+.glyph { flex: none; width: 1.08em; height: 1.08em; margin-right: 0.4em; transform: translateY(0.17em); }
+/* The mark carries the colour and its own shape; the words stay in the host's ink. A host's red or amber is often too faint to read. */
+.runs .glyph { color: var(--h-soft); }
+.doubt .glyph { color: var(--h-warn); }
+.stays .glyph { color: var(--h-bad); }
+.when { margin-top: 8px; }
+.when time { font-weight: 600; }
+
+.tide { margin-top: 12px; }
+.sea { position: relative; height: 64px; border-bottom: 1px solid var(--h-line); }
+.sea svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sea path { fill: none; vector-effect: non-scaling-stroke; }
+.sea .water { stroke: var(--h-ink); stroke-width: 1.5; }
+.sea .need { stroke: var(--h-soft); stroke-width: 1; stroke-dasharray: 3 3; }
+.sea .short { fill: var(--h-warn); fill-opacity: 0.32; }
+.boat { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border: 2px solid var(--h-ground); border-radius: 50%; background: var(--h-warn); }
+.boat.clear { background: var(--h-ground); border-color: var(--h-ink); border-width: 1.5px; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+.mark { position: absolute; right: 0; top: 77.0%; font-size: var(--h-small); line-height: 14px; margin-top: -15px; color: var(--h-soft); background: var(--h-ground); padding-left: 4px; }
+figcaption { display: flex; justify-content: space-between; margin-top: 2px; font-size: var(--h-small); color: var(--h-soft); font-variant-numeric: tabular-nums; }
+
+/* ── The rest of the day ── */
+.later { margin-top: 18px; }
+.later h2 { margin-bottom: 2px; color: var(--h-soft); }
+.later li { display: flex; padding: 7px 0; border-top: 1px solid var(--h-line); }
+.later li > time { flex: none; width: 3.6em; }
+.later li > div { flex: 1 1 0; min-width: 0; }
+.later li p { color: var(--h-soft); }
+.later .state { font-weight: 400; }
+.read { margin-top: 10px; font-size: var(--h-small); color: var(--h-soft); }
+
+/* ── Saying one thing: first run, nothing to show, no answer, not allowed ── */
+.say h1 { margin-bottom: 6px; font-size: 1.15em; font-weight: 600; line-height: 1.3; }
+.ways { margin-top: 10px; }
+.ways li { margin-bottom: 6px; }
+.ways button { display: block; width: 100%; padding: 8px 10px; text-align: left; background: var(--h-raise); color: var(--h-raise-ink, var(--h-ink)); border: 1px solid var(--h-edge); border-radius: var(--h-radius); }
+.ways button:hover { background: var(--h-hover); }
+.ways strong, .ways span { display: block; }
+.note { margin-bottom: 14px; padding: 8px 10px; background: var(--h-hover); border: 1px solid var(--h-line); border-radius: var(--h-radius); }
+
+.b { display: block; height: 14px; margin-top: 8px; border-radius: 3px; background: var(--h-hover); }
+.big { width: 55%; height: 26px; margin-top: 10px; } .w8 { width: 85%; } .w4 { width: 45%; } .sea-wait { height: 64px; margin-top: 14px; }
+.row { height: 1px; margin-top: 34px; }
+.big ~ .row:first-of-type { margin-top: 30px; }
+
+/* ── Buttons ── */
+.primary, .quiet { display: block; width: 100%; min-height: var(--h-control); padding: 4px 12px; border-radius: var(--h-radius); font-weight: var(--h-strong, 600); line-height: 1.3; }
+.primary { background: var(--h-accent); color: var(--h-on-accent); border: 1px solid var(--h-accent-edge, transparent); }
+.primary:hover { background: var(--h-accent-hover); }
+.primary:active, .ways button:active { transform: translateY(0.5px); }
+.primary[aria-pressed="true"] { background: var(--h-raise); color: var(--h-raise-ink, var(--h-ink)); border-color: var(--h-edge); font-weight: 400; }
+.quiet { margin-top: 6px; background: transparent; border: 1px solid transparent; font-weight: 400; }
+.quiet:hover { background: var(--h-hover); }
+:focus-visible { outline: 2px solid var(--h-focus); outline-offset: 1px; }
+
+/* Under 260 px high nothing can be pinned and leave room to read: the whole panel scrolls. */
+@media (max-height: 260px) {
+  html, body { height: auto; } body { overflow: visible; } .body { overflow: visible; }
+}
+/* Under 240 px wide the two halves of the bar stand on each other. */
+@media (max-width: 240px) {
+  .bar { display: block; padding-bottom: 8px; } .brand { min-height: 28px; } select { max-width: none; } .sea .mark { display: none; }
+}
+/* With room to spare: the next sailing beside the rest of the day, and a button as wide as its words. */
+@media (min-width: 600px) {
+  .board[data-for] { max-width: 860px; }
+  [data-state="next"] .board[data-for~="next"], [data-state="offline"] .board[data-for~="offline"], [data-state="long"] .board[data-for~="long"] { display: flex !important; }
+  .next { flex: 1 1 55%; margin-right: 32px; } .later { flex: 1 1 45%; margin-top: 5px; }
+  .say, .wait { max-width: 440px; }
+  .act { text-align: right; } .primary, .quiet { display: inline-block; width: auto; min-width: 96px; } .quiet { margin: 0 6px 0 0; } .act.two { direction: rtl; } .act.two button { direction: ltr; }
+}
+
+/* A person who asks for more contrast gets edges and full ink. */
+@media (prefers-contrast: more) { :root:root { --h-soft: var(--h-ink); --h-line: var(--h-ink); --h-edge: var(--h-ink); } }
+/* Forced colours: the computer's own palette replaces all of the above. Drawings do not follow by themselves. */
+@media (forced-colors: active) {
+  :root:root:root { --h-ink: CanvasText; --h-soft: CanvasText; --h-line: CanvasText; --h-warn: CanvasText; --h-bad: CanvasText; --h-ground: Canvas; --h-hover: Canvas; --h-focus: Highlight; }
+  .below { fill: CanvasText; } .boat { forced-color-adjust: none; background: Highlight; border-color: Canvas; } .boat.clear { background: Canvas; border-color: CanvasText; } .sea .short { fill-opacity: 0.5; }
+  .b { border: 1px solid GrayText; }
+}

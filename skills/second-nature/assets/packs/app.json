@@ -1,0 +1,56 @@
+{
+  "id": "app",
+  "name": "Phone and tablet app",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "out",
+  "for": "An app that keeps the phone's own habits, comes back exactly where it was left, and does what the site cannot.",
+  "words": ["app", "mobile app", "ios app", "iphone app", "android app", "ipad app", "tablet app", "phone app", "app screen", "app design", "mobile ui", "swiftui", "jetpack compose", "react native", "flutter", "bottom navigation", "tab bar", "bottom sheet", "home screen widget", "live activity", "app store screenshot", "play store screenshot", "app onboarding", "foldable", "watch app"],
+  "decide": [
+    { "ask": "Why an app and not the site?", "pick": "Name what needs the phone: camera, offline, a glance, a tap at a door. That is the first screen.", "why": "If nothing needs it, a good site is cheaper to reach and to keep." },
+    { "ask": "What are the three to five places?", "pick": "Nouns in a bottom bar, each keeping its own stack and scroll. All else lives inside one of them.", "why": "On phones, hidden navigation was used in 57% of cases against 86% where part of it showed (NN/g 2016, B)." },
+    { "ask": "What is yours, and what is the system's?", "pick": "Yours: structure, colour, words, pictures. The system's: back, sheets, pickers, share, text size, scroll.", "why": "A custom back or picker has to be learned, and breaks at the next system release." },
+    { "ask": "What survives an interruption?", "pick": "A call, a tunnel, the system closing the app: the typing, the place and the queue are all still there.", "why": "It happens daily, and nobody demonstrates it in a review." }
+  ],
+  "do": [
+    { "act": "List every screen and what Back does from each, before drawing one." },
+    { "run": "sn format --list app-store", "gives": "exact screenshot sizes for both stores" },
+    { "run": "sn look app.html --kind app", "gives": "what is seen first at 390 × 844, in grey, small" },
+    { "run": "sn spring 0.35 0", "gives": "one spring as SwiftUI, Compose or CSS" },
+    { "act": "Run it on a real phone: one hand, largest text, keyboard up, no signal." }
+  ],
+  "read": [
+    { "file": "references/platforms/apple.md", "for": "iPhone, iPad or watch habits" },
+    { "file": "references/platforms/cross-platform.md", "for": "one code base for two systems" },
+    { "file": "references/gestures.md", "for": "something is dragged, swiped or thrown" }
+  ],
+  "take": ["assets/SecondNature.swift", "templates/motion/NativeMotion.md"],
+  "stops": [
+    { "fault": "The edge swipe or the back button does not go back.", "seen": "try it on every screen, and halfway" },
+    { "fault": "A target is under 44 pt (iPhone) or 48 dp (Android).", "seen": "measure the area, not the icon" },
+    { "fault": "At the largest text size something is cut.", "seen": "the system setting, not a mock-up" },
+    { "fault": "The keyboard covers the field or the button in use.", "seen": "type in the last field of each form" }
+  ],
+  "misses": [
+    "Thumb maps overstate the bottom: people tap best at the centre. Only the top corners are truly costly (Hoober 2017, B).",
+    "Ask for a permission at the moment it is needed, with the reason. Never at launch.",
+    "A link from a message lands on the thing itself, even after signing in, with a sensible Back.",
+    "iPad windows are resized at will: list beside detail. Android stretches at a list's end and does not bounce.",
+    "Tapping the tab you are in returns to the top. It must not lose what was typed.",
+    "Slow is not offline. Say what still works, and show what is waiting to be sent.",
+    "A button that turns something down needs its way back up on the same screen.",
+    "A widget or Live Activity has room for one fact. Choose which."
+  ],
+  "levels": {
+    "1": "A website in a phone frame: a menu button, small links, its own picker, and Back closes the app.",
+    "2": "System bars and sheets behave, targets are large enough, dark mode works. It could be any app in its category.",
+    "3": "The first screen does the one thing the phone is for. It comes back mid-sentence after a call, and iPad has its own layout.",
+    "4": "People open it without looking for it and describe it as part of the phone, yet know whose it is from one screen."
+  },
+  "measures": [
+    { "what": "First task, unaided", "how": "5 people in each round, on their own phones, standing, with one hand.", "good": "All five finish; then 20 or more before quoting a rate.", "grade": "C" },
+    { "what": "Largest text", "how": "Do the five main tasks at the largest accessibility size.", "good": "None is blocked, nothing is cut.", "grade": "convention" },
+    { "what": "Coming back", "how": "Share of new people who return on day 7, against your own last release.", "good": "Better than that release, by a limit set beforehand.", "grade": "C" }
+  ],
+  "with": ["components", "transitions", "access", "favicon", "icons"]
+}

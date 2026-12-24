@@ -1,0 +1,54 @@
+{
+  "id": "ads",
+  "name": "Adverts",
+  "kind": "medium",
+  "group": "campaign",
+  "lane": "out",
+  "for": "One promise with proof behind it, still clear when it stands still at 300 × 250 between two articles.",
+  "words": ["ads", "ad", "advert", "advertisement", "banner ad", "web banner", "web banner ad", "display ad", "display banner", "google ads", "leaderboard ad", "mpu", "skyscraper ad", "responsive display ad", "html5 banner", "ad campaign", "advertising campaign", "facebook ad", "instagram ad", "linkedin ad", "tiktok ad", "print ad", "newspaper ad", "magazine ad", "ad creative", "ad set", "retargeting", "key visual", "programmatic"],
+  "decide": [
+    { "ask": "What is the one promise?", "pick": "A sentence without \"and\", with its proof on file before anybody draws.", "why": "The advertiser must hold the evidence when a complaint comes (CAP Code, section 3)." },
+    { "ask": "Is it an idea, or one good advert?", "pick": "Write five executions first. If the third is a strain, it is a single advert.", "why": "A campaign pays for itself in the sizes and months that follow." },
+    { "ask": "Which size comes first?", "pick": "300 × 250. Then the two that break ideas: 320 × 50 and 160 × 600.", "why": "A layout born wide loses its picture or its promise in the small ones." },
+    { "ask": "Who is speaking?", "pick": "The brand is part of the picture from the first second, not a logo that arrives at the end.", "why": "Known cues register in about 1.5 seconds (vendor research, C)." }
+  ],
+  "do": [
+    { "run": "sn format 300x250", "gives": "size and weight; the same for 320x50 and 160x600" },
+    { "run": "sn concept deal social --subject \"…\"", "gives": "three routes for the key picture" },
+    { "run": "sn look ad.html --kind banner", "gives": "what is first, in grey and small" },
+    { "run": "sn measure plan ads", "gives": "write down what counts as yes before it runs" },
+    { "act": "Paste it into a screenshot of a real page. Look for a second." }
+  ],
+  "read": [
+    { "file": "references/media/advertising-email.md", "for": "weights by size, disclosure wording, regulators" },
+    { "file": "references/media/photography.md", "for": "the picture carries the promise" }
+  ],
+  "take": ["templates/social/square-1080.html"],
+  "stops": [
+    { "fault": "The last frame lacks the brand, the promise or the action.", "seen": "let it run out" },
+    { "fault": "It moves after 30 seconds, or loads over 150 kB (50 for 320 × 50).", "seen": "the network panel; Google and IAB limits" },
+    { "fault": "It pretends to be the page: a false close, play or alert.", "seen": "show it to somebody without a word" },
+    { "fault": "The page behind does not repeat the promise.", "seen": "click it" }
+  ],
+  "misses": [
+    "Responsive ads are mixed by a machine. Every picture must work with every headline, and with none.",
+    "A white advert on a white page has no edge. Give it a border.",
+    "The small print is designed first, for the smallest size it must appear in.",
+    "Dense detail draws the eye off the brand; a rich arrangement does not (249 adverts, B).",
+    "Facebook's 20% text rule ended about 2020 (reported). Too many words still lose.",
+    "\"Ad\" or \"Advertisement\" goes in the first line. \"Sponsored\" is less clear (FTC).",
+    "People who have already bought go on seeing it. Ask for a cap and an exclusion list."
+  ],
+  "levels": {
+    "1": "The website's first screen squeezed into a box, with a button in every corner of the set.",
+    "2": "One promise, one action, right sizes and weights. The set matches, and so would a rival's name.",
+    "3": "The promise is seen rather than read, and it holds in the 320 × 50. The page behind continues the same sentence.",
+    "4": "People describe the advert and the brand in one breath. The fifth execution, made by somebody else, is as good as the first."
+  },
+  "measures": [
+    { "what": "Who and what", "how": "Put it in a page of articles, 1 to 3 seconds, 30 people: which brand, which promise?", "good": "More right answers for both than your running advert.", "grade": "C" },
+    { "what": "Difference made", "how": "Keep a group that never sees it, and compare what both groups buy or look for.", "good": "A gain above the limit set beforehand.", "grade": "convention" },
+    { "what": "Clicks", "how": "Compare only the same place and week. Alone they say little about sales.", "good": "Not worse, while the first two improve.", "grade": "convention" }
+  ],
+  "with": ["social", "photography", "banner", "motion-graphics", "website"]
+}

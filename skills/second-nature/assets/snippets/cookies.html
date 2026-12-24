@@ -1,0 +1,158 @@
+<!doctype html>
+<!--
+  snippet: cookies
+  name: Cookie choice
+  group: web
+  words: cookie, cookies, cookie banner, cookie bar, consent, consent banner, gdpr, privacy choice, tracking, refuse cookies, accept cookies, cookie settings
+  for: A question about cookies where refusing is as easy, as near and as loud as accepting, and nothing runs before the answer.
+  needs: Nothing. Whatever needs consent goes inside <template data-needs="count">, and stays asleep until that kind is allowed.
+  keys: It comes first in the page, so it is the first stop. It does not trap the keyboard: the page can be read and the question left open.
+  states: not asked yet · choosing by kind · answered · changed later · a browser that already says no · asked again after half a year
+  change: KINDS in the markup, AGAIN and VERSION. Raise VERSION when a new kind is added, and everyone is asked again. Ask nothing at all if you set nothing that needs it.
+  wrong: One loud Accept, and Refuse behind Settings. Both buttons here have the same size, colour and distance, and each takes one press.
+  wrong: Loading the measuring script first and asking after. A template does not run, so there is nothing to stop.
+  see: references/responsibility/privacy-security.md
+  proof: clear ; fresh ; tab ; is at('.s-cookies [value=none]') ; is (() => { const [a, b] = ['none', 'all'].map((v) => $(`.s-cookies [value=${v}]`)), s = (e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.color, c.fontWeight, c.borderColor, e.offsetHeight].join(); }; return s(a) === s(b) && Math.abs(a.offsetWidth - b.offsetWidth) < 2; })() ; press Enter ; is !seen('.s-cookies') && JSON.parse(localStorage.getItem('s-cookies')).kinds.length === 0 && !$('#counting') ; fresh ; is !seen('.s-cookies') ; focus [data-cookies] ; press Enter ; is at('.s-cookies') && seen('.s-cookies')
+  proof: clear ; fresh ; focus .s-cookies [data-choose] ; press Enter ; is at('.s-cookies [name=kind]') ; press Space ; focus .s-cookies [value=some] ; press Enter ; is $('#counting') && !$('#film') && JSON.parse(localStorage.getItem('s-cookies')).kinds.join() === 'count'
+  pose: focus .s-cookies [data-choose] ; press Enter ; is at('.s-cookies [name=kind]')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookie choice</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+
+    /* @own */
+    html { scroll-padding-block-end: var(--cookies-block, 0px); }
+    body { padding-block-end: var(--cookies-block, 0px); } /* the last line of the page stays reachable */
+    .s-cookies {
+      position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 30; box-sizing: border-box; max-block-size: 80vh; max-block-size: 80dvh;
+      overflow: auto; overscroll-behavior: contain; padding: var(--s-gap) var(--s-gap) max(var(--s-gap), env(safe-area-inset-bottom));
+      border-block-start: 1px solid var(--s-edge); background: var(--s-lift); color: var(--s-ink);
+    }
+    .s-cookies[hidden], .s-cookies [hidden] { display: none; }
+    .s-cookies > * { max-inline-size: 40rem; margin-inline: auto; }
+    .s-cookies h2 { margin-block: 0; font-size: inherit; }
+    .s-cookies p { margin-block: calc(var(--s-gap) * 0.25) calc(var(--s-gap) * 0.75); }
+    .s-cookies fieldset { margin: 0 0 calc(var(--s-gap) * 0.75); padding: 0; border: 0; }
+    .s-cookies legend { padding: 0; font-weight: 600; }
+    .s-cookies label { display: flex; align-items: baseline; gap: calc(var(--s-gap) * 0.5); padding-block: calc(var(--s-gap) * 0.5); }
+    .s-cookies label input {
+      flex: none; inline-size: 1.125em; block-size: 1.125em; margin: 0; translate: 0 0.15em; accent-color: var(--s-act);
+    }
+    .s-cookies small { display: block; color: var(--s-soft); font-size: var(--s-small); }
+    .s-cookies-row { display: flex; flex-wrap: wrap; gap: calc(var(--s-gap) * 0.5); }
+    .s-cookies-row [data-quiet] { flex: 1 1 7rem; max-inline-size: 12rem; } /* the same width, whatever the words */
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    main .s-button { margin-inline-start: calc(var(--s-gap) * -0.5); }
+  </style>
+</head>
+<body>
+  <!-- @html -->
+  <section class="s-cookies" aria-labelledby="cookies-title" tabindex="-1" hidden>
+    <h2 id="cookies-title">May we count visits?</h2>
+    <p>It shows us which pages help. Nothing is kept until you answer, and you can change it at the foot of any page.</p>
+    <form>
+      <fieldset hidden>
+        <legend>What we may keep</legend>
+        <label><input type="checkbox" name="kind" value="count"> <span>Counting visits <small>which pages are opened, for 30 days</small></span></label>
+        <label><input type="checkbox" name="kind" value="film"> <span>Films from another site <small>which can see that you watched</small></span></label>
+      </fieldset>
+      <div class="s-cookies-row">
+        <button class="s-button" data-quiet value="none">Refuse</button>
+        <button class="s-button" data-quiet value="all">Accept</button>
+        <button class="s-button" data-plain type="button" data-choose aria-expanded="false">Choose</button>
+        <button class="s-button" data-quiet value="some" hidden>Keep these</button>
+      </div>
+    </form>
+  </section>
+  <!-- @end -->
+  <main>
+    <h1>Hollow Lane Seed Library</h1>
+    <p>Borrow a packet in spring, bring back two in autumn. The shelf is open to anyone in the valley, and there is no fee and no card.</p>
+    <p>Beans and peas are the easiest to return. Leave some pods on the plant until they rattle, then shell them indoors on a dry day.</p>
+    <template data-needs="count"><p id="counting">Visits are being counted.</p></template>
+    <template data-needs="film"><p id="film">Films are allowed.</p></template>
+    <p><button class="s-button" data-plain type="button" data-cookies>Cookie choices</button></p>
+  </main>
+  <script type="module">
+    const bar = document.querySelector('.s-cookies'), form = bar.querySelector('form'), kinds = form.querySelector('fieldset'),
+      choose = form.querySelector('[data-choose]'), some = form.querySelector('[value=some]');
+    const KEY = 's-cookies', VERSION = 1, AGAIN = 182; // days until it asks again. The answer itself needs no consent
+
+    const answer = () => {
+      try {
+        const a = JSON.parse(localStorage.getItem(KEY)); return a && a.version === VERSION && Date.now() - a.at < AGAIN * 864e5 ? a : null;
+      } catch { return null; }
+    };
+    function wake(allowed) { // a template is asleep: its scripts, pictures and frames load only when it is put into the page
+      for (const t of document.querySelectorAll('template[data-needs]')) if (allowed.includes(t.dataset.needs)) t.replaceWith(t.content.cloneNode(true));
+    }
+    const room = new ResizeObserver(() => document.documentElement.style.setProperty('--cookies-block', `${bar.offsetHeight}px`));
+    function detail(on) { kinds.hidden = !on; some.hidden = !on; choose.hidden = on; choose.setAttribute('aria-expanded', String(on)); }
+
+    let from = null;
+    function open(opener = null) {
+      // nothing is ticked for them
+      from = opener; const kept = answer()?.kinds || []; for (const box of form.elements.kind) box.checked = kept.includes(box.value);
+      detail(!!opener); bar.hidden = false; room.observe(bar); if (opener) bar.focus();
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const said = e.submitter?.value || 'some', had = answer()?.kinds || [], all = [...form.elements.kind].map((b) => b.value),
+        now = said === 'all' ? all : said === 'none' ? [] : all.filter((_, i) => form.elements.kind[i].checked);
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ version: VERSION, at: Date.now(), kinds: now }));
+      } catch { /* storage is off: it will ask again, and nothing runs meanwhile */ }
+      bar.hidden = true; room.disconnect(); document.documentElement.style.removeProperty('--cookies-block'); from?.focus(); from = null;
+      // what already runs can only be stopped by starting again. Delete its cookies on the server too
+      if (had.some((k) => !now.includes(k))) location.reload(); else wake(now);
+    });
+    choose.addEventListener('click', () => { detail(true); form.elements.kind[0].focus(); });
+    for (const b of document.querySelectorAll('[data-cookies]')) b.addEventListener('click', () => open(b));
+
+    const said = answer();
+    if (said) wake(said.kinds); else if (!navigator.globalPrivacyControl) open(); // a browser that says no has answered
+  </script>
+</body>
+</html>

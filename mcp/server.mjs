@@ -367,6 +367,113 @@ export const SCRIPT_TOOLS = [
     args: (a) => (need(a, 'action') === 'worn' ? ['worn'] : ['ask', noFlag(need(a, 'what'), 'what'), '--subject', noFlag(need(a, 'subject'), 'subject')]),
   },
   {
+    name: 'start', title: 'Where to begin', script: 'start.mjs',
+    description: 'First call for any design request. Give it the request in the words it came in: it names the kind of work, the size, how far to go, what the project has already decided, what to decide and what stops the work. Unsure, it offers a choice; call again with `as`. Runs scripts/start.mjs.',
+    inputSchema: S.obj({ request: S.str('What was asked for, in its own words.'), as: S.str('A card, when you know better, such as poster.'), json: S.bool('Return data instead of text.') }, ['request']),
+    args: (a) => [noFlag(need(a, 'request'), 'request'), ...(has(a, 'as') ? ['--as', noFlag(a.as, 'as')] : []), ...(a.json ? ['--json'] : [])],
+  },
+  {
+    name: 'card', title: 'One card for a part of design', script: 'pack.mjs',
+    description: 'A short card for each kind of work (poster, app, sign, pdf …) and each part of design (logo, colour, spacing …): what to decide, run, check and measure. Without a card it lists them. Runs scripts/pack.mjs.',
+    inputSchema: S.obj({ card: S.str('A card id. Leave out for the list.'), part: S.str('Only the levels of skill, only how to measure, or everything.', { enum: ['levels', 'measure', 'all'] }), json: S.bool('Return data instead of text.') }),
+    args: (a) => [has(a, 'card') ? noFlag(a.card, 'card') : 'list', ...(has(a, 'card') && has(a, 'part') ? [`--${a.part}`] : []), ...(a.json ? ['--json'] : [])],
+  },
+  {
+    name: 'look', title: 'What is seen first, and what to repair', script: 'eye.mjs',
+    description: 'Look at a finished design as if from across the room: what pulls the eye first, what is faint, crowded, flat or level, and the one repair to make now. Any medium: HTML, SVG or a picture in the project folder, or a page served from this machine. Make the repair, then look again with it in `done`. Runs scripts/eye.mjs.',
+    inputSchema: S.obj({
+      design: S.str('A file relative to the project folder, or an http://localhost address.'), kind: S.str('What it is (default page).', { enum: ['page', 'app', 'tool', 'poster', 'banner', 'social', 'slide', 'document', 'pack', 'game', 'mark', 'still'] }),
+      only: S.str('One part of the page, as a CSS selector.'), stops: S.str('For a picture: what must be first, second, last, as x,y,w,h in per cent, with semicolons between.'), done: S.arr('Repairs already made, by id.', { type: 'string' }, { maxItems: 18 }), full: S.bool('The whole page, not the first screen.'), dark: S.bool('As a reader with a dark theme sees it (default light).'), json: S.bool('Return data instead of text.'),
+    }, ['design']),
+    args: (a) => [...localPages([need(a, 'design')]), ...['kind', 'only', 'stops'].flatMap((k) => (has(a, k) ? [`--${k}`, noFlag(a[k], k)] : [])), ...(has(a, 'done') && a.done.length ? ['--done', noFlag(a.done.join(','), 'done')] : []), ...(a.full ? ['--full'] : []), ...(a.dark ? ['--dark'] : []), ...(a.json ? ['--json'] : [])],
+    slow: () => 60_000,
+    okCodes: { 1: 'Something stops it; it is listed.' },
+  },
+  {
+    name: 'fix', title: 'Which repair answers this?', script: 'repair.mjs',
+    description: 'The ladder of eighteen repairs, in the order to try them. for: what looks wrong in your own words; show: one repair in full; list: all. Runs scripts/repair.mjs.',
+    inputSchema: S.obj({ action: S.str('What to do.', { enum: ['for', 'show', 'list'] }), input: S.str('for: what looks wrong. show: a repair id.'), medium: S.str('What is being repaired.', { enum: ['screen', 'poster', 'document', 'deck', 'logo', 'pack', 'game'] }), json: S.bool('Return data instead of text.') }, ['action']),
+    args: (a) => [need(a, 'action'), ...(a.action === 'list' ? [] : [noFlag(need(a, 'input'), 'input')]), ...(has(a, 'medium') ? ['--medium', a.medium] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'No repair matches these words.' },
+  },
+  {
+    name: 'measure', title: 'Did it work?', script: 'measure.mjs',
+    description: 'How to ask people, and how sure an answer is. plan: the question, how many people and what counts as yes, for a kind of work; rate 16/20; versus 11/20 18/20; prefer 21/30; times 34,41,52 66,71,90; need: how many people. Runs scripts/measure.mjs.',
+    inputSchema: S.obj({ action: S.str('What to do.', { enum: ['plan', 'rate', 'versus', 'prefer', 'times', 'need'] }), values: S.arr('plan: a card id. rate, versus, prefer, times: the figures, one or two.', { type: 'string' }, { maxItems: 2 }), pass: S.int('rate: the pass line in per cent.', { minimum: 1, maximum: 100 }), margin: S.int('need: how many points either way is near enough.', { minimum: 1, maximum: 50 }), json: S.bool('Return data instead of text.') }, ['action']),
+    args: (a) => [need(a, 'action'), ...(a.values || []).map((v) => noFlag(v, 'values')), ...['pass', 'margin'].flatMap((k) => (has(a, k) ? [`--${k}`, String(a[k])] : [])), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'The pass line was missed, or cannot be told yet.' },
+  },
+  {
+    name: 'rights', title: 'May we use this?', script: 'rights.mjs',
+    description: 'Whose each font, picture, icon, sound and film in the project is, from what the files say about themselves and from RIGHTS.md. Names what nobody can account for. Writes nothing. Runs scripts/rights.mjs.',
+    inputSchema: S.obj({ path: S.str('A folder or file relative to the project folder.'), json: S.bool('Return data instead of text.') }, ['path']),
+    args: (a) => [confine(process.cwd(), need(a, 'path'), 'path'), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Something is not accounted for; it is listed.' },
+  },
+  {
+    name: 'brand_check', title: 'Does this follow the brand?', script: 'brand.mjs',
+    description: 'check: read a brand.json in the project folder and say what is missing, unreadable or past its end date. scan: hold pages or code in the project folder against it: old colours, faces and marks, stretched or crowded logos. Changes nothing. Runs scripts/brand.mjs.',
+    inputSchema: S.obj({ action: S.str('What to do.', { enum: ['check', 'scan'] }), brand: S.str('The brand file, relative to the project folder.'), paths: S.arr('scan: pages or folders relative to the project folder.', { type: 'string' }, { maxItems: 20 }), json: S.bool('Return data instead of text.') }, ['action', 'brand']),
+    args: (a) => [need(a, 'action'), ...(a.action === 'scan' ? [...localPages(need(a, 'paths')), '--brand', confine(process.cwd(), need(a, 'brand'), 'brand')] : [confine(process.cwd(), need(a, 'brand'), 'brand')]), ...(a.json ? ['--json'] : [])],
+    slow: () => 120_000,
+    okCodes: { 1: 'Something to fix; it is listed.' },
+  },
+  {
+    name: 'host', title: 'Panels inside other programs', script: 'host.mjs',
+    description: 'Facts for a panel, plug-in or window that lives in another program (Figma, VS Code, Chrome, Slack, Office, Shopify …): sizes, theme variables, why shops refuse it. Or check one in the project folder at every width and theme. Without a name it lists them. Runs scripts/host.mjs.',
+    inputSchema: S.obj({ host: S.str('A host, such as figma-plugin.'), panel: S.str('A panel to check: an HTML or JSON file relative to the project folder.'), json: S.bool('Return data instead of text.') }),
+    args: (a) => [...(has(a, 'panel') ? ['check', confine(process.cwd(), a.panel, 'panel'), ...(has(a, 'host') ? ['--host', noFlag(a.host, 'host')] : [])] : [has(a, 'host') ? noFlag(a.host, 'host') : 'list']), ...(a.json ? ['--json'] : [])],
+    slow: () => 60_000,
+    okCodes: { 1: 'Something to fix; it is listed.' },
+  },
+  {
+    name: 'sign', title: 'Large signs and banners', script: 'sign.mjs',
+    description: 'plan: how large the letters must be for a sign, shop board or banner at its real size and distance, how many words can be read, resolution, safe area, seams, wind and the law on languages. check: measure finished artwork in the project folder against that. Runs scripts/sign.mjs.',
+    inputSchema: S.obj({
+      action: S.str('What to do.', { enum: ['plan', 'check'] }), size: S.str('Width by height with a unit, such as 6x2m or 20x10ft.'), art: S.str('check: an SVG, HTML, picture or PDF file relative to the project folder.'), distance: S.str('How far away it is read, such as 40m.'), side: S.str('Across their path, or along it.', { enum: ['facing', 'on'] }),
+      lanes: S.int('Side on: lanes to look across.', { minimum: 1, maximum: 12 }), setback: S.str('Side on: from the road edge, such as 3m.'), speed: S.str('Such as 50kmh.'), words: S.int('plan: how many words.', { minimum: 1, maximum: 200 }), scripts: S.arr('plan: tamil, english, hindi …', { type: 'string' }, { maxItems: 6 }), place: S.str('City or country, for the law on languages.'), json: S.bool('Return data instead of text.'),
+    }, ['action', 'size']),
+    args: (a) => [need(a, 'action'), ...(a.action === 'check' ? localPages([need(a, 'art')]) : []), ...['size', 'distance', 'side', 'setback', 'speed', 'place'].flatMap((k) => (has(a, k) ? [`--${k}`, noFlag(a[k], k)] : [])), ...['lanes', 'words'].flatMap((k) => (has(a, k) ? [`--${k}`, String(a[k])] : [])), ...(has(a, 'scripts') && a.scripts.length ? ['--scripts', noFlag(a.scripts.join(','), 'scripts')] : []), ...(a.json ? ['--json'] : [])],
+    slow: () => 60_000,
+    okCodes: { 1: 'Something to fix; it is listed.' },
+  },
+  {
+    name: 'pdf_check', title: 'Is this PDF fit for its use?', script: 'pdf.mjs',
+    description: 'Check a PDF in the project folder for the screen, for print or for people who use a screen reader: fonts, tags, titles, sizes, bleed, colours, links. Changes nothing. Runs scripts/pdf.mjs check.',
+    inputSchema: S.obj({ file: S.str('A .pdf file relative to the project folder.'), for: S.arr('What it is for. Default: screen and access, and print when the file asks for it.', { type: 'string', enum: ['screen', 'print', 'access'] }, { maxItems: 3 }), json: S.bool('Return data instead of text.') }, ['file']),
+    args: (a) => ['check', confine(process.cwd(), need(a, 'file'), 'file'), ...(has(a, 'for') && a.for.length ? ['--for', a.for.join(',')] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Something to fix; it is listed.' },
+  },
+  {
+    name: 'snippet', title: 'A hard part, worked out', script: 'snippet.mjs',
+    description: 'Parts of pages and apps that are easy to get wrong, with every state solved: dialog, menu, search, table, sign-in, one-time code, upload, payment, prices, receipt and more. find by words, or show one: its code, its states and what it needs. Writes nothing. Runs scripts/snippet.mjs.',
+    inputSchema: S.obj({ action: S.str('What to do.', { enum: ['list', 'find', 'show'] }), input: S.str('find: a few words. show: an id from the list.'), part: S.str('show: one part only.', { enum: ['head', 'html', 'css', 'js', 'text'] }), json: S.bool('Return data instead of text.') }, ['action']),
+    args: (a) => [...(a.action === 'show' ? [] : [a.action]), ...(a.action === 'list' ? [] : [noFlag(need(a, 'input'), 'input')]), ...(a.action === 'show' && has(a, 'part') ? ['--part', a.part] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Nothing fits these words.' },
+  },
+  {
+    name: 'mail_check', title: 'Will this e-mail arrive whole?', script: 'mail.mjs',
+    description: 'Read an HTML e-mail in the project folder before it is sent: what Gmail cuts, what Outlook drops, which words cannot be read when a phone turns the colours over, what is left with pictures off. Sends nothing. Runs scripts/mail.mjs.',
+    inputSchema: S.obj({ file: S.str('An HTML file relative to the project folder.'), service: S.bool('A receipt or notice to one person, not mail to a list.'), json: S.bool('Return data instead of text.') }, ['file']),
+    args: (a) => ['check', confine(process.cwd(), need(a, 'file'), 'file'), ...(a.service ? ['--service'] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Something to fix; it is listed.' },
+  },
+  {
+    name: 'icons', title: 'Icons that fit the typeface', script: 'icons.mjs',
+    description: 'match: the line, size and gap an icon needs beside a typeface, and the open sets that have it. sets: open icon sets by words. meaning: the picture people expect for an idea, or that none works. check: is a folder of SVG icons one family, and does it hold small. Runs scripts/icons.mjs.',
+    inputSchema: S.obj({ action: S.str('What to do.', { enum: ['match', 'sets', 'meaning', 'check'] }), input: S.str('match: a typeface. sets, meaning: words. check: a folder relative to the project folder.'), size: S.int('match: the size of the text; check: the smallest size of the icons, in pixels.', { minimum: 8, maximum: 200 }), json: S.bool('Return data instead of text.') }, ['action', 'input']),
+    args: (a) => [need(a, 'action'), a.action === 'check' ? confine(process.cwd(), need(a, 'input'), 'input') : noFlag(need(a, 'input'), 'input'), ...(a.action === 'match' ? [String(a.size || 16)] : a.action === 'check' && has(a, 'size') ? ['--at', String(a.size)] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Nothing fits, or something to fix; it is listed.' },
+  },
+  {
+    name: 'writing_system', title: 'What a script needs', script: 'scripts.mjs',
+    description: 'Tamil, Hindi, Bengali, Arabic, Urdu, Hebrew, Thai, Chinese, Japanese, Korean, Amharic, Greek, Cyrillic or Vietnamese: direction, line height, size beside Latin, bold, emphasis, line breaks, digits, faces and the usual mistakes. Or check a page in the project folder. Runs scripts/scripts.mjs.',
+    inputSchema: S.obj({ language: S.str('A language or script.'), page: S.str('A page to check: an HTML file relative to the project folder, or an http://localhost address.'), json: S.bool('Return data instead of text.') }),
+    args: (a) => [...(has(a, 'page') ? ['check', ...localPages([a.page])] : [noFlag(need(a, 'language'), 'language')]), ...(a.json ? ['--json'] : [])],
+    slow: () => 60_000,
+    okCodes: { 1: 'Something to fix; it is listed.' },
+  },
+  {
     name: 'gate', title: 'May this be shown?', script: 'gate.mjs',
     description: 'Open pages in a browser on this machine and stop the ones that should not be shown: measured faults first (contrast, names, targets, overflow and more), then sameness with the typical page. Files in the project folder, or a page served from this machine. Runs scripts/gate.mjs.',
     inputSchema: S.obj({
@@ -490,11 +597,11 @@ export const SCRIPT_TOOLS = [
 const LIBRARY_TOOLS = [
   {
     name: 'skill_instructions', title: 'Second Nature: how to work',
-    description: 'The Second Nature skill itself (SKILL.md): how to approach design work, the floor every result must meet, the numbers, the decisions and the tells. Read it before designing or reviewing anything visual, on hosts without Agent Skills.',
+    description: 'The Second Nature skill itself (SKILL.md): how to start, look, repair and judge any design work. Read it before designing or reviewing anything visual, on hosts without Agent Skills.',
     inputSchema: S.obj({}),
     run: () => {
       const text = readText(join(SKILL, 'SKILL.md'));
-      return `${text}\n\n---\nServed by the second-nature MCP server. Files this mentions under references/, assets/ or scripts/ can be read with library_read (e.g. "references/color.md"), and the scripts run as the tools palette, contrast, tokens, spring, effort, direction, audit, improve and mark.`;
+      return `${text}\n\n---\nServed by the second-nature MCP server. Files this mentions under references/, assets/ or scripts/ can be read with library_read (e.g. "references/color.md"), and the scripts run as tools: start, card, look, fix, measure, rights, brand_check, host, sign, pdf_check, gate, palette, tokens and the rest. Without a screen floor in mind, read "references/interface.md" first.`;
     },
   },
   {
@@ -597,7 +704,7 @@ function getPrompt(name, args = {}) {
 
 function listResources() {
   return [
-    { uri: 'sn://skill/SKILL.md', name: 'SKILL.md', title: 'Second Nature skill', description: 'The working set: the floor, the numbers, the tells.', mimeType: 'text/markdown' },
+    { uri: 'sn://skill/SKILL.md', name: 'SKILL.md', title: 'Second Nature skill', description: 'The way of working: start, look, repair, judge.', mimeType: 'text/markdown' },
     ...referenceFiles().map((p) => {
       const rel = toPosix(relative(REFS, p));
       return { uri: `sn://references/${rel}`, name: rel, mimeType: 'text/markdown' };

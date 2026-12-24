@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Kestle: a K afloat</title>
+<!-- A wooden K painted like a hull stands in a glass tank, filled to the line. Nothing below is drawn cut: the water does it.
+     Serve the repository and open this page, or make the still with: node demo/kestle/afloat.mjs -->
+<style>html,body{margin:0;background:#b9e4d5}canvas{display:block;width:100%;height:auto}</style>
+<canvas id="c" width="1600" height="1200" aria-label="A solid letter K, navy above a white line and red below, standing in a tank of water. Below the surface it looks moved to one side."></canvas>
+<script type="module">
+import { box, extrude, glass, matte, plane, tracer } from '../../skills/second-nature/assets/trace.js';
+const q = new URLSearchParams(location.search), W = Number(q.get('w')) || 1600, H = Number(q.get('h')) || 1200, SAMPLES = Number(q.get('n')) || 600;
+const lin = (hex) => [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), g = (c) => `vec3(${c.map((v) => v.toFixed(5)).join(',')})`;
+const ink = lin('#082542'), oxide = lin('#943320'), sea = lin('#b9e4d5');
+// The K of the mark, in metres: 180 mm tall, stem 42 mm.
+const K = [[0, 0], [236, 0], [236, 384], [356, 0], [606, 0], [436, 478], [618, 1000], [362, 1000], [271, 740], [236, 838], [236, 1000], [0, 1000]].map(([x, y]) => [(x - 309) * 0.00018, (1000 - y) * 0.00018]).reverse();
+const LEVEL = 0.0905, FLOOR = 0.0062, w = 0.300, d = 0.136, high = 0.212, wall = 0.005, TURN = 30;
+const hull = matte(ink, { paint: `float y=P.y; float line=${(LEVEL - 0.0065).toFixed(5)}; m.base=mix(${g(oxide)},mix(vec3(.86),${g(ink)},step(line+.0118,y)),step(line,y));` });
+const tank = box(w, high, d, 0.003).cut(box(w - 2 * wall, high, d - 2 * wall, 0.002).at(0, wall, 0)).at(0, high / 2, 0).turn('y', TURN);
+const water = box(w - 2 * wall + 0.0004, LEVEL - wall + 0.0002, d - 2 * wall + 0.0004, 0.0015).at(0, (LEVEL + wall) / 2, 0).turn('y', TURN);
+const scene = {
+  objects: [
+    { name: 'table', shape: plane(0, 1, 0).at(0, 0, 0), material: matte(sea) },
+    { name: 'k', shape: extrude(K, 0.044).round(0.0008).at(0, FLOOR, 0), material: hull },
+    { name: 'tank', shape: tank, material: glass({ ior: 1.5, tint: [0.90, 0.97, 0.94], per: 0.05 }) },
+    { name: 'water', shape: water, material: glass({ ior: 1.33, tint: [0.90, 0.975, 0.965], per: 0.22, carve: ['tank'] }) },
+  ],
+  camera: { from: [-0.004, 0.106, 1.5], at: [-0.004, 0.1025, 0], focal: 118, fstop: 16, exposure: 0.6, frame: W / H },
+  // The wall behind is sea green; everywhere else the room is white, so that the paint keeps its own colour.
+  sky: { glsl: `float back=smoothstep(.45,.8,-d.z)*(1.-smoothstep(.30,.6,abs(d.y))); float front=smoothstep(.35,.85,d.z)*(1.-smoothstep(.35,.7,d.y)); return mix(vec3(1.7,1.7,1.65)*(1.-.82*front),${g(sea.map((v) => v * 1.75))},back);` },
+  softboxes: [
+    { rect: [[-0.75, 0.25, 0.55], [0, 0.7, 0], [0.45, 0, 0.35]], light: [12.5, 12.2, 11.7], hidden: true },
+    { rect: [[0.62, 0.05, -0.15], [0, 0.75, 0], [-0.05, 0, 0.28]], light: [3, 3.1, 3.2], hidden: true },
+  ],
+  scale: 0.05, bounces: 9, clearShadows: true,
+};
+const canvas = document.querySelector('#c');
+window.made = (async () => { const t = tracer(canvas, scene, { width: W, height: H, auto: false, budget: 30, tone: 'neutral', clamp: 5 }); await t.render({ samples: SAMPLES }); window.t = t; const b = await t.still(); const i = new Image(); i.src = URL.createObjectURL(b); await i.decode(); i.style.cssText = 'display:block;width:' + W + 'px'; canvas.replaceWith(i); return 1; })();
+</script></html>

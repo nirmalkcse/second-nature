@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One poster, six moves · Second Nature</title>
+<meta name="description" content="The same poster as made and after each of six repairs, in the order to try them.">
+<!--
+  Second Nature · templates/repair/before-after.html
+  One poster, repaired one rung at a time. The rungs are in assets/repairs.json; how to use them is in references/repair.md.
+  No script, no network, no picture files: each poster is an SVG symbol below, so it is the same drawing large and small.
+  Sample content: the event, the group, the street and the number are invented (01632 960 is reserved for fiction).
+  To show your own: replace the seven symbols #p0 to #p6 and the notes beside them. Keep every fact in every state.
+-->
+<style>
+:root { color-scheme: light; --wall: #CECECD; --ink: #17161C; --soft: #4A4951; --line: rgb(23 22 28 / .22); --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; --pad: clamp(16px, 2.8vw, 40px); }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
+h1, h2, p, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0 }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* ── The page: posters under the neutral grey they are judged on ───────── */
+main { padding: var(--pad); display: grid; gap: 40px; max-width: 640px; margin: 0 auto }
+h1 { font-size: clamp(2.5rem, 11vw, 3.25rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance }
+.lede { margin-top: 14px; max-width: 30em; color: var(--soft); text-wrap: pretty }
+.squint { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 10px; cursor: pointer; font-weight: 700; touch-action: manipulation }
+.squint span { font-weight: 400; color: var(--soft) }
+.squint input { appearance: none; flex: none; width: 46px; height: 26px; margin: 0; border: 2px solid var(--ink); border-radius: 13px; cursor: pointer; background: radial-gradient(circle at 11px 50%, var(--ink) 7px, transparent 7.6px); transition: background-position .18s cubic-bezier(.22, 1, .36, 1), background-color .18s }
+.squint input:checked { background-color: var(--ink); background-image: radial-gradient(circle at 11px 50%, var(--wall) 7px, transparent 7.6px); background-position: 20px 0; background-repeat: no-repeat }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+.pick { display: none }
+.rail { display: none }
+
+figure { container-type: inline-size }
+.sheet { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(23 22 28 / .3), 0 14px 26px -18px rgb(23 22 28 / .55) }
+figcaption { margin-top: 10px; font-size: 15px; line-height: 1.3; color: var(--soft) }
+/* blurred by 1.6% of the width and without colour: what is left is what is seen first */
+main:has(.squint input:checked) .sheet > use { filter: grayscale(1) blur(16px) }
+.sheet { overflow: hidden } symbol { overflow: visible } /* each ground runs past the trim, so the blur has no pale edge */
+
+.step { display: grid; gap: 20px }
+.note h2 { font-size: 30px; line-height: 1.1; letter-spacing: -.025em }
+.note .rung { margin-bottom: 4px; font-size: 15px; color: var(--soft) }
+.note dl { margin-top: 12px; display: grid; gap: 12px }
+.note dt { font-size: 15px; font-weight: 700 }
+.note dd { max-width: 30em; text-wrap: pretty }
+.pair { grid-template-columns: 1fr 1fr; gap: 16px 12px }
+.pair .note { display: none }
+.step:not(.pair) .before { display: none }
+.step.first .before { display: block }
+.step.first .note { order: 1 } .step.first .after { order: 2 }
+.foot { font-size: 15px; color: var(--soft); max-width: 34em; border-top: 1px solid var(--line); padding-top: 16px }
+.foot code { font: 700 .93em/1 ui-monospace, Consolas, Menlo, monospace; color: var(--ink) }
+
+/* ── Wide: choose a move below, see the sheet before it and after it ───── */
+@media (min-width: 1080px) {
+  main { --w: clamp(320px, min(31.5vw, calc((100svh - 258px) / 1.414)), 640px); max-width: 1760px; grid-template-columns: minmax(16rem, 1fr) var(--w) var(--w); grid-template-rows: auto auto 1fr auto; grid-template-areas: "head before after" "note before after" "note rail rail" "foot rail rail"; gap: 0 clamp(24px, 2.2vw, 40px); padding-block: 32px 24px }
+  header { grid-area: head } .foot { grid-area: foot; align-self: end; margin-top: 24px; font-size: 14px }
+  h1 { font-size: clamp(2.5rem, 3.6vw, 4rem) }
+  .pick { display: block; position: fixed; left: 0; bottom: 0; opacity: 0; pointer-events: none }
+  .step { display: none }
+  .note, .pair .note { grid-area: note; display: block; margin-top: 36px; padding-top: 20px; border-top: 2px solid var(--ink) }
+  .step .before, .step:not(.pair) .before { grid-area: before; display: block } .step .after { grid-area: after }
+  #r0:checked ~ .s0, #r1:checked ~ .s1, #r2:checked ~ .s2, #r3:checked ~ .s3, #r4:checked ~ .s4, #r5:checked ~ .s5, #r6:checked ~ .s6 { display: contents }
+  .rail { grid-area: rail; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 22px }
+  .rail label { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 10px 4px 8px; border-top: 2px solid transparent; font-size: 14px; line-height: 1.2; color: var(--soft); cursor: pointer; touch-action: manipulation }
+  .rail .sheet { width: 72px; box-shadow: 0 1px 2px rgb(23 22 28 / .3) }
+  #r0:checked ~ .rail [for=r0], #r1:checked ~ .rail [for=r1], #r2:checked ~ .rail [for=r2], #r3:checked ~ .rail [for=r3], #r4:checked ~ .rail [for=r4], #r5:checked ~ .rail [for=r5], #r6:checked ~ .rail [for=r6] { border-top-color: var(--ink); color: var(--ink); font-weight: 700 }
+  #r0:focus-visible ~ .rail [for=r0], #r1:focus-visible ~ .rail [for=r1], #r2:focus-visible ~ .rail [for=r2], #r3:focus-visible ~ .rail [for=r3], #r4:focus-visible ~ .rail [for=r4], #r5:focus-visible ~ .rail [for=r5], #r6:focus-visible ~ .rail [for=r6] { outline: 3px solid var(--ink); outline-offset: 0 }
+  @media (hover: hover) { .rail label:hover { color: var(--ink) } }
+  @media (prefers-reduced-motion: no-preference) { .after .sheet { animation: arrive .28s cubic-bezier(.22, 1, .36, 1) } @keyframes arrive { from { opacity: .25 } } }
+}
+@media (min-width: 1080px) and (max-width: 1240px) { .squint span { display: none } }
+@media print { body { background: #fff } .squint, .rail { display: none } .step { break-inside: avoid } }
+
+/* ── The posters' own type ─────────────────────────────────────────────── */
+.ar { font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif }
+.it { font-family: Georgia, "Times New Roman", serif; font-style: italic }
+.tr { font-family: "Trebuchet MS", "Lucida Grande", Verdana, sans-serif; font-weight: 700; font-size: 78px }
+.mid { text-anchor: middle } .end { text-anchor: end }
+.r32 { font-size: 36px } .b32 { font-size: 36px; font-weight: 700 } .b34 { font-size: 38px; font-weight: 700 } .b36 { font-size: 40px; font-weight: 700 } .b40 { font-size: 46px; font-weight: 700 }
+.it.b32, .it.b34, .it.b36 { font-weight: 400 }
+.c-blue { fill: #1F55AD } .c-red { fill: #C62323 } .c-green { fill: #2B7A3D }
+.one { font-size: 148px; font-weight: 700; letter-spacing: -7px } .two { font-size: 54px; font-weight: 700; letter-spacing: -1.2px } .three { font-size: 26px }
+.ba-tail, .ba-wing { fill: var(--one, #3F74BE) } .ba-body { fill: var(--one, #6FA3DE) } .ba-belly { fill: var(--one, #fff) } .ba-beak { fill: var(--one, #F0A02C) } .ba-eye { fill: var(--one, #1B1B1B) }
+.solid { --one: #17161C }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+  <!-- the picture a person in a hurry finds: a bird, any bird -->
+  <g id="bird-any" >
+    <path class="ba-tail" d="M104,196 L-22,158 L30,196 L-26,240 L112,222Z"/>
+    <path class="ba-body" d="M84,208 C130,132 236,98 330,110 C356,84 408,92 416,132 L456,146 L416,158 C404,214 306,254 212,240 C156,232 112,224 84,208Z"/>
+    <path class="ba-belly" d="M130,222 C190,206 300,206 396,176 C376,226 290,248 212,240 C180,236 152,230 130,222Z"/>
+    <path class="ba-wing" d="M196,150 C176,70 120,6 34,-34 C52,44 86,122 152,184 C196,212 254,204 280,180 C262,156 232,146 196,150Z"/>
+    <path class="ba-beak" d="M414,132 L458,146 L414,158Z"/>
+    <circle class="ba-eye" cx="384" cy="130" r="7"/>
+  </g>
+  <g id="binoculars">
+    <path d="M8,30 h44 l10,96 h-64z M88,30 h44 l10,96 h-64z" fill="#4A4A4A"/><path d="M52,48 h36 v34 h-36z" fill="#777"/>
+    <circle cx="30" cy="128" r="30" fill="#2E2E2E"/><circle cx="110" cy="128" r="30" fill="#2E2E2E"/><circle cx="30" cy="128" r="19" fill="#9CC7E8"/><circle cx="110" cy="128" r="19" fill="#9CC7E8"/>
+    <path d="M12,14 h36 v18 h-36z M92,14 h36 v18 h-36z" fill="#222"/>
+  </g>
+  </defs>
+  <!-- as made -->
+  <symbol id="p0" viewBox="0 0 1000 1414">
+    <rect x="-60" y="-60" width="1120" height="1534" fill="#E4F0FA"/>
+    <rect x="16" y="16" width="968" height="1382" fill="none" stroke="#2A62B8" stroke-width="7"/><rect x="29" y="29" width="942" height="1356" fill="none" stroke="#2A62B8" stroke-width="2"/>
+    <text class="mid it b34" x="500" y="88">Pellbridge Swift Group invite you to</text>
+    <text class="mid tr c-blue" x="500" y="176">Count the Swifts Home</text>
+    <text class="mid it b36 c-green" x="500" y="232">A lovely summer evening out for all the family!</text>
+    <use href="#bird-any" transform="translate(296 312) scale(.98)"/>
+    <use href="#binoculars" transform="translate(76 402) scale(1.05)"/>
+    <path d="M842,318 l22,40 40,-20 -4,45 45,4 -26,37 38,26 -43,17 20,41 -45,-4 -4,45 -37,-26 -26,38 -17,-43 -41,20 4,-45 -45,-4 26,-37 -38,-26 43,-17 -20,-41 45,4 4,-45 37,26z" fill="#D92B2B"/>
+    <text class="mid ar" x="834" y="451" font-size="44" font-weight="700" fill="#fff">FREE</text>
+    <text class="mid it b32" x="500" y="640">Did you know? A swift can stay in the air for ten months!</text>
+    <text class="mid ar b40 c-red" x="500" y="712">Friday 18 June 2027 at 9.00 pm</text>
+    <text class="mid ar b40 c-blue" x="500" y="764">Maltings Yard, Cooper Street</text>
+    <text class="mid ar r32" x="500" y="828">Please bring a folding chair and a warm coat,</text>
+    <text class="mid ar r32" x="500" y="868">as it can get chilly once the sun goes down!</text>
+    <text class="mid it b32 c-green" x="500" y="924">Binoculars can be borrowed on the night</text>
+    <text class="mid ar r32" x="500" y="980">Children must come with an adult</text>
+    <text class="mid ar r32" x="500" y="1036">We will stop when it is dark (about 10.15 pm)</text>
+    <text class="mid ar b32 c-red" x="500" y="1092">If it rains: Saturday 19 June, 9.00 pm</text>
+    <text class="mid it b32" x="500" y="1156">For more information please visit our website</text>
+    <text class="mid ar b34 c-blue" x="500" y="1200">www.pellbridgeswifts.example</text>
+    <text class="mid ar r32" x="500" y="1244">or call 01632 960 118</text>
+    <text class="mid it b36 c-green" x="500" y="1320">Free entry, everyone welcome, see you there!</text>
+  </symbol>
+  <!-- after move 1: cut -->
+  <symbol id="p1" viewBox="0 0 1000 1414">
+    <rect x="-60" y="-60" width="1120" height="1534" fill="#E4F0FA"/>
+    <text class="mid it b34" x="500" y="120">Pellbridge Swift Group</text>
+    <text class="mid tr c-blue" x="500" y="214">Count the Swifts Home</text>
+    <use href="#bird-any" transform="translate(296 330) scale(.98)"/>
+    <text class="mid ar b40 c-red" x="500" y="700">Friday 18 June, 9 pm</text>
+    <text class="mid ar b40 c-blue" x="500" y="764">Maltings Yard, Cooper Street</text>
+    <text class="mid ar r32" x="500" y="828">Bring a folding chair and a warm coat</text>
+    <text class="mid it b32 c-green" x="500" y="892">We lend binoculars</text>
+    <text class="mid ar r32" x="500" y="956">Children come with an adult</text>
+    <text class="mid ar r32" x="500" y="1020">We stop when it is dark, about 10.15</text>
+    <text class="mid ar b32 c-red" x="500" y="1084">If it rains: Saturday 19 June, 9 pm</text>
+    <text class="mid ar b34 c-blue" x="500" y="1148">pellbridgeswifts.example</text>
+    <text class="mid ar r32" x="500" y="1212">01632 960 118</text>
+    <text class="mid it b36 c-green" x="500" y="1276">Free</text>
+  </symbol>
+  <!-- after move 2: group -->
+  <symbol id="p2" viewBox="0 0 1000 1414">
+    <rect x="-60" y="-60" width="1120" height="1534" fill="#E4F0FA"/>
+    <text class="mid tr c-blue" x="500" y="150">Count the Swifts Home</text>
+    <use href="#bird-any" transform="translate(296 262) scale(.98)"/>
+    <text class="mid ar b40 c-red" x="500" y="658">Friday 18 June, 9 pm</text>
+    <text class="mid ar b40 c-blue" x="500" y="710">Maltings Yard, Cooper Street</text>
+    <text class="mid ar r32" x="500" y="756">We stop when it is dark, about 10.15</text>
+    <text class="mid ar b32 c-red" x="500" y="800">If it rains: Saturday 19 June, 9 pm</text>
+    <text class="mid it b36 c-green" x="500" y="934">Free</text>
+    <text class="mid ar r32" x="500" y="980">Bring a folding chair and a warm coat</text>
+    <text class="mid it b32 c-green" x="500" y="1024">We lend binoculars</text>
+    <text class="mid ar r32" x="500" y="1068">Children come with an adult</text>
+    <text class="mid it b34" x="500" y="1202">Pellbridge Swift Group</text>
+    <text class="mid ar b34 c-blue" x="500" y="1248">pellbridgeswifts.example</text>
+    <text class="mid ar r32" x="500" y="1292">01632 960 118</text>
+  </symbol>
+  <!-- after move 3: line up -->
+  <symbol id="p3" viewBox="0 0 1000 1414">
+    <rect x="-60" y="-60" width="1120" height="1534" fill="#E4F0FA"/>
+    <text class="tr c-blue" x="80" y="150">Count the Swifts Home</text>
+    <use href="#bird-any" transform="translate(107 262) scale(.98)"/>
+    <text class="ar b40 c-red" x="80" y="658">Friday 18 June, 9 pm</text>
+    <text class="ar b40 c-blue" x="80" y="710">Maltings Yard, Cooper Street</text>
+    <text class="ar r32" x="80" y="756">We stop when it is dark, about 10.15</text>
+    <text class="ar b32 c-red" x="80" y="800">If it rains: Saturday 19 June, 9 pm</text>
+    <text class="it b36 c-green" x="80" y="934">Free</text>
+    <text class="ar r32" x="80" y="980">Bring a folding chair and a warm coat</text>
+    <text class="it b32 c-green" x="80" y="1024">We lend binoculars</text>
+    <text class="ar r32" x="80" y="1068">Children come with an adult</text>
+    <text class="it b34" x="80" y="1202">Pellbridge Swift Group</text>
+    <text class="ar b34 c-blue" x="80" y="1248">pellbridgeswifts.example</text>
+    <text class="ar r32" x="80" y="1292">01632 960 118</text>
+  </symbol>
+  <!-- after move 4: rank -->
+  <symbol id="p4" viewBox="0 0 1000 1414">
+    <rect x="-60" y="-60" width="1120" height="1534" fill="#E4F0FA"/>
+    <use href="#bird-any" transform="translate(107 180) scale(1.12)"/>
+    <g fill="#17161C">
+    <text class="ar one" x="72" y="748">Count the</text>
+    <text class="ar one" x="72" y="890">swifts home</text>
+    <text class="ar two" x="77" y="990">Friday 18 June, 9 pm</text>
+    <text class="ar two" x="77" y="1050">Maltings Yard, Cooper Street</text>
+    <text class="ar three" x="80" y="1134">Free. Bring a folding chair and</text>
+    <text class="ar three" x="80" y="1170">a warm coat. We lend binoculars.</text>
+    <text class="ar three" x="80" y="1206">Children come with an adult.</text>
+    <text class="ar three" x="80" y="1334">Pellbridge Swift Group</text>
+    <text class="ar three" x="496" y="1134">We stop when it is dark, about 10.15.</text>
+    <text class="ar three" x="496" y="1170">If it rains: Saturday 19 June, 9 pm.</text>
+    <text class="ar three" x="496" y="1298">pellbridgeswifts.example</text>
+    <text class="ar three" x="496" y="1334">01632 960 118</text>
+    </g>
+  </symbol>
+  <!-- after move 5: ground -->
+  <symbol id="p5" viewBox="0 0 1000 1414">
+    <rect x="-60" y="-60" width="1120" height="1534" fill="#F36F60"/>
+    <use class="solid" href="#bird-any" transform="translate(107 180) scale(1.12)"/>
+    <g fill="#17161C">
+    <text class="ar one" x="72" y="748">Count the</text>
+    <text class="ar one" x="72" y="890">swifts home</text>
+    <text class="ar two" x="77" y="990">Friday 18 June, 9 pm</text>
+    <text class="ar two" x="77" y="1050">Maltings Yard, Cooper Street</text>
+    <text class="ar three" x="80" y="1134">Free. Bring a folding chair and</text>
+    <text class="ar three" x="80" y="1170">a warm coat. We lend binoculars.</text>
+    <text class="ar three" x="80" y="1206">Children come with an adult.</text>
+    <text class="ar three" x="80" y="1334">Pellbridge Swift Group</text>
+    <text class="ar three" x="496" y="1134">We stop when it is dark, about 10.15.</text>
+    <text class="ar three" x="496" y="1170">If it rains: Saturday 19 June, 9 pm.</text>
+    <text class="ar three" x="496" y="1298">pellbridgeswifts.example</text>
+    <text class="ar three" x="496" y="1334">01632 960 118</text>
+    </g>
+  </symbol>
+  <!-- after move 6: change the idea -->
+  <symbol id="p6" viewBox="0 0 1000 1414">
+    <rect x="-60" y="-60" width="1120" height="1534" fill="#F36F60"/>
+    <!-- the tally: four strokes of chalk, and the next five already begun -->
+    <g fill="#fff">
+      <path transform="translate(91 62) rotate(1)" d="M-25,9 L22,-3 C28,110 19,240 24,372 C26,446 21,500 20,530 L-19,541 C-25,430 -20,320 -24,205 C-26,130 -23,60 -25,9Z"/>
+      <path transform="translate(240 76) rotate(-1.2)" d="M-22,-3 L25,6 C19,140 26,270 21,392 C20,452 24,506 22,542 L-20,533 C-17,420 -26,300 -21,185 C-19,108 -25,54 -22,-3Z"/>
+      <path transform="translate(390 67) rotate(0.8)" d="M-24,4 L23,-4 C27,120 19,236 25,366 C26,440 19,490 20,528 L-22,539 C-27,450 -18,336 -23,222 C-25,136 -20,66 -24,4Z"/>
+      <path transform="translate(540 81) rotate(1.8)" d="M-25,9 L22,-3 C28,110 19,240 24,372 C26,446 21,500 20,530 L-19,541 C-25,430 -20,320 -24,205 C-26,130 -23,60 -25,9Z"/>
+      <path transform="translate(838 72) rotate(-0.8)" d="M-22,-3 L25,6 C19,140 26,270 21,392 C20,452 24,506 22,542 L-20,533 C-17,420 -26,300 -21,185 C-19,108 -25,54 -22,-3Z"/>
+      <path transform="translate(988 63) rotate(1)" d="M-24,4 L23,-4 C27,120 19,236 25,366 C26,440 19,490 20,528 L-22,539 C-27,450 -18,336 -23,222 C-25,136 -20,66 -24,4Z"/>
+    </g>
+    <!-- the fifth stroke -->
+    <path transform="translate(352 344) rotate(27) scale(.88)" d="M0,-150 C19,-148 36,-132 43,-110 C49,-95 70,-87 104,-88 C128,-89 144,-92 168,-95 C306,-109 446,-40 540,72 C448,18 340,-18 232,-23 C160,-26 98,-8 54,34 C50,88 40,128 30,158 C36,198 48,236 68,280 C42,254 14,228 0,196 C-14,228 -42,254 -68,280 C-48,236 -36,198 -30,158 C-40,128 -50,88 -54,34 C-98,-8 -160,-26 -232,-23 C-340,-18 -448,18 -540,72 C-446,-40 -306,-109 -168,-95 C-144,-92 -128,-89 -104,-88 C-70,-87 -49,-95 -43,-110 C-36,-132 -19,-148 0,-150Z" fill="#17161C" stroke="#F36F60" stroke-width="28" paint-order="stroke" stroke-linejoin="miter" stroke-miterlimit="1.6"/>
+    <!-- the title, drawn with one stroke, the width of the chalk -->
+    <g transform="translate(66 652) scale(0.6833) translate(19 19)" fill="#17161C">
+      <path d="M72,67V36A36,36 0 0 0 0,36V164A36,36 0 0 0 72,164V133M125,36A36,36 0 0 1 197,36V164A36,36 0 0 1 125,164ZM253,-19V164A36,36 0 0 0 325,164V-19M383,-19V219M459,-19V219M501.5,0H596.5M549,0V219M679.5,0H774.5M727,0V219M822,-19V219M894,-19V219M822,96H894M1019.1,0H952V200H1019.1M952,96H1008.2" fill="none" stroke="#17161C" stroke-width="38"/><path d="M364,-19H402L478,219H440Z"/>
+      <g transform="translate(0 268)"><path d="M72,60V36A36,36 0 0 0 0,36V48C0,90 72,100 72,148V164A36,36 0 0 1 0,164V140M127,-19V219M235,-19V219M293,-19V219M416.2,0H351V219M351,96H404.3M441.2,0H536.2M488.7,0V219M648.7,60V36A36,36 0 0 0 576.7,36V48C576.7,90 648.7,100 648.7,148V164A36,36 0 0 1 576.7,164V140M752.7,-19V219M824.7,-19V219M752.7,96H824.7M880.7,36A36,36 0 0 1 952.7,36V164A36,36 0 0 1 880.7,164ZM1008.7,-19V219M1116.7,-19V219M1241.8,0H1174.7V200H1241.8M1174.7,96H1230.9" fill="none" stroke="#17161C" stroke-width="38"/><path d="M108,219H146.4L181,96L215.6,219H254L194.7,28H167.3ZM989.7,-19H1028.1L1062.7,104L1097.3,-19H1135.7L1076.4,172H1049Z"/></g>
+    </g>
+    <g fill="#17161C">
+    <text class="ar two" x="63" y="1080">Friday 18 June, 9 pm</text>
+    <text class="ar two" x="63" y="1140">Maltings Yard, Cooper Street</text>
+    <text class="ar three" x="66" y="1206">Free. Bring a folding chair and</text>
+    <text class="ar three" x="66" y="1242">a warm coat. We lend binoculars.</text>
+    <text class="ar three" x="66" y="1278">Children come with an adult.</text>
+    <text class="ar three" x="66" y="1350">Pellbridge Swift Group</text>
+    <text class="ar three" x="504" y="1206">We stop when it is dark, about 10.15.</text>
+    <text class="ar three" x="504" y="1242">If it rains: Saturday 19 June, 9 pm.</text>
+    <text class="ar three" x="504" y="1314">pellbridgeswifts.example</text>
+    <text class="ar three" x="504" y="1350">01632 960 118</text>
+    </g>
+  </symbol>
+</svg>
+
+<main>
+  <header>
+    <h1>One poster, six&nbsp;moves</h1>
+    <p class="lede">The same evening and the same facts on every sheet. One repair at a time, in the order to try them, and a look after each.</p>
+    <label class="squint"><input type="checkbox"> Squint <span>blurred and grey, as in passing</span></label>
+  </header>
+  <p class="vh">The facts on every poster: Count the swifts home, Friday 18 June, 9 pm, Maltings Yard, Cooper Street. It stops when it is dark, about 10.15. If it rains, Saturday 19 June, 9 pm. Free. Bring a folding chair and a warm coat. Binoculars are lent. Children come with an adult. Pellbridge Swift Group, pellbridgeswifts.example, 01632 960 118.</p>
+  <input class="pick" type="radio" name="step" id="r0" checked aria-label="As made, and after six moves">
+  <input class="pick" type="radio" name="step" id="r1" aria-label="Move 1: Cut">
+  <input class="pick" type="radio" name="step" id="r2" aria-label="Move 2: Group">
+  <input class="pick" type="radio" name="step" id="r3" aria-label="Move 3: Line up">
+  <input class="pick" type="radio" name="step" id="r4" aria-label="Move 4: Rank">
+  <input class="pick" type="radio" name="step" id="r5" aria-label="Move 5: Ground">
+  <input class="pick" type="radio" name="step" id="r6" aria-label="Move 6: Change the idea">
+
+  <section class="step pair s0">
+    <div class="note"><h2>From this to that</h2><dl><div><dt>What was done</dt><dd>Six moves and no new facts. Cutting, grouping and lining up come first, then size, then colour. The idea is changed last, because only then is it clear that the idea was the fault.</dd></div><div><dt>How to read it</dt><dd>Pick a move under the posters. The sheet before it is on the left, the sheet after it on the right.</dd></div></dl></div>
+    <figure class="before"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="The poster as made: centred, crowded, many sizes and colours, clip art of a bird, binoculars and a red burst."><use href="#p0"/></svg><figcaption>As made</figcaption></figure>
+    <figure class="after"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After changing the idea: a tally of white chalk strokes, crossed by a black swift with its wings spread, above a tall drawn title."><use href="#p6"/></svg><figcaption>After six moves</figcaption></figure>
+  </section>
+
+  <section class="step first s1">
+    <div class="note"><p class="rung">Move 1, rung 3 of 18</p><h2>Cut</h2><dl><div><dt>What you see</dt><dd>Three pictures, two borders, a fun fact, and “free” said twice.</dd></div><div><dt>The move</dt><dd>Take out everything that does not help someone to come. Every fact stays: the day, the place, the chair, the rain date.</dd></div><div><dt>It worked when</dt><dd>You cannot name one more thing to remove.</dd></div></dl></div>
+    <figure class="before"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="The poster as made: centred, crowded, many sizes and colours, clip art of a bird, binoculars and a red burst."><use href="#p0"/></svg><figcaption>As made</figcaption></figure>
+    <figure class="after"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After cutting: one bird and eleven centred lines."><use href="#p1"/></svg><figcaption>After move 1</figcaption></figure>
+  </section>
+
+  <section class="step s2">
+    <div class="note"><p class="rung">Move 2, rung 5 of 18</p><h2>Group</h2><dl><div><dt>What you see</dt><dd>Ten lines, all the same distance apart. “Free” has ended up under the telephone number.</dd></div><div><dt>The move</dt><dd>Put together what people ask together: when and where, what to bring, whom to ask. Between groups, three times the space inside them.</dd></div><div><dt>It worked when</dt><dd>Half close your eyes and count the groups. Four.</dd></div></dl></div>
+    <figure class="before"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After cutting: one bird and eleven centred lines."><use href="#p1"/></svg><figcaption>After move 1</figcaption></figure>
+    <figure class="after"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After grouping: the lines stand in four groups."><use href="#p2"/></svg><figcaption>After move 2</figcaption></figure>
+  </section>
+
+  <section class="step s3">
+    <div class="note"><p class="rung">Move 3, rung 7 of 18</p><h2>Line up</h2><dl><div><dt>What you see</dt><dd>Each line starts somewhere else, so the eye has to find every one.</dd></div><div><dt>The move</dt><dd>One left edge, for the words and the bird.</dd></div><div><dt>It worked when</dt><dd>Hold a ruler to the left side. It touches everything.</dd></div></dl></div>
+    <figure class="before"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After grouping: the lines stand in four groups."><use href="#p2"/></svg><figcaption>After move 2</figcaption></figure>
+    <figure class="after"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After lining up: everything starts at one left edge."><use href="#p3"/></svg><figcaption>After move 3</figcaption></figure>
+  </section>
+
+  <section class="step s4">
+    <div class="note"><p class="rung">Move 4, rung 8 of 18</p><h2>Rank</h2><dl><div><dt>What you see</dt><dd>Title, date and telephone number all speak at about the same volume.</dd></div><div><dt>The move</dt><dd>Three sizes: 148, 54 and 26 on a sheet 1,000 wide. One face, one ink. The colours and the italics were ranking nothing.</dd></div><div><dt>It worked when</dt><dd>At the size of a stamp you can still read the title.</dd></div></dl></div>
+    <figure class="before"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After lining up: everything starts at one left edge."><use href="#p3"/></svg><figcaption>After move 3</figcaption></figure>
+    <figure class="after"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After ranking: a very large title, the date and place second, the rest small."><use href="#p4"/></svg><figcaption>After move 4</figcaption></figure>
+  </section>
+
+  <section class="step s5">
+    <div class="note"><p class="rung">Move 5, rung 9 of 18</p><h2>Ground</h2><dl><div><dt>What you see</dt><dd>A pale bird on a pale sheet: 2.3 to 1. In passing, it is not there.</dd></div><div><dt>The move</dt><dd>One flat, strong colour behind; the bird and the words in one dark ink, 6.2 to 1.</dd></div><div><dt>It worked when</dt><dd>In grey, the order is still the same.</dd></div></dl></div>
+    <figure class="before"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After ranking: a very large title, the date and place second, the rest small."><use href="#p4"/></svg><figcaption>After move 4</figcaption></figure>
+    <figure class="after"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After changing the ground: dark bird and words on flat coral."><use href="#p5"/></svg><figcaption>After move 5</figcaption></figure>
+  </section>
+
+  <section class="step s6">
+    <div class="note"><p class="rung">Move 6, rung 18 of 18</p><h2>Change the idea</h2><dl><div><dt>What you see</dt><dd>Nothing is wrong now, and it could sell any bird walk in the country.</dd></div><div><dt>The move</dt><dd>Keep the words, change the picture. The evening is a count, so the picture is the count: four strokes, and the fifth is a swift. The title is drawn to stand beside it.</dd></div><div><dt>It worked when</dt><dd>Cover the title. The picture still belongs to this evening and to no other.</dd></div></dl></div>
+    <figure class="before"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After changing the ground: dark bird and words on flat coral."><use href="#p5"/></svg><figcaption>After move 5</figcaption></figure>
+    <figure class="after"><svg class="sheet" viewBox="0 0 1000 1414" role="img" aria-label="After changing the idea: a tally of white chalk strokes, crossed by a black swift with its wings spread, above a tall drawn title."><use href="#p6"/></svg><figcaption>After move 6</figcaption></figure>
+  </section>
+
+  <div class="rail">
+    <label for="r0"><svg class="sheet" viewBox="0 0 1000 1414" aria-hidden="true"><use href="#p0"/></svg>As made</label>
+    <label for="r1"><svg class="sheet" viewBox="0 0 1000 1414" aria-hidden="true"><use href="#p1"/></svg>1&nbsp;Cut</label>
+    <label for="r2"><svg class="sheet" viewBox="0 0 1000 1414" aria-hidden="true"><use href="#p2"/></svg>2&nbsp;Group</label>
+    <label for="r3"><svg class="sheet" viewBox="0 0 1000 1414" aria-hidden="true"><use href="#p3"/></svg>3&nbsp;Line up</label>
+    <label for="r4"><svg class="sheet" viewBox="0 0 1000 1414" aria-hidden="true"><use href="#p4"/></svg>4&nbsp;Rank</label>
+    <label for="r5"><svg class="sheet" viewBox="0 0 1000 1414" aria-hidden="true"><use href="#p5"/></svg>5&nbsp;Ground</label>
+    <label for="r6"><svg class="sheet" viewBox="0 0 1000 1414" aria-hidden="true"><use href="#p6"/></svg>6&nbsp;Idea</label>
+  </div>
+
+  <p class="foot">All 18 rungs: <code>node scripts/repair.mjs list</code>. The event, the group and the street are invented.</p>
+</main>
+</body>
+</html>

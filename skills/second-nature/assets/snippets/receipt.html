@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+  snippet: receipt
+  name: Receipt for a sheet and a roll
+  group: print, web
+  words: receipt, ticket, invoice, bill, till roll, thermal printer, 80mm, a4, print receipt, print stylesheet, print css, page size, order confirmation
+  for: One receipt that prints on an A4 sheet and on an 80 mm roll, black only, on exactly the length of paper it needs.
+  needs: Nothing. The roll takes its length from the script, because CSS has no paper that is as long as its text. In the printer's own window, margins must be "none" for the roll.
+  keys: Two radio buttons choose the paper, one button prints. Control or Command and P prints what is chosen.
+  states: sheet · roll · on the screen, as it will come out · a long list, no line cut in two between sheets · printed, without the buttons
+  change: The lines, the rates, and what the law where you sell asks for: often a number without gaps, the date, your tax number and the tax for each rate. Ask an accountant (unverified here).
+  wrong: Grey text and hairlines on a thermal printer. It has one colour, so grey turns into dots nobody can read.
+  wrong: A sum that is worked out twice, once on the page and once on the server. Print the numbers you charged.
+  see: references/media/print-production.md · templates/print/
+  proof: tab ; is at('[name=paper][value=sheet]') ; prints 1 210 ; press ArrowRight ; is $('.s-receipt').dataset.paper === 'roll' ; prints 1 80 ; press ArrowLeft ; is $('.s-receipt').dataset.paper === 'sheet' ; prints 1 210
+  proof: is $$('.s-receipt [data-line]').reduce((n, e) => n + Number(e.dataset.line), 0) === Number($('.s-receipt [data-total]').dataset.total) ; tab 2 ; is at('.s-receipt-tools button')
+  pose: tab ; press ArrowRight ; is $('.s-receipt').dataset.paper === 'roll'
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receipt 0187</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+
+    /* @own */
+    .s-receipt-tools {
+      display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-gap);
+      margin-block-end: calc(var(--s-gap) * 1.5);
+    }
+    .s-receipt-tools fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .s-receipt-tools legend { padding: 0; font-weight: 600; }
+    .s-receipt-tools label {
+      display: inline-flex; align-items: center; gap: calc(var(--s-gap) * 0.375); min-block-size: var(--s-hit); margin-inline-end: var(--s-gap);
+    }
+    .s-receipt-tools input { inline-size: 1.125em; block-size: 1.125em; margin: 0; accent-color: var(--s-act); }
+    .s-receipt {
+      --s-soft: var(--s-ink); box-sizing: border-box; padding: min(calc(var(--s-gap) * 1.5), 7%); border: 1px solid var(--s-line);
+      background: var(--s-lift); color: var(--s-ink); overflow-wrap: break-word;
+    }
+    .s-receipt :is(p, dl, dd) { margin-block: 0; }
+    .s-receipt dd { margin-inline-end: 0; }
+    .s-receipt h1 { margin: calc(var(--s-gap) * 1.5) 0 0; font-size: var(--s-large); line-height: 1.25; }
+    .s-receipt ul { margin: calc(var(--s-gap) * 1.5) 0 var(--s-gap); padding: 0; border-block-start: 1px solid currentColor; list-style: none; }
+    .s-receipt :is(li, dl div) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-gap); }
+    .s-receipt li { padding-block: calc(var(--s-gap) * 0.375); border-block-end: 1px solid currentColor; }
+    .s-receipt li span:first-child { flex: 1 1 9em; min-inline-size: 0; }
+    .s-receipt :is([data-line], dd) { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+    .s-receipt dl { max-inline-size: 22rem; margin-inline-start: auto; }
+    .s-receipt dl div { padding-block: calc(var(--s-gap) * 0.125); }
+    .s-receipt [data-sum] {
+      margin-block: calc(var(--s-gap) * 0.375); padding-block: calc(var(--s-gap) * 0.375); border-block: 2px solid currentColor;
+      font-size: var(--s-large); font-weight: 600;
+    }
+    .s-receipt footer { margin-block-start: calc(var(--s-gap) * 1.5); }
+    .s-receipt[data-paper='roll'] { /* 72 mm is what an 80 mm printer usually reaches (convention) */
+      inline-size: 80mm; max-inline-size: 100%; margin-inline: auto; padding: 4mm; font-size: var(--s-small); line-height: 1.4;
+    }
+    .s-receipt[data-paper='roll'] header { text-align: center; }
+    .s-receipt[data-paper='roll'] :is(h1, ul, footer) { margin-block-start: var(--s-gap); }
+    @media print {
+      :root { color-scheme: light; }
+      .s-receipt-tools { display: none; }
+      .s-receipt { inline-size: auto; padding: 0; border: 0; }
+      .s-receipt[data-paper='roll'] { max-inline-size: none; margin: 0; }
+      .s-receipt li, .s-receipt dl, .s-receipt footer { break-inside: avoid; }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 48rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    @media print { main { max-inline-size: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- @html -->
+    <form class="s-receipt-tools" aria-label="Print">
+      <fieldset><legend>Paper</legend>
+        <label><input type="radio" name="paper" value="sheet" checked> A4 sheet</label>
+        <label><input type="radio" name="paper" value="roll"> 80 mm roll</label>
+      </fieldset>
+      <button class="s-button">Print</button>
+    </form>
+    <article class="s-receipt" data-paper="sheet">
+      <header>
+        <p><b>Hollow Lane Seed Library</b><br>4 Hollow Lane, Alder Quay<br>Tax number XX 0000 000 00</p>
+        <h1>Receipt 0187</h1>
+        <p>Wednesday 14 October 2026, 18:22</p>
+      </header>
+      <ul>
+        <li><span>2 × Paper seed envelopes, pack of 50</span> <span data-line="13.00">€13.00</span></li>
+        <li><span>1 × Wooden plant labels with a soft pencil</span> <span data-line="6.50">€6.50</span></li>
+        <li><span>1 × The Seed Saver's Year, a calendar</span> <span data-line="10.90">€10.90</span></li>
+      </ul>
+      <dl>
+        <div><dt>Before tax</dt><dd>€26.12</dd></div>
+        <div><dt>Tax 21% on €16.12</dt><dd>€3.38</dd></div>
+        <div><dt>Tax 9% on €10.00</dt><dd>€0.90</dd></div>
+        <div data-sum><dt>Paid</dt><dd data-total="30.40">€30.40</dd></div>
+        <div><dt>By card ending 0119</dt><dd>18:22</dd></div>
+      </dl>
+      <footer><p>Bring it back within 30 days, unopened, with this receipt. A question: library@example.com</p></footer>
+    </article>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    // @page cannot stand under a class, so it is written
+    const tools = document.querySelector('.s-receipt-tools'), paper = document.querySelector('.s-receipt'),
+      size = document.head.appendChild(document.createElement('style'));
+    function lay() {
+      // px to mm, and a little to tear at
+      const roll = paper.dataset.paper === 'roll', long = Math.ceil(paper.getBoundingClientRect().height * 25.4 / 96) + 2;
+      // shorter than wide, and some drivers turn it round
+      size.textContent = roll ? `@page { size: 80mm ${Math.max(long, 82)}mm; margin: 0; }` : '@page { size: A4; margin: 18mm; }';
+    }
+    tools.addEventListener('change', (e) => { paper.dataset.paper = e.target.value; lay(); });
+    tools.addEventListener('submit', (e) => { e.preventDefault(); print(); });
+    new ResizeObserver(lay).observe(paper); addEventListener('beforeprint', lay); lay();
+  </script>
+</body>
+</html>

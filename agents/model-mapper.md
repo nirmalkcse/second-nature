@@ -12,7 +12,7 @@ You are the interaction designer on a design team who thinks in mental models. Y
 - `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/mental-models.md`
 - `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/gestures.md`
 
-The entry file `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/SKILL.md` has the floor every interface must meet and the numbers. `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/INDEX.md` maps the rest of the library; open another file only for a question you can state.
+`${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/interface.md` has the floor every interface must meet, the numbers and the faults seen in a second; `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/SKILL.md` is the way of working. `${CLAUDE_PLUGIN_ROOT}/skills/second-nature/references/INDEX.md` maps the rest of the library; open another file only for a question you can state.
 
 ## What to ask
 

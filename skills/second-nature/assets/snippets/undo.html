@@ -1,0 +1,163 @@
+<!doctype html>
+<!--
+  snippet: undo
+  name: Delete with undo
+  group: app, web
+  words: undo, delete, delete with undo, remove item, undo toast, are you sure, confirm delete, confirmation, undo delete, bin, trash, archive
+  for: Something is deleted at once and can be brought back for ten seconds, in place of a question nobody reads.
+  needs: Nothing. Replace remove(), marked STAND-IN.
+  keys: After a delete the keyboard goes to the next row. Control or Command and Z brings the last one back, unless someone is typing. Undo returns to the row.
+  states: listed · gone, can come back · several gone at once · brought back · really deleted · the server refused, so it is back · the page was closed meanwhile
+  change: HOLD, the words, and what a row is. Give people a second place to find what was deleted, such as a bin kept for 30 days: ten seconds is too short for some (WCAG 2.2, SC 2.2.1).
+  wrong: "Are you sure?" before every delete. It is pressed without reading by the third time, and then it protects nobody.
+  wrong: Deleting on the server when the ten seconds end, and forgetting the page that was closed after three. It goes out with the page here.
+  instead: Ask first when it cannot be brought back, or when it costs someone else: sn snippet dialog. A message alone: toast() in assets/micro.js.
+  see: references/components/feedback.md, Undo affordance · references/components/actions.md, Destructive actions
+  proof: focus [data-id="2"] button ; press Enter ; is !seen('[data-id="2"]') && at('[data-id="3"] button') && /Dun carrot/.test(text('.s-undo')) ; press Enter ; is /2 seeds/.test(text('.s-undo')) && at('[data-id="4"] button') ; press Control+z ; is $$('.s-rows li:not([hidden])').length === 3 && at('[data-id="3"] button') ; press Control+z ; is $$('.s-rows li:not([hidden])').length === 4 && at('[data-id="2"] button') && !seen('.s-undo')
+  proof: focus [data-id="4"] button ; press Enter ; is at('[data-id="3"] button') ; focus .s-undo button ; press Enter ; is seen('[data-id="4"]') && at('[data-id="4"] button')
+  pose: focus [data-id="2"] button ; press Enter ; is seen('.s-undo')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete with undo</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-shade: var(--sn-shadow-3, 0 1px 2px rgb(12 20 16 / 0.12), 0 10px 30px rgb(12 20 16 / 0.14)); /* under what floats */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+      --s-quick: var(--sn-dur-fast, 160ms); /* how long a change takes */
+      --s-ease: var(--sn-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); /* and how it slows down */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+
+    /* @own */
+    .s-rows { margin: 0; padding: 0; list-style: none; }
+    .s-rows li {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--s-gap); padding-block: calc(var(--s-gap) * 0.25);
+      border-block-end: 1px solid var(--s-line);
+    }
+    .s-rows li[hidden], .s-rows-none[hidden] { display: none; }
+    .s-undo {
+      inset: auto 0 max(var(--s-gap), env(safe-area-inset-bottom)); box-sizing: border-box; inline-size: max-content;
+      max-inline-size: calc(100% - var(--s-gap) * 2); margin-inline: auto;
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.5) var(--s-gap); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); box-shadow: var(--s-shade);
+    }
+    .s-undo:popover-open { display: flex; align-items: center; gap: var(--s-gap); }
+    .s-undo p { margin: 0; overflow-wrap: anywhere; }
+    @media (prefers-reduced-motion: no-preference) {
+      .s-undo:popover-open { transition: opacity var(--s-quick) var(--s-ease), translate var(--s-quick) var(--s-ease);
+      @starting-style { opacity: 0; translate: 0 calc(var(--s-gap) * 0.5); } }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 30rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="list-title">Seeds on loan</h1>
+    <!-- @html -->
+    <ul class="s-rows" aria-labelledby="list-title">
+      <li data-id="1"><b>Ash Lane pea</b><button class="s-button" data-plain aria-label="Delete Ash Lane pea">Delete</button></li>
+      <li data-id="2"><b>Dun carrot</b><button class="s-button" data-plain aria-label="Delete Dun carrot">Delete</button></li>
+      <li data-id="3"><b>Fern lettuce</b><button class="s-button" data-plain aria-label="Delete Fern lettuce">Delete</button></li>
+      <li data-id="4"><b>Long Tom parsnip</b><button class="s-button" data-plain aria-label="Delete Long Tom parsnip">Delete</button></li>
+    </ul>
+    <p class="s-rows-none" tabindex="-1" hidden>Nothing on loan.</p>
+    <div class="s-undo" popover="manual"><p role="status"></p><button class="s-button" data-quiet>Undo</button></div>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const list = document.querySelector('.s-rows'), none = document.querySelector('.s-rows-none'), bar = document.querySelector('.s-undo'),
+      said = bar.querySelector('p');
+    const HOLD = 10_000; // long enough to read, look at the list and decide
+
+    /* STAND-IN: tell your server. keepalive lets the request outlive the page:
+       fetch('/loans', { method: 'DELETE', body: JSON.stringify(ids), headers: { 'content-type': 'application/json' }, keepalive: true }) and throw when it is not ok. */
+    async function remove(ids) { if (!navigator.onLine) throw new TypeError('offline'); }
+
+    let gone = [], left = 0, since = 0, timer = 0; // gone: the rows that can still come back, last one last
+    const name = (row) => row.querySelector('b').textContent, rows = () => [...list.children].filter((r) => !r.hidden),
+      press = (row) => row.querySelector('button').focus();
+    // shown first, filled second, so that it is read out
+    function say(text) {
+      none.hidden = rows().length > 0;
+      if (text) {
+        if (!bar.matches(':popover-open')) bar.showPopover(); said.textContent = text;
+      } else if (bar.matches(':popover-open')) { bar.hidePopover(); said.textContent = ''; }
+    }
+    function run(ms) { clearTimeout(timer); left = ms; since = Date.now(); timer = setTimeout(finish, ms); }
+    function pause() { clearTimeout(timer); left = Math.max(1500, left - (Date.now() - since)); since = Date.now(); }
+
+    list.addEventListener('click', (e) => {
+      const row = e.target.closest('button')?.closest('li'); if (!row) return; const all = rows(), at = all.indexOf(row);
+      row.hidden = true; gone.push(row);
+      const near = all[at + 1] || all[at - 1]; say(gone.length > 1 ? `${gone.length} seeds deleted.` : `${name(row)} deleted.`);
+      if (near) press(near); else none.focus(); run(HOLD);
+    });
+    function undo() {
+      const row = gone.pop(); if (!row) return; row.hidden = false; press(row);
+      if (gone.length) {
+        say(gone.length > 1 ? `${gone.length} seeds deleted.` : `${name(gone[0])} deleted.`); run(HOLD);
+      } else { clearTimeout(timer); say(''); }
+    }
+    async function finish() {
+      const now = gone; gone = []; clearTimeout(timer);
+      if (!now.length) return;
+      if (bar.contains(document.activeElement)) (rows()[0]?.querySelector('button') || none).focus();
+      say('');
+      try {
+        await remove(now.map((r) => r.dataset.id)); for (const r of now) r.remove();
+      } catch {
+        for (const r of now) r.hidden = false;
+        say(`No connection. ${now.length > 1 ? `${now.length} seeds are` : `${name(now[0])} is`} back in the list.`);
+        bar.querySelector('button').hidden = true; setTimeout(() => { say(''); bar.querySelector('button').hidden = false; }, HOLD);
+      }
+    }
+    bar.querySelector('button').addEventListener('click', undo);
+    addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && gone.length && !e.target.closest('input, textarea, [contenteditable]')) {
+        e.preventDefault(); undo();
+      }
+    });
+    for (const type of ['pointerenter', 'focusin']) bar.addEventListener(type, pause);
+    for (const type of ['pointerleave', 'focusout']) bar.addEventListener(type, () => gone.length && run(left));
+    addEventListener('pagehide', finish);
+  </script>
+</body>
+</html>

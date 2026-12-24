@@ -1,0 +1,54 @@
+{
+  "id": "icons",
+  "name": "Icons",
+  "kind": "element",
+  "group": "identity",
+  "lane": "in",
+  "for": "Small pictures that look drawn by the hand that drew the letters, and words wherever a picture would be a guess.",
+  "words": ["icon", "iconography", "icon set", "icon pack", "icon library", "icon family", "icon font", "pictogram", "svg icon", "line icon", "ui icon", "toolbar icon", "custom icons", "icon stroke", "lucide", "phosphor", "heroicons", "feather icons", "font awesome", "material symbols", "sf symbols"],
+  "decide": [
+    { "ask": "Would a word do?", "pick": "Usually. Home, print and search are nearly universal; beside any other icon, set the word.", "why": "In tests, people guess at the rest, and they guess differently." },
+    { "ask": "Which family?", "pick": "One, for everything. Judge it by how it draws your ten hardest ideas, not by how many it has.", "why": "The gap in the set is where the odd one creeps in." },
+    { "ask": "How thick?", "pick": "Match the stems of the words beside it. A common 2-unit set at 20 px is about 30% too heavy next to 16 px regular.", "why": "Line and stem are read together; a mismatch looks like two products." },
+    { "ask": "How big?", "pick": "1.2 to 1.35 times the text, centred on the capitals. At 16 px use drawings made for 16, with fewer parts.", "why": "A 24 px drawing at 16 puts its lines between pixels." }
+  ],
+  "do": [
+    { "run": "sn icons match \"<face>\" <size>", "gives": "the line and size to use" },
+    { "run": "sn icons check icons/", "gives": "mixed lines, grids and corners" },
+    { "run": "sn mark grid --icon", "gives": "the grid for drawing a missing one" },
+    { "run": "sn rights icons/", "gives": "who has to be credited" },
+    { "act": "One sheet: every icon at 16 and 24 px, in black, beside its real label." }
+  ],
+  "read": [
+    { "file": "references/media/illustration.md", "for": "drawing your own set" }
+  ],
+  "take": ["templates/icons/draw.mjs"],
+  "stops": [
+    { "fault": "Two families on one screen.", "seen": "the black sheet" },
+    { "fault": "Delete, pay or send is an icon alone.", "seen": "cover the labels and ask somebody" },
+    { "fault": "One icon means two things, or one thing has two icons.", "seen": "write the list: icon, meaning" },
+    { "fault": "Lines are smeared at the size they ship.", "seen": "a screenshot at 100% on an ordinary screen" }
+  ],
+  "misses": [
+    "Heavier words need heavier icons: about 2.2 units at 20 px beside semibold, not 1.5.",
+    "Filled and outlined are a pair, for chosen and not chosen. As decoration they tell a lie.",
+    "For right-to-left, arrows and lists turn round. Play, clocks and ticks do not.",
+    "A company’s logo is its trade mark, even from a free set. Lucide has dropped them all.",
+    "Licences change: Remix Icon left Apache for its own in January 2026. Font Awesome Free asks for a credit.",
+    "Name the file after the picture (envelope) and give it a meaning (contact) in one place.",
+    "Circles and triangles must poke out past the square to look the same size.",
+    "The gap to the word matters more than the icon: nearer than the space around the pair."
+  ],
+  "levels": {
+    "1": "A popular set at its usual weight, heavier than the words. Some come from elsewhere, and a few are emoji.",
+    "2": "One family, one size, one line, centred on the labels. Every control that matters has its word.",
+    "3": "The line follows the typeface and its weights. Small sizes were redrawn, and home-made ones cannot be picked out.",
+    "4": "One idea in the corners or the cuts runs through the whole set, and people know whose it is with the name covered."
+  },
+  "measures": [
+    { "what": "Meaning without the word", "how": "Show 15 people each icon in its place, no label, and ask what it does.", "good": "12 right, and nobody says the opposite.", "grade": "estimate" },
+    { "what": "Finding it", "how": "Ask 5 people to find six named functions in the toolbar.", "good": "First press right, every time.", "grade": "convention" },
+    { "what": "Weight", "how": "Blur a line of icon and text until neither can be read.", "good": "One even grey.", "grade": "convention" }
+  ],
+  "with": ["type", "favicon", "components", "access", "app"]
+}

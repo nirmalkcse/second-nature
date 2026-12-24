@@ -14,7 +14,7 @@
       "density": "medium: the 4 pt space scale as shipped; groups separated by space before lines",
       "spring": { "preset": "swift", "duration": 0.3, "bounce": 0 },
       "motion": "Short, damped, and only on change. Fades and small slides; nothing overshoots.",
-      "rationale": "Bounce 0 because nothing pushed these surfaces, and overshoot belongs only where the person supplied the energy (SKILL.md, Bounce or not); a muted accent keeps one colour meaning 'act here' (SKILL.md, the floor). Based on the calm-utility direction.",
+      "rationale": "Bounce 0 because nothing pushed these surfaces, and overshoot belongs only where the person supplied the energy (references/interface.md, Spring or curve); a muted accent keeps one colour meaning 'act here' (references/interface.md, Always). Based on the calm-utility direction.",
       "tokens": {
         "--sn-radius-xs": "6px", "--sn-radius-sm": "8px", "--sn-radius-md": "10px", "--sn-radius-lg": "14px", "--sn-radius-xl": "18px", "--sn-radius-2xl": "24px",
         "--sn-dur-base": "200ms"
@@ -32,7 +32,7 @@
       "density": "medium, held by alignment: an 8 px rhythm and visible columns",
       "spring": { "preset": "swift", "duration": 0.25, "bounce": 0 },
       "motion": "Things slide along grid lines and stop; no overshoot, no decoration.",
-      "rationale": "Small radii and no overshoot let alignment carry the structure, which is the systematic kind in assets/directions.json (swiss-grid); tabular figures stop changing numbers from jittering (SKILL.md, the tells).",
+      "rationale": "Small radii and no overshoot let alignment carry the structure, which is the systematic kind in assets/directions.json (swiss-grid); tabular figures stop changing numbers from jittering (references/interface.md, Faults seen in a second).",
       "tokens": {
         "--sn-radius-xs": "2px", "--sn-radius-sm": "3px", "--sn-radius-md": "4px", "--sn-radius-lg": "6px", "--sn-radius-xl": "8px", "--sn-radius-2xl": "10px",
         "--sn-tracking-display": "-0.03em",
@@ -51,7 +51,7 @@
       "density": "dense in text, generous in margins: body at 1.125 rem on a 29 em measure (about 62 characters)",
       "spring": { "preset": "smooth", "duration": 0.5, "bounce": 0 },
       "motion": "Slow, still reveals: a photograph settles; text never slides.",
-      "rationale": "The measure stays inside 45 to 75 characters and leading opens for long reading (SKILL.md, numbers that matter); near-square corners and rules follow the broadsheet direction, where structure is composed rather than boxed.",
+      "rationale": "The measure stays inside 45 to 75 characters and leading opens for long reading (references/typography.md); near-square corners and rules follow the broadsheet direction, where structure is composed rather than boxed.",
       "tokens": {
         "--sn-radius-xs": "0px", "--sn-radius-sm": "2px", "--sn-radius-md": "2px", "--sn-radius-lg": "2px", "--sn-radius-xl": "4px", "--sn-radius-2xl": "4px",
         "--sn-measure": "29em", "--sn-leading-body": "1.55", "--sn-text-body": "1.125rem", "--sn-tracking-display": "-0.025em",
@@ -70,7 +70,7 @@
       "density": "low to medium: 48 px hit areas and generous padding",
       "spring": { "preset": "release", "duration": 0.4, "bounce": 0.2 },
       "motion": "Presses sink and return with a small overshoot; the bounce comes from the person's input, never from decoration.",
-      "rationale": "Bounce stays at 0.2, inside the 0.15 to 0.3 band the library allows after a gesture and under the 0.4 point where it reads as a toy (SKILL.md, numbers that matter); radii and hit size follow the soft-tactile direction.",
+      "rationale": "Bounce stays at 0.2, inside the 0.15 to 0.3 band the library allows after a gesture and under the 0.4 point where it reads as a toy (references/interface.md, Numbers); radii and hit size follow the soft-tactile direction.",
       "tokens": {
         "--sn-radius-xs": "10px", "--sn-radius-sm": "14px", "--sn-radius-md": "18px", "--sn-radius-lg": "26px", "--sn-radius-xl": "34px", "--sn-radius-2xl": "44px",
         "--sn-hit": "48px"
@@ -107,7 +107,7 @@
       "density": "high: tighter body leading, the smaller steps of the space scale inside groups",
       "spring": { "preset": "micro", "duration": 0.2, "bounce": 0 },
       "motion": "Almost none: 120 ms or less, colour and opacity only, because this is seen many times a day.",
-      "rationale": "Motion on what is seen many times a day is latency, so it stays at or under 120 ms in colour and opacity (SKILL.md, Should this animate); dense layouts still keep 44 pt hit areas (the floor).",
+      "rationale": "Motion on what is seen many times a day is latency, so it stays at or under 120 ms in colour and opacity (references/interface.md, Should it move); dense layouts still keep 44 pt hit areas (the floor).",
       "tokens": {
         "--sn-radius-xs": "4px", "--sn-radius-sm": "5px", "--sn-radius-md": "6px", "--sn-radius-lg": "8px", "--sn-radius-xl": "10px", "--sn-radius-2xl": "12px",
         "--sn-leading-body": "1.4", "--sn-text-body": "1rem",

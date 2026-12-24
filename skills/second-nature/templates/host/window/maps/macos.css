@@ -1,0 +1,15 @@
+/* macOS: the window buttons sit over the sidebar at the left, the bar is 52 px, text is 13. Values are near AppKit's (estimate); for real
+   vibrancy set vibrancy: 'sidebar' in main.cjs and make the sidebar transparent. White on the system's usual blue is 4.0 to 1, so ours is darker. */
+:root {
+  color-scheme: light dark;
+  --w-ground: light-dark(#ffffff, #1e1e1e); --w-side-ground: light-dark(#ededed, #2a2a2c); --w-side-line: 1px solid light-dark(#d9d9d9, #000000);
+  --w-page: light-dark(#ffffff, #1e1e1e); --w-page-line: solid light-dark(#e2e2e2, #000000); --w-page-edges: 1px 0 0; --w-page-corner: 0;
+  --w-ink: light-dark(#1d1d1f, #f2f2f2); --w-soft: light-dark(#636366, #aeaeb2); --w-line: light-dark(#e2e2e2, #38383a);
+  --w-raise: light-dark(#ffffff, #48484a); --w-edge: light-dark(#c9c9cc, #5a5a5c); --w-hover: light-dark(#0000000a, #ffffff12); --w-chosen: light-dark(#0000001a, #ffffff24);
+  --w-accent: var(--os-accent, light-dark(#0066d6, #0a68d6)); --w-on-accent: var(--os-on-accent, #ffffff); --w-focus: light-dark(#0066d6, #5aa9ff);
+  --w-warn: light-dark(#a05a00, #ffb340); --w-bad: light-dark(#c9271d, #ff6961);
+  --w-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif; --w-size: 13px; --w-small: 11px; --w-title: 600; --w-title-size: 15px;
+  --w-bar: 52px; --w-row: 28px; --w-control: 28px; --w-radius: 6px; --w-side: 220px; --w-pad: 20px;
+  --w-left: 84px; --w-left-narrow: 92px; --w-right: 16px; /* close, minimise and zoom */
+}
+.own { display: none; } /* a Mac title bar carries no program icon */

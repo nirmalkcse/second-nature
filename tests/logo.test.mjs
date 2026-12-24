@@ -20,6 +20,9 @@ await test('a circle is four anchors, a square four, and both have the right are
   const c = L.outline(disc), b = L.outline(tile); assert.equal(c.anchors, 4); assert.equal(b.anchors, 4);
   near(c.area, Math.PI * 400 ** 2, 300); near(b.area, 360000, 60); c.centre.forEach((v) => near(v, 500, 0.5));
 });
+await test('arcs packed the way optimisers write them are read as they were meant', () => {
+  const [a] = L.parsePath('M5 5a.75.75 0 01.53 1.28L9 9'), [b] = L.parsePath('M5 5 a 0.75 0.75 0 0 1 0.53 1.28 L 9 9'); assert.deepEqual(a, b); near(a.segments.at(-2).at(-1), 6.28, 1e-9);
+});
 await test('corners land where they were drawn', () => {
   const p = [[137, 211], [842, 333], [505, 871]], o = L.outline(L.poly(p)); assert.equal(o.anchors, 3);
   const n = o.d.match(/-?[\d.]+/g).map(Number); for (const [x, y] of p) assert.ok(n.some((v) => Math.abs(v - x) < 0.2) && n.some((v) => Math.abs(v - y) < 0.2), `${x},${y} in ${o.d}`);

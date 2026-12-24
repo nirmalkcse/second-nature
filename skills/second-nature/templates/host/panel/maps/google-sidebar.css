@@ -1,0 +1,25 @@
+/* Google editors: 300 px, light only, no variables. Arial 13 on white with 12 px around, as its add-ons stylesheet sets it.
+   The blue and the red are darker than that stylesheet's (3.1 and 4.1 to 1), so the words on them can be read. */
+:root {
+  color-scheme: light;
+  --h-ground: #ffffff;
+  --h-ink: #222222;
+  --h-soft: #5f6368;
+  --h-raise: #ffffff;
+  --h-line: #e3e3e3;
+  --h-edge: #80868b;
+  --h-hover: #f1f3f4;
+  --h-accent: #1967d2;
+  --h-accent-hover: #185abc;
+  --h-on-accent: #ffffff;
+  --h-focus: #1967d2;
+  --h-warn: #a86500;
+  --h-bad: #c5221f;
+  --h-font: Arial, sans-serif;
+  --h-size: 13px;
+  --h-small: 12px;
+  --h-strong: 700;
+  --h-control: 30px;
+  --h-radius: 4px;
+  --h-pad: 12px;
+}

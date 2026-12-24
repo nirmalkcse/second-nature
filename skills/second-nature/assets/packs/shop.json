@@ -1,0 +1,55 @@
+{
+  "id": "shop",
+  "name": "Online shop",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "out",
+  "for": "A buyer always knows the full price, the day it comes and how to send it back, and pays without opening an account.",
+  "words": ["shop", "online shop", "online store", "web shop", "webshop", "e-commerce", "ecommerce", "product page", "product detail page", "pdp", "category page", "product listing", "product grid", "shopping cart", "cart", "basket", "checkout", "checkout page", "checkout flow", "shopify theme", "shopify store", "woocommerce", "payment page", "wishlist", "marketplace", "store page", "order page", "returns page", "booking page"],
+  "decide": [
+    { "ask": "What stops people buying here?", "pick": "Read the abandoned baskets first. The usual: extra costs 40%, mistrust 19%, forced account 18%, too long 17% (Baymard, B).", "why": "A nicer picture repairs none of these." },
+    { "ask": "What stands beside the button?", "pick": "Price and total with delivery, the day it arrives, every size (sold-out ones too), how to return it.", "why": "67% of shops give no total near the button (Baymard, B)." },
+    { "ask": "How long is checkout?", "pick": "Guest first, account afterwards. 12 to 14 things on the form will do; the average is 23 (Baymard, B).", "why": "Every field needs somebody who uses the answer." },
+    { "ask": "How do people narrow the list?", "pick": "Filters in the buyer's words, shown as removable chips, still there after Back. Colours of one product are one item.", "why": "A lost filter is a lost afternoon." }
+  ],
+  "do": [
+    { "run": "sn concept deal shop --subject \"…\"", "gives": "three that share nothing" },
+    { "run": "sn look product.html --kind page", "gives": "does the button or the picture win?" },
+    { "run": "sn motion for checkout", "gives": "what may move near the pay button" },
+    { "run": "sn gate product.html --reach finer", "gives": "the floor; habit helps buyers" },
+    { "act": "Buy something on your own phone, one hand, with a card that is refused." }
+  ],
+  "read": [
+    { "file": "references/screens/commerce.md", "for": "filters, basket, returns, subscriptions, the law" },
+    { "file": "references/components/forms.md", "for": "errors, addresses and card fields" }
+  ],
+  "take": ["assets/kit.css"],
+  "stops": [
+    { "fault": "The total grows after the basket.", "seen": "compare product, basket and last step" },
+    { "fault": "A refused card empties the form.", "seen": "the payment provider's test card" },
+    { "fault": "A timer, stock figure or viewer count is not real.", "seen": "ask where it comes from" },
+    { "fault": "The sticky buy bar hides the size choice or the focus.", "seen": "a small phone, then the Tab key" }
+  ],
+  "misses": [
+    "Say a day and not a speed: \"Thursday 8 January\". 48% of shops still leave the sum to the buyer (Baymard, B).",
+    "A discontinued product keeps its page, says so, and links to what replaced it.",
+    "68% dislike giving a phone number (Baymard, B). Say what it is for, or drop it.",
+    "The EU asks for an online way to withdraw from the contract since 19 June 2026 (reported).",
+    "Show the lowest reviews, and answer them.",
+    "Ask the country first: the rest of the address depends on it.",
+    "A field for a discount code sends people away to look for one. Fold it into a link.",
+    "No match is a page to design: the nearest things, and which filter to drop."
+  ],
+  "levels": {
+    "1": "A slider, a grid of cut-out products, \"Add to cart\" in the brand's palest colour, delivery costs on the last page.",
+    "2": "Price, sizes, delivery and returns stand together. Guest checkout works on a phone. It looks like its theme.",
+    "3": "Pictures answer what a hand would ask: size, weight, back, inside. Nothing at the last step is new.",
+    "4": "People buy a second time without thinking, know the shop from one product picture, and returns say \"changed my mind\", not \"not as shown\"."
+  },
+  "measures": [
+    { "what": "Buying one given thing", "how": "5 people a round, on their phones, from the list to the paid order; 20 or more before quoting a rate.", "good": "Nobody stops at a surprise.", "grade": "C" },
+    { "what": "Checkout finished", "how": "Share of started checkouts that are paid, old against new, same weeks.", "good": "Above the old by a limit set beforehand.", "grade": "C" },
+    { "what": "Sent back as \"not as described\"", "how": "Per hundred orders, for each product, over three months.", "good": "Falling.", "grade": "convention" }
+  ],
+  "with": ["photography", "components", "writing", "website", "email"]
+}

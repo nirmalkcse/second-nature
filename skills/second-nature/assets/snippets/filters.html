@@ -1,0 +1,212 @@
+<!doctype html>
+<!--
+  snippet: filters
+  name: Filters that live in the address
+  group: web, app
+  words: filter, filters, filtering list, filter list, faceted search, facets, sort, query string, url state, filter bar, chips, applied filters, search results, back button, product list
+  for: A list to narrow down, where every choice is in the address. Back undoes the last choice, a link can be sent, and a dead end says which filter to drop.
+  needs: Nothing. Without its script the form still works, if the server reads the same address.
+  keys: Space ticks a box, Back takes it off again. Removing a filter moves on to the next one in the row, never to the top of the page.
+  states: everything · narrowed · nothing matches, with the way out · sent as a link · gone back · reloaded
+  change: DEFAULTS, the fields, and draw(). Data on a server: fetch with the same query, and drop an answer that comes back after the query has changed.
+  wrong: Keeping the filters only in memory. Back leaves the page, reload forgets, and nobody can send what they see.
+  wrong: A new step in the history for every letter typed. Here a search is one step, however long the word.
+  see: references/components/data.md, Filter bar and faceted search
+  proof: focus [value=root] ; press Space ; is location.search === '?kind=root' && $$('.s-results li').length === 2 && /2 of 8/.test(text('.s-count')) ; focus [value=shade] ; press Space ; is location.search === '?kind=root&light=shade' && /Without/.test(text('.s-none')) ; back ; is !$('[value=shade]').checked && $$('.s-results li').length === 2 ; back ; is !$('[value=root]').checked && location.search === '' && $$('.s-results li').length === 8 ; forward ; is $('[value=root]').checked
+  proof: focus [name=q] ; type pea ; is location.search === '?q=pea' && $$('.s-results li').length === 1 ; back ; is $('[name=q]').value === '' && $$('.s-results li').length === 8
+  proof: go ?kind=bean&kind=leaf&sort=sow ; is $$('.s-results li').length === 5 && $('[name=sort]').value === 'sow' ; focus .s-chips button ; press Enter ; is at('.s-chips button') && location.search === '?kind=leaf&sort=sow' ; press Enter ; is at('.s-count') && location.search === '?sort=sow'
+  pose: go ?kind=root&light=shade ; is text('.s-none')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seeds to borrow</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+    /* clear */
+    .s-field::-webkit-search-cancel-button { appearance: none; inline-size: 0.75em; block-size: 0.75em; margin-inline-start: 0.5em; cursor: pointer; background: linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%); }
+
+    /* @own */
+    .s-filters {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--s-gap); padding-block-end: var(--s-gap);
+      border-block-end: 1px solid var(--s-line);
+    }
+    .s-filters fieldset { display: flex; flex-wrap: wrap; gap: 0 var(--s-gap); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .s-filters [hidden], .s-none[hidden] { display: none; }
+    .s-tick { display: inline-flex; align-items: center; gap: calc(var(--s-gap) * 0.5); min-block-size: var(--s-hit); }
+    .s-tick input { flex: none; inline-size: 1.125em; block-size: 1.125em; margin: 0; accent-color: var(--s-act); }
+    .s-count { margin: var(--s-gap) 0 0; color: var(--s-soft); }
+    .s-chips {
+      display: flex; flex-wrap: wrap; gap: calc(var(--s-gap) * 0.5); margin: calc(var(--s-gap) * 0.5) 0 0; padding: 0; list-style: none;
+    }
+    .s-chips:empty { display: none; }
+    .s-chips button {
+      min-block-size: var(--s-hit); padding: 0 calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge); border-radius: var(--s-corner);
+      background: var(--s-tint); color: var(--s-ink); font: inherit; cursor: pointer;
+    }
+    .s-chips svg { inline-size: 0.6em; block-size: 0.6em; margin-inline-start: 0.5em; }
+    .s-results { margin: var(--s-gap) 0 0; padding: 0; list-style: none; }
+    .s-results li {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-gap); padding-block: calc(var(--s-gap) * 0.75);
+      border-block-start: 1px solid var(--s-line);
+    }
+    .s-results span { color: var(--s-soft); }
+    .s-none button {
+      padding: 0; border: 0; background: none; color: var(--s-link); font: inherit; text-decoration: underline; cursor: pointer;
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 40rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Seeds to borrow</h1>
+    <!-- @html -->
+    <search>
+      <form class="s-filters" method="get" autocomplete="off">
+        <div>
+          <label class="s-label" for="q">Name</label>
+          <input class="s-field" id="q" name="q" type="search" enterkeyhint="search">
+        </div>
+        <div>
+          <label class="s-label" for="sort">Order</label>
+          <select class="s-field" id="sort" name="sort"><option value="name">By name</option><option value="sow">Sow soonest</option></select>
+        </div>
+        <fieldset>
+          <legend class="s-label">Kind</legend>
+          <label class="s-tick"><input type="checkbox" name="kind" value="bean"> Beans and peas</label>
+          <label class="s-tick"><input type="checkbox" name="kind" value="leaf"> Leaves</label>
+          <label class="s-tick"><input type="checkbox" name="kind" value="root"> Roots</label>
+        </fieldset>
+        <fieldset>
+          <legend class="s-label">Light</legend>
+          <label class="s-tick"><input type="checkbox" name="light" value="sun"> Full sun</label>
+          <label class="s-tick"><input type="checkbox" name="light" value="shade"> Some shade</label>
+        </fieldset>
+        <button class="s-button" data-quiet>Show</button>
+      </form>
+    </search>
+    <p class="s-count" role="status" tabindex="-1"></p>
+    <ul class="s-chips" aria-label="Filters in use"></ul>
+    <ul class="s-results"></ul>
+    <p class="s-none" hidden></p>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const form = document.querySelector('.s-filters'), count = document.querySelector('.s-count'), chips = document.querySelector('.s-chips'),
+      results = document.querySelector('.s-results'), none = document.querySelector('.s-none');
+    const DEFAULTS = { q: '', sort: 'name' }, MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
+
+    /* STAND-IN: your data. */
+    const SEEDS = [['Ash Lane pea', 'bean', 'sun', 2], ['Climbing Oda bean', 'bean', 'sun', 4], ['Dun carrot', 'root', 'sun', 3], ['Fern lettuce', 'leaf', 'shade', 1], ['Long Tom parsnip', 'root', 'sun', 1], ['Mill Row chard', 'leaf', 'shade', 3], ['Night rocket', 'leaf', 'shade', 2], ['Tall marigold', 'flower', 'sun', 4]].map(([name, kind, light, sow]) => ({ name, kind, light, sow }));
+    const match = (q) => SEEDS.filter((s) => ['kind', 'light'].every((k) => !q.has(k) || q.getAll(k).includes(s[k])) && s.name.toLowerCase().includes((q.get('q') || '').trim().toLowerCase())).sort((a, b) => (q.get('sort') === 'sow' ? a.sow - b.sow : 0) || a.name.localeCompare(b.name));
+
+    /* The form as an address, without what is empty or usual, so the plain list has the plain address. */
+    const asked = () => new URLSearchParams([...new FormData(form)].filter(([k, v]) => v.trim() && v !== DEFAULTS[k]));
+    const now = () => new URLSearchParams(location.search);
+    const labelOf = (k, v) => (k === 'q' ? `“${v}”` : form.querySelector(`[name="${k}"][value="${CSS.escape(v)}"]`)?.parentElement.textContent.trim() || v);
+
+    function go(q, step = true) {
+      const to = location.pathname + (q.size ? `?${q}` : '') + location.hash;
+      if (String(q) !== String(now())) history[step ? 'pushState' : 'replaceState'](null, '', to);
+      draw();
+    }
+    function draw() {
+      const q = now(), found = match(q), filters = [...q].filter(([k]) => k !== 'sort');
+      for (const el of form.elements) {
+        if (el.type === 'checkbox') el.checked = q.getAll(el.name).includes(el.value);
+        else if (el.name && el !== document.activeElement) el.value = q.get(el.name) ?? DEFAULTS[el.name];
+        else if (el.name && el.value.trim() !== (q.get(el.name) ?? DEFAULTS[el.name])) el.value = q.get(el.name) ?? DEFAULTS[el.name];
+      }
+      count.textContent = `${found.length} of ${SEEDS.length} seeds`;
+      chips.replaceChildren(...filters.map(([k, v]) => {
+        const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.key = k;
+        b.dataset.value = v; b.setAttribute('aria-label', `Remove ${labelOf(k, v)}`); b.textContent = labelOf(k, v);
+        b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>');
+        li.append(b);
+        return li;
+      }));
+      results.replaceChildren(...found.map((s) => {
+        const li = document.createElement('li'), b = document.createElement('b'), span = document.createElement('span'); b.textContent = s.name;
+        span.textContent = `sow in ${MONTHS[s.sow]}`; li.append(b, span);
+        return li;
+      }));
+      none.hidden = found.length > 0;
+      if (!found.length) { // the way out: the one filter whose loss brings back the most
+        const best = filters.map(([k, v]) => {
+          const less = new URLSearchParams([...q].filter(([a, b]) => a !== k || b !== v)); return { k, v, less, n: match(less).length };
+        }).sort((a, b) => b.n - a.n)[0];
+        const way = document.createElement('button'); way.type = 'button';
+        way.textContent = best.n ? `Without ${labelOf(best.k, best.v)} there ${best.n === 1 ? 'is 1' : `are ${best.n}`}` : 'Start again';
+        way.addEventListener('click', () => { go(best.n ? best.less : new URLSearchParams()); count.focus(); });
+        none.replaceChildren('Nothing matches all of that. ', way, '.');
+      }
+    }
+
+    form.querySelector('.s-button').hidden = true; // the list answers at once
+    form.addEventListener('submit', (e) => { e.preventDefault(); go(asked()); });
+    form.addEventListener('change', (e) => { if (e.target.name !== 'q') go(asked()); });
+    let typing = false; // the first letter makes a step in the history, the rest of the word rewrites it
+    form.elements.q.addEventListener('input', () => { go(asked(), !typing); typing = true; });
+    form.elements.q.addEventListener('blur', () => { typing = false; });
+    chips.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return; const at = [...chips.querySelectorAll('button')].indexOf(b);
+      go(new URLSearchParams([...now()].filter(([k, v]) => k !== b.dataset.key || v !== b.dataset.value)));
+      const rest = chips.querySelectorAll('button'); (rest[Math.min(at, rest.length - 1)] || count).focus();
+    });
+    addEventListener('popstate', () => { typing = false; draw(); });
+    draw();
+  </script>
+</body>
+</html>

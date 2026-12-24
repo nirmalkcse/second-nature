@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Packaging: a round soap in pleated paper</title>
+<style>html { background: #f3a9b4; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } main { position: absolute; left: 50%; margin-left: -800px; width: 1600px; height: 800px; } canvas, svg { position: absolute; inset: 0; }</style>
+<body><main><canvas width="1600" height="800"></canvas>
+<svg width="1600" height="800" viewBox="0 0 1600 800" font-family="'Perpetua Titling MT','Perpetua',serif" fill="#fff6e4" text-anchor="middle"><defs><path id="o" d="M800 400m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/><path id="u" d="M800 400m-53 0a53 53 0 0 0 106 0"/></defs>
+  <g id="mark">
+  <text font-size="14.5" font-weight="700" letter-spacing="1.6"><textPath href="#o" startOffset="25%" id="name">Rose and clay</textPath></text><text font-size="13" font-weight="700" letter-spacing="1.4"><textPath href="#u" startOffset="50%">100 g</textPath></text>
+  <path d="M800 378c11 0 17 8 14 16 9 2 12 12 6 19-5 6-12 6-16 2-1 7-7 11-14 9-8-2-10-11-7-16-8 0-14-7-11-15 2-7 9-10 15-7 1-5 6-8 13-8z" fill="none" stroke="#fff6e4" stroke-width="2.4"/><path d="M800 390c6 0 9 5 6 9s-10 3-11-2 5-10 11-6" fill="none" stroke="#fff6e4" stroke-width="2.2"/></g></svg></main>
+<script type="module">
+  import { revolve, cylinder, plane, matte, glaze } from '../../skills/second-nature/assets/trace.js';
+  import { focalForDisc, picture } from './round.js';
+  const mark = document.querySelector('#mark'); for (const [x, name] of [[-690, 'Fig and mint'], [690, 'Marigold oil']]) { const g = mark.cloneNode(true); g.removeAttribute('id'); g.setAttribute('transform', `translate(${x} 0)`); g.querySelector('#name').textContent = name; g.querySelector('#name').removeAttribute('id'); mark.after(g); }
+  const R = .04, D = 1.2, H = .025, FOLDS = 44;
+  // The paper lies in folds that all lean one way: each rises slowly and drops at its edge, and they crowd towards the middle.
+  const fold = `float a=atan(p.z,p.x),r=length(p.xz),k=fract(a/6.2831853*${FOLDS}.+smoothstep(.034,.010,r)*1.1),up=smoothstep(.0385,.034,r);`;
+  const paper = (stripe) => matte([.96, .93, .87], { rough: .9, bump: `${fold}return (.00095*k*(1.-smoothstep(.93,1.,k))*up*(.45+.55*smoothstep(.008,.03,r))+.00005*fbm(p*260.))`.replace('return (', 'return 1.*('), paint: `${fold}float s=step(.5,fract(a/6.2831853*${FOLDS / 2}.+smoothstep(.034,.010,r)*.55));m.base=mix(m.base,vec3(${stripe}),s*step(.0008,p.y));m.base*=1.-.42*smoothstep(.80,1.,k)*up;` });
+  const cake = revolve([[0, 0], [.030, 0], [.0365, .0028], [.0396, .0085], [.04, .0125], [.0393, .0170], [.036, .0222], [.030, .0246], [.016, .0252], [0, .0252]], { smooth: true });
+  const soaps = [[0, '.80,.045,.06'], [-.157, '.02,.20,.17'], [.157, '.93,.42,.02']].flatMap(([x, c], i) => [
+    { name: `soap${i}`, shape: cake.at(x, 0, 0), material: paper(c) },
+    { name: `seal${i}`, shape: cylinder(.0142, .0011, .0004).at(x, H - .0001, 0), material: glaze(c.split(',').map(Number).map((v) => v * .92), .42) }]);
+  picture({ objects: [{ name: 'table', shape: plane(0, 1, 0), material: matte([.95, .30, .36]) }, ...soaps],
+    sky: { zenith: [.75, .73, .72], horizon: [.55, .5, .5], ground: [.4, .2, .2] }, softboxes: [{ rect: [[-.80, .42, -.62], [.18, .24, -.06], [.12, 0, .34]], light: [74, 71, 66], hidden: true }],
+    camera: { from: [0, D, 0], at: [0, 0, 0], up: [0, 0, -1], focal: focalForDisc(R, D - .0125), fstop: 22, focus: D - .02, exposure: .72 } });
+</script></body>
+</html>

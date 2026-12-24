@@ -1,0 +1,52 @@
+{
+  "id": "transitions",
+  "name": "Transitions",
+  "kind": "element",
+  "group": "motion",
+  "lane": "in",
+  "for": "A change of state that shows where things came from and is over before anybody waits for it.",
+  "words": ["transition", "transitions", "page transition", "view transition", "crossfade", "shared element", "morph between", "open and close", "enter and exit", "route change", "theme switch animation"],
+  "decide": [
+    { "ask": "How often is it seen?", "pick": "Hundreds of times a day: none. Daily: under 120 ms, colour or opacity. Now and then: 150 to 350 ms. Once: room for character.", "why": "Movement that explained something the first time is only delay the hundredth." },
+    { "ask": "What does it explain?", "pick": "Name one: where it came from, what caused it, or that it worked. If none fits, cut without movement.", "why": "A change with no reason to move is decoration on somebody's time." },
+    { "ask": "What stays?", "pick": "Move the one thing both states share. Fade the rest.", "why": "The eye follows what stays, so the change reads as one place and not two." },
+    { "ask": "Can it be interrupted?", "pick": "Springs, or CSS transitions that turn round. Never a locked input.", "why": "People change their mind faster than 300 ms." }
+  ],
+  "do": [
+    { "run": "sn motion for \"<kind of work>\"", "gives": "what usually moves there, and what to leave still" },
+    { "act": "Copy the piece from assets/transitions.js: themeWipe, sharedExpand, foldPanel, collapseRemove, toastStack." },
+    { "run": "sn spring 0.35 0", "gives": "the spring as CSS, SwiftUI or a curve" },
+    { "run": "sn film page.html --press \"button\"", "gives": "dropped frames, jumps, and a strip to look at" }
+  ],
+  "read": [
+    { "file": "references/motion.md", "for": "several things move together" },
+    { "file": "references/motion/smoothness.md", "for": "it stutters" }
+  ],
+  "take": ["assets/transitions.js", "assets/transitions.css"],
+  "stops": [
+    { "fault": "Input is blocked until it has finished.", "seen": "press twice quickly, press Escape halfway" },
+    { "fault": "It starts slowly (ease-in), or appears from nothing.", "seen": "sn audit" },
+    { "fault": "No calm version for people who asked for less movement.", "seen": "sn audit; then turn the setting on" },
+    { "fault": "Frames are dropped on a slow phone.", "seen": "sn film, then a real device" }
+  ],
+  "misses": [
+    "The way back. Closing should be quicker than opening and end where it began.",
+    "Focus: after the change, the keyboard must be somewhere sensible.",
+    "Long content: height animation breaks when the text is three times as long.",
+    "The browser's own back gesture already moves the page. Do not move it twice.",
+    "Scroll position after returning.",
+    "Screen readers hear nothing move. Say the change in words when it matters."
+  ],
+  "levels": {
+    "1": "Everything fades or slides by the same 300 ms ease, whatever it is.",
+    "2": "Durations follow size and frequency. Nothing blocks input, and there is a calm version.",
+    "3": "The shared thing moves and the rest gives way. Reversing halfway feels natural.",
+    "4": "People cannot say there was an animation, but can say where the thing went."
+  },
+  "measures": [
+    { "what": "Keeping one's place", "how": "Ask 5 people to open something, go back and find it again.", "good": "Nobody hunts for it.", "grade": "convention" },
+    { "what": "Time taken", "how": "Repeat the task ten times with and without the movement.", "good": "No slower with it.", "grade": "convention" },
+    { "what": "Smoothness", "how": "sn film on the slowest device you can get.", "good": "No frame over twice the usual one.", "grade": "B" }
+  ],
+  "with": ["micro", "animation", "components"]
+}

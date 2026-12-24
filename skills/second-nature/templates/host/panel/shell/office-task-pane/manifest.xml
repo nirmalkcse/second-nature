@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace https://localhost:3000 with where the files live, and the Id with a new one of your own. -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>00000000-0000-4000-8000-000000000000</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Kestle</ProviderName>
+  <DefaultLocale>en-GB</DefaultLocale>
+  <DisplayName DefaultValue="Kestle"/>
+  <Description DefaultValue="The next sailings, and which of them are in doubt."/>
+  <IconUrl DefaultValue="https://localhost:3000/icons/32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/icons/80.png"/>
+  <SupportUrl DefaultValue="https://localhost:3000/help.html"/>
+  <Hosts><Host Name="Workbook"/></Hosts>
+  <DefaultSettings><SourceLocation DefaultValue="https://localhost:3000/panel.html"/></DefaultSettings>
+  <Permissions>ReadDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Kestle.Group">
+                <Label resid="Group.Label"/>
+                <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                <Control xsi:type="Button" id="Kestle.Open">
+                  <Label resid="Button.Label"/>
+                  <Supertip><Title resid="Button.Label"/><Description resid="Button.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>Kestle.Pane</TaskpaneId><SourceLocation resid="Pane.Url"/></Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://localhost:3000/icons/16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://localhost:3000/icons/32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://localhost:3000/icons/80.png"/>
+      </bt:Images>
+      <bt:Urls><bt:Url id="Pane.Url" DefaultValue="https://localhost:3000/panel.html"/></bt:Urls>
+      <bt:ShortStrings><bt:String id="Group.Label" DefaultValue="Kestle"/><bt:String id="Button.Label" DefaultValue="Sailings"/></bt:ShortStrings>
+      <bt:LongStrings><bt:String id="Button.Tip" DefaultValue="Show the next sailings and which are in doubt."/></bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

@@ -1,0 +1,55 @@
+{
+  "id": "banner",
+  "name": "Large banner",
+  "kind": "medium",
+  "group": "print",
+  "lane": "out",
+  "for": "Large print read from a road, a field or across a hall by people who give it a few seconds and never come closer.",
+  "words": ["banner", "flex banner", "sale flex", "festival flex", "wedding flex", "exhibition stall", "trade stand", "exhibition stand", "vinyl banner", "pvc banner", "flex board", "flex print", "hoarding", "billboard", "roll-up", "roll up banner", "roll-up banner", "rollup", "pull-up banner", "pull up banner", "retractable banner", "x-banner", "standee", "stage backdrop", "event backdrop", "photo wall", "step and repeat", "mesh banner", "feather flag", "vehicle wrap", "van wrap", "van livery", "vehicle livery", "vehicle graphics", "car wrap", "bus side", "window film", "large format print", "fence banner", "construction hoarding"],
+  "decide": [
+    { "ask": "From how far, and from where?", "pick": "Stand there and measure. Facing the reader: capitals of 2.8 mm for each metre at best, 4.2 on a busy street (C). Flat beside a road: use the sign card.", "why": "Seen at a slant, the same letters must be three to six times as tall." },
+    { "ask": "What is left after seven words?", "pick": "Who, what, when. All else goes on a leaflet or a page.", "why": "Billboard makers count on seven to nine words in about seven seconds (C)." },
+    { "ask": "What will cut into it?", "pick": "Get the printer's own sheet: roll width, seams, eyelets, pole pocket, base, handles. Faces and small words keep off all of them.", "why": "Rolls run to 3.2 m, some to 5; anything larger is joined (reported)." },
+    { "ask": "What size is the file?", "pick": "Pixels an inch at full size: 87 divided by the metres, doubled, never under 50 (estimate). Above 5 m, draw at one tenth.", "why": "Artboards and PDF pages stop at 5,080 mm." }
+  ],
+  "do": [
+    { "run": "sn sign plan --size 6x2m --distance 40m", "gives": "letters, pixels, seams, wind" },
+    { "run": "sn sign see banner.html --size 6x2m --distance 40m", "gives": "as it looks from there" },
+    { "run": "sn sign check banner.html --size 6x2m --distance 40m", "gives": "too small, too thin, too near an edge" },
+    { "run": "sn look banner.html --kind banner", "gives": "what is first, in grey and small" },
+    { "act": "Put it into a photograph of the real place, taken from where people stand." }
+  ],
+  "read": [
+    { "file": "references/media/large-format.md", "for": "a seam, the wind, a law, or a board seen from the side" },
+    { "file": "references/media/posters-outdoor.md", "for": "you need a size, or it tries to be a brochure" },
+    { "file": "references/media/print-production.md", "for": "the printer asks for profiles, bleed or PDF/X" }
+  ],
+  "take": ["templates/sign/banner.html", "templates/sign/rollup.html"],
+  "stops": [
+    { "fault": "In grey, 200 px wide, the name cannot be read.", "seen": "sn look: small-first, grey-first" },
+    { "fault": "Words cross a seam, an eyelet, a door handle or a wheel arch.", "seen": "lay the printer's template over it" },
+    { "fault": "On a roll-up, anything that matters in the lowest 150 mm.", "seen": "it is inside the base" },
+    { "fault": "The phone number is as large as the name.", "seen": "nobody dials from a car" }
+  ],
+  "misses": [
+    "\"300 dpi at full size\" is wrong here. At 6 × 3 m that is a file of about 10 GB; at 50 it is 280 MB.",
+    "Slits hardly help against wind: 3% of holes took off about 2% of the load (B). Make it smaller or fix it at more points.",
+    "Put the date on a strip of its own, and the banner hangs again next year.",
+    "On a stage the speaker's head hides what is 1.2 to 1.9 m above the floor. Titles go above 2.2 m.",
+    "Lit from behind: dark ground, light letters. A white ground glares at night (C).",
+    "A thin frame near the edge shows every error of the cut. Leave it out.",
+    "Two-sided work needs a blockout layer, or the back shows through as mirror writing.",
+    "Name the file with its size, scale, side and version. The person at the press has never met you."
+  ],
+  "levels": {
+    "1": "A leaflet enlarged: five photographs, a list, a glow behind the text, the phone number in red.",
+    "2": "One line and one picture, readable from the right place, with nothing under an eyelet. It could hang for any event.",
+    "3": "One thing carries to the far edge of the field and one more reads at five metres. It uses the wind, the fence or the van it is on.",
+    "4": "People give directions by it. After a month outside, in rain and at dusk, it is still the first thing seen in the street."
+  },
+  "measures": [
+    { "what": "Read at the true distance", "how": "20 to 30 strangers, from where people will stand, 3 to 5 seconds: what, when, where, then who.", "good": "80% give what, when and where.", "grade": "C" },
+    { "what": "Read while moving", "how": "Film it from a car at the usual speed. Show the film once to 10 people.", "good": "Eight name who it is and what it is for.", "grade": "estimate" }
+  ],
+  "with": ["sign", "poster", "type", "photography", "colour"]
+}

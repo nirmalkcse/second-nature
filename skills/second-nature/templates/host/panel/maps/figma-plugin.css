@@ -1,0 +1,26 @@
+/* Figma: only with themeColors: true in showUI. Classes figma-light and figma-dark on html. After each comma, what to use when a name is missing.
+   Two of Figma's own pairs are too faint for small text, so they are not used: the secondary text (4.0 to 1) and white on its blue (3.0 to 1). */
+:root { color-scheme: light; }
+:root.figma-dark { color-scheme: dark; }
+:root {
+  --h-ground: var(--figma-color-bg, Canvas);
+  --h-ink: var(--figma-color-text, CanvasText);
+  --h-soft: color-mix(in srgb, var(--figma-color-text, CanvasText) 74%, var(--figma-color-bg, Canvas));
+  --h-raise: var(--figma-color-bg, Canvas);
+  --h-line: var(--figma-color-border, #8884);
+  --h-edge: var(--figma-color-border, #888);
+  --h-hover: var(--figma-color-bg-secondary, #8882);
+  --h-accent: var(--figma-color-bg-inverse, CanvasText);
+  --h-accent-hover: color-mix(in srgb, var(--figma-color-bg-inverse, CanvasText) 86%, var(--figma-color-bg, Canvas));
+  --h-on-accent: var(--figma-color-text-oninverse, Canvas);
+  --h-focus: var(--figma-color-border-selected, Highlight);
+  --h-warn: var(--figma-color-text-warning, #b86200);
+  --h-bad: var(--figma-color-text-danger, #dc3412);
+  --h-font: Inter, system-ui, sans-serif;
+  --h-size: 12px;
+  --h-small: 11px;
+  --h-strong: 500;
+  --h-control: 28px;
+  --h-radius: 5px;
+  --h-pad: 16px;
+}

@@ -1,0 +1,180 @@
+<!doctype html>
+<!--
+  snippet: address
+  name: Address for any country
+  group: web, app
+  words: address, address field, address form, postal address, shipping address, delivery address, billing address, postcode, zip code, country, international address, state, province
+  for: An address that can be typed the way it is written where the person lives: the right parts, in their order, with their names.
+  needs: Nothing. Country names come from the browser, in the language of the page.
+  keys: Tab follows the order on screen, because the fields move and are not only drawn elsewhere.
+  states: country chosen · a country without postcodes · a part that is optional · an odd postcode, asked about and accepted · something missing · country changed, nothing lost
+  change: RULES holds the countries that differ from the usual; add the ones you send to most. data-home is the country it opens with.
+  wrong: A required State and a five-figure postcode for everyone. Dozens of countries have no postcode, and most have no states.
+  wrong: Refusing a postcode that fails a pattern. The pattern may be older than the street. Ask, then take the answer.
+  see: references/internationalization.md · references/components/forms.md, Field types
+  proof: focus #country ; type japa ; is $('#country').value === 'JP' && text('[data-part=region] label') === 'Prefecture' ; tab ; is at('[name=code]') ; type 100-0001 ; tab ; is at('[name=region]') ; focus #country ; type hong ; is !seen('[name=code]') && $('[name=code]').disabled ; is (() => { const c = $('#country'); c.value = 'GB'; c.dispatchEvent(new Event('change')); return seen('[name=code]') && $('[name=code]').value === '100-0001'; })()
+  proof: focus [name=code] ; type zz ; tab ; is /look like a postcode/i.test(text('[data-part=code] .s-hint')) && !$('[name=code]').hasAttribute('aria-invalid') ; focus [name=to] ; press Enter ; is at('[name=to]') && $('[name=to]').getAttribute('aria-invalid') === 'true' && $$('.s-wrong:not(:empty)').length === 3
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Address for any country</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-address, .s-address-parts { display: grid; gap: var(--s-gap); }
+    .s-address textarea { display: block; resize: vertical; }
+    .s-address [hidden] { display: none; }
+    .s-address .s-button { justify-self: start; }
+    .s-address :is(.s-hint, .s-wrong):not(:empty) { margin-block-start: calc(var(--s-gap) * 0.25); }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 26rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Where should the seeds go?</h1>
+    <!-- @html -->
+    <form class="s-address" action="/address" method="post" novalidate data-home="GB">
+      <div>
+        <label class="s-label" for="to">Name</label>
+        <input class="s-field" id="to" name="to" autocomplete="name" required>
+      </div>
+      <div>
+        <label class="s-label" for="country">Country or region</label>
+        <select class="s-field" id="country" name="country" autocomplete="country"><option value="GB">United Kingdom</option></select>
+      </div>
+      <div class="s-address-parts">
+        <div data-part="street">
+          <label class="s-label" for="street">Address</label>
+          <textarea class="s-field" id="street" name="street" rows="2" autocomplete="street-address"></textarea>
+        </div>
+        <div data-part="city">
+          <label class="s-label" for="city">Town or city</label>
+          <input class="s-field" id="city" name="city" autocomplete="address-level2">
+        </div>
+        <div data-part="region">
+          <label class="s-label" for="region">Region</label>
+          <input class="s-field" id="region" name="region" autocomplete="address-level1">
+        </div>
+        <div data-part="code">
+          <label class="s-label" for="postcode">Postcode</label>
+          <input class="s-field" id="postcode" name="code" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="postcode-hint">
+          <p class="s-hint" id="postcode-hint" role="status"></p>
+        </div>
+      </div>
+      <button class="s-button">Use this address</button>
+    </form>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const form = document.querySelector('.s-address'), box = form.querySelector('.s-address-parts'), country = form.elements.country,
+      lang = document.documentElement.lang || 'en';
+    const part = Object.fromEntries([...box.children].map((p) => [p.dataset.part, p])), hint = part.code.querySelector('.s-hint');
+
+    /* The order of the parts, their names, and which may be left out. What a country does not say comes from USUAL. */
+    const USUAL = { order: 'street city region code', city: 'Town or city', region: 'Region', code: 'Postal code', may: 'region code' };
+    const CODE_FIRST = { order: 'street code city', may: '' }, RULES = {
+      AE: { order: 'street region', region: 'Emirate', may: '' }, AU: { city: 'Suburb or town', region: 'State or territory', code: 'Postcode', may: '', like: /^\d{4}$/ }, BR: { city: 'City', region: 'State', code: 'CEP', may: '', like: /^\d{5}-?\d{3}$/ },
+      CA: { city: 'City', region: 'Province or territory', may: '', like: /^[a-z]\d[a-z] ?\d[a-z]\d$/i }, GB: { order: 'street city code', code: 'Postcode', may: '', like: /^[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}$/i }, HK: { order: 'street city', city: 'District', may: '' },
+      IE: { region: 'County', code: 'Eircode', may: 'code' }, IN: { city: 'City, town or village', region: 'State', code: 'PIN code', may: '', like: /^\d{3} ?\d{3}$/ }, JP: { order: 'code region city street', city: 'City or ward', region: 'Prefecture', code: 'Postal code', may: '', like: /^\d{3}-?\d{4}$/ }, US: { city: 'City', region: 'State', code: 'ZIP code', may: '', like: /^\d{5}(-\d{4})?$/ },
+      ...Object.fromEntries('AT BE CH CZ DE DK ES FI FR GR HU IT NL NO PL PT SE SK TR'.split(' ').map((c) => [c, CODE_FIRST])),
+    };
+    const rule = () => ({ ...USUAL, ...RULES[country.value] });
+
+    /* Every country, named and sorted in the language of the page. */
+    const CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+    const names = new Intl.DisplayNames([lang], { type: 'region' });
+    country.replaceChildren(...CODES.map((c) => new Option(names.of(c), c)).sort((a, b) => a.text.localeCompare(b.text, lang)));
+    country.value = form.dataset.home;
+
+    function fit() {
+      const r = rule(), order = r.order.split(' '), may = r.may.split(' ');
+      for (const [key, el] of Object.entries(part)) {
+        // a disabled field keeps its words but does not send them
+        const field = el.querySelector('.s-field'), used = order.includes(key); el.hidden = !used; field.disabled = !used;
+        field.required = used && !may.includes(key);
+        if (r[key]) el.querySelector('label').textContent = r[key] + (used && may.includes(key) ? ' (optional)' : '');
+      }
+      box.append(...order.map((k) => part[k])); // moved, not only drawn in another order
+      doubt();
+    }
+    function doubt() {
+      const f = form.elements.code, r = rule();
+      hint.textContent = f.value && r.like && !r.like.test(f.value.trim()) ? `This does not look like a ${/^[A-Z]{2}/.test(r.code) ? r.code : r.code.toLowerCase()}. Keep it if it is right.` : '';
+    }
+    function say(field, why) {
+      let p = field.parentElement.querySelector('.s-wrong');
+      if (!p) {
+        p = document.createElement('p'); p.className = 's-wrong'; p.id = `${field.id}-wrong`; field.after(p);
+        field.setAttribute('aria-describedby', `${field.getAttribute('aria-describedby') || ''} ${p.id}`.trim());
+      }
+      p.textContent = why;
+      if (why) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    }
+
+    country.addEventListener('change', fit);
+    form.elements.code.addEventListener('blur', (e) => { e.target.value = e.target.value.trim().toUpperCase(); doubt(); });
+    form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid')) say(e.target, ''); });
+    form.addEventListener('submit', (e) => {
+      const empty = [...form.elements].filter((f) => f.required && !f.disabled && !f.value.trim()); if (!empty.length) return; // it is sent
+      e.preventDefault();
+      for (const f of empty) say(f, `${f.labels[0].textContent} is missing`);
+      empty.sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1))[0].focus();
+    });
+    fit();
+  </script>
+</body>
+</html>

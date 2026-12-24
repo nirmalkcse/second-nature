@@ -1,0 +1,11 @@
+{
+  "text": "The 13:55 to Orrin Quay is in doubt: low water at the slip. We decide by 13:20.",
+  "blocks": [
+    { "type": "section", "text": { "type": "mrkdwn", "text": "*The 13:55 to Orrin Quay is in doubt.*\nThe slip may hold 1.2 m of water when she lands. Sula needs 1.4 m." } },
+    { "type": "context", "elements": [{ "type": "mrkdwn", "text": "We decide by 13:20. The 15:40 is running." }] },
+    { "type": "actions", "elements": [
+      { "type": "button", "action_id": "tell", "style": "primary", "text": { "type": "plain_text", "text": "Tell me when you decide" } },
+      { "type": "button", "action_id": "later", "text": { "type": "plain_text", "text": "Later sailings" } }
+    ] }
+  ]
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  snippet: theme
+  name: Light, dark or as the device
+  group: web, app
+  words: theme, theme switch, dark mode, dark mode toggle, light mode, colour scheme, color scheme, flash of light, theme toggle, appearance, night mode
+  for: Three choices for the appearance, kept for the next visit, and never a white flash before the dark page.
+  needs: Colours written with light-dark(), or your own rules under [data-theme]. The head part stays in the page itself, before the first stylesheet: in a file of its own it comes too late.
+  keys: One stop, arrows choose, as radio buttons do.
+  states: as the device · light · dark · the device changes while the page is open · changed in another tab · storage off, for this visit only · on paper, always light
+  change: The two theme-color values are your page colour in each appearance: the browser paints its own bar with them. They cannot be variables.
+  wrong: A switch with two positions. Someone who lets the device change at dusk has no way back to that.
+  wrong: Setting the theme in a script at the end of the page, or after a framework starts. The first picture is then the wrong one, every time.
+  instead: The change itself as something to watch: themeWipe() in assets/transitions.js.
+  see: references/color.md
+  proof: clear ; fresh ; tab ; is at('[name=theme][value=auto]') ; press ArrowRight 2 ; is at('[value=dark]') && document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.documentElement).colorScheme === 'dark' && $('meta[name=theme-color]').content === $('meta[name=theme-color]').dataset.dark ; reload ; is document.documentElement.dataset.theme === 'dark' && $('[value=dark]').checked ; focus [value=dark] ; press ArrowRight ; is at('[value=auto]') && !document.documentElement.dataset.theme && localStorage.getItem('theme') === null
+  proof: is $('head script').compareDocumentPosition($('head style')) & 4 ; tab ; press ArrowLeft ; is $('[value=dark]').checked
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light, dark or as the device</title>
+  <!-- @head -->
+  <meta name="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#131715">
+  <script>
+    /* Runs before anything is drawn. Keep it here, small, and without a file of its own. */
+    (() => {
+      const root = document.documentElement, bar = document.querySelector('meta[name=theme-color]'), night = matchMedia('(prefers-color-scheme: dark)');
+      window.setTheme = (theme) => {
+        if (theme === 'light' || theme === 'dark') root.dataset.theme = theme; else delete root.dataset.theme;
+        bar.content = (root.dataset.theme || (night.matches ? 'dark' : 'light')) === 'dark' ? bar.dataset.dark : bar.dataset.light;
+      };
+      let kept = null; try { kept = localStorage.getItem('theme'); } catch { /* storage is off */ }
+      setTheme(kept); night.addEventListener('change', () => setTheme(root.dataset.theme));
+    })();
+  </script>
+  <!-- @end -->
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+
+    /* @own */
+    :root { color-scheme: light dark; }
+    :root[data-theme='light'] { color-scheme: light; }
+    :root[data-theme='dark'] { color-scheme: dark; }
+    @media print { :root, :root[data-theme] { color-scheme: light; } }
+    .s-theme { display: flex; flex-wrap: wrap; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .s-theme legend { padding: 0 0 calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-theme label { position: relative; display: grid; }
+    .s-theme input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .s-theme span {
+      display: grid; place-items: center; min-block-size: var(--s-hit); padding-inline: var(--s-gap); border: 1px solid var(--s-edge);
+    }
+    .s-theme label + label span { border-inline-start-width: 0; }
+    .s-theme label:first-of-type span { border-start-start-radius: var(--s-corner); border-end-start-radius: var(--s-corner); }
+    .s-theme label:last-of-type span { border-start-end-radius: var(--s-corner); border-end-end-radius: var(--s-corner); }
+    .s-theme input:checked + span { background: var(--s-ink); color: var(--s-paper); font-weight: 600; }
+    .s-theme input:focus-visible + span { outline: 2px solid var(--s-link); outline-offset: 2px; z-index: 1; }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    main > p { margin-block: 0 calc(var(--s-gap) * 1.5); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hollow Lane Seed Library</h1>
+    <p>Open at dusk on Tuesdays and Thursdays, when the greenhouse is lit and the packets are easier to read.</p>
+    <!-- @html -->
+    <fieldset class="s-theme">
+      <legend>Appearance</legend>
+      <label><input type="radio" name="theme" value="auto" checked><span>As the device</span></label>
+      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+    </fieldset>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const boxes = [...document.querySelectorAll('.s-theme input')], show = (theme) => {
+      for (const b of boxes) b.checked = b.value === (theme || 'auto');
+    };
+    show(document.documentElement.dataset.theme);
+    for (const b of boxes) b.addEventListener('change', () => {
+      setTheme(b.value); // from the head
+      try {
+        if (b.value === 'auto') localStorage.removeItem('theme'); else localStorage.setItem('theme', b.value);
+      } catch { /* storage is off: it holds for this page */ }
+    });
+    addEventListener('storage', (e) => { if (e.key === 'theme') { setTheme(e.newValue); show(e.newValue); } }); // the other tabs follow
+  </script>
+</body>
+</html>

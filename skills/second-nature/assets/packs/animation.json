@@ -1,0 +1,56 @@
+{
+  "id": "animation",
+  "name": "Animation",
+  "kind": "element",
+  "group": "motion",
+  "lane": "out",
+  "for": "Movement with weight and purpose: you believe the thing is pushed, tired or thinking, not slid by a computer.",
+  "words": ["animation", "animate", "animated", "character animation", "animated character", "walk cycle", "keyframe", "frame by frame", "stop motion", "easing", "tweening", "squash and stretch", "mascot animation", "rigging", "sprite animation", "cel animation", "idle animation", "feels stiff", "looks floaty", "timing and spacing"],
+  "decide": [
+    { "ask": "What is it made of, and how big?", "pick": "That sets the time. A fall of 1 m takes 0.45 s, 11 frames at 24. Big things look big by being slow.", "why": "Wrong weight is seen before wrong drawing." },
+    { "ask": "Which poses tell it?", "pick": "Three or four, as stills, filled in black. Settle them before anything in between.", "why": "If the poses do not tell it, more frames will not." },
+    { "ask": "Where does it change speed?", "pick": "Slow, normal and fast, all three, in every piece. Ease into rest, never into a collision.", "why": "One even speed is the mark of a machine." },
+    { "ask": "How many drawings a second?", "pick": "12 for a hand-drawn feel, all of them for fast moves, for slides and for anything a finger drives.", "why": "A mixture by accident looks like a fault; by choice it is a style." },
+    { "ask": "What leads?", "pick": "Eyes, then head, then chest. Hair, cloth and tails arrive 1 to 3 frames late, joint by joint.", "why": "Order is what makes it look like a decision." }
+  ],
+  "do": [
+    { "act": "Film yourself doing it, and count the frames." },
+    { "run": "sn motion find <words>", "gives": "pieces to start from, by material or feeling" },
+    { "run": "sn motion ease --ms 500 --overshoot 3", "gives": "a curve; 3 suits wood, 14 cloth, 25 rubber" },
+    { "run": "sn film scene.html --out strip.png", "gives": "the poses side by side; late frames" }
+  ],
+  "read": [
+    { "file": "references/motion/animation.md", "for": "it has no weight" },
+    { "file": "references/motion/characters.md", "for": "a figure that walks, looks or waits" },
+    { "file": "references/motion/stop-motion.md", "for": "it should look made by hand" }
+  ],
+  "take": ["assets/choreo.js", "assets/rig.js"],
+  "stops": [
+    { "fault": "Feet slide, or the thing sinks into the ground.", "seen": "step through the contact frames" },
+    { "fault": "Everything starts and stops on the same frame.", "seen": "the strip" },
+    { "fault": "A key pose cannot be read in solid black.", "seen": "fill it" },
+    { "fault": "No still version for people who ask for less movement.", "seen": "turn the setting on" }
+  ],
+  "misses": [
+    "A held pose is not frozen: let it creep 1 to 3% on, breathe or blink. A dead stop looks like a crash.",
+    "Watch it do nothing for a full minute. That is what most people will see.",
+    "Drawing back first helps in a film (80 to 200 ms). After a tap it feels like delay.",
+    "Overshoot is seen as distance: halve the percentage when the thing doubles in size.",
+    "Squash keeps the volume: wider means shorter, or it seems to change size.",
+    "Past half its own size in one frame it breaks into two. Add a blur or a smear.",
+    "A figure looks wrong when its parts disagree: real skin with drawn eyes, a human face with stiff moves.",
+    "Never overshoot a number or a bar that people are reading."
+  ],
+  "levels": {
+    "1": "Things slide at one speed and stop dead together. The figure floats, and its feet slip.",
+    "2": "Weight is right: falls speed up, landings are hard, parts arrive one after another.",
+    "3": "You know what it wants before it moves. Holds are as deliberate as moves, and the material can be named with the colour off.",
+    "4": "A few seconds with no face and no words, and people say who it is and how it feels."
+  },
+  "measures": [
+    { "what": "Weight and material", "how": "Show the movement as plain grey shapes to 10 people; ask how heavy it is and what it is made of.", "good": "7 agree with you.", "grade": "estimate" },
+    { "what": "Mood", "how": "Muted, 10 people name the mood in one word.", "good": "7 words that mean the same.", "grade": "estimate" },
+    { "what": "Smoothness", "how": "sn film on the slowest device you can get.", "good": "No frame over twice the usual one.", "grade": "B" }
+  ],
+  "with": ["motion-graphics", "transitions", "2d", "game", "film"]
+}

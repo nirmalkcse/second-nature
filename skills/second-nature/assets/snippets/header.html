@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+  snippet: header
+  name: Header that steps aside
+  group: web
+  words: sticky header, site header, navbar, nav bar, navigation bar, hide on scroll, header that hides, scroll up, anchor, anchors hidden, scroll margin, jump links
+  for: A header that leaves while someone reads down and is back as soon as they turn up. A link to a heading lands below it, never under it.
+  needs: Nothing. The sections it points at need ids.
+  keys: Tab into it brings it back. It never hides while the keyboard is inside.
+  states: at the top · away · back · held by the keyboard · still, when less motion is asked for · low window, not sticky
+  change: The two distances in place(): 24 px down before it goes, 8 px up before it returns. Drop data-header and only the landing place is kept.
+  wrong: No scroll padding. Every link to a heading lands with the heading under the bar. Its height is measured here, because it changes with the text size.
+  wrong: Hiding on any movement. A thumb shakes and a page bounces at both ends, so it waits for a direction first.
+  instead: A large title that folds into the bar: collapsingHeader() in assets/scroll.js.
+  see: references/components/navigation.md, Top navigation bar
+  proof: focus .s-header a[href="#fares"] ; press Enter ; is Math.abs($('#fares').getBoundingClientRect().top - $('.s-header').getBoundingClientRect().bottom) < 40 && $('#fares').getBoundingClientRect().top >= $('.s-header').getBoundingClientRect().bottom
+  proof-desk: press PageDown 3 ; is $('.s-header').hasAttribute('data-away') ; wait 500 ; press ArrowUp 2 ; is !$('.s-header').hasAttribute('data-away') ; wait 300 ; press PageDown 2 ; is $('.s-header').hasAttribute('data-away') ; focus .s-header a[href="#times"] ; is $('.s-header').getBoundingClientRect().top > -1
+  proof-phone: press PageDown 3 ; is scrollY > 400 && $('.s-header').getBoundingClientRect().top === 0
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Header that steps aside</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+      --s-quick: var(--sn-dur-fast, 160ms); /* how long a change takes */
+      --s-ease: var(--sn-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); /* and how it slows down */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+
+    /* @own */
+    html { scroll-padding-block-start: calc(var(--header-block, 0px) + var(--s-gap)); }
+    .s-header {
+      position: sticky; inset-block-start: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-gap);
+      padding: env(safe-area-inset-top) max(var(--s-gap), env(safe-area-inset-right)) 0 max(var(--s-gap), env(safe-area-inset-left)); border-block-end: 1px solid var(--s-line); background: var(--s-paper); color: var(--s-ink);
+      transition: translate var(--s-quick) var(--s-ease);
+    }
+    .s-header[data-away] { translate: 0 -100%; }
+    .s-header nav { display: flex; flex-wrap: wrap; gap: 0 calc(var(--s-gap) * 1.25); }
+    .s-header a { display: inline-flex; align-items: center; min-block-size: var(--s-hit); color: inherit; text-decoration: none; }
+    .s-header-name { font-weight: 700; }
+    .s-header nav a:active { color: var(--s-link); }
+    @media (hover: hover) and (pointer: fine) { .s-header nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; } }
+    @media (max-height: 26em) { .s-header { position: static; } } /* a phone on its side, or large text: the room is for reading */
+    @media (prefers-reduced-motion: reduce) { .s-header { transition: none; } .s-header[data-away] { translate: none; } }
+    @media print { .s-header { position: static; } }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    main p { max-inline-size: 34rem; margin-block: 0 var(--s-gap); }
+    main h2 { margin-block: calc(var(--s-gap) * 4) calc(var(--s-gap) * 0.5); font-size: var(--s-large); }
+    main { padding-block-end: calc(var(--s-gap) * 16); }
+  </style>
+</head>
+<body>
+  <!-- @html -->
+  <header class="s-header" data-header>
+    <a class="s-header-name" href="/">Tern Ferries</a>
+    <nav aria-label="Main">
+      <a href="#times">Times</a>
+      <a href="#fares">Fares</a>
+      <a href="#board">On board</a>
+    </nav>
+  </header>
+  <!-- @end -->
+  <main>
+    <h1>Alder Quay to Brack Point</h1>
+    <p>The crossing takes 25 minutes and runs every day of the year except two.</p>
+    <h2 id="times">Times</h2>
+    <p>The first boat leaves at 06:40 and the last at 21:15. In between there is one every 50 minutes. Gates close three minutes before each sailing, and the clock on the pier is the one that counts.</p>
+    <p>In a strong north wind the 06:40 is the first to go. A message is sent to everyone with a ticket by 05:30, and the next boat takes them without a new one.</p>
+    <h2 id="fares">Fares</h2>
+    <p>A single is 7.40 and a day return 11.80. Under sixteens travel for half, under fives for nothing, and a bicycle costs the same as a dog: 2.00.</p>
+    <p>A ticket is good for the day printed on it, on any boat. If you miss the last one, show it at the first sailing next morning.</p>
+    <h2 id="board">On board</h2>
+    <p>Seats are not kept. The lower deck is warm, the upper one has the view, and the ramp at the stern is level at every state of the tide.</p>
+    <p>There is tea, there are no screens, and the crossing is too short for either to matter very much. Ask the crew to hold your bicycle, not the rail.</p>
+    <p>The boat carries 140 people and 30 bicycles. Groups of more than twelve should ring the pier the day before, so that a second boat can be made ready.</p>
+  </main>
+  <script type="module">
+    const header = document.querySelector('[data-header]'), root = document.documentElement;
+
+    /* Its real height, whatever the text size and however its links wrap. The landing place of every #link uses it. */
+    new ResizeObserver(() => root.style.setProperty('--header-block', `${header.offsetHeight}px`)).observe(header);
+
+    let last = scrollY, turn = last, down = false, queued = false, jump = 0;
+    function place() {
+      queued = false;
+      const y = Math.min(Math.max(0, scrollY), root.scrollHeight - innerHeight); // a page that bounces is not being read
+      if (performance.now() < jump) { last = turn = y; header.removeAttribute('data-away'); return; }
+      if (y !== last && (y > last) !== down) { down = y > last; turn = last; }
+      last = y;
+      if (y <= header.offsetHeight || header.querySelector(':focus-visible')) header.removeAttribute('data-away');
+      else if (down && y - turn > 24) header.setAttribute('data-away', '');
+      else if (!down && turn - y > 8) header.removeAttribute('data-away');
+    }
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(place); } }, { passive: true });
+    header.addEventListener('focusin', () => header.removeAttribute('data-away'));
+
+    /* A link inside the page, or Back, is a jump and not reading: the header stays, and the heading lands under it. */
+    addEventListener('click', (e) => { if (e.target.closest('a[href*="#"]')) jump = performance.now() + 1000; });
+    addEventListener('hashchange', () => { jump = performance.now() + 1000; });
+  </script>
+</body>
+</html>

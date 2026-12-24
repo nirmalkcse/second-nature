@@ -69,6 +69,8 @@ export function parseArgs(argv, command) {
       opts[s.name] = n;
     } else if (s.type === 'list') {
       opts[s.name] = [...(opts[s.name] || []), ...String(value).split(',').map((x) => x.trim()).filter(Boolean)];
+    } else if (s.type === 'each') { // may be given again, and commas in it are its own
+      opts[s.name] = [...(opts[s.name] || []), String(value)];
     } else {
       opts[s.name] = value;
     }

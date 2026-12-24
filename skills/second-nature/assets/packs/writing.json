@@ -1,0 +1,55 @@
+{
+  "id": "writing",
+  "name": "Writing",
+  "kind": "element",
+  "group": "words and data",
+  "lane": "in",
+  "for": "Words that say what happened and what to do next, in one voice, with room to grow in another language.",
+  "words": ["writing", "copywriting", "microcopy", "ux writing", "ui text", "interface text", "wording", "reword", "rewrite the text", "error message", "button text", "button label", "headline", "tagline", "slogan", "strapline", "tone of voice", "brand voice", "call to action", "cta", "translation", "translated", "localisation", "localization", "placeholder text", "notification text", "plain language", "proofread", "product description"],
+  "decide": [
+    { "ask": "What must this line do?", "pick": "Help somebody act, tell them what is true, or earn trust. If it does none of these, delete it.", "why": "In a 1997 test, concise text scored 58% higher for usability than the usual kind." },
+    { "ask": "What do customers call it?", "pick": "Their word, one for each thing, everywhere: menu, button, email, invoice.", "why": "Two words read as two things, and people hunt for the difference." },
+    { "ask": "What does the button do?", "pick": "Say the result: Send invoice, Delete 3 photos, Pay £24. Never OK, Submit or Yes.", "why": "Many people read only the buttons." },
+    { "ask": "What if it goes wrong?", "pick": "What happened, how to put it right, what is still safe. No code, no blame, no Oops.", "why": "The reader is already worried about what was lost." },
+    { "ask": "How long may it get?", "pick": "Sentences grow 30 to 40% in translation; a label of one word can double or triple.", "why": "A layout that fits only English will be cut." }
+  ],
+  "do": [
+    { "act": "Paste every string into one list and sort it. Two names for one thing end up side by side." },
+    { "act": "Read the buttons alone, without their page. Each must still make sense." },
+    { "run": "sn typecheck src/", "gives": "straight quotes, wrong dashes" },
+    { "act": "Make every label twice as long, with accents. Look for cuts." }
+  ],
+  "read": [
+    { "file": "references/writing.md", "for": "a pattern for each kind of text" },
+    { "file": "references/internationalization.md", "for": "plurals, dates, scripts, right to left" }
+  ],
+  "take": ["templates/email/ferry-in-doubt.txt", "assets/snippets/list-states.html"],
+  "stops": [
+    { "fault": "An error does not say how to put it right.", "seen": "break every field once" },
+    { "fault": "The headline would fit a rival.", "seen": "put their name on it" },
+    { "fault": "A figure, a claim or a quotation has no source.", "seen": "ask for it, or take it out" },
+    { "fault": "A price, a charge or a renewal appears only at the end.", "seen": "read from the first page to the last" }
+  ],
+  "misses": [
+    "Say what is safe: Your changes are still here. It takes away the biggest fear.",
+    "Never build a sentence from pieces in code. Word order differs, and some languages have six plurals.",
+    "The hidden name for a screen reader starts with the words people see, or voice control cannot press it.",
+    "03/04 is two different days. Write the month as a word.",
+    "A joke is read fifty times. None in errors, money or health.",
+    "Nothing yet and nothing found are two situations and need two texts.",
+    "A refusal is plain: No thanks. Not: No, I like paying more.",
+    "Save as in keep and save as in rescue need separate entries for the translator, each with a note."
+  ],
+  "levels": {
+    "1": "Welcome, Submit, Oops, Something went wrong. The headline would suit any firm in the trade.",
+    "2": "Buttons name results, errors give the way out, and each thing has one name.",
+    "3": "Read aloud, it sounds like one person who knows the subject. Nothing can be cut, and the translated version is as good.",
+    "4": "Customers use its words in their own messages. With the logo covered, people can still tell who is speaking."
+  },
+  "measures": [
+    { "what": "Understood", "how": "Show a screen to 5 people; ask what will happen if they press the button.", "good": "Five right answers.", "grade": "convention" },
+    { "what": "Put right", "how": "Of those who meet an error, count who correct it at the first try.", "good": "8 in 10.", "grade": "estimate" },
+    { "what": "Questions", "how": "Messages to support that ask what something means, for each 1,000 people.", "good": "Fewer than before.", "grade": "C" }
+  ],
+  "with": ["components", "access", "type", "email", "ads"]
+}

@@ -482,6 +482,93 @@ export interface Check { id: string; ok: boolean; stop: boolean; said: string }
 export interface Take { ms: number; beats: number[]; calls: number; script: number; draws: number; triangles: number }
 /** Films a page in an installed browser: frames while scrolling, under the pointer and after a press, whether it rests, and what it shows people who asked for less motion. `out` saves a strip of frames. */
 export function film(target: string, options?: { press?: string | null; phone?: boolean; out?: string | null; seconds?: number; timeoutMs?: number }): Promise<{ ok: boolean; checks: Check[]; found: { id: string; weight: number; what: string; ask: string }[]; typical: number; scroll?: Take; pointer?: Take; press?: Take; strip?: string; [field: string]: any }>;
+/* ── the loop: start, look, fix, judge, measure ─────────────────────────── */
+
+export type DesignKind = 'page' | 'app' | 'tool' | 'poster' | 'banner' | 'social' | 'slide' | 'document' | 'pack' | 'game' | 'mark' | 'still';
+export interface Card { id: string; name: string; kind: 'element' | 'medium'; for: string; words: string[]; decide: { ask: string; pick: string }[]; stops: { fault: string; seen: string }[]; [field: string]: any }
+export interface Beginning { task: string; lead: string | null; others: string[]; parts: string[]; lane: 'in' | 'out' | null; because: string[]; named?: boolean; unsure: string | boolean; size: Record<string, any> | null; known: { lock: Record<string, any> | null; lessons: string[]; brand: string | null }; ask: { ask: string; else: string }[]; pack: Card | null; [field: string]: any }
+/** Where to begin with a request: the kind of work, the lane, the size, what is already decided and the card to work from. */
+export function start(request: string, options?: { dir?: string; as?: string | null }): Beginning;
+/** One card for each part of design and each kind of work. `dir` is the project whose own cards join in. */
+export const cards: {
+  get(id: string, options?: { dir?: string }): Card;
+  list(options?: { kind?: 'element' | 'medium' | null; dir?: string }): { id: string; name: string; kind: string; for: string; [field: string]: any }[];
+  text(card: Card, options?: { part?: 'card' | 'levels' | 'measure' | 'all' }): string;
+  faults(card: Card, options?: Record<string, any>): string[];
+  blank(id: string, kind?: 'element' | 'medium'): Card;
+};
+export interface LookCheck { id: string; ok: boolean; stop: boolean; said: string; value?: number }
+export interface Look { target: string; kind: DesignKind; width: number; height: number; live: boolean; stopped: boolean; checks: LookCheck[]; facts: { first: string | null; second: string | null; [field: string]: any }; next: { verdict: 'move' | 'rebuild'; id: string; name: string; move: string; because: string[]; keep?: string[] } | null; [field: string]: any }
+/** Look at designs as if from across the room: what is seen first, what is wrong, and the one repair to make now. Rejects with code ENOBROWSER when there is no browser. */
+export function look(targets: string | string[], options?: { kind?: DesignKind; size?: [number, number] | null; full?: boolean; only?: string | null; media?: string | null; dark?: boolean; screen?: number; stops?: Record<string, any> | null; done?: string[]; sheets?: boolean }): Promise<Look[]>;
+export interface Rung { id: string; order: number; name: string; signs: string[]; see: string[]; why: string; move: Record<string, string>; test: string; overdone: string; skip: string; [field: string]: any }
+/** The ladder of repairs: list, search in plain words, and the next move for a look. */
+export const repairs: {
+  list(options?: { medium?: string }): Rung[]; get(id: string | number): Rung;
+  search(words: string, options?: { medium?: string; count?: number }): Record<string, any>[];
+  next(look: Look, options?: { medium?: string; done?: string[] }): { verdict: 'nothing' | 'move' | 'rebuild'; rung?: Rung; because?: string[]; rest: string[]; [field: string]: any };
+};
+/** The Design Judgement Scale: levels, places with their width, blind folders and what the answers mean. */
+export const judgement: {
+  levels: readonly Record<string, any>[]; faults: readonly { id: string; [field: string]: any }[];
+  level(place: number): Record<string, any>;
+  fit(results: any[], options?: Record<string, any>): Record<string, { place: number; low: number; high: number; [field: string]: any }>;
+  prepare(targets: string[], options?: { kind?: DesignKind | 'card'; brief?: string; refs?: string | null; out?: string; rounds?: number; only?: string | null; media?: string | null; dark?: boolean }): Promise<{ dir: string; key: string; pairs: number; [field: string]: any }>;
+  settle(answers: Record<string, any>[], key: Record<string, any>): { designs: Record<string, any>[]; top: string[]; [field: string]: any };
+  ballot(key: Record<string, any>, options?: Record<string, any>): Promise<string>;
+};
+export interface Share { x: number; n: number; share: number; low: number; high: number }
+/** Did it work? Shares, differences, preferences and times with their widths, and how many people to ask. */
+export const measure: {
+  plan(card: string, options?: { dir?: string }): string;
+  share(yes: number, asked: number): Share;
+  versus(first: [number, number], second: [number, number]): { a: Share; b: Share; diff: number; low: number; high: number; sure: 'first' | 'second' | null };
+  prefer(yes: number, asked: number): Record<string, any>;
+  times(first: number[], second?: number[] | null): Record<string, any>;
+  sus(rows: number[][]): Record<string, any>;
+  need(options: { margin?: number; from?: number; to?: number; split?: number; p?: number }): { people: number; [field: string]: any };
+};
+export interface Owned { kind: string; state: 'ok' | 'ask' | 'stop'; licence?: string | null; why?: string; [field: string]: any }
+/** Whose each font, picture and icon is: read from the files and from RIGHTS.md. */
+export const rights: {
+  scan(path: string, options?: { today?: string; most?: number }): { root: string; items: (Owned & { file: string })[]; links: { host: string; files: string[] }[]; cut: boolean; [field: string]: any };
+  font(file: Uint8Array): Owned; picture(file: Uint8Array, name?: string): Owned; svg(source: string, name?: string): Owned;
+  table(result: Record<string, any>, before?: string): string;
+};
+export interface Finding { id: string; level?: string; harm?: string; said?: string; say?: string; fix?: string; [field: string]: any }
+/** One brand file: read it, check it, build themes and a guide from it, and look for the old look elsewhere. */
+export const brand: {
+  load(path: string): { raw: Record<string, any>; dir: string; file: string; lines: Record<string, any> };
+  complete(raw: Record<string, any>): Record<string, any>;
+  check(loaded: { raw: Record<string, any>; dir?: string; lines?: Record<string, any> }, options?: Record<string, any>): { findings: Finding[]; [field: string]: any };
+  outputs(brand: Record<string, any>, options?: Record<string, any>): { files: any; notes: any };
+  scan(targets: string[], loaded: { raw: Record<string, any>; dir?: string; file?: string }, options?: Record<string, any>): Promise<Record<string, any>>;
+  theme(colour: string | Record<string, any>, options?: { brand?: Record<string, any> | null; name?: string }): { name: string; hex: string; themes: Record<string, any>; [field: string]: any };
+};
+/** PDF files: what is wrong with one for its use, mending what can be mended, and printing a page to one. */
+export const pdf: {
+  check(file: Uint8Array, options?: { uses?: any }): Finding[];
+  mend(file: Uint8Array, options?: { title?: string; lang?: string; trim?: any; outline?: boolean }): Record<string, any>;
+  print(target: string, options?: { paper?: any; outline?: boolean; title?: string; lang?: string; timeoutMs?: number }): Promise<Record<string, any>>;
+};
+/** Signs and banners: a spec from size, distance and speed, and the letters, resolution and seams that follow from it. */
+export const signs: { spec(options: { size: string; distance?: string | number; [field: string]: any }): Record<string, any>; plan(spec: Record<string, any>): Record<string, any> };
+/** What goes wrong with an HTML e-mail in real inboxes. */
+export const mail: {
+  check(html: string, options?: { text?: string | null; subject?: string | null; service?: boolean; dir?: string | null }): { findings: Finding[]; holds: string[]; [field: string]: any };
+  clients(query?: string): { clients: Record<string, any>[]; features: Record<string, any>[] };
+};
+/** Panels and windows inside other programs: the facts of each host, and a check in its sizes and themes. */
+export const hosts: { list(): Record<string, any>[]; find(name: string, hosts: Record<string, any>[]): Record<string, any>; check(target: string, options?: { host?: string; states?: any; timeoutMs?: number }): Promise<Record<string, any>> };
+/** Icons: open sets by words, the picture people expect for an idea, a check that a folder is one family, and the files an app needs. */
+export const icons: { sets(words?: string): Record<string, any>[]; ideas(word: string): { hits: Record<string, any>[]; [field: string]: any }; check(files: any, options?: { at?: number }): Record<string, any>; kit(options: { mark: string; small?: string | null; name?: string; ground?: string | null; dark?: string | null }): any };
+/** Hard parts of pages and apps with every state worked out. */
+export const snippets: { list(): Record<string, any>[]; find(wish: string, options?: { group?: string | null }): Record<string, any>[]; get(id: string): Record<string, any>; parts(snippet: Record<string, any>, options?: { set?: Record<string, any> }): Record<string, any> };
+/** What a writing system needs from a page. */
+export const writingSystems: { list(): Record<string, any>[]; find(query: string): Record<string, any> };
+/** Many designs, cheapest check first, nothing measured twice. */
+export function checkMany(targets: string[], options?: { stages?: string[] | null; reach?: Reach; kind?: 'page' | 'tool' | 'poster'; jobs?: number | null; budget?: number | null; firstGood?: number | null; fresh?: boolean; dir?: string }): Promise<{ results: { name: string; status: string; stops: LookCheck[]; looks: LookCheck[]; [field: string]: any }[]; [field: string]: any }>;
+
 export interface MotionPiece { id: string; family: string; name: string; seen: string; from: string; how: string; ours: string | null; cost: 'low' | 'medium' | 'high'; fits: string[]; still: string }
 export interface MotionCase { id: string; name: string; words: string[]; lead: string; support: string[]; tempo: string; never: string; budget: string }
 /** Choosing how something moves: pieces, kinds of work, a dealt set, and a curve from what it should feel like. */

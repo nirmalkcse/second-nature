@@ -1,0 +1,55 @@
+{
+  "id": "type",
+  "name": "Type",
+  "kind": "element",
+  "group": "foundations",
+  "lane": "out",
+  "for": "Letters that suit the subject, read easily at the real size, and are licensed for every place they will appear.",
+  "words": ["typeface", "font", "typography", "typographic", "font pairing", "pairing fonts", "web font", "webfont", "variable font", "serif", "sans serif", "type scale", "font size", "text size", "text bigger", "bigger text", "text too small", "body text", "kerning", "letter spacing", "tracking", "font licence", "font license", "arabic type", "devanagari", "tamil type", "non latin", "cjk", "multilingual type", "typesetting", "paragraph text", "small caps", "opentype"],
+  "decide": [
+    { "ask": "Which letters must it have?", "pick": "Set the longest name, every language and the prices first. Choose the face for the rarest script first, then match the rest to it.", "why": "There are far fewer good faces for some scripts than for Latin." },
+    { "ask": "One family or two?", "pick": "One, in two weights. A second needs a job the first cannot do, and must look plainly different.", "why": "Two faces that nearly match look like a mistake." },
+    { "ask": "What carries the voice?", "pick": "The largest words. Set the real headline in five faces, at real size, and choose there.", "why": "Body text should not be noticed; the headline is where a face can speak." },
+    { "ask": "How is reading text set?", "pick": "16 px or more on screen, 45 to 75 characters a line, line height 1.4 to 1.6; large headings 1.05 to 1.25.", "why": "The eye has to find the next line without hunting." },
+    { "ask": "Who holds the licence?", "pick": "Desktop, web, app, advertising and logo use are separate rights. The client needs its own.", "why": "An agency’s licence usually stays with the agency." }
+  ],
+  "do": [
+    { "run": "sn type pair \"<subject>\"", "gives": "three pairings to compare; --not <a,b> leaves faces out" },
+    { "run": "sn typecheck <file>", "gives": "straight quotes, false bold, stretched letters" },
+    { "run": "sn rights fonts/", "gives": "whose each file is, and what is unproved" },
+    { "act": "Set the headline, the longest name and a price in each choice, side by side." }
+  ],
+  "read": [
+    { "file": "references/type/setting.md", "for": "the page looks amateur and you cannot say why" },
+    { "file": "references/internationalization.md", "for": "a script you do not read" }
+  ],
+  "take": ["templates/type/prose.html", "assets/prose.css"],
+  "stops": [
+    { "fault": "One letter in a name falls back to another face (ș, ż, ₹).", "seen": "set every name, look letter by letter" },
+    { "fault": "Bold or italic is faked by the browser.", "seen": "sn typecheck" },
+    { "fault": "Reading text is under 16 px, or over 75 characters a line.", "seen": "sn improve finds long lines; measure the size" },
+    { "fault": "A place of use has no licence.", "seen": "sn rights" }
+  ],
+  "misses": [
+    "65ch is not 65 characters: it gave 73 in Segoe UI and 86 in Georgia. Use about 30em.",
+    "Arabic, Devanagari and Thai need 1.6 to 1.8 line height, and Arabic must never be letter-spaced.",
+    "Figures: equal-width in tables and anything that counts, old-style only inside sentences.",
+    "A variable file often lacks the small caps or alternates the static one has. Check before you promise them.",
+    "Pale text on dark looks heavier: try 380 where the light theme has 400.",
+    "Chinese, Japanese and Korean share codes but not shapes. The lang attribute chooses.",
+    "A cut-down copy of an open font may have to be renamed, when the licence reserves the name.",
+    "A fallback adjusted to the same width stops the page jumping when the font arrives."
+  ],
+  "levels": {
+    "1": "Two or three popular faces that nearly match, in many close sizes. Quotes are straight and the longest name breaks the layout.",
+    "2": "One family, clear steps in size, comfortable lines. Quotes, dashes and figures are right in every place.",
+    "3": "The headline would lose its meaning in another face. Every script looks equally cared for, and large words were spaced by hand.",
+    "4": "Readers know the publication with its name covered. Letters were drawn or altered for it, and even its tables and forms speak that way."
+  },
+  "measures": [
+    { "what": "Easy reading", "how": "Ask 5 people to read a full page aloud, at the real size and distance. Count lost lines and re-reads.", "good": "No more than one each.", "grade": "convention" },
+    { "what": "Every letter present", "how": "Set all names, places and currencies the piece will ever carry.", "good": "No letter from another face.", "grade": "convention" },
+    { "what": "Voice", "how": "Show 10 people the headline in this face and two others, words unchanged; ask which one is from this client.", "good": "7 of 10 choose it.", "grade": "estimate" }
+  ],
+  "with": ["logo", "writing", "icons", "spacing", "print"]
+}

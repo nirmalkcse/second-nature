@@ -1,0 +1,55 @@
+{
+  "id": "access",
+  "name": "Access",
+  "kind": "element",
+  "group": "interface",
+  "lane": "in",
+  "for": "Everybody can see it, reach it, understand it and undo it, with whatever they use to read and press, on paper too.",
+  "words": ["accessibility", "accessible", "a11y", "wcag", "screen reader", "keyboard navigation", "keyboard only", "keyboard access", "focus ring", "focus order", "aria", "contrast ratio", "colour blind", "color blind", "colour blindness", "color blindness", "low vision", "large print", "alt text", "reduced motion", "section 508", "ada compliance", "european accessibility act", "dyslexia", "cognitive load", "easy read", "captions", "subtitles", "inclusive design"],
+  "decide": [
+    { "ask": "Who is shut out today?", "pick": "Do the main task by keyboard alone, at 400% zoom, and by ear. Start with whatever stopped you.", "why": "A list of rules hides the one fault that stops people." },
+    { "ask": "Is each thing what it says it is?", "pick": "A real button, a real heading, a real list. ARIA only announces; it makes nothing work.", "why": "The native element brings keyboard, name and state with it." },
+    { "ask": "What carries the meaning?", "pick": "Never colour, sound, movement or place alone. A word goes with it.", "why": "Each of the four is missing for somebody, every day." },
+    { "ask": "What must people remember?", "pick": "Nothing typed twice, no puzzle to sign in, pasting allowed, more time for the asking.", "why": "What helps a poor memory helps a tired person." },
+    { "ask": "And without a screen?", "pick": "Print at 12 pt or more, matt, no words over pictures. A PDF needs tags, a title and a language.", "why": "Printed pages and files are where access is forgotten." }
+  ],
+  "do": [
+    { "run": "sn audit src/ --strict", "gives": "missing names, lost focus, blocked zoom" },
+    { "run": "sn improve src/ --diff", "gives": "the repairs that are safe to make" },
+    { "run": "sn pdf check file.pdf --for access", "gives": "tags, language, order, links" },
+    { "act": "Unplug the mouse. Then turn on NVDA or VoiceOver, look away, and do it again." }
+  ],
+  "read": [
+    { "file": "references/accessibility.md", "for": "the exact rule, and how to test it" },
+    { "file": "references/cognition.md", "for": "people get lost or give up" }
+  ],
+  "take": ["assets/base.css"],
+  "stops": [
+    { "fault": "You cannot see where the keyboard is, or cannot get out.", "seen": "Tab from top to bottom" },
+    { "fault": "A control has no name, or a name unlike its label.", "seen": "the screen reader’s list of buttons" },
+    { "fault": "At 400% something is cut, covered or sideways.", "seen": "a 1280 px window" },
+    { "fault": "It flashes over three times a second, or moves for over 5 s with no way to stop it.", "seen": "watch for ten seconds" }
+  ],
+  "misses": [
+    "A clean automatic check is a start: by its maker’s own count, the best-known tool finds 57% of faults.",
+    "Focus after something goes away: a closed dialog, a deleted row, a changed page.",
+    "Reduced movement is not no answer. Keep colour and fades, drop travel and zoom.",
+    "Contrast themes remove fills and shadows. A button made only of its fill disappears.",
+    "People who speak to their computer say what they see: names begin with the visible words.",
+    "Everything that is dragged can also be moved with a press.",
+    "A bar that sticks must not cover the field that has the focus.",
+    "Machine captions are a draft. Names and terms are what they get wrong."
+  ],
+  "levels": {
+    "1": "Pale grey text, focus outline removed, pictures called image1. A mouse and good eyes are taken for granted.",
+    "2": "The checks pass, and the main task can be done by keyboard and at 400%.",
+    "3": "It is as quick by ear or keyboard as by mouse. Errors, waits and changes are announced once, in plain words.",
+    "4": "Disabled people helped to make it and recommend it to each other. Others copy how it does the hard parts."
+  },
+  "measures": [
+    { "what": "Four routes", "how": "The main task by keyboard, at 400%, with NVDA in Chrome, and by voice.", "good": "Finished on each, without help.", "grade": "convention" },
+    { "what": "With the people", "how": "Five disabled people, paid, with their own equipment and a real task.", "good": "Nobody is stopped.", "grade": "convention" },
+    { "what": "Time by ear", "how": "Compare the time with a screen reader, for someone who uses one daily, with the time by mouse.", "good": "Under twice as long.", "grade": "estimate" }
+  ],
+  "with": ["components", "colour", "writing", "type", "pdf"]
+}

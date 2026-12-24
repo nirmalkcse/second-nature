@@ -1,0 +1,56 @@
+{
+  "id": "book",
+  "name": "Books and magazines",
+  "kind": "medium",
+  "group": "print",
+  "lane": "out",
+  "for": "Pages people stay with: type that disappears for an hour, margins that hold the thumbs, and an order that gives rest.",
+  "words": ["book", "book cover", "book jacket", "book layout", "book interior", "book design", "novel", "ebook", "e-book", "epub", "kindle book", "kdp", "paperback", "hardcover", "magazine", "school magazine", "magazine cover", "magazine layout", "zine", "booklet", "annual report", "yearbook", "catalogue", "catalog", "editorial", "editorial design", "editorial layout", "coffee table book", "cookbook", "children's book", "picture book", "newspaper", "journal", "thesis layout", "long read"],
+  "decide": [
+    { "ask": "Read through, looked up or looked at?", "pick": "Through: one column of about 66 characters. Looked up: two columns, running heads, an index. Looked at: pictures first, words around them.", "why": "It settles the grid, the paper and the number of pages at once." },
+    { "ask": "How large is the type?", "pick": "Print a real paragraph at three sizes on the real paper. Between 9 and 12 pt, lines 120 to 145% apart.", "why": "Two faces at 10 pt can differ by a whole size to the eye." },
+    { "ask": "How do the margins hold it?", "pick": "The gutter by thickness (KDP: 0.5 in for 151 to 300 pages), the rest by a proportion. Draw the spread, not the page.", "why": "Nobody ever sees one page alone." },
+    { "ask": "Where does the reader rest?", "pick": "Hang all spreads on a wall, stamp-sized. Dense, open and picture pages alternate on purpose.", "why": "Pace is the one thing that cannot be seen on a single page." }
+  ],
+  "do": [
+    { "run": "sn type pair \"…\"", "gives": "faces for this subject, with a reason" },
+    { "run": "sn page book-kdp-6x9 --recipe ninths --css", "gives": "margins, lines, characters to the line" },
+    { "run": "sn typecheck book.html --quotes", "gives": "wrong quotes and dashes, false bold" },
+    { "run": "sn palettes for book-cover", "gives": "colour for the shelf and the shop list" },
+    { "act": "Print two spreads, trim them, clip the back, read for ten minutes." }
+  ],
+  "read": [
+    { "file": "references/media/editorial.md", "for": "magazines, annual reports, the parts of a book" },
+    { "file": "references/type/setting.md", "for": "notes, quotations, figures and hyphens" },
+    { "file": "references/media/print-production.md", "for": "binding, spine width, creep" }
+  ],
+  "take": ["templates/print/booklet.html", "templates/type/prose.html"],
+  "stops": [
+    { "fault": "Words sink into the gutter.", "seen": "the clipped dummy, held open with one hand" },
+    { "fault": "Rivers run through justified text, or hyphenation is off.", "seen": "turn the page upside down and squint" },
+    { "fault": "A page opens with the last line of a paragraph.", "seen": "look at the top of every page" },
+    { "fault": "At 100 px tall the cover has no title.", "seen": "shrink it among nine others" }
+  ],
+  "misses": [
+    "Pages come in fours, eights or sixteens. Two pages too many can mean fourteen blank ones.",
+    "Spines read downwards in English, upwards in much of Europe. KDP prints on them only above 79 pages.",
+    "Captions are where browsers enter. Each says something the text does not.",
+    "On uncoated paper type looks heavier and pictures darker. Judge both on a proof.",
+    "Lines on facing pages share one baseline, or the back shows through as grey stripes.",
+    "The grain of the paper runs along the spine, or pages will not lie down.",
+    "An annual report keeps the same scale each year and puts the bad figure beside the good one.",
+    "An e-book is another design: no fixed lines, no page numbers, the reader picks the size."
+  ],
+  "levels": {
+    "1": "A word processor's page: equal margins, long lines, a blank line and an indent, a cover from a stock site.",
+    "2": "Right line length, true quotes, running heads, sound margins. The cover names its kind of book like all the others.",
+    "3": "Two spreads side by side show a pulse. Notes, captions and figures were each designed, and the cover is one idea.",
+    "4": "Readers finish it and cannot say what the type was. Designers keep a copy for its margins."
+  },
+  "measures": [
+    { "what": "Ten minutes", "how": "5 readers of that kind of book read a printed chapter. Where did they stop or go back?", "good": "Nobody stops because of the page.", "grade": "convention" },
+    { "what": "Find it", "how": "For reports and handbooks: 10 people in two rounds of 5 look up three facts.", "good": "8 of 10 find all three.", "grade": "convention" },
+    { "what": "On the shelf", "how": "The cover 160 px tall among nine rivals, 20 people: what kind of book is it?", "good": "16 of 20 are right.", "grade": "estimate" }
+  ],
+  "with": ["type", "spacing", "composition", "photography", "charts"]
+}

@@ -1,0 +1,20 @@
+/* GNOME: flat header bar of 46 px with a centred title, rounder corners, roomier rows. Values are near libadwaita's (estimate).
+   White on its usual blue is 3.8 to 1, so the button here takes the next darker blue. */
+:root {
+  color-scheme: light dark;
+  --w-ground: light-dark(#fafafb, #222226); --w-side-ground: light-dark(#ebebed, #2e2e32); --w-side-line: 0;
+  --w-page: light-dark(#fafafb, #222226); --w-page-line: solid transparent; --w-page-edges: 0; --w-page-corner: 0;
+  --w-ink: light-dark(#2e2e33, #ffffff); --w-soft: light-dark(#66666b, #b6b6bb); --w-line: light-dark(#dedee0, #3c3c41);
+  --w-raise: light-dark(#e8e8ea, #38383d); --w-edge: transparent; --w-hover: light-dark(#0000000d, #ffffff12); --w-chosen: light-dark(#00000014, #ffffff1c);
+  --w-accent: var(--os-accent, #1c71d8); --w-on-accent: var(--os-on-accent, #ffffff); --w-focus: light-dark(#1c71d8, #78aeed);
+  --w-warn: light-dark(#905400, #ffc252); --w-bad: light-dark(#c30000, #ff938c);
+  --w-font: "Adwaita Sans", Cantarell, system-ui, sans-serif; --w-size: 14.5px; --w-small: 12px; --w-title: 700;
+  --w-bar: 46px; --w-row: 40px; --w-control: 34px; --w-radius: 9px; --w-side: 250px; --w-pad: 24px;
+  --w-left: 16px; --w-right: 48px; /* the close button */
+}
+.own { display: none; }
+.top .title { flex: 1; text-align: center; }
+.side .top { padding-right: 16px; }
+.bar { padding-left: 48px; }
+.primary, .plain { font-weight: 700; }
+@media (max-width: 699px) { .bar { padding-left: 14px; } .menu { margin-left: 0; } }

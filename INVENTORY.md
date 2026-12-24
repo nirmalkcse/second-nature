@@ -8,6 +8,13 @@ Install once and use from any terminal (`npx second-nature-design <command>` or 
 
 | Command | Does |
 | --- | --- |
+| `sn start` | Where to begin: say what you need, get the kind of work, the size, how far to go and one card |
+| `sn pack` | One card for each part of design and each kind of work: what to decide, run, check and measure |
+| `sn look` | Step back from any design: what is seen first, what is wrong, and the one repair to make now |
+| `sn fix` | What to change on a weak design, one move at a time, in order |
+| `sn judge` | A place on the Design Judgement Scale, 0 to 100, with its width: refuses weak work, admits when it cannot tell |
+| `sn run` | Check many designs, cheapest check first, and measure nothing twice |
+| `sn measure` | Did it work? What to ask, of how many people, and how sure the answer is |
 | `sn concept` | Questions, the typical version, three concepts that share nothing, recast components |
 | `sn widen` | Get past the first idea: ask for unlikely ones, drop the worn, draw |
 | `sn gate` | Decide what may be shown: measured floor, sameness, blind judgement |
@@ -34,7 +41,20 @@ Install once and use from any terminal (`npx second-nature-design <command>` or 
 | `sn canvas` | An exact-size canvas for a format, as SVG or a CSS @page rule |
 | `sn new` | Start from a template and fill its editable block from flags |
 | `sn init` | Put tokens, base, kit and a theme into a project folder |
+| `sn pdf` | Print a page to PDF, check any PDF for its use, and mend what can be mended |
+| `sn brand` | One brand file in; themes, kit, guide, checks and the plan for moving out of the old look |
+| `sn host` | Panels, plug-ins and windows inside another program: the facts, a shell to start from, checks, one picture |
+| `sn sign` | Signs, boards and banners: letter sizes before you start, faults after, and the view from the road |
+| `sn snippet` | Hard parts of pages and apps, worked out and ready to dress: find, print, write or check one |
+| `sn icons` | Icons that belong to the typeface and to each other: line and size, open sets, a check, and every file for an app or a site |
+| `sn frame` | Margins, a grid and three arrangements for any size, and the same thinking laid over a finished piece |
+| `sn light` | One lamp for a whole design: shadows that agree, gradients that do not band, and a check for a mixed set |
+| `sn pattern` | Repeats made the way real ones are: woven, block printed, stitched, marbled, or from your own mark; and a check for any tile |
+| `sn game` | Parts of a game: nine-slice panels, a screen read at its distance, and every picture a store asks for |
+| `sn mail` | What goes wrong with an e-mail in real inboxes, before it is sent |
+| `sn office` | PowerPoint and Word files on a brand's theme, and a check of files that are not |
 | `sn render` | HTML to PDF or PNG with the Chrome, Edge or Chromium on this machine |
+| `sn rights` | May we use this? Whose each font, picture, icon and film is, and where the proof is |
 | `sn audit` | Scan code for the tells of an unfinished or generic interface |
 | `sn improve` | Find what makes existing UI feel unfinished, and fix what is safe to fix |
 | `sn review` | The acceptance rubric for a piece of work, by medium |
@@ -53,9 +73,9 @@ Every command takes `--json` (stable output with `schemaVersion`) and `--help`. 
 
 `import { palette, contrast, spring, format, improve } from 'second-nature-design'`. Types ship in `types/`.
 
-`apca` · `assetPath` · `audit` · `canvas` · `checkContrast` · `color` · `concentric` · `concepts` · `contrast` · `contrastLevel` · `convertFormat` · `dateSeed` · `deal` · `direction` · `directionCSS` · `directions` · `distinct` · `effort` · `ensureContrast` · `fillTemplate` · `film` · `findBrowser` · `format` · `formatList` · `formats` · `gate` · `harmony` · `hex` · `improve` · `improveText` · `initPlan` · `library` · `logo` · `mark` · `measurePage` · `mediumFromFile` · `mesh` · `momentum` · `motion` · `nearest` · `onColor` · `pageSize` · `palette` · `palettes` · `parseColour` · `paths` · `physics` · `preset` · `presets` · `principle` · `principles` · `projectedProgress` · `proof` · `render` · `renderPlan` · `rubberBand` · `rubberBandClamp` · `rubric` · `scale` · `scaleTokens` · `SCHEMES` · `SecondNatureError` · `settle` · `spring` · `springCSS` · `springCurve` · `SPRINGS` · `squircle` · `squircles` · `templateFields` · `templates` · `theme` · `TOKEN_FORMATS` · `tokens` · `version` · `widen`
+`apca` · `assetPath` · `audit` · `brand` · `canvas` · `cards` · `checkContrast` · `checkMany` · `color` · `concentric` · `concepts` · `contrast` · `contrastLevel` · `convertFormat` · `dateSeed` · `deal` · `direction` · `directionCSS` · `directions` · `distinct` · `effort` · `ensureContrast` · `fillTemplate` · `film` · `findBrowser` · `format` · `formatList` · `formats` · `gate` · `harmony` · `hex` · `hosts` · `icons` · `improve` · `improveText` · `initPlan` · `judgement` · `library` · `logo` · `look` · `mail` · `mark` · `measure` · `measurePage` · `mediumFromFile` · `mesh` · `momentum` · `motion` · `nearest` · `onColor` · `pageSize` · `palette` · `palettes` · `parseColour` · `paths` · `pdf` · `physics` · `preset` · `presets` · `principle` · `principles` · `projectedProgress` · `proof` · `render` · `renderPlan` · `repairs` · `rights` · `rubberBand` · `rubberBandClamp` · `rubric` · `scale` · `scaleTokens` · `SCHEMES` · `SecondNatureError` · `settle` · `signs` · `snippets` · `spring` · `springCSS` · `springCurve` · `SPRINGS` · `squircle` · `squircles` · `start` · `templateFields` · `templates` · `theme` · `TOKEN_FORMATS` · `tokens` · `version` · `widen` · `writingSystems`
 
-Subpath entry points: `second-nature-design/color` · `second-nature-design/physics` · `second-nature-design/shapes` · `second-nature-design/squircle` · `second-nature-design/tactile` · `second-nature-design/fidget` · `second-nature-design/micro` · `second-nature-design/feedback` · `second-nature-design/calendar` · `second-nature-design/scroll` · `second-nature-design/craft` · `second-nature-design/transitions` · `second-nature-design/choreo` · `second-nature-design/rig` · `second-nature-design/logo` · `second-nature-design/form` · `second-nature-design/stage` · `second-nature-design/trace` · `second-nature-design/simulate` · `second-nature-design/lens` · `second-nature-design/story` · `second-nature-design/craft.css` · `second-nature-design/transitions.css` · `second-nature-design/tokens.css` · `second-nature-design/base.css` · `second-nature-design/kit.css` · `second-nature-design/prose.css` · `second-nature-design/micro.css` · `second-nature-design/calendar.css` · `second-nature-design/scroll.css` · `second-nature-design/keywords.css` · `second-nature-design/palettes.json` · `second-nature-design/color-recipes.json` · `second-nature-design/logos.json` · `second-nature-design/concepts.json` · `second-nature-design/typefaces.json` · `second-nature-design/directions.json` · `second-nature-design/formats.json` · `second-nature-design/presets.json`
+Subpath entry points: `second-nature-design/color` · `second-nature-design/physics` · `second-nature-design/shapes` · `second-nature-design/squircle` · `second-nature-design/tactile` · `second-nature-design/fidget` · `second-nature-design/micro` · `second-nature-design/feedback` · `second-nature-design/calendar` · `second-nature-design/scroll` · `second-nature-design/craft` · `second-nature-design/transitions` · `second-nature-design/choreo` · `second-nature-design/rig` · `second-nature-design/logo` · `second-nature-design/form` · `second-nature-design/stage` · `second-nature-design/trace` · `second-nature-design/simulate` · `second-nature-design/lens` · `second-nature-design/story` · `second-nature-design/craft.css` · `second-nature-design/transitions.css` · `second-nature-design/tokens.css` · `second-nature-design/base.css` · `second-nature-design/kit.css` · `second-nature-design/prose.css` · `second-nature-design/micro.css` · `second-nature-design/calendar.css` · `second-nature-design/scroll.css` · `second-nature-design/keywords.css` · `second-nature-design/palettes.json` · `second-nature-design/color-recipes.json` · `second-nature-design/logos.json` · `second-nature-design/concepts.json` · `second-nature-design/typefaces.json` · `second-nature-design/directions.json` · `second-nature-design/formats.json` · `second-nature-design/repairs.json` · `second-nature-design/hosts.json` · `second-nature-design/large-format.json` · `second-nature-design/icons.json` · `second-nature-design/mail-clients.json` · `second-nature-design/writing-systems.json` · `second-nature-design/game-screens.json` · `second-nature-design/presets.json`
 
 ## Browser modules
 
@@ -106,17 +126,59 @@ Each runs with plain Node (`node <path> --help`) or through `sn`.
 | Script | What it is |
 | --- | --- |
 | `skills/second-nature/scripts/audit.mjs` | Find the tells a machine can find. |
+| `skills/second-nature/scripts/brand/build.mjs` | Everything that is written from one brand file, and the check of what was written. |
+| `skills/second-nature/scripts/brand/check.mjs` | Reads a brand file and says what is wrong with it, with no browser. |
+| `skills/second-nature/scripts/brand/file.mjs` | The brand file. |
+| `skills/second-nature/scripts/brand/guide.mjs` | One printed page that says how a brand is used, built out of the brand itself. |
+| `skills/second-nature/scripts/brand/init.mjs` | A first brand file, from a few answers or from a page that is already there. |
+| `skills/second-nature/scripts/brand/ink.mjs` | How near four inks can come to a screen colour, before anybody has printed anything. |
+| `skills/second-nature/scripts/brand/judge.mjs` | What a colour, a typeface, a mark or a sentence found in the wild means to one brand. |
+| `skills/second-nature/scripts/brand/marks.mjs` | Which of a brand's marks is this, the right one or a retired one, and was it changed on the way? |
+| `skills/second-nature/scripts/brand/office.mjs` | One brand.json in, a PowerPoint deck and a Word document out, built on a real theme. |
+| `skills/second-nature/scripts/brand/page.mjs` | Runs inside a page and says what a brand can be known by there. |
+| `skills/second-nature/scripts/brand/preview.mjs` | A customer's colour shown as the product will use it, light and dark, so that somebody can say yes to it. |
+| `skills/second-nature/scripts/brand/report.mjs` | One readable page from a scan. |
+| `skills/second-nature/scripts/brand/scan.mjs` | The inventory a rebrand starts from. |
+| `skills/second-nature/scripts/brand/theme.mjs` | A customer's colour inside somebody else's product, made safe without telling them it is a different colour. |
+| `skills/second-nature/scripts/brand/zip.mjs` | Reads and writes ZIP files, with nothing to install. |
+| `skills/second-nature/scripts/brand.mjs` | One brand file in; themes, tokens, a guide, an inventory of the old brand and the plan for replacing it out. |
 | `skills/second-nature/scripts/browser.mjs` | Runs a page in a Chromium-family browser already on this machine and measures it. |
 | `skills/second-nature/scripts/concept.mjs` | The part of a project that decides whether the result is typical. |
 | `skills/second-nature/scripts/direction.mjs` | List, show and deal aesthetic directions from assets/directions.json. |
 | `skills/second-nature/scripts/distinct.mjs` | How typical is this page? Opens it in a browser on this machine, looks for the choices that nearly every templated or generated page makes, and counts the ones it finds. |
 | `skills/second-nature/scripts/effort.mjs` | Put a number on how much a flow asks of a person, so two designs can be compared before either is built. |
+| `skills/second-nature/scripts/eye/cache.mjs` | Keeps results by content, so that nothing is measured twice. |
+| `skills/second-nature/scripts/eye/camera.mjs` | Takes the pictures that eye.mjs measures. |
+| `skills/second-nature/scripts/eye/checks.mjs` | From one picture (camera.mjs) to facts and checks. |
+| `skills/second-nature/scripts/eye/lettering.mjs` | Finds lines of lettering in a flat picture (a render, a scan, an export), where there are no words to ask for, and measures how clearly each stands on its ground. |
+| `skills/second-nature/scripts/eye/pdf-read.mjs` | Reads what a PDF says about itself, with nothing to install. |
+| `skills/second-nature/scripts/eye/raster.mjs` | Pictures as numbers, with nothing to install. |
+| `skills/second-nature/scripts/eye/squint.mjs` | What is seen first when a design is looked at with half-closed eyes. |
+| `skills/second-nature/scripts/eye.mjs` | Looks at a finished design the way a designer steps back from the wall. |
 | `skills/second-nature/scripts/figma-audit.mjs` | Audit a Figma file offline, from JSON you exported yourself. |
 | `skills/second-nature/scripts/film.mjs` | Films a page and measures how it moves. |
 | `skills/second-nature/scripts/format.mjs` | Look up a design format (paper, card, poster, slide, social post, ad, store asset, video) in assets/formats.json, convert its size, and write a canvas at the exact size. |
+| `skills/second-nature/scripts/frame.mjs` | Where things go, before anything is drawn. |
+| `skills/second-nature/scripts/game/check.mjs` | Reads a screenshot of a game the way a player meets it. |
+| `skills/second-nature/scripts/game/slice.mjs` | The nine-slice work of game.mjs. |
+| `skills/second-nature/scripts/game/store.mjs` | The pictures a game store asks for, held against a folder of files. |
+| `skills/second-nature/scripts/game.mjs` | Three checks for the parts a game interface is made of. |
 | `skills/second-nature/scripts/gate.mjs` | Decides which designs a person gets to see. |
+| `skills/second-nature/scripts/host/checks.mjs` | What a host will not forgive, from facts to faults. |
+| `skills/second-nature/scripts/host/shell.mjs` | The files of a first working panel or window for one host, made from templates/host. |
+| `skills/second-nature/scripts/host/stage.mjs` | Stands in for the host. |
+| `skills/second-nature/scripts/host.mjs` | For things that live inside somebody else's program. |
+| `skills/second-nature/scripts/icons/check.mjs` | Is this one family? Finds what most of a set does (its grid, line, ends, corners, colour, weight) and names every icon that does something else, then what fails by itself. |
+| `skills/second-nature/scripts/icons/ink.mjs` | What the eye gets from one painted icon. |
+| `skills/second-nature/scripts/icons/kit.mjs` | One mark, and every icon file a product needs. |
+| `skills/second-nature/scripts/icons/match.mjs` | The line an icon needs beside a line of text. |
+| `skills/second-nature/scripts/icons/read.mjs` | An icon as its parts, for checking and painting a whole set in under a second. |
+| `skills/second-nature/scripts/icons/woff2.mjs` | A web project often holds its typeface as WOFF2 and nothing else. |
+| `skills/second-nature/scripts/icons.mjs` | Icons that look as if they came with the typeface. |
 | `skills/second-nature/scripts/improve.mjs` | Find what makes an existing interface feel unfinished, and fix what is safe to fix. |
+| `skills/second-nature/scripts/judge.mjs` | The Design Judgement Scale. |
 | `skills/second-nature/scripts/learn.mjs` | What a project remembers about its own design work, and the few lessons worth carrying forward. |
+| `skills/second-nature/scripts/light.mjs` | One lamp for a whole design. |
 | `skills/second-nature/scripts/lock.mjs` | Once a design is chosen, writes down what was decided, and later says where a page has drifted. |
 | `skills/second-nature/scripts/logo/draw.mjs` | Reads an SVG into flat layers and paints them, with no browser. |
 | `skills/second-nature/scripts/logo/font.mjs` | Letters from a font file as outlines. |
@@ -125,15 +187,27 @@ Each runs with plain Node (`node <path> --help`) or through `sn`.
 | `skills/second-nature/scripts/logo/measure.mjs` | What can be measured about a mark without asking anybody. |
 | `skills/second-nature/scripts/logo/usual.mjs` | The shapes that turn up when nobody has had an idea yet, drawn so that a new mark can be held against them. |
 | `skills/second-nature/scripts/logo.mjs` | Designs and tests logos. |
+| `skills/second-nature/scripts/mail.mjs` | Reads an e-mail before it is sent and says what will go wrong in real inboxes. |
 | `skills/second-nature/scripts/mark.mjs` | Tools for building a logo, an app icon or an icon set. |
+| `skills/second-nature/scripts/measure.mjs` | Did it work? One question for each kind of work, the people it takes, and sums that say how sure an answer is. |
 | `skills/second-nature/scripts/mesh.mjs` | Reads a 3D model (.glb, or .gltf with its files beside it) and says what it will cost and what is wrong with it, before it reaches a page. |
 | `skills/second-nature/scripts/motion.mjs` | Chooses how something moves. |
+| `skills/second-nature/scripts/pack.mjs` | One card for each part of design (logo, colour, icons, spacing …) and for each kind of work (poster, app, sign …). |
 | `skills/second-nature/scripts/page.mjs` | The shape of a page. |
 | `skills/second-nature/scripts/palette.mjs` | One colour in, a checked palette out. |
 | `skills/second-nature/scripts/palettes.mjs` | Checked palettes to start from, and tools that make any other palette work. |
+| `skills/second-nature/scripts/pattern.mjs` | Repeats built the way real ones are made. |
+| `skills/second-nature/scripts/pdf.mjs` | Makes a PDF from a page, checks any PDF for the use it is meant for, and mends what can be mended without touching what is seen. |
 | `skills/second-nature/scripts/probe.mjs` | Runs inside a page (browser.mjs puts it there) and returns facts about what is drawn. |
 | `skills/second-nature/scripts/proof.mjs` | What a redesign changed, measured. |
+| `skills/second-nature/scripts/repair.mjs` | What to change on a weak design, one move at a time, in the order to try it. |
+| `skills/second-nature/scripts/rights.mjs` | May we use this? Reads a project's fonts, pictures, icons, sound, film and models, says what each file says about itself, and keeps one table (RIGHTS.md) of whose each is, under which licence, where the proof is and until when. |
+| `skills/second-nature/scripts/run.mjs` | Checks many designs in one go, the cheapest check first. |
+| `skills/second-nature/scripts/scripts.mjs` | Writing systems other than plain English. |
+| `skills/second-nature/scripts/sign.mjs` | Signs, shop boards, vinyl banners, hoardings, vehicle sides and stands. |
+| `skills/second-nature/scripts/snippet.mjs` | The hard parts of pages and apps, each one worked out. |
 | `skills/second-nature/scripts/spring.mjs` | One spring, every platform's dialect. |
+| `skills/second-nature/scripts/start.mjs` | Where to begin. |
 | `skills/second-nature/scripts/tokens.mjs` | One colour in, design tokens out, in the format each platform reads. |
 | `skills/second-nature/scripts/type.mjs` | Openly licensed typefaces sorted by what they say, ready sets of two or three, and a check for tired ones. |
 | `skills/second-nature/scripts/typecheck.mjs` | Typecheck.mjs. |
@@ -151,6 +225,9 @@ Ready to fill and export. Gallery: `skills/second-nature/templates/index.html`. 
 
 | Template | Title |
 | --- | --- |
+| `skills/second-nature/templates/brand/old/history/1961.html` | Kestle: the first boat, 1961 |
+| `skills/second-nature/templates/brand/old/home.html` | Northway Boats: ferries to the islands |
+| `skills/second-nature/templates/brand/old/tickets.html` | Kestle: your ticket |
 | `skills/second-nature/templates/color/browse.html` | Second Nature: 240 palettes, drawn in use |
 | `skills/second-nature/templates/color/colour-plan.md` | Colour plan: [project] |
 | `skills/second-nature/templates/color/colour-spec.md` | Colour specification: [colour name] |
@@ -161,15 +238,24 @@ Ready to fill and export. Gallery: `skills/second-nature/templates/index.html`. 
 | `skills/second-nature/templates/docs/brief-brand.md` | Brand identity brief: [organisation or product] |
 | `skills/second-nature/templates/docs/brief-design.md` | Design brief: [project name] |
 | `skills/second-nature/templates/docs/case-study.md` | [Project name]: [the result, in one line] |
+| `skills/second-nature/templates/docs/design-statement.md` | Design statement |
 | `skills/second-nature/templates/docs/handoff-checklist.md` | Handoff: [project] to [recipient] |
 | `skills/second-nature/templates/docs/proposal.md` | Proposal: [what we will do] for [client] |
 | `skills/second-nature/templates/docs/report-outline.md` | [Title that states the answer]: [subject] |
+| `skills/second-nature/templates/email/ferry-in-doubt.html` | 16:30 to Far Ness is in doubt: wind |
+| `skills/second-nature/templates/email/ferry-in-doubt.txt` |  |
 | `skills/second-nature/templates/email/newsletter.html` | The Crossing · Issue 12 · Why the Holm boat goes first |
 | `skills/second-nature/templates/email/newsletter.txt` |  |
+| `skills/second-nature/templates/game/hud.html` | Slack Water: a Kestle game |
+| `skills/second-nature/templates/host/panel/panel.html` | Kestle sailings |
+| `skills/second-nature/templates/host/window/window.html` | Kestle |
 | `skills/second-nature/templates/logo/brief.md` | Logo brief: <name> |
 | `skills/second-nature/templates/logo/client-note.md` | <Name>: your logo |
 | `skills/second-nature/templates/logo/presentation.html` | Name: three marks |
 | `skills/second-nature/templates/motion/NativeMotion.md` | The same movement in SwiftUI, Compose and Flutter |
+| `skills/second-nature/templates/pattern/swatches.html` | Six patterns on six things · Kestle (sample) |
+| `skills/second-nature/templates/pdf/invoice.html` | Invoice KF-2612-0418 from Kestle, pay by 29 January |
+| `skills/second-nature/templates/pdf/long-report.html` | 06:40, the first boat carries the winter: Kestle timetable review |
 | `skills/second-nature/templates/print/booklet.html` | Half an Hour of Dark · Booklet |
 | `skills/second-nature/templates/print/business-card.html` | Business card · Marrow Lane Bindery |
 | `skills/second-nature/templates/print/certificate.html` | Certificate · Northfield School of Conservation |
@@ -182,6 +268,10 @@ Ready to fill and export. Gallery: `skills/second-nature/templates/index.html`. 
 | `skills/second-nature/templates/print/menu.html` | Menu · Ferrier’s |
 | `skills/second-nature/templates/print/poster.html` | Poster · Measured Ground |
 | `skills/second-nature/templates/print/report.html` | Evening opening at Harbour Library · Report |
+| `skills/second-nature/templates/repair/before-after.html` | One poster, six moves · Second Nature |
+| `skills/second-nature/templates/sign/banner.html` | Vinyl banner 6 × 2 m · Kestle (sample) |
+| `skills/second-nature/templates/sign/board-multilingual.html` | Shop board in several languages, 3.6 × 1.5 m · Nangooram (sample) |
+| `skills/second-nature/templates/sign/rollup.html` | Roll-up 850 × 2000 mm · Kestle (sample) |
 | `skills/second-nature/templates/slides/deck.html` | Where to start with electric ferries · Board read-ahead |
 | `skills/second-nature/templates/social/carousel.html` | Carousel · 5 × 1080 × 1350 |
 | `skills/second-nature/templates/social/link-preview.html` | Link preview · 1200 × 630 |
@@ -229,7 +319,7 @@ In Claude Code `/second-nature:<name>`; elsewhere the same skills by name.
 
 Start with `sn mcp` or `node mcp/server.mjs` (stdio, no dependencies). Tools:
 
-`palette` (Palette from one colour) · `contrast` (Contrast of one pair) · `tokens` (Design tokens) · `audit` (Audit code for design tells) · `improve` (Improve existing UI code) · `direction` (Aesthetic directions) · `effort` (Effort of a task) · `spring` (Spring for every platform) · `mark` (Logo and icon tools) · `concept` (Questions, concepts and recast components) · `widen` (Ask past the first idea) · `gate` (May this be shown?) · `logo` (Design and test a logo) · `motion` (Choose how it moves) · `film` (Does it move well?) · `mesh` (Is this model ready to ship?) · `distinct` (How typical is this page?) · `palettes` (The palette library) · `type` (Typefaces and pairings) · `typecheck` (Typesetting faults) · `page` (Margins and lines for a format) · `skill_instructions` (Second Nature: how to work) · `library_index` (Library index) · `library_read` (Read a library file) · `library_search` (Search the library)
+`palette` (Palette from one colour) · `contrast` (Contrast of one pair) · `tokens` (Design tokens) · `audit` (Audit code for design tells) · `improve` (Improve existing UI code) · `direction` (Aesthetic directions) · `effort` (Effort of a task) · `spring` (Spring for every platform) · `mark` (Logo and icon tools) · `concept` (Questions, concepts and recast components) · `widen` (Ask past the first idea) · `start` (Where to begin) · `card` (One card for a part of design) · `look` (What is seen first, and what to repair) · `fix` (Which repair answers this?) · `measure` (Did it work?) · `rights` (May we use this?) · `brand_check` (Does this follow the brand?) · `host` (Panels inside other programs) · `sign` (Large signs and banners) · `pdf_check` (Is this PDF fit for its use?) · `snippet` (A hard part, worked out) · `mail_check` (Will this e-mail arrive whole?) · `icons` (Icons that fit the typeface) · `writing_system` (What a script needs) · `gate` (May this be shown?) · `logo` (Design and test a logo) · `motion` (Choose how it moves) · `film` (Does it move well?) · `mesh` (Is this model ready to ship?) · `distinct` (How typical is this page?) · `palettes` (The palette library) · `type` (Typefaces and pairings) · `typecheck` (Typesetting faults) · `page` (Margins and lines for a format) · `skill_instructions` (Second Nature: how to work) · `library_index` (Library index) · `library_read` (Read a library file) · `library_search` (Search the library)
 
 ## Integrations
 
@@ -239,4 +329,4 @@ Start with `sn mcp` or `node mcp/server.mjs` (stdio, no dependencies). Tools:
 
 ## The reference library
 
-177 reference files under `skills/second-nature/references/`, including 568 graded principles. The map is `skills/second-nature/references/INDEX.md`; search it with `sn library <words>` and look up one principle with `sn principle <name>`. The entry point for agents is `skills/second-nature/SKILL.md`.
+189 reference files under `skills/second-nature/references/`, including 568 graded principles. The map is `skills/second-nature/references/INDEX.md`; search it with `sn library <words>` and look up one principle with `sn principle <name>`. The entry point for agents is `skills/second-nature/SKILL.md`.

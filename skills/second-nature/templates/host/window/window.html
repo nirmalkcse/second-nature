@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  A desktop window: title bar, sidebar, content. Holds from 360 px wide; under 700 the sidebar goes behind a button.
+  host.css     maps the system's colours, font, bar height and window buttons to the --w- names below. windows, macos or gnome, in maps/.
+  window.css   the layout. It names no colour of its own except in the mark.
+  window.js    the day, the drawing, the choice, and what fades when the window is not the active one.
+  main.cjs     opens it with Electron. Any shell that gives env(titlebar-area-x) will do.
+  States       day working empty error offline. See one with ?state=empty, or set data-state on html.
+  Sample       Kestle is an invented ferry line. Replace every word, name and figure.
+-->
+<html lang="en" data-state="day" data-states="day working empty error offline">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'">
+<meta name="viewport" content="width=device-width">
+<title>Kestle</title>
+<link rel="stylesheet" href="window.css">
+<link rel="stylesheet" href="maps/windows.css">
+</head>
+<body>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="runs" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.2 8.2l2 2 3.7-4.2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="doubt" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 8a6.5 6.5 0 0 0 13 0z" fill="currentColor"/></symbol>
+  <symbol id="stays" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.4 12.6l9.2-9.2" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="done" viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="bars" viewBox="0 0 16 16"><path d="M2 4.25h12M2 8h12M2 11.75h12" stroke="currentColor" stroke-width="1.25"/></symbol>
+</svg>
+
+<nav class="side" id="side" aria-label="Crossings">
+  <!-- All of the title bar drags the window; only the controls in it do not. -->
+  <div class="top drag"><svg class="own" viewBox="0 0 1420 1420" width="16" height="16" aria-hidden="true"><path d="M0 0L0 800L1420 800L1420 0ZM356 800L356 210L592 210L592 594L712 210L962 210L792 688L831 800Z" fill="currentColor"/><path class="below" d="M0 800L0 1420L1420 1420L1420 800ZM921 800L1064 1210L808 1210L717 950L682 1048L682 1210L446 1210L446 800Z"/></svg><span class="title">Kestle</span></div>
+  <ul>
+    <li><button type="button" class="place" aria-current="true"><span>Orrin Quay</span><span class="count">2 in doubt</span></button></li>
+    <li><button type="button" class="place"><span>Skerrow</span><span class="count"></span></button></li>
+    <li><button type="button" class="place"><span>Merrack Sound</span><span class="count">1 in doubt</span></button></li>
+  </ul>
+</nav>
+<button type="button" class="shade" data-side aria-label="Close the list of crossings" tabindex="-1"></button>
+
+<div class="pane">
+  <header class="top bar drag">
+    <button type="button" class="menu" data-side aria-label="Crossings" aria-controls="side" aria-expanded="false"><svg width="16" height="16" aria-hidden="true"><use href="#bars"/></svg></button>
+    <h1 class="title" id="where">Orrin Quay</h1>
+  </header>
+
+  <main>
+    <p class="note" data-for="offline" role="status"><strong>This computer is offline.</strong> The board is as it was at 12:52. What you decide is kept and sent when it can be.</p>
+
+    <section data-for="day offline" aria-labelledby="where">
+      <div class="lead">
+        <div class="ask">
+          <h2 id="ask">The 13:55 is waiting for you</h2>
+          <p id="why">The slip may hold 1.2&nbsp;m when Sula lands at 14:10. She needs 1.4&nbsp;m. Passengers were told they would hear by 13:20.</p>
+        </div>
+        <div class="do" id="do"><button type="button" class="primary" data-say="stays">Take it off</button><button type="button" class="plain" data-say="runs">Run it</button></div>
+      </div>
+
+      <figure class="tide">
+        <div class="sea" id="sea"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="short"/><path class="need"/><path class="water"/></svg></div>
+        <figcaption id="hours"></figcaption>
+        <span class="sr">Tide at Orrin Quay today: lowest at 13:55 with 1.2 metres, highest at 20:08 with 3 metres.</span>
+      </figure>
+
+      <div role="table" class="day" aria-label="Sailings to Orrin Quay today">
+        <div role="row" class="heads"><span role="columnheader">Leaves</span><span role="columnheader">State</span><span role="columnheader">Boat</span><span role="columnheader">At the slip</span><span role="columnheader">Wind</span></div>
+        <div role="rowgroup" id="day"></div>
+      </div>
+    </section>
+
+    <section class="wait" data-for="working" aria-busy="true">
+      <p role="status">Reading the tide gauge at Orrin Quay</p>
+      <i></i><i class="sea-wait"></i><i class="row"></i><i class="row"></i><i class="row"></i><i class="row"></i>
+    </section>
+    <section class="say" data-for="empty"><h2>Nothing sails to Orrin Quay today</h2><p>The first tomorrow is at <time>07:05</time>, with 2.8&nbsp;m of water at the slip.</p><button type="button" class="plain" data-go="day">Add a sailing</button></section>
+    <section class="say" data-for="error" role="alert"><h2>The tide gauge did not answer</h2><p>Heights after <time>12:52</time> are missing, so nothing new can be decided from here. The harbour office can read the gauge by eye.</p><button type="button" class="primary" data-go="working">Try again</button></section>
+  </main>
+</div>
+
+<script src="window.js"></script>
+</body>
+</html>

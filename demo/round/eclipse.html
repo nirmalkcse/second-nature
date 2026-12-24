@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Poster: six minutes of night</title>
+<style>
+  html { background: #04060f; } body { margin: 0; height: 800px; position: relative; overflow: hidden; color: #fff; font-family: "Bodoni MT", Didot, serif; }
+  canvas { position: absolute; left: 50%; top: 0; margin-left: -800px; } p { position: absolute; margin: 0; left: 0; width: 100%; text-align: center; white-space: nowrap; }
+  .t { top: 26px; font-size: 128px; line-height: 1; letter-spacing: -.015em; } .s { top: 698px; font-size: 32px; line-height: 1.22; } .first { position: absolute; left: 50%; top: 224px; width: 352px; height: 352px; margin-left: -176px; border-radius: 50%; }
+  @media (max-width: 900px) { .t { top: 40px; font-size: 90px; } }
+</style>
+<canvas width="1600" height="800"></canvas>
+<i class="first" data-stop="1" aria-label="The Moon in front of the Sun"></i><p class="t" data-stop="2">Six minutes of night</p><p class="s" data-stop="3">Luxor, 2 August 2027<br>Totality 6 min 23 s</p>
+<script>
+  // The corona: streamers along the Sun's equator, plumes at its poles, and light that falls off steeply from the edge.
+  const cv = document.querySelector('canvas'), c = cv.getContext('2d'), W = 1600, H = 800, X = 800, Y = 400, R = 176, im = c.createImageData(W, H), d = im.data;
+  const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }, smooth = (x) => x * x * (3 - 2 * x);
+  const n1 = (x, seed, period) => { const i = Math.floor(x), f = smooth(x - i), w = (k) => ((k % period) + period) % period; return hash(w(i) + seed) * (1 - f) + hash(w(i + 1) + seed) * f; };
+  const ring = (a, seed) => { let v = 0, amp = .5, p = 10; for (let o = 0; o < 6; o++) { v += amp * n1((a / (2 * Math.PI) + .5) * p, seed + o * 31, p); p *= 2; amp *= .56; } return v; };
+  const tilt = -.32, stars = Array.from({ length: 260 }, (_, i) => [hash(i + .3) * W, hash(i + 9.7) * H, hash(i + 4.1) ** 5]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = x - X, dy = y - Y, r = Math.hypot(dx, dy) / R, a = Math.atan2(dy, dx) - tilt; let red = 4, gre = 7, blu = 18;
+    const far = Math.max(0, 1 - Math.hypot(dx / 1100, dy / 700)); red += far * 10; gre += far * 18; blu += far * 44;
+    if (r >= .995) {
+      const eq = Math.pow(Math.abs(Math.cos(a)), 2.2), s = ring(a + .022 * Math.sin(r * 1.7), 3), fine = ring(a, 77), k = r - 1;
+      const long = Math.pow(Math.max(0, s - .30) * 1.9, 1.7) * (0.25 + eq * 1.15);
+      const v = 1.7 * Math.exp(-k * 13) + .62 * Math.exp(-k * 3.6) * (.55 + fine * .8) + long * Math.exp(-k * (1.05 + (1 - eq) * 1.5)) * .95 + (1 - eq) * .22 * Math.exp(-k * 3) * Math.pow(fine * 1.35, 3) * 2;
+      const edge = Math.min(1, (r - .995) / .012), g = 1 - Math.exp(-v * 1.35); red += g * 238 * edge; gre += g * 242 * edge; blu += g * 240 * edge;
+      if (k < .035) { const p = Math.pow(Math.max(0, n1((a / 6.2832 + .5) * 26, 211, 26) - .68) * 3.1, 2) * Math.exp(-k * 70); red += p * 255; gre -= p * 60; blu -= p * 10; }
+    } else { red = 3; gre = 4; blu = 9; }
+    const i = (y * W + x) * 4, grain = (hash(x * 1.7 + y * 311.3) - .5) * 5; d[i] = red + grain; d[i + 1] = gre + grain; d[i + 2] = blu + grain; d[i + 3] = 255;
+  }
+  c.putImageData(im, 0, 0);
+  for (const [x, y, b] of stars) { if (Math.hypot(x - X, y - Y) < R * 2.1) continue; c.fillStyle = `rgba(225,235,255,${.25 + b * .75})`; c.beginPath(); c.arc(x, y, .5 + b * 1.4, 0, 7); c.fill(); }
+  // The diamond: the last bead of sunlight through a valley on the Moon.
+  const gem = [X + Math.cos(-.72) * R, Y + Math.sin(-.72) * R], glow = (r, a) => { const g = c.createRadialGradient(...gem, 0, ...gem, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.18, `rgba(255,250,240,${a * .55})`); g.addColorStop(1, 'rgba(255,240,220,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+  c.globalCompositeOperation = 'lighter'; c.save(); c.beginPath(); c.rect(0, 0, W, H); c.moveTo(X + R, Y); c.arc(X, Y, R, 0, 2 * Math.PI); c.clip('evenodd'); glow(170, .8); c.restore(); glow(60, .5); glow(22, 1); window.ready = true;
+</script>
+</html>

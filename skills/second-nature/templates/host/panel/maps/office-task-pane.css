@@ -1,0 +1,27 @@
+/* Office gives four colours through its script, not CSS: host.js puts them here as --office- names. The blue is Fluent's, darker than
+   its lightest use so that white reads on it. The top right corner stays empty for the personality menu: 34 x 32 px. */
+:root { color-scheme: light; }
+:root[data-dark="true"] { color-scheme: dark; }
+:root {
+  --h-ground: var(--office-ground, Canvas);
+  --h-ink: var(--office-ink, CanvasText);
+  --h-soft: color-mix(in srgb, var(--office-ink, CanvasText) 74%, var(--office-ground, Canvas));
+  --h-raise: var(--office-raise, Field);
+  --h-raise-ink: var(--office-raise-ink, FieldText);
+  --h-line: color-mix(in srgb, var(--office-ink, CanvasText) 16%, var(--office-ground, Canvas));
+  --h-edge: color-mix(in srgb, var(--office-ink, CanvasText) 52%, var(--office-ground, Canvas));
+  --h-hover: color-mix(in srgb, var(--office-ink, CanvasText) 7%, var(--office-ground, Canvas));
+  --h-accent: light-dark(#0f6cbd, #115ea3);
+  --h-accent-hover: light-dark(#115ea3, #0f6cbd);
+  --h-on-accent: #ffffff;
+  --h-focus: var(--office-ink, Highlight);
+  --h-warn: light-dark(#a35c00, #f2a33a);
+  --h-bad: light-dark(#b10e1c, #f1707b);
+  --h-font: "Segoe UI", "Segoe UI Web (West European)", system-ui, sans-serif;
+  --h-size: 14px;
+  --h-small: 12px;
+  --h-control: 32px;
+  --h-radius: 4px;
+  --h-pad: 16px;
+}
+.bar { padding-right: 42px; }

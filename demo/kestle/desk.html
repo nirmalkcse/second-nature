@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Kestle: the harbour desk</title>
+<link rel="icon" href="../../skills/second-nature/templates/brand/logo/kestle-k.svg">
+<!--
+  The screen on which somebody decides whether a boat sails. One file, nothing to load; the day is invented.
+  First what waits for a person, then the day, then the one boat. No "Are you sure?": ten seconds in which it can be undone.
+  Keys work while the list or the boat has the focus: up and down, S sails, N does not, Z undoes.
+-->
+<style>
+  :root { color-scheme: light dark; --ground: light-dark(#b9e4d5, #021829); --paper: light-dark(#fff, #0b293c); --ink: light-dark(#082542, #d8efe7); --soft: light-dark(#295269, #9bc1b4); --rule: light-dark(#cfdcdf, #1f4358); --pick: light-dark(#e3f4ee, #143a50); --oxide: light-dark(#943320, #a8452f); --under: #b9e4d5; --buoy: #f6c919; --on-ink: light-dark(#fff, #021829);
+    --cut: "Barlow Condensed", Bahnschrift, "DIN Alternate", "Franklin Gothic Medium Cond", sans-serif }
+  * { box-sizing: border-box; margin: 0 } [hidden] { display: none !important }
+  html { -webkit-tap-highlight-color: transparent } body { background: var(--ground); color: var(--ink); font: 400 16px/1.4 "Barlow", Bahnschrift, "DIN Alternate", "Franklin Gothic Book", sans-serif; font-variant-numeric: tabular-nums }
+  b, strong, th, button { font-weight: 600 }
+  button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; border-radius: 0; touch-action: manipulation }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+  .cut, h1, h2, .t { font-family: var(--cut); font-stretch: 75%; font-weight: 700; line-height: 1 }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+  .desk { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 464px; min-height: 100dvh }
+  .bar { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; padding: 14px 32px 0 } .bar svg { width: 28px; height: 28px; display: block } .bar p:last-child { margin-left: auto }
+  .news { grid-column: 1 / -1; padding: 16px 32px 24px } .news h1 { font-size: clamp(38px, 5.4vw, 80px); letter-spacing: -.005em } .news p { margin-top: 8px; font-size: 18px }
+
+  .day { grid-area: 3 / 1; background: var(--paper); padding: 8px 32px 32px; overflow: auto }
+  table { width: 100%; border-collapse: collapse } th, td { text-align: left; padding: 0 16px 0 0; height: 56px; border-bottom: 1px solid var(--rule); white-space: nowrap } thead th { height: 40px; color: var(--soft); font-weight: 400; font-size: 14px; border-bottom: 2px solid var(--ink) }
+  .n { text-align: right } td.n, th.n { padding-right: 36px } tbody tr { cursor: pointer } @media (hover: hover) { tbody tr:not(.now):hover { background: var(--pick) } } tbody tr[data-on] { background: var(--pick); box-shadow: inset 6px 0 var(--ink) }
+  .t { font-size: 27px; min-width: 88px; height: 44px; padding: 0 10px; margin-left: 6px; text-align: left } tr[data-next] .t { background: var(--buoy); color: #082542 } tr[data-gone] { color: var(--soft) } tr[data-gone] .t { font-weight: 600 } tr[data-is="off"] .t { text-decoration: line-through 2px }
+  tr.now { cursor: default } tr.now td { height: 24px; padding: 0; border-bottom: 2px solid var(--ink); vertical-align: bottom; line-height: 0 } tr.now span { display: inline-block; padding: 3px 10px 2px 16px; background: var(--ink); color: var(--on-ink); font-size: 14px; font-weight: 600; line-height: 1.3 }
+  .deep { display: inline-block; vertical-align: -3px; width: 128px; height: 16px; margin-right: 10px } .deep rect:first-child { fill: var(--oxide) } .deep rect:last-child { fill: none; stroke: var(--ink); stroke-width: 1.5 } tr[data-gone] .deep { opacity: .45 }
+  tr[data-is="doubt"] .is { font-weight: 600 } tr[data-is="doubt"] .is::before { content: "?"; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border: 2px solid; border-radius: 50%; font-size: 14px }
+
+  .boat { grid-area: 3 / 2; background: var(--paper); border-left: 2px solid var(--ink); display: flex; flex-direction: column; overflow: auto }
+  .boat header { padding: 20px 24px 14px } .boat h2 { font-size: 40px } .boat header p { margin-top: 6px }
+  .slip { display: block; width: 100%; height: auto } .slip .sea { fill: light-dark(#b9e4d5, #1c4a5f) } .slip .dry, .slip .bed { fill: light-dark(#082542, #d8efe7) } .slip .wet { fill: var(--oxide) } .slip text { font: 700 17px/1 var(--cut); font-stretch: 75%; fill: var(--ink) } .slip .spare { font-size: 22px } .slip path[stroke-width] { stroke: var(--ink) }
+
+  .later { padding: 16px 24px 0 } .later label { display: flex; justify-content: space-between; font-weight: 600 } .later output { font-family: var(--cut); font-stretch: 75%; font-weight: 700; font-size: 22px; line-height: 1 }
+  .wind { display: block; width: 100%; height: 58px; margin-top: 10px; overflow: visible } .wind rect { fill: var(--soft) } .wind rect.over { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3 } .wind text { font: 600 14px/1 var(--cut); fill: var(--ink); text-anchor: middle }
+  input[type=range] { appearance: none; display: block; width: 100%; height: 32px; margin: 0; background: none; cursor: grab } input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--ink) } input[type=range]::-moz-range-track { height: 2px; background: var(--ink) }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 28px; margin-top: -13px; background: var(--ink) } input[type=range]::-moz-range-thumb { width: 16px; height: 28px; border: 0; border-radius: 0; background: var(--ink) }
+
+  .say { padding: 12px 24px 0 } .say h3 { font-size: 14px; font-weight: 400; color: var(--soft) } .say blockquote { margin: 6px 0 0; padding-left: 14px; border-left: 2px solid var(--ink); min-height: 4.3em }
+  .do { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 24px 0; margin-top: auto } .do button { min-height: 52px; padding: 8px 14px; border: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; line-height: 1.15; transition: background-color .1s } .do button:active { background: var(--pick) } .do[data-open] .yes { background: var(--ink); color: var(--on-ink) } .do[data-open] .yes:active { background: var(--soft) } .do button[aria-disabled=true], .do[data-open] .yes[aria-disabled=true] { background: none; color: var(--soft); border-style: dashed }
+  kbd { font: 600 14px/1 var(--cut); border: 1.5px solid currentColor; padding: 4px 6px } @media (hover: none) { kbd { display: none } }
+  .after { min-height: 76px; padding: 14px 24px 18px } .after .wait { display: flex; align-items: center; gap: 12px; position: relative; padding-bottom: 10px } .after .wait button { margin-left: auto; min-height: 44px; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; display: flex; gap: 10px; align-items: center } .after i { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--ink); transform-origin: 0 0; animation: run 10s linear forwards } @keyframes run { to { transform: scaleX(0) } }
+  .after ul { list-style: none; padding: 0; margin-top: 4px } .after li label { display: flex; gap: 12px; align-items: center; min-height: 36px } .after input { width: 20px; height: 20px; accent-color: var(--ink) } .after input:checked + span { text-decoration: line-through }
+
+  @media (max-width: 1240px) { .desk { grid-template-columns: minmax(0, 1fr) 420px } .pier { display: none } } @media (max-width: 1080px) { .deep { display: none } }
+  @media (max-width: 900px) { .desk { display: block } .bar, .news, .day { padding-inline: 20px } .boat { border-left: 0; border-bottom: 2px solid var(--ink) } .news h1 { font-size: 44px; text-wrap: balance } .hide { display: none } td, th { padding-right: 10px } td.n, th.n { padding-right: 12px } .is { white-space: normal } .boat header, .later, .say, .do, .after { padding-inline: 20px } }
+  @media (prefers-reduced-motion: reduce) { .after i { display: none } }
+  @media (forced-colors: active) { tbody tr[data-on] { outline: 2px solid Highlight; outline-offset: -2px } .slip { forced-color-adjust: none } .after i { background: CanvasText } }
+</style>
+
+<main class="desk" id="desk">
+  <div class="bar"><svg viewBox="0 0 1420 1420" role="img" aria-label="Kestle"><path fill="var(--ink)" d="M0 0L0 800L1420 800L1420 0ZM356 800L356 210L592 210L592 594L712 210L962 210L792 688L831 800Z"/><path fill="var(--oxide)" d="M0 800L0 1420L1420 1420L1420 800ZM921 800L1064 1210L808 1210L717 950L682 1048L682 1210L446 1210L446 800Z"/></svg><p><b>Harbour desk</b></p><p>Thursday 14 January, <b id="clock">13:38</b></p></div>
+  <section class="news" aria-live="polite"><h1 id="news" data-stop="1"></h1><p id="more"></p></section>
+  <section class="boat" aria-labelledby="which">
+    <header><h2 id="which" data-stop="2"></h2><p id="about"></p></header>
+    <svg class="slip" id="slip" viewBox="0 0 464 150" role="img"></svg>
+    <div class="later" id="later"><label for="when"><span>If she leaves later</span><output id="at" for="when"></output></label><svg class="wind" id="wind" viewBox="0 0 416 58" aria-hidden="true"></svg><input type="range" id="when" min="0" max="240" step="10" value="0"></div>
+    <div class="say" id="say"><h3 id="to"></h3><blockquote id="text"></blockquote></div>
+    <div class="do" id="do"><button type="button" class="yes" id="yes"><span></span><kbd>S</kbd></button><button type="button" id="no"><span></span><kbd>N</kbd></button></div>
+    <div class="after" id="after"></div><p class="sr" role="status" id="told"></p>
+  </section>
+  <section class="day" aria-label="Today’s sailings"><table>
+    <thead><tr><th scope="col" style="padding-left:16px">Leaves</th><th scope="col">For</th><th scope="col" class="hide">Boat<span class="pier">, pier</span></th><th scope="col" class="hide">Water under her</th><th scope="col" class="n hide">Wind, her limit</th><th scope="col" class="n hide">Booked</th><th scope="col">Will it sail?</th></tr></thead><tbody id="rows"></tbody></table></section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id), hour = (t) => { const [h, m] = t.split(':').map(Number); return h + m / 60 }, clock = (h) => { const m = Math.round(h * 60); return `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` };
+const BOATS = { Dunlin: { draws: 1.4, limit: 6 }, Fulmar: { draws: 1.9, limit: 7 } }, FORCE = { 5: 3, 6: 3, 7: 3, 8: 3, 9: 4, 10: 4, 11: 4, 12: 5, 13: 5, 14: 5, 15: 6, 16: 7, 17: 8, 18: 8, 19: 6, 20: 4, 21: 3 };
+const DAY = [
+  { t: '05:50', to: 'Skerra', boat: 'Dunlin', people: 38, is: 'on' }, { t: '07:20', to: 'Holm', boat: 'Dunlin', people: 61, is: 'on' }, { t: '09:00', to: 'Far Ness', boat: 'Fulmar', people: 147, is: 'on' }, { t: '10:40', to: 'Skerra', boat: 'Dunlin', people: 52, is: 'on' }, { t: '12:15', to: 'Holm', boat: 'Dunlin', people: 44, is: 'on' },
+  { t: '14:10', to: 'Skerra', boat: 'Dunlin', people: 96, is: 'on', tomorrow: '10:40' },
+  { t: '16:30', to: 'Far Ness', boat: 'Fulmar', people: 214, is: 'doubt', by: '14:30', pier: 31, tomorrow: '09:00', ring: ['A. Rae, hospital at 19:00', 'J. Oduya, two bicycles', 'P. Linklater'] },
+  { t: '18:00', to: 'Skerra', boat: 'Dunlin', people: 118, is: 'off', told: '11:05', tomorrow: '10:40' }, { t: '20:15', to: 'Holm', boat: 'Dunlin', people: 41, is: 'on', tomorrow: '12:15' },
+];
+// The tide is worked out; the wind is read from the mast and forecast by the hour. The long pier stands 1.6 m deeper.
+const water = (h) => 0.9 + 3.4 * (0.5 + 0.5 * Math.cos(((h - 8.6) / 12.42) * 2 * Math.PI)), force = (h) => FORCE[Math.min(21, h | 0)];
+const berth = (s, h = hour(s.at || s.t)) => { const b = BOATS[s.boat], short = water(h) - b.draws >= .5, deep = water(h) + (short ? 0 : 1.6); return { pier: short ? 'short pier' : 'long pier', deep, spare: deep - b.draws, wind: force(h), over: force(h) > b.limit, ...b } };
+const began = Date.now(), START = 13 + 38 / 60, now = () => START + (Date.now() - began) / 36e5, gone = (s) => hour(s.at || s.t) < now(), m = (v) => `${v.toFixed(1)} m`;
+let on = 6, pending = null, lean = null;
+
+function news() {
+  const wait = DAY.filter((s) => s.is === 'doubt' && !gone(s)), next = DAY.find((s) => s.is === 'on' && !gone(s));
+  if (wait.length) { const s = wait[0], left = Math.max(0, Math.round((hour(s.by) - now()) * 60)); $('news').textContent = `Decide the ${s.t} by ${s.by}.`; $('more').textContent = `${left} minutes left. ${s.people} people are booked to ${s.to}, and ${s.pier} are on the pier already.`; }
+  else { $('news').textContent = 'Nothing waits for you.'; $('more').textContent = next ? `Next is the ${next.at || next.t} to ${next.to}, with ${next.people} people.` : 'The last boat is away.'; }
+}
+const state = (s) => gone(s) && s.is === 'on' ? 'Sailed' : s.is === 'doubt' ? 'In doubt: wind' : s.is === 'off' ? 'Does not sail: wind' : s.at ? `Sails at ${s.at}` : 'Sails';
+function rows() {
+  const held = document.activeElement?.classList.contains('t'), next = DAY.find((s) => s.is === 'on' && !gone(s)); let line = false;
+  $('rows').innerHTML = DAY.map((s, i) => { const b = berth(s), k = 128 / 6, first = !gone(s) && !line; if (first) line = true;
+    return `${first ? `<tr class="now"><td colspan="7"><span>${clock(now())}, now</span></td></tr>` : ''}<tr data-i="${i}" data-is="${s.is}"${gone(s) ? ' data-gone' : ''}${s === next ? ' data-next' : ''}${i === on ? ' data-on' : ''}><td style="padding-left:0"><button type="button" class="t" tabindex="${i === on ? 0 : -1}"${i === on ? ' aria-current="true"' : ''}>${s.t}</button></td><td>${s.to}</td><td class="hide">${s.boat}<span class="pier">, ${b.pier}</span></td><td class="hide"><svg class="deep" viewBox="0 0 128 16" aria-hidden="true"><rect width="${b.draws * k}" height="16"/><rect x="${b.draws * k}" y=".75" width="${b.spare * k}" height="14.5"/></svg>${m(b.spare)}</td><td class="n hide">${b.over || b.wind === b.limit ? `<b>${b.wind}</b>` : b.wind} of ${b.limit}</td><td class="n hide">${s.people}</td><td class="is">${state(s)}</td></tr>`; }).join('');
+  if (held) $('rows').querySelector('[data-on] .t').focus();
+}
+/** The slip from the bow: how deep the water stands at that hour, and what is left under her. Under water things stand a little to the side. */
+function slip(b, h) {
+  const K = 22, BED = 146, top = BED - b.deep * K, keel = top + b.draws * K, hull = `M-76 -40L76 -40L70 0L58 ${b.draws * K * .62}Q32 ${b.draws * K} 0 ${b.draws * K}Q-32 ${b.draws * K} -58 ${b.draws * K * .62}L-70 0Z`, x = 250;
+  const marks = [1, 2, 3, 4, 5].map((n) => [n, BED - n * K]).filter(([, y]) => y > 14).map(([n, y]) => `<text x="50" y="${y + 6}">${n}</text><path stroke-width="2" d="M24 ${y}h16"/>`).join('');
+  $('slip').innerHTML = `<defs><clipPath id="up"><rect width="464" height="${top}"/></clipPath><clipPath id="down"><rect y="${top}" width="464" height="200"/></clipPath></defs><rect class="sea" y="${top}" width="464" height="${BED - top}"/><g clip-path="url(#up)"><path class="dry" transform="translate(${x} ${top})" d="${hull}"/></g><g clip-path="url(#down)"><path class="wet" transform="translate(${x + 9} ${top})" d="${hull}"/></g>${marks}<rect class="bed" y="${BED}" width="464" height="3"/><path stroke-width="2" d="M${x + 9} ${keel + 3}V${BED - 2}"/><text class="spare" x="${x + 22}" y="${Math.min(BED - 6, (keel + BED) / 2 + 8)}">${m(b.spare)}</text>`;
+  $('slip').setAttribute('aria-label', `At ${clock(h)} the ${b.pier} holds ${m(b.deep)} of water. She draws ${m(b.draws)}, so ${m(b.spare)} is left under her.`);
+}
+function wind(s, b) {
+  const from = hour(s.t), X = (h) => 8 + ((h - from) / 4) * 400; let out = '';
+  for (let h = Math.floor(from); h < from + 4; h++) { const a = Math.max(from, h), z = Math.min(from + 4, h + 1), f = force(h), y = 52 - f * 4.4, over = f > b.limit; out += `<rect${over ? ' class="over"' : ''} x="${X(a) + 1.5}" y="${y}" width="${X(z) - X(a) - 3}" height="${52 - y}"/><text x="${(X(a) + X(z)) / 2}" y="${y - 5}">${f}</text>`; }
+  $('wind').innerHTML = out;
+}
+function boat() {
+  const s = DAY[on], past = gone(s), settled = s.is !== 'doubt', open = hour(s.t) + Number($('when').value) / 60, h = past ? hour(s.t) : open, b = berth(s, h), moved = h - hour(s.t) > .01, busy = pending?.s === s;
+  $('which').textContent = `${s.t} to ${s.to}`; $('about').textContent = past ? `${s.boat} sailed with ${s.people} people.` : `${s.boat} sails in up to force ${b.limit}. ${b.over ? `Force ${b.wind} is over that.` : b.wind === b.limit ? `Force ${b.wind} is right on it.` : `Force ${b.wind} is forecast.`}`;
+  slip(b, h); $('later').hidden = past; $('at').textContent = `${clock(h)}, force ${b.wind}`; $('when').setAttribute('aria-valuetext', `${clock(h)}, force ${b.wind}${b.over ? ', over her limit' : ''}, ${m(b.spare)} under her`); if (!past) wind(s, b);
+  const gate = clock(h - 10 / 60), yes = moved ? `${s.t} to ${s.to} sails at ${clock(h)} instead: wind. Your ticket is good for it. Be at the gate by ${gate}.` : `${s.t} to ${s.to} sails. Be at the gate by ${gate}.${b.wind > 5 ? ' It will be rough.' : ''}`, no = `${s.t} to ${s.to} does not sail: wind. The ${s.tomorrow} tomorrow has room for everybody. Reply 1 to move, 2 for your money back.`;
+  $('do').hidden = past; $('say').hidden = past || (s.just && !moved && !busy); if (past) { $('after').innerHTML = ''; return }
+  $('do').toggleAttribute('data-open', s.is === 'doubt' || moved);
+  // What people will read: the news that would go out, for the button that is under the hand.
+  const sent = s.is !== 'doubt' && s.told && !moved, no_ = sent ? s.is === 'off' : lean ? lean === 'no' : b.over || s.is === 'on' && !moved;
+  $('to').textContent = sent ? `${s.people} people were told at ${s.told}:` : `${s.told ? 'A second message. ' : ''}If she ${no_ ? 'does not sail' : moved ? `sails at ${clock(h)}` : 'sails'}, ${s.people} people read:`; $('text').textContent = no_ ? no : yes;
+  $('yes').firstElementChild.textContent = `Sails at ${clock(h)}`; $('yes').setAttribute('aria-disabled', b.over || (s.is === 'on' && !moved)); $('no').firstElementChild.textContent = 'Does not sail'; $('no').setAttribute('aria-disabled', s.is === 'off');
+  s.yes = yes; s.no = no; s.h = h; s.moved = moved; 
+  if (busy) return;
+  $('after').innerHTML = b.over ? `<p>${clock(h)} is over her limit. The wind drops at 19:00.</p>` : s.ring && s.told && s.just ? `<p><b>Told ${s.people - s.ring.length} at ${s.told}.</b> Three gave no number. Ring them:</p><ul>${s.ring.map((r) => `<li><label><input type="checkbox"><span>${r}</span></label></li>`).join('')}</ul>` : '';
+}
+function tell() { if (!pending) return; const { s, timer, tick } = pending; clearTimeout(timer); clearInterval(tick); pending = null; s.told = clock(now()); s.just = true; $('told').textContent = `Told ${s.people - (s.ring?.length || 0)} people at ${s.told}.`; news(); rows(); boat(); }
+function undo() { if (!pending) return; const { s, was, timer, tick } = pending; clearTimeout(timer); clearInterval(tick); pending = null; Object.assign(s, was); $('told').textContent = 'Undone. Nobody was told.'; news(); rows(); boat(); $('after').innerHTML = '<p>Undone. Nobody was told.</p>'; }
+function decide(sails) {
+  const s = DAY[on]; if (gone(s) || $(sails ? 'yes' : 'no').getAttribute('aria-disabled') === 'true') return; tell();
+  const was = { is: s.is, at: s.at, told: s.told, just: s.just }; s.is = sails ? 'on' : 'off'; s.at = sails && s.moved ? clock(s.h) : undefined; const said = sails ? s.yes : s.no; let left = 10;
+  pending = { s, was, timer: setTimeout(tell, 10_000), tick: setInterval(() => { left--; const e = $('left'); if (e) e.textContent = left }, 1000) }; news(); rows(); boat(); $('to').textContent = `${s.people} people will read:`; $('text').textContent = said;
+  $('after').innerHTML = `<div class="wait"><p>Telling ${s.people} people in <b id="left">10</b> s</p><button type="button" id="undo">Undo <kbd>Z</kbd></button><i></i></div>`; $('undo').onclick = undo; $('told').textContent = `${s.t}: ${state(s)}. ${s.people} people will be told in ten seconds. Z undoes it.`;
+}
+function choose(i, key) { on = Math.max(0, Math.min(DAY.length - 1, i)); const s = DAY[on]; $('when').value = s.at ? Math.round((hour(s.at) - hour(s.t)) * 60) : 0; rows(); boat(); if (pending?.s === s) decideAgain(); if (key) $('rows').querySelector('[data-on] .t').focus(); }
+function decideAgain() { $('after').innerHTML = `<div class="wait"><p>Telling ${pending.s.people} people now</p><button type="button" id="undo">Undo <kbd>Z</kbd></button></div>`; $('undo').onclick = undo; }
+
+$('rows').addEventListener('click', (e) => { const r = e.target.closest('[data-i]'); if (r) { choose(Number(r.dataset.i)); if (innerWidth <= 900) document.querySelector('.boat').scrollIntoView({ block: 'start' }) } });
+$('when').addEventListener('input', boat); for (const id of ['yes', 'no']) for (const [on, off] of [['pointerenter', 'pointerleave'], ['focus', 'blur']]) { $(id).addEventListener(on, () => { lean = id; boat() }); $(id).addEventListener(off, () => { lean = null; boat() }) }
+$('yes').onclick = () => decide(true); $('no').onclick = () => decide(false);
+$('desk').addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const list = e.target.classList.contains('t'), k = e.key.toLowerCase();
+  if (list && (k === 'arrowdown' || k === 'arrowup')) { e.preventDefault(); choose(on + (k === 'arrowdown' ? 1 : -1), true) } else if (list && (k === 'home' || k === 'end')) { e.preventDefault(); choose(k === 'home' ? 0 : 8, true) } else if (k === 's') decide(true); else if (k === 'n') decide(false); else if (k === 'z') undo(); });
+setInterval(() => { $('clock').textContent = clock(now()); news(); }, 15_000); addEventListener('pagehide', tell);
+news(); rows(); boat();
+</script>
+</html>

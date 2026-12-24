@@ -1,3 +1,5 @@
+<img src="docs/gallery/bands/changelog.webp" width="100%" alt="">
+
 # Changelog
 
 All notable changes to Second Nature are recorded here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) from 3.0.0 onwards.
@@ -19,6 +21,20 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 
 ### Added
 
+- **It looks at the work** (`sn look`): opens a page, a picture, an SVG or a PDF, steps back from it (small, grey, half-closed eyes) and says what is seen first, what is wrong and the one repair to make now. It reads the order you declared with `data-stop`. Of 216 faults planted in 27 finished designs it caught 203, and it stopped none of the 27 as they were made, though its quieter notes spoke on 19 of them. It finds faults; it does not know beauty.
+- **It repairs** (`sn fix`): 18 moves in a fixed order, one at a time, and the point at which to stop repairing and start again.
+- **It judges** (`sn judge`): blind pairs in both orders beside pictures of a known level, a place from 0 to 100 with its width, and a plain "cannot tell".
+- **Cards** (`sn pack`, `sn start`): one card of about 600 tokens for each of 43 parts of design and kinds of work, chosen from the request as it was written. A project can replace any of them.
+- **A standard** (`docs/STANDARD.md`): nine requirements a finished piece can meet or fail, and three marks. It can be used without these tools.
+- **Brands and rebrands** (`sn brand`, `references/rebrand.md`): one `brand.json`; themes for the web, Office, print and code, a kit and a guide built from it; a scan for the old look; the order of moving out, with dates and owners.
+- **Kinds of work with rules of their own**: signs and flex banners (`sn sign`), panels and windows inside 17 programs (`sn host`), PDF files (`sn pdf`), e-mail (`sn mail`), Office files (`sn office`), icons (`sn icons`), game screens (`sn game`), 15 writing systems (`sn scripts`), and 28 hard interface parts worked out in every state (`sn snippet`).
+- **Before anything is drawn** (`sn frame`, `sn light`, `sn pattern`): margins, a grid and three arrangements for any size, or the same laid over a finished piece; one lamp from which every shadow and its dark twin follow, and gradients in steps that do not show; thirteen kinds of repeat built as real ones are, and a check for any tile.
+- **Answers about the result** (`sn measure`, `sn rights`): what to ask, of how many people and how sure that makes you; whose each font, picture and film is.
+- **Speed** (`sn run`): many designs side by side, cheapest check first, and nothing measured twice.
+- **One circle, twelve trades** (`demo/round/`): twelve designs round a circle that never moves, drawn by code, with what was decided in each and the four that `sn look` stopped first. `demo/parts/` is the frame of 23 parts.
+- **Kestle**, an invented ferry line, as one client on every surface (`demo/kestle/`, `docs/gallery/`).
+- MCP tools for most of these; none of them sends or publishes anything.
+- `src/index.mjs` exports `brand`, `pdf`, `signs`, `mail`, `hosts`, `icons`, `snippets` and `writingSystems`, with their types.
 - **Logos, as a package of their own** (`references/logo/`, `sn logo`, `assets/logo.js`, `templates/logo/`): five starting points for any of 39 fields; a drawing engine that joins, cuts and spaces shapes and returns paths with few anchors; names set from TTF, OTF, WOFF and variable fonts with their kerning; measured tests (16 px, one colour, 47 overused shapes, your rivals, anchors, balance); a sheet, a five-second memory test, lockups, and a kit of SVG, PNG, PDF, ICO, app and web icons, guide and client note. An MCP tool, types, and `demo/street.html`.
 - **Motion and 3D** (`references/motion/`, `sn motion`, `sn film`, `sn mesh`): 144 pieces of motion and 50 kinds of work; `choreo.js`, `rig.js`, `form.js`, `stage.js`, `trace.js`, `simulate.js`, `lens.js` and `story.js`; starter files for three.js, GSAP, Motion and native; a filmed check for late frames, on a desk or with a phone's swipes.
 - **A method for work that must not look typical** (`references/signature.md`, `docs/ARCHITECTURE.md`): at most four questions, the typical version named and avoided, three dealt concepts that share nothing, sketches chosen by eye, components recast, and a gate that stops weak work before anybody sees it. Commands: `concept`, `widen`, `gate`, `distinct`, `proof`, `lock`, `learn`.
@@ -34,13 +50,16 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 
 ### Changed
 
-- `SKILL.md` has two lanes, fit in and stand out, and is about a fifth shorter: the inventory moved to `references/tools.md`.
+- `SKILL.md` is 7 KB instead of 35 and gives a way of working instead of a list: start, declare, look, repair, judge. The floor for screens moved to `references/interface.md`, the inventory to `references/tools.md`. In a small blind trial it did as well as the long one for a tenth fewer tokens.
+- The README is a short story in pictures. The detail moved to `docs/TOUR.md`, the record of what was checked to `docs/VERIFIED.md`, the sources to `docs/SOURCES.md`. The demo folders have front pages of their own.
 - `palette()`: success, warning and danger now differ in lightness as well as hue, so they stay apart without colour vision. Their values change.
 - The advice to use one accent now applies to working interfaces only. A page, a poster or a pack may carry as much colour as it can hold.
 - The default line length is 30em (about 65 characters in most faces). `65ch` measured wider than it says.
 
 ### Fixed
 
+- `logo.js` read arc flags packed without spaces (`a.75.75 0 01.53 1.28`) as one number, so many optimised icons came out bent.
+- `sn format` did not know the sizes of banners, signs and plug-in store pictures; they are one search now, 375 formats in all.
 - `sn render --png` at widths under 500 px: the picture was cut off instead of being that wide.
 - `sn gate --blind`: a heavy page could be missing from the judges' pictures when several were photographed at once; it is now tried again alone.
 

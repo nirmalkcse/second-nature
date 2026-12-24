@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slack Water: a Kestle game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Six sailings on one falling tide. Keep a small ferry on the line, off the red.">
+<!--
+  Slack Water. A small game, and a worked example of a game interface: one file, nothing loaded.
+
+  What to take from it
+    the bar      gauge() below. A ship seen from ahead; the water against her side is how much is left under the keel.
+                 Red is the paint that only shows when the water has gone, on her and on the banks alike.
+    the frames   panel.png, cut in nine (see .slot, .plate). `sn game slice panel.png` prints the same numbers for Unity, Godot and Unreal.
+    the marker   yellow is the next sailing and nothing else is yellow.
+    the menus    one button has focus from the start, and arrows, a stick, a thumb or Tab all reach the same things.
+
+  Kestle is an invented ferry line. EDIT HERE covers the words and the numbers; look under RULES for how the sea behaves.
+  Address: hud.html#show=31 holds the picture 31 seconds in, sailed by the pilot, for taking stills.
+-->
+<style>
+  /* EDIT HERE: the four colours of the hull, the yellow, and the sizes. */
+  :root {
+    --sea: #b9e4d5; --white: #fff; --red: #943320; --navy: #082542; --next: #f6c919;
+    --face: "Barlow Condensed", Bahnschrift, "DIN Alternate", "Franklin Gothic Medium Cond", "Arial Narrow", sans-serif;
+    --t: clamp(18px, 2.6vh, 64px);          /* 28 px at 1080p, 21 on a handheld: over the floor for each */
+    --quay: 15vw; --in-x: max(5vw, env(safe-area-inset-left), env(safe-area-inset-right)); --in-y: 5vh; /* nothing that matters stands in the outer 5 per cent */
+    --slot: min(calc(var(--quay) - var(--in-x) - 1.4vw), 17vh); --frame: calc(var(--t) * .63);
+    --panel: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABM0lEQVR42u3dsQ3CMBBAUaBiERZhcBZhETqoKRAhCv5gvSd5AOfrqli6w/F0vjvdOexICRATICZATIDY8AC362X/y2f6ADwTILYowK+Ob2XL72ECYgLEBIgJEBMgJkBMgJgAMQFiiwIs/b1WX2aULb+HCYgJEBMgJkBMgJgAMQFiAsReBpjl1cGnRt/bBMQEiAkQEyAmQEyAmAAxAWICxASICRATICZATICYADEBYgLEBIgJEBMgJkBMgJgAMQFiAsQEiAkQEyAmQEyAmAAxAWICxASICRATICZATICYALGXAb61M6W+8Duj720CYgLEBIgJEBMgJkBMgJgAMTtkVrBDZiICxASICRATICZATICYADEBYnbIrGCHzEQEiA0P8K1XB//6asMExASICRATICZA7AE0ZXofMtSulwAAAABJRU5ErkJggg==);
+    --fall: 900ms cubic-bezier(.45, 0, .25, 1);
+  }
+  /* ════════════════════════════════════════════════════════════════════════════════════ */
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html, body { height: 100%; overflow: hidden; background: var(--sea); overscroll-behavior: none }
+  #game { position: fixed; inset: 0; overflow: hidden; color: var(--navy); font: 600 var(--t)/1.25 var(--face); font-stretch: 87%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none }
+  #sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+  button { font: inherit; font-stretch: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation }
+  /* Two tones, so that it shows on any ground. */
+  button:focus-visible { outline: calc(var(--t) * .16) solid var(--navy); outline-offset: calc(var(--t) * .16); box-shadow: 0 0 0 calc(var(--t) * .16) var(--white) }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  svg { display: block; overflow: visible }
+
+  .name { position: absolute; left: var(--in-x); top: var(--in-y); width: min(calc(var(--quay) - var(--in-x) - 1.4vw), 24vh) }
+  .under { position: absolute; left: var(--in-x); bottom: var(--in-y); line-height: 1 }
+  .under b, .landed b { display: block; font-size: 2em; font-weight: 700; font-stretch: 75%; line-height: .95; font-variant-numeric: tabular-nums }
+  .landed { position: absolute; right: var(--in-x); bottom: var(--in-y); width: var(--slot); line-height: 1 }
+
+  /* The frame: a freight container seen from its end. Corners never stretch; the bars between them do. */
+  .slot, .plate { border: var(--frame) solid; border-image: var(--panel) 28 / var(--frame) stretch; background: var(--white) padding-box }
+  .slot, .plate { background-clip: border-box }
+  .hold { position: absolute; right: var(--in-x); top: 50%; transform: translateY(-50%); display: grid; gap: calc(var(--t) * .5); list-style: none }
+  .slot { width: var(--slot); aspect-ratio: 1; display: grid; place-items: center }
+  .slot svg { width: 100%; height: 100%; fill: var(--navy) }
+  .slot .w { fill: var(--white) }
+  .slot.lost svg { display: none }
+
+  .pause { position: absolute; right: var(--in-x); top: var(--in-y); width: var(--slot); height: max(44px, calc(var(--t) * 2)); padding: 0 calc(var(--t) * .5); display: flex; align-items: center; justify-content: space-between; background: var(--navy); color: var(--white) }
+  .pause i { width: .62em; height: .78em; border: solid var(--white); border-width: 0 .2em }
+
+  .title { position: absolute; left: calc(var(--quay) + 3vw); right: calc(var(--quay) + 3vw); top: 0; bottom: 0; transition: none }
+  .title svg { position: absolute; left: 0; width: 100%; height: 34vh }
+  .title .dry { top: 5.5vh; fill: var(--navy) }
+  .title .wet { top: 52.5vh; left: 2.7vh; fill: var(--red) }
+  .next { position: absolute; left: 0; top: 0; height: calc(var(--t) * 2.4); padding: 0 calc(var(--t) * .45); display: flex; align-items: center; gap: calc(var(--t) * .5); background: var(--next); color: var(--navy) }
+  .next svg { height: calc(var(--t) * 1.25); width: auto; fill: currentColor }
+  .next .go { height: calc(var(--t) * 1.05) }
+  .rule { position: absolute; left: calc(var(--quay) + 3vw); right: calc(var(--quay) + 3vw); bottom: var(--in-y); display: flex; justify-content: space-between; gap: 1em; line-height: 1.1 }
+
+  .say { position: absolute; right: var(--in-x); top: calc(50% + var(--slot) * 1.5 + var(--t) * .9); width: var(--slot); line-height: 1.12; visibility: hidden }
+  .say.on { visibility: visible }
+
+  /* The two shutters: the green comes down, the red comes up, and they meet at a white line. */
+  .lid, .foot { position: absolute; left: 0; right: 0; overflow: hidden; visibility: hidden; transition: transform var(--fall), visibility 0s 900ms }
+  .lid { top: 0; height: var(--cut); background: var(--sea); transform: translateY(-100%) }
+  .foot { bottom: 0; height: calc(100% - var(--cut)); background: var(--red); color: var(--white); border-top: 2.2vh solid var(--white); transform: translateY(100%); padding: 0 var(--in-x) }
+  .shut .lid, .shut .foot, .half .foot { transform: none; visibility: visible; transition: transform var(--fall) }
+  #game { --cut: 47vh; --big: 56vh }
+  .lid svg, .foot > svg { position: absolute; left: var(--in-x); width: 84vw; height: var(--big) }
+  .lid svg { fill: var(--navy); bottom: calc(var(--big) * -.32) }
+  .foot > svg { fill: var(--sea); top: calc(var(--big) * -.68 - 2.2vh); margin-left: 4.4vh }
+  .head { font-size: 12vh; font-weight: 700; font-stretch: 75%; line-height: 1; white-space: nowrap }
+  .shut .head { position: absolute; left: var(--in-x); bottom: calc(var(--in-y) + var(--t) * 3.6) }
+  .row { position: absolute; left: var(--in-x); right: var(--in-x); bottom: var(--in-y); display: flex; align-items: center; justify-content: space-between; gap: 1em }
+  .foot .next { position: static }
+  .foot button:focus-visible { outline-color: var(--white); box-shadow: 0 0 0 calc(var(--t) * .16) var(--navy) }
+  .acts { display: flex; gap: calc(var(--t) * .8) }
+  .plain { height: calc(var(--t) * 2.6); padding: 0 calc(var(--t) * .8); background: var(--white); color: var(--navy) }
+  .plain + .plain { background: none; color: var(--white); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: .09em }
+  .half { --cut: 63vh !important }
+  .half .foot > svg { display: none }
+  .half .head { position: static; font-size: 9vh; padding-top: 2.4vh }
+
+  [data-state=title] :is(.under, .landed, .pause), :is([data-state=end], [data-state=held]) .pause { visibility: hidden }
+  #game:not([data-state=title]) .rule { display: none }
+  #game:not([data-state=title]) .title { visibility: hidden; transition: visibility 0s 900ms }
+  .title svg { transition: transform var(--fall) }
+  #game:not([data-state=title]) .dry { transform: translateY(-46vh) }
+  #game:not([data-state=title]) .wet { transform: translateY(54vh) }
+  #game:not([data-state=title]) #next { pointer-events: none }
+  #game:not([data-state=title]) #next .go { display: none }
+  [data-state=end] #next { visibility: hidden }
+
+  /* Held upright, the same strait is turned: she sails up and down, and the tide sets sideways. */
+  @media (max-aspect-ratio: 1/1) {
+    :root { --t: clamp(17px, 4.6vw, 40px); --in-x: 5vw; --in-y: max(3vw, env(safe-area-inset-top)); --slot: 19.5vw; --frame: calc(var(--t) * .63) }
+    .name { width: 29vw; top: calc(var(--in-y) + var(--t) * .5) }
+    .pause { width: auto; gap: .6em }
+    .hold { grid-auto-flow: column; top: auto; transform: none; gap: calc((64vw - var(--slot) * 3) / 2) }
+    .hold { bottom: max(3vw, env(safe-area-inset-bottom)) }
+    .under, .landed { bottom: calc(max(3vw, env(safe-area-inset-bottom)) + var(--slot) + var(--t) * .5); width: auto; line-height: 1.2 } .under { left: 31vw } .under b, .landed b { display: inline; font-size: 1em; font-weight: 700; }
+    .title { left: 5vw; right: 5vw; top: var(--head); bottom: var(--foot) }
+    .title svg { height: 29% } .title .dry { top: 4.5% } .title .wet { top: 36%; left: 5vw; width: 95% }
+    .rule { left: 31vw; right: 5vw; bottom: calc(max(3vw, env(safe-area-inset-bottom)) + var(--t) * .2); display: grid; gap: .5em; line-height: 1.2; text-wrap: balance }
+    [data-state=title] .hold { visibility: hidden }
+    .say { left: 38vw; right: 32vw; top: calc(var(--in-y) + var(--t) * .4); width: auto; line-height: 1.15 }
+    #game { --cut: 42vh; --big: 34vh }
+    .lid svg, .foot > svg { width: 84vw } .foot > svg { margin-left: 5vw }
+    .foot { border-top-width: 1.7vh } .foot > svg { top: calc(var(--big) * -.68 - 1.7vh) }
+    .head { font-size: 12.4vw; white-space: normal; text-wrap: balance }
+    .shut .head { bottom: auto; top: 15vh }
+    .row { flex-direction: column-reverse; align-items: flex-start; bottom: max(6vw, env(safe-area-inset-bottom)) }
+    .half { --cut: 62vh !important } .half .head { font-size: 11vw }
+  }
+  @media (min-aspect-ratio: 13/20) and (max-aspect-ratio: 1/1) { .title svg { height: 25% } .title .wet { top: 32% } }
+  /* A phone on its side: less height, so the title gives some up and the button says it with its sign. */
+  @media (max-height: 479px) and (min-aspect-ratio: 1/1) {
+    .title svg { height: 30vh } .next { height: calc(var(--t) * 2) } .next svg { height: var(--t) } .rule { bottom: 3vh; align-items: end; text-wrap: balance } .pause { font-size: 0; justify-content: center } .pause i { font-size: 18px }
+    .under b, .landed b { font-size: 1.5em } .say { display: none } .half { --cut: 48vh !important }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; transition-delay: 0s !important } }
+</style>
+</head>
+<body>
+<main id="game" data-state="title" data-by="keys">
+  <canvas id="sea" aria-hidden="true"></canvas>
+
+  <svg class="name" viewBox="0 -14 3445 1028" role="img" aria-label="Kestle"><path fill="#082542" d="M0 590L0 0L236 0L236 384L356 0L606 0L436 478L475 590ZM674 590L674 0L1130 0L1130 192L910 192L910 404L1094 404L1094 590L1094 590ZM1394.6 590L1325 548C1240 496 1200 420 1200 288L1200 258C1200 86 1295 -14 1472.5 -14C1650 -14 1745 86 1745 258L1745 335L1513 335L1513 258C1513 200 1501 172 1472.5 172C1444 172 1432 200 1432 258C1432 322 1456 352 1514 388L1620 452C1674.5 485.3 1710.5 528.5 1729.3 590ZM1944 590L1944 198L1797 198L1797 0L2327 0L2327 198L2180 198L2180 590ZM2399 590L2399 0L2635 0L2635 590ZM2903 590L2903 0L3359 0L3359 192L3139 192L3139 404L3323 404L3323 590L3323 590Z"/><path fill="#943320" d="M555 590L698 1000L442 1000L351 740L316 838L316 1000L80 1000L80 590ZM1174 590L990 590L990 808L1216 808L1216 1000L754 1000L754 590ZM1809.3 590C1819.8 624.4 1825 664.6 1825 712L1825 742C1825 914 1730 1014 1552.5 1014C1375 1014 1280 914 1280 742L1280 665L1512 665L1512 742C1512 800 1524 828 1552.5 828C1581 828 1593 800 1593 742C1593 678 1569 648 1511 612L1474.6 590ZM2260 590L2260 1000L2024 1000L2024 590ZM2715 590L2715 802L2925 802L2925 1000L2479 1000L2479 590ZM3403 590L3219 590L3219 808L3445 808L3445 1000L2983 1000L2983 590Z"/></svg>
+  <p class="under" id="under" role="meter" aria-label="Water under the keel, in metres" aria-valuemin="0" aria-valuemax="5.4" aria-valuenow="5.4"><b>5.4 m</b> under her</p>
+
+  <button class="pause" id="pause">Pause<i></i></button>
+  <ul class="hold" id="hold" aria-label="Aboard"></ul>
+  <p class="landed" id="landed"><b>0</b> landed</p>
+
+  <h1 class="title" data-stop="1"><span class="sr">Slack Water</span>
+    <svg class="dry" viewBox="0 0 2936 1000" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd" d="M545 335L313 335L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258C232 322 256 352 314 388L420 452C505 504 545 580 545 712L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 665L232 665L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742C313 678 289 648 231 612L125 548C40 496 0 420 0 288L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258ZM603 0L839 0L839 802L1049 802L1049 1000L603 1000ZM1273 0L1549 0L1731 1000L1491 1000L1468 836L1354 836L1331 1000L1091 1000ZM1411 318L1372 660L1450 660ZM2304 372L2072 372L2072 258C2072 200 2060 172 2031.5 172C2003 172 1991 200 1991 258L1991 742C1991 800 2003 828 2031.5 828C2060 828 2072 800 2072 742L2072 620L2304 620L2304 742C2304 914 2209 1014 2031.5 1014C1854 1014 1759 914 1759 742L1759 258C1759 86 1854 -14 2031.5 -14C2209 -14 2304 86 2304 258ZM2364 0L2600 0L2600 384L2720 0L2970 0L2800 478L2982 1000L2726 1000L2635 740L2600 838L2600 1000L2364 1000Z"/></svg>
+    <svg class="wet" viewBox="0 0 3166 1000" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd" d="M0 0L232 0L277 560L345 0L551 0L619 560L664 0L896 0L752 1000L528 1000L448 420L368 1000L144 1000ZM1048 0L1324 0L1506 1000L1266 1000L1243 836L1129 836L1106 1000L866 1000ZM1186 318L1147 660L1225 660ZM1482 0L2012 0L2012 198L1865 198L1865 1000L1629 1000L1629 198L1482 198ZM2064 0L2520 0L2520 192L2300 192L2300 404L2484 404L2484 590L2300 590L2300 808L2526 808L2526 1000L2064 1000ZM2594 0L2884 0C3056 0 3142 88 3142 256L3142 330C3142 432 3110 498 3042 532L3166 1000L2926 1000L2832 600L2830 600L2830 1000L2594 1000ZM2830 188L2856 188C2892 188 2908 208 2908 254L2908 346C2908 392 2892 412 2856 412L2830 412Z"/></svg>
+  </h1>
+  <button class="next" id="next" data-stop="2"></button>
+  <div class="rule" data-stop="3"><p id="rule"></p><p id="how"></p></div>
+  <p class="say" id="say" role="status"></p>
+
+  <div class="lid" id="lid" aria-hidden="true"></div>
+  <section class="foot" id="foot" aria-labelledby="head"></section>
+</main>
+
+<script>
+'use strict';
+/* EDIT HERE: the words. */
+const TEXT = {
+  sail: 'Sail', rule: 'Red is what the tide uncovers. Keep her off it.',
+  how: { keys: ['Hold ↑ or ↓ to turn her into the tide.', 'Hold ← or → to turn her into the tide.'], touch: ['Hold a finger where she should go.', 'Hold a finger where she should go.'], pad: ['The left stick turns her. A sails.', 'The left stick turns her. A sails.'] },
+  sails: (time, cargo) => `${time} sails: ${cargo}.`, overboard: (what) => `${what} overboard.`,
+  held: (time) => `Held at ${time}.`, on: 'Carry on', again: 'Start again', more: 'again', next: (time) => `Next is the ${time}. Aboard: `, empty: 'nothing',
+  aground: (bank) => `aground on ${bank}.`, slack: 'slack water. All home.', tally: (n, of, lost) => `${n} of ${of} landed${lost ? `, ${lost} swimming` : ''}`,
+};
+/* What she carries: how many of it are said, and how it is drawn on a 48 grid. w is white, over the navy. */
+const CARGO = {
+  post: { one: 'the post', d: 'M3 9H45V39H3ZM3 9.5L24 28L45 9.5V15.5L24 34L3 15.5Z' },
+  sheep: { one: 'a sheep', many: 'sheep', k: 'M16 32H21V43H16ZM32 32H37V43H32Z', d: 'M19 9A8 8 0 0 1 33 9A8 8 0 0 1 43 18A8 8 0 0 1 41 32A8 8 0 0 1 30 36H20A8 8 0 0 1 10 31A9 9 0 0 1 9 15A8 8 0 0 1 19 9Z', w: 'M6 17C10 14 17 15 18 20C19 27 15 31 11 31C7 31 3 21 6 17Z' },
+  piano: { one: 'the piano', many: 'pianos', d: 'M6 5H42V23H45V32H42V44H37V32H11V44H6V32H3V23H6Z', w: 'M7 25H41V30H7ZM11 10H37V13H11Z', k: 'M12 25H14V28H12ZM18 25H20V28H18ZM28 25H30V28H28ZM34 25H36V28H34Z' },
+  car: { one: 'a car', many: 'cars', d: 'M2 33V23L9 20L15 10H32L39 20L46 23V33H41A6 6 0 0 1 29 33H19A6 6 0 0 1 7 33ZM9 33A4 4 0 0 0 17 33A4 4 0 0 0 9 33ZM31 33A4 4 0 0 0 39 33A4 4 0 0 0 31 33Z', w: 'M17 14H22V20H13.5ZM25 14H30L34 20H25Z' },
+  milk: { one: 'the milk', d: 'M16 4H32V9H29V14C34 17 37 21 37 26V44H11V26C11 21 14 17 19 14V9H16Z', w: 'M11 28H37V32H11Z' },
+  fish: { one: 'the fish', d: 'M3 24C10 11 24 11 33 20L45 11V37L33 28C24 37 10 37 3 24Z', w: 'M10 21A2.4 2.4 0 0 0 14.8 21A2.4 2.4 0 0 0 10 21ZM21 15C24 21 24 27 21 33H18C21 27 21 21 18 15Z' },
+  tree: { one: 'a fir tree', d: 'M24 2L34 15H29L38 27H31L42 39H27V46H21V39H6L17 27H10L19 15H14Z' },
+};
+/* The timetable of one falling tide: when, from which berth (across the quay, 0 to 100), and what is aboard. */
+const SAILINGS = [
+  { time: '14:10', berth: 46, cargo: ['post', 'milk', 'post'] }, { time: '14:50', berth: 46, cargo: ['sheep', 'sheep', 'sheep'] },
+  { time: '15:30', berth: 40, cargo: ['fish', 'piano', 'post'] }, { time: '16:10', berth: 60, cargo: ['car', 'milk', 'tree'] },
+  { time: '16:50', berth: 38, cargo: ['fish', 'sheep', 'car'] }, { time: '17:30', berth: 58, cargo: ['post', 'piano', 'sheep'] }, { time: '18:10', berth: 50, cargo: [] },
+];
+const RULES = { ebb: 62, crossing: 11.5, load: 1.5, stream: 13.5, helm: 34, slope: 0.21, deep: 5.4, shallow: 3 }, BERTH = 19.5;
+const BANKS = [
+  { name: 'The Loaf', at: [0.35, 101], tail: [-0.42, 0.2, 0.62], high: 16, low: 49 }, { name: 'Tolmie Bank', at: [0.66, -8], tail: [0.36, 0.3, 0.66], high: 17, low: 49 },
+  { name: 'Little Skerra', at: [0.9, 104], tail: [0.4, 0.3, 0.6], high: 5, low: 25 }, { name: 'Old Kettle', at: [0.12, -4], tail: [-0.3, 0.4, 0.6], high: 4, low: 24 },
+];
+/* ════════════════════════════════════════════════════════════════════════════════════ */
+
+/* RULES: no screen, no clock, no keys. tests/game.test.mjs takes what is between these two marks and sails it. */
+/*<rules>*/
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+/* All lengths are in hundredths of the strait's breadth. `a` runs along the course from one quay to the other,
+   `c` runs across it, which is the way the tide sets. */
+const HULL = { long: 15, beam: 6.4 }, LOSE = 1.3, DROP = (t) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
+/** A bank is two circles and what lies between them. It grows as the water drops and keeps its shape. */
+function banks(g) {
+  const d = DROP(g.t / RULES.ebb);
+  return BANKS.map((b) => { const r = mix(b.high, b.low, d); return { ...b, x: b.at[0] * g.L, y: b.at[1], r, x2: b.at[0] * g.L + b.tail[0] * r, y2: b.at[1] + b.tail[1] * r, r2: r * b.tail[2] }; });
+}
+const off = (b, x, y) => { let d = 1e9; for (let i = 0; i <= 8; i++) { const t = i / 8; d = Math.min(d, Math.hypot(x - mix(b.x, b.x2, t), y - mix(b.y, b.y2, t)) - mix(b.r, b.r2, t)); } return d; };
+/** Metres of water under the keel, taken at bow, middle and stern. The bar shows this and nothing else. */
+function under(g, list = banks(g)) {
+  let d = 1e9;
+  for (const p of [-5.2, 0, 5.2]) for (const b of list) d = Math.min(d, off(b, g.a + Math.cos(g.h) * g.dir * p, g.c + Math.sin(g.h) * p) - HULL.beam / 2);
+  return Math.min(d * RULES.slope, mix(RULES.deep, RULES.shallow, DROP(g.t / RULES.ebb)));
+}
+/** How hard the tide sets, and which way: nothing at high and low water, most in between, and most in mid-strait. */
+const lee = (g, a) => 0.35 + 0.65 * Math.sin(Math.PI * clamp(a / g.L, 0, 1));
+const stream = (g, a = g.a) => RULES.stream * Math.sin(Math.PI * clamp(g.t / RULES.ebb, 0, 1)) * lee(g, a) * (1 + 0.22 * Math.sin(g.t * 0.9) * Math.sin(g.t * 0.37 + 1));
+/** The line: straight from berth to berth until a bank stands in the way, then around it. */
+function line(g, list = banks(g), n = 56) {
+  const [from, to] = g.dir > 0 ? [g.from, g.to] : [g.to, g.from], out = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * g.L, room = 9.5; let c = mix(from, to, i / n), up = -99, lo = 199;
+    for (const b of list) for (let k = 0; k <= 4; k++) { const t = k / 4, r = mix(b.r, b.r2, t) + room, x = mix(b.x, b.x2, t), y = mix(b.y, b.y2, t); if (Math.abs(a - x) >= r) continue; const e = Math.sqrt(r * r - (a - x) ** 2); if (b.at[1] < 50) up = Math.max(up, y + e); else lo = Math.min(lo, y - e); }
+    out.push(up > lo ? (up + lo) / 2 : clamp(c, up, lo));
+  }
+  for (let k = 0; k < 7; k++) { let was = out[0]; for (let i = 1; i < n; i++) { const now = out[i]; out[i] = (was + now * 2 + out[i + 1]) / 4; was = now; } }
+  return out;
+}
+const lineAt = (g, pts, a) => { const i = clamp((a / g.L) * (pts.length - 1), 0, pts.length - 1.001), k = Math.floor(i); return mix(pts[k], pts[k + 1], i - k); };
+
+function begin(L, at = 30) { const g = { L, t: 0, n: 0, landed: 0, lost: 0, over: null, v: 0, h: 0, push: 0, grace: 0, wait: 0, moving: false }; moor(g, 0); g.a = at; return g; }
+/** She lies at the berth of sailing n, with its cargo aboard. */
+function moor(g, n) {
+  g.n = n; g.dir = n % 2 ? -1 : 1; g.from = SAILINGS[n].berth; g.to = (SAILINGS[n + 1] || { berth: 50 }).berth;
+  g.a = g.dir > 0 ? BERTH : g.L - BERTH; g.c = g.from; g.h = 0; g.v = 0; g.push = 0; g.cargo = [...SAILINGS[n].cargo]; g.wait = RULES.load;
+}
+/** One step of `dt` seconds. `helm` is -1 to 1 across the strait. Returns what happened, in words. */
+function step(g, helm, dt) {
+  if (g.over) return []; const said = [];
+  if (g.wait > 0) { g.wait -= dt; if (g.wait <= 0) { g.wait = 0; said.push('sails'); } return said; }
+  g.t += dt; const left = g.dir > 0 ? g.L - BERTH - g.a : g.a - BERTH, full = g.L / RULES.crossing;
+  g.v += (full * (g.grace > 0.5 ? 0.35 : clamp(left / 16, 0.3, 1)) - g.v) * (1 - Math.exp(-2.4 * dt));
+  g.h += (clamp(helm, -1, 1) * 0.66 - g.h) * (1 - Math.exp(-6.5 * dt));
+  g.push *= Math.exp(-4 * dt); g.grace = Math.max(0, g.grace - dt);
+  const near = clamp(1 - left / 13, 0, 1); // the lee of the quay: no stream there, and lines ashore
+  g.c = clamp(g.c + (Math.sin(g.h) * RULES.helm + stream(g) * (1 - near) + g.push + (g.to - g.c) * near * 2.2) * dt, 4, 96);
+  g.a += g.v * g.dir * Math.cos(g.h * 0.6) * dt; if ((g.dir > 0 ? g.L - BERTH - g.a : g.a - BERTH) < 0) g.a = g.dir > 0 ? g.L - BERTH : BERTH;
+  const list = banks(g); g.under = under(g, list);
+  if (g.under <= 0) {
+    const b = list.reduce((p, q) => (off(p, g.a, g.c) < off(q, g.a, g.c) ? p : q)); g.c += b.at[1] < 50 ? 0.9 : -0.9; g.push = b.at[1] < 50 ? 22 : -22; g.bank = b.name;
+    if (!g.grace) { g.grace = LOSE; if (g.cargo.length) { g.lost++; said.push('overboard', g.cargo.pop()); } else { g.over = 'aground'; said.push('aground'); } }
+  }
+  if (left <= 0.01 && Math.abs(g.c - g.to) < 5) {
+    g.landed += g.cargo.length; said.push('lands');
+    if (g.n + 1 >= SAILINGS.length - 1) { g.over = 'slack'; said.push('slack'); } else moor(g, g.n + 1);
+  }
+  return said;
+}
+/** A plain helmsman who keeps to the line. The tests sail with him, and so do the pictures. */
+function pilot(g, pts = line(g)) { const a = g.a + g.dir * 9, want = lineAt(g, pts, clamp(a, 0, g.L)); return clamp((want - g.c) * 0.16 - stream(g) / (RULES.helm * 0.61), -1, 1); }
+/*</rules>*/
+
+/* LOOK */
+const $ = (id) => document.getElementById(id), game = $('game'), canvas = $('sea'), pen = canvas.getContext('2d', { alpha: false });
+const still = matchMedia('(prefers-reduced-motion: reduce)'), C = { sea: '#b9e4d5', white: '#fff', red: '#943320', navy: '#082542', next: '#f6c919' };
+/* Hull figures: 1000 high, [width, outline]. */
+const FIGURE = {0:[545,'M272.5 -14C95 -14 0 86 0 258L0 742C0 914 95 1014 272.5 1014C450 1014 545 914 545 742L545 258C545 86 450 -14 272.5 -14ZM272.5 172C301 172 313 200 313 258L313 742C313 800 301 828 272.5 828C244 828 232 800 232 742L232 258C232 200 244 172 272.5 172Z'],1:[336,'M100 1000L100 322L0 322L0 176C76 170 122 120 138 0L336 0L336 1000Z'],2:[545,'M0 345L232 345L232 258C232 200 244 172 272.5 172C301 172 313 200 313 258C313 326 296 376 252 452L0 884L0 1000L545 1000L545 808L276 808L432 540C510 408 545 344 545 258C545 86 450 -14 272.5 -14C95 -14 0 86 0 258Z'],3:[545,'M0 325L232 325L232 258C232 200 244 172 272.5 172C301 172 313 200 313 258L313 322C313 382 296 404 240 404L176 404L176 588L240 588C298 588 313 612 313 672L313 742C313 800 301 828 272.5 828C244 828 232 800 232 742L232 672L0 672L0 742C0 914 95 1014 272.5 1014C450 1014 545 914 545 742L545 660C545 570 512 516 440 494C512 468 545 412 545 325L545 258C545 86 450 -14 272.5 -14C95 -14 0 86 0 258Z'],4:[606,'M286 0L530 0L530 616L606 616L606 802L530 802L530 1000L304 1000L304 802L0 802L0 616ZM304 300L184 616L304 616Z'],5:[545,'M34 0L511 0L511 190L238 190L232 366C256 338 292 322 338 322C470 322 545 418 545 578L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 672L232 672L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 590C313 532 301 504 272.5 504C246 504 234 522 230 558L14 558Z'],6:[545,'M545 335L313 335L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258L232 432C256 402 292 386 338 386C470 386 545 480 545 640L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258ZM272.5 560C244 560 232 588 232 646L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 646C313 588 301 560 272.5 560Z'],7:[500,'M0 0L500 0L500 178L300 1000L56 1000L262 194L0 194Z'],8:[545,'M272.5 -14C95 -14 0 80 0 240L0 306C0 398 34 456 104 488C34 520 0 582 0 678L0 756C0 920 95 1014 272.5 1014C450 1014 545 920 545 756L545 678C545 582 511 520 441 488C511 456 545 398 545 306L545 240C545 80 450 -14 272.5 -14ZM272.5 164C301 164 313 188 313 240L313 330C313 382 301 406 272.5 406C244 406 232 382 232 330L232 240C232 188 244 164 272.5 164ZM272.5 572C301 572 313 598 313 654L313 752C313 806 301 832 272.5 832C244 832 232 806 232 752L232 654C232 598 244 572 272.5 572Z'],9:[545,'M0 665L232 665L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 568C289 598 253 614 207 614C75 614 0 520 0 360L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742ZM272.5 440C301 440 313 412 313 354L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258L232 354C232 412 244 440 272.5 440Z'],':':[236,'M0 236L236 236L236 442L0 442ZM0 628L236 628L236 834L0 834Z']};
+const figures = (text) => { let x = 0, d = ''; for (const c of text) { const [w, p] = FIGURE[c]; d += p.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${Math.round((+a + x) * 10) / 10} ${b}`); x += w + 62; } return { w: x - 62, d }; };
+const numerals = (text, fit = '') => { const f = figures(text); return `<svg viewBox="0 -14 ${f.w} 1028" ${fit} aria-hidden="true"><path fill-rule="evenodd" d="${f.d}"/></svg>`; };
+const MARK = Object.fromEntries('123456'.split('').map((n) => [n, new Path2D(FIGURE[n][1])]));
+
+let g = null, W = 0, H = 0, k = 1, up = false, q = 0, inx = 0, foot = 0, u = 1, wake = [], adrift = [], drift = 0, swing = 0, rise = 1, shown = 5.4, clockAt = 0;
+function measure() {
+  W = innerWidth; H = innerHeight; k = Math.min(2, devicePixelRatio || 1); up = W < H; canvas.width = Math.round(W * k); canvas.height = Math.round(H * k);
+  const t = parseFloat(getComputedStyle(game).fontSize);
+  if (up) { q = Math.round(Math.max(H * 0.11, t * 4.2)); foot = Math.round(Math.max(H * 0.2, W * 0.235 + t * 3.2)); u = W / 100; } else { q = foot = Math.round(H < 480 ? W * 0.2 : Math.min(W * 0.15, H * 0.27)); u = H / 100; }
+  for (const [name, v] of [['--quay', up ? 0 : q], ['--head', q], ['--foot', foot]]) document.documentElement.style.setProperty(name, `${v}px`); inx = document.querySelector('.name').getBoundingClientRect().left;
+  const L = up ? (H - q - foot) / u : (W - q - foot) / u;
+  if (!g) { g = begin(L, up ? 22 : 30); g.under = RULES.deep; } else { g.a *= L / g.L; for (const w of wake) w[0] *= L / g.L; g.L = L; }
+}
+const place = (a, c) => (up ? [c * u, H - foot - a * u] : [q + a * u, c * u]);
+/** World units, with `a` along the course whichever way the screen is held. */
+const world = () => (up ? pen.setTransform(0, -u * k, u * k, 0, 0, (H - foot) * k) : pen.setTransform(u * k, 0, 0, u * k, q * k, 0)), flat = () => pen.setTransform(k, 0, 0, k, 0, 0);
+const box = (x, y, w, h) => pen.fillRect(x, y, w, h);
+function bank(b, more) {
+  const r = b.r + more, r2 = b.r2 + more, x = b.x2 - b.x, y = b.y2 - b.y, far = Math.hypot(x, y), turn = Math.atan2(y, x), half = Math.acos(Math.min(1, (r - r2) / far));
+  pen.moveTo(b.x + r * Math.cos(turn + half), b.y + r * Math.sin(turn + half)); pen.arc(b.x, b.y, r, turn + half, turn - half); pen.arc(b.x2, b.y2, r2, turn - half, turn + half); pen.closePath();
+}
+function ferry() {
+  pen.save(); pen.translate(g.a, g.c); pen.rotate(g.dir > 0 ? g.h + swing : Math.PI - g.h + swing);
+  pen.fillStyle = C.navy; pen.beginPath(); pen.moveTo(-8, -2.5); pen.quadraticCurveTo(-7.8, -3.3, -6.8, -3.3); pen.lineTo(0.5, -3.3); pen.bezierCurveTo(4.6, -3.3, 7.4, -1.7, 9.2, 0); pen.bezierCurveTo(7.4, 1.7, 4.6, 3.3, 0.5, 3.3); pen.lineTo(-6.8, 3.3); pen.quadraticCurveTo(-7.8, 3.3, -8, 2.5); pen.closePath(); pen.fill();
+  pen.fillStyle = C.white; for (let i = 0; i < g.cargo.length; i++) box(2.7 - i * 2.8, -1.05, 2.1, 2.1);
+  box(-6.6, -2.3, 1.7, 4.6); pen.restore();
+}
+/** The bar. Her side is drawn once dry and once under water; the level only decides where one stops and the other starts. */
+function gauge(x, keel, m, half, level) {
+  const y = (v) => keel - v * m, line = y(level), side = () => { pen.beginPath(); pen.moveTo(x - half * 0.1, keel); pen.bezierCurveTo(x - half * 0.5, y(0.7), x - half * 0.92, y(2.2), x - half * 0.97, y(5)); pen.lineTo(x - half, y(6.8)); pen.lineTo(x + half, y(6.8)); pen.lineTo(x + half * 0.97, y(5)); pen.bezierCurveTo(x + half * 0.92, y(2.2), x + half * 0.5, y(0.7), x + half * 0.1, keel); pen.closePath(); };
+  const marks = (ink) => { pen.fillStyle = ink; if (m > 24) for (let n = 1; n <= 6; n++) { pen.save(); pen.translate(x, y(n)); const s = (m * 0.46) / 1000; pen.scale(s, s); pen.translate(-FIGURE[n][0] / 2, -500); pen.fill(MARK[n], 'evenodd'); pen.restore(); } };
+  pen.save(); pen.beginPath(); pen.rect(0, line, W, H); pen.clip(); pen.translate(half * 0.16, 0); side(); pen.fillStyle = C.white; pen.fill(); marks(C.sea); pen.restore();
+  pen.save(); pen.beginPath(); pen.rect(0, 0, W, line); pen.clip(); side(); pen.clip(); pen.fillStyle = C.navy; box(x - half, y(6.8), half * 2, m * 7); pen.fillStyle = C.red; box(x - half, y(3.35), half * 2, m * 4); pen.fillStyle = C.white; box(x - half, y(3.65), half * 2, m * 0.3); marks(C.white); pen.restore();
+  pen.fillStyle = C.navy; box(x - half * 0.72, y(8), half * 1.44, m * 1.05); box(x - half * 0.1, y(9), half * 0.2, m * 1.2); pen.fillStyle = C.white; for (const i of [-1, 0, 1]) box(x + half * (i * 0.42 - 0.15), y(7.72), half * 0.3, m * 0.36);
+}
+function draw() {
+  flat(); pen.fillStyle = C.sea; box(0, 0, W, H); world();
+  const list = banks(g), pts = line(g, list), ends = [BERTH - 8, g.L - BERTH + 8];
+  // The tide, in rows as a printer would set them: a dot when the water stands, a sliver when it runs, as long as the stream is strong.
+  if (rise > 0) { const gap = 12, cols = Math.round(g.L / 9), rows = 10; pen.fillStyle = C.white; pen.beginPath(); for (let i = 0; i < cols; i++) { const a = (i + 0.5) * (g.L / cols), long = 0.45 + (Math.abs(stream(g, a)) / RULES.stream) * 3.4, r = 0.45 * rise, far = drift * lee(g, a) + (i % 2) * gap * 0.5; for (let j = 0; j < rows; j++) { const c = ((((j * gap + far) % (rows * gap)) + rows * gap) % (rows * gap)) - gap / 2; pen.moveTo(a, c - long * rise); pen.quadraticCurveTo(a + r * 2, c, a, c + long * rise); pen.quadraticCurveTo(a - r * 2, c, a, c - long * rise); } } pen.fill(); }
+  pen.beginPath(); pen.lineWidth = 1.4; pen.strokeStyle = C.white; const n = pts.length - 1; for (let i = 0; i <= n; i++) { const a = (i / n) * g.L; if (a < ends[0] || a > ends[1]) continue; pen.lineTo(a, pts[i]); } pen.stroke();
+  if (rise > 0) { const by = (b) => ({ ...b, y: b.y + (b.at[1] < 50 ? -1 : 1) * (1 - rise) * 60, y2: b.y2 + (b.at[1] < 50 ? -1 : 1) * (1 - rise) * 60 }); for (const [more, ink] of [[1.5, C.white], [0, C.red]]) { pen.fillStyle = ink; pen.beginPath(); for (const b of list) bank(by(b), more); pen.fill('nonzero'); } }
+  if (wake.length > 2) { pen.fillStyle = C.white; pen.beginPath(); const m = wake.length - 1, path = wake.map((_, i) => { const n = Math.min(4, i, m - i), near = wake.slice(i - n, i + n + 1); return [0, 1].map((k) => near.reduce((t, p) => t + p[k], 0) / near.length); }), at = (i, s) => { const p = path[i], o = path[Math.max(0, i - 3)], r = path[Math.min(m, i + 3)], dx = r[0] - o[0], dy = r[1] - o[1], d = Math.hypot(dx, dy) || 1, w = (i / m) * 2.1 * s; return [p[0] - (dy / d) * w, p[1] + (dx / d) * w]; }; for (let i = 0; i <= m; i++) pen.lineTo(...at(i, 1)); for (let i = m; i >= 0; i--) pen.lineTo(...at(i, -1)); pen.fill(); }
+  ferry(); flat();
+  if (rise === 1) { pen.fillStyle = C.white; pen.textAlign = 'center'; pen.textBaseline = 'middle'; const size = Math.max(parseFloat(getComputedStyle(game).fontSize), u * 2.6); pen.font = `600 ${size}px ${getComputedStyle(game).fontFamily}`; for (const b of list) { const top = b.at[1] < 50, edge = top ? b.y + b.r : b.y - b.r, seen = top ? edge : 100 - edge; if (seen < 15) continue; const [x, y] = place(b.x, top ? edge * 0.46 : 100 - seen * 0.46), wide = pen.measureText(b.name).width; if (up ? seen * u * 0.8 > wide : b.r * u * 1.5 > wide) pen.fillText(b.name, x, y); } }
+  for (const f of adrift) { const [x, y] = place(f.a, f.c), s = (u * 6) / 48; pen.save(); pen.translate(x, y); pen.fillStyle = C.white; pen.beginPath(); pen.arc(0, 0, u * 4.6, 0, 7); pen.fill(); pen.scale(s, s); pen.translate(-24, -24); const c = CARGO[f.what]; pen.fillStyle = C.navy; pen.fill(new Path2D(c.d), 'evenodd'); if (c.w) { pen.fillStyle = C.white; pen.fill(new Path2D(c.w)); } pen.restore(); }
+  // The quays, and the ship's side against the first of them.
+  pen.fillStyle = C.white; if (up) { box(0, 0, W, q); box(0, H - foot, W, foot); } else { box(0, 0, q, H); box(W - q, 0, q, H); }
+  pen.fillStyle = C.navy; const pile = u * 1.1, every = u * 5; for (let i = 0; i < (up ? W : H); i += every) if (up) { box(i, q - pile, every * 0.6, pile); box(i, H - foot, every * 0.6, pile); } else { box(q - pile, i, pile, every * 0.6); box(W - q, i, pile, every * 0.6); }
+  const t = parseFloat(getComputedStyle(game).fontSize);
+  if (up) { const m = (foot - t * 1.4) / 9, keel = H - t * 0.5, line = keel - shown * m; pen.fillStyle = C.sea; box(0, line, W, H - line); gauge(inx + W * 0.115, keel, m, W * 0.105, shown); } else { const m = (H * 0.64) / 9, keel = H * 0.95 - t * 3.6, line = keel - shown * m, w = (q - inx - W * 0.014) * 0.44; pen.fillStyle = C.sea; box(0, line, q - pile, H - line); gauge(inx + w, keel, m, w, shown); }
+}
+
+/* SAY */
+const list = (cargo) => { const n = {}; for (const c of cargo) n[c] = (n[c] || 0) + 1; const words = Object.entries(n).map(([c, m]) => (m === 1 || !CARGO[c].many ? CARGO[c].one : `${['', '', 'two', 'three'][m]} ${CARGO[c].many}`)); return words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0] || TEXT.empty; };
+const upper = (s) => s[0].toUpperCase() + s.slice(1), minutes = (t) => t.slice(0, 2) * 60 + +t.slice(3), clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
+const now = () => clock(minutes(SAILINGS[g.n].time) + Math.min(39, clockAt * 2.6)), slots = $('hold'); let quiet = 0;
+function say(text) { const s = $('say'); s.textContent = text; s.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(() => s.classList.remove('on'), 2200); }
+function hold() { const was = SAILINGS[g.n].cargo; slots.innerHTML = [0, 1, 2].map((i) => { const c = CARGO[was[i]], gone = i >= g.cargo.length; return `<li class="slot${gone ? ' lost' : ''}">${c ? `<span class="sr">${gone ? 'empty' : c.one}</span><svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="${c.d}"/>${c.w ? `<path class="w" fill-rule="evenodd" d="${c.w}"/>` : ''}${c.k ? `<path d="${c.k}"/>` : ''}</svg>` : ''}</li>`; }).join(''); $('landed').innerHTML = `<b>${g.landed}</b> landed`; }
+/** The yellow marker stands at the berth of the next sailing. Before the first one it is the way in. */
+function marker() {
+  const el = $('next'), first = game.dataset.state === 'title', s = SAILINGS[first ? 0 : g.n + 1]; el.innerHTML = `${numerals(s.time)}${first ? '<svg class="go" viewBox="0 0 8 10" aria-hidden="true"><path d="M0 0L8 5L0 10Z"/></svg>' : ''}`; el.setAttribute('aria-label', first ? `${TEXT.sail} the ${s.time}` : `Next sailing: ${s.time}`); el.tabIndex = first ? 0 : -1;
+  const w = el.offsetWidth, h = el.offsetHeight, far = (first ? 0 : g.dir > 0) ? g.L : 0, [x, y] = place(far, first ? g.c : g.to);
+  if (up) { el.style.left = `${x - w / 2}px`; el.style.top = `${far ? y : y - h}px`; } else { el.style.left = `${far ? x - w : x}px`; el.style.top = `${y - h / 2}px`; }
+}
+const meter = () => { const v = Math.max(0, shown).toFixed(1); if ($('under').dataset.v !== v) { $('under').dataset.v = v; $('under').setAttribute('aria-valuenow', v); $('under').firstChild.textContent = `${v} m`; } };
+function words() { $('rule').textContent = TEXT.rule; $('how').textContent = TEXT.how[game.dataset.by][up ? 1 : 0]; }
+
+/* PLAY */
+let last = 0, frame = 0, helm = 0, pace = 1, bumped = 0; const keys = new Set(), touch = { on: false, at: 0 };
+const state = (s) => { game.dataset.state = s; };
+function tick(t) {
+  frame = 0; if (game.dataset.state !== 'sail') return; const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; pad();
+  helm = keys.has('up') - keys.has('down') ? (keys.has('down') - keys.has('up')) : touch.on ? clamp((touch.at / u - g.c) / 9, -1, 1) : stick;
+  pace = Math.min(1, pace + dt * 1.4); rise = still.matches ? 1 : Math.min(1, rise + dt * 1.25);
+  for (let left = dt * pace; left > 0; left -= 1 / 120) { const d = Math.min(left, 1 / 120), n = g.n; for (const e of [step(g, helm, d)]) if (e.length) heard(e, n); if (!g.wait) clockAt += d; if (g.over) break; }
+  swing *= Math.exp(-3.4 * dt); trail(dt * pace); shown += ((g.wait ? RULES.deep - (RULES.deep - RULES.shallow) * DROP(g.t / RULES.ebb) : g.under) - shown) * (1 - Math.exp(-(g.under < shown ? 14 : 5) * dt)); shown = Math.max(0, shown); meter(); draw(); if (game.dataset.state === 'sail') frame = requestAnimationFrame(tick);
+}
+function trail(dt) { drift += stream(g, g.L / 2) * dt; for (const f of adrift) { f.a += f.va * dt; f.c += (f.vc + stream(g) * 0.5) * dt; f.va *= 1 - dt; f.vc *= 1 - dt; f.left -= dt; } adrift = adrift.filter((f) => f.left > 0); if (g.wait) { if (wake.length) wake.shift(); return; } const { a, c } = g, w = wake.at(-1); if (!w || Math.hypot(a - w[0], c - w[1]) > 0.8) wake.push([a, c]); if (wake.length > 34) wake.shift(); }
+function heard(e, n) {
+  if (e.includes('sails')) { clockAt = 0; wake = []; say(TEXT.sails(SAILINGS[g.n].time, list(g.cargo).replace(/\b(the|a) /g, ''))); }
+  if (e.includes('overboard')) { const what = e[e.indexOf('overboard') + 1], side = g.push > 0 ? -1 : 1; adrift.push({ what, a: g.a - g.dir * 10, c: g.c - side * 4, va: -g.dir * 5, vc: -side * 7, left: 4 }); hold(); say(TEXT.overboard(upper(CARGO[what].one))); rumble(0.7, 160); }
+  if (e.includes('lands')) { if (!g.over) { marker(); swing = still.matches ? 0 : Math.PI * (g.to < 50 ? 1 : -1); } clockAt = 0; hold(); rumble(0.2, 60); }
+  if (g.over) end(n);
+}
+function run() { last = performance.now(); if (!frame) frame = requestAnimationFrame(tick); }
+function sail() {
+  const size = g.L; g = begin(size, up ? 22 : 30); g.under = shown = RULES.deep; wake = []; adrift = []; drift = 0; clockAt = 0; pace = 1; rise = still.matches ? 1 : 0; g.wait = 0.9; keys.clear(); touch.on = false;
+  game.classList.remove('shut', 'half'); state('sail'); marker(); hold(); meter(); document.activeElement?.blur(); run();
+}
+function shut(kind, html, focus) { $('foot').innerHTML = html; $('foot').offsetWidth; game.classList.add(kind); setTimeout(() => $(focus)?.focus({ preventScroll: true, focusVisible: true }), still.matches ? 0 : 420); }
+function pause() {
+  if (game.dataset.state !== 'sail') return; state('held'); cancelAnimationFrame(frame); frame = 0; keys.clear(); touch.on = false; $('say').classList.remove('on');
+  shut('half', `<h2 class="head" id="head">${TEXT.held(now())}</h2><p>${TEXT.next(SAILINGS[g.n + 1].time)}${list(g.cargo)}.</p><div class="row"><div class="acts"><button class="plain" id="on">${TEXT.on}</button><button class="plain" id="again">${TEXT.again}</button></div></div>`, 'on');
+  $('on').onclick = resume; $('again').onclick = sail;
+}
+function resume() { if (game.dataset.state !== 'held') return; game.classList.remove('half'); state('sail'); pace = 0; document.activeElement?.blur(); run(); }
+function end(n) {
+  const slack = g.over === 'slack', time = slack ? SAILINGS.at(-1).time : now(), of = SAILINGS.slice(0, slack ? 6 : n + 1).reduce((s, v) => s + v.cargo.length, 0); if (!slack) rumble(1, 320);
+  setTimeout(() => {
+    state('end'); $('lid').innerHTML = numerals(time, 'preserveAspectRatio="none"');
+    shut('shut', `${numerals(time, 'preserveAspectRatio="none"')}<h2 class="head" id="head"><span class="sr">${time}, </span>${slack ? TEXT.slack : TEXT.aground(g.bank.replace(/^The/, 'the'))}</h2><div class="row"><button class="next" id="more" aria-label="${TEXT.again}: ${SAILINGS[0].time}">${numerals(SAILINGS[0].time)}${TEXT.more}</button><p>${TEXT.tally(g.landed, of, g.lost)}</p></div>`, 'more');
+    $('more').onclick = sail;
+  }, slack ? 500 : 900);
+}
+
+/* HANDS: keys, a thumb or a mouse, a gamepad. The words follow whichever was used last. */
+const by = (what) => { if (game.dataset.by !== what) { game.dataset.by = what; words(); } };
+const KEY = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
+const turn = (d) => (d === 'left' ? 'up' : d === 'right' ? 'down' : up ? null : d); // left and up are the same way across the strait
+const other = () => { const all = [...document.querySelectorAll('.half .foot button')]; if (all.length) all[(all.indexOf(document.activeElement) + 1) % all.length].focus({ focusVisible: true }); };
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const s = game.dataset.state, d = KEY[e.key]; if (d || e.key === 'Enter') by('keys');
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { e.preventDefault(); if (s === 'sail') pause(); else resume(); } else if (d) { e.preventDefault(); if (s === 'title') sail(); else if (s === 'held' && !e.repeat) other(); if (turn(d) && game.dataset.state === 'sail') keys.add(turn(d)); } else if (s === 'title' && (e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) { e.preventDefault(); sail(); }
+});
+addEventListener('keyup', (e) => { const d = turn(KEY[e.key]); if (d) keys.delete(d); });
+game.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; if (e.pointerType !== 'mouse') by('touch'); if (game.dataset.state === 'title') return sail(); touch.on = true; touch.at = up ? e.clientX : e.clientY; });
+addEventListener('pointermove', (e) => { touch.at = up ? e.clientX : e.clientY; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { touch.on = false; });
+let stick = 0, watch = 0; const was = {};
+function pad() {
+  const p = [...(navigator.getGamepads?.() || [])].find(Boolean); stick = 0; if (!p) return; const on = (i) => !!p.buttons[i]?.pressed, hit = (i) => { const now = on(i), first = now && !was[i]; was[i] = now; return first; };
+  const v = p.axes[up ? 0 : 1] || 0; stick = Math.abs(v) > 0.18 ? v : up ? on(15) - on(14) : on(13) - on(12); const a = hit(0), menu = hit(9), across = hit(14) + hit(15) + hit(12) + hit(13), s = game.dataset.state; if (stick || a || menu) by('pad');
+  if (s === 'title') { if (a) sail(); } else if (s === 'sail') { if (menu) pause(); } else { if (across) other(); if (a) document.activeElement?.click?.(); else if (menu) resume(); }
+}
+const rumble = (strong, duration) => { if (still.matches || game.dataset.by !== 'pad') return; const p = [...(navigator.getGamepads?.() || [])].find(Boolean); p?.vibrationActuator?.playEffect?.('dual-rumble', { duration, strongMagnitude: strong, weakMagnitude: strong / 2 }).catch(() => {}); };
+addEventListener('gamepadconnected', () => { by('pad'); clearInterval(watch); watch = setInterval(() => { if (!document.hidden && game.dataset.state !== 'sail') pad(); }, 60); });
+addEventListener('gamepaddisconnected', () => clearInterval(watch));
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('blur', () => { keys.clear(); touch.on = false; });
+$('next').onclick = () => { if (game.dataset.state === 'title') sail(); }; $('pause').onclick = pause;
+addEventListener('resize', () => { measure(); words(); marker(); draw(); });
+
+if (matchMedia('(pointer: coarse)').matches) game.dataset.by = 'touch';
+measure(); rise = 0; words(); hold(); marker(); draw();
+/** Hold a picture some seconds in, sailed by the pilot: #show=31. */
+function picture() {
+  const till = Number((/show=([\d.]+)/.exec(location.hash) || [])[1]); if (!till) return;
+  g = begin(g.L, up ? 22 : 30); wake = []; adrift = []; drift = clockAt = swing = 0; rise = 1; game.classList.remove('shut', 'half'); state('sail');
+  for (let s = 0; s < till && !g.over; s += 1 / 60) { const n = g.n; step(g, pilot(g), 1 / 60); if (g.n !== n) { wake = []; clockAt = 0; } if (!g.wait) clockAt += 1 / 60; trail(1 / 60); }
+  shown = Math.max(0, g.under); marker(); hold(); meter(); draw();
+}
+addEventListener('hashchange', picture); picture();
+</script>
+</body>
+</html>

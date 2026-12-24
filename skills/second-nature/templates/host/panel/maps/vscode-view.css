@@ -1,0 +1,30 @@
+/* VS Code: every theme colour is a variable, and the person may have made the theme, so any one of them can be missing.
+   --vscode-contrastBorder exists only in high contrast, where it must be drawn round everything. */
+body { color-scheme: light; }
+body.vscode-dark, body.vscode-high-contrast { color-scheme: dark; }
+body.vscode-high-contrast-light { color-scheme: light; }
+:root {
+  --h-ground: var(--vscode-sideBar-background, Canvas);
+  --h-ink: var(--vscode-foreground, CanvasText);
+  --h-soft: var(--vscode-descriptionForeground, CanvasText);
+  --h-raise: var(--vscode-dropdown-background, Field);
+  --h-raise-ink: var(--vscode-dropdown-foreground, FieldText);
+  --h-line: var(--vscode-contrastBorder, var(--vscode-panel-border, #8883));
+  --h-edge: var(--vscode-dropdown-border, var(--vscode-contrastBorder, #888));
+  --h-hover: var(--vscode-list-hoverBackground, transparent);
+  --h-accent: var(--vscode-button-background, ButtonFace);
+  --h-accent-hover: var(--vscode-button-hoverBackground, ButtonFace);
+  --h-on-accent: var(--vscode-button-foreground, ButtonText);
+  --h-accent-edge: var(--vscode-button-border, transparent);
+  --h-focus: var(--vscode-focusBorder, Highlight);
+  --h-warn: var(--vscode-list-warningForeground, var(--vscode-foreground, CanvasText));
+  --h-bad: var(--vscode-errorForeground, CanvasText);
+  --h-font: var(--vscode-font-family, system-ui, sans-serif);
+  --h-size: var(--vscode-font-size, 13px);
+  --h-small: max(11px, calc(var(--vscode-font-size, 13px) * 0.92));
+  --h-strong: 400;
+  --h-control: 28px;
+  --h-radius: 2px;
+  --h-pad: 16px;
+}
+@media (max-width: 240px) { :root { --h-pad: 12px; } }

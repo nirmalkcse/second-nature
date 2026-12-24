@@ -1,0 +1,167 @@
+#!/usr/bin/env node
+/**
+ * second-nature · start.mjs
+ *
+ * Where to begin. Give it the request in the words it came in; it says what kind of work this is, how far it may go,
+ * the exact size, what this project has already decided, and the one card to work from. About 700 tokens instead of a
+ * reading list, so that the effort goes into the design.
+ *
+ *   node start.mjs "a flex banner, 10 by 4 feet, for a school science fair"
+ *   node start.mjs "make the checkout calmer" --dir ./shop
+ *   node start.mjs "logo, menu and website for a dosa counter"         several pieces, in the order to make them
+ *   --as <card>     you know better which card it is       --dir <folder>  the project (default: here)       --json   data
+ *
+ * Lanes: "fit in" is a change to something that has a look already, and good means nobody notices.
+ * "Stand out" is a piece with a face of its own, and good means nobody takes it for somebody else's.
+ *
+ * It matches words, it does not understand them. On 100 requests written by somebody who had not seen its words it named the
+ * right card for 67 of 92, was sure and wrong for 3, and saw all 8 that nobody could place. Unsure, it offers a short choice.
+ *
+ * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, start, text. Importing runs nothing.
+ */
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { questions } from './concept.mjs';
+import { load as formats, search } from './format.mjs';
+import { lessons, read as trace } from './learn.mjs';
+import { readLock } from './lock.mjs';
+import { card, load } from './pack.mjs';
+
+const plain = (s) => ` ${String(s).toLowerCase().normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[’']s\b/g, '').replace(/[^\p{L}\p{N}.×]+/gu, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim()} `;
+const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' });
+
+/** Words that say "a change to something that exists" and words that say "a new thing with a face". */
+const SMALL = /\b(fix|tweak|adjust|align|misaligned|broken|bug|typo|nudge|smaller|bigger|tidy|clean up|polish|spacing issue|looks off|jumps|jumpy|janky|stutters?|flickers?|add (?:a|an|one|another)|one more|another screen|change the|update the|make the|swap)\b/;
+const LARGE = /\b(re ?design|re ?brand|from scratch|new (?:brand|identity|logo|look|site|website|app|product|visual)|launch|campaign|unique|memorable|stand out|striking|bold|premium|world class|not generic|nothing generic|unlike)\b/;
+/** What the piece is made of comes before what it is for: "a poster for our app" is a poster. */
+const AFTER = / (?:for|about|of|on|in|to|from|announcing|promoting|advertising|like|selling|showing|using|with|inside|into|at) /;
+/** "The first screen of a phone app" is still an app: these words only name a part of the thing that follows. */
+const PART = / (?:screens?|pages?|designs?|sets?|series|versions?|drafts?|states?|look|layout|redesign|covers?|kind|sort|piece) of /g;
+/** Several pieces are made in this order, because each one settles things for the next. */
+const ORDER = ['rebrand', 'logo', 'colour', 'type', 'icons', 'favicon', 'website', 'app', 'saas', 'shop'];
+/** The questions in concept.mjs know these kinds of work. */
+const ASK = { website: 'page', saas: 'dashboard', app: 'screen', desktop: 'screen', plugin: 'screen', assistant: 'screen', game: 'screen', poster: 'poster', banner: 'poster', sign: 'signage', social: 'social', ads: 'social', packaging: 'packaging', rebrand: 'identity', logo: 'identity', deck: 'deck', pdf: 'document', book: 'document', print: 'document', email: 'email', shop: 'shop', film: 'social' };
+
+/** Hints: words that go with a kind of work without naming it. A project may add its own. */
+let hints = null;
+function clues(dir = '.') {
+  const read = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return {}; } }, pull = (c) => ({ thin: new Set(String(c.thin || '').split(' ').filter(Boolean)), not: (c.not || []).map((x) => plain(x)), clues: Object.entries(c.clues || {}).map(([id, w]) => [id, new Set(plain(w).trim().split(' ').filter((x) => x.length > 1))]) });
+  hints ||= pull(read(fileURLToPath(new URL('../assets/clues.json', import.meta.url)))); const own = join(resolve(dir), '.second-nature', 'clues.json'); if (!existsSync(own)) return hints;
+  const mine = pull(read(own)); return { thin: new Set([...hints.thin, ...mine.thin]), not: [...hints.not, ...mine.not], clues: [...hints.clues, ...mine.clues] };
+}
+
+/** Which cards the request is about: { lead, others, parts, lane, because, unsure }. */
+export function route(task, { dir = '.', as = null } = {}) {
+  const packs = load({ dir }), line = plain(task), hits = [], count = line.trim().split(' ').length, hint = clues(dir), taken = hint.not.flatMap((x) => { const out = []; for (let i = line.indexOf(x); i >= 0; i = line.indexOf(x, i + 1)) out.push([i, i + x.length]); return out; });
+  if (!line.trim()) throw usage('Say what is wanted: sn start "a menu for a dosa counter"');
+  // Where each clause turns from what it is to what it is for.
+  const clauses = []; { let at = 0; for (const piece of line.split(/(?<= and | then | plus | also )/)) { const m = AFTER.exec(piece.replace(PART, (x) => x.replace(/ of $/, ' -- '))); clauses.push({ from: at, turn: at + (m ? m.index : piece.length), to: at + piece.length }); at += piece.length; } }
+  const weigh = (i) => { const c = clauses.find((x) => i >= x.from && i < x.to) || clauses.at(-1); return i <= c.turn ? 1 : 0.38; };
+  for (const p of packs.values()) {
+    const found = [], own = new Set([p.name, p.id.replace(/-/g, ' ')].map((x) => plain(x).trim())); // called by its own name counts for more
+    for (const w of new Set([...p.words, p.name.toLowerCase(), p.id.replace(/-/g, ' ')].map((x) => plain(x).trim()))) {
+      for (const form of [w, `${w}s`, `${w}es`, ...(w.length > 5 && w.endsWith('s') ? [w.slice(0, -1)] : [])]) { const i = line.indexOf(` ${form} `); if (i >= 0 && !taken.some(([a, b]) => i >= a && i + form.length + 2 <= b)) { const thin = hint.thin.has(w) && count > w.split(' ').length + 2; found.push({ w, i, thin, to: i + form.length + 1, long: w.split(' ').length, k: (1 + 0.9 * (w.split(' ').length - 1)) * (own.has(w) && !thin ? 1.2 : 1) * weigh(i) }); break; } }
+    }
+    const near = new Set(hint.clues.filter(([id]) => id === p.id).flatMap(([, set]) => [...set].filter((w) => line.includes(` ${w} `)))); // each hint counts once
+    if (found.length || near.size) hits.push({ id: p.id, kind: p.kind, found, near: [...near] });
+  }
+  // A longer phrase owns its words: "app icon" is not an app.
+  const all = hits.flatMap((h) => h.found.map((f) => ({ ...f, id: h.id })));
+  for (const h of hits) {
+    h.found = h.found.filter((f) => !all.some((o) => o.id !== h.id && o.long > f.long && o.i <= f.i && o.to >= f.to)); h.near = h.near.filter((w) => !h.found.some((f) => ` ${f.w} `.includes(` ${w} `)));
+    const loud = h.found.filter((f) => !f.thin); h.named = Math.max(0, ...loud.map((f) => f.k)); // a name with a second meaning is only a strong hint
+    h.score = Math.max(h.named, h.found.length ? 0.55 : 0) + 0.25 * Math.max(0, h.found.length - 1) + 0.3 * Math.min(5, h.near.length); h.at = h.found.length ? Math.min(...h.found.map((f) => f.i)) : 9999;
+  }
+  const called = hits.some((h) => h.named >= 1); for (const h of hits) if (called && h.named < 0.9) h.score = Math.min(h.score, 0.95); // a kind of work that was named beats one that was hinted at
+  const live = hits.filter((h) => h.found.length || h.near.length).sort((a, b) => b.score - a.score || a.at - b.at);
+  if (as) { const p = card(as, { dir }); const lead = { id: p.id, kind: p.kind, score: 9, named: 9, found: [], near: [], at: 0 }; const rest = live.filter((h) => h.id !== p.id); return settle(p.id, [lead, ...rest], packs, line, [], dir); }
+  if (!live.length) return { lead: null, others: [], parts: [], lane: LARGE.test(line) ? 'out' : SMALL.test(line) ? 'in' : null, because: [], unsure: true };
+  // Several pieces asked for by name, each before its own "for": a list of works.
+  const piece = live.filter((h) => h.kind === 'medium' || ['logo', 'favicon', 'icons'].includes(h.id)), media = piece.filter((h) => h.named >= 1 || (piece.some((o) => o.named >= 1) && h.found.some((f) => f.thin && f.k >= 1 && new RegExp(`(?:,|\\band|\\bplus)\\s+(?:an? |the |our |new )*${f.w}`).test(task.toLowerCase())))); // in a list, a name with two meanings is a name
+  // The kind of work leads. A part of design leads when it is named first and the work is only where it goes ("icons for our app").
+  const top = live[0], medium = live.find((h) => h.kind === 'medium' && h.score >= 1), lead = medium && top.kind === 'element' && medium.score >= top.score * 0.75 && !['logo', 'favicon', 'icons'].includes(top.id) ? medium : top;
+  const several = media.length > 1 && /,| and | plus /.test(` ${task.toLowerCase()} `) ? media.map((h) => h.id).sort((a, b) => rank(a) - rank(b)) : [];
+  return settle(several[0] || lead.id, live, packs, line, several, dir);
+}
+const rank = (id) => { const i = ORDER.indexOf(id); return i < 0 ? 50 : i; };
+function settle(id, live, packs, line, parts, dir) {
+  const p = packs.get(id), small = SMALL.test(line), large = LARGE.test(line), decided = existsSync(join(resolve(dir), 'DESIGN.md'));
+  const lane = large ? 'out' : small ? 'in' : p.lane === 'out' ? 'out' : 'in';
+  const me = live.find((h) => h.id === id), other = live.find((h) => h.id !== id), next = live.find((h) => h.id !== id && h.score >= (me?.score || 0) * 0.97 && h.kind === me?.kind && !parts.length);
+  const guess = me && me.score < 9 && !parts.length && me.named < 0.9 && !(me.near.length >= 3 && me.score - (other?.score || 0) >= 0.55); // nobody named it: three hints that point one way will do, fewer is a guess
+  return { lead: id, others: live.filter((h) => h.id !== id && !parts.includes(h.id)).slice(0, 3).map((h) => h.id), parts, lane, because: [...(me?.found || []).sort((a, b) => b.k - a.k).map((f) => f.w), ...(me?.near || [])].slice(0, 3), named: !!me && me.named >= 0.9, decided, unsure: guess ? other?.id || 'something else' : !!next && me.score < 2 ? next.id : false };
+}
+
+const MM = { mm: 1, cm: 10, m: 1000, metre: 1000, metres: 1000, meter: 1000, meters: 1000, in: 25.4, inch: 25.4, inches: 25.4, ft: 304.8, foot: 304.8, feet: 304.8 };
+/** Pictures for a shop's shelf are only meant when somebody says so: "an extension popup" is not the extension's icon. */
+const STORE = /\b(icons?|screenshots?|store|tile|marquee|capsule|promo|installer|listing|cover art)\b/;
+/** The size the request gives or implies: { said, w, h, unit } or { name, w, h, unit, others }. Null when nothing points to one. */
+export function sizeIn(task, words = [], db = null) {
+  const t = String(task).toLowerCase().replace(/[×*]/g, 'x').replace(/["”]/g, ' in ').replace(/′/g, ' ft '), n = '(\\d+(?:\\.\\d+)?)', u = '(mm|cm|metres?|meters?|m|inches|inch|in|feet|foot|ft|px|pixels?)?', m = new RegExp(`${n}\\s*${u}\\s*(?:x|by)\\s*${n}\\s*${u}(?![a-z])`).exec(t);
+  if (m) {
+    const unit = m[4] || m[2]; if (!unit && Number(m[1]) < 200) return { said: m[0].trim(), unit: null };
+    if (!unit || /^p/.test(unit)) return { said: m[0].trim(), w: Number(m[1]), h: Number(m[3]), unit: 'px' };
+    return { said: m[0].trim(), w: Math.round(Number(m[1]) * MM[m[2] || unit]), h: Math.round(Number(m[3]) * MM[unit]), unit: 'mm' };
+  }
+  const entries = (db || formats()).entries, paper = /\b(a[0-7]|b[1-5]|us letter|legal|tabloid)\b/.exec(t)?.[1], where = /\b(instagram|youtube|linkedin|facebook|tiktok|x|pinterest|steam|figma|chrome|play store|app store)\b/.exec(t)?.[1];
+  for (const q of [paper && words[0] ? `${paper} ${words[0]}` : null, paper, where && words[0] ? `${where} ${words[0]}` : null, ...words.map((w) => w)].filter(Boolean)) {
+    const hit = search(entries, q, { limit: 8 }).filter((x) => !['store-art', 'desktop-icon', 'installer'].includes(x.entry.group) || STORE.test(t)).slice(0, 4); if (!hit.length || hit[0].score < 3) continue;
+    const e = hit[0].entry; if (e.width == null || e.height == null) continue; return { id: e.id, name: e.name, w: e.width, h: e.height, unit: e.unit, bleed: e.bleed || 0, others: hit.slice(1).map((x) => x.entry.name), sure: q === paper || (!!paper && q.startsWith(paper)) || hit.length === 1 };
+  }
+  return null;
+}
+
+/** What the project has already settled, so that nobody decides it twice. */
+export function known({ dir = '.' } = {}) {
+  const root = resolve(dir), file = join(root, 'DESIGN.md'), out = { lock: null, lessons: [], brand: null };
+  if (existsSync(file)) { try { out.lock = readLock(readFileSync(file, 'utf8')) || { plain: true }; } catch { out.lock = { plain: true }; } }
+  try { out.lessons = lessons(trace({ dir: root })).slice(0, 3).map((l) => l.say); } catch { /* a damaged trace never stops the work */ }
+  for (const b of ['brand.json', join('brand', 'brand.json')]) if (existsSync(join(root, b))) { out.brand = b; break; }
+  return out;
+}
+
+export function start(task, { dir = '.', as = null } = {}) {
+  const r = route(task, { dir, as }), packs = load({ dir }), p = r.lead ? packs.get(r.lead) : null, has = known({ dir });
+  const size = sizeIn(task, p?.kind === 'medium' ? r.because : []), kind = p && ASK[p.id];
+  const ask = p && r.lane === 'out' && kind ? questions(kind, { redesign: /\bre ?(design|brand|do|fresh)/.test(task.toLowerCase()) }).round1.slice(0, 4).map((q) => ({ ask: q.ask, else: q.ifUnknown })) : [];
+  return { task, ...r, name: p?.name || null, for: p?.for || null, size, known: has, ask, pack: p, packs };
+}
+
+const show = (s) => (!s ? null : s.unit === null ? `${s.said}: say the unit` : s.said ? `${s.w} × ${s.h} ${s.unit} (${s.said})` : `${s.sure ? '' : 'probably '}${s.w} × ${s.h} ${s.unit}${s.bleed ? `, bleed ${s.bleed}` : ''} (${s.name}${s.sure || !s.others.length ? '' : `; or ${s.others.slice(0, 2).join(', ')}`})`);
+/** The answer as text, under about 700 tokens. */
+export function text(s) {
+  const out = [], say = (title, rows) => { if (rows.length) out.push('', title, ...rows.map((r) => `  ${r}`)); };
+  if (!s.pack || (s.unsure && !s.named)) { // nobody named it: offer a choice, not a whole card that may be the wrong one
+    const near = [s.lead, ...s.others].filter(Boolean).map((id) => s.packs.get(id)), rest = [...s.packs.values()].filter((p) => !near.includes(p)), names = (kind) => rest.filter((p) => p.kind === kind).map((p) => p.id).join(', '), wide = Math.max(0, ...near.map((p) => p.id.length));
+    return [`These words do not name a kind of work.${s.lane === 'in' ? ' If it is a small change, read nothing: match what is there, then run sn audit and sn look on the result.' : ''}`, ...(near.length ? ['Nearest, best guess first:', ...near.map((p) => `  ${p.id.padEnd(wide)}  ${p.for}`)] : []), `${near.length ? 'Other kinds' : 'Kinds'} of work: ${names('medium')}.`, `Parts of design: ${names('element')}.`, 'You understand the request better than a word list does: choose one and run it again with --as, for example --as poster.'].join('\n');
+  }
+  const p = s.pack, k = s.known;
+  out.push(`${p.name}, ${s.lane === 'out' ? 'to stand out' : 'to fit in'}${s.size ? ` · ${show(s.size)}` : ''}`, p.for);
+  if (s.unsure) out.push(`Not sure: it could also be ${s.unsure} (run again with --as ${s.unsure}).`);
+  if (s.parts.length > 1) out.push(`${s.parts.length} pieces. Make them in this order, one at a time, and run sn lock write on the first so the rest follow it: ${s.parts.join(', ')}. This is the card for ${s.lead}.`);
+  say('Already decided here', [...(k.lock ? [k.lock.plain ? 'DESIGN.md: read it first; it outranks everything below.' : `DESIGN.md: ${[k.lock.concept && `"${k.lock.concept}"`, `${k.lock.colours.slice(0, 5).join(' ')}`, k.lock.faces.join(', ')].filter(Boolean).join(' · ')}`] : []), ...(k.brand ? [`${k.brand}: colours, type and mark come from it.`] : []), ...k.lessons]);
+  if (s.lane === 'in') {
+    say('Keep it small', ['Change what was asked for and nothing else. The tokens and components in the project outrank this card.']);
+    say('Decide', p.decide.slice(0, 3).map((d, i) => `${i + 1}. ${d.ask} ${d.pick}`));
+  } else {
+    say('Ask once. If nobody can answer, take the answer in brackets and say so', s.ask.map((q, i) => `${i + 1}. ${q.ask} [${q.else}]`));
+    say('Decide, in this order', p.decide.map((d, i) => `${i + 1}. ${d.ask} ${d.pick}`));
+    say('Write down before drawing', ['What is seen first, second and last, and one word for how it should feel. Mark them in the file: data-stop="1", "2", "3".']);
+  }
+  say('Do', p.do.map((d) => d.run || d.act));
+  say('Not finished while', p.stops.map((x) => `${x.fault} [${x.seen}]`));
+  const more = [...s.others, ...p.with].filter((x, i, a) => a.indexOf(x) === i && x !== p.id).slice(0, 4);
+  out.push('', `Open a file only for a stated trouble: sn pack ${p.id} lists them.${more.length ? ` Other cards, when you reach them: ${more.join(', ')}.` : ''}`);
+  return out.join('\n');
+}
+
+const isMain = () => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; } };
+if (isMain()) {
+  const argv = process.argv.slice(2), take = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; }, json = argv.includes('--json');
+  const words = argv.filter((a, i) => !a.startsWith('--') && !['--dir', '--as'].includes(argv[i - 1]));
+  try {
+    const odd = argv.find((a) => a.startsWith('--') && !['--json', '--dir', '--as', '--help'].includes(a)); if (odd) throw usage(`${odd} is not an option of this command.`);
+    if (!words.length || argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim()); process.exitCode = argv.includes('--help') ? 0 : 2; } else { const s = start(words.join(' '), { dir: take('--dir') || '.', as: take('--as') }); console.log(json ? JSON.stringify({ ...s, packs: undefined }, null, 2) : text(s)); }
+  } catch (e) { if (e.code !== 'EUSAGE') throw e; console.error(e.message); process.exitCode = 2; }
+}

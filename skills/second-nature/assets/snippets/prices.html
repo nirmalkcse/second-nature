@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  snippet: prices
+  name: Prices that say who each is for
+  group: web
+  words: pricing, pricing table, price table, prices, plans, plan comparison, subscription, subscription plans, tiers, monthly yearly, billing toggle, cost calculator
+  for: Prices as a list where every line says who it is for, and one question that finds the right line and works out the real sum.
+  needs: Nothing. Each plan carries its numbers in data-from, data-to, data-base and data-each. The sums are worked out from those, so they cannot disagree with the text.
+  keys: Type the number of people, or use the arrows. Month or year is a pair of radio buttons.
+  states: before a number is typed, each plan with its own price · one plan fits · too many for the price list · by the month · by the year · without the script, the plain price
+  change: The question. Ask for what the price depends on: people, places, orders. Say what is left out as plainly as what is in.
+  wrong: Three equal cards, the middle one raised and called popular. It tells what you would like to sell, not which one is theirs.
+  wrong: "From 9 a month", when that is only so for a whole year paid at once. Show the sum that will be on the bill, with tax, and when.
+  pose: focus #people ; type 14 ; is $('.s-prices li[data-fits]')
+  see: references/writing.md · references/components/content.md
+  proof: focus #people ; type 14 ; is $('.s-prices li[data-fits]').id === 'crew' && /€112.00/.test(text('#crew [data-sum]')) && /14 people/.test(text('.s-prices [role=status]')) ; press Backspace ; is $('.s-prices li[data-fits]').id === 'skiff' && /€0/.test(text('#skiff [data-sum]')) ; type 400 ; is /write to us/i.test(text('.s-prices [role=status]')) && !$('.s-prices li[data-fits]')
+  proof: focus #people ; type 6 ; is $('.s-prices li[data-fits]').id === 'crew' && /€48.00/.test(text('#crew [data-sum]')) ; tab ; is at('[name=per][value=month]') ; press ArrowRight ; is at('[value=year]') && /€480.00/.test(text('#crew [data-sum]'))
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prices</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-prices form { display: flex; flex-wrap: wrap; gap: var(--s-gap) calc(var(--s-gap) * 2.5); }
+    .s-prices form > * { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .s-prices #people { inline-size: 6em; }
+    .s-prices fieldset label {
+      display: inline-flex; align-items: center; gap: calc(var(--s-gap) * 0.375); min-block-size: var(--s-hit); margin-inline-end: var(--s-gap);
+    }
+    .s-prices [type='radio'] { inline-size: 1.125em; block-size: 1.125em; margin: 0; accent-color: var(--s-act); }
+    .s-prices [role='status'] { min-block-size: 1.5em; margin: var(--s-gap) 0 calc(var(--s-gap) * 0.75); }
+    .s-prices ul { margin: 0 0 var(--s-gap); padding: 0; list-style: none; border-block-start: 1px solid var(--s-line); }
+    .s-prices li {
+      display: grid; gap: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.5); justify-items: start; padding: calc(var(--s-gap) * 1.25) 0;
+      border-block-end: 1px solid var(--s-line);
+    }
+    .s-prices li > * { margin: 0; }
+    .s-prices h2 { font-size: var(--s-large); line-height: 1.25; }
+    .s-prices [data-sum] { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .s-prices [data-sum] small { display: block; color: var(--s-soft); font-size: var(--s-small); font-weight: 400; }
+    .s-prices li[data-fits] { padding-inline: var(--s-gap); background: var(--s-tint); box-shadow: inset 0 3px 0 var(--s-act); }
+    .s-prices li[data-fits] .s-button { border-color: transparent; background: var(--s-act); color: var(--s-on-act); }
+    @media (min-width: 40em) {
+      .s-prices li { grid-template-columns: 11rem minmax(0, 1fr); }
+      .s-prices li > * { grid-column: 2; }
+      .s-prices h2 { grid-area: 1 / 1; }
+      .s-prices [data-sum] { grid-area: 2 / 1 / span 3; }
+      .s-prices li > p:nth-of-type(2) { grid-row: 1 / span 2; }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 42rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>What Harbourlog costs</h1>
+    <!-- @html -->
+    <div class="s-prices">
+      <form>
+        <p><label class="s-label" for="people">How many people sail with you?</label><input class="s-field" id="people" inputmode="numeric" autocomplete="off" maxlength="4"></p>
+        <fieldset>
+          <legend class="s-label">Pay by the</legend>
+          <label><input type="radio" name="per" value="month" checked> month</label>
+          <label><input type="radio" name="per" value="year"> year, two months free</label>
+        </fieldset>
+      </form>
+      <p role="status"></p>
+      <ul>
+        <li id="skiff" data-from="1" data-to="5" data-base="0" data-each="0">
+          <h2>Skiff</h2>
+          <p data-sum>€0</p>
+          <p>For a family boat, up to 5 people. The whole logbook, for one boat. No export.</p>
+          <a class="s-button" data-quiet href="#start-skiff">Start with Skiff</a>
+        </li>
+        <li id="crew" data-from="6" data-to="40" data-base="0" data-each="8">
+          <h2>Crew</h2>
+          <p data-sum>€8 a month for each person</p>
+          <p>For a club or a school, 6 to 40 people. Any number of boats, export, and a watch list everyone can see.</p>
+          <a class="s-button" data-quiet href="#start-crew">Try Crew for 30 days</a>
+          <p class="s-hint">No card is asked for. After 30 days it turns into Skiff and nothing is lost.</p>
+        </li>
+        <li id="fleet" data-from="41" data-to="250" data-base="390" data-each="0">
+          <h2>Fleet</h2>
+          <p data-sum>€390 a month, for all of you</p>
+          <p>For a line with its own crews, 41 to 250 people. Your own sign-in, and someone who answers the phone at night.</p>
+          <a class="s-button" data-quiet href="#start-fleet">Ask for Fleet</a>
+        </li>
+      </ul>
+      <p class="s-hint">With 21% tax, as it will be on the bill. Leave whenever you like: you pay to the end of the month or year.</p>
+    </div>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const root = document.querySelector('.s-prices'), people = root.querySelector('#people'), status = root.querySelector('[role=status]'),
+      plans = [...root.querySelectorAll('li')].map((el) => ({ el, name: el.querySelector('h2').textContent, sum: el.querySelector('[data-sum]'), plain: el.querySelector('[data-sum]').textContent, ...Object.fromEntries(Object.entries(el.dataset).map(([k, v]) => [k, Number(v)])) }));
+    const MONTHS_PAID = 10; // what a year costs, in months
+    const money = new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'currency', currency: 'EUR' });
+
+    function work() {
+      const typed = people.value.replace(/\D/g, ''), n = Number(typed), year = root.querySelector('[name=per]:checked').value === 'year',
+        fit = plans.find((p) => n >= p.from && n <= p.to);
+      for (const p of plans) {
+        p.el.toggleAttribute('data-fits', p === fit); if (p !== fit) { p.sum.textContent = p.plain; continue; }
+        const sum = (p.base + p.each * n) * (year ? MONTHS_PAID : 1), small = document.createElement('small');
+        small.textContent = sum ? `${year ? 'a year' : 'a month'}, for ${n} people` : 'and it stays so';
+        p.sum.replaceChildren(sum ? money.format(sum) : '€0', small);
+      }
+      status.textContent = fit ? `${n} ${n === 1 ? 'person' : 'people'}: ${fit.name} is the one for you.` : n > plans.at(-1).to ? `For more than ${plans.at(-1).to} people, write to us and we will work it out together.` : '';
+    }
+    people.addEventListener('input', () => {
+      const clean = people.value.replace(/\D/g, ''); if (clean !== people.value) people.value = clean; work();
+    });
+    root.addEventListener('change', work); root.querySelector('form').addEventListener('submit', (e) => e.preventDefault()); work();
+  </script>
+</body>
+</html>

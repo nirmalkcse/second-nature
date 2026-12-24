@@ -1,3 +1,5 @@
+<img src="../../../docs/gallery/bands/templates.webp" width="100%" alt="">
+
 # Templates
 
 Ready-to-fill files for decks, social posts, email, print and documents. Each HTML template is one file that works on its own: no build step, no dependencies, no network. Open `index.html` to see them all.
@@ -63,8 +65,11 @@ Write `--screenshot=` with the file name in the same argument. Or, in Playwright
 | --- | --- | --- |
 | `email/newsletter.html` | 600 px body, fluid below | Table layout, styles inline, a bulletproof button (styled link in a coloured cell, `mso-padding-alt` for classic Outlook), dark mode through `prefers-color-scheme` and Outlook.com's data attributes, a preheader, alt text, a visible one-click unsubscribe and a postal address |
 | `email/newsletter.txt` | Plain text | The same message as the `text/plain` part |
+| `email/ferry-in-doubt.html`, `.txt` | 600 px body, fluid below | News that cannot wait: type and colour only, no pictures, so nothing is lost when pictures are off or a phone turns the colours over |
 
 **Fill.** Search for `EDIT`. Replace `{{web_version_url}}`, `{{unsubscribe_url}}` and `{{preferences_url}}` with your sending platform's merge tags. Keep the plain-text part saying the same thing. If you edit classes, run an inliner and keep the `<style>` block: it holds what cannot be inlined.
+
+**Check** before sending: `sn mail check newsletter.html` says what Gmail would cut, what Outlook would drop and which words vanish in dark mode (`references/media/email-files.md`).
 
 **Send** as `multipart/alternative`. Your platform must add `List-Unsubscribe` and `List-Unsubscribe-Post` headers, and the domain needs SPF, DKIM and DMARC for bulk sending to Gmail, Yahoo and Outlook.com (`references/media/advertising-email.md`, section 11). The file has not been tested in mail clients: check it in a rendering service or real clients, light and dark, before the first send, including classic Outlook for Windows, Gmail and Apple Mail. Keep it under about 100 KB so Gmail does not clip the footer.
 
@@ -108,6 +113,49 @@ The print templates are in `print/`, with their own gallery at `print/index.html
 
 **Export.** Chrome or Edge, Print, "Save as PDF", Margins "None", "Background graphics" on. Browsers write RGB PDFs: convert to the printer's CMYK profile before press (`references/media/print-production.md`).
 
+## Signs and banners
+
+| File | Size | What it is |
+| --- | --- | --- |
+| `sign/banner.html` | 6 × 2 m, drawn at one tenth | A banner read from 40 m: three things to say, seams and eyelets kept clear |
+| `sign/board-multilingual.html` | 3,600 × 1,500 mm shop board | Tamil, English and Hindi on one board, each sized for the far lane and for the law on languages |
+| `sign/rollup.html` | 850 × 2,000 mm | A stand for a hall: nothing that matters in the lowest 150 mm |
+
+**Plan first.** `sn sign plan --size 6x2m --distance 40m` gives the letter size; `sn sign check` measures the finished artwork; `sn sign see` shows it at the size it will look from there. Guide: `references/media/large-format.md`.
+
+## PDF documents
+
+| File | Size | What it is |
+| --- | --- | --- |
+| `pdf/invoice.html` | A4 | The sum, the date and the account can be found in one look |
+| `pdf/long-report.html` | A4, many pages | Contents, running heads, figures with words for people who cannot see them, tables that keep their heads |
+
+`sn pdf print report.html report.pdf` prints a tagged file, `sn pdf check report.pdf --for screen,print,access` says what is wrong with any PDF. Guide: `references/media/pdf-files.md`.
+
+## Brand
+
+`brand/` is a whole small brand: `brand.json` (one file that holds every decision), the mark drawn in code (`mark.mjs`, `logo/`), and `old/`, the look it left behind, for trying the scan. `sn brand build brand/brand.json` writes themes, kits and the guide. Guide: `references/rebrand.md`.
+
+## Inside other programs
+
+`host/panel/` is a panel that takes its colours and sizes from the program around it, `host/window/` a small desktop window, `host/blocks/` cards for Slack and Teams. `sn host start vscode-view` writes one for a named host with its own files; `sn host check` photographs it in every theme and width. Guide: `references/platforms/hosts.md`.
+
+## Games
+
+`game/hud.html` is a small playable game, Slack Water, with keys, touch and gamepad, whose screen parts can be taken; `game/panel.png` is a nine-slice panel to cut with `sn game slice`. Guide: `references/media/game-parts.md`.
+
+## Icons
+
+`icons/` holds twelve ideas drawn twice, for 24 and for 16 pixels, from `draw.mjs`, which can be changed and run again. `sn icons check` says whether a folder is one family. Guide: `references/media/icon-sets.md`.
+
+## Patterns
+
+`pattern/swatches.html` shows six repeats on real things: a wall, a book, a bag, a table, a ticket and a scarf. `sn pattern make` draws thirteen kinds, `sn pattern check` tests any tile. Guide: `references/media/patterns.md`.
+
+## Before and after
+
+`repair/before-after.html` shows a weak piece, the moves made in order, and what each one changed. Moves come from `sn fix`.
+
 ## Motion
 
 Working files to paste and change, each with its versions and how it was tested at the top. Read [stacks.md](../references/motion/stacks.md) first.
@@ -128,6 +176,7 @@ Markdown skeletons. Copy one, fill every `[bracket]`, delete the guidance commen
 | File | Use it for |
 | --- | --- |
 | `docs/brief-design.md` | A creative brief: problem, audience, one proposition, reason to believe with evidence on file, formats with dated specs, measure, sign-off |
+| `docs/design-statement.md` | What a finished piece declares and what was checked: the page that goes with work made to the standard in `docs/STANDARD.md` |
 | `docs/brief-brand.md` | Scoping a new identity or refresh: positioning, personality poles, the category, a distinctive-assets audit, the touchpoint inventory, deliverables |
 | `logo/brief.md` | A one-page logo brief: what is true only here, the smallest important place, the neighbours, vague words turned into requirements |
 | `logo/presentation.html` | Showing marks: what was agreed, the neighbours, each mark in place and alone, the three together, one recommendation. Prints to A4 landscape |

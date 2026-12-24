@@ -1,0 +1,120 @@
+<!doctype html>
+<!--
+  snippet: frame
+  name: Page frame
+  group: web, app
+  words: page frame, skeleton, boilerplate, starter page, html template, landmarks, skip link, skip to content, headings, heading order, semantic html, site footer, footer, layout frame, accessible page
+  for: The bones of a page: a link past the menu, one main part, landmarks with names, headings in order, and a foot that stays at the foot.
+  needs: Nothing, and no script. The language, the title and the order of the headings are yours to write.
+  keys: The first Tab shows the way past the menu. After it, the next Tab is inside the main part.
+  states: way past the menu, hidden · shown · used · short page, foot at the bottom of the window · long page
+  change: Leave out <aside> when there is nothing beside. Two <nav> on a page each get a name; one alone needs none.
+  wrong: A way past the menu that moves the picture and not the keyboard. The target needs tabindex="-1", or the next Tab is back in the menu.
+  wrong: Choosing a heading by its size. The number says what belongs under what; the size is a matter for the stylesheet.
+  see: references/components/navigation.md, Skip link and landmarks · references/accessibility.md
+  proof: is !seen('.s-skip') || $('.s-skip').getBoundingClientRect().width < 3 ; tab ; is at('.s-skip') && $('.s-skip').getBoundingClientRect().width > 60 && $('.s-skip').getBoundingClientRect().top >= 0 ; press Enter ; is at('main') ; tab ; is at('main a')
+  proof: tab ; is ['header', 'main', 'footer'].every((t) => $$('body > ' + t).length === 1) && $$('h1,h2,h3,h4').map((h) => Number(h.tagName[1])).every((n, i, all) => i ? n <= all[i - 1] + 1 : n === 1) && $$('nav').every((n) => n.ariaLabel) ; is Math.abs($('footer').getBoundingClientRect().bottom + scrollY - Math.max(innerHeight, document.documentElement.scrollHeight)) < 2
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page frame</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* hidden */
+    .s-hidden:not(:focus, :active) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* @own */
+    body {
+      box-sizing: border-box; display: grid; grid-template: auto 1fr auto auto / minmax(0, 1fr); gap: calc(var(--s-gap) * 2);
+      min-block-size: 100vh; min-block-size: 100dvh; margin: 0;
+      padding: 0 max(var(--s-gap), env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--s-gap), env(safe-area-inset-left));
+    }
+    main:focus { outline: none; } /* it takes the keyboard only for the next Tab */
+    main, aside { min-inline-size: 0; max-inline-size: 38rem; overflow-wrap: break-word; }
+    .s-skip { color: inherit; }
+    .s-skip:focus {
+      position: absolute; inset-block-start: calc(var(--s-gap) * 0.5); inset-inline-start: calc(var(--s-gap) * 0.5); z-index: 40;
+      padding: calc(var(--s-gap) * 0.75) var(--s-gap); border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+    }
+    .s-frame-head, .s-frame-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-gap); }
+    .s-frame-head { border-block-end: 1px solid var(--s-line); }
+    .s-frame-foot p { margin: 0; }
+    .s-frame-foot {
+      padding-block: calc(var(--s-gap) * 0.25); border-block-start: 1px solid var(--s-line); color: var(--s-soft); font-size: var(--s-small);
+    }
+    :is(.s-frame-head, .s-frame-foot) ul {
+      display: flex; flex-wrap: wrap; gap: 0 calc(var(--s-gap) * 1.25); margin: 0; padding: 0; list-style: none;
+    }
+    :is(.s-frame-head, .s-frame-foot) a { display: inline-flex; align-items: center; min-block-size: var(--s-hit); color: inherit; }
+    .s-frame-head a:not([aria-current]) { text-decoration: none; }
+    .s-frame-head [aria-current] { font-weight: 600; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+    @media (min-width: 60em) {
+      body { grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 18rem); }
+      .s-frame-head, .s-frame-foot { grid-column: 1 / -1; }
+    }
+    @media print { body { display: block; } .s-skip, nav, aside { display: none; } }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    h2 { margin: calc(var(--s-gap) * 1.25) 0 calc(var(--s-gap) * 0.25); font-size: inherit; }
+    aside h2 { margin-block-start: 0; }
+    p { margin-block: 0 calc(var(--s-gap) * 0.5); }
+    :is(main, aside) a { color: var(--s-link); }
+  </style>
+</head>
+<body>
+  <!-- @html -->
+  <a class="s-skip s-hidden" href="#main">Skip to the main part</a>
+  <header class="s-frame-head">
+    <a href="/"><b>Tern Ferries</b></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/times" aria-current="page">Times</a></li>
+        <li><a href="/fares">Fares</a></li>
+        <li><a href="/help">Help</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1>Times</h1>
+    <p>Boats cross every day but two. <a href="/times/closed">See which two</a>.</p>
+    <h2>From Alder Quay</h2>
+    <p>06:40, then every 50 minutes until 21:15.</p>
+    <h2>From Brack Point</h2>
+    <p>07:10, then every 50 minutes until 21:45.</p>
+  </main>
+  <aside aria-label="Beside the times">
+    <h2>Today</h2>
+    <p>North wind. The upper deck is closed.</p>
+  </aside>
+  <footer class="s-frame-foot">
+    <p>Tern Ferries, Pier 1, Alder Quay</p>
+    <nav aria-label="Small print"><ul><li><a href="/privacy">Privacy</a></li><li><a href="/access">Access on board</a></li></ul></nav>
+  </footer>
+  <!-- @end -->
+</body>
+</html>

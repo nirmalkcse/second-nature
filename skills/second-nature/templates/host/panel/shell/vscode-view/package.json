@@ -1,0 +1,15 @@
+{
+  "name": "{{slug}}",
+  "displayName": "Kestle",
+  "description": "The next sailings, and which of them are in doubt.",
+  "version": "0.1.0",
+  "publisher": "your-publisher",
+  "icon": "icon.png",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": { "activitybar": [{ "id": "{{slug}}", "title": "Kestle", "icon": "media/icon.svg" }] },
+    "views": { "{{slug}}": [{ "id": "{{slug}}.sailings", "name": "Sailings", "type": "webview", "icon": "media/icon.svg" }] }
+  }
+}

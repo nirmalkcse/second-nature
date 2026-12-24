@@ -1,4 +1,43 @@
+<img src="../docs/gallery/bands/results.webp" width="100%" alt="">
+
 # Benchmark: does the skill change the result?
+
+## Trial, 24 December 2026: no skill, the long skill, the short one with the new tools
+
+**The short skill was chosen more often than no skill, 10 times to 6, and as often as the long one, 8 to 8.** Four briefs are too few to prove either. What the trial did settle is that 28 KB of extra reading bought nothing we could see, so the short one ships.
+
+![Twelve designs: a borewell banner, a kitchen screen, a lift notice and a hearing-aid app, each made three ways](trial-short.webp)
+
+**How.** Four briefs the skill had never seen, each with the client's own words: a flex banner for a borewell company, a screen for a kitchen that cooks 11,400 school lunches, a notice that a lift will stop for ten days, and the first screen of an app for new hearing-aid wearers. Three ways of working: the model alone, the 35 KB skill as it stood before this work, with its library, and the 7 KB skill with the new commands. Twelve makers on one model, one design each. Every piece was photographed the same way. Four fresh judges saw all twelve pairs unnamed, two of them with first and second swapped, two judging as design directors and two as the client and the reader. No ties were allowed. The rule was written down before the count: the short skill ships only if it is not worse.
+
+| Pair | Chosen |
+| --- | --- |
+| Short skill against no skill | 10 to 6 |
+| Short skill against long skill | 8 to 8 |
+| No skill against long skill | 9 to 7 |
+
+| Brief | No skill | Long skill | Short skill and tools | First choice |
+| --- | --- | --- | --- | --- |
+| Borewell banner | 64 | 64 | 75 | Short, all 8 of its pairs |
+| Kitchen screen | 75 | 68 | 62 | No skill, all 8 of its pairs |
+| Lift notice | 61 | 80 | 72 | Long, all 8 of its pairs |
+| Hearing-aid app | 68 | 64 | 74 | Short, all 8 of its pairs |
+| Average level | 67 | 69 | 71 | |
+
+Levels run from 0 to 100, where 50 is competent and forgettable and 70 is strong. The judges agreed with each other on 9 of the 12 pairs, all four of them, whichever side a design stood on.
+
+**What the losses say**
+
+- The kitchen screen lost every pair. It put words on pictures of food, for somebody who looks up from two metres away all morning. The card for tools now says so.
+- The lift notice opened with a joke and told the news halfway down. The skill now says that somebody who reads only the first line must have the news.
+- The hearing-aid screen turned the sound down with no way back up. The app card now asks for one.
+- The same small fault came back in at least six of the twelve pieces, whoever made them: a supporting line far too small.
+
+These changes have not been tried.
+
+**Cost.** Makers used 622,000 tokens with no skill, 820,000 with the long one and about 740,000 with the short one. The skill is not free: it costs about a fifth more than working without it.
+
+**Limits.** One design per brief and way of working, so luck could explain any row. Makers and judges are models from one family. The judges saw pictures, not working screens, a printed sheet or a fence beside a road. Nobody who drills wells, cooks lunches or wears hearing aids was asked.
 
 ## Logo trials, December 2026: with the logo package and without it
 
@@ -77,7 +116,7 @@ Seven questions, 5 points each: could it belong to anybody else, could it be des
 | Night-bus poster | 4.7 | 4.5 | Old, 2 of 3 |
 | Greenhouse screen | 4.1 | 4.5 | New, 3 of 3 |
 
-**Measured by the gate.** The old salt shop froze the page for about 1.7 seconds on loading, and the gate stops it for that; the new one took about 0.4. No other design failed the floor. Sameness, where lower is better, was 17, 0 and 13 for the old and 13, 0 and 0 for the new. The new runs used about 7% more tokens and 16% more time.
+**Measured by the gate.** The old salt shop froze the page for about 1.7 seconds on loading, and the gate stops it for that; the new one took about 0.4. No other design failed the floor. Sameness, where lower is better, was 17, 0 and 13 for the old and 13, 0 and 0 for the new. The new runs used about 7% more tokens and 16% more time. The weights behind sameness have changed since, so the sameness figures compare with each other and not with a run today.
 
 **What we changed because of it**
 

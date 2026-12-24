@@ -1,0 +1,14 @@
+# Made for the Shopify command line tools. Put in the client id of your own app.
+client_id = "your-client-id"
+name = "Kestle"
+application_url = "https://example.org/panel.html"
+embedded = true
+
+[access_scopes]
+scopes = ""
+
+[auth]
+redirect_urls = ["https://example.org/auth/callback"]
+
+[webhooks]
+api_version = "2026-10"

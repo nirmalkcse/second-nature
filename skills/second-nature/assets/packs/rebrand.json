@@ -1,0 +1,56 @@
+{
+  "id": "rebrand",
+  "name": "Rebrand",
+  "kind": "medium",
+  "group": "identity",
+  "lane": "out",
+  "for": "Moving everything an organisation shows to a new look, in an order that can be reversed, until no old mark is left.",
+  "words": ["rebrand", "rebranding", "re-brand", "brand refresh", "new identity", "visual identity", "brand identity", "corporate identity", "identity rollout", "brand rollout", "brand roll-out", "name change", "new name", "brand migration", "brand guidelines", "brand guide", "brand book", "style guide", "brand audit", "brand kit", "brand system", "merger", "logo rollout", "brand architecture"],
+  "decide": [
+    { "ask": "What changed in the organisation?", "pick": "Name the fact: a merger, a new offer, a legal order. If there is none, refresh the drawing and keep the name.", "why": "A new look without a reason is read as hiding something." },
+    { "ask": "What do people know you by?", "pick": "Before drawing, show 100 buyers the colour, shape and mark without the name. What passes stays.", "why": "Of tested assets 15% were truly owned; of colours, 4% (Ipsos and JKR 2023, B)." },
+    { "ask": "Who decides?", "pick": "One owner, a small council, decisions in writing. Every exception carries an end date.", "why": "Without that, each department keeps its favourite." },
+    { "ask": "In what order?", "pick": "Staff and templates; screens; whatever misleads when old; print on reorder; signs and vans when due.", "why": "Cheap and reversible first: Consignia's vans were never changed, so going back was cheap." }
+  ],
+  "do": [
+    { "act": "List every place the old look lives: owner, count, cost, next replacement, harm if it stays." },
+    { "run": "sn brand", "gives": "one brand.json in; tokens, themes, kit, guide and checks out" },
+    { "run": "sn logo kit mark.svg name.svg --title \"…\" --out logo/", "gives": "every file people will ask for" },
+    { "run": "sn proof old.html new.html --out proof.html", "gives": "what changed, on one page" },
+    { "run": "sn rights assets/", "gives": "fonts and pictures nobody can account for" }
+  ],
+  "read": [
+    { "file": "references/rebrand.md", "for": "the order of a rebrand, from count to switch" },
+    { "file": "references/foundations/brand-strategy.md", "for": "names, structure, or whether to do it at all" },
+    { "file": "references/media/brand-guidelines.md", "for": "rules, governance and the hand-over" }
+  ],
+  "take": ["templates/brand/brand.json"],
+  "stops": [
+    { "fault": "The name is not cleared in every market.", "seen": "a trade mark lawyer, before anybody announces" },
+    { "fault": "A contract, safety sheet or payment page still has the old name.", "seen": "the list, sorted by harm" },
+    { "fault": "Old and new share a surface without \"formerly\".", "seen": "scan pages and files" },
+    { "fault": "Staff cannot find the new files.", "seen": "ask three for the logo and wait" }
+  ],
+  "misses": [
+    "Old marks live longest in email signatures, slide themes, file properties and link pictures.",
+    "An unused mark can be lost: after three years in the US, five in the EU. Keep one real use going.",
+    "Never change the brand and the systems on one weekend (inference, D).",
+    "Most of the cost is IT, products and property, not design. At CYBG the whole was put at £60m.",
+    "Write down beforehand what would make you go back, and by when.",
+    "Ink cannot reach some screen colours, pure blue above all. Print before you choose.",
+    "\"Consistency raises revenue by 23%\" comes from a vendor's survey of expectations. Leave it out of the case.",
+    "Display name, legal name, ticker and domain change on different days. Plan each."
+  ],
+  "levels": {
+    "1": "A new logo on the home page, a PDF of rules, and the old mark on everything else for years.",
+    "2": "A list, a kit and a date. Main places change together; forms, signatures and old decks are forgotten.",
+    "3": "What people knew is still there and sharper. Files are easier to get right than wrong, and exceptions run out.",
+    "4": "After a year no old mark can be found, nobody asks where the files are, and customers say it was always like this."
+  },
+  "measures": [
+    { "what": "Old marks left", "how": "Scan pages, templates and shared folders each month; photograph the rest.", "good": "Falls each month and is nil on the end date.", "grade": "convention" },
+    { "what": "Still known", "how": "Show the new colour, shape and mark without the name to 100 buyers or more, before and six months after.", "good": "No lower than before; the line for going back was set beforehand.", "grade": "C" },
+    { "what": "Files found", "how": "Ask 10 staff for the right logo for a van, a slide and an advert.", "good": "Eight have all three in two minutes.", "grade": "estimate" }
+  ],
+  "with": ["logo", "colour", "type", "deck", "sign"]
+}

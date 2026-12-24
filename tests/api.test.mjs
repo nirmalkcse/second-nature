@@ -19,6 +19,7 @@ const EXPECTED = [
   'version', 'SecondNatureError',
   'palette', 'scale', 'contrast', 'apca', 'checkContrast', 'contrastLevel', 'onColor', 'ensureContrast', 'harmony', 'hex', 'SCHEMES', 'parseColour', 'color',
   'concepts', 'widen', 'palettes', 'measurePage', 'distinct', 'gate', 'settle', 'proof', 'film', 'motion', 'mesh', 'logo',
+  'start', 'cards', 'look', 'repairs', 'judgement', 'measure', 'rights', 'checkMany',
   'tokens', 'scaleTokens', 'TOKEN_FORMATS',
   'spring', 'springCSS', 'springCurve', 'rubberBand', 'rubberBandClamp', 'momentum', 'projectedProgress', 'nearest', 'SPRINGS', 'physics',
   'shapes', 'squircles', 'squircle', 'concentric',
@@ -28,14 +29,25 @@ const EXPECTED = [
   'templates', 'templateFields', 'fillTemplate',
   'render', 'renderPlan', 'findBrowser',
   'library', 'principle', 'principles', 'rubric', 'mediumFromFile',
-  'audit', 'improve', 'improveText', 'assetPath', 'paths',
-];
+  'audit', 'improve', 'improveText', 'assetPath', 'paths', 'brand', 'pdf', 'signs', 'mail', 'hosts', 'icons', 'snippets', 'writingSystems'];
 
 test('exports exactly the documented names, and each is declared in types/index.d.ts', () => {
   assert.deepEqual(Object.keys(sn).sort(), [...EXPECTED].sort());
   const dts = readFileSync(join(ROOT, 'types', 'index.d.ts'), 'utf8');
   for (const name of EXPECTED) assert.match(dts, new RegExp(`export (declare )?(function|const|class) ${name}\\b`), `${name} is declared`);
   assert.equal(sn.version, pkg.version);
+});
+
+test('work with rules of its own', () => {
+  const T = join(ROOT, 'skills', 'second-nature', 'templates'), b = sn.brand.load(join(T, 'brand', 'brand.json'));
+  assert.ok(sn.brand.complete(b.raw).themes.dark); assert.ok(Array.isArray(sn.brand.check(b).findings)); assert.equal(sn.brand.theme('#7a1fa2').themes.light.roles.brand, '#7a1fa2');
+  const file = sn.pdf.check(readFileSync(join(ROOT, 'tests', 'fixtures', 'one-page.pdf'))); assert.ok(file.length && file.every((f) => f.id && f.said));
+  const plan = sn.signs.plan(sn.signs.spec({ size: '6x2m', distance: '40m' })); assert.ok(plan.letters && plan.pixels);
+  assert.ok(sn.mail.check('<p style="display:flex">Hello</p>').findings.length); assert.ok(sn.mail.clients('flex').features.some((f) => f.id === 'flex-grid'));
+  const hosts = sn.hosts.list(); assert.equal(sn.hosts.find('figma-plugin', hosts).id, 'figma-plugin');
+  assert.ok(sn.icons.sets('thin').length); assert.equal(sn.icons.ideas('save').hits[0].idea, 'save');
+  assert.equal(sn.snippets.find('one-time code')[0].id, 'code'); assert.ok(sn.snippets.get('code').html);
+  assert.equal(sn.writingSystems.find('tamil').id, sn.writingSystems.list().find((w) => w.name === 'Tamil').id);
 });
 
 test('colour', () => {

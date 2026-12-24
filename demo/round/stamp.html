@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Print: a stamp for the balloon post</title>
+<style>html { background: #e8603c; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } svg { position: absolute; left: 50%; top: 0; margin-left: -800px; }</style>
+<body><svg width="1600" height="800" viewBox="0 0 1600 800" font-family="'Engravers MT','Copperplate Gothic Light',serif"></svg>
+<script>
+  const INK = '#123a36', PAPER = '#fbf6ea', X = 800, Y = 400, R = 176, n = (v) => v.toFixed(1), hash = (i) => { const s = Math.sin(i * 91.17) * 43758.5; return s - Math.floor(s); };
+  // Engraved, not shaded: every tone is a line that swells. Long lines run down the balloon's seams; short ones cross them in the dark.
+  const swell = (pts, w) => { const L = [], M = []; for (let i = 0; i < pts.length; i++) { const [x, y] = pts[i], [a, b] = pts[Math.max(0, i - 1)], [e, f] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(e - a, f - b) || 1, h = w(x, y, i / (pts.length - 1)) / 2; L.push(`${n(x - (f - b) / l * h)} ${n(y + (e - a) / l * h)}`); M.unshift(`${n(x + (f - b) / l * h)} ${n(y - (e - a) / l * h)}`); } return `M${L.join('L')}L${M.join('L')}Z`; };
+  const tone = (x, y) => { const u = (x - X) / R, v = (y - Y) / R, z = Math.sqrt(Math.max(0, 1 - u * u - v * v)); return Math.max(0, Math.min(1, .62 - (-u * .55 - v * .52 + z * .62) * .72 + (z < .18 ? -.12 : 0))); };
+  let art = '';
+  for (let k = -35; k <= 35; k++) { const lon = k / 35.5 * Math.PI / 2, pts = []; for (let j = 0; j <= 60; j++) { const lat = -Math.PI / 2 + Math.PI * j / 60; pts.push([X + R * Math.sin(lon) * Math.cos(lat), Y + R * Math.sin(lat)]); } const gore = Math.floor((k + 35) / 7.1) % 2; art += `<path d="${swell(pts, (x, y, t) => { const c = Math.max(.0, Math.cos((t - .5) * Math.PI)); return (.5 + tone(x, y) * 5.4 + (gore ? 1.7 : 0)) * Math.min(1, c * 1.15 + .12) * Math.max(.24, Math.cos(lon)); })}"/>`; }
+  for (let j = -30; j <= 30; j++) { const y = Y + j * 5.6, half = Math.sqrt(Math.max(0, R * R - (y - Y) ** 2)), pts = []; for (let i = 0; i <= 50; i++) { const u = -1 + i / 25; pts.push([X + u * half, y + (1 - u * u) * 7]); } art += `<path d="${swell(pts, (x, yy) => Math.max(0, tone(x, yy) - .44) * 5.2)}"/>`; }
+  // Net, ropes, basket and two people, small against all that air.
+  let ropes = ''; for (const a of [-.62, -.36, -.12, .12, .36, .62]) { const x = X + R * Math.sin(a) * .98, y = Y + R * Math.cos(a) * .995; ropes += `<path d="M${n(x)} ${n(y)}Q${n(X + a * 46)} ${n(Y + 205)} ${n(X + a * 52)} 634" stroke-width="1.9"/>`; }
+  let weave = ''; for (let i = 0; i < 9; i++) weave += `<path d="M${764 + i * 1.1} ${640 + i * 4.6}H${836 - i * 1.1}" stroke-width="2"/>`; for (let i = 0; i < 12; i++) weave += `<path d="M${767 + i * 6} 638l${(i - 5.5) * -.7} 40" stroke-width="1.5"/>`;
+  const who = `<g fill="${INK}" stroke="none"><circle cx="787" cy="607" r="6.4"/><path d="M777 637c0-15 4-22 10-22s11 7 11 22z"/><path d="M780 603c2-9 13-9 14 0z"/><circle cx="815" cy="609" r="6.2"/><path d="M805 637c0-14 4-20 10-20s10 6 10 20z"/><path d="M822 619l15-17 3 3-14 19z"/></g>`;
+  let sky = ''; for (let y = 96; y < 706; y += 6.4) { const pts = []; for (let x = 556; x <= 1044; x += 8) pts.push([x, y]); const cloud = (x, yy) => { let c = 0; for (const [a, b, r, s] of [[610, 560, 62, .5], [668, 588, 54, .42], [566, 600, 60, .4], [1000, 236, 56, .42], [1040, 262, 60, .45], [952, 264, 46, .36], [1010, 640, 74, .42], [940, 664, 60, .34]]) c = Math.max(c, 1 - Math.hypot(x - a, (yy - b) / s) / r / 1.35); return Math.max(0, Math.min(1, c * 5)); };
+    sky += `<path d="${swell(pts, (x, yy) => { const far = Math.hypot(x - X, yy - Y); if (far < R + 7 || Math.hypot((x - X) / 74, (yy - 634) / 78) < 1) return 0; return Math.max(0, (.9 + 1.5 * (1 - (yy - 96) / 610)) * (1 - cloud(x, yy))); })}"/>`; }
+  let teeth = ''; const L = 520, T = 26, WW = 560, HH = 748, P = 28.8; for (let i = 0; i <= Math.round(WW / P); i++) { const x = L + i * WW / Math.round(WW / P); teeth += `<circle cx="${n(x)}" cy="${T}" r="8.6"/><circle cx="${n(x)}" cy="${T + HH}" r="8.6"/>`; } for (let i = 1; i < Math.round(HH / P); i++) { const y = T + i * HH / Math.round(HH / P); teeth += `<circle cx="${L}" cy="${n(y)}" r="8.6"/><circle cx="${L + WW}" cy="${n(y)}" r="8.6"/>`; }
+  let mark = ''; for (let i = 0; i < 6; i++) { const y = 98 + i * 23; mark += `<path d="M1016 ${y}${Array.from({ length: 8 }, (_, k) => `q18 ${k % 2 ? 15 : -15} 36 0`).join('')}"/>`; }
+  let fibre = ''; for (let i = 0; i < 260; i++) { const x = hash(i) * 1600, y = hash(i + 500) * 800, a = hash(i + 900) * 6.28; fibre += `<path d="M${n(x)} ${n(y)}q${n(Math.cos(a) * 9)} ${n(Math.sin(a) * 9 + 4)} ${n(Math.cos(a) * 20)} ${n(Math.sin(a) * 20)}"/>`; }
+  document.querySelector('svg').innerHTML = `<defs><mask id="m"><rect x="${L}" y="${T}" width="${WW}" height="${HH}" fill="#fff"/><g fill="#000">${teeth}</g></mask><filter id="s" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="5" dy="8" stdDeviation="7" flood-color="#5c1505" flood-opacity=".5"/></filter></defs>
+    <rect width="1600" height="800" fill="#e8603c"/><g stroke="#fff" stroke-opacity=".13" stroke-width="1.3" fill="none">${fibre}</g>
+    <g filter="url(#s)"><g mask="url(#m)"><rect x="${L}" y="${T}" width="${WW}" height="${HH}" fill="${PAPER}"/></g></g>
+    <g fill="${INK}">${sky}${art}</g><circle cx="${X}" cy="${Y}" r="${R}" fill="none" stroke="${INK}" stroke-width="2.4"/>
+    <g fill="none" stroke="${INK}">${ropes}${weave}<path d="M762 638H838L829 682H771Z" stroke-width="2.6"/></g>${who}
+    <rect x="556" y="92" width="488" height="616" fill="none" stroke="${INK}" stroke-width="3"/>
+    <g fill="${INK}"><text x="556" y="80" font-size="24" letter-spacing="1">Balloon Post</text><text x="1044" y="80" font-size="24" text-anchor="end">Orlay</text><text x="556" y="748" font-size="32">45</text><text x="1044" y="746" font-size="19" text-anchor="end">First flight 1871</text></g>
+    <g fill="none" stroke="#1b1b22" stroke-opacity=".78" stroke-width="5">${mark}<circle cx="1424" cy="156" r="112"/><circle cx="1424" cy="156" r="74"/></g>
+    <g fill="#1b1b22" fill-opacity=".8" font-family="'Franklin Gothic Medium',sans-serif" text-anchor="middle"><text x="1424" y="150" font-size="32">24 XII</text><text x="1424" y="184" font-size="32">09.15</text><defs><path id="p" d="M1424 156m-84 0a84 84 0 1 1 168 0"/></defs><text font-size="24" letter-spacing="5"><textPath href="#p" startOffset="50%">ORLAY HARBOUR</textPath></text></g>`;
+  window.ready = true;
+</script></body>
+</html>

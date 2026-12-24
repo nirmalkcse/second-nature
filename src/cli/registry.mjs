@@ -25,6 +25,7 @@ const WRITE = [
 ];
 
 export const GROUPS = [
+  ['loop', 'Start, look, fix, judge'],
   ['studio', 'Concepts and the gate'],
   ['colour', 'Colour'],
   ['type', 'Type and pages'],
@@ -37,6 +38,84 @@ export const GROUPS = [
 ];
 
 export const COMMANDS = [
+  {
+    name: 'start', group: 'loop', module: 'studio', summary: 'Where to begin: say what you need, get the kind of work, the size, how far to go and one card',
+    usage: 'sn start "<what you need>" [--as <card>] [--dir .]', args: '"<what you need>"',
+    options: [O('as', 'string', 'You know better which card it is.'), O('dir', 'string', 'The project, whose own decisions and cards are read. Default: here.')],
+    examples: ['sn start "a flex banner, 10 by 4 feet, for a school science fair"', 'sn start "make the checkout calmer" --dir ./shop', 'sn start "logo, menu and website for a dosa counter"'],
+    requires: 'scripts/start.mjs',
+  },
+  {
+    name: 'pack', aliases: ['packs', 'card'], group: 'loop', module: 'studio', summary: 'One card for each part of design and each kind of work: what to decide, run, check and measure',
+    usage: 'sn pack list [--kind element|medium] | <card> [--levels] [--measure] [--all] | new <card> [--kind medium] | lint [file.json …]', args: 'list | <card> | new | lint',
+    options: [
+      O('levels', 'boolean', 'Four levels of skill, each one something you can see.'), O('measure', 'boolean', 'How to tell whether the finished thing works.'), O('all', 'boolean', 'Everything on the card.'),
+      O('kind', 'string', 'element (a part of design) or medium (a kind of work).'), O('dir', 'string', 'The project whose own cards join in. Default: here.'),
+    ],
+    examples: ['sn pack list', 'sn pack poster', 'sn pack colour --levels', 'sn pack new annual-report --kind medium'],
+    exits: { 1: 'lint found something to fix in a card' },
+    requires: 'scripts/pack.mjs',
+  },
+  {
+    name: 'look', aliases: ['eye'], group: 'loop', module: 'studio', summary: 'Step back from any design: what is seen first, what is wrong, and the one repair to make now',
+    usage: 'sn look <file or address…> [--kind poster] [--out sheet.png]', args: '<file or address…>',
+    options: [
+      O('kind', 'string', 'page (default), app, tool, poster, banner, social, slide, document, pack, game, mark or still.'), O('out', 'string', 'Write one sheet to look at: as made, what pulls first, half-closed eyes, no colour, very small.'), O('force', 'boolean', 'Write over that sheet.'),
+      O('size', 'string', 'Width and height, such as 1080x1350.'), O('only', 'string', 'One part of the page, as a CSS selector.'), O('media', 'string', 'print, to see the printed version.'), O('dark', 'boolean', 'The page as a reader with a dark theme sees it.'), O('stops', 'string', 'For a picture: what must be first, second, last, as x,y,w,h in per cent, with semicolons between.'), O('screen', 'number', 'So many screens further down a long page.'), O('full', 'boolean', 'The whole page, not the first screen.'), O('done', 'list', 'Repairs already made, with commas, so that the next one is named.'),
+    ],
+    examples: ['sn look index.html', 'sn look poster.html --kind poster --out sheet.png', 'sn look banner.png --kind banner --stops "4,10,60,40; 5,60,30,12"'],
+    exits: { 1: 'something in it stops the work', 3: 'no browser found' },
+    requires: 'scripts/eye.mjs',
+  },
+  {
+    name: 'fix', aliases: ['repair'], group: 'loop', module: 'studio', summary: 'What to change on a weak design, one move at a time, in order',
+    usage: 'sn fix next <look.json> [--done cut,group] | for "<what looks wrong>" | show <rung> | list', args: 'next | for | show | list',
+    options: [O('medium', 'string', 'screen, poster, document, deck, logo, pack or game.'), O('done', 'list', 'Moves already made, with commas.')],
+    examples: ['sn fix for "nothing stands out" --medium poster', 'sn fix next look.json --done cut,group', 'sn fix show cut'],
+    exits: { 1: 'there is a move to make, or no move matches the words' },
+    requires: 'scripts/repair.mjs',
+  },
+  {
+    name: 'judge', group: 'loop', module: 'studio', summary: 'A place on the Design Judgement Scale, 0 to 100, with its width: refuses weak work, admits when it cannot tell',
+    usage: 'sn judge scale | prepare <design…> --kind poster --brief "…" [--refs folder] [--out judging] | settle <answers.json> <answers.json> --key judging-key.json | ballot --key judging-key.json', args: 'scale | prepare | settle | ballot',
+    options: [
+      O('kind', 'string', 'page, app, tool, poster, banner, social, slide, document, card, pack, game, mark or still.'), O('brief', 'string', 'What was asked for, in a sentence.'), O('refs', 'string', 'Pictures named by their place, such as 30-stock-template.png. Default: ours for that kind, where there are any.'),
+      O('rounds', 'number', 'How often each pair is asked, each time in both orders.'), O('key', 'string', 'The key file that says which letter is which design.'), O('only', 'string', 'One part of each page, as a CSS selector.'), O('media', 'string', 'print, to judge the printed version.'), O('dark', 'boolean', 'As a reader with a dark theme sees them.'),
+      O('out', 'string', 'Where to write.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn judge scale', 'sn judge prepare a.html b.html --kind page --brief "A ferry line\'s home page"', 'sn judge settle one.json two.json --key judging-key.json'],
+    exits: { 1: 'nothing was accepted', 3: 'no browser found' },
+    requires: 'scripts/judge.mjs',
+  },
+  {
+    name: 'run', group: 'loop', module: 'studio', summary: 'Check many designs, cheapest check first, and measure nothing twice',
+    usage: 'sn run <files, folders or globs> [--stages audit,floor,sameness,look,film] [--first-good 3] [--budget 60s] [--out report.html]', args: '<files, folders or globs>',
+    options: [
+      O('stages', 'list', 'Which checks. Default: all but film.'), O('reach', 'string', 'finer, ours or memorable: how strict to be about sameness.'), O('kind', 'string', 'page, tool or poster.'), O('first-good', 'number', 'Start nothing new once this many are through.'), O('budget', 'string', 'Stop everything at that time, such as 60s or 5m.'),
+      O('jobs', 'number', 'How many at once. Default: by cores and free memory.'), O('resume', 'boolean', 'Carry on with a run that was cut short.'), O('fresh', 'boolean', 'Measure again even what has not changed.'), O('out', 'string', 'Also write a page to look through.'), O('force', 'boolean', 'Write over that page.'),
+    ],
+    examples: ['sn run designs/*.html', 'sn run designs --first-good 3 --budget 2m --out report.html', 'sn run --resume'],
+    exits: { 1: 'none is through', 3: 'no browser found' },
+    requires: 'scripts/run.mjs',
+  },
+  {
+    name: 'measure', group: 'loop', module: 'studio', summary: 'Did it work? What to ask, of how many people, and how sure the answer is',
+    usage: 'sn measure plan <card> [--out plan.md] | rate 16/20 [--pass 70] | versus 11/20 18/20 | prefer 21/30 | times 34,41,52 [66,71,90] | sus answers.csv | need --margin 10', args: 'plan | rate | versus | prefer | times | sus | need',
+    options: [
+      O('pass', 'number', 'rate: the pass line, in per cent, decided beforehand.'), O('margin', 'number', 'need: how many points either way is near enough.'), O('from', 'number', 'need: the share now, in per cent.'), O('to', 'number', 'need: the share you would call better.'), O('split', 'number', 'need: how lopsided a preference has to be.'), O('out', 'string', 'plan: write it to a file.'), O('force', 'boolean', 'Write over that file.'),
+    ],
+    examples: ['sn measure plan poster', 'sn measure rate 16/20 --pass 70', 'sn measure need --margin 10'],
+    exits: { 1: 'the pass line was missed, or cannot be told yet' },
+    requires: 'scripts/measure.mjs',
+  },
+  {
+    name: 'rights', group: 'review', module: 'studio', summary: 'May we use this? Whose each font, picture, icon and film is, and where the proof is',
+    usage: 'sn rights <folder or file> [--write]', args: '<folder or file>',
+    options: [O('write', 'boolean', 'Make or update RIGHTS.md. What people wrote in it stays.')],
+    examples: ['sn rights .', 'sn rights . --write', 'sn rights fonts/face.woff2'],
+    exits: { 1: 'something is not accounted for' },
+    requires: 'scripts/rights.mjs',
+  },
   {
     name: 'concept', aliases: ['concepts'], group: 'studio', module: 'studio', summary: 'Questions, the typical version, three concepts that share nothing, recast components',
     usage: 'sn concept questions|typical <medium> | deal <medium> --subject "…" | recast [component] | board <a.html> <b.html>…',
@@ -356,6 +435,150 @@ export const COMMANDS = [
       ...WRITE,
     ],
     examples: ['sn init --preset calm', 'sn init --accent "#D11F41" --dir src/styles/sn --yes', 'sn init --direction swiss-grid --with keywords,micro --yes'],
+  },
+  {
+    name: 'pdf', group: 'make', module: 'studio', summary: 'Print a page to PDF, check any PDF for its use, and mend what can be mended',
+    usage: 'sn pdf print <page.html> <out.pdf> [--size A4] | check <file.pdf…> [--for screen,print,access] | mend <in.pdf> <out.pdf>', args: 'print | check | mend',
+    options: [
+      O('for', 'list', 'check: screen, print or access. Default: screen and access, and print when the file asks for it.'), O('size', 'string', 'print: A4, Letter or 210x297. Default: the page\'s own.'), O('outline', 'boolean', 'Bookmarks even in a short file.'),
+      O('title', 'string', 'The title a reader shows.'), O('lang', 'string', 'The language, such as en-GB.'), O('trim', 'string', 'Finished size in mm for a file with bleed, such as 210x297.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn pdf print report.html report.pdf --lang en-GB', 'sn pdf check report.pdf --for access', 'sn pdf mend old.pdf better.pdf --title "Winter timetable"'],
+    exits: { 1: 'something to fix', 3: 'no browser found' },
+    requires: 'scripts/pdf.mjs',
+  },
+  {
+    name: 'brand', group: 'make', module: 'studio', summary: 'One brand file in; themes, kit, guide, checks and the plan for moving out of the old look',
+    usage: 'sn brand init --name "…" | check <brand.json> | build <brand.json> --out <folder> | scan <page, folder or address…> --brand <brand.json> | theme "#…" --brand <brand.json>', args: 'init | check | build | scan | theme',
+    options: [
+      O('name', 'string', 'init: the name of the brand.'), O('color', 'list', 'init: a colour with its name, such as ink=#1b1b1f.'), O('font', 'string', 'init: the typeface.'), O('logo', 'string', 'init: the logo file.'), O('from', 'string', 'init: read colours, faces and marks from a page, a folder or DESIGN.md.'), O('brand', 'string', 'The brand file.'), O('out', 'string', 'Where to write.'), O('today', 'string', 'Judge end dates as on this day, such as 2027-01-31.'),
+      O('profile', 'string', 'check: an ICC profile, for the reach of the printed colours.'), O('strict', 'boolean', 'check: notes count as faults.'), O('prefix', 'string', 'build: what the CSS names start with.'), O('assets', 'string', 'build: the address the logo folder is served from.'), O('scan', 'string', 'build: a scan to make the moving-out list from.'), O('kit', 'string', 'build: a folder of finished logo files.'), O('no-office', 'boolean', 'build: no PowerPoint or Word files.'), O('anyway', 'boolean', 'build: although the file has faults.'),
+      O('no-browser', 'boolean', 'scan: read the code only.'), O('for', 'string', 'theme: what it is for, such as a season or a sub-brand.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn brand init --from https://localhost:3000 --out brand.json', 'sn brand build brand.json --out brand', 'sn brand scan site/ --brand brand.json --out moving.html'],
+    exits: { 1: 'something to fix', 3: 'no browser found' },
+    requires: 'scripts/brand.mjs',
+  },
+  {
+    name: 'host', group: 'make', module: 'studio', summary: 'Panels, plug-ins and windows inside another program: the facts, a shell to start from, checks, one picture',
+    usage: 'sn host list | <name> | start <name> <folder> | check <panel> | sheet <panel>', args: '[list | name | start | check | sheet]',
+    options: [
+      O('host', 'string', 'check, sheet: the program it lives in.'), O('name', 'string', 'start: what your panel is called.'), O('states', 'list', 'check: the states to look at. sheet: all.'), O('no-states', 'boolean', 'Only as it opens.'), O('state', 'string', 'One state.'), O('out', 'string', 'sheet: the picture to write.'), O('all', 'boolean', 'Everything, not only what matters most.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn host figma-plugin', 'sn host start vscode-view panel --name "Tide table"', 'sn host check panel/index.html --host chrome-popup'],
+    exits: { 1: 'something to fix', 3: 'no browser found' },
+    requires: 'scripts/host.mjs',
+  },
+  {
+    name: 'sign', group: 'make', module: 'studio', summary: 'Signs, boards and banners: letter sizes before you start, faults after, and the view from the road',
+    usage: 'sn sign plan --size 6x2m --distance 40m | check <art> --size 6x2m --distance 40m | see <art> --size 6x2m --distance 40m [--light glare]', args: 'plan | check | see',
+    options: [
+      O('size', 'string', 'Width by height with a unit: 6x2m, 20x10ft, 850x2000mm.'), O('distance', 'string', 'How far away people read it, such as 40m.'), O('side', 'string', 'facing or on: across their path, or along it.'), O('lanes', 'string', 'Side on: lanes to look across.'), O('setback', 'string', 'Side on: from the road edge, such as 3m.'), O('speed', 'string', 'Such as 50kmh or 30mph.'), O('street', 'string', 'quiet, busy or crowded.'), O('near', 'string', 'Small print may wait until people are this close, such as 3m.'),
+      O('finish', 'list', 'hem, eyelets, pocket, rollup, frame, none.'), O('roll', 'string', 'Width of the printer\'s roll, such as 3.2m.'), O('place', 'string', 'City or country, for the law on languages.'), O('words', 'string', 'plan: how many words.'), O('scripts', 'list', 'plan: tamil, english, hindi …'), O('turn', 'boolean', 'plan: drivers must turn in before the board.'), O('caps', 'boolean', 'plan: capitals only.'), O('name', 'string', 'plan: a name for the file.'),
+      O('only', 'string', 'check: one part of the page, as a CSS selector.'), O('set', 'string', 'check: key=value, set on the page.'), O('bleed', 'string', 'check: the file runs past the trim by this much.'), O('backlit', 'boolean', 'check: light comes from behind.'), O('light', 'string', 'see: day, glare, dusk or night.'), O('sight', 'string', 'see: 20/20, 20/40 …'), O('out', 'string', 'see: the picture to write.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn sign plan --size 12x4ft --side on --lanes 2 --setback 3m --scripts tamil,english', 'sn sign check banner.html --size 6x2m --distance 40m', 'sn sign see banner.png --size 6x2m --distance 40m --light glare --out seen.png'],
+    exits: { 1: 'something to fix', 3: 'no browser found' },
+    requires: 'scripts/sign.mjs',
+  },
+  {
+    name: 'snippet', group: 'make', module: 'studio', summary: 'Hard parts of pages and apps, worked out and ready to dress: find, print, write or check one',
+    usage: 'sn snippet list [--group web] | find "<words>" | <id> [--part css] [--to folder] [--set name=value] | check [id…]', args: 'list | find | <id> | check',
+    options: [
+      O('group', 'string', 'list: web, app, mail or print.'), O('part', 'string', '<id>: head, html, css, js or text only.'), O('to', 'string', '<id>: write its files into this folder.'), O('set', 'list', '<id>: its colours, faces and sizes, as name=value.'), O('shots', 'string', 'check: a folder for the pictures.'),
+    ],
+    examples: ['sn snippet find "sticky header"', 'sn snippet dialog --to src/dialog', 'sn snippet check table --shots shots'],
+    exits: { 1: 'something to fix', 3: 'no browser found' },
+    requires: 'scripts/snippet.mjs',
+  },
+  {
+    name: 'icons', group: 'make', module: 'studio', summary: 'Icons that belong to the typeface and to each other: line and size, open sets, a check, and every file for an app or a site',
+    usage: 'sn icons match "<typeface>" <text px> | check <folder> [--at 16] [--sheet out.png] | sets [words] | meaning "<word>" | kit <mark.svg> [--out folder]', args: 'match | check | sets | meaning | kit',
+    options: [
+      O('weight', 'number', 'match: the weight of the text, such as 400.'), O('file', 'string', 'match: a font file, when the face is not on this computer.'), O('icon', 'number', 'match: the size of the icon in pixels.'), O('at', 'number', 'check: the smallest size it is used at.'), O('sheet', 'string', 'check: a picture of the whole set.'),
+      O('out', 'string', 'kit: the folder.'), O('name', 'string', 'kit: the name of the product.'), O('ground', 'string', 'kit: the colour behind the mark.'), O('dark', 'string', 'kit: the colour of the mark on a dark tab.'), O('small', 'string', 'kit: a simpler drawing for 32 px and under.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn icons match "Inter" 16', 'sn icons check icons/ --at 16 --sheet set.png', 'sn icons meaning "archive"', 'sn icons kit mark.svg --ground "#b9e4d5" --out icons'],
+    exits: { 1: 'a fault, or nothing that fits' },
+    requires: 'scripts/icons.mjs',
+  },
+  {
+    name: 'frame', group: 'make', module: 'studio', summary: 'Margins, a grid and three arrangements for any size, and the same thinking laid over a finished piece',
+    usage: 'sn frame plan --size 1080x1350 [--stops 3] [--mood calm] [--pick 1] | over <piece>', args: 'plan | over <piece>',
+    options: [
+      O('size', 'string', 'The size: 1080x1350, 420x594mm, 6x2m, 24x36in or a name such as a2.'), O('stops', 'number', 'plan: how many things are seen in turn, 1 to 5.'), O('mood', 'string', 'plan: calm, urgent, grand, playful or exact.'), O('pick', 'number', 'plan: one of the three, at full size.'),
+      O('other', 'boolean', 'plan: three more.'), O('turn', 'boolean', 'plan: the other way up.'), O('only', 'string', 'over: one part of a page.'), O('out', 'string', 'The file to write: .svg or .html for plan, .png or .svg for over.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn frame plan --size 1080x1350 --mood calm --out frame.svg', 'sn frame plan --size a2 --mood grand --pick 2 --out poster.html', 'sn frame over poster.png --out over.png'],
+    exits: { 1: 'something nearly aligned or out of order', 3: 'no browser found' },
+    requires: 'scripts/frame.mjs',
+  },
+  {
+    name: 'light', group: 'make', module: 'studio', summary: 'One lamp for a whole design: shadows that agree, gradients that do not band, and a check for a mixed set',
+    usage: 'sn light make --ground "#b9e4d5" [--angle 90] | gradient "#a" "#b" | check <css, page or picture…>', args: 'make | gradient <from> <to> | check <file…>',
+    options: [
+      O('ground', 'string', 'make: the colour of the page.'), O('dark', 'string', 'make: the same page in the dark theme.'), O('angle', 'number', 'make: where the lamp stands, in degrees. 90 is above.'), O('height', 'string', 'make: near, mid or far.'), O('levels', 'number', 'make: how many heights, 1 to 6.'), O('prefix', 'string', 'make: the start of each name.'), O('as', 'string', 'make: css or json.'), O('show', 'string', 'make: a page to look at.'),
+      O('steps', 'number', 'gradient: how many steps.'), O('via', 'string', 'gradient: a colour on the way.'), O('long', 'string', 'gradient: how far it runs, such as 1600px or 3m.'), O('size', 'string', 'gradient: the size of the picture.'), O('down', 'boolean', 'gradient: from top to bottom.'), O('out', 'string', 'The file to write.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn light make --ground "#b9e4d5" --levels 4 --out lamp.css --show lamp.html', 'sn light gradient "#082542" "#16324f" --long 1600px', 'sn light check styles.css'],
+    exits: { 1: 'findings', 3: 'no browser found' },
+    requires: 'scripts/light.mjs',
+  },
+  {
+    name: 'pattern', group: 'make', module: 'studio', summary: 'Repeats made the way real ones are: woven, block printed, stitched, marbled, or from your own mark; and a check for any tile',
+    usage: 'sn pattern kinds | make <kind> [--colours "#ground,#ink"] [--size 320mm] [--out tile.svg] | check <tile…> [--for wall] | sheet <tile>', args: 'kinds | make <kind> | check <tile…> | sheet <tile>',
+    options: [
+      O('colours', 'string', 'make: the ground first, then the rest.'), O('size', 'string', 'make: the width of one tile: 480, 320mm, 64cm or 12in.'), O('seed', 'number', 'make: the same number gives the same pattern.'), O('scale', 'number', 'make: 0.25 to 4.'), O('quiet', 'boolean', 'make: tones drawn together, for a ground under words.'), O('motif', 'string', 'make block: what is carved.'), O('repeat', 'string', 'make block: straight, brick or halfdrop.'),
+      O('mark', 'string', 'make mark: the drawing to repeat.'), O('group', 'string', 'make mark: how it repeats.'), O('air', 'number', 'make mark: the space round it.'), O('keep', 'boolean', 'make mark: its own colours.'), O('mirror', 'boolean', 'make mark: allow it turned round.'),
+      O('for', 'string', 'check: wall, cloth, page or pack.'), O('wide', 'string', 'check: the real width of one tile.'), O('away', 'string', 'check: how far off it is seen.'), O('roll', 'string', 'check: the width of the roll.'), O('under', 'string', 'check: the size of the words that stand on it.'), O('ink', 'string', 'check: the colour of those words.'), O('stripes', 'boolean', 'check: the bands are meant.'),
+      O('out', 'string', 'The file to write.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn pattern make herringbone --colours "#e8f1ec,#082542,#943320" --out tile.svg', 'sn pattern make mark --mark logo.svg --group halfdrop --out lining.svg', 'sn pattern check tile.png --for wall --wide 265mm'],
+    exits: { 1: 'a fault was found', 3: 'no browser found' },
+    requires: 'scripts/pattern.mjs',
+  },
+  {
+    name: 'game', group: 'make', module: 'studio', summary: 'Parts of a game: nine-slice panels, a screen read at its distance, and every picture a store asks for',
+    usage: 'sn game slice panel.png [--insets 24,24,24,24] | check shot.png --screen tv [--bare off.png] | store [steam] [--check folder]', args: 'slice | check | store',
+    options: [
+      O('insets', 'string', 'slice: the cuts in pixels: top, right, bottom, left.'), O('screen', 'string', 'check: tv, desk, handheld or phone.'), O('bare', 'string', 'check: the same moment with the interface off.'), O('check', 'string', 'store: a folder to hold against the list.'),
+      O('out', 'string', 'slice, store: a picture to look at.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn game slice panel.png --out proof.png', 'sn game check shot.png --screen tv --bare off.png', 'sn game store steam --check store/'],
+    exits: { 1: 'something to fix', 3: 'no browser found' },
+    requires: 'scripts/game.mjs',
+  },
+  {
+    name: 'mail', group: 'make', module: 'studio', summary: 'What goes wrong with an e-mail in real inboxes, before it is sent',
+    usage: 'sn mail check <message.html> [--text message.txt] [--subject "…"] [--service] | look <message.html> [--out sheet.png] | clients [feature]', args: 'check | look | clients',
+    options: [
+      O('text', 'string', 'check: the plain-text twin, when its name differs.'), O('subject', 'string', 'check: the subject line, when the page title is not it.'), O('service', 'boolean', 'check: a receipt or notice to one person, not mail to a list.'),
+      O('dark', 'string', 'look: full, partial or own: how the colours are turned over.'), O('out', 'string', 'look: where the sheet goes.'), O('force', 'boolean', 'look: write over a file that is there.'),
+    ],
+    examples: ['sn mail check message.html', 'sn mail look message.html --out sheet.png', 'sn mail clients dark'],
+    exits: { 1: 'something to fix', 3: 'no browser found' },
+    requires: 'scripts/mail.mjs',
+  },
+  {
+    name: 'scripts', group: 'use', module: 'studio', summary: 'What Tamil, Arabic, Thai, Japanese and 11 other writing systems need, and what a page does to them',
+    usage: 'sn scripts <language> | check <page> [--size 1280x900] | specimen "<headline>" --langs ta,hi,ar [--say "ta=…"] [--out specimen.html]', args: '<language> | check | specimen',
+    options: [
+      O('size', 'string', 'check: the window, such as 390x844.'), O('langs', 'string', 'specimen: the languages, with commas.'), O('say', 'each', 'specimen: your own translation, as ta=…; may be given again.'), O('latin', 'string', 'specimen: the Latin typeface to measure against.'),
+      O('out', 'string', 'specimen: where the page goes.'), O('force', 'boolean', 'specimen: write over a file that is there.'),
+    ],
+    examples: ['sn scripts tamil', 'sn scripts check page.html', 'sn scripts specimen "Read slowly" --langs ta,hi,ar --out specimen.html'],
+    exits: { 1: 'something to fix', 3: 'no browser found' },
+    requires: 'scripts/scripts.mjs',
+  },
+  {
+    name: 'office', group: 'make', module: 'studio', summary: 'PowerPoint and Word files on a brand\'s theme, and a check of files that are not',
+    usage: 'sn office write <brand.json> --out <folder> | read <file.pptx or .docx>', args: 'write | read',
+    options: [
+      O('out', 'string', 'write: the folder.'), O('stand-in', 'boolean', 'write: use the faces every machine has.'), O('templates', 'boolean', 'write: also .potx and .dotx.'), O('words', 'string', 'write: a JSON file with your own example words.'), O('picture', 'string', 'write: a PNG or JPEG for the picture slides.'), O('paper', 'string', 'write: a4 or letter.'), O('force', 'boolean', 'Write over what is there.'),
+    ],
+    examples: ['sn office write brand.json --out office --templates', 'sn office read "last year.pptx"'],
+    exits: { 1: 'a colour pair cannot be read', 3: 'the file cannot be opened' },
+    requires: 'scripts/brand/office.mjs',
   },
   {
     name: 'render', group: 'make', module: 'make', summary: 'HTML to PDF or PNG with the Chrome, Edge or Chromium on this machine',

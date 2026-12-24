@@ -1,0 +1,214 @@
+<!doctype html>
+<!--
+  snippet: search
+  name: Search with suggestions
+  group: web, app
+  words: search, search box, search field, search bar, site search, autocomplete, auto complete, suggestions, typeahead, combobox, no results, station search, address search
+  for: A search field that suggests while someone types, never takes Enter away from them, and helps when it finds nothing.
+  needs: Nothing. Replace look(), marked STAND-IN. Without its script it is an ordinary search form.
+  keys: Down and Up walk the suggestions and copy them into the field. Enter sends what is in the field. Escape closes, a second Escape clears. Home and End stay with the text.
+  states: empty · looking · suggestions · one chosen · nothing found, with help · no connection, still searchable
+  change: MOST, the words, and what a suggestion holds. Four to eight on a phone, ten at most on a desktop (Baymard, 2022).
+  wrong: Taking the first suggestion when Enter is pressed. The person typed something else and meant it.
+  wrong: Showing answers in the order they arrive. The answer to "al" can land after the answer to "alder", so an old one is dropped here.
+  see: references/components/forms.md, Search field · references/components/selection.md
+  proof: focus #stop ; type gote ; is $$('#stop-list [role=option]').length === 1 && $('#stop').getAttribute('aria-expanded') === 'true' ; press ArrowDown ; is $('#stop').value === 'Göteskär' && $('#stop').getAttribute('aria-activedescendant') === $('#stop-list [aria-selected=true]').id ; press ArrowUp ; is $('#stop').value === 'gote' ; press Escape ; is $('#stop').getAttribute('aria-expanded') === 'false' && $('#stop').value === 'gote' ; press ArrowDown ; is $('#stop').getAttribute('aria-expanded') === 'true' ; press ArrowDown ; press Enter ; is /Göteskär/.test(text('.s-search-said'))
+  proof: focus #stop ; type o ; is $$('#stop-list [role=option]').length > 1 ; press Enter ; is /for “o”/.test(text('.s-search-said')) && $('#stop').value === 'o'
+  proof: focus #stop ; type zzz ; is /Nothing called “zzz”/.test(text('.s-search-help')) && $('#stop').getAttribute('aria-expanded') === 'false' ; tab ; is at('.s-search-help a') ; tab ; is at('.s-button') && !seen('.s-search-help')
+  pose: focus #stop ; type o ; is $$('#stop-list [role=option]').length > 1 ; press ArrowDown
+  pose: focus #stop ; type zzz ; is text('.s-search-help')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search with suggestions</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-shade: var(--sn-shadow-3, 0 1px 2px rgb(12 20 16 / 0.12), 0 10px 30px rgb(12 20 16 / 0.14)); /* under what floats */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* hidden */
+    .s-hidden:not(:focus, :active) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+    /* clear */
+    .s-field::-webkit-search-cancel-button { appearance: none; inline-size: 0.75em; block-size: 0.75em; margin-inline-start: 0.5em; cursor: pointer; background: linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%); }
+
+    /* @own */
+    .s-search-row { display: flex; flex-wrap: wrap; gap: calc(var(--s-gap) * 0.5); }
+    .s-search-box { position: relative; flex: 1 1 12rem; min-inline-size: 0; }
+    .s-search .s-field { appearance: none; }
+    .s-search-drop {
+      position: absolute; inset-block-start: calc(100% + 2px); inset-inline-start: 0; inline-size: min(100% + 6rem, 100vi - var(--s-gap) * 2);
+      z-index: 20; overflow: hidden; border: 1px solid var(--s-line); border-radius: var(--s-corner); background: var(--s-lift);
+      color: var(--s-ink); box-shadow: var(--s-shade);
+    }
+    .s-search-drop[hidden], .s-search-drop :empty { display: none; }
+    .s-search-drop ul { margin: 0; padding: 0; list-style: none; }
+    .s-search-drop li {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--s-gap); box-sizing: border-box;
+      min-block-size: var(--s-hit); padding: calc(var(--s-gap) * 0.25) calc(var(--s-gap) * 0.75); cursor: pointer;
+    }
+    .s-search-drop li small { color: var(--s-soft); font-size: var(--s-small); }
+    .s-search-drop li mark { background: none; color: inherit; font-weight: 400; }
+    .s-search-drop li b { font-weight: 650; } /* the part still to come is the strong one */
+    .s-search-drop [aria-selected='true'] { background: var(--s-tint); box-shadow: inset 3px 0 0 var(--s-act); }
+    .s-search-drop [aria-selected='true']:dir(rtl) { box-shadow: inset -3px 0 0 var(--s-act); }
+    @media (hover: hover) and (pointer: fine) { .s-search-drop li:hover { background: var(--s-tint); } }
+    .s-search-help { margin: 0; padding: calc(var(--s-gap) * 0.75); }
+    .s-search-help a { color: var(--s-link); }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tern Ferries</h1>
+    <!-- @html -->
+    <search>
+      <form class="s-search" action="/stops" method="get">
+        <label class="s-label" for="stop">Where do you want to go?</label>
+        <div class="s-search-row">
+          <div class="s-search-box">
+            <input class="s-field" id="stop" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="stop-list" aria-autocomplete="list" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+            <div class="s-search-drop" hidden>
+              <ul id="stop-list" role="listbox" aria-label="Suggestions"></ul>
+              <p class="s-search-help"></p>
+            </div>
+          </div>
+          <button class="s-button">Search</button>
+        </div>
+        <p class="s-hidden" role="status"></p>
+      </form>
+    </search>
+    <!-- @end -->
+    <p class="s-search-said"></p>
+  </main>
+  <script type="module">
+    const form = document.querySelector('.s-search'), field = form.querySelector('[role=combobox]'),
+      drop = form.querySelector('.s-search-drop'), list = drop.querySelector('ul'), help = drop.querySelector('.s-search-help'),
+      status = form.querySelector('[role=status]');
+    const MOST = 6, plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+    /* STAND-IN: fetch(`/suggest?q=${encodeURIComponent(q)}`, { signal }) and return [{ name, note }]. */
+    const STOPS = [['Alder Quay', 'pier 1 and 2'], ['Brack Point', 'ramp only'], ['Cinder Bay', 'summer'], ['Dunmarrow', 'pier'], ['Eastholm', 'pier'], ['Fennick Sound', 'on request'], ['Göteskär', 'pier'], ['Holm of Oda', 'ramp only'], ['Inner Lode', 'pier']];
+    async function look(q, signal) {
+      await new Promise((yes, no) => { setTimeout(yes, 60); signal.addEventListener('abort', () => no(signal.reason)); });
+      return STOPS.filter(([name]) => plain(name).includes(plain(q))).map(([name, note]) => ({ name, note }));
+    }
+
+    let typed = '', at = -1, ask = null, timer = 0;
+    const options = () => [...list.children];
+    function close() {
+      drop.hidden = true; at = -1; field.setAttribute('aria-expanded', 'false'); field.removeAttribute('aria-activedescendant');
+    }
+    function move(to) { // -1 is the field itself, with what was typed
+      const all = options(); at = ((to + 1 + all.length + 1) % (all.length + 1)) - 1;
+      all.forEach((o, i) => o.setAttribute('aria-selected', String(i === at)));
+      if (at < 0) field.removeAttribute('aria-activedescendant');
+      else { field.setAttribute('aria-activedescendant', all[at].id); all[at].scrollIntoView({ block: 'nearest' }); }
+      field.value = at < 0 ? typed : all[at].dataset.value;
+    }
+    function mark(name, q) { // what was typed stays light, what is offered is strong
+      const from = plain(name).indexOf(plain(q)), el = document.createElement('span');
+      if (from < 0 || plain(name).length !== name.length) { el.textContent = name; return el; }
+      for (const [tag, s] of [['b', name.slice(0, from)], ['mark', name.slice(from, from + q.length)], ['b', name.slice(from + q.length)]]) if (s) {
+        const x = document.createElement(tag); x.textContent = s; el.append(x);
+      }
+      return el;
+    }
+    async function suggest() {
+      ask?.abort(); clearTimeout(timer); typed = field.value; const q = typed.trim(); if (!q) { status.textContent = ''; return close(); }
+      ask = new AbortController(); const { signal } = ask;
+      // no connection: the form still searches
+      let found; try { found = await look(q, signal); } catch { if (!signal.aborted) close(); return; }
+      if (signal.aborted || document.activeElement !== field) return;
+      at = -1;
+      list.replaceChildren(...found.slice(0, MOST).map((s, i) => {
+        const li = document.createElement('li'), note = document.createElement('small'); li.id = `${list.id}-${i}`; li.role = 'option';
+        li.dataset.value = s.name; li.setAttribute('aria-selected', 'false'); note.textContent = s.note; li.append(mark(s.name, q), note);
+        return li;
+      }));
+      help.innerHTML = '';
+      if (!found.length) {
+        const a = document.createElement('a'); a.href = form.action; a.textContent = `all ${STOPS.length} stops`;
+        help.append(`Nothing called “${q}”. Check the spelling, or see `, a, '.');
+      }
+      drop.hidden = false; field.setAttribute('aria-expanded', String(found.length > 0)); field.removeAttribute('aria-activedescendant');
+      // said once the typing rests
+      timer = setTimeout(() => {
+        status.textContent = found.length ? `${Math.min(found.length, MOST)} suggestion${found.length === 1 ? '' : 's'}` : help.textContent;
+      }, 700);
+    }
+
+    field.addEventListener('input', suggest);
+    field.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return; // still choosing a character in another script
+      const open = !drop.hidden && options().length > 0;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (open) {
+          e.preventDefault(); move(at + (e.key === 'ArrowDown' ? 1 : -1));
+        } else if (field.value.trim() && e.key === 'ArrowDown') { e.preventDefault(); suggest(); }
+      } else if (e.key === 'Escape' && !drop.hidden) { e.preventDefault(); field.value = typed; close(); }
+    });
+    list.addEventListener('pointerdown', (e) => e.preventDefault()); // the field keeps the keyboard
+    list.addEventListener('click', (e) => {
+      const li = e.target.closest('li'); if (li) { field.value = li.dataset.value; form.requestSubmit(); }
+    });
+    form.addEventListener('focusout', (e) => { if (!e.currentTarget.querySelector('.s-search-box').contains(e.relatedTarget)) close(); });
+    form.addEventListener('submit', () => { ask?.abort(); typed = field.value; close(); });
+
+    /* @page: not part of the snippet */
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); document.querySelector('.s-search-said').textContent = `Searching for “${field.value}”.`;
+    });
+  </script>
+</body>
+</html>

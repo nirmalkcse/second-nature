@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Map: Five Ways, change here</title>
+<style>html { background: #e9eef0; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } svg { position: absolute; left: 50%; top: 0; margin-left: -800px; }</style>
+<body><svg width="1600" height="800" viewBox="0 0 1600 800" font-family="'Franklin Gothic Medium','Franklin Gothic Book',sans-serif"></svg>
+<script>
+  const W = 46, LINES = [['#e4002b', 'M-40 400H800', 0], ['#0057b8', 'M800 400H1640', 0], ['#00965e', 'M340 -60L800 400L1260 860', 0], ['#ffb000', 'M-20 860H260Q300 860 330 830L800 360', 0], ['#7a2a90', 'M800 400L1130 70Q1160 40 1200 40H1640', 0]];
+  document.querySelector('svg').innerHTML = `
+    <path d="M-20 610C200 560 300 700 520 690S780 600 960 650S1300 560 1640 640V860H-20Z" fill="#b9dcea"/>
+    <g fill="none" stroke-width="${W}" stroke-linejoin="round">${LINES.map(([c, d]) => `<path d="${d}" stroke="${c}"/>`).join('')}</g>
+    <g>${[[230, 400], [500, 400], [1100, 400], [1370, 400], [518, 118], [1074, 674], [566, 594], [402, 758], [1012, 188], [1330, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="#fff"/>`).join('')}</g>
+    <g font-size="32" fill="#101820"><text x="230" y="354" text-anchor="middle">Lock Street</text><text x="500" y="354" text-anchor="middle">Old Market</text><text x="1100" y="354" text-anchor="middle">Glassworks</text><text x="1370" y="354" text-anchor="middle">University</text><text x="566" y="112">Observatory</text><text x="1030" y="712" text-anchor="end">Tannery</text><text x="614" y="626">Ferry Steps</text><text x="964" y="182" text-anchor="end">Bakers Row</text><text x="1330" y="104" text-anchor="middle">Hospital</text></g>
+    <circle cx="800" cy="400" r="160" fill="#fff" stroke="#101820" stroke-width="32"/>
+    <g fill="#101820" text-anchor="middle"><text x="800" y="392" font-size="58" letter-spacing="-1.4">Five Ways</text><text x="800" y="436" font-size="32">Change here</text></g>
+    <g id="train"></g>`;
+  // One train on each of three lines, moving towards the change.
+  window.at = (t) => { const car = (x, y, a, c) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-52" y="-15" width="104" height="30" rx="9" fill="#fff"/><rect x="34" y="-9" width="9" height="18" rx="2" fill="${c}"/></g>`; document.querySelector('#train').innerHTML = car(300 + t * 90, 400, 0, '#e4002b') + car(1260 - t * 60, 400, 180, '#0057b8') + car(406 + t * 60, 6 + t * 60, 45, '#00965e'); };
+  at(0); window.ready = true;
+</script></body>
+</html>

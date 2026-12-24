@@ -8,8 +8,8 @@ This file is for agents working **on this repository**. To use Second Nature in 
 
 A design skill for coding agents, packaged for many hosts. It covers interfaces on any platform plus visual identity, print, presentations, social media and photography.
 
-- `skills/second-nature/`: the skill. `SKILL.md` is the working set; `references/` is the library (start at `references/INDEX.md`); `scripts/` are zero-dependency Node CLIs; `assets/` are tokens, CSS and code to copy.
-- Six commands (`critique`, `audit`, `improve`, `palette`, `direction`, `flow`, `effort`) and ten read-only reviewer agents, plus a blind design judge.
+- `skills/second-nature/`: the skill. `SKILL.md` is the way of working, held under 7 KB by a test; `assets/packs/` are the cards; `references/` is the library (start at `references/INDEX.md`); `scripts/` are zero-dependency Node CLIs; `assets/` are tokens, CSS and code to copy.
+- Seven commands (`critique`, `audit`, `improve`, `palette`, `direction`, `flow`, `effort`) and ten read-only reviewer agents, plus a blind design judge.
 - `mcp/server.mjs`: an MCP server (stdio, no dependencies) that exposes the library and the scripts as tools, the commands as prompts and the references as resources.
 - Packaging: `.claude-plugin/` for Claude Code; `dist/` for every other host (Agent Skills command builds, Codex, Gemini, Cursor, Copilot and OpenCode agents, the Gemini extension parts, a Cursor rule, an Agent Plugins manifest); `tools/install.mjs` copies them into place. The Gemini extension is not rooted here, because Gemini would read the Claude-format `agents/` as its own sub-agents.
 

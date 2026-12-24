@@ -1,0 +1,191 @@
+<!doctype html>
+<!--
+  snippet: payment
+  name: Card and amount fields
+  group: web, app
+  words: payment, card, card number, credit card, credit card form, checkout form, pay, amount, money field, currency input, price input, input mask, formatting, expiry date, security code, donation form
+  for: A card number that is grouped as it is typed and never moves the cursor, and an amount that understands 1.234,50 and 1,234.50.
+  needs: Nothing. Card details that touch your server bring the card industry's rules with them (PCI DSS). A payment provider's own fields avoid that: use this for the form round them, or on the provider's terms.
+  keys: Backspace over a gap deletes the figure before it. The arrows move as in any text.
+  states: empty · typing · pasted with gaps or dashes · a slip in the number · card out of date · amount read back · amount unclear
+  change: data-currency on the amount, and the language of the page, which decides how the amount is written.
+  wrong: type="number" for either. It drops leading zeros, turns with the wheel, and refuses a comma in half the world.
+  wrong: Setting the value after each key and leaving the cursor to jump to the end. Count the figures before the cursor, then put it back after the same number of them.
+  see: references/components/forms.md, Field types · references/screens/commerce.md
+  proof: focus #card ; type 4242424242424242 ; is $('#card').value === '4242 4242 4242 4242' ; press ArrowLeft 5 ; type 9 ; is $('#card').value === '4242 4242 4242 9424 2' && $('#card').selectionStart === 16 ; press Backspace ; is $('#card').value === '4242 4242 4242 4242' && $('#card').selectionStart === 14 ; press ArrowRight ; press Backspace ; is $('#card').value === '4242 4242 4244 242' && $('#card').selectionStart === 13 ; tab ; is /slip/.test(text('#card-wrong'))
+  proof: focus #amount ; type 1.234,5 ; tab ; is $('#amount').value === '1,234.50' && $('[name=minor]').value === '123450' ; focus #amount ; press Control+a ; type abc ; tab ; is /such as/.test(text('#amount-wrong')) && $('[name=minor]').value === '' ; focus #expires ; type 129 ; tab ; is $('#expires').value === '01/29' ; focus #expires ; press Control+a ; type 3/2020 ; tab ; is $('#expires').value === '03/20' && /out of date/.test(text('#expires-wrong')) ; focus #card ; paste 3782-822463-10005 ; is $('#card').value === '3782 822463 10005'
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give to the library</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-pay { display: grid; gap: var(--s-gap); }
+    .s-pay-money { display: flex; align-items: center; gap: calc(var(--s-gap) * 0.5); }
+    .s-pay-money .s-field { max-inline-size: 9em; }
+    .s-pay-money, .s-pay #card, .s-pay-pair .s-field { font-variant-numeric: tabular-nums; }
+    .s-pay-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: var(--s-gap); }
+    .s-pay :is(.s-hint, .s-wrong) { margin-block-start: calc(var(--s-gap) * 0.25); }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 24rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Give to the library</h1>
+    <!-- @html -->
+    <form class="s-pay" action="/pay" method="post" novalidate>
+      <div>
+        <label class="s-label" for="amount">Amount</label>
+        <div class="s-pay-money"><span aria-hidden="true" data-sign></span><input class="s-field" id="amount" name="amount" type="text" inputmode="decimal" autocomplete="transaction-amount" data-currency="EUR" required aria-describedby="amount-wrong"></div>
+        <input type="hidden" name="minor">
+        <p class="s-wrong" id="amount-wrong" role="alert"></p>
+      </div>
+      <div>
+        <label class="s-label" for="card">Card number</label>
+        <input class="s-field" id="card" name="card" type="text" inputmode="numeric" autocomplete="cc-number" spellcheck="false" dir="ltr" required aria-describedby="card-wrong">
+        <p class="s-wrong" id="card-wrong" role="alert"></p>
+      </div>
+      <div class="s-pay-pair">
+        <div>
+          <label class="s-label" for="expires">Expires</label>
+          <input class="s-field" id="expires" name="expires" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" dir="ltr" required aria-describedby="expires-wrong">
+          <p class="s-wrong" id="expires-wrong" role="alert"></p>
+        </div>
+        <div>
+          <label class="s-label" for="csc">Security code</label>
+          <input class="s-field" id="csc" name="csc" type="text" inputmode="numeric" autocomplete="cc-csc" spellcheck="false" dir="ltr" required aria-describedby="csc-hint">
+          <p class="s-hint" id="csc-hint">On the back</p>
+        </div>
+      </div>
+      <button class="s-button">Give</button>
+    </form>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const form = document.querySelector('.s-pay'), { amount, minor, card, expires, csc } = form.elements,
+      lang = document.documentElement.lang || undefined;
+    const say = (field, why) => {
+      document.getElementById(`${field.id}-wrong`).textContent = why;
+      if (why) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    };
+    const only = (s) => s.normalize('NFKC').replace(/\D/g, '');
+
+    /* ── Card number ── */
+    const amex = (d) => /^3[47]/.test(d);
+    const group = (d) => (amex(d) ? [d.slice(0, 4), d.slice(4, 10), d.slice(10)] : d.match(/.{1,4}/g) || []).filter(Boolean).join(' ');
+    // the check figure every card number ends in
+    const sound = (d) => d.length > 11 && [...d].reverse().reduce((n, c, i) => {
+      const v = c * (i % 2 ? 2 : 1); return n + (v > 9 ? v - 9 : v);
+    }, 0) % 10 === 0;
+    let had = '';
+    card.addEventListener('input', (e) => {
+      let d = only(card.value), before = only(card.value.slice(0, card.selectionStart)).length;
+      if (d === had && /^delete/.test(e.inputType || '')) { // only a gap was deleted: take the figure beside it, or the key seems dead
+        const at = e.inputType === 'deleteContentForward' ? before : before - 1;
+        if (at >= 0) { d = d.slice(0, at) + d.slice(at + 1); before = at; }
+      }
+      d = d.slice(0, 19); had = d; const text = group(d);
+      if (text !== card.value) {
+        card.value = text;
+        let at = 0;
+        for (let n = 0; at < text.length && n < before; at++) if (text[at] !== ' ') n++;
+        card.setSelectionRange(at, at);
+      }
+      say(card, ''); document.getElementById('csc-hint').textContent = amex(d) ? 'Four figures, on the front' : 'On the back';
+    });
+    card.addEventListener('blur', () => say(card, card.value && !sound(only(card.value)) ? 'There is a slip in this number' : ''));
+
+    /* ── Expiry: 1/29, 129, 01-2029 and 0129 are the same month ── */
+    expires.addEventListener('blur', () => {
+      const m = /^(0?[1-9]|1[0-2])\D*(?:20)?(\d\d)$/.exec(expires.value.trim()); if (!expires.value.trim()) return say(expires, '');
+      if (!m) return say(expires, 'Month and year, such as 04/29');
+      // good until its last day
+      expires.value = `${m[1].padStart(2, '0')}/${m[2]}`;
+      say(expires, new Date(2000 + Number(m[2]), Number(m[1]), 1) <= new Date() ? 'This card is out of date' : '');
+    });
+    csc.addEventListener('input', () => { const d = only(csc.value).slice(0, 4); if (d !== csc.value) csc.value = d; });
+
+    /* ── Amount: read either way of writing it, then write it the reader's way ── */
+    const currency = amount.dataset.currency, money = new Intl.NumberFormat(lang, { style: 'currency', currency }),
+      places = money.resolvedOptions().maximumFractionDigits;
+    const plain = new Intl.NumberFormat(lang, { minimumFractionDigits: places, maximumFractionDigits: places }),
+      thousand = new Intl.NumberFormat(lang).formatToParts(12345).find((p) => p.type === 'group')?.value;
+    form.querySelector('[data-sign]').textContent = money.formatToParts(0).find((p) => p.type === 'currency').value;
+    function read(text) { // → a number, or null when it cannot be told
+      const s = text.normalize('NFKC').replace(/[^\d.,]/g, ''), marks = s.match(/[.,]/g) || [];
+      if (!/\d/.test(s) || /[a-z]{4}/i.test(text)) return null;
+      // 1,234 is a thousand where a comma groups
+      const last = marks.at(-1), tail = s.length - 1 - s.lastIndexOf(last),
+        whole = !last || (marks.length > 1 && new Set(marks).size === 1) || (marks.length === 1 && tail === 3 && last === thousand);
+      const n = Number(whole ? s.replace(/[.,]/g, '') : `${s.slice(0, s.lastIndexOf(last)).replace(/[.,]/g, '')}.${s.slice(s.lastIndexOf(last) + 1)}`);
+      return Number.isFinite(n) ? n : null;
+    }
+    amount.addEventListener('blur', () => {
+      const n = read(amount.value); minor.value = n ? Math.round(n * 10 ** places) : ''; // whole cents go to the server, never a fraction
+      if (n) amount.value = plain.format(n); say(amount, amount.value && !n ? `An amount, such as ${plain.format(25)}` : '');
+    });
+    form.addEventListener('submit', (e) => {
+      for (const f of [amount, card, expires]) f.dispatchEvent(new Event('blur'));
+      const first = [amount, card, expires, csc].find((f) => !f.value || f.hasAttribute('aria-invalid'));
+      if (first) {
+        e.preventDefault(); if (!first.value && first !== csc) say(first, `${first.labels[0].textContent} is missing`); first.focus();
+      }
+    });
+  </script>
+</body>
+</html>

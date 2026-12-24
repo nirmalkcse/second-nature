@@ -1,0 +1,1434 @@
+{
+ "version": 1,
+ "about": "What a designer needs to set a language that is not English, written 2026-12-24 by people who do not read most of these: every row says what to ask a native reader. line: touch is the height of the ink from the highest mark to the lowest, in font sizes, measured in Chrome on Windows 11 in the face under size.face; under it, two lines meet. least is what scripts.mjs asks of running text; head and body are starting points (convention, or estimate where marked). size.measured is how much to enlarge the face under size.face so that size.core stands level with Segoe UI: x is a small x, cap a capital H, mid half way. windows, apple and android are faces that come with the system; optional ones on Windows must be added by the owner. open: free faces by name; read the licence before use (unverified). word, sample and more say the same in every row: tea, \"the tea is still hot and the door is open\", and an invitation to come in from the rain.",
+ "latin": {
+  "id": "en",
+  "name": "English (Latin)",
+  "native": "English",
+  "word": "tea",
+  "sample": "The tea is still hot and the door is open.",
+  "more": "Come in, sit down and take off your coat. It is raining outside, but the room is warm.",
+  "faces": [
+   "Segoe UI",
+   "Helvetica Neue",
+   "Roboto",
+   "Arial"
+  ],
+  "line": {
+   "head": 1.15,
+   "body": 1.5
+  }
+ },
+ "systems": [
+  {
+   "id": "vi",
+   "name": "Vietnamese",
+   "native": "Tiếng Việt",
+   "script": "Latin",
+   "codes": [
+    "vi"
+   ],
+   "also": [],
+   "dir": "ltr",
+   "kind": "letters",
+   "word": "trà",
+   "sample": "Trà vẫn còn nóng và cửa đang mở.",
+   "more": "Mời bạn vào, ngồi xuống và cởi áo khoác. Ngoài trời đang mưa, nhưng trong phòng rất ấm.",
+   "size": {
+    "core": "x",
+    "level": "x",
+    "measured": 1,
+    "face": "Segoe UI",
+    "say": "The same as other Latin text."
+   },
+   "line": {
+    "touch": 1.25,
+    "head": 1.25,
+    "body": 1.6,
+    "least": 1.4,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real. Check that the marks do not close up at the heaviest weights."
+   },
+   "italic": {
+    "is": "yes",
+    "say": "Real."
+   },
+   "capitals": {
+    "is": "care",
+    "say": "Real, but two marks stand on top of a capital: a line of capitals needs a line height of 1.3 or more."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "A little on capitals. Never so much that a mark seems to belong to the next letter."
+   },
+   "emphasis": "Italic or bold, as in English.",
+   "breaking": "At spaces. Each syllable is written apart, so a word of two syllables can be split; keep names together with a no-break space.",
+   "numerals": "European. 1.234,5: the point parts thousands, the comma parts decimals.",
+   "punctuation": "As in English. “ ” for quotes.",
+   "mistakes": [
+    "Choosing a face that has é and ê but not ế: the browser takes that one letter from another face, in the middle of a word.",
+    "Line height tight enough for English, so the marks of one line touch the tails of the line above.",
+    "Cutting off the top of Ấ or Ễ with overflow: hidden on a headline.",
+    "Leaving out lang=\"vi\", so that a face with special Vietnamese forms does not use them."
+   ],
+   "faces": {
+    "windows": [
+     "Segoe UI",
+     "Arial",
+     "Tahoma"
+    ],
+    "optional": [],
+    "apple": [
+     "Helvetica Neue",
+     "Avenir Next"
+    ],
+    "android": [
+     "Roboto",
+     "Noto Serif"
+    ],
+    "open": [
+     "Be Vietnam Pro",
+     "Noto Sans",
+     "Source Serif 4"
+    ]
+   },
+   "sources": [
+    "vietnamesetypography.com",
+    "Microsoft, Windows 11 font list"
+   ],
+   "ask": [
+    "Whether the marks are placed as readers expect at the size you print."
+   ]
+  },
+  {
+   "id": "el",
+   "name": "Greek",
+   "native": "Ελληνικά",
+   "script": "Greek",
+   "codes": [
+    "el"
+   ],
+   "also": [
+    "grc"
+   ],
+   "dir": "ltr",
+   "kind": "letters",
+   "word": "τσάι",
+   "sample": "Το τσάι είναι ακόμη ζεστό και η πόρτα είναι ανοιχτή.",
+   "more": "Περάστε, καθίστε και βγάλτε το παλτό σας. Έξω βρέχει, αλλά το δωμάτιο είναι ζεστό.",
+   "size": {
+    "core": "χ",
+    "level": "x",
+    "measured": 0.96,
+    "face": "Segoe UI",
+    "say": "The same as Latin when one face holds both."
+   },
+   "line": {
+    "touch": 0.98,
+    "head": 1.15,
+    "body": 1.5,
+    "least": 1.3,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real."
+   },
+   "italic": {
+    "is": "yes",
+    "say": "Real in most text faces, sloped rather than redrawn."
+   },
+   "capitals": {
+    "is": "care",
+    "say": "Real, but the accent goes when a word is all capitals: write lang=\"el\" and the browser takes it off. Without it, ΠΌΡΤΑ keeps an accent that should not be there."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "A little on capitals. On small letters it was once used for emphasis and now looks odd."
+   },
+   "emphasis": "Bold or italic.",
+   "breaking": "At spaces, and by syllable with hyphens when lang is set.",
+   "numerals": "European. The comma parts decimals.",
+   "punctuation": "The question mark is ; and « » are the usual quotes.",
+   "mistakes": [
+    "Reading ; as a semicolon and changing it.",
+    "Capitals with accents on them, from text-transform without lang=\"el\".",
+    "Using ς and σ as if they were the same: ς stands only at the end of a word.",
+    "Building fake Greek for flavour by swapping Σ for E. Readers of Greek see an S."
+   ],
+   "faces": {
+    "windows": [
+     "Segoe UI",
+     "Arial",
+     "Georgia",
+     "Cambria"
+    ],
+    "optional": [],
+    "apple": [
+     "Helvetica Neue",
+     "Avenir Next"
+    ],
+    "android": [
+     "Roboto",
+     "Noto Serif"
+    ],
+    "open": [
+     "Noto Sans",
+     "Noto Serif",
+     "GFS Didot",
+     "Commissioner"
+    ]
+   },
+   "sources": [
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Unicode, special casing for Greek (convention)"
+   ],
+   "ask": [
+    "Whether the italic of your face looks natural in running text."
+   ]
+  },
+  {
+   "id": "cyrl",
+   "name": "Cyrillic",
+   "native": "Кириллица",
+   "script": "Cyrillic",
+   "codes": [
+    "ru",
+    "uk",
+    "bg",
+    "sr",
+    "mk",
+    "be",
+    "kk",
+    "ky",
+    "mn"
+   ],
+   "also": [
+    "russian",
+    "ukrainian",
+    "bulgarian",
+    "serbian",
+    "macedonian",
+    "belarusian",
+    "kazakh"
+   ],
+   "dir": "ltr",
+   "kind": "letters",
+   "lang": "ru",
+   "word": "чай",
+   "sample": "Чай ещё горячий, и дверь открыта.",
+   "more": "Входите, садитесь и снимайте пальто. На улице дождь, но в комнате тепло.",
+   "size": {
+    "core": "х",
+    "level": "x",
+    "measured": 1,
+    "face": "Segoe UI",
+    "say": "The same size. Small letters look like small capitals, so a line seems denser and wider."
+   },
+   "line": {
+    "touch": 1.15,
+    "head": 1.15,
+    "body": 1.55,
+    "least": 1.35,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real."
+   },
+   "italic": {
+    "is": "yes",
+    "say": "Real, and several letters change their shape: т, д, г, п and и. A slanted upright is seen as wrong at once."
+   },
+   "capitals": {
+    "is": "yes",
+    "say": "Real. Й and Ё have marks on top."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "Common for emphasis in older books. A little on capitals is enough now."
+   },
+   "emphasis": "Italic, or bold.",
+   "breaking": "At spaces, with hyphens by syllable when lang is set. Words are long: turn hyphens on in narrow columns.",
+   "numerals": "European. A space parts thousands, a comma parts decimals.",
+   "punctuation": "« » outside, „ “ inside in Russian. A dash with spaces does the work of \"is\".",
+   "mistakes": [
+    "Setting Bulgarian or Serbian with Russian forms: set lang=\"bg\" or lang=\"sr\" and use a face with local forms.",
+    "A face in which Я and Ж were made from Latin parts and look heavier than the rest.",
+    "Я for R and И for N as decoration. They are other letters.",
+    "Tight letter spacing copied from the Latin headline: ш, щ, и and п turn into a fence."
+   ],
+   "faces": {
+    "windows": [
+     "Segoe UI",
+     "Arial",
+     "Georgia",
+     "Cambria"
+    ],
+    "optional": [],
+    "apple": [
+     "Helvetica Neue",
+     "Avenir Next"
+    ],
+    "android": [
+     "Roboto",
+     "Noto Serif"
+    ],
+    "open": [
+     "PT Sans",
+     "PT Serif",
+     "Golos Text",
+     "Noto Sans"
+    ]
+   },
+   "sources": [
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "local letter forms: convention"
+   ],
+   "ask": [
+    "The local forms for Bulgarian, Serbian and Macedonian."
+   ]
+  },
+  {
+   "id": "ar",
+   "name": "Arabic",
+   "native": "العربية",
+   "script": "Arabic",
+   "codes": [
+    "ar",
+    "fa",
+    "ckb",
+    "ps",
+    "ug"
+   ],
+   "also": [
+    "persian",
+    "farsi",
+    "naskh",
+    "pashto"
+   ],
+   "dir": "rtl",
+   "kind": "joined",
+   "word": "شاي",
+   "sample": "الشاي ما زال ساخنًا والباب مفتوح.",
+   "more": "تفضّل بالدخول، واجلس، واخلع معطفك. المطر ينزل في الخارج، لكن الغرفة دافئة.",
+   "size": {
+    "core": "ه",
+    "level": "x",
+    "measured": 1.04,
+    "face": "Segoe UI",
+    "say": "About the same in faces drawn for screens. Traditional book faces are small on their body and need 1.2 to 1.4 (estimate)."
+   },
+   "line": {
+    "touch": 1.28,
+    "head": 1.35,
+    "body": 1.75,
+    "least": 1.5,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real in screen faces, a newcomer to the tradition. A heavier face or a larger size is just as good."
+   },
+   "italic": {
+    "is": "no",
+    "say": "None. A slant leans the wrong way for the reading direction and breaks the rhythm of the joins."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None. A headline is made by size, weight or another style of writing."
+   },
+   "spacing": {
+    "is": "harm",
+    "say": "Never. The letters are joined, and spacing tears words apart. To fill a line, the join itself is made longer."
+   },
+   "emphasis": "Bold, colour, size, a line above, or quotes.",
+   "breaking": "Between words. Words are not hyphenated.",
+   "numerals": "٠١٢٣٤٥٦٧٨٩ in much of the Middle East, 0123456789 in North Africa, and both on many sites. Persian has its own ۴۵۶. Numbers run left to right inside the line.",
+   "punctuation": "، ؛ ؟ are their own characters. « » point the other way by themselves; do not swap them.",
+   "mistakes": [
+    "Pasting into a program that shows the letters apart and from left to right. If letters do not join, it is not text yet.",
+    "Letter spacing carried over from the Latin style.",
+    "Turning round only the words: the logo, the menu, the arrows, the progress bar and the order of columns turn too. Clocks, play buttons and phone numbers do not.",
+    "Lines set as tight as English, so that marks run into the line above.",
+    "Judging the face from the word \"Arabic\" in it. Ask what it was drawn for: text, headlines or signs."
+   ],
+   "faces": {
+    "windows": [
+     "Segoe UI",
+     "Tahoma",
+     "Arial",
+     "Dubai"
+    ],
+    "optional": [
+     "Sakkal Majalla",
+     "Traditional Arabic",
+     "Aldhabi"
+    ],
+    "apple": [
+     "Geeza Pro",
+     "Damascus"
+    ],
+    "android": [
+     "Noto Naskh Arabic"
+    ],
+    "open": [
+     "Noto Naskh Arabic",
+     "Noto Kufi Arabic",
+     "Amiri",
+     "Vazirmatn",
+     "IBM Plex Sans Arabic"
+    ]
+   },
+   "sources": [
+    "W3C, Arabic and Persian layout requirements",
+    "r12a.github.io, orthography notes",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "Which digits your readers use.",
+    "Whether the style of the face suits the subject.",
+    "Every line break in a headline."
+   ]
+  },
+  {
+   "id": "ur",
+   "name": "Urdu in Nastaliq",
+   "native": "اردو",
+   "script": "Arabic",
+   "codes": [
+    "ur"
+   ],
+   "also": [
+    "nastaliq",
+    "nastaleeq"
+   ],
+   "dir": "rtl",
+   "kind": "joined",
+   "word": "چائے",
+   "sample": "چائے ابھی گرم ہے اور دروازہ کھلا ہے۔",
+   "more": "اندر آئیے، بیٹھیے اور اپنا کوٹ اتار دیجیے۔ باہر بارش ہو رہی ہے، مگر کمرہ گرم ہے۔",
+   "size": {
+    "core": "ہ",
+    "level": "x",
+    "measured": null,
+    "face": "Noto Nastaliq Urdu",
+    "say": "Not measured: no Nastaliq face on our machine. Expect to go up, because each word slopes and its small parts are very small."
+   },
+   "line": {
+    "touch": 1.9,
+    "head": 2,
+    "body": 2.2,
+    "least": 1.9,
+    "grade": "estimate"
+   },
+   "bold": {
+    "is": "care",
+    "say": "Few Nastaliq faces have one. Browsers then thicken the regular, and the thin joins fill in."
+   },
+   "italic": {
+    "is": "no",
+    "say": "None. Nastaliq already slopes, downwards."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "harm",
+    "say": "Never. There is no longer join to fill a line with either, as there is in Arabic."
+   },
+   "emphasis": "Size, colour, a line above, or quotes.",
+   "breaking": "Between words. The space is often left out by writers, because the shapes already part the words.",
+   "numerals": "۰۱۲۳۴۵۶۷۸۹, of which ۴ ۵ ۷ differ from the Arabic ones, or European. Set lang=\"ur\" to get the right shapes.",
+   "punctuation": "The full stop is ۔ and not a dot. ، ؛ ؟ as in Arabic.",
+   "mistakes": [
+    "Setting it in an Arabic text face. It can be read; to many readers it looks foreign (convention).",
+    "A line height made for Arabic: Nastaliq words start high and end low, and the lines crash.",
+    "Boxes and buttons with a fixed height: the first letters are cut off at the top.",
+    "Trusting that the machine has a Nastaliq face. Apple has one; plain Windows 11 and Android do not."
+   ],
+   "faces": {
+    "windows": [],
+    "optional": [
+     "Urdu Typesetting"
+    ],
+    "apple": [
+     "Noto Nastaliq Urdu"
+    ],
+    "android": [],
+    "open": [
+     "Noto Nastaliq Urdu",
+     "Gulzar",
+     "Awami Nastaliq"
+    ]
+   },
+   "sources": [
+    "r12a.github.io, orthography notes",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "Everything: we could not see a Nastaliq face on the machine this was written on.",
+    "The line height, which is an estimate."
+   ]
+  },
+  {
+   "id": "he",
+   "name": "Hebrew",
+   "native": "עברית",
+   "script": "Hebrew",
+   "codes": [
+    "he",
+    "yi"
+   ],
+   "also": [
+    "iw",
+    "yiddish"
+   ],
+   "dir": "rtl",
+   "kind": "letters",
+   "word": "תה",
+   "sample": "התה עדיין חם והדלת פתוחה.",
+   "more": "היכנסו, שבו והורידו את המעיל. בחוץ יורד גשם, אבל בחדר חם.",
+   "size": {
+    "core": "ה",
+    "level": "mid",
+    "measured": 0.98,
+    "face": "Segoe UI",
+    "say": "Its letters stand between a small and a capital Latin letter. In Arial they are smaller: 1.18."
+   },
+   "line": {
+    "touch": 1.08,
+    "head": 1.2,
+    "body": 1.55,
+    "least": 1.35,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real, and the usual way to stress."
+   },
+   "italic": {
+    "is": "care",
+    "say": "Not traditional. Where a face has one, designers do not agree on which way it leans."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None. Five letters have another shape at the end of a word: ך ם ן ף ץ."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "It works, and is an old way to stress a word. In running text leave it alone."
+   },
+   "emphasis": "Bold, or a little letter spacing.",
+   "breaking": "Between words. Hyphens are rare.",
+   "numerals": "European, running left to right inside the line. ₪ goes with the number.",
+   "punctuation": "As in English, with ־ (maqaf) for a hyphen inside a word. Quotes are often plain \" and '.",
+   "mistakes": [
+    "Mirroring the words but not the page.",
+    "Numbers and Latin names that land on the wrong side of a full stop: put each in its own element with dir=\"auto\", or <bdi>.",
+    "ה and ח, ד and ר, ו and ז look alike in decorative faces: test the words you use.",
+    "Vowel points in a face that has no place for them. Everyday text leaves them out."
+   ],
+   "faces": {
+    "windows": [
+     "Segoe UI",
+     "Arial",
+     "Tahoma"
+    ],
+    "optional": [
+     "David",
+     "FrankRuehl",
+     "Gisha",
+     "Miriam"
+    ],
+    "apple": [
+     "Arial Hebrew",
+     "New Peninim MT",
+     "Raanana"
+    ],
+    "android": [
+     "Noto Sans Hebrew",
+     "Noto Serif Hebrew"
+    ],
+    "open": [
+     "Heebo",
+     "Assistant",
+     "Frank Ruhl Libre",
+     "Noto Sans Hebrew"
+    ]
+   },
+   "sources": [
+    "r12a.github.io, orthography notes",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "Whether the verb forms speak to one person or many: \"come in\" shows it.",
+    "Punctuation at the ends of lines with numbers."
+   ]
+  },
+  {
+   "id": "hi",
+   "name": "Hindi, Marathi and Nepali (Devanagari)",
+   "native": "हिन्दी",
+   "script": "Devanagari",
+   "codes": [
+    "hi",
+    "mr",
+    "ne",
+    "sa",
+    "kok"
+   ],
+   "also": [
+    "devanagari",
+    "marathi",
+    "nepali",
+    "sanskrit"
+   ],
+   "dir": "ltr",
+   "kind": "clusters",
+   "word": "चाय",
+   "sample": "चाय अभी गर्म है और दरवाज़ा खुला है।",
+   "more": "अंदर आइए, बैठिए और अपना कोट उतार दीजिए। बाहर बारिश हो रही है, लेकिन कमरा गर्म है।",
+   "size": {
+    "core": "क",
+    "level": "cap",
+    "measured": 0.96,
+    "face": "Nirmala UI",
+    "say": "The bar on top stands as high as a Latin capital. Letters hang from it, so signs above and below come on top of that."
+   },
+   "line": {
+    "touch": 1.33,
+    "head": 1.4,
+    "body": 1.7,
+    "least": 1.5,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real in screen faces. The inner spaces are small and fill in under 14 px."
+   },
+   "italic": {
+    "is": "no",
+    "say": "Not traditional. Some faces have a slanted cut; most browsers fake one."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "harm",
+    "say": "Never. It cuts the bar that holds a word together."
+   },
+   "emphasis": "Bold, colour, size or quotes.",
+   "breaking": "Between words. Never inside a group of joined letters.",
+   "numerals": "European in most Hindi print and screens; ०१२३४५६७८९ in Marathi, Nepali and formal use. Groups of two after the first three: 1,00,000. ₹ before the number.",
+   "punctuation": "The full stop is । and many papers use a dot instead: follow one house rule.",
+   "mistakes": [
+    "Letter spacing from the Latin style: the bar falls into pieces.",
+    "Lines set for English, so that the vowel sign of one line hits the one above.",
+    "Designing with the first letters only. Test with र्कि, श्री, द्ध, ट्ट and रु.",
+    "Programs that show the vowel sign ि after its letter and leave joined letters apart with ् showing: the text is not being shaped.",
+    "Decorating Latin words with a bar on top to look Indian."
+   ],
+   "faces": {
+    "windows": [
+     "Nirmala UI",
+     "Nirmala Text"
+    ],
+    "optional": [
+     "Mangal",
+     "Kokila",
+     "Aparajita"
+    ],
+    "apple": [
+     "Kohinoor Devanagari",
+     "Devanagari Sangam MN"
+    ],
+    "android": [
+     "Noto Sans Devanagari",
+     "Noto Serif Devanagari"
+    ],
+    "open": [
+     "Noto Sans Devanagari",
+     "Mukta",
+     "Hind",
+     "Tiro Devanagari Hindi"
+    ]
+   },
+   "sources": [
+    "W3C, Indic layout requirements (2020 draft)",
+    "r12a.github.io, orthography notes",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "Joined letters in names.",
+    "Which digits and which full stop your readers use."
+   ]
+  },
+  {
+   "id": "bn",
+   "name": "Bengali and Assamese",
+   "native": "বাংলা",
+   "script": "Bengali",
+   "codes": [
+    "bn",
+    "as"
+   ],
+   "also": [
+    "bangla",
+    "assamese"
+   ],
+   "dir": "ltr",
+   "kind": "clusters",
+   "word": "চা",
+   "sample": "চা এখনও গরম আর দরজা খোলা আছে।",
+   "more": "ভেতরে আসুন, বসুন আর কোট খুলে রাখুন। বাইরে বৃষ্টি হচ্ছে, কিন্তু ঘরটা গরম।",
+   "size": {
+    "core": "ক",
+    "level": "cap",
+    "measured": 0.96,
+    "face": "Nirmala UI",
+    "say": "As Devanagari: the bar on top lines up with Latin capitals."
+   },
+   "line": {
+    "touch": 1.34,
+    "head": 1.4,
+    "body": 1.7,
+    "least": 1.5,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real in screen faces, not in many book faces."
+   },
+   "italic": {
+    "is": "no",
+    "say": "Not traditional."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "harm",
+    "say": "Never. It cuts the bar."
+   },
+   "emphasis": "Bold, colour, size or quotes.",
+   "breaking": "Between words.",
+   "numerals": "০১২৩৪৫৬৭৮৯ are common in Bangladesh and in print; European ones are used too. Groups as in India: ১,০০,০০০. ৳ for the taka.",
+   "punctuation": "The full stop is ।. Other marks as in English.",
+   "mistakes": [
+    "Treating Bengali and Assamese as one: ৰ and ৱ are Assamese letters. Set lang.",
+    "Letter spacing.",
+    "Mixing European and Bengali digits in one line.",
+    "Too little room for the marks below: ু, ূ and ্র hang deep."
+   ],
+   "faces": {
+    "windows": [
+     "Nirmala UI",
+     "Nirmala Text"
+    ],
+    "optional": [
+     "Vrinda",
+     "Shonar Bangla"
+    ],
+    "apple": [
+     "Kohinoor Bangla",
+     "Bangla Sangam MN"
+    ],
+    "android": [
+     "Noto Sans Bengali",
+     "Noto Serif Bengali"
+    ],
+    "open": [
+     "Noto Sans Bengali",
+     "Hind Siliguri",
+     "Anek Bangla",
+     "Tiro Bangla"
+    ]
+   },
+   "sources": [
+    "r12a.github.io, orthography notes",
+    "W3C, Indic layout requirements (2020 draft)",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "Whether the words are those of Dhaka or of Kolkata: everyday words differ.",
+    "The digits."
+   ]
+  },
+  {
+   "id": "ta",
+   "name": "Tamil",
+   "native": "தமிழ்",
+   "script": "Tamil",
+   "codes": [
+    "ta"
+   ],
+   "also": [],
+   "dir": "ltr",
+   "kind": "clusters",
+   "word": "தேநீர்",
+   "sample": "தேநீர் இன்னும் சூடாக இருக்கிறது, கதவும் திறந்திருக்கிறது.",
+   "more": "உள்ளே வாருங்கள், உட்காருங்கள். வெளியே மழை பெய்கிறது, ஆனால் அறை கதகதப்பாக இருக்கிறது.",
+   "size": {
+    "core": "ப",
+    "level": "mid",
+    "measured": 1.02,
+    "face": "Nirmala UI",
+    "say": "Level with small letters and capitals at 1.0; as tall as the capitals only at 1.2. Go up in headlines, not in long text: Tamil is already long."
+   },
+   "line": {
+    "touch": 1.12,
+    "head": 1.3,
+    "body": 1.65,
+    "least": 1.45,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real in screen faces. Heavy cuts close the small loops."
+   },
+   "italic": {
+    "is": "no",
+    "say": "Not traditional."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "harm",
+    "say": "No. The letters do not touch, but a vowel sign that belongs to its letter drifts off."
+   },
+   "emphasis": "Bold, colour, size or quotes.",
+   "breaking": "Between words. Words are long, so narrow columns leave big holes: never justify them. A vowel sign never starts a line.",
+   "numerals": "European. Groups as in India: 1,00,000.",
+   "punctuation": "As in English, with a dot for the full stop. “ ” for quotes.",
+   "mistakes": [
+    "Leaving no room: the same words took 1.67 times the width of the English in our small test. Buttons first.",
+    "Letter spacing.",
+    "Setting it at the size of the Latin in a headline, where it looks one step smaller.",
+    "Vowel signs shown on the wrong side: ெ, ே and ை are drawn before the letter they follow in speech."
+   ],
+   "faces": {
+    "windows": [
+     "Nirmala UI",
+     "Nirmala Text"
+    ],
+    "optional": [
+     "Latha",
+     "Vijaya"
+    ],
+    "apple": [
+     "Tamil Sangam MN",
+     "Tamil MN",
+     "InaiMathi"
+    ],
+    "android": [
+     "Noto Sans Tamil",
+     "Noto Serif Tamil"
+    ],
+    "open": [
+     "Noto Sans Tamil",
+     "Mukta Malar",
+     "Hind Madurai",
+     "Catamaran"
+    ]
+   },
+   "sources": [
+    "W3C, Indic layout requirements (2020 draft)",
+    "r12a.github.io, orthography notes",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml",
+    "own measurement of letters and lengths, small sample"
+   ],
+   "ask": [
+    "Written or spoken forms: the sample is in the written style.",
+    "Breaks inside long joined words."
+   ]
+  },
+  {
+   "id": "th",
+   "name": "Thai",
+   "native": "ไทย",
+   "script": "Thai",
+   "codes": [
+    "th"
+   ],
+   "also": [],
+   "dir": "ltr",
+   "kind": "run-on",
+   "word": "ชา",
+   "sample": "ชายังร้อนอยู่ และประตูเปิดอยู่",
+   "more": "เชิญเข้ามานั่งและถอดเสื้อโค้ต ข้างนอกฝนตก แต่ในห้องอุ่น",
+   "size": {
+    "core": "ก",
+    "level": "mid",
+    "measured": 1.15,
+    "face": "Leelawadee UI",
+    "say": "Its letters are little taller than Latin small ones, and are full of loops: go up by a tenth or more."
+   },
+   "line": {
+    "touch": 1.2,
+    "head": 1.4,
+    "body": 1.7,
+    "least": 1.5,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real, and the usual way to stress."
+   },
+   "italic": {
+    "is": "care",
+    "say": "Seen in captions. Often a fake slant."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "A little in display. A tone mark and its letter must move as one, and spaces already carry meaning."
+   },
+   "emphasis": "Bold.",
+   "breaking": "There are no spaces between words; a space marks the end of a phrase. The browser breaks lines with a word list, and only when lang=\"th\" or the letters tell it to. Break headlines by hand, between words.",
+   "numerals": "European in most places; ๐๑๒๓๔๕๖๗๘๙ in official papers. The year is 543 ahead: 2569 is 2026.",
+   "punctuation": "No full stop: a space ends a sentence. ๆ repeats the word before it.",
+   "mistakes": [
+    "Breaking a line inside a word because nobody saw where it ended.",
+    "Two marks stacked on one letter, cut off by a tight line or a box.",
+    "Loopless faces for long text. They are fine on a poster; loops tell letters apart at small sizes (convention).",
+    "Putting full stops in."
+   ],
+   "faces": {
+    "windows": [
+     "Leelawadee UI",
+     "Tahoma"
+    ],
+    "optional": [
+     "Leelawadee",
+     "Angsana New",
+     "Cordia New"
+    ],
+    "apple": [
+     "Thonburi",
+     "Sathu"
+    ],
+    "android": [
+     "Noto Sans Thai",
+     "Noto Serif Thai"
+    ],
+    "open": [
+     "Sarabun",
+     "Noto Sans Thai Looped",
+     "IBM Plex Sans Thai Looped",
+     "Prompt"
+    ]
+   },
+   "sources": [
+    "r12a.github.io, orthography notes",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "Every line break in a headline.",
+    "Whether a loopless face is right for your readers."
+   ]
+  },
+  {
+   "id": "zh-hans",
+   "name": "Chinese, simplified",
+   "native": "简体中文",
+   "script": "Han",
+   "codes": [
+    "zh-Hans",
+    "zh-CN",
+    "zh-SG",
+    "zh"
+   ],
+   "also": [
+    "chinese",
+    "mandarin",
+    "simplified",
+    "sc"
+   ],
+   "dir": "ltr",
+   "kind": "squares",
+   "lang": "zh-Hans",
+   "word": "茶",
+   "sample": "茶还是热的，门也开着。",
+   "more": "请进，坐下，把外套脱了吧。外面在下雨，但屋里很暖和。",
+   "size": {
+    "core": "国",
+    "level": "cap",
+    "measured": 0.9,
+    "face": "Microsoft YaHei",
+    "say": "Every sign fills its square, taller than a Latin capital. Beside Latin, either set it at 0.9 or, better for reading, keep it and set the Latin larger."
+   },
+   "line": {
+    "touch": 0.98,
+    "head": 1.3,
+    "body": 1.75,
+    "least": 1.5,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Use a face that has one. Faked bold fills in signs with many strokes."
+   },
+   "italic": {
+    "is": "no",
+    "say": "None. A slanted square looks like a mistake."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "Signs stand solid, each in its square. A little space in headlines is fine; unequal space is not."
+   },
+   "emphasis": "A heavier style, or a dot under each sign.",
+   "breaking": "Between any two signs, but a line never starts with ， 。 ） 」 or ends with an opening mark. The browser does this when lang is set.",
+   "numerals": "European; 一二三 in dates and formal text.",
+   "punctuation": "Full width: ， 。 ？ ！ and “ ” for quotes. Marks sit at the lower left of their square.",
+   "mistakes": [
+    "A Japanese or Traditional face: the same code is drawn with other strokes. lang decides, so set it.",
+    "English commas between Chinese signs.",
+    "Lines as tight as English. A page of squares needs clear lanes: 1.5 or more.",
+    "Setting it as small as the Latin: 12 px is a floor, not a size.",
+    "No room between Chinese and Latin. A quarter of a sign is usual."
+   ],
+   "faces": {
+    "windows": [
+     "Microsoft YaHei",
+     "SimSun"
+    ],
+    "optional": [
+     "DengXian",
+     "SimHei",
+     "KaiTi",
+     "FangSong"
+    ],
+    "apple": [
+     "PingFang SC",
+     "Songti SC"
+    ],
+    "android": [
+     "Noto Sans CJK SC",
+     "Noto Sans SC"
+    ],
+    "open": [
+     "Noto Sans SC",
+     "Noto Serif SC",
+     "Source Han Sans SC",
+     "LXGW WenKai"
+    ]
+   },
+   "sources": [
+    "W3C, Requirements for Chinese text layout",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "Line breaks in headlines: a two-sign word should stay whole.",
+    "The tone of the wording."
+   ]
+  },
+  {
+   "id": "zh-hant",
+   "name": "Chinese, traditional",
+   "native": "繁體中文",
+   "script": "Han",
+   "codes": [
+    "zh-Hant",
+    "zh-TW",
+    "zh-HK",
+    "zh-MO",
+    "yue"
+   ],
+   "also": [
+    "traditional",
+    "cantonese",
+    "tc",
+    "taiwan",
+    "hong kong"
+   ],
+   "dir": "ltr",
+   "kind": "squares",
+   "lang": "zh-Hant",
+   "word": "茶",
+   "sample": "茶還是熱的，門也開著。",
+   "more": "請進，坐下，把外套脫了吧。外面在下雨，但屋裡很暖和。",
+   "size": {
+    "core": "國",
+    "level": "cap",
+    "measured": 0.86,
+    "face": "Microsoft JhengHei",
+    "say": "As simplified, with more strokes in each square: keep it larger in text."
+   },
+   "line": {
+    "touch": 0.9,
+    "head": 1.3,
+    "body": 1.75,
+    "least": 1.5,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Use a face that has one."
+   },
+   "italic": {
+    "is": "no",
+    "say": "None."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "As simplified."
+   },
+   "emphasis": "A heavier style, or a dot under each sign.",
+   "breaking": "As simplified. Also set in columns from top to bottom, right to left, in books and on signs.",
+   "numerals": "European; 一二三 in dates and formal text.",
+   "punctuation": "「 」 for quotes, 『 』 inside them. Marks sit in the middle of their square in Taiwan and Hong Kong.",
+   "mistakes": [
+    "Turning simplified into traditional by machine: one simplified sign can stand for several (后 is 后 or 後).",
+    "One version for Taiwan and Hong Kong: words and some shapes differ.",
+    "“ ” in place of 「 」.",
+    "A simplified face, whose marks sit in the wrong corner."
+   ],
+   "faces": {
+    "windows": [
+     "Microsoft JhengHei"
+    ],
+    "optional": [
+     "MingLiU",
+     "DFKai-SB"
+    ],
+    "apple": [
+     "PingFang TC",
+     "Songti TC"
+    ],
+    "android": [
+     "Noto Sans CJK TC",
+     "Noto Sans TC"
+    ],
+    "open": [
+     "Noto Sans TC",
+     "Noto Serif TC",
+     "Source Han Sans TC"
+    ]
+   },
+   "sources": [
+    "W3C, Requirements for Chinese text layout",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "Taiwan or Hong Kong wording.",
+    "著 or 着: usage differs by place."
+   ]
+  },
+  {
+   "id": "ja",
+   "name": "Japanese",
+   "native": "日本語",
+   "script": "Japanese",
+   "codes": [
+    "ja"
+   ],
+   "also": [
+    "kana"
+   ],
+   "dir": "ltr",
+   "kind": "squares",
+   "word": "お茶",
+   "sample": "お茶はまだ温かく、ドアは開いています。",
+   "more": "どうぞ中に入って、座って、コートを脱いでください。外は雨ですが、部屋は暖かいです。",
+   "size": {
+    "core": "国",
+    "level": "cap",
+    "measured": 0.9,
+    "face": "Yu Gothic",
+    "say": "Kanji fill the square, kana are smaller inside it. Keep the size and set the Latin about a tenth larger (convention)."
+   },
+   "line": {
+    "touch": 0.96,
+    "head": 1.35,
+    "body": 1.8,
+    "least": 1.5,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Use a face that has one: a gothic for stress inside a mincho text."
+   },
+   "italic": {
+    "is": "no",
+    "say": "None. A slant is always faked."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "Set solid. Headlines are often tightened by eye around kana (font-feature-settings: \"palt\" when the face has it)."
+   },
+   "emphasis": "A heavier style, 「 」, or a dot above each sign.",
+   "breaking": "Between most signs, not before 、 。 」 or small ゃ ゅ ょ ッ and not after 「. Break headlines by phrase: は and を stay with the word before them.",
+   "numerals": "European in lines, 一二三 in columns.",
+   "punctuation": "、 。 「 」, all full width.",
+   "mistakes": [
+    "A Chinese face because lang was missing: 直, 骨 and 画 look foreign.",
+    "A headline broken in the middle of a word, with one kana left on the second line.",
+    "Line height under 1.5. The guideline asks for half a sign to a whole one between lines.",
+    "Faked bold on mincho, whose thin strokes stay thin and thick ones clog."
+   ],
+   "faces": {
+    "windows": [
+     "Yu Gothic",
+     "MS Gothic"
+    ],
+    "optional": [
+     "Meiryo",
+     "Yu Mincho",
+     "BIZ UDGothic"
+    ],
+    "apple": [
+     "Hiragino Sans",
+     "Hiragino Mincho ProN"
+    ],
+    "android": [
+     "Noto Sans CJK JP",
+     "Noto Sans JP"
+    ],
+    "open": [
+     "Noto Sans JP",
+     "Zen Kaku Gothic New",
+     "BIZ UDPGothic",
+     "Shippori Mincho"
+    ]
+   },
+   "sources": [
+    "W3C, Requirements for Japanese text layout",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "How polite the wording is.",
+    "Every break in a headline."
+   ]
+  },
+  {
+   "id": "ko",
+   "name": "Korean",
+   "native": "한국어",
+   "script": "Hangul",
+   "codes": [
+    "ko"
+   ],
+   "also": [
+    "hangul"
+   ],
+   "dir": "ltr",
+   "kind": "squares",
+   "word": "차",
+   "sample": "차는 아직 따뜻하고 문은 열려 있습니다.",
+   "more": "들어와서 앉으시고 외투를 벗으세요. 밖에는 비가 오지만 방은 따뜻합니다.",
+   "size": {
+    "core": "한",
+    "level": "cap",
+    "measured": 0.81,
+    "face": "Malgun Gothic",
+    "say": "Blocks stand taller than Latin capitals. In text keep the size; in a headline take it down to nine tenths (estimate)."
+   },
+   "line": {
+    "touch": 0.95,
+    "head": 1.3,
+    "body": 1.65,
+    "least": 1.45,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "yes",
+    "say": "Real, and the usual way to stress."
+   },
+   "italic": {
+    "is": "no",
+    "say": "Not traditional; slants are faked."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "Slightly tighter than the face gives is common in headlines. Never wide."
+   },
+   "emphasis": "Bold, quotes, or a dot above.",
+   "breaking": "At spaces or inside a word: both are correct, and one page picks one. Headlines and narrow columns read better with word-break: keep-all.",
+   "numerals": "European. Groups in fours in speech (만), in threes in figures.",
+   "punctuation": "As in English: . , ? and “ ”.",
+   "mistakes": [
+    "Lines broken inside words in a headline, because the browser may.",
+    "Taking away the spaces. Unlike Chinese and Japanese, Korean has them, and they change the meaning.",
+    "A particle parted from its Latin word: \"Kestle는\" is one word.",
+    "A Chinese face as fallback, with thin Latin and odd blocks."
+   ],
+   "faces": {
+    "windows": [
+     "Malgun Gothic"
+    ],
+    "optional": [
+     "Batang",
+     "Dotum",
+     "Gulim"
+    ],
+    "apple": [
+     "Apple SD Gothic Neo",
+     "AppleMyungjo"
+    ],
+    "android": [
+     "Noto Sans CJK KR",
+     "Noto Sans KR"
+    ],
+    "open": [
+     "Noto Sans KR",
+     "Pretendard",
+     "Nanum Gothic",
+     "Gowun Batang"
+    ]
+   },
+   "sources": [
+    "W3C, Requirements for Hangul text layout",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "How polite the wording is.",
+    "Spaces between words, which even writers get wrong."
+   ]
+  },
+  {
+   "id": "am",
+   "name": "Amharic and Tigrinya (Ethiopic)",
+   "native": "አማርኛ",
+   "script": "Ethiopic",
+   "codes": [
+    "am",
+    "ti",
+    "gez"
+   ],
+   "also": [
+    "ethiopic",
+    "tigrinya",
+    "ge'ez",
+    "fidel"
+   ],
+   "dir": "ltr",
+   "kind": "letters",
+   "word": "ሻይ",
+   "sample": "ሻዩ አሁንም ትኩስ ነው፤ በሩም ክፍት ነው።",
+   "more": "ይግቡ፣ ይቀመጡ፣ ኮትዎንም ያውልቁ። ውጭ ዝናብ እየዘነበ ነው፤ ክፍሉ ግን ይሞቃል።",
+   "size": {
+    "core": "በ",
+    "level": "cap",
+    "measured": 0.97,
+    "face": "Ebrima",
+    "say": "Letters stand as tall as Latin capitals, all of them: a line looks like capitals and feels large."
+   },
+   "line": {
+    "touch": 0.97,
+    "head": 1.25,
+    "body": 1.6,
+    "least": 1.4,
+    "grade": "convention"
+   },
+   "bold": {
+    "is": "care",
+    "say": "Few faces have one. Look for it before you design with it."
+   },
+   "italic": {
+    "is": "care",
+    "say": "No settled custom. A small slant is sometimes used."
+   },
+   "capitals": {
+    "is": "no",
+    "say": "None."
+   },
+   "spacing": {
+    "is": "care",
+    "say": "Leave it alone in text. Letters do not join, so a little does no harm in a headline."
+   },
+   "emphasis": "No single custom: a line under the words, bold, or quotes.",
+   "breaking": "At spaces. The older ፡ between words stays at the end of the line, never at the start of the next.",
+   "numerals": "European in daily use; ፩ ፪ ፫ in calendars and chapters.",
+   "punctuation": "። ends a sentence, ፣ is a comma, ፤ a semicolon. « » for quotes.",
+   "mistakes": [
+    "Leaving the face to chance: many lists of fallback faces forget Ethiopic, and readers get boxes.",
+    "A Latin full stop in place of ።.",
+    "A date in the wrong calendar: the Ethiopian year is seven or eight behind.",
+    "Choosing Kefa or Ebrima for a poster because it was there. They are screen faces."
+   ],
+   "faces": {
+    "windows": [
+     "Ebrima"
+    ],
+    "optional": [
+     "Nyala"
+    ],
+    "apple": [
+     "Kefa"
+    ],
+    "android": [
+     "Noto Sans Ethiopic",
+     "Noto Serif Ethiopic"
+    ],
+    "open": [
+     "Noto Sans Ethiopic",
+     "Noto Serif Ethiopic",
+     "Abyssinica SIL"
+    ]
+   },
+   "sources": [
+    "W3C, Ethiopic layout requirements (draft)",
+    "r12a.github.io, orthography notes",
+    "Microsoft, Windows 11 font list",
+    "Apple, fonts included with macOS 27",
+    "Android open source, fonts.xml"
+   ],
+   "ask": [
+    "The wording and the form of address.",
+    "How your readers stress a word."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "patterns",
+  "name": "Patterns and textures",
+  "kind": "element",
+  "group": "pictures",
+  "lane": "out",
+  "for": "A repeat whose join nobody can find, at a scale that suits what it covers, and a ground that never fights the words.",
+  "words": ["pattern", "repeat pattern", "seamless pattern", "surface pattern", "pattern design", "background pattern", "geometric pattern", "fabric pattern", "textile print", "texture", "paper texture", "gradient", "mesh gradient", "gradient background", "colour banding", "color banding", "grain", "film grain", "noise texture", "halftone", "stripes", "polka dot", "tileable", "half drop", "wallpaper", "wrapping paper", "endpapers", "moire"],
+  "decide": [
+    { "ask": "To be looked at, or looked past?", "pick": "Cloth, wrap or a cover may speak. Behind words: two close tones, and nothing a person could count.", "why": "A pattern is all rhythm and no lead, so it competes with everything on it." },
+    { "ask": "What repeats?", "pick": "Something from this subject: its tool, its map, its letters. Dots and triangles belong to everybody.", "why": "The motif is the only part a rival cannot use." },
+    { "ask": "How large is one motif in the hand?", "pick": "Fix it in millimetres, on the real object, before drawing the tile. Mix three sizes.", "why": "On screen every pattern looks like the same swatch." },
+    { "ask": "How does it repeat?", "pick": "Straight, brick or half-drop. Shift each column by half and the rows stop showing.", "why": "The eye finds a square grid faster than any other." },
+    { "ask": "And a gradient?", "pick": "Neighbouring hues, mixed in OKLab. Two far apart need a colour to pass through.", "why": "Mixed the usual way, opposite hues turn grey halfway." }
+  ],
+  "do": [
+    { "run": "sn pattern kinds", "gives": "weaves, prints, stitches, or your own mark" },
+    { "run": "sn pattern sheet tile.svg --out sheet.png", "gives": "it alone, sixteen times, far off, in grey, under words" },
+    { "run": "sn pattern check tile.svg --for wall --wide 265mm", "gives": "the join, lines, gaps, shimmer" },
+    { "run": "sn light gradient \"#…\" \"#…\" --long 3m", "gives": "even steps, and whether they show" },
+    { "act": "Print one repeat at full size and wrap it round the real thing." },
+    { "run": "sn look page.html --kind page", "gives": "does it beat the words?" }
+  ],
+  "read": [
+    { "file": "references/media/patterns.md", "for": "the net shows; how real ones are built; printing one" },
+    { "file": "references/premium.md", "for": "a gradient bands or goes muddy; grain" },
+    { "file": "references/color/combining.md", "for": "the colours of the pattern fight" }
+  ],
+  "take": ["templates/pattern/swatches.html", "assets/shapes.js"],
+  "stops": [
+    { "fault": "A line, a gutter or one loud motif shows the grid.", "seen": "sn pattern check, then the sheet" },
+    { "fault": "Words on it cannot be read at its busiest point.", "seen": "sn look: text-on-picture" },
+    { "fault": "Steps show in the gradient.", "seen": "a phone at half brightness, in the dark" },
+    { "fault": "It shimmers or tires the eye.", "seen": "fine stripes, strong contrast: read beside it for a minute" }
+  ],
+  "misses": [
+    "A motif with an up and a down is upside down on half of a wrapped box, and wastes cloth.",
+    "Slanted stripes join only in the right tile: at 45°, a square 1.414 times the stripe’s period.",
+    "Grain goes on last, after resizing, at 3 to 6%. Strong compression removes it or doubles the file.",
+    "The violet-to-blue blend has become the mark of work nobody designed.",
+    "Hairlines show between tiles at odd sizes. Overlap them a little, or keep to whole pixels.",
+    "Stripes of 15 to 58 mm are the hardest on people standing 5 m away.",
+    "On a 3 m board, a sky with only 40 steps shows bands 75 mm wide. Add 1 to 2% noise.",
+    "Halftone dots touch at about 78% tone, and everything darker jumps."
+  ],
+  "levels": {
+    "1": "One motif in rows, with a gutter you can see from across the room. Behind words it was simply made paler.",
+    "2": "The join cannot be found, the scale suits the object, and words sit on it safely.",
+    "3": "Three sizes of motif from the subject, in a rhythm with no grid to it. The gradient has no grey, no bands, no edge.",
+    "4": "People keep the paper. A scrap the size of a stamp names the maker, and new ones can be drawn by the same rule."
+  },
+  "measures": [
+    { "what": "Finding the tile", "how": "Ask 5 people to draw a line round one repeat on a sheet of nine.", "good": "Nobody can within ten seconds.", "grade": "estimate" },
+    { "what": "Reading on it", "how": "Time 5 people reading the same text on the pattern and on plain ground.", "good": "No slower.", "grade": "convention" },
+    { "what": "Knowing whose it is", "how": "Show a 20 mm piece among five rivals’ to 20 people who know the brand.", "good": "10 of 20 are right, where guessing gives about 3.", "grade": "estimate" }
+  ],
+  "with": ["colour", "2d", "packaging", "print", "surface"]
+}

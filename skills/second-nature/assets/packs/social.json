@@ -1,0 +1,55 @@
+{
+  "id": "social",
+  "name": "Social posts",
+  "kind": "medium",
+  "group": "campaign",
+  "lane": "out",
+  "for": "One idea seen small, cropped and without sound, and known as yours with the name covered.",
+  "words": ["social", "social post", "social media post", "instagram post", "instagram story", "instagram carousel", "reel cover", "reels cover", "linkedin post", "linkedin carousel", "linkedin banner", "facebook post", "facebook cover", "youtube thumbnail", "thumbnail", "youtube banner", "channel art", "tiktok cover", "pinterest pin", "x post", "tweet image", "whatsapp status", "story template", "social media template", "social media kit", "quote card", "podcast cover", "swipe post"],
+  "decide": [
+    { "ask": "Where does it live first?", "pick": "One place, one shape, then adapt. Drawn at 1080 px, it is seen about 375 wide: judge it there.", "why": "A design that is fine on the desk is a stamp in the hand." },
+    { "ask": "What does the first card or second say?", "pick": "The claim itself in about seven words. Not a title, not the logo, not \"swipe\".", "why": "Most people see only that card." },
+    { "ask": "What makes it yours with the name covered?", "pick": "One habit of shape, type or crop, kept through four to six layouts.", "why": "A logo in the corner is read last, if at all." },
+    { "ask": "What changes every time?", "pick": "Decide which part is new in each post before making the first template.", "why": "Otherwise the tenth looks like the ninth and is scrolled past." }
+  ],
+  "do": [
+    { "run": "sn new carousel --safeZones true", "gives": "cards with the covered areas marked" },
+    { "run": "sn format instagram story", "gives": "size and the areas the app covers" },
+    { "run": "sn concept deal social --subject \"…\"", "gives": "three that share nothing" },
+    { "run": "sn look post.html --kind social", "gives": "what is seen first, and small" },
+    { "act": "Lay nine side by side at 30%: the profile is a page too." }
+  ],
+  "read": [
+    { "file": "references/media/social.md", "for": "sizes, covered areas and limits by platform" },
+    { "file": "references/media/photography.md", "for": "the picture has to do the work" }
+  ],
+  "take": ["templates/social/carousel.html", "templates/social/story-1080x1920.html", "templates/social/youtube-thumbnail.html"],
+  "stops": [
+    { "fault": "The app covers the words. Stories and Reels: keep out of the top 14%, bottom 35%, 6% at each side (Meta).", "seen": "switch safe zones on" },
+    { "fault": "At real size on a phone the smallest line cannot be read.", "seen": "send it to your phone" },
+    { "fault": "Muted, or on its first card alone, it says nothing.", "seen": "show only that" },
+    { "fault": "The words live only in the picture.", "seen": "alt text and caption" }
+  ],
+  "misses": [
+    "The profile grid crops it again. Check that crop too.",
+    "YouTube prints the length over the bottom right corner. Read the thumbnail at 168 px wide.",
+    "Try it with the worst content: the longest name, a dark photograph, a translation 30% longer.",
+    "All cards of an Instagram carousel take the shape of the first (reported).",
+    "Automatic captions get names and numbers wrong. Correct those by hand.",
+    "Hashtags in CamelCase are read aloud as words.",
+    "Export sRGB: wide colour comes back dull.",
+    "A YouTube banner is safe only in its middle 1235 × 338 px."
+  ],
+  "levels": {
+    "1": "A quote on a gradient with the logo below. Every platform gets the same square.",
+    "2": "One idea, readable on a phone, clear of the buttons, in the right shape. A template anybody could buy.",
+    "3": "Known at once with the name covered. The first card says it all, and the last gives a reason to keep it.",
+    "4": "People send it to somebody, and others copy its form. The hundredth post still surprises within the same rules."
+  },
+  "measures": [
+    { "what": "Real-size read", "how": "On a phone, one second in a feed of others, 20 people: what is it about?", "good": "16 of 20 are right.", "grade": "estimate" },
+    { "what": "Whose is it?", "how": "Cover the name; show it among nine from rivals to 30 followers.", "good": "More than half name you. New accounts start near none: test for confusion instead.", "grade": "C" },
+    { "what": "Saved and sent", "how": "Saves and shares for each hundred people reached, against your last twenty posts.", "good": "Above their middle value.", "grade": "C" }
+  ],
+  "with": ["type", "photography", "motion-graphics", "ads", "film"]
+}

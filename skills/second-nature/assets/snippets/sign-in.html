@@ -1,0 +1,172 @@
+<!doctype html>
+<!--
+  snippet: sign-in
+  name: Sign in
+  group: web, app
+  words: sign in, sign in form, login, log in, login form, password, show password, passkey, password manager, webauthn, sign up form, sign up, signup, register, create account, authentication form, forgotten password
+  for: Email and password in one form that a password manager can fill and save, a passkey where the device has one, and a password that can be looked at.
+  needs: Nothing. Replace the two STAND-INs with your server. Passkeys work only on https or localhost, with a real domain name.
+  keys: Tab goes email, password, Show, Sign in. Enter sends from either field.
+  states: empty · Caps Lock on · password shown · checking · refused · no connection · passkey put away · done
+  change: The words, and where it goes afterwards. For a new account the password field takes autocomplete="new-password", with its rules written above it.
+  wrong: Refusing paste, or putting the password on a second page without the email in the form. Both shut out password managers.
+  wrong: Saying which of the two was wrong. It tells a stranger who has an account. Keep the email, and say it once for both.
+  see: references/components/forms.md, Password field · references/responsibility/privacy-security.md
+  proof: tab ; is at('#who') ; type ada@example.com ; tab ; is at('#pass') ; type wrong one ; tab ; is at('[data-show]') ; press Space ; is $('#pass').type === 'text' && text('[data-show]') === 'Hide' ; focus #pass ; press Enter ; is $('#pass').type === 'password' ; is /do not match/.test(text('.s-sign-in .s-wrong')) && $('#who').value === 'ada@example.com' && at('#pass')
+  proof: focus #pass ; press Enter ; is at('#who') && /email/.test(text('.s-sign-in .s-wrong')) ; type ada@example.com ; press Tab ; paste rows of beans ; press Enter ; press Enter ; is /Signed in/.test(text('.s-sign-in [role=status]'))
+  pose: focus #who ; type ada@example.com ; tab ; type beans ; tab ; press Space ; is $('#pass').type === 'text'
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-sign-in { display: grid; gap: var(--s-gap); }
+    .s-sign-in > * { margin: 0; }
+    .s-sign-in > a { justify-self: start; padding-block: calc(var(--s-gap) * 0.5); color: var(--s-link); }
+    .s-sign-in [hidden] { display: none; }
+    .s-secret { position: relative; }
+    .s-secret .s-field { padding-inline-end: 4.5em; } /* room for the word, so a long password never runs under it */
+    .s-secret .s-button { position: absolute; inset-block: 0; inset-inline-end: 0; min-block-size: 0; }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 22rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- @html -->
+    <form class="s-sign-in" action="/sign-in" method="post" novalidate>
+      <h1>Sign in to the seed library</h1>
+      <p class="s-wrong" id="sign-in-wrong" role="alert"></p>
+      <div>
+        <label class="s-label" for="who">Email</label>
+        <input class="s-field" id="who" name="username" type="email" inputmode="email" autocomplete="username webauthn" autocapitalize="none" spellcheck="false" required aria-describedby="sign-in-wrong">
+      </div>
+      <div>
+        <label class="s-label" for="pass">Password</label>
+        <div class="s-secret">
+          <input class="s-field" id="pass" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required aria-describedby="caps sign-in-wrong">
+          <button class="s-button" data-plain type="button" data-show aria-label="Show password">Show</button>
+        </div>
+        <p class="s-hint" id="caps" role="status"></p>
+      </div>
+      <button class="s-button">Sign in</button>
+      <button class="s-button" data-quiet type="button" data-passkey hidden>Use a passkey</button>
+      <a href="/password/new">Forgotten password</a>
+    </form>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const form = document.querySelector('.s-sign-in'), { username: who, password: pass } = form.elements,
+      wrong = form.querySelector('.s-wrong'), status = form.querySelector('[role=status]');
+    const go = form.querySelector('.s-button:not([type=button])'), show = form.querySelector('[data-show]'),
+      key = form.querySelector('[data-passkey]');
+
+    /* STAND-IN: post to your server. true or false; throws when there is no connection. */
+    async function signIn({ password }) {
+      await new Promise((r) => setTimeout(r, 250));
+      if (!navigator.onLine) throw new TypeError('offline');
+      return password === 'rows of beans';
+    }
+    /* STAND-IN: a fresh challenge from your server, which also checks the answer. */
+    const challenge = async () => ({ challenge: crypto.getRandomValues(new Uint8Array(32)), userVerification: 'preferred' });
+
+    function refuse(why, field) {
+      status.textContent = ''; wrong.textContent = why;
+      for (const f of [who, pass]) f.toggleAttribute('aria-invalid', false);
+      field?.setAttribute('aria-invalid', 'true'); (field || pass).focus();
+    }
+    function look(on) {
+      pass.type = on ? 'text' : 'password'; show.textContent = on ? 'Hide' : 'Show';
+      show.setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+    }
+
+    show.addEventListener('click', () => look(pass.type === 'password'));
+    pass.addEventListener('keyup', (e) => { status.textContent = e.getModifierState?.('CapsLock') ? 'Caps Lock is on.' : ''; });
+
+    let busy = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy) return;
+      look(false); // a password sent as plain text may be kept in the list of things once typed
+      if (!who.validity.valid) return refuse('Type your email, such as ada@example.com.', who);
+      if (!pass.value) return refuse('Type your password.', pass);
+      busy = true; go.setAttribute('aria-disabled', 'true'); go.textContent = 'Signing in';
+      try {
+        // then move to the next page: that is when a password manager offers to save
+        if (await signIn({ username: who.value.trim(), password: pass.value })) { wrong.textContent = ''; status.textContent = 'Signed in.'; }
+        else refuse('That email and password do not match. Show the password to check it, or choose a new one.');
+      } catch {
+        refuse('No connection. Nothing was lost: try again in a moment.');
+      } finally { busy = false; go.removeAttribute('aria-disabled'); go.textContent = 'Sign in'; }
+    });
+
+    /* Passkeys: offered in the email field by the browser itself, and by a button for everyone who does not see that. */
+    let quiet;
+    async function passkey(mediation) {
+      quiet?.abort(); quiet = new AbortController(); // one request at a time, or the second is refused
+      const found = await navigator.credentials.get({ publicKey: await challenge(), mediation, signal: quiet.signal });
+      if (found) status.textContent = 'Signed in.'; // send `found` to your server first
+    }
+    if (window.PublicKeyCredential) {
+      key.hidden = false;
+      key.addEventListener('click', () => passkey('optional').catch(() => refuse('No passkey was used. Try again, or use your password.')));
+      PublicKeyCredential.isConditionalMediationAvailable?.().then((can) => can && passkey('conditional')).catch(() => {
+        /* put away, or not on this address: the form still works */
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+  snippet: table
+  name: Table that fits a phone and a sheet
+  group: web, app, print
+  words: table, data table, responsive table, table on mobile, sort table, sortable table, sorted columns, print table, comparison table, spreadsheet, wide table, timetable
+  for: One table that can be sorted, reads as a list of labelled facts at 320 px, and prints with its headings on every sheet.
+  needs: Nothing. Every cell carries its column's name in data-label. The roles in the markup are there because a table drawn as blocks stops being one for some screen readers.
+  keys: Each heading is a button: Enter sorts, a second time turns it round. On a phone one list does the same.
+  states: as written · sorted up · sorted down · narrow, as a list · wider than its place, scrolls · on paper
+  change: data-value on a cell whose text does not sort by itself, such as a date or a size. The width where it folds is in @container.
+  wrong: A sideways scroll and nothing else on a phone. The name of the row slides out of sight, and with it the meaning.
+  wrong: Showing the order only with an arrow. aria-sort on the heading says it, and one sentence is read out after a change.
+  see: references/components/data.md, Table
+  proof: is $('.s-table [aria-sort]') ; is text('.s-table tbody th') === 'Alder Quay'
+  proof-desk: focus .s-table thead th:nth-child(3) button ; press Enter ; is $('.s-table thead th:nth-child(3)').getAttribute('aria-sort') === 'ascending' && text('.s-table tbody th') === 'Cinder Bay' ; press Enter ; is $('.s-table thead th:nth-child(3)').getAttribute('aria-sort') === 'descending' && text('.s-table tbody th') === 'Dunmarrow' && /largest first/.test($('.s-table-box [role=status]').textContent) ; prints 1 216
+  proof-phone: tab ; is at('.s-table-sort select') ; press ArrowDown 2 ; is $('.s-table thead th:nth-child(2)').getAttribute('aria-sort') === 'ascending' ; is getComputedStyle($('.s-table td'), '::before').content.includes('First boat') && getComputedStyle($('.s-table tr')).display === 'block'
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piers</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* hidden */
+    .s-hidden:not(:focus, :active) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-table-box { container-type: inline-size; }
+    .s-table-scroll { overflow-x: auto; }
+    .s-table { inline-size: 100%; border-collapse: collapse; }
+    .s-table caption { padding-block-end: calc(var(--s-gap) * 0.5); color: var(--s-soft); text-align: start; }
+    .s-table :is(th, td) {
+      padding-block: calc(var(--s-gap) * 0.625); padding-inline: 0 var(--s-gap); border-block-end: 1px solid var(--s-line); font-weight: 400;
+      text-align: start; vertical-align: baseline;
+    }
+    .s-table tbody th { font-weight: 600; }
+    .s-table thead th { padding-block: 0; border-block-end-color: var(--s-edge); }
+    .s-table thead button {
+      display: inline-flex; align-items: center; gap: 0.5em; min-block-size: var(--s-hit); padding: 0; border: 0; background: none;
+      color: var(--s-soft); font: inherit; cursor: pointer;
+    }
+    .s-table thead button::after { content: ''; inline-size: 0; border: solid transparent; border-width: 0 0.3em 0.45em; visibility: hidden; }
+    .s-table [aria-sort] button { color: var(--s-ink); font-weight: 600; }
+    .s-table [aria-sort] button::after { border-block-end-color: currentColor; visibility: visible; }
+    .s-table [aria-sort='descending'] button::after { rotate: 180deg; }
+    .s-table [data-number] { padding-inline-end: calc(var(--s-gap) * 2); font-variant-numeric: tabular-nums; text-align: end; }
+    .s-table [data-number] button { flex-direction: row-reverse; } /* so the word stands over the figures */
+    .s-table-sort { display: none; margin: 0 0 var(--s-gap); }
+    @container (max-width: 34em) { /* narrow: each row a block, each fact with its name */
+      .s-table-sort { display: block; }
+      .s-table, .s-table :is(caption, tbody, tr, th, td) { display: block; }
+      .s-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+      .s-table thead button { visibility: hidden; } /* the list above does their work */
+      .s-table tr { padding-block: calc(var(--s-gap) * 0.75); border-block-end: 1px solid var(--s-line); }
+      .s-table :is(th, td, [data-number]) { padding: 0; border: 0; text-align: start; }
+      .s-table td { display: flex; justify-content: space-between; gap: var(--s-gap); }
+      .s-table td::before { content: attr(data-label); flex: none; color: var(--s-soft); }
+      .s-table td { text-align: end; }
+    }
+    @media print {
+      .s-table-sort { display: none; }
+      .s-table thead { display: table-header-group; }
+      .s-table tr { break-inside: avoid; }
+      .s-table-scroll { overflow: visible; }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 44rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>The piers</h1>
+    <!-- @html -->
+    <div class="s-table-box">
+      <p class="s-table-sort"><label class="s-label" for="piers-by">Order</label><select class="s-field" id="piers-by"></select></p>
+      <div class="s-table-scroll">
+        <table class="s-table" role="table" aria-labelledby="piers-name">
+          <caption id="piers-name">Six piers, with the depth at low water</caption>
+          <thead role="rowgroup">
+            <tr role="row"><th role="columnheader" scope="col" aria-sort="ascending">Pier</th><th role="columnheader" scope="col">First boat</th><th role="columnheader" scope="col" data-number>Depth</th><th role="columnheader" scope="col">Ramp</th></tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row"><th role="rowheader" scope="row">Alder Quay</th><td role="cell" data-label="First boat">06:40</td><td role="cell" data-label="Depth" data-number data-value="4.2">4.2 m</td><td role="cell" data-label="Ramp">Level at every tide</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Brack Point</th><td role="cell" data-label="First boat">07:05</td><td role="cell" data-label="Depth" data-number data-value="2.8">2.8 m</td><td role="cell" data-label="Ramp">Steep at low water</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Cinder Bay</th><td role="cell" data-label="First boat">09:30</td><td role="cell" data-label="Depth" data-number data-value="1.6">1.6 m</td><td role="cell" data-label="Ramp">None, eleven steps</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Dunmarrow</th><td role="cell" data-label="First boat">06:55</td><td role="cell" data-label="Depth" data-number data-value="11.5">11.5 m</td><td role="cell" data-label="Ramp">Level at every tide</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Eastholm</th><td role="cell" data-label="First boat">07:40</td><td role="cell" data-label="Depth" data-number data-value="3.1">3.1 m</td><td role="cell" data-label="Ramp">Steep at low water</td></tr>
+            <tr role="row"><th role="rowheader" scope="row">Göteskär</th><td role="cell" data-label="First boat">08:15</td><td role="cell" data-label="Depth" data-number data-value="6">6 m</td><td role="cell" data-label="Ramp">Level at every tide</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="s-hidden" role="status"></p>
+    </div>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    for (const box of document.querySelectorAll('.s-table-box')) {
+      const table = box.querySelector('table'), body = table.tBodies[0], heads = [...table.tHead.rows[0].cells],
+        pick = box.querySelector('select'), status = box.querySelector('[role=status]'), scroll = box.querySelector('.s-table-scroll');
+      const names = heads.map((h) => h.textContent.trim()),
+        order = new Intl.Collator(document.documentElement.lang || undefined, { numeric: true, sensitivity: 'base' }),
+        worth = (row, i) => row.cells[i].dataset.value ?? row.cells[i].textContent.trim();
+
+      function sort(i, down) {
+        const number = heads[i].hasAttribute('data-number'), way = down ? -1 : 1;
+        // equal rows keep their places
+        body.append(...[...body.rows].sort((a, b) => way * (number ? worth(a, i) - worth(b, i) : order.compare(worth(a, i), worth(b, i)))));
+        heads.forEach((h, n) => {
+          if (n === i) h.setAttribute('aria-sort', down ? 'descending' : 'ascending'); else h.removeAttribute('aria-sort');
+        });
+        pick.value = `${i}${down ? '-' : '+'}`;
+        status.textContent = `Sorted by ${names[i].toLowerCase()}, ${number ? (down ? 'largest first' : 'smallest first') : down ? 'last first' : 'first to last'}.`;
+      }
+      heads.forEach((h, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = names[i];
+        b.addEventListener('click', () => sort(i, h.getAttribute('aria-sort') === 'ascending')); h.replaceChildren(b);
+      });
+      pick.replaceChildren(...heads.flatMap((h, i) => [false, true].map((down) => new Option(`${names[i]}, ${h.hasAttribute('data-number') ? (down ? 'largest first' : 'smallest first') : down ? 'last first' : 'first to last'}`, `${i}${down ? '-' : '+'}`))));
+      pick.addEventListener('change', () => sort(parseInt(pick.value, 10), pick.value.endsWith('-')));
+      pick.value = `${Math.max(0, heads.findIndex((h) => h.hasAttribute('aria-sort')))}+`;
+
+      /* Wider than its place: it scrolls, so it must take the keyboard and have a name. Only then. */
+      new ResizeObserver(() => {
+        const over = scroll.scrollWidth > scroll.clientWidth + 1;
+        for (const [k, v] of [['tabindex', '0'], ['role', 'region'], ['aria-labelledby', table.getAttribute('aria-labelledby')]]) if (over) scroll.setAttribute(k, v);
+        else scroll.removeAttribute(k);
+      }).observe(scroll);
+    }
+  </script>
+</body>
+</html>

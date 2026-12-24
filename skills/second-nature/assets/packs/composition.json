@@ -1,0 +1,55 @@
+{
+  "id": "composition",
+  "name": "Composition",
+  "kind": "element",
+  "group": "foundations",
+  "lane": "out",
+  "for": "One thing is seen first, the rest follow in the order you meant, and nothing could be moved without a loss.",
+  "words": ["composition", "visual hierarchy", "hierarchy", "focal point", "balance", "visual balance", "negative space", "empty space", "arrangement", "what is seen first", "seen first", "nothing stands out", "eye flow", "figure and ground", "symmetry", "asymmetry", "framing", "too busy", "cluttered", "unbalanced", "top heavy", "lopsided"],
+  "decide": [
+    { "ask": "What is seen first, second and last?", "pick": "Name three things, no more, and write them down before drawing. The first need not be the most important fact.", "why": "The first look only has to earn the second." },
+    { "ask": "What makes the first one first?", "pick": "Empty space around it, then light against dark, then size, then place. Colour comes last.", "why": "Space and lightness still work small, in grey and out of the corner of an eye." },
+    { "ask": "What are the big shapes?", "pick": "Block it in two or three flat tones, 5 cm wide. If that is dull, detail will not save it.", "why": "From a distance the masses are the design." },
+    { "ask": "Where is the empty part?", "pick": "In one large shape with an edge, not shared out in slivers.", "why": "Slivers read as leftovers; a shape reads as intent." },
+    { "ask": "What meets the edge?", "pick": "Cross it by a clear amount or stay well clear. Two shapes: overlap or part.", "why": "Things that almost touch hold the eye for no reason." }
+  ],
+  "do": [
+    { "run": "sn frame plan --size a2 --mood calm --out frame.svg", "gives": "three thumbnails in black, grey and white; then --pick one" },
+    { "run": "sn look work.html --kind poster --json > look.json", "gives": "what is really seen first, in colour, in grey, small" },
+    { "run": "sn fix next look.json", "gives": "one repair; look again after it" },
+    { "act": "Flip it left to right, then upside down. What falls over was only habit." }
+  ],
+  "read": [
+    { "file": "references/foundations/composition.md", "for": "it is dull and you cannot say why" },
+    { "file": "references/repair.md", "for": "it looks wrong and you cannot say where" }
+  ],
+  "take": ["templates/repair/before-after.html"],
+  "stops": [
+    { "fault": "Something else is seen before stop 1.", "seen": "sn look: stop-order" },
+    { "fault": "Two things are equally loud, and the eye goes to and fro.", "seen": "half-close your eyes" },
+    { "fault": "Two edges almost touch, or almost line up.", "seen": "sn frame over: nearly aligned" },
+    { "fault": "An arm, a road or a glance leads out of the frame.", "seen": "follow it with a finger" }
+  ],
+  "misses": [
+    "When the lead is weak, quieten its rival before you enlarge it.",
+    "A picture is seen first whatever its size, so it must carry the first message, not decorate it.",
+    "The centre is a strong place. Something that faces sideways needs its room in front, not behind.",
+    "Nearly symmetrical looks like a slip. Be exact, or plainly unequal.",
+    "Decide now what moves and what goes at 16:9, 4:5, 1:1 and 9:16.",
+    "Crop through a limb, never at a joint, and take enough off that it looks meant.",
+    "A small dark shape far out balances a large pale one near the middle.",
+    "Arabic and Hebrew readers arrive from the other side: draw that version again."
+  ],
+  "levels": {
+    "1": "Things stand one after another, all about one size. What space is left sits in the corners.",
+    "2": "One thing leads and the rest line up behind it. You have seen the arrangement before.",
+    "3": "It holds upside down and in two greys. The empty part has a shape, and every crop was decided.",
+    "4": "Cover any part and the whole fails. People describe the arrangement itself when they tell somebody about it."
+  },
+  "measures": [
+    { "what": "The order seen", "how": "Show it for two seconds to 10 people; ask what they saw, in order.", "good": "8 name stop 1 first.", "grade": "estimate" },
+    { "what": "At a glance", "how": "At 5% of its size, among nine others, ask which one they would look at again.", "good": "Clearly more than one in ten.", "grade": "estimate" },
+    { "what": "Nothing spare", "how": "Take away or move each part in turn; compare the versions in pairs with sn judge prepare.", "good": "The original wins, or a person says why the change may stay.", "grade": "convention" }
+  ],
+  "with": ["poster", "layout", "photography", "type", "colour"]
+}

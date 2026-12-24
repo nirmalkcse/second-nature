@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06:40, the first boat carries the winter: Kestle timetable review</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: colours and fonts. The words are ordinary HTML below, in
+     reading order: cover, contents, short version, what we found, what we
+     ask for, notes, appendix. The time on the cover is data-figures="06:40";
+     any time or number is drawn. Give each part's name twice: in its
+     heading and in its @page rule further down (the running head).
+     Kestle, its boats and every number in this file are invented.
+     ════════════════════════════════════════════════════════════════════ -->
+<style>
+:root {
+  --sea: #b9e4d5;       /* above the waterline */
+  --stripe: #fff;       /* the band just above it, and the paper */
+  --oxide: #943320;     /* below the waterline only: a loss, a boat that did not sail, the foot of the page */
+  --ink: #082542;       /* text, and everything that floats */
+  --ink-2: #295269;     /* second text, 8:1 on white */
+  --rule: #b9c8c4;      /* hairlines in tables */
+  --buoy: #f6c919;      /* one thing on a page, or nothing */
+  --font-hull: 'Barlow Condensed', Bahnschrift, 'DIN Alternate', 'Franklin Gothic Medium Cond', sans-serif;
+  --font-text: 'Barlow', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --time: 40mm;         /* the left column, where the time stands */
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  Print: sn pdf print long-report.html report.pdf --outline      (US Letter: add --size Letter)
+  It fills in every page number that points to a part by itself: browsers cannot yet (tested in Chrome 159, December
+  2026). Printed by hand from the browser, check those numbers: each is in <span data-page>.
+  By hand: Print, Save as PDF, Margins "Default", "Background graphics" on.
+
+  How it is set. Every page is a timetable: the time stands in the left column, the words beside it. Page
+  numbers stand on the waterline like draught marks on a hull. Red-oxide is only ever under a level line.
+  The text is 174 mm wide at most, so the same file prints on A4 and Letter.
+-->
+<style>
+/* ── Pages ──────────────────────────────────────────────────────────── */
+@page {
+  size: A4;
+  margin: 27mm 18mm 25mm;
+  @top-left { content: 'Part name'; width: 50%; vertical-align: top; padding-top: 12mm; font: 600 8.5pt/11pt var(--font-text); color: var(--ink); }
+  @top-right { content: 'Kestle winter timetable review'; width: 50%; vertical-align: top; padding-top: 12mm; font: 400 8.5pt/11pt var(--font-text); color: var(--ink-2); }
+  @bottom-center { content: counter(page); width: calc(100% + 36mm); margin: 0 -18mm; padding-left: 18mm; height: 100%; box-sizing: border-box; vertical-align: bottom; text-align: left; border-bottom: 6mm solid var(--oxide); font: 700 20pt/17.2pt var(--font-hull); font-stretch: 75%; color: var(--ink); }
+}
+@page cover { margin: 0; background: var(--oxide); /* covers the rounding at the foot */ @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
+@page contents { @top-left { content: 'Contents'; } }
+@page short { @top-left { content: 'The short version'; } }
+@page found { @top-left { content: 'What we found'; } }
+@page ask { @top-left { content: 'What we ask for'; } }
+@page back { @top-left { content: 'Notes and appendix'; } }
+.cover { page: cover; } .contents { page: contents; } .short { page: short; } .found { page: found; } .ask { page: ask; } .back { page: back; }
+
+/* ── Setting ────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { print-color-adjust: exact; -webkit-print-color-adjust: exact; color-scheme: light; }
+body { margin: 0; color: var(--ink); font: 400 10.5pt/15.5pt var(--font-text); font-kerning: normal; font-synthesis: none; orphans: 3; widows: 3; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+strong { font-weight: 600; }
+p a, dd a { text-decoration: underline; text-decoration-thickness: 0.4pt; text-underline-offset: 0.18em; } sup a { text-decoration: none; }
+.t { font: 700 1em/1 var(--font-hull); font-stretch: 75%; white-space: nowrap; font-variant-numeric: lining-nums; }
+
+/* A row of the timetable: the time, then the words */
+.row { display: grid; grid-template-columns: var(--time) 1fr; }
+.row > .side { grid-column: 1; } .row > .main { grid-column: 2; }
+.main p + p { margin-top: 7.75pt; }
+.main p { text-wrap: pretty; max-width: 126mm; }
+h2 { display: grid; grid-template-columns: var(--time) 1fr; align-items: baseline; font: 600 21pt/23pt var(--font-hull); font-stretch: 75%; letter-spacing: 0.002em; text-wrap: balance; break-after: avoid; margin-bottom: 5mm; padding-top: 1mm; } /* round figures stand a hair above the line: without the 1 mm they print on the page before */
+h2 .t, .asks .t { font-size: 38pt; text-box: trim-both cap alphabetic; }
+h2.plain { display: block; margin-left: var(--time); }
+h3 { font: 600 10.5pt/15.5pt var(--font-text); break-after: avoid; }
+section > .row + h2 { margin-top: 15mm; }
+sup { font-size: 0.68em; line-height: 0; vertical-align: 0.42em; margin-left: 0.08em; }
+.tag { display: inline-block; background: var(--buoy); padding: 2.2mm 3.6mm 2.4mm; font: 600 15pt/15pt var(--font-hull); font-stretch: 75%; letter-spacing: 0.01em; }
+
+/* ── Cover ──────────────────────────────────────────────────────────── */
+.cover { --tall: 100vh; --line: calc(var(--tall) - 129mm); position: relative; height: var(--tall); overflow: hidden; background: var(--sea); }
+.cover::before { content: ''; position: absolute; inset: calc(var(--line) + 1mm) 0 0; background: var(--oxide); }
+.cover::after { content: ''; position: absolute; z-index: 2; inset: var(--line) 0 auto; height: 5mm; background: var(--stripe); }
+.cover > * { position: absolute; z-index: 1; left: 18mm; right: 18mm; }
+.maker { top: 18mm; display: flex; justify-content: space-between; align-items: flex-start; }
+.maker svg { display: block; height: 14mm; width: auto; fill: var(--ink); }
+.maker p { text-align: right; margin-top: -1mm; }
+.cover h1 { top: var(--line); }
+.cover h1 svg { position: absolute; left: 0; width: 100%; height: auto; overflow: visible; fill: var(--ink); } .cover h1 .wet { fill: var(--sea); }
+.cover h1 .says { position: absolute; top: 61mm; color: #fff; font: 600 31pt/33pt var(--font-hull); font-stretch: 75%; max-width: 118mm; text-wrap: balance; }
+.cover .about { bottom: 16mm; color: #fff; display: flex; justify-content: space-between; align-items: flex-end; }
+.cover .about p { max-width: 66mm; text-align: right; } .cover .about .tag { color: var(--ink); font-size: 19pt; line-height: 17pt; }
+
+/* ── Contents ───────────────────────────────────────────────────────── */
+.contents li a { display: grid; grid-template-columns: var(--time) 1fr; align-items: baseline; padding: 3.1mm 0 2.9mm; border-top: 0.5pt solid var(--rule); }
+.contents li:first-child a { border-top: 0.75pt solid var(--ink); }
+.contents .no { order: -1; font-size: 20pt; line-height: 17pt; font-variant-numeric: lining-nums tabular-nums; }
+.contents li.part { font-weight: 600; } .contents li.part a { padding-top: 3.6mm; }
+.contents .t.in { font-weight: 600; font-size: 12.5pt; letter-spacing: 0.01em; margin-right: 0.35em; }
+.layers { margin-top: 16mm; }
+.layers h3 { text-wrap: balance; }
+.layers dl { display: grid; grid-template-columns: 34mm 1fr; row-gap: 2mm; } .layers dt { font-weight: 600; }
+
+/* ── The short version ──────────────────────────────────────────────── */
+.asks > li { display: grid; grid-template-columns: var(--time) 1fr; align-items: baseline; padding: 6.5mm 0 7mm; border-top: 0.5pt solid var(--rule); break-inside: avoid; }
+.asks > li:first-child { border-top: 0.75pt solid var(--ink); }
+.asks h3 { font: 600 16pt/18pt var(--font-hull); font-stretch: 75%; letter-spacing: 0.005em; margin-bottom: 1.6mm; }
+.asks p { max-width: 122mm; text-wrap: pretty; }
+.sum { align-items: baseline; padding-top: 8mm; border-top: 0.75pt solid var(--ink); } .sum .tag { font-size: 24pt; line-height: 19pt; }
+
+/* ── Figures and tables ─────────────────────────────────────────────── */
+figure { break-inside: avoid; margin: 9mm 0 0; }
+figcaption { display: grid; grid-template-columns: var(--time) 1fr; align-items: baseline; margin-bottom: 4mm; }
+figcaption span { font-size: 8.5pt; line-height: 12pt; color: var(--ink-2); }
+figcaption strong { display: block; font-size: 10.5pt; line-height: 15.5pt; color: var(--ink); }
+figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: var(--font-text); fill: var(--ink); font-size: 2.9px; }
+svg .t { font: 600 5.4px var(--font-hull); font-stretch: 75%; } svg .q { fill: var(--ink-2); } svg .on { fill: #fff; }
+.source { margin: 3.5mm 0 0 var(--time); font-size: 8.5pt; line-height: 12pt; color: var(--ink-2); max-width: 118mm; text-wrap: pretty; }
+
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 13pt; font-variant-numeric: tabular-nums lining-nums; }
+caption { text-align: left; padding: 0 0 4mm; } caption strong { font-size: 10.5pt; }
+th, td { text-align: left; vertical-align: baseline; font-weight: 400; padding: 1.35mm 4mm 1.25mm 0; border-bottom: 0.5pt solid var(--rule); }
+thead { display: table-header-group; }
+thead th { font: 600 8pt/11pt var(--font-text); color: var(--ink-2); border-bottom: 0.75pt solid var(--ink); vertical-align: bottom; padding-block: 0 1.4mm; }
+tr { break-inside: avoid; }
+tbody.days { break-inside: auto; }
+tbody.days > tr:first-child th { padding-top: 5.5mm; font-weight: 600; border-bottom-color: var(--ink); } tbody.days > tr:nth-child(-n + 4) { break-after: avoid; } /* a day never starts with one row at the foot of a page */
+td.clock, th.clock { width: 17mm; } th.clock .t { font-size: 13pt; font-weight: 600; letter-spacing: 0.01em; }
+.num { text-align: right; padding-right: 0; } .num + .num { padding-left: 4mm; }
+.change { width: 74mm; padding-right: 0; }
+.less { color: var(--oxide); font-weight: 600; }
+.mark { background: var(--buoy); box-decoration-break: clone; padding: 0.6mm 1.4mm; margin-left: -1.4mm; font-weight: 600; }
+tfoot td, tfoot th { font-weight: 600; border-bottom: 0; border-top: 0.75pt solid var(--ink); }
+.timetable { margin-top: 9mm; }
+.money { margin-left: var(--time); width: calc(100% - var(--time)); margin-top: 6mm; break-inside: avoid; }
+.after { margin-top: 8mm; break-inside: avoid; }
+
+/* ── Notes and appendix ─────────────────────────────────────────────── */
+.notes li, .how li { display: grid; grid-template-columns: var(--time) 1fr; align-items: baseline; font-size: 9pt; line-height: 13pt; padding: 1.2mm 0; break-inside: avoid; }
+.notes .t, .how .t { font-size: 13pt; line-height: 13pt; } .notes p, .how p { max-width: 122mm; text-wrap: pretty; }
+.back h2.next { margin-top: 13mm; }
+.back table { margin-top: 0; }
+
+@media screen {
+  body { max-width: 210mm; margin: 0 auto; padding-bottom: 20mm; background: #fff; } html { background: #dfe5e3; }
+  .cover { --tall: 297mm; } section:not(.cover) { padding: 20mm 18mm 0; }
+}
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="maker">
+    <!-- The name, drawn. Put your own mark here. Kestle's comes from templates/brand/mark.mjs, word({ tide: 'high' }) -->
+    <svg class="name" viewBox="0 -14 3445 1028" role="img" aria-label="Kestle"><path d="M0 335L0 0L236 0L236 335ZM251.3 335L356 0L606 0L486.9 335ZM674 335L674 0L1130 0L1130 192L910 192L910 335ZM1513 335L1513 335L1513 258C1513 200 1501 172 1472.5 172C1444 172 1432 200 1432 258C1432 290.8 1438.3 314.7 1452.3 335L1201.9 335C1200.6 320.2 1200 304.5 1200 288L1200 258C1200 86 1295 -14 1472.5 -14C1650 -14 1745 86 1745 258L1745 335L1745 335ZM1944 335L1944 198L1797 198L1797 0L2327 0L2327 198L2180 198L2180 335ZM2399 335L2399 0L2635 0L2635 335ZM2903 335L2903 0L3359 0L3359 192L3139 192L3139 335Z"/><path class="wet" d="M316 335L316 384L331.3 335L566.9 335L516 478L698 1000L442 1000L351 740L316 838L316 1000L80 1000L80 335ZM990 335L990 404L1174 404L1174 590L990 590L990 808L1216 808L1216 1000L754 1000L754 335ZM1825 335L1593 335ZM1532.3 335C1545.5 354.3 1565.7 370.5 1594 388L1700 452C1785 504 1825 580 1825 712L1825 742C1825 914 1730 1014 1552.5 1014C1375 1014 1280 914 1280 742L1280 665L1512 665L1512 742C1512 800 1524 828 1552.5 828C1581 828 1593 800 1593 742C1593 678 1569 648 1511 612L1405 548C1330.6 502.5 1290.7 438.7 1281.9 335ZM2260 335L2260 1000L2024 1000L2024 335ZM2715 335L2715 802L2925 802L2925 1000L2479 1000L2479 335ZM3219 335L3219 404L3403 404L3403 590L3219 590L3219 808L3445 808L3445 1000L2983 1000L2983 335Z"/></svg>
+    <p>Winter timetable review<br>14 January 2027</p>
+  </div>
+  <h1><svg data-figures="06:40" role="img" aria-label="06:40"></svg> <span class="says">The first boat carries the winter</span></h1>
+  <div class="about">
+    <span class="tag">Decide by 26 February</span>
+    <p>What to keep, what to hold and what to stop from 1&nbsp;November</p>
+  </div>
+</section>
+
+<section class="contents">
+  <h2 class="plain">Contents</h2>
+  <ol>
+    <li class="part"><a href="#short">The short version <span class="t no" data-page>3</span></a></li>
+    <li class="part"><a href="#first">What we found <span class="t no" data-page>4</span></a></li>
+    <li><a href="#first"><span><span class="t in">06:40</span> The first boat carries the winter</span> <span class="t no" data-page>4</span></a></li>
+    <li><a href="#wait"><span><span class="t in">08:10</span> Wait for the wind until then</span> <span class="t no" data-page>5</span></a></li>
+    <li><a href="#midday"><span><span class="t in">13:40</span> Two midday round trips sail nearly empty</span> <span class="t no" data-page>5</span></a></li>
+    <li class="part"><a href="#timetable">What we ask for <span class="t no" data-page>6</span></a></li>
+    <li><a href="#timetable"><span><span class="t in">1 Nov</span> The timetable</span> <span class="t no" data-page>6</span></a></li>
+    <li><a href="#money"><span><span class="t in">26 Feb</span> What it costs, and when to decide</span> <span class="t no" data-page>7</span></a></li>
+    <li class="part"><a href="#notes">Notes <span class="t no" data-page>8</span></a></li>
+    <li class="part"><a href="#appendix">Appendix: every round trip, counted <span class="t no" data-page>8</span></a></li>
+  </ol>
+  <div class="row layers">
+    <h3 class="side">How long have you got?</h3>
+    <dl class="main">
+      <dt>Two minutes</dt><dd><a href="#short">Page <span data-page>3</span></a> has the whole answer.</dd>
+      <dt>Twenty minutes</dt><dd>Read on to the timetable and what it costs.</dd>
+      <dt>Longer</dt><dd>The notes and the appendix show how we know.</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="short">
+  <h2 class="plain" id="short">Keep one boat, hold it for the wind, and stop two others</h2>
+  <ol class="asks">
+    <li><p class="t">06:40</p><div><h3>Keep the first boat from Holm, whatever else goes</h3><p>143 people use it and its return each weekday. It leaves £412 a day after fuel, crew and dues: 70% of what all ten round trips leave together.</p></div></li>
+    <li><p class="t">08:10</p><div><h3>Hold it until then on windy mornings</h3><p>We cancelled it on 19 mornings last winter. On 11 of them the wind had dropped by ten past eight. A crew standing by would have sailed.</p></div></li>
+    <li><p class="t">13:40</p><div><h3>Stop it, and the 14:10, from Monday to Thursday</h3><p>The 13:40 from Holm and the 14:10 from Skerra carry 19 and 23 people and lose £227 a day between them. Both stay on Fridays, for the weekend freight.</p></div></li>
+  </ol>
+  <div class="row sum">
+    <p class="side"><span class="tag">26 Feb</span></p>
+    <div class="main">
+      <p><strong>We ask the board to approve <a href="#timetable">the timetable on page <span data-page>6</span></a> by then.</strong> It leaves the line £11,525 a winter better off, and 11 more mornings with a boat. The crew rota for next winter closes on 1 March.</p>
+    </div>
+  </div>
+</section>
+
+<section class="found">
+  <h2 id="first"><span class="t">06:40</span> <span>The first boat carries the winter</span></h2>
+  <div class="row"><div class="main">
+    <p>At 06:40 the <em>Dunlin</em> leaves Holm for Kestle Quay. On a usual weekday 143 people use this boat or its return at 07:50. Of those, 61 are going to work, 52 to school and 9 to the hospital.<sup><a href="#n1" id="r1" aria-label="Note 1">1</a></sup> The next busiest round trip, at 16:20, carries 88.</p>
+    <p>It earns £797 a day and costs £385. Ten round trips together leave £589, so the first boat brings in £412 of it. Take it away and the other nine leave £177.<sup><a href="#n2" id="r2" aria-label="Note 2">2</a></sup></p>
+    <p>Half the day is above the line and half is under it. The boats that pay are the ones people plan a day around: out early, home by six.</p>
+  </div></div>
+  <figure aria-labelledby="cap1">
+    <figcaption id="cap1"><span>Figure 1</span><span><strong>Five round trips stay above the line; five go under it</strong>What each leaves after fuel, crew and dues, in pounds a day</span></figcaption>
+    <svg id="fig1" viewBox="0 0 174 84" role="img" aria-label="Bar chart of what each round trip leaves in pounds a day. Above the line: 06:40 Holm 412, 07:10 Skerra 188, 09:00 Holm 68, 16:20 Holm 226, 17:30 Skerra 57. Below it: 10:30 Skerra minus 22, 11:20 Holm minus 74, 13:40 Holm minus 131, 14:10 Skerra minus 96, 18:45 Holm minus 39."></svg>
+    <p class="source">Mean of 105 weekdays, November 2025 to March 2026. Source: ticket, fuel and crew ledgers. The figures are in the appendix.</p>
+  </figure>
+
+  <h2 id="wait" style="break-before:page"><span class="t">08:10</span> <span>Wait for the wind until then</span></h2>
+  <div class="row"><div class="main">
+    <p>At 05:30 the harbour master reads the wind across the slip at Holm. Over 28 knots, the 06:40 is cancelled and its crew goes home. That happened on 19 mornings of 105.<sup><a href="#n3" id="r3" aria-label="Note 3">3</a></sup></p>
+    <p>By 08:10 the wind had dropped under the limit on 11 of the 19. The boat could have gone, late but full. The school holds its register for a late boat, and the hospital moves appointments until 09:30.</p>
+    <p>So hold it, do not cancel it. The crew stands by, the wind is read again at 07:20 and at 08:10, and people hear the answer by text at each. Standing by costs £115 a morning, windy or not.</p>
+  </div></div>
+  <figure aria-labelledby="cap2">
+    <figcaption id="cap2"><span>Figure 2</span><span><strong>11 of the 19 lost mornings could have been saved by waiting</strong>Each boat is one morning when the 06:40 was cancelled</span></figcaption>
+    <svg id="fig2" viewBox="0 0 174 27" role="img" aria-label="Nineteen boats, one for each cancelled morning. Eleven float: the wind had dropped by 08:10. Eight are under the line: it had not."></svg>
+  </figure>
+
+  <h2 id="midday" style="margin-top:15mm"><span class="t">13:40</span> <span>Two midday round trips sail nearly empty</span></h2>
+  <div class="row"><div class="main">
+    <p>The 13:40 from Holm carries 19 people on a boat with 220 seats. The 14:10 from Skerra carries 23. Between them they lose £227 a day.</p>
+    <p>Fridays are worth the loss: both boats bring the weekend freight, and there is no room for it later. From Monday to Thursday there is. The fuel lorry that takes the 14:10 every second Tuesday moves to the 10:30.</p>
+  </div></div>
+</section>
+
+<section class="ask">
+  <h2 id="timetable"><span class="t">1 Nov</span> <span>The timetable we ask for</span></h2>
+  <div class="row"><div class="main">
+    <p>From Monday 1 November 2027 to Friday 31 March 2028. The last column says what is new; where it is empty, nothing changes. There are no boats on Sundays in winter, and none to Far Ness.</p>
+  </div></div>
+  <table class="timetable">
+    <caption><strong>Every boat, winter 2027 to 2028</strong></caption>
+    <thead><tr><th scope="col" class="clock">Leaves</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Arrives</th><th scope="col" class="change">What is new</th></tr></thead>
+    <tbody class="days" id="weekdays"><tr><th colspan="5" scope="rowgroup">Monday to Friday</th></tr></tbody>
+    <tbody class="days" id="saturdays"><tr><th colspan="5" scope="rowgroup">Saturday</th></tr></tbody>
+  </table>
+
+  <h2 id="money" style="margin-top:15mm"><span class="t">26 Feb</span> <span>What it costs, and when to decide</span></h2>
+  <div class="row"><div class="main">
+    <p>Stopping two boats pays for the crew that waits, and more. We have counted no new passengers, and every fare on the two midday boats as lost.<sup><a href="#n4" id="r4" aria-label="Note 4">4</a></sup></p>
+  </div></div>
+  <table class="money">
+    <thead><tr><th scope="col">A winter, against last winter</th><th scope="col" class="num">Pounds</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">The 13:40 and 14:10 stop, 84 days at £227</th><td class="num">19,068</td></tr>
+      <tr><th scope="row">11 mornings sail that did not, at £412</th><td class="num">4,532</td></tr>
+      <tr><th scope="row">A crew stands by, 105 mornings at £115</th><td class="num less">−12,075</td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row">Better off by</th><td class="num">11,525</td></tr></tfoot>
+  </table>
+  <div class="row after"><div class="main">
+    <p><strong>Decide by Friday 26 February.</strong> The crew rota closes on Monday 1 March and the printed timetable goes to press on Monday 8 March. If the board says no, last winter’s boats run again.</p>
+  </div></div>
+</section>
+
+<section class="back">
+  <h2 class="plain" id="notes">Notes</h2>
+  <ol class="notes">
+    <li id="n1"><span class="t">1</span><p>Counted on board on ten weekdays in January 2026. The other 21 gave no reason or came for the shops. <a href="#r1">Back to page <span data-page>4</span></a></p></li>
+    <li id="n2"><span class="t">2</span><p>Costs shared by every boat, such as the slip, the office and the winter refit, are left out. They do not change with the timetable. <a href="#r2">Back to page <span data-page>4</span></a></p></li>
+    <li id="n3"><span class="t">3</span><p>28 knots is the limit in the <em>Dunlin</em>’s safety certificate for the slip at Holm. We do not propose to change it. <a href="#r3">Back to page <span data-page>5</span></a></p></li>
+    <li id="n4"><span class="t">4</span><p>Most of the 42 people on those boats can take the one before or after. Each who does makes the line better off than this table says. <a href="#r4">Back to page <span data-page>7</span></a></p></li>
+  </ol>
+
+  <h2 class="plain next" id="appendix">Appendix: every round trip, counted</h2>
+  <div class="row"><div class="main"><p>Weekdays from 1 November 2025 to 31 March 2026, without Christmas Day and New Year’s Day: 105 days. A round trip is a boat to the quay and its return. People and money are means for one day.</p></div></div>
+  <table style="margin-top:6mm">
+    <thead><tr><th scope="col" class="clock">Leaves</th><th scope="col">From</th><th scope="col">Boat</th><th scope="col" class="num">People</th><th scope="col" class="num">Earns, £</th><th scope="col" class="num">Costs, £</th><th scope="col" class="num">Leaves, £</th></tr></thead>
+    <tbody id="trips"></tbody>
+    <tfoot id="trips-sum"></tfoot>
+  </table>
+</section>
+
+<script>
+// The cover's figures, cut by the waterline. They are drawn tall: strokes keep their weight and only the straight parts between them grow.
+{
+  const BOWL = 'M272.5 -14C95 -14 0 86 0 258L0 742C0 914 95 1014 272.5 1014C450 1014 545 914 545 742L545 258C545 86 450 -14 272.5 -14Z';
+  const SIX = [['M545 335L313 335L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258L232 432C256 402 292 386 338 386C470 386 545 480 545 640L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258Z'], ['M272.5 560C244 560 232 588 232 646L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 646C313 588 301 560 272.5 560Z']].flat();
+  const turn = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${Math.round((545 - x) * 10) / 10} ${Math.round((1000 - y) * 10) / 10}`);
+  /** [width, outlines]. Holes run the same way round and are left out by the even-odd rule. */
+  const F = {
+    0: [545, [BOWL, 'M272.5 172C301 172 313 200 313 258L313 742C313 800 301 828 272.5 828C244 828 232 800 232 742L232 258C232 200 244 172 272.5 172Z']],
+    1: [336, ['M100 1000L100 322L0 322L0 176C76 170 122 120 138 0L336 0L336 1000Z']],
+    2: [545, ['M0 345L232 345L232 258C232 200 244 172 272.5 172C301 172 313 200 313 258C313 326 296 376 252 452L0 884L0 1000L545 1000L545 808L276 808L432 540C510 408 545 344 545 258C545 86 450 -14 272.5 -14C95 -14 0 86 0 258Z']],
+    3: [545, ['M0 325L232 325L232 258C232 200 244 172 272.5 172C301 172 313 200 313 258L313 322C313 382 296 404 240 404L176 404L176 588L240 588C298 588 313 612 313 672L313 742C313 800 301 828 272.5 828C244 828 232 800 232 742L232 672L0 672L0 742C0 914 95 1014 272.5 1014C450 1014 545 914 545 742L545 660C545 570 512 516 440 494C512 468 545 412 545 325L545 258C545 86 450 -14 272.5 -14C95 -14 0 86 0 258Z']],
+    4: [606, ['M286 0L530 0L530 616L606 616L606 802L530 802L530 1000L304 1000L304 802L0 802L0 616Z', 'M304 300L184 616L304 616Z']],
+    5: [545, ['M34 0L511 0L511 190L238 190L232 366C256 338 292 322 338 322C470 322 545 418 545 578L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 672L232 672L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 590C313 532 301 504 272.5 504C246 504 234 522 230 558L14 558Z']],
+    6: [545, SIX], 7: [500, ['M0 0L500 0L500 178L300 1000L56 1000L262 194L0 194Z']],
+    8: [545, ['M272.5 -14C95 -14 0 80 0 240L0 306C0 398 34 456 104 488C34 520 0 582 0 678L0 756C0 920 95 1014 272.5 1014C450 1014 545 920 545 756L545 678C545 582 511 520 441 488C511 456 545 398 545 306L545 240C545 80 450 -14 272.5 -14Z', 'M272.5 164C301 164 313 188 313 240L313 330C313 382 301 406 272.5 406C244 406 232 382 232 330L232 240C232 188 244 164 272.5 164Z', 'M272.5 572C301 572 313 598 313 654L313 752C313 806 301 832 272.5 832C244 832 232 806 232 752L232 654C232 598 244 572 272.5 572Z']],
+    9: [545, SIX.map(turn)], ':': [236, ['M0 236L236 236L236 442L0 442Z', 'M0 628L236 628L236 834L0 834Z']],
+  };
+  // Where each figure has its level strokes, from its top
+  const STROKES = { 0: [[-14, 258], [742, 1014]], 1: [[0, 322]], 2: [[-14, 258], [808, 1000]], 3: [[-14, 258], [404, 588], [742, 1014]], 4: [[616, 802]], 5: [[0, 190], [322, 558], [742, 1014]], 6: [[-14, 258], [386, 588], [742, 1014]], 7: [[0, 194]], 8: [[-14, 240], [406, 572], [752, 1014]], 9: [[-14, 258], [412, 614], [742, 1014]], ':': [[236, 442], [628, 834]] };
+  const TALL = 2.2, THICK = 1.25, CUT = 0.64, SLIP = 110; // how much taller; how much heavier the level strokes get; the waterline, from the top; sideways
+  const grow = (c) => { const all = STROKES[c].map(([a, b]) => [Math.max(0, a), Math.min(1000, b)]), held = all.reduce((n, [a, b]) => n + b - a, 0), free = (1000 * TALL - held * THICK) / (1000 - held); return (y) => { let out = Math.min(0, y) * THICK + Math.max(0, y - 1000) * THICK, at = 0; const to = Math.min(1000, Math.max(0, y)); for (const [a, b] of [...all, [1000, 1000]]) { out += Math.max(0, Math.min(to, a) - at) * free + Math.max(0, Math.min(to, b) - a) * THICK; at = b; } return out; }; };
+  const s = document.querySelector('[data-figures]'), text = s.dataset.figures, line = 1000 * TALL * CUT; let x = 0, d = '';
+  for (const c of text) { const up = grow(c); d += F[c][1].join('').replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${(Number(a) + x).toFixed(1)} ${up(Number(b)).toFixed(1)}`); x += F[c][0] + 62; }
+  const wide = x - 62 + SLIP, high = 1000 * TALL + 40, part = (id, from, to, by, cls) => `<clipPath id="${id}"><path d="M-200 ${from}H${wide + 200}V${to}H-200Z"/></clipPath><g clip-path="url(#${id})"><path class="${cls}" fill-rule="evenodd" transform="translate(${by})" d="${d}"/></g>`;
+  s.setAttribute('viewBox', `0 ${-20} ${wide} ${high}`); s.style.transform = `translateY(-${((line + 20) / high) * 100}%)`;
+  s.innerHTML = part('dry', -200, line, 0, 'dry') + part('sunk', line + 30, high + 200, SLIP, 'wet'); // it begins behind the white stripe
+}
+// One list feeds the figure, the appendix and its totals: time, island, people, earns, costs.
+const TRIPS = [
+  ['06:40', 'Holm', 143, 797, 385], ['07:10', 'Skerra', 81, 728, 540], ['09:00', 'Holm', 58, 453, 385], ['10:30', 'Skerra', 44, 518, 540], ['11:20', 'Holm', 37, 311, 385],
+  ['13:40', 'Holm', 19, 254, 385], ['14:10', 'Skerra', 23, 444, 540], ['16:20', 'Holm', 88, 611, 385], ['17:30', 'Skerra', 52, 597, 540], ['18:45', 'Holm', 31, 346, 385],
+];
+const Q = 'Kestle Quay', H = 'Holm', K = 'Skerra';
+// leaves, from, to, arrives, what is new, marked
+const WEEKDAYS = [
+  ['06:40', H, Q, '07:05', 'Held for wind until 08:10, not cancelled', 1], ['07:10', K, Q, '07:55'], ['07:50', Q, H, '08:15', 'Leaves 45 minutes after the 06:40 lands'], ['08:45', Q, K, '09:30'], ['09:00', H, Q, '09:25'], ['10:10', Q, H, '10:35'], ['10:30', K, Q, '11:15', 'Takes the fuel lorry, every second Tuesday'], ['11:20', H, Q, '11:45'], ['12:05', Q, K, '12:50'], ['12:30', Q, H, '12:55'],
+  ['13:40', H, Q, '14:05', 'Fridays only'], ['14:10', K, Q, '14:55', 'Fridays only'], ['14:50', Q, H, '15:15', 'Fridays only'], ['15:45', Q, K, '16:30', 'Fridays only'], ['16:20', H, Q, '16:45'], ['17:30', K, Q, '18:15'], ['17:30', Q, H, '17:55'], ['18:45', H, Q, '19:10'], ['19:05', Q, K, '19:50'], ['19:55', Q, H, '20:20'],
+];
+const SATURDAYS = [['07:30', H, Q, '07:55'], ['08:00', K, Q, '08:45'], ['08:40', Q, H, '09:05'], ['09:35', Q, K, '10:20'], ['10:00', H, Q, '10:25'], ['11:10', Q, H, '11:35'], ['14:00', H, Q, '14:25'], ['15:00', K, Q, '15:45'], ['15:10', Q, H, '15:35'], ['16:35', Q, K, '17:20'], ['17:00', H, Q, '17:25'], ['18:10', Q, H, '18:35']];
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const clock = (time) => { const th = el('th', 'clock'); th.scope = 'row'; th.append(el('span', 't', time)); return th; };
+const count = (n) => new Intl.NumberFormat('en-GB').format(n).replace('-', '\u2212');
+const boats = (id, list) => { for (const [out, from, to, arrive, fresh, marked] of list) { const tr = el('tr'), last = el('td', 'change'); if (fresh) last.append(el('span', marked ? 'mark' : '', fresh)); tr.append(clock(out), el('td', '', from), el('td', '', to), el('td', '', arrive), last); document.getElementById(id).append(tr); } };
+boats('weekdays', WEEKDAYS); boats('saturdays', SATURDAYS);
+
+const sum = [0, 0, 0]; for (const [time, from, people, earns, costs] of TRIPS) { const tr = el('tr'), left = earns - costs; [people, earns, costs].forEach((n, i) => { sum[i] += n; }); tr.append(clock(time), el('td', '', from), el('td', '', from === H ? 'Dunlin' : 'Fulmar'), el('td', 'num', count(people)), el('td', 'num', count(earns)), el('td', 'num', count(costs)), el('td', left < 0 ? 'num less' : 'num', count(left))); document.getElementById('trips').append(tr); }
+{ const tr = el('tr'), th = el('th', '', 'A day, all ten'); th.scope = 'row'; th.colSpan = 3; tr.append(th, ...[...sum, sum[1] - sum[2]].map((n) => el('td', 'num', count(n)))); document.getElementById('trips-sum').append(tr); }
+
+const draw = (host, tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; host.append(e); };
+{ // Figure 1: bars that float and bars that sink. 0.115 mm to the pound.
+  const s = document.getElementById('fig1'), line = 57, step = 17.4, w = 10.4, k = 0.115;
+  TRIPS.forEach(([time, from, , earns, costs], i) => {
+    const left = earns - costs, x = i * step + (step - w) / 2, mid = x + w / 2, h = Math.abs(left) * k, up = left > 0;
+    draw(s, 'rect', { x, y: up ? line - h : line, width: w, height: h, fill: up ? 'var(--ink)' : 'var(--oxide)' });
+    if (i === 0) draw(s, 'circle', { cx: mid, cy: line - h - 9.2, r: 1.7, fill: 'var(--buoy)' });
+    draw(s, 'text', { x: mid, y: up ? line - h - 2 : line + h + 3.9, 'text-anchor': 'middle', class: up ? '' : '' }, count(left));
+    draw(s, 'text', { x: mid, y: up ? line + 6 : line - 5.2, 'text-anchor': 'middle', class: 't' }, time);
+    draw(s, 'text', { x: mid, y: up ? line + 9.8 : line - 1.8, 'text-anchor': 'middle', class: 'q' }, from);
+  });
+  draw(s, 'line', { x1: 0, x2: 174, y1: line, y2: line, stroke: 'var(--ink)', 'stroke-width': 0.35 });
+  draw(s, 'text', { x: 174, y: 82, 'text-anchor': 'end', class: 'q' }, 'Under the line, the day would be better off without it');
+}
+{ // Figure 2: a hull for each morning
+  const s = document.getElementById('fig2'), line = 9, step = 174 / 19; for (let i = 0; i < 19; i++) { const ok = i < 11, x = i * step + (ok ? 0 : 0), y = ok ? line - 3.2 : line + 2.2; draw(s, 'path', { d: `M${x} ${y}h${step - 1.8}l-1.6 ${ok ? 3.2 : 3.2}h${-(step - 1.8 - 2.8)}z`, fill: ok ? 'var(--ink)' : 'var(--oxide)' }); }
+  draw(s, 'line', { x1: 0, x2: 174, y1: line, y2: line, stroke: 'var(--ink)', 'stroke-width': 0.35 });
+  draw(s, 'text', { x: 0, y: line + 6 }, '11 mornings: under 28 knots by 08:10'); draw(s, 'text', { x: 11 * step, y: line + 10.5 }, '8 mornings: still over');
+}
+</script>
+</body>
+</html>

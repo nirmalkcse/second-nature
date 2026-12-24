@@ -1,0 +1,55 @@
+{
+  "id": "layout",
+  "name": "Layout",
+  "kind": "element",
+  "group": "foundations",
+  "lane": "in",
+  "for": "A frame that carries the longest headline, the widest table and the narrowest phone, and still looks like one design.",
+  "words": ["layout", "page layout", "grid", "grid system", "column", "responsive", "breakpoint", "mobile layout", "mobile version", "mobile friendly", "desktop layout", "two column", "three column", "density", "compact view", "bento grid", "masonry", "page structure", "wireframe", "container query", "narrow screen", "wide screen", "baseline grid", "horizontal scroll", "sidebar layout"],
+  "decide": [
+    { "ask": "What are people here to do?", "pick": "Read: one column. Compare: rows and columns. Act: the thing and its controls side by side.", "why": "One frame cannot serve all three equally." },
+    { "ask": "Which few edges?", "pick": "Three or four left edges, and hang everything on them. Twelve columns are a supply, not a target.", "why": "Every new edge is one more thing for the eye to sort." },
+    { "ask": "When does it change?", "pick": "Where the content breaks, not at the width of a device. Let a part answer to its own box.", "why": "The same card sits in a page and in a side panel." },
+    { "ask": "What becomes what when it is narrow?", "pick": "Name it for each part: table to cards, side list to its own screen, toolbar to a bottom bar.", "why": "What is only hidden is lost: hidden menus are used far less." },
+    { "ask": "How dense?", "pick": "Rows of 24 to 32 px for practised people with a mouse, 36 to 40 as a rule, 44 to 56 for thumbs.", "why": "Density should follow the hand and the hours, not the fashion." }
+  ],
+  "do": [
+    { "run": "sn look page.html --kind page", "gives": "the order, and how it holds small" },
+    { "run": "sn improve src/", "gives": "long lines, stray gaps, small targets" },
+    { "run": "sn frame plan --size 1440x900", "gives": "margins and a grid that agree (in print: sn page a4 --css)" },
+    { "act": "Fill it with the longest headline, the widest table, then nothing. Drag it slowly from 320 px to 2000 px." }
+  ],
+  "read": [
+    { "file": "references/layout.md", "for": "widths, columns, density" },
+    { "file": "references/foundations/composition.md", "for": "everything fits and it is still dull" }
+  ],
+  "take": ["assets/snippets/frame.html", "assets/base.css"],
+  "stops": [
+    { "fault": "It scrolls sideways at 320 px.", "seen": "400% zoom in a 1280 px window" },
+    { "fault": "A long word or number pushes a column out.", "seen": "type a 40-letter word; the cure is minmax(0, 1fr)" },
+    { "fault": "A task that works on a computer cannot be done on a phone.", "seen": "list the tasks and do them there" },
+    { "fault": "On a wide screen the lines run past 75 characters.", "seen": "sn improve: long-measure" }
+  ],
+  "misses": [
+    "A phone on its side has almost no height. Sticky bars at top and bottom can take half of it.",
+    "Moving a box with CSS does not move it for the keyboard or a screen reader. Order the code first.",
+    "Titles, prices and buttons in neighbouring cards should share lines. Subgrid does that.",
+    "A wide screen asks for a second thing beside the first, not for longer lines.",
+    "Readers scan headings. Put the telling words first in each one.",
+    "The middle of a phone is hit best, its top corners worst. Put the main action low.",
+    "Split screens and side panels are narrow windows on big computers. Test at 500 px there too.",
+    "Space, type and row height tighten together. Tightening one alone looks broken."
+  ],
+  "levels": {
+    "1": "Sections of equal height, each in its own box. The phone version is the same page, squeezed.",
+    "2": "A few shared edges, sensible widths, no sideways scroll. On a phone, tables and side lists turned into something else.",
+    "3": "The form follows the content: no two sections share a skeleton by default. Extreme content fits without a special case.",
+    "4": "New content finds its place without a designer. Remove the brand, and people still know the frame."
+  },
+  "measures": [
+    { "what": "Finding things", "how": "Ask 5 people to find three named things at phone and at desktop width.", "good": "All found, no going back.", "grade": "convention" },
+    { "what": "Survival", "how": "320, 768 and 1440 px; text at 200%; headline twice as long.", "good": "Nothing cut, overlapped or sideways.", "grade": "convention" },
+    { "what": "Edges", "how": "Draw a line down every left edge on one screenful and count.", "good": "Four or fewer.", "grade": "estimate" }
+  ],
+  "with": ["spacing", "composition", "website", "saas", "print"]
+}

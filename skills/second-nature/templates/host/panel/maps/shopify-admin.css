@@ -1,0 +1,29 @@
+/* Shopify admin: nothing crosses into the frame, so its look is matched by hand: grey ground, white cards, Inter 13, near-black button.
+   Red is kept for errors and destruction, as its review asks. For the real parts, use Shopify's own web components instead. */
+:root {
+  color-scheme: light;
+  --h-ground: #f1f1f1;
+  --h-ink: #303030;
+  --h-soft: #616161;
+  --h-raise: #ffffff;
+  --h-line: #e3e3e3;
+  --h-edge: #8a8a8a;
+  --h-hover: #f7f7f7;
+  --h-accent: #303030;
+  --h-accent-hover: #1a1a1a;
+  --h-on-accent: #ffffff;
+  --h-focus: #005bd3;
+  --h-warn: #8f5f00;
+  --h-bad: #616161;
+  --h-font: Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --h-size: 13px;
+  --h-small: 12px;
+  --h-control: 32px;
+  --h-radius: 8px;
+  --h-pad: 16px;
+}
+.next, .later, .say, .wait { background: #ffffff; border: 1px solid #e3e3e3; border-radius: 12px; padding: 16px; }
+.next, .later { --h-ground: #ffffff; margin-top: 0; }
+.next + .later { margin-top: 16px; }
+.bar, .act { background: #ffffff; }
+@media (min-width: 600px) { .next { margin-right: 16px; } .next + .later { margin-top: 0; } .board[data-for] { max-width: none; } }

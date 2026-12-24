@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Game: Moonlet</title>
+<style>html { background: #06302f; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } canvas { position: absolute; left: 50%; top: 0; margin-left: -800px; width: 1600px; height: 800px; image-rendering: pixelated; }</style>
+<body><canvas width="200" height="100"></canvas>
+<script type="module">
+  import { FONT } from './pixels.js';
+  const c = document.querySelector('canvas').getContext('2d'), W = 200, H = 100, X = 100, Y = 50, R = 22, hash = (n) => { const s = Math.sin(n * 78.233) * 43758.5; return s - Math.floor(s); };
+  const px = (x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  const words = (t, x, y, col, k = 1) => { let at = x; for (const ch of t) { const g = FONT[ch]; if (!g) { at += 3 * k; continue; } g.forEach((row, j) => [...row].forEach((b, i) => { if (b === '1') px(at + i * k, y + j * k, col, k, k); })); at += (g[0].length + 1) * k; } return at - x - k; };
+  const wide = (t, k = 1) => { let n = 0; for (const ch of t) n += FONT[ch] ? (FONT[ch][0].length + 1) * k : 3 * k; return n - k; };
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], SKIN = ['#5b1a4a', '#a12c5d', '#e4526a', '#ff8a6b', '#ffc98a', '#fff1c4'];
+  const craters = [[-9, -7, 5], [7, -11, 3], [10, 4, 4.4], [-4, 9, 3.4], [-14, 4, 2.6], [2, -2, 2.2], [3, 15, 2.6]];
+  window.at = (t) => {
+    c.fillStyle = '#06302f'; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) { const on = (hash(i + 40) + t * 1.6) % 1 > .22; px(hash(i) * W, hash(i + 7) * 80, on ? (i % 5 ? '#1f7a6c' : '#b7f5d8') : '#125048'); }
+    const ship = (a) => [X + Math.cos(a) * 37, Y + Math.sin(a) * 13 - Math.cos(a) * 9], a0 = .25 + t * 2.6;
+    const trail = (front) => { for (let k = 34; k >= 0; k--) { const a = a0 - k * .055; if ((Math.sin(a) > 0) !== front) continue; const [x, y] = ship(a); px(x, y, k < 4 ? '#fff' : k < 14 ? '#b7f5d8' : '#3aa58f'); } const [x, y] = ship(a0); if ((Math.sin(a0) > 0) === front) { px(x - 1, y - 2, '#fff', 3, 4); px(x, y - 3, '#ffc98a'); px(x - 2, y + 1, '#ff8a6b'); px(x + 2, y + 1, '#ff8a6b'); px(x, y - 1, '#06302f'); } };
+    trail(false);
+    for (let y = -R; y < R; y++) for (let x = -R; x < R; x++) { // a ball in six colours, mixed by a 4 by 4 screen as small machines once had to
+      const u = x + .5, v = y + .5, q = u * u + v * v; if (q > R * R) continue; const z = Math.sqrt(R * R - q); let l = (-u * .52 - v * .6 + z * .62) / R;
+      for (const [cx, cy, r] of craters) { const d = Math.hypot(u - cx, v - cy); if (d < r) l += ((u - cx) * .5 + (v - cy) * .6) / r * .42 - .1; }
+      const k = Math.max(0, Math.min(5, Math.floor((l * .9 + .12) * 5.2 + (BAYER[(y & 3) * 4 + (x & 3)] / 16 - .5) * .95))); px(X + x, Y + y, SKIN[k]);
+    }
+    trail(true);
+    px(X - 3, Y - R - 5, '#fff', 1, 6); px(X - 2, Y - R - 5, '#ff5f6d', 5, 3); px(X + 3, Y - R - 4, '#ff5f6d', 1, 2);
+    const title = 'MOONLET'; words(title, X - wide(title, 2) / 2 + 1, 6, '#0d5a50', 2); words(title, X - wide(title, 2) / 2, 5, '#fff1c4', 2);
+    const go = 'PRESS ANY KEY'; if ((t * 3) % 1 < .78) words(go, X - wide(go) / 2, 85, '#b7f5d8');
+    if (innerWidth > 900) { words('1UP 02750', 8, 85, '#3aa58f'); words('TOP 41800', W - 8 - wide('TOP 41800'), 85, '#3aa58f'); }
+  };
+  at(0); window.ready = true;
+</script></body>
+</html>

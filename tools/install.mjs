@@ -153,7 +153,7 @@ function extensionPlan(o) {
   const p = [];
   const d = o.extension;
   copyTree(p, join(ROOT, 'dist', 'gemini'), d, null);
-  // Only the main skill: in an extension the six commands come from commands/second-nature/*.toml. As skills too,
+  // Only the main skill: in an extension the commands come from commands/second-nature/*.toml. As skills too,
   // Gemini could trigger them on its own (it documents no disable-model-invocation) and would list each twice.
   copyTree(p, join(ROOT, 'skills', 'second-nature'), join(d, 'skills', 'second-nature'), null, SKIP_IN_SKILL);
   p.push({ from: join(ROOT, 'mcp', 'server.mjs'), to: join(d, 'mcp', 'server.mjs') });

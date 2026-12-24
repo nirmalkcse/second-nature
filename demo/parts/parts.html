@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Parts: every element on one moulded frame</title>
+<style>html { background: #1d6a3f; } body { margin: 0; } canvas { display: block; width: 1600px; height: 800px; }</style>
+<canvas id="see" width="1600" height="800"></canvas>
+<script type="module">
+/*
+ * A model kit of design. Everything here is one drawing in flat shapes; the script measures how far each point lies from
+ * an edge, rounds the edges from that, and lights the result as moulded plastic with real shadows and a real reflection.
+ */
+const W = 1600, H = 800, K = 2, layer = () => { const c = document.createElement('canvas'); c.width = W * K; c.height = H * K; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(K, K); x.fillStyle = x.strokeStyle = '#fff'; x.lineJoin = 'round'; x.lineCap = 'round'; return x; };
+const run = layer(), part = layer(), up = layer(), cut = layer(), TAU = Math.PI * 2;
+const both = (x, f) => { x.save(); f(x); x.restore(); };
+const pill = (x, a, b, w, h, r = h / 2) => { x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); }, disc = (x, a, b, r) => { x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
+const line = (x, w, ...p) => { x.lineWidth = w; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); }, shape = (x, d) => x.fill(new Path2D(d)), hole = (x, f) => both(x, (c) => { c.globalCompositeOperation = 'destination-out'; f(c); });
+const word = (x, t, a, b, size, face = '"Segoe UI Variable Display","Segoe UI",sans-serif', weight = 700) => { x.font = `${weight} ${size}px ${face}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(t, a, b); };
+
+/* ── The frame: runners, and the thin gates that hold each part until it is snapped off ── */
+const ROW = [40, 278, 522, 760]; run.lineWidth = 15; run.beginPath(); run.roundRect(40, 40, 1520, 720, 34); run.stroke();
+for (const y of [278, 522]) line(run, 15, 40, y, 1560, y);
+for (const [x, a, b] of [[676, 0, 1], [1106, 0, 1], [636, 1, 2], [1024, 1, 2], [434, 2, 3], [968, 2, 3]]) line(run, 13, x, ROW[a], x, ROW[b]);
+let count = 0; const tag = (x, y) => { count++; pill(run, x - 17, y - 14, 34, 28, 6); word(cut, `${count}`, x, y + 7.4, 21, '"Bahnschrift","Segoe UI",sans-serif', 600); };
+/** Gates run from a runner to the part: x, the runner, and how far to go. */
+const gate = (x, y0, y1) => line(run, 8, x, y0, x, y1), side = (y, x0, x1) => line(run, 8, x0, y, x1, y);
+
+/* ── 1 type  2 button  3 switch  4 calendar  5 slider  6 chart  7 search ── */
+const c1 = 159;
+word(part, 'Aa', 166, 224, 184, 'Rockwell,"Roboto Slab",serif', 700); gate(118, 40, 110); gate(212, 40, 140); gate(118, 200, 278); gate(212, 200, 278);
+pill(part, 306, c1 - 40, 178, 80, 24); word(cut, 'Save', 395, c1 + 15, 45); gate(350, 40, 124); gate(440, 40, 124); gate(395, 195, 278);
+for (const x of [552, 612]) { gate(x, 40, 88); gate(x, 230, 278); } // number 3 has been taken out
+pill(part, 716, c1 - 76, 156, 152, 16); for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const x = 735 + i * 25.4, y = c1 - 34 + j * 25; if ((j === 0 && i < 1) || (j === 3 && i > 3)) continue; if (j === 2 && i === 2) { pill(up, x - 3, y - 3, 25, 25, 7); continue; } pill(cut, x, y, 19, 19, 5); } pill(cut, 735, c1 - 60, 74, 13, 6); gate(752, 40, 90); gate(836, 40, 90); gate(794, 230, 278);
+pill(part, 906, c1 - 10, 166, 20, 10); disc(part, 1012, c1, 34); disc(up, 1012, c1, 20); gate(930, 40, c1); gate(1012, 40, 130); gate(1012, 186, 278);
+{ const b = [62, 96, 78, 132, 112]; b.forEach((h, i) => pill(part, 1140 + i * 32, 228 - h, 24, h, 6)); pill(part, 1132, 220, 172, 14, 7); gate(1152, 40, 172); gate(1248, 40, 100); gate(1218, 230, 278); }
+pill(part, 1342, c1 - 36, 178, 72, 36); cut.lineWidth = 7; cut.beginPath(); cut.arc(1380, c1 - 4, 13, 0, TAU); cut.stroke(); line(cut, 7, 1390, c1 + 6, 1400, c1 + 16); pill(cut, 1420, c1 - 6, 70, 12, 6); gate(1382, 40, 126); gate(1480, 40, 126); gate(1430, 192, 278);
+
+/* ── 8 dial  9 pointer  10 player  11 layout  12 spring  13 place  14 message  15 colour ── */
+const c2 = 400;
+disc(part, 150, c2, 62); for (let i = 0; i < 25; i++) { const a = Math.PI * (.75 + 1.5 * i / 24); line(part, 5, 150 + 74 * Math.cos(a), c2 + 74 * Math.sin(a), 150 + 84 * Math.cos(a), c2 + 84 * Math.sin(a)); } part.lineWidth = 5; part.beginPath(); part.arc(150, c2, 74, Math.PI * .75, Math.PI * 2.25); part.stroke(); for (const a of [.75, 1.25, 1.75, 2.25]) line(part, 6, 150 + 58 * Math.cos(Math.PI * a), c2 + 58 * Math.sin(Math.PI * a), 150 + 76 * Math.cos(Math.PI * a), c2 + 76 * Math.sin(Math.PI * a)); disc(up, 150, c2, 44); line(cut, 9, 172, c2 - 22, 160, c2 - 10); gate(150, 278, 330); gate(108, 455, 522); gate(192, 455, 522); side(c2, 40, 90);
+shape(part, 'M286 334L286 456Q286 464 292 459L317 436L334 474Q337 480 343 477L357 471Q363 468 360 462L343 425L377 423Q385 422 379 416L293 331Q286 326 286 334Z'); gate(300, 278, 345); gate(348, 470, 522);
+for (const [x, r] of [[440, 27], [582, 27]]) disc(part, x, c2, r); disc(part, 511, c2, 43); hole(part, (x) => { shape(x, 'M499 381Q499 376 504 379L530 396Q535 400 530 404L504 421Q499 424 499 419Z'); shape(x, 'M450 389V411L435 400ZM430 389H435V411H430ZM572 389V411L587 400ZM587 389H592V411H587Z'); }); side(c2, 465, 470); side(c2, 552, 557); gate(440, 278, 375); gate(582, 278, 375); gate(511, 440, 522);
+part.lineWidth = 12; part.beginPath(); part.roundRect(676, 330, 116, 142, 10); part.stroke(); pill(part, 688, 342, 92, 46, 3); pill(part, 688, 396, 42, 66, 3); pill(part, 738, 396, 42, 29, 3); pill(part, 738, 433, 42, 29, 3); side(c2 - 6, 680, 690); for (const [x, y] of [[709, 390], [759, 390], [734, 412], [734, 448], [759, 428], [688, 430], [780, 366], [780, 410], [780, 448]]) disc(part, x, y, 5); gate(706, 278, 332); gate(762, 278, 332); gate(734, 470, 522);
+{ part.lineWidth = 11; for (let i = 0; i < 6; i++) { const x = 846 + i * 23; part.beginPath(); part.ellipse(x, c2, 19, 50, .16, 0, TAU); part.stroke(); } line(part, 11, 822, c2 + 48, 846, c2 + 50); line(part, 11, 961, c2 - 50, 988, c2 - 48); gate(822, 446, 522); gate(988, 278, 352); gate(904, 278, 352); gate(904, 448, 522); }
+shape(part, 'M1096 330C1066 330 1046 352 1046 380C1046 416 1084 446 1096 474C1108 446 1146 416 1146 380C1146 352 1126 330 1096 330Z'); hole(part, (x) => disc(x, 1096, 380, 19)); gate(1096, 278, 335); gate(1096, 465, 522);
+pill(part, 1192, 340, 150, 96, 26); shape(part, 'M1220 430L1214 470Q1213 477 1219 472L1262 432Z'); for (const x of [1234, 1267, 1300]) disc(up, x, 388, 10); gate(1230, 278, 345); gate(1304, 278, 345); gate(1300, 432, 522);
+for (let i = 0; i < 6; i++) both(part, (x) => { x.translate(1392, 470); x.rotate((-6 + i * 17) * Math.PI / 180); pill(x, -17, -132, 34, 132, 8); }); for (let i = 0; i < 6; i++) both(cut, (x) => { x.translate(1392, 470); x.rotate((-6 + i * 17) * Math.PI / 180); pill(x, -9, -122, 18, 46 - i * 5, 5); }); disc(up, 1392, 462, 8); gate(1388, 278, 350); gate(1392, 465, 522); gate(1500, 465, 522); gate(1470, 278, 380);
+
+/* ── 16 icons  17 solid  18 key  19 flow  20 choices  21 mark  22 scripts  23 spacing ── */
+const c3 = 641;
+shape(part, 'M118 606C118 584 134 574 146 574S174 584 174 606C174 636 180 648 190 660Q194 668 184 668H108Q98 668 102 660C112 648 118 636 118 606ZM134 678H158Q156 692 146 692T134 678Z'); disc(part, 146, 572, 7); line(part, 8, 146, 660, 146, 684);
+shape(part, 'M256 694C222 668 206 648 206 622C206 604 218 592 232 592C243 592 251 598 256 608C261 598 269 592 280 592C294 592 306 604 306 622C306 648 290 668 256 694Z');
+shape(part, 'M336 580H396Q404 580 404 588V690Q404 700 396 694L366 670L336 694Q328 700 328 690V588Q328 580 336 580Z'); gate(146, 522, 572); gate(256, 522, 604); gate(366, 522, 584); gate(146, 688, 760); gate(256, 688, 760); gate(338, 690, 760); gate(394, 690, 760); side(640, 180, 214); side(640, 298, 332); 
+shape(part, 'M530 570L598 606V680L530 716L462 680V606Z'); line(cut, 5, 466, 609, 530, 643, 594, 609); line(cut, 5, 530, 643, 530, 710); gate(530, 522, 576); gate(500, 698, 760); gate(560, 698, 760);
+pill(part, 640, 584, 114, 114, 22); pill(up, 654, 592, 86, 84, 14); word(cut, 'K', 697, 652, 56, '"Bahnschrift","Segoe UI",sans-serif', 600); gate(668, 522, 590); gate(726, 522, 590); gate(697, 692, 760);
+{ line(part, 9, 866, 606, 866, 640, 818, 640, 818, 676); line(part, 9, 866, 640, 914, 640, 914, 676); pill(part, 836, 578, 60, 36, 9); disc(part, 818, 682, 23); shape(part, 'M914 652L942 681L914 710L886 681Z'); gate(866, 522, 582); gate(818, 700, 760); gate(914, 700, 760); }
+pill(part, 1000, 582, 54, 54, 13); hole(part, (x) => line(x, 9, 1014, 609, 1024, 620, 1041, 598)); part.lineWidth = 11; part.beginPath(); part.arc(1027, 676, 24, 0, TAU); part.stroke(); disc(part, 1027, 676, 11); line(part, 5, 1006, 676, 1048, 676); pill(part, 1078, 582, 54, 54, 13); hole(part, (x) => line(x, 9, 1093, 609, 1117, 609)); part.beginPath(); part.arc(1105, 676, 24, 0, TAU); part.stroke(); gate(1027, 522, 588); gate(1105, 522, 588); gate(1027, 632, 656); gate(1105, 632, 656); gate(1027, 698, 760); gate(1105, 698, 760); side(609, 1050, 1082);
+disc(part, 1214, 664, 44); line(part, 8, 1214, 625, 1214, 594); shape(part, 'M1214 604C1190 604 1176 592 1174 574C1196 572 1212 582 1214 604ZM1214 600C1216 582 1230 570 1252 570C1252 590 1238 602 1214 600Z'); gate(1184, 522, 580); gate(1242, 522, 576); gate(1214, 704, 760);
+word(part, 'அ', 1348, 682, 118, '"Nirmala UI","Noto Sans Tamil",sans-serif', 700); gate(1326, 522, 616); gate(1380, 522, 604); gate(1378, 680, 760); gate(1316, 680, 760);
+pill(part, 1444, 580, 80, 122, 9); for (let i = 0; i < 11; i++) line(cut, 3.6, 1450, 592 + i * 9.8, 1450 + (i % 5 === 0 ? 44 : 24), 592 + i * 9.8); gate(1464, 522, 586); gate(1506, 522, 586); gate(1484, 698, 760);
+
+for (const [y, ...xs] of [[40, 165, 395, 582, 794, 972, 1200, 1430], [278, 195, 345, 511, 734, 946, 1131, 1267, 1430], [522, 201, 570, 697, 905, 1066, 1213, 1353, 1485]]) for (const x of xs) tag(x, y); // each number sits on the runner above its part
+
+/* ── Number 3, snapped off and lying across the frame ── */
+for (const x of [part, up, cut]) both(x, (c) => { c.translate(583, 160); c.rotate(-.30); if (c === part) { pill(c, -64, -36, 128, 72, 36); pill(c, -40, 34, 8, 9, 2); pill(c, 22, -43, 8, 9, 2); } if (c === cut) pill(c, -55, -27, 110, 54, 27); if (c === up) disc(c, 28, 0, 25); });
+
+/* ── From flat shapes to heights ── */
+function inside(ctx) { // the distance from each white pixel to the nearest edge, in drawing units (Felzenszwalb and Huttenlocher)
+  const w = W * K, h = H * K, px = ctx.getImageData(0, 0, w, h).data, g = new Float32Array(w * h); for (let i = 0; i < g.length; i++) { const a = px[i * 4 + 3] / 255; g[i] = a <= 0 ? 0 : a >= 1 ? 1e6 : (a - .0) ** 2 * .25; }
+  const n = Math.max(w, h), f = new Float32Array(n), d = new Float32Array(n), v = new Int32Array(n), z = new Float32Array(n + 1);
+  const pass = (at, step, len) => { for (let q = 0; q < len; q++) f[q] = g[at + q * step]; let k = 0; v[0] = 0; z[0] = -1e9; z[1] = 1e9; for (let q = 1; q < len; q++) { let s; do { const p = v[k]; s = (f[q] + q * q - f[p] - p * p) / (2 * (q - p)); } while (s <= z[k] && --k >= 0); k++; v[k] = q; z[k] = s; z[k + 1] = 1e9; } k = 0; for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; g[at + q * step] = (q - v[k]) ** 2 + f[v[k]]; } };
+  for (let x = 0; x < w; x++) pass(x, w, h); for (let y = 0; y < h; y++) pass(y * w, 1, w); for (let i = 0; i < g.length; i++) g[i] = Math.sqrt(g[i]) / K; return g;
+}
+const rim = (d, r) => { const t = Math.min(1, d / r); return Math.sqrt(1 - (1 - t) * (1 - t)); };
+const [dRun, dPart, dUp, dCut] = [run, part, up, cut].map(inside), height = new Float32Array(W * K * H * K);
+for (let i = 0; i < height.length; i++) height[i] = Math.max(dRun[i] > 0 ? 10 * rim(dRun[i], 6.5) : 0, dPart[i] > 0 ? 15 * rim(dPart[i], 4.2) : 0) + (dUp[i] > 0 ? 8 * rim(dUp[i], 3.6) : 0) - (dCut[i] > 0 ? 5 * rim(dCut[i], 2.2) : 0) * (dPart[i] > 0 || dRun[i] > 0 ? 1 : 0);
+
+/* ── Light ── */
+const gl = document.querySelector('#see').getContext('webgl2', { preserveDrawingBuffer: true }); gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear'); gl.getExtension('EXT_float_blend');
+const [PLASTIC, GROUND] = { orange: ['vec3(.93,.215,.006)', 'vec3(.80,.80,.77)'], lime: ['vec3(.36,.58,.012)', 'vec3(.010,.085,.040)'], blue: ['vec3(.86,.87,.86)', 'vec3(.012,.085,.52)'] }[new URLSearchParams(location.search).get('tint') || 'lime'];
+const MAIN = `#version 300 es
+precision highp float; uniform sampler2D uH; uniform int uN; out vec4 o; const vec2 S=vec2(${W}.,${H}.); const float TOP=24.;
+uint s; float r(){s=s*747796405u+2891336453u;uint w=((s>>((s>>28u)+4u))^s)*277803737u;return float((w>>22u)^w)/4294967296.;}
+float h(vec2 p){return texture(uH,p/S).r;}
+vec3 n(vec2 p){float e=.55;return normalize(vec3(h(p-vec2(e,0))-h(p+vec2(e,0)),h(p-vec2(0,e))-h(p+vec2(0,e)),2.*e));}
+// The room: a large soft lamp up on the left, a narrow one on the right, dark walls between them.
+vec3 room(vec3 d){float z=max(d.z,.0);vec2 q=d.xy/max(d.z,.05);vec2 a=abs(q-vec2(-.95,-.80))-vec2(.62,.40),b=abs(q-vec2(1.75,.2))-vec2(.16,1.3);float key=smoothstep(.10,-.10,max(a.x,a.y)),edge=smoothstep(.08,-.08,max(b.x,b.y));return vec3(.40,.43,.47)*(.35+.65*z)+vec3(9.6,9.3,8.8)*key+vec3(2.6,2.8,3.1)*edge;}
+bool seen(vec3 p,vec3 d,out vec3 at){float t=.7;for(int i=0;i<110;i++){vec3 q=p+d*t;if(q.z>TOP||q.x<0.||q.y<0.||q.x>S.x||q.y>S.y)return true;float g=q.z-h(q.xy);if(g<-.05){at=q;return false;}t+=clamp(g*.45,.45,9.);}return true;}
+vec3 colour(float z){return z>.4?${PLASTIC}:${GROUND};}
+mat3 basis(vec3 w){vec3 u=normalize(abs(w.z)<.999?cross(vec3(0,0,1),w):vec3(1,0,0));return mat3(u,cross(w,u),w);}
+void main(){ivec2 i=ivec2(gl_FragCoord.xy);s=uint(i.x)*1973u+uint(i.y)*9277u+uint(uN)*26699u+7u;r();r();
+  vec2 p=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y)+vec2(r(),r())-.5;float z=h(p);vec3 N=n(p),P=vec3(p,z),at,L=vec3(0.),base=colour(z);
+  // Lamp, sampled over its area.
+  vec3 d=normalize(vec3(vec2(-.95,-.80)+(vec2(r(),r())*2.-1.)*vec2(.62,.40),1.));float c=dot(N,d);if(c>0.&&seen(P+N*.6,d,at))L+=vec3(9.6,9.3,8.8)*c*.27;
+  // Everything else, and light that comes back off the plastic itself.
+  float a=6.2831853*r(),q=sqrt(r());d=basis(N)*vec3(q*cos(a),q*sin(a),sqrt(1.-q*q));if(seen(P+N*.6,d,at)){vec2 k=d.xy/max(d.z,.05);vec2 w=abs(k-vec2(-.95,-.80))-vec2(.72,.50);L+=max(w.x,w.y)<0.?vec3(.4):min(room(d),vec3(3.));}else L+=colour(h(at.xy))*1.15*smoothstep(-6.,14.,at.z);
+  vec3 col=base*L;
+  // The gloss of moulded plastic: a clear reflection on the parts, a much duller one on the card below.
+  float rough=z>.4?.13:.5,u1=r(),u2=r(),th=atan(rough*rough*sqrt(u1/(1.-u1)));vec3 Hn=basis(N)*vec3(sin(th)*cos(6.2831853*u2),sin(th)*sin(6.2831853*u2),cos(th)),V=vec3(0,0,1);d=reflect(-V,Hn);float F=.04+.96*pow(1.-max(dot(V,Hn),0.),5.);
+  if(d.z>0.&&dot(d,N)>0.){vec3 R=seen(P+N*.6,d,at)?room(d):colour(h(at.xy))*.8;col=col*(1.-F)+R*F*(z>.4?1.15:.5);}
+  o=vec4(col,1.);}`;
+const SHOW = `#version 300 es
+precision highp float; uniform sampler2D uA; out vec4 o; void main(){vec4 a=texelFetch(uA,ivec2(gl_FragCoord.xy),0);vec3 c=a.rgb/a.a*.62;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));o=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.);}`;
+const program = (fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.linkProgram(p); return p; };
+const main = program(MAIN), show = program(SHOW), tex = (w, h, inner, data, format, filter) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, gl.FLOAT, data); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+const field = tex(W * K, H * K, gl.R32F, height, gl.RED, gl.LINEAR), sum = tex(W, H, gl.RGBA32F, null, gl.RGBA, gl.NEAREST), target = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sum, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.viewport(0, 0, W, H);
+const passes = new URLSearchParams(location.search).has('draft') ? 48 : 420; let k = 0;
+(function draw() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.useProgram(main); gl.bindTexture(gl.TEXTURE_2D, field); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = 0; i < 3; i++) { gl.uniform1i(gl.getUniformLocation(main, 'uN'), k++); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.useProgram(show); gl.bindTexture(gl.TEXTURE_2D, sum); gl.drawArrays(gl.TRIANGLES, 0, 3); document.title = `${k} of ${passes}`;
+  if (k < passes) requestAnimationFrame(draw); else { gl.finish(); window.ready = true; }
+})();
+</script>
+</html>

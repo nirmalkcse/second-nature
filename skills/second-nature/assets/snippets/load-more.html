@@ -1,0 +1,158 @@
+<!doctype html>
+<!--
+  snippet: load-more
+  name: Load more that keeps the place
+  group: web, app
+  words: load more, show more, infinite scroll, endless list, pagination, long list, feed, next page, more results, keep scroll position, back to list
+  for: A long list in portions. The keyboard goes on from the first new item, the foot of the page can be reached, and coming back from an item finds the same portion and the same place.
+  needs: A server that writes the first portion into the page, and as many as ?shown= asks for. The button is a link, so it works without the script. data-all is how many there are. Replace page(), marked STAND-IN.
+  keys: Enter on the link brings the next portion and puts the keyboard on its first item.
+  states: first portion · bringing more · more · all of it · could not bring more, what is there stays · come back to
+  change: SIZE, and what an item is. More than a few hundred items on the page: virtualList() in assets/scroll.js.
+  wrong: Loading by itself at the end of the list. Nobody can reach the foot of the page, and Back starts again from the top.
+  wrong: Leaving the keyboard on a button that has moved forty rows down, or losing it when the button goes. It belongs on the first new item.
+  see: references/components/navigation.md, Pagination, load more and infinite scroll
+  proof: clear ; fresh ; is $$('.s-more-list li').length === 8 && /8 of 30/.test(text('.s-more-count')) ; focus .s-more-next ; press Enter ; is $$('.s-more-list li').length === 16 && at('.s-more-list li:nth-child(9) a') && location.search === '?shown=16' ; tab ; is at('.s-more-list li:nth-child(10) a') ; offline ; focus .s-more-next ; press Enter ; is /could not/i.test(text('.s-more [role=status]')) && $$('.s-more-list li').length === 16 && at('.s-more-next')
+  proof: clear ; go ?shown=24 ; is $$('.s-more-list li').length === 24 ; focus .s-more-list li:nth-child(20) a ; press Enter ; is location.hash === '#boat-20' ; reload ; is $$('.s-more-list li').length === 24 && at('.s-more-list li:nth-child(20) a') && seen('.s-more-list li:nth-child(20) a') ; focus .s-more-next ; press Enter ; is $$('.s-more-list li').length === 30 && !seen('.s-more-next') && /All 30/.test(text('.s-more-count')) && at('.s-more-list li:nth-child(25) a')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Every sailing</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+
+    /* @own */
+    .s-more-list { margin: 0; padding: 0; list-style: none; }
+    .s-more-list li { border-block-end: 1px solid var(--s-line); }
+    .s-more-list a {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--s-gap); min-block-size: var(--s-hit);
+      padding-block: calc(var(--s-gap) * 0.25); color: inherit; text-decoration: none;
+    }
+    .s-more-list a span { color: var(--s-soft); font-variant-numeric: tabular-nums; }
+    .s-more-list a:active { color: var(--s-link); }
+    @media (hover: hover) and (pointer: fine) { .s-more-list a:hover b { text-decoration: underline; } }
+    .s-more-count { margin: var(--s-gap) 0 calc(var(--s-gap) * 0.75); color: var(--s-soft); }
+    .s-more [role='status'] { margin: 0 0 calc(var(--s-gap) * 0.75); color: var(--s-bad); font-weight: 600; }
+    .s-more [role='status']:empty, .s-more [hidden] { display: none; }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sailings this week</h1>
+    <!-- @html -->
+    <div class="s-more" data-all="30">
+      <ol class="s-more-list">
+        <li><a href="#boat-1"><b>Monday to Brack Point</b> <span>06:40</span></a></li>
+        <li><a href="#boat-2"><b>Monday to Eastholm</b> <span>08:40</span></a></li>
+        <li><a href="#boat-3"><b>Monday to Dunmarrow</b> <span>10:40</span></a></li>
+        <li><a href="#boat-4"><b>Monday to Brack Point</b> <span>12:40</span></a></li>
+        <li><a href="#boat-5"><b>Monday to Eastholm</b> <span>14:40</span></a></li>
+        <li><a href="#boat-6"><b>Monday to Dunmarrow</b> <span>16:40</span></a></li>
+        <li><a href="#boat-7"><b>Tuesday to Brack Point</b> <span>06:40</span></a></li>
+        <li><a href="#boat-8"><b>Tuesday to Eastholm</b> <span>08:40</span></a></li>
+      </ol>
+      <p class="s-more-count">8 of 30 sailings</p>
+      <p role="status"></p>
+      <a class="s-button s-more-next" data-quiet href="?shown=16">Show 8 more</a>
+    </div>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    const root = document.querySelector('.s-more'), list = root.querySelector('.s-more-list'), count = root.querySelector('.s-more-count'),
+      status = root.querySelector('[role=status]'), next = root.querySelector('.s-more-next');
+    const SIZE = 8, KEEP = `s-more ${location.pathname}`;
+
+    /* STAND-IN: fetch(`/sailings?from=${from}&many=${many}`). Answers the items and throws when it cannot. */
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      SAILINGS = Array.from({ length: 30 }, (_, i) => ({ id: `boat-${i + 1}`, name: `${DAYS[Math.floor(i / 6)]} to ${['Brack Point', 'Eastholm', 'Dunmarrow'][i % 3]}`, note: `${String(6 + (i % 6) * 2).padStart(2, '0')}:40` }));
+    async function page(from, many) {
+      await new Promise((r) => setTimeout(r, 120));
+      if (!navigator.onLine) throw new TypeError('offline');
+      return SAILINGS.slice(from, from + many);
+    }
+
+    const shown = () => list.children.length, all = Number(root.dataset.all);
+    function add(items) {
+      const first = shown();
+      list.append(...items.map((s) => {
+        const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'),
+          span = document.createElement('span');
+        a.href = `#${s.id}`; b.textContent = s.name; span.textContent = s.note; a.append(b, span); li.append(a);
+        return li;
+      }));
+      const left = all - shown(); count.textContent = left ? `${shown()} of ${all} sailings` : `All ${all} sailings`; next.hidden = !left;
+      next.textContent = `Show ${Math.min(left, SIZE)} more`; next.href = `?shown=${Math.min(all, shown() + SIZE)}`;
+      return list.children[first];
+    }
+
+    let busy = false;
+    next.addEventListener('click', async (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return; // someone wants it in another tab
+      e.preventDefault();
+      if (busy) return;
+      busy = true; list.setAttribute('aria-busy', 'true'); status.textContent = '';
+      const words = next.textContent; next.textContent = 'Bringing more';
+      try {
+        const li = add(await page(shown(), SIZE)); history.replaceState(history.state, '', `?shown=${shown()}`);
+        li?.querySelector('a').focus({ preventScroll: true }); li?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      } catch {
+        next.textContent = words; status.textContent = 'Could not bring more. Press again in a moment.';
+      } finally { busy = false; list.removeAttribute('aria-busy'); }
+    });
+
+    /* Which one was opened, so that Back returns to it even when the page is built again. */
+    list.addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (a) try { sessionStorage.setItem(KEEP, a.hash); } catch { /* storage is off: the browser still tries */ }
+    });
+
+    const want = Math.min(all, 200, parseInt(new URLSearchParams(location.search).get('shown'), 10) || 0); // an address can hold anything
+    (want > shown() ? page(shown(), want - shown()).then(add) : Promise.resolve()).then(() => {
+      let was = null; try { was = sessionStorage.getItem(KEEP); sessionStorage.removeItem(KEEP); } catch { /* nothing kept */ }
+      const a = was && [...list.querySelectorAll('a')].find((x) => x.hash === was);
+      if (a) { a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+    }).catch(() => { status.textContent = 'Could not bring the rest. Press for more in a moment.'; });
+  </script>
+</body>
+</html>

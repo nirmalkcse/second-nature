@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "about": "Game screens and store pictures, read by scripts/game.mjs. screens: smallest lettering, safe edge and contrast for each place a game is played. stores: every picture a store asks for. status says how far to trust a row: documented = the owner's own public page; reported = seen in a search extract or a third party; unverified = seen once, no public page; private = the owner publishes it to partners only. need: yes = the page cannot go live without it; if = only in the case named; may = optional. sizes are [width, height] in px and any one of them will do. only = the words allowed on it: none, name, any. seen = the small sizes it is shown at: documented for Steam capsules, (estimate) for icons and the rest. loose = what else is taken besides sizes. Checked 2026-12-24.",
+  "checked": "2026-12-24",
+  "screens": {
+    "tv": {
+      "name": "television from a sofa", "away": "about 3 m", "size": [1920, 1080], "unit": "px at 1080p", "by": "height", "base": 1080,
+      "floor": 26, "aim": 32, "large": 52, "safe": [0.05, 0.05],
+      "source": "Text 26 px and large text 52 px: Xbox Accessibility Guidelines 101 and 102. Edge 5%: Android TV layouts page, which adds that most modern sets no longer cut the edge; Apple tvOS asks 80 and 60 pt of 1920 × 1080. Aim 32: (estimate)",
+      "status": "documented"
+    },
+    "desk": {
+      "name": "monitor at a desk", "away": "about 60 cm", "size": [1920, 1080], "unit": "px at 1080p", "by": "height", "base": 1080,
+      "floor": 18, "aim": 22, "large": 36, "safe": null,
+      "source": "Text 18 px and large text 36 px: Xbox Accessibility Guidelines 101 and 102. Aim 22: (estimate)",
+      "status": "documented"
+    },
+    "handheld": {
+      "name": "handheld in two hands", "away": "about 30 cm", "size": [1280, 800], "unit": "px at 1280 × 800", "by": "height", "base": 800,
+      "floor": 9, "aim": 12, "large": 24, "safe": null,
+      "source": "No letter under 9 px, aim for 12, readable at 30 cm: Steam Deck compatibility page. Large text 24: (estimate)",
+      "status": "documented"
+    },
+    "phone": {
+      "name": "phone in the hand", "away": "about 30 cm", "size": [390, 844], "unit": "pt on a phone 390 pt across", "by": "short", "base": 390,
+      "floor": 11, "aim": 17, "large": 24, "safe": null,
+      "source": "Minimum 11 pt, usual 17 pt: Apple Human Interface Guidelines, Typography. Xbox asks more of a streamed game: 18 px at 100 dots per inch, about 4.6 mm. Phone 390 pt across: (estimate). Large text 24: (estimate)",
+      "status": "documented"
+    }
+  },
+  "contrast": { "text": 4.5, "large": 3, "source": "Xbox Accessibility Guideline 102: 4.5:1, large text 3:1, 7:1 in a high contrast mode; over a picture, measured against the worst part", "status": "documented" },
+  "stores": {
+    "steam": {
+      "name": "Steam", "status": "documented", "page": "partner.steamgames.com/doc/store/assets",
+      "rules": [
+        "Capsules carry the art, the game's name and its official subtitle. Nothing else.",
+        "No scores, awards, discount words, calls to buy, other products or badges. In force since 1 September 2022.",
+        "Words for an update or a season go in an Artwork Override: at most 14 days, in every language the page has.",
+        "Screenshots show play: no concept art, no film stills, no marketing words. Four or more must suit all ages."
+      ],
+      "pictures": [
+        { "id": "header", "name": "Header capsule", "sizes": [[920, 430]], "need": "yes", "only": "name", "seen": [[460, 215], [184, 86]] },
+        { "id": "small", "name": "Small capsule", "sizes": [[462, 174]], "need": "yes", "only": "name", "seen": [[184, 69], [120, 45]], "note": "The name should nearly fill it. Steam makes the two smaller ones itself." },
+        { "id": "main", "name": "Main capsule", "sizes": [[1232, 706]], "need": "yes", "only": "name", "seen": [[616, 353]] },
+        { "id": "vertical", "name": "Vertical capsule", "sizes": [[748, 896]], "need": "yes", "only": "name", "seen": [[374, 448]] },
+        { "id": "screenshot", "name": "Screenshots", "sizes": [[1920, 1080], [2560, 1440], [3840, 2160]], "need": "yes", "count": [5, null], "only": "any", "note": "16:9, at least 1920 × 1080." },
+        { "id": "page-background", "name": "Page background", "sizes": [[1438, 810]], "need": "may", "only": "none", "note": "Quiet and low in contrast: the page sits on it." },
+        { "id": "library-capsule", "name": "Library capsule", "sizes": [[600, 900]], "need": "yes", "only": "name", "seen": [[300, 450]] },
+        { "id": "library-header", "name": "Library header", "sizes": [[920, 430]], "need": "yes", "only": "name", "seen": [[460, 215]] },
+        { "id": "library-hero", "name": "Library hero", "sizes": [[3840, 1240]], "need": "yes", "only": "none", "seen": [[1920, 620]], "safe": [860, 380], "note": "No words at all. Keep what matters in the middle 860 × 380." },
+        { "id": "library-logo", "name": "Library logo", "sizes": [[1280, 720]], "loose": { "edge": [1280, 720] }, "need": "yes", "only": "name", "alpha": "yes", "formats": ["png"], "note": "The name alone on nothing. 1280 wide or 720 high, whichever it meets first." },
+        { "id": "shortcut-icon", "name": "Shortcut icon", "sizes": [[256, 256], [512, 512]], "need": "yes", "only": "any", "formats": ["png", "ico"], "seen": [[32, 32]] },
+        { "id": "app-icon", "name": "App icon", "sizes": [[184, 184]], "need": "yes", "only": "any", "alpha": "no", "formats": ["jpg"], "seen": [[32, 32]], "note": "Clear parts turn black." },
+        { "id": "bundle-header", "name": "Bundle header", "sizes": [[707, 232]], "need": "if", "when": "you sell a bundle", "only": "name" }
+      ]
+    },
+    "appstore": {
+      "name": "App Store", "status": "documented", "page": "developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications",
+      "rules": [
+        "Screenshots show the game in use. No prices.",
+        "The first one to three screenshots appear in search: they are the poster.",
+        "The icon is square and whole: the system cuts the corners. Words only where the mark needs them, never New or Play."
+      ],
+      "pictures": [
+        { "id": "icon", "name": "App icon", "sizes": [[1024, 1024]], "need": "yes", "only": "name", "alpha": "no", "seen": [[120, 120], [58, 58]] },
+        { "id": "iphone", "name": "iPhone screenshots", "sizes": [[1206, 2622], [1179, 2556]], "turn": true, "need": "yes", "count": [1, 10], "only": "any", "alpha": "no", "formats": ["jpg", "png"] },
+        { "id": "iphone-large", "name": "Large iPhone screenshots", "sizes": [[1320, 2868], [1290, 2796], [1260, 2736], [1284, 2778], [1242, 2688]], "turn": true, "need": "yes", "count": [1, 10], "only": "any", "alpha": "no", "formats": ["jpg", "png"] },
+        { "id": "iphone-duo-inner", "name": "iPhone Duo, open", "sizes": [[2007, 2853]], "turn": true, "need": "if", "when": "built with the iOS 27.1 kit, from April 2027", "count": [1, 10], "only": "any", "alpha": "no", "formats": ["jpg", "png"] },
+        { "id": "iphone-duo-outer", "name": "iPhone Duo, closed", "sizes": [[1398, 2034]], "turn": true, "need": "may", "count": [1, 10], "only": "any", "alpha": "no", "formats": ["jpg", "png"] },
+        { "id": "ipad", "name": "iPad 13 in screenshots", "sizes": [[2064, 2752], [2048, 2732]], "turn": true, "need": "if", "when": "it runs on iPad", "count": [1, 10], "only": "any", "alpha": "no", "formats": ["jpg", "png"] },
+        { "id": "mac", "name": "Mac screenshots", "sizes": [[2880, 1800], [2560, 1600], [1440, 900], [1280, 800]], "need": "if", "when": "it runs on a Mac", "count": [1, 10], "only": "any", "alpha": "no", "formats": ["jpg", "png"] },
+        { "id": "tv", "name": "Apple TV screenshots", "sizes": [[3840, 2160], [1920, 1080]], "need": "if", "when": "it runs on Apple TV", "count": [1, 10], "only": "any", "alpha": "no", "formats": ["jpg", "png"] }
+      ]
+    },
+    "play": {
+      "name": "Google Play", "status": "documented", "page": "support.google.com/googleplay/android-developer/answer/9866151",
+      "rules": [
+        "No words of rank, award or price, no call to install, no store badge, no device frame, nothing that goes out of date.",
+        "A tagline on a screenshot takes less than 20% of it.",
+        "Three or more screenshots at 1080 px or above let a game be recommended."
+      ],
+      "pictures": [
+        { "id": "icon", "name": "App icon", "sizes": [[512, 512]], "need": "yes", "only": "name", "formats": ["png"], "maxKB": 1024, "seen": [[96, 96], [48, 48]] },
+        { "id": "feature", "name": "Feature graphic", "sizes": [[1024, 500]], "need": "yes", "only": "any", "alpha": "no", "formats": ["jpg", "png"], "seen": [[341, 167]], "note": "Keep what matters off the edges: they may be cut." },
+        { "id": "screenshot", "name": "Phone screenshots", "sizes": [[1920, 1080], [1080, 1920]], "loose": { "side": [320, 3840], "longest": 2.3 }, "need": "yes", "count": [2, 8], "only": "any", "alpha": "no", "formats": ["jpg", "png"], "maxKB": 8192, "note": "Any size from 320 to 3840 px a side, the long side at most 2.3 times the short." },
+        { "id": "tv-banner", "name": "TV banner", "sizes": [[1280, 720]], "need": "if", "when": "it runs on Android TV", "only": "name", "alpha": "no", "formats": ["jpg", "png"] }
+      ]
+    },
+    "itch": {
+      "name": "itch.io", "status": "documented", "page": "itch.io/docs/creators/getting-started",
+      "rules": ["Covers sit in a grid of many: one shape, one name.", "Do not make the cover flash (reported)."],
+      "pictures": [
+        { "id": "cover", "name": "Cover", "sizes": [[630, 500]], "loose": { "least": [315, 250], "shape": 1.26 }, "need": "yes", "only": "any", "seen": [[315, 250]], "note": "Shape 315:250. At least 315 × 250; 630 × 500 is advised." },
+        { "id": "screenshot", "name": "Screenshots", "sizes": [[1920, 1080]], "loose": { "side": [320, 7680] }, "need": "yes", "count": [3, 5], "only": "any", "note": "Any size; three to five are advised." }
+      ]
+    },
+    "xbox": {
+      "name": "Microsoft Store and Xbox", "status": "documented", "page": "learn.microsoft.com/windows/apps/publish/publish-your-app/msix/screenshots-and-images",
+      "rules": ["PNG, 50 MB at most.", "On the poster, the box art and the titled hero the name sits in the top two thirds.", "The super hero and the promotional square carry no name."],
+      "pictures": [
+        { "id": "poster", "name": "Poster art", "sizes": [[1440, 2160], [720, 1080]], "need": "yes", "only": "name", "formats": ["png"], "top": 0.667 },
+        { "id": "box", "name": "Box art", "sizes": [[2160, 2160], [1080, 1080]], "need": "yes", "only": "name", "formats": ["png"], "top": 0.667 },
+        { "id": "screenshot", "name": "Xbox screenshots", "sizes": [[3840, 2160], [1920, 1080]], "need": "yes", "count": [1, 8], "only": "any", "formats": ["png"] },
+        { "id": "super-hero", "name": "Super hero art", "sizes": [[3840, 2160], [1920, 1080]], "need": "may", "only": "none", "formats": ["png"] },
+        { "id": "titled-hero", "name": "Titled hero art", "sizes": [[1920, 1080]], "need": "may", "only": "name", "formats": ["png"], "top": 0.667 },
+        { "id": "key-art", "name": "Branded key art", "sizes": [[584, 800]], "need": "may", "only": "name", "formats": ["png"] },
+        { "id": "tile", "name": "App tile", "sizes": [[300, 300]], "need": "may", "only": "any", "formats": ["png"] }
+      ]
+    },
+    "meta": {
+      "name": "Meta Horizon", "status": "documented", "page": "developers.meta.com/horizon/resources/asset-guidelines",
+      "rules": ["No badges and no taglines on covers.", "Keep words out of the top and bottom fifth of cover art (reported).", "Which of these are compulsory is set in the dashboard: check there (unverified)."],
+      "pictures": [
+        { "id": "cover-landscape", "name": "Landscape cover", "sizes": [[2560, 1440]], "need": "yes", "only": "name", "alpha": "no", "formats": ["png"] },
+        { "id": "cover-square", "name": "Square cover", "sizes": [[1440, 1440]], "need": "yes", "only": "name", "alpha": "no", "formats": ["png"] },
+        { "id": "cover-portrait", "name": "Portrait cover", "sizes": [[1008, 1440]], "need": "yes", "only": "name", "alpha": "no", "formats": ["png"] },
+        { "id": "cover-hero", "name": "Hero cover", "sizes": [[3000, 900]], "need": "yes", "only": "name", "alpha": "no", "formats": ["png"] },
+        { "id": "cover-mini", "name": "Mini cover", "sizes": [[1080, 360]], "need": "yes", "only": "name", "alpha": "no", "formats": ["png"] },
+        { "id": "icon", "name": "App icon", "sizes": [[512, 512]], "need": "yes", "only": "any", "formats": ["png"], "seen": [[64, 64]] },
+        { "id": "screenshot", "name": "Screenshots", "sizes": [[2560, 1440]], "need": "yes", "count": [5, null], "only": "any" }
+      ]
+    },
+    "epic": {
+      "name": "Epic Games Store", "status": "unverified", "page": "dev.epicgames.com (the page on store pictures is not public)",
+      "rules": ["Seen once in the store's own feed, not on a page we could read. Take the sizes from the Dev Portal before drawing."],
+      "pictures": [
+        { "id": "portrait", "name": "Portrait offer picture", "sizes": [[1200, 1600]], "need": "yes", "only": "name" },
+        { "id": "landscape", "name": "Landscape offer picture", "sizes": [[2560, 1440]], "need": "yes", "only": "name" }
+      ]
+    },
+    "switch": { "name": "Nintendo eShop", "status": "private", "page": "developer.nintendo.com, after signing in", "rules": [], "pictures": [] },
+    "playstation": { "name": "PlayStation Store", "status": "private", "page": "partners.playstation.net, after signing in", "rules": [], "pictures": [] }
+  }
+}

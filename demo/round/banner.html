@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Banner: dosai, from six in the morning</title>
+<style>html { background: #0f6b34; } body { margin: 0; height: 800px; position: relative; overflow: hidden; } main { position: absolute; left: 50%; margin-left: -800px; width: 1600px; height: 800px; } canvas { position: absolute; inset: 0; }
+  p { position: absolute; margin: 0; font-family: "Nirmala UI", "Noto Sans Tamil", sans-serif; font-weight: 700; color: #ffe21a; white-space: nowrap; line-height: 1; } .t { left: 52px; top: 332px; font-size: 122px; } .r { left: 1056px; top: 290px; font-size: 196px; letter-spacing: -.03em; } .h { left: 0; width: 1600px; text-align: center; top: 664px; font-size: 76px; color: #fff; }
+  .first { position: absolute; left: 50%; top: 224px; width: 352px; height: 352px; margin-left: -176px; border-radius: 50%; }
+  @media (max-width: 900px) { .t { left: 0; width: 1600px; text-align: center; top: 38px; font-size: 150px; } .r { display: none; } .h { font-size: 58px; top: 676px; } }</style>
+<body><main><canvas width="1600" height="800"></canvas>
+<i class="first" data-stop="1" aria-label="A dosa, seen from above"></i><p class="t" lang="ta" data-stop="2">தோசை</p><p class="r" data-stop="3">₹40</p><p class="h" lang="ta">காலை 6 முதல் 11 வரை</p></main>
+<script>
+  // A dosa on a banana leaf. The batter is spread from the middle in one turning stroke of the ladle, and browns where it is thin.
+  const cv = document.querySelector('canvas'), c = cv.getContext('2d'), W = 1600, H = 800, im = c.createImageData(W, H), d = im.data;
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, f = (t) => t * t * (3 - 2 * t), clamp = (v) => Math.max(0, Math.min(1, v)), step = (a, b, x) => f(clamp((x - a) / (b - a)));
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = f(x - i), v = f(y - j); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+  const fbm = (x, y) => noise(x, y) * .5 + noise(x * 2.1 + 5, y * 2.1) * .25 + noise(x * 4.3, y * 4.3 + 9) * .15 + noise(x * 9, y * 9) * .1, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const edge = (a) => 1 + (noise(Math.cos(a) * 4 + 11, Math.sin(a) * 4 + 11) - .5) * .035;
+  const thick = (x, y) => { const q = Math.hypot(x - 800, y - 400) / 176, a = Math.atan2(y - 400, x - 800); const swirl = Math.sin(q * 62 - a + fbm(x / 60, y / 60) * 3.4); return .5 + .5 * swirl * step(.05, .3, q); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = x - 800, dy = y - 400, a = Math.atan2(dy, dx), q = Math.hypot(dx, dy) / 176 / edge(a); let col;
+    { // the leaf: a pale rib along it, and fine veins that leave the rib almost at right angles
+      const v = y - 610 - Math.sin(x / 520) * 10, side = v < 0 ? -1 : 1, u = x + side * Math.abs(v) * .16 + (Math.abs(v) ** 1.5) * .006, vein = Math.pow(Math.abs(Math.sin(u * .118 + noise(u / 40, 3) * 1.2)), 14), broad = fbm(u / 120, v / 400);
+      col = mix([10, 92, 42], [22, 128, 52], clamp(broad * 1.3 - .1)); col = mix(col, [70, 168, 78], vein * .42); col = mix(col, [8, 74, 36], Math.pow(Math.abs(Math.sin(u * .118 + 1.35 + noise(u / 40, 3) * 1.2)), 10) * .35);
+      const rib = Math.exp(-((v / 13) ** 2)); col = mix(col, [176, 214, 120], rib * .8); if (v > 9) col = mix(col, [6, 60, 30], Math.exp(-(((v - 22) / 11) ** 2)) * .5);
+      const gloss = step(.52, .8, fbm(x / 300 + 4, y / 170)) * .22; col = mix(col, [190, 230, 190], gloss * (.6 + .4 * vein));
+      const s = Math.hypot(dx - 13, dy - 18) / 182; col = mix(col, [2, 34, 16], step(1.13, .93, s) * .72);
+    }
+    if (q < 1) {
+      const t = thick(x, y), lace = fbm(x / 9, y / 9), blot = fbm(x / 46 + 3, y / 46), brown = clamp(.16 + (1 - t) * .24 + (blot - .5) * 1.0 + step(.72, 1, q) * .34 + (lace - .5) * .5 - step(.24, 0, q) * .25);
+      let m = brown < .5 ? mix([250, 218, 138], [226, 148, 48], brown * 2) : mix([226, 148, 48], [134, 58, 16], brown * 2 - 1);
+      const hole = noise(x / 4.2, y / 4.2) * noise(x / 7 + 30, y / 7); m = mix(m, [120, 56, 18], step(.62, .8, hole) * .6);
+      const slope = (thick(x + 2, y + 2) - thick(x - 2, y - 2)) * 60 + (fbm((x + 2) / 9, (y + 2) / 9) - fbm((x - 2) / 9, (y - 2) / 9)) * 120; m = m.map((v) => v + slope * .5);
+      const wet = step(.60, .76, fbm(x / 34 + 40, y / 34)) * step(.3, .9, t); m = mix(m, [255, 246, 214], wet * .38);
+      const rim = step(.955, 1, q); m = mix(m, [116, 50, 16], rim * .55); col = q > .992 ? mix(m, col, (q - .992) / .008) : m;
+    }
+    const i = (y * W + x) * 4, g = (hash(x, y) - .5) * 6; d[i] = col[0] + g; d[i + 1] = col[1] + g; d[i + 2] = col[2] + g; d[i + 3] = 255;
+  }
+  c.putImageData(im, 0, 0); window.ready = true;
+</script></body>
+</html>

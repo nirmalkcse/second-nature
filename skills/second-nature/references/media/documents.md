@@ -249,6 +249,8 @@ Sources: PDF Association and Library of Congress format pages, via search, Decem
 
 **Export:** from Word or PowerPoint on Windows, tick "Document structure tags for accessibility"; on a Mac choose "Best for electronic distribution and accessibility", which uses a Microsoft online service (Microsoft Support). From InDesign, export with tagging on and set the reading order in the Articles panel (convention). A "print to PDF" driver usually produces an untagged file (convention; check the output).
 
+**From HTML:** Chrome's own command line writes headings, lists, tables, links and language as tags, with bookmarks (measured, Chrome 159). Playwright does not unless you pass `tagged: true`, and `outline: true` for bookmarks. What is still missing either way: the XMP record that lets a file call itself PDF/UA, page numbers and empty-alt pictures marked as decoration, and link descriptions; an independent validator run on Chromium 158 found 6 failed rules against 9 untagged. So a browser's PDF is a good start and not a conforming file. `sn pdf check` lists what one file has and lacks.
+
 **Check:** a validator (PAC or veraPDF; confirm it supports the PDF/UA part you claim), then read the file with a screen reader. A validator checks the structure exists, not that the alt text is true.
 
 ## 12. Templates

@@ -122,7 +122,7 @@ For any platform: one idea, one focal shape, a silhouette that differs from the 
 ## 7. Interface icon sets
 
 - **One grid:** 24 × 24 with a 20 × 20 live area and 2 of padding is the common standard; 20 and 16 for dense interfaces.
-- **One stroke weight** (1.5 or 2 at 24), one corner radius, one cap and join style, one perspective.
+- **One stroke weight**, one corner radius, one cap and join style, one perspective. The weight comes from the type beside it: **stroke on a 24 grid = 24 ÷ icon size × stem of the letter l, in em × text size.** With 16 px Segoe UI and a 20 px icon that is 1.5 beside regular text and 2.2 beside semibold (measured stems 0.080 and 0.114 em), so a family drawn at 2 is about a third too heavy beside regular text. `sn icons match` measures it.
 - **Keyline shapes** equalise visual size across square, round, tall and wide icons.
 - **Match the type.** Icon stroke should look like the weight of the text beside it; a set needs heavier and lighter variants if the type has them (this is what SF Symbols' nine weights and three scales are for).
 - **Align to the pixel grid** at the sizes that ship: whole-pixel positions, with odd stroke widths centred on half pixels.

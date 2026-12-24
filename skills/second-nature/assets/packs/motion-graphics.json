@@ -1,0 +1,56 @@
+{
+  "id": "motion-graphics",
+  "name": "Motion graphics",
+  "kind": "element",
+  "group": "motion",
+  "lane": "out",
+  "for": "Words and shapes in time that are understood in one viewing, at the size and the volume people really watch at.",
+  "words": ["motion graphics", "motion graphic", "title sequence", "opening titles", "title card", "end card", "lower third", "explainer", "explainer video", "animated explainer", "kinetic typography", "kinetic type", "animated logo", "logo animation", "logo sting", "video outro", "bumper", "looping video", "animated loop", "after effects", "lottie", "animated infographic", "animated text"],
+  "decide": [
+    { "ask": "Will anybody hear it?", "pick": "Assume not. Picture and words carry it alone; voice and music then make it better.", "why": "Many feeds start it muted." },
+    { "ask": "What is the script?", "pick": "Voice first, timed: about 150 words a minute, so 90 s holds 225. Cut the pictures to it.", "why": "Pictures can wait for a word; a voice cannot wait for a picture." },
+    { "ask": "How long does a title stay?", "pick": "0.3 s a word plus 1 s: four words 2.2 s, ten words 4 s. If it will not fit, cut words.", "why": "The maker has read it a hundred times; the viewer never." },
+    { "ask": "Which shapes and which frame rate?", "pick": "List 16:9, 4:5, 1:1 or 9:16 before the first shot. One rate for the whole edit: 24, 25, 30 or 60.", "why": "Recropping later cuts titles; mixed rates stutter." },
+    { "ask": "How does it end?", "pick": "On the exact mark or message, still, for a second or more.", "why": "The last frame is the one people keep." }
+  ],
+  "do": [
+    { "run": "sn canvas \"<format>\" --guides", "gives": "the frame with the zones that apps cover" },
+    { "act": "Make one still for each shot. If the stills do not tell it, movement will not." },
+    { "run": "sn motion for film", "gives": "what usually moves, and what to leave out" },
+    { "run": "sn motion ease --ms 600", "gives": "a curve for the main moves" },
+    { "run": "sn film titles.html --out strip.png", "gives": "late frames, and a strip to look at" }
+  ],
+  "read": [
+    { "file": "references/media/motion-graphics.md", "for": "sizes, times, captions, export" },
+    { "file": "references/video.md", "for": "cutting, sound, autoplay" }
+  ],
+  "take": ["assets/choreo.js", "assets/story.js"],
+  "stops": [
+    { "fault": "A title goes before you can read it aloud.", "seen": "read it aloud, once, as it plays" },
+    { "fault": "The app’s buttons cover it. On Reels and Stories keep clear 14% at the top, 35% below, 6% each side.", "seen": "guides on" },
+    { "fault": "It flashes more than three times in a second.", "seen": "step through the frames" },
+    { "fault": "It cannot be followed with the sound off.", "seen": "mute it, show it to someone new" }
+  ],
+  "misses": [
+    "Start the next thing before the last has settled, by 20 to 30%, or it looks like slides.",
+    "A loop shows its seam in speed, not only in place: first and last frame must move alike.",
+    "Lower third: the name’s capitals at 3.5% of the frame’s height (38 px at 1080), for 4 to 6 s, clear of the captions.",
+    "Names are checked with the person before export, accents and all.",
+    "What leaves on the right arrives from the left, or it seems to turn back.",
+    "Loudness: about -14 LUFS online, -23 for European broadcast.",
+    "On a page, a loop is a muted video, not a GIF. Under reduced motion show its last frame.",
+    "An animated logo needs three lengths: 2 to 4 s, under 1 s, and the still."
+  ],
+  "levels": {
+    "1": "Every word has its own trick and all of them arrive at one speed. The best frame is somewhere in the middle.",
+    "2": "Titles can be read, the edit has one rate, and the mark ends exact and still.",
+    "3": "One idea of movement runs through it, taken from the subject. It works muted, and any frame could be a poster.",
+    "4": "People hum it, copy it or quote it. The titles say what the film is about before the film does."
+  },
+  "measures": [
+    { "what": "One viewing", "how": "Ten people watch it once, muted, on a phone; ask what it said.", "good": "8 give the message.", "grade": "estimate" },
+    { "what": "Readable titles", "how": "Five people read each title aloud as it plays.", "good": "All finish, all times.", "grade": "convention" },
+    { "what": "Where they leave", "how": "The retention curve of the published film.", "good": "No drop at the opening title steeper than the one after it.", "grade": "C" }
+  ],
+  "with": ["animation", "film", "type", "social", "access"]
+}

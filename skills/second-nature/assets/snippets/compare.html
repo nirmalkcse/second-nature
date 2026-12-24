@@ -1,0 +1,118 @@
+<!doctype html>
+<!--
+  snippet: compare
+  name: Two pictures, one line
+  group: web
+  words: before after, before and after, image comparison, comparison slider, compare images, image slider, before after slider, reveal slider, split image
+  for: Two pictures of the same place with a line to pull across. It is a range field underneath, so the keyboard, a finger and a screen reader all have it from the start.
+  needs: Two pictures of the same size and the same viewpoint. Put <img> where the drawings are, with width, height and an alt that says what is in each.
+  keys: Arrows move the line a little, Page Up and Page Down more, Home and End show one picture whole.
+  states: half and half · one whole · the other whole · on paper, both, one above the other · without the script, both
+  change: The value it starts at: the place where the difference is. The two names, short enough to stand in the corners.
+  wrong: A slider made of a div and mouse events. No keys, no name, and on a phone it fights the scroll of the page.
+  wrong: Hiding the only thing worth seeing behind it. Say in words what changed. The line is for looking closer.
+  see: references/components/content.md, Images and galleries
+  proof: focus .s-compare input ; press ArrowRight ; is $('.s-compare input').value === '52' && $('.s-compare').style.getPropertyValue('--at') === '52%' && /52%/.test($('.s-compare input').getAttribute('aria-valuetext')) ; press End ; is $('.s-compare input').value === '100' ; press Home ; is $('.s-compare').style.getPropertyValue('--at') === '0%' && /only/i.test($('.s-compare input').getAttribute('aria-valuetext'))
+  proof: tab ; is at('.s-compare input') && $('.s-compare input').ariaLabel === 'How much of low tide is shown'
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two pictures, one line</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+
+    /* @own */
+    .s-compare { --at: 50%; display: grid; gap: var(--s-gap); }
+    .s-compare figure { position: relative; margin: 0; }
+    .s-compare :is(svg, img) { display: block; inline-size: 100%; block-size: auto; border-radius: var(--s-corner); }
+    .s-compare figcaption {
+      position: absolute; inset-block-start: calc(var(--s-gap) * 0.75); inset-inline-start: calc(var(--s-gap) * 0.75);
+      padding: calc(var(--s-gap) * 0.125) calc(var(--s-gap) * 0.5); border-radius: var(--s-corner); background: var(--s-paper);
+      color: var(--s-ink); font-size: var(--s-small); font-weight: 600;
+    }
+    .s-compare figure + figure figcaption { inset-inline: auto calc(var(--s-gap) * 0.75); }
+    @media screen { /* one on the other, only when the script is there to move the line */
+      .s-compare[data-on] { gap: 0; overflow: hidden; overflow: clip; } /* the handle leaves by half at either end */
+      .s-compare[data-on] > * { grid-area: 1 / 1; }
+      .s-compare[data-on] figure:first-child { z-index: 1; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+      .s-compare[data-on]:dir(rtl) figure:first-child { clip-path: inset(0 0 0 calc(100% - var(--at))); }
+      .s-compare[data-on]::before, .s-compare[data-on]::after {
+        content: ''; z-index: 2; grid-area: 1 / 1; justify-self: start; margin-inline-start: var(--at); translate: -50% 0;
+        background: var(--s-paper); pointer-events: none;
+      }
+      .s-compare[data-on]:dir(rtl)::before, .s-compare[data-on]:dir(rtl)::after { translate: 50% 0; }
+      .s-compare[data-on]::before { inline-size: 3px; }
+      .s-compare[data-on]::after {
+        box-sizing: border-box; align-self: center; inline-size: var(--s-hit); block-size: var(--s-hit); border: 2px solid var(--s-act);
+        border-radius: 50%;
+        background: linear-gradient(90deg, var(--s-act) 0 0) 35% 50% / 2px 35% no-repeat, linear-gradient(90deg, var(--s-act) 0 0) 65% 50% / 2px 35% no-repeat, var(--s-paper);
+      }
+      .s-compare[data-on]:has(input:focus-visible)::after { outline: 2px solid var(--s-link); outline-offset: 2px; }
+      .s-compare input { /* up and down still scrolls the page */
+        z-index: 3; inline-size: calc(100% + var(--s-hit)); block-size: 100%; margin: 0 calc(var(--s-hit) / -2); opacity: 0; cursor: ew-resize;
+        touch-action: pan-y; appearance: none;
+      }
+      .s-compare input::-webkit-slider-thumb { appearance: none; inline-size: var(--s-hit); block-size: 100%; }
+      .s-compare input::-webkit-slider-runnable-track { block-size: 100%; }
+    }
+    @media print { .s-compare input { display: none; } .s-compare figure { break-inside: avoid; } }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 40rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Brack Point, six hours apart</h1>
+    <p>At low tide the ramp is steep and the boat ties up at the far end.</p>
+    <!-- @html -->
+    <div class="s-compare">
+      <figure>
+        <svg viewBox="0 0 640 400" role="img" aria-label="Low tide: the pier stands on long legs and the ramp drops steeply to the boat"><rect width="640" height="400" fill="var(--s-tint)"/><path d="M0 318h640v82H0z" fill="var(--s-line)"/><path d="M0 334q80-10 160 0t160 0 160 0 160 0v66H0z" fill="var(--s-edge)"/><path d="M0 146h330v16H0zM60 162h10v190H60zM170 162h10v190h-10zM290 162h10v190h-10zM326 150l138 150-10 8-138-146z" fill="var(--s-ink)"/><path d="M430 300h170l-24 40H448zM480 272h70v28h-70z" fill="var(--s-act)"/></svg>
+        <figcaption>Low tide</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 640 400" role="img" aria-label="High tide: the water is just under the pier and the ramp is level"><rect width="640" height="400" fill="var(--s-tint)"/><path d="M0 196q80-10 160 0t160 0 160 0 160 0v204H0z" fill="var(--s-edge)"/><path d="M0 146h330v16H0zM60 162h10v190H60zM170 162h10v190h-10zM290 162h10v190h-10zM326 146h140v10H326z" fill="var(--s-ink)"/><path d="M430 160h170l-24 40H448zM480 132h70v28h-70z" fill="var(--s-act)"/></svg>
+        <figcaption>High tide</figcaption>
+      </figure>
+      <input type="range" min="0" max="100" step="2" value="50" aria-label="How much of low tide is shown" hidden>
+    </div>
+    <!-- @end -->
+  </main>
+  <script type="module">
+    for (const box of document.querySelectorAll('.s-compare')) {
+      const range = box.querySelector('input'), [a, b] = [...box.querySelectorAll('figcaption')].map((c) => c.textContent);
+      const show = () => {
+        const n = Number(range.value); box.style.setProperty('--at', `${n}%`);
+        range.setAttribute('aria-valuetext', n === 0 ? `Only ${b}` : n === 100 ? `Only ${a}` : `${a} ${n}%, ${b} ${100 - n}%`);
+      };
+      range.hidden = false; box.dataset.on = ''; range.addEventListener('input', show); show();
+    }
+  </script>
+</body>
+</html>

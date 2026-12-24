@@ -247,7 +247,7 @@ function renderBody(a) {
 
 ${a.read.map((p) => `- \`${p}\``).join('\n')}
 
-The entry file \`${R}/SKILL.md\` has the floor every interface must meet and the numbers. \`${R}/references/INDEX.md\` maps the rest of the library; open another file only for a question you can state.
+\`${R}/references/interface.md\` has the floor every interface must meet, the numbers and the faults seen in a second; \`${R}/SKILL.md\` is the way of working. \`${R}/references/INDEX.md\` maps the rest of the library; open another file only for a question you can state.
 
 ## What to ask
 

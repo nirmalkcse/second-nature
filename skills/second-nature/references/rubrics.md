@@ -4,6 +4,8 @@
 
 [critique.md](critique.md) judges whether work is good for its purpose and scores interfaces on ten dimensions; [review.md](review.md) finds and ranks defects in an interface. This file is the acceptance step at the end of every procedure in [workflows.md](workflows.md): a short list of criteria per medium, each with what failing looks like, what passing looks like and how to check it. Not covered: award juries and competition preparation ([critique.md](critique.md) sections 4 and 13) or research with people ([methods.md](methods.md)).
 
+Two tools stand beside these lists. `sn look` measures what can be measured, first, so nobody spends judgement on a faint line. `sn judge` then gives a finished piece a place from 0 to 100 through blind pairs, or says that it cannot tell. A piece that passes its rubric here is about a 50 there: nothing is wrong with it, and nothing yet makes it worth choosing.
+
 ## Contents
 
 1. How to apply a rubric

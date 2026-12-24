@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  snippet: mail-code
+  name: Mail with a sign-in code
+  group: mail
+  words: email, mail, html email, transactional email, email template, verification email, one-time code email, otp email, magic link email, sign-in email, password reset email, confirm your email
+  for: A message people open for four seconds on a phone: the code first, a link that does the same, how long it lasts, and what to do when they did not ask for it.
+  needs: Your sender's name and address. Send both parts, HTML and plain text, in one message. Put the code in the subject too: "482 913 is your Hollow Lane code".
+  keys: The link is a link, so Tab and Enter. The code is text, so it can be selected, copied and read out figure by figure.
+  states: light · dark, where the mail program allows it · pictures off (there are none) · plain text · the link has run out, said on the page it opens
+  change: The values come out written into the markup, so dress it with --set, such as --set act=#0a5c44,on-act=#ffffff. Mark this mail as automatic, and send it from an address that can answer.
+  wrong: The code as a picture, or spread over six boxes. It cannot be copied, and with pictures off there is nothing.
+  wrong: A link and no code. The mail is on the phone and the sign-in is on the computer: the code gets across, the link does not.
+  see: references/media/advertising-email.md · templates/email/ · sn snippet code (the page it is typed on)
+  proof: tab ; is at('a[href]') && /Sign in/.test(text(':focus')) ; is text('.m-code').replace(/\s/g, '') === '482913' ; is $$('img,script[type=module]').length === 0 && $$('table').every((t) => t.getAttribute('role') === 'presentation')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>482 913 is your Hollow Lane code</title>
+  <!-- @head -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+  <meta name="color-scheme" content="light dark">
+  <title>482 913 is your Hollow Lane code</title>
+  <!--[if mso]><style type="text/css">td, p, h1, a { font-family: Arial, sans-serif !important; }</style><![endif]-->
+  <!-- @end -->
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-face: var(--sn-font, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif); /* the face of the text */
+      --s-mono: var(--sn-font-mono, ui-monospace, Consolas, monospace); /* a face with figures of one width */
+      --s-text: var(--sn-text-body, 1rem); /* the text */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-huge: var(--sn-text-title-1, 1.75rem); /* the one thing to see first */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+    }
+
+    /* @own */
+    /* Dark, where the mail program reads it. The others turn colours round by themselves, which this survives. */
+    @media (prefers-color-scheme: dark) {
+      .m-paper { background-color: var(--s-paper) !important; }
+      .m-ink { color: var(--s-ink) !important; }
+      .m-soft { color: var(--s-soft) !important; border-color: var(--s-line) !important; }
+      .m-tint { background-color: var(--s-tint) !important; }
+      .m-act { background-color: var(--s-act) !important; color: var(--s-on-act) !important; }
+    }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); }
+    a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    a:focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <!-- @html -->
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all">It works for ten minutes, once.</div>
+  <table role="presentation" class="m-paper" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:var(--s-paper)">
+    <tr>
+      <td align="center" style="padding:calc(var(--s-gap) * 1.5) var(--s-gap)">
+        <!--[if mso]><table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
+          <tr><td class="m-ink" align="left" style="padding-bottom:var(--s-gap);color:var(--s-ink);font-family:var(--s-face);font-size:var(--s-text);line-height:1.5"><b>Hollow Lane Seed Library</b></td></tr>
+          <tr><td class="m-ink" align="left" style="color:var(--s-ink);font-family:var(--s-face);font-size:var(--s-text);line-height:1.5">
+            <h1 style="margin:0;font-size:var(--s-text);line-height:1.5;font-weight:normal">Your code to sign in:</h1>
+            <p class="m-code m-tint" style="margin:calc(var(--s-gap) * 0.5) 0 var(--s-gap);padding:var(--s-gap);border-radius:var(--s-corner);background-color:var(--s-tint);font-family:var(--s-mono);font-size:var(--s-huge);line-height:1.25;font-weight:bold;letter-spacing:0.08em">482 913</p>
+            <p style="margin:0 0 var(--s-gap)">It works for ten minutes, once. On this device you can also press:</p>
+          </td></tr>
+          <tr><td align="left" style="padding-bottom:calc(var(--s-gap) * 1.5)">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="m-act" align="center" style="border-radius:var(--s-corner);background-color:var(--s-act)">
+              <a class="m-act" href="https://example.com/in/7QF2" style="display:inline-block;padding:calc(var(--s-gap) * 0.75) calc(var(--s-gap) * 1.25);border-radius:var(--s-corner);background-color:var(--s-act);color:var(--s-on-act);font-family:var(--s-face);font-size:var(--s-text);line-height:1.25;font-weight:bold;text-decoration:none">Sign in</a>
+            </td></tr></table>
+          </td></tr>
+          <tr><td class="m-soft" align="left" style="padding-top:var(--s-gap);border-top:1px solid var(--s-line);color:var(--s-soft);font-family:var(--s-face);font-size:var(--s-small);line-height:1.5">You did not ask for this? Then somebody typed your address, and without this code nothing happens. We never ask for it by phone or by mail.<br><br>4 Hollow Lane, Alder Quay</td></tr>
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+  <!-- @end -->
+  <script type="text/plain" id="plain">
+482 913 is your code to sign in at Hollow Lane Seed Library.
+
+It works for ten minutes, once.
+
+On this device you can also open this link:
+https://example.com/in/7QF2
+
+You did not ask for this? Then somebody typed your address, and
+without this code nothing happens. We never ask for it by phone
+or by mail.
+
+--
+Hollow Lane Seed Library, 4 Hollow Lane, Alder Quay
+  </script>
+</body>
+</html>

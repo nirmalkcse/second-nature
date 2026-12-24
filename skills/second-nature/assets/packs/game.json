@@ -1,0 +1,57 @@
+{
+  "id": "game",
+  "name": "Game interface",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "out",
+  "for": "An interface read in a glance from a sofa, worked with a thumb, and gone when nothing needs it.",
+  "words": ["game", "game ui", "game interface", "hud", "game hud", "health bar", "pause menu", "main menu", "game menu", "inventory screen", "item card", "skill tree", "sprite", "sprite sheet", "pixel art", "tileset", "steam capsule", "steam page", "steam store art", "game store art", "unity ui", "unreal umg", "godot ui", "controller navigation", "loot card", "mobile game", "video game", "damage numbers", "minimap", "nine-slice", "quest log", "board game"],
+  "decide": [
+    { "ask": "How far away, and with what in the hand?", "pick": "Smallest text: TV 26 px at 1080p, PC 18, Steam Deck 12 and never under 9. Let it grow to 200%.", "why": "A desk is half a metre away; a sofa is three." },
+    { "ask": "What must be known while playing?", "pick": "Only what changes the next choice. It appears when it changes, then fades. The middle belongs to play.", "why": "What is always there stops being seen." },
+    { "ask": "What is dressed, and what is plain?", "pick": "One layer takes its material from the game's world. Words, focus and numbers stay plain.", "why": "Character in the frame is charm; in the letters it is work." },
+    { "ask": "How are rarity, team and danger told?", "pick": "Shape and colour together, always.", "why": "Somebody in every lobby cannot tell your red from your green." }
+  ],
+  "do": [
+    { "run": "sn palettes for game-hud", "gives": "colours that hold over any scene" },
+    { "run": "sn motion for game", "gives": "what moves, what stays still" },
+    { "run": "sn look shot.png --kind game", "gives": "on a bright, a dark and a busy scene" },
+    { "run": "sn game check shot.png --screen tv", "gives": "small shapes, unsafe edges, colours that merge" },
+    { "run": "sn fix next look.json", "gives": "one repair, then look again" },
+    { "act": "Use every menu with a controller only. Look away, look back, find the focus." }
+  ],
+  "read": [
+    { "file": "references/platforms/games-consoles-os.md", "for": "focus, safe areas, console and PC rules" },
+    { "file": "references/media/game-parts.md", "for": "nine-slice, store pictures, reading at a distance" },
+    { "file": "references/disciplines/games.md", "for": "difficulty, first minutes, fair progression" }
+  ],
+  "take": ["templates/game/hud.html"],
+  "stops": [
+    { "fault": "Nobody can say at once what has focus.", "seen": "two steps back from the screen" },
+    { "fault": "HUD text is lost over a bright or busy scene.", "seen": "sn look on three screenshots" },
+    { "fault": "Button prompts show another device than the one in hand.", "seen": "swap it in the middle of play" },
+    { "fault": "Somebody speaks before subtitles were offered.", "seen": "a fresh save" }
+  ],
+  "misses": [
+    "Steam shows your capsule at 120 × 45. If the name cannot be read there, draw it again.",
+    "Store art on Steam: art, name, subtitle. Scores, awards and discounts are refused.",
+    "A health bar shows the new value at once, then lets the lost part drain after 300 ms (estimate).",
+    "Menus are opened a thousand times: no two-second transitions.",
+    "Focus needs a two-tone edge of 3 to 4 px, light and dark, or it dies on some scene (estimate).",
+    "Pixel art scales by whole numbers. 640 × 360 reaches 720p, 1080p, 1440p and 4K exactly.",
+    "Leave 4 px between sprites in an atlas, 8 with mipmaps, or lines show between tiles.",
+    "In a nine-slice frame the corners never stretch. The smallest box is the sum of its slices."
+  ],
+  "levels": {
+    "1": "Fantasy lettering at every size, bars in all four corners, focus shown by a slightly lighter brown.",
+    "2": "Sizes suit the sofa, focus is plain, prompts match the device. The HUD could sit on another game.",
+    "3": "It shows only what has changed, frames come from the world, and it holds on snow and in caves.",
+    "4": "Players stop noticing it and still know their health. Screenshots without the logo are recognised by the interface alone."
+  },
+  "measures": [
+    { "what": "First loop", "how": "Watch 8 to 12 newcomers start and finish it. Say nothing.", "good": "All finish; write down each place where two of them stop.", "grade": "convention" },
+    { "what": "Coming back, on phones", "how": "Share returning on day 1 and day 7.", "good": "The top quarter in 2025: just over 30% and 6 to 7% (GameAnalytics, reported).", "grade": "B" },
+    { "what": "Glance", "how": "Hide the screen in mid-play and ask 10 players for health, ammunition and goal.", "good": "Eight know all three.", "grade": "estimate" }
+  ],
+  "with": ["icons", "animation", "colour", "type", "access"]
+}

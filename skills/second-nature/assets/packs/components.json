@@ -1,0 +1,56 @@
+{
+  "id": "components",
+  "name": "Components",
+  "kind": "element",
+  "group": "interface",
+  "lane": "in",
+  "for": "Controls people use without a thought: every state drawn, every size honest, nothing that jumps.",
+  "words": ["component", "ui component", "component library", "design system", "ui kit", "button", "form", "form field", "text field", "input", "input field", "dropdown", "drop-down", "dropdown menu", "combobox", "checkbox", "radio button", "toggle", "toggle switch", "slider", "date picker", "modal", "dialog", "dialogue box", "popover", "tooltip", "accordion", "tabs", "pagination", "table row", "disabled state", "error state"],
+  "decide": [
+    { "ask": "Is there a native one?", "pick": "Start from the browser’s or system’s own button, dialog, select and table. Rebuild only what it cannot do.", "why": "Rebuilding means owing the keyboard, the screen reader and the phone as well." },
+    { "ask": "Which control is it?", "pick": "Works at once: switch. Works on Save: checkbox. Two to five choices: radio buttons. Five to fifteen: select. More: a list that filters as you type.", "why": "The wrong control makes a promise it does not keep." },
+    { "ask": "What are its states?", "pick": "Rest, hover, focus, pressed, selected, busy, disabled, error, read-only. Draw them on one sheet before the page.", "why": "The missing state is found by a customer." },
+    { "ask": "And with nothing in it, or 10,000?", "pick": "Every list has four more: loading, empty, no matches, failed.", "why": "Nothing yet and nothing found need different words and different actions." },
+    { "ask": "How big?", "pick": "28 to 32, 36 to 40, 44 to 48 px high. A thumb needs 44 px to hit, even where the drawing is smaller.", "why": "Below 24 px the wrong thing gets pressed." }
+  ],
+  "do": [
+    { "run": "sn snippet find \"<words>\"", "gives": "parts already worked out" },
+    { "run": "sn improve src/ --diff", "gives": "lost focus, small targets, near-doubles" },
+    { "run": "sn look states.html --kind tool", "gives": "does the main action lead?" },
+    { "act": "Try each with twice the words, text at 200%, right to left, and a slow network." }
+  ],
+  "read": [
+    { "file": "references/components/forms.md", "for": "people give up or make errors" },
+    { "file": "references/components/overlays.md", "for": "focus, layers or scrolling misbehave" },
+    { "file": "references/components/data.md", "for": "tables and long lists" }
+  ],
+  "take": ["assets/kit.css", "assets/base.css"],
+  "stops": [
+    { "fault": "By keyboard, something cannot be reached, or you cannot see where you are.", "seen": "press Tab from top to bottom" },
+    { "fault": "A control changes size when it is busy, chosen or wrong.", "seen": "press it on a slow network" },
+    { "fault": "What was typed is lost after an error, Back or a dropped connection.", "seen": "do each once" },
+    { "fault": "Only colour shows an error or a choice.", "seen": "look in grey" }
+  ],
+  "misses": [
+    "On closing, the keyboard returns to what opened it. If that has gone, to its neighbour.",
+    "Keep Save pressable. A greyed button does not say what is missing; an error can.",
+    "Hover sticks after a tap on a phone, and actions shown only on hover do not exist there.",
+    "A toggle says its state once: a label that changes, or aria-pressed. Both together say it backwards.",
+    "A busy button keeps focus: aria-disabled and ignored presses, not disabled.",
+    "Read-only is not disabled: people need to select and copy it.",
+    "Missing is a dash, zero is 0, and neither is a blank cell.",
+    "A label of one or two words can double in translation. Let it wrap; never cut it."
+  ],
+  "levels": {
+    "1": "Buttons in four heights and three corner sizes. Hover was drawn, focus was not, and an empty list is a blank box.",
+    "2": "One set of sizes and states, used everywhere. Keyboard, errors and empty lists all work.",
+    "3": "Nothing moves with long words, slow networks or 10,000 rows. The same problem has the same answer on every screen.",
+    "4": "People who use it all day never mention it. New screens need no new parts, and other teams copy its written rules."
+  },
+  "measures": [
+    { "what": "First press", "how": "Ask 5 people to do the main task on a screen that is new to them. Count wrong presses.", "good": "None on the main path.", "grade": "convention" },
+    { "what": "Work per task", "how": "Write the commonest task as keys and presses; sn effort --compare \"<old>\" \"<new>\".", "good": "Fewer seconds for practised people.", "grade": "B" },
+    { "what": "Fields that fail", "how": "Log which field gives an error, and how often.", "good": "None stops more than one person in ten.", "grade": "estimate" }
+  ],
+  "with": ["snippets", "micro", "access", "writing", "spacing"]
+}

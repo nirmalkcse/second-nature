@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice KF-2612-0418 from Kestle, pay by 29 January</title>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EDIT HERE: the words, the lines, the money rules, colours and fonts.
+     Kestle, its customer and every number in this file are invented.
+     Totals are added up for you. Past six lines the page draws itself
+     tighter and holds about eleven (nine on Letter); more run on to a
+     second page with the column heads repeated.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+const TEXT = {
+  name: 'Kestle',
+  number: 'KF-2612-0418',
+  dated: 'Thursday 31 December 2026',
+  about: 'Your December boats',
+  payBy: 'Friday 29 January 2027',
+  payShort: '29 January',
+  to: ['Marram Smokehouse', 'The Old Net Loft, Skerry Lane', 'Holm'],
+  note: '16:20 is full most Fridays before Easter. Ring by noon the day before and we keep a place for your pallets.',
+  account: 'Kestle Ferries Ltd',
+  bank: 'Harbour & Holm Bank',
+  sortCode: '00-00-00',
+  accountNumber: '00000000',
+  help: ['01632 960 142', 'accounts@kestle.example'],
+  small: 'Kestle Ferries Ltd, 1 Slip Road, Kestle Quay. VAT 000 0000 00.',
+};
+// Time first, as on the board at the quay. price is for one, without tax; a credit is a minus.
+const LINES = [
+  { time: '06:40', day: 'Wed 2 Dec', what: 'Holm to Kestle Quay', more: 'Van under 6 m, driver included', count: 1, price: 62 },
+  { time: '07:50', day: 'Sat 5 Dec', what: 'Kestle Quay to Holm, cancelled for wind', more: 'Paid in November, returned here', count: 1, price: -48 },
+  { time: '11:20', day: 'Fri 11 Dec', what: 'Holm to Kestle Quay', more: 'Chilled pallets', count: 4, price: 28.5 },
+  { time: '06:40', day: 'Wed 16 Dec', what: 'Holm to Kestle Quay', more: 'Van under 6 m, driver included', count: 1, price: 62 },
+  { time: '16:20', day: 'Fri 18 Dec', what: 'Holm to Kestle Quay', more: 'Chilled pallets', count: 6, price: 28.5 },
+  { time: '16:20', day: 'Mon 21 Dec', what: 'Boat held for late loading', more: '25 minutes', count: 1, price: 35 },
+];
+// The law of your country says what a tax invoice must show. This rate is an example, not advice.
+const MONEY = {
+  locale: 'en-GB',
+  currency: 'GBP',
+  taxName: 'VAT',
+  taxPercent: 20,
+};
+</script>
+<style>
+:root {
+  --sea: #b9e4d5;       /* above the waterline */
+  --stripe: #fff;       /* the band the list sits on */
+  --oxide: #943320;     /* below the waterline only: what is owed */
+  --ink: #082542;       /* text */
+  --ink-2: #295269;     /* second text, 8:1 on white */
+  --buoy: #f6c919;      /* one thing on the page: the day to pay */
+  --font-hull: 'Barlow Condensed', Bahnschrift, 'DIN Alternate', 'Franklin Gothic Medium Cond', sans-serif;
+  --font-text: 'Barlow', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mark: 33mm;         /* height of the name; its level line stands on the edge of the green */
+  --level: 0.588;       /* where that line crosses the drawing, from its top */
+  --side: 18mm;         /* left and right margin: fits A4 and Letter */
+}
+</style>
+<!-- ════════════════════════════════════════════════════════════════════ -->
+
+<!--
+  Print: sn pdf print invoice.html invoice.pdf      (US Letter: add --size Letter)
+  By hand: Chrome or Edge, Print, Save as PDF, Margins "Default", "Background graphics" on; for Letter change
+  the size in the first @page rule.
+  The page is a ship's side: pale topsides, the white stripe, red-oxide under the waterline. What is owed is
+  under the line, and it is the only thing there apart from how to pay it. In grey the three bands stay apart.
+  An office printer leaves a white edge of about 4 mm round the colour; nothing is lost in it.
+-->
+<style>
+@page { size: A4; margin: 14mm 0; }
+@page :first { margin: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+html { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: #dfe5e3; color-scheme: light; }
+body { margin: 0; color: var(--ink); font: 400 9.5pt/13.5pt var(--font-text); font-variant-numeric: tabular-nums lining-nums; font-synthesis: none; }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+
+.page { width: 210mm; min-height: 297mm; margin: 0 auto; display: flex; flex-direction: column; background: var(--stripe); }
+.top, .list, .deep { padding-inline: var(--side); }
+.page { --less: 0mm; --facts: 52mm; --row: 2mm; --head: calc(21mm - var(--less) * 0.35); --air: calc(22mm - var(--less) * 0.25); --gap: calc(10mm - var(--less) * 0.2); --under: 14mm; --end: calc(9mm - var(--less) * 0.15); }
+.page.many { --row: 1mm; --mark: 24mm; --head: 12mm; --air: 14mm; --gap: 6mm; --under: 11mm; --end: 5mm; }
+
+/* Topsides */
+.top { display: flex; justify-content: space-between; background: var(--sea); padding-top: var(--head); }
+.name { display: block; height: var(--mark); width: auto; fill: var(--ink); margin-bottom: calc(var(--mark) * (var(--level) - 1)); } .name .wet { fill: var(--oxide); }
+.facts { width: var(--facts); }
+.facts h1 { font: 600 17pt/17pt var(--font-hull); font-stretch: 75%; letter-spacing: 0.01em; white-space: nowrap; text-box: trim-start cap alphabetic; margin-bottom: 1.5mm; }
+
+/* The stripe */
+.list { flex: 1; padding-top: var(--air); padding-bottom: var(--gap); }
+.who { display: flex; justify-content: space-between; margin-bottom: var(--gap); }
+.who > div { width: var(--facts); } .who > div:first-child { width: 90mm; }
+.who h2, .deep h2 { font: 600 8pt/12pt var(--font-text); color: var(--ink-2); }
+.who strong { font-weight: 600; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: baseline; padding: 0; font-weight: 400; }
+thead th { font: 600 8pt/12pt var(--font-text); color: var(--ink-2); padding-bottom: 1.6mm; border-bottom: 0.75pt solid var(--ink); }
+tbody tr { break-inside: avoid; }
+tbody th, tbody td { padding: var(--row) 0; border-bottom: 0.5pt solid #b9c8c4; }
+.when { width: 41mm; white-space: nowrap; }
+.when b { display: inline-block; width: 17mm; font: 600 15pt/13.5pt var(--font-hull); font-stretch: 75%; letter-spacing: 0.01em; }
+.more { display: block; color: var(--ink-2); font-size: 8.5pt; line-height: 11.5pt; }
+.num { text-align: right; white-space: nowrap; }
+td.num:last-child { width: 29mm; }
+.after { display: flex; justify-content: space-between; align-items: flex-start; break-inside: avoid; break-before: avoid; padding-top: 3mm; }
+.after .note { width: 78mm; font-size: 8.5pt; line-height: 12.5pt; color: var(--ink-2); text-wrap: pretty; }
+.after .sums { width: 84mm; }
+.sums th, .sums td { padding: 0 0 1mm; border: 0; }
+
+/* Under the waterline */
+.under { break-inside: avoid; }
+.deep { background: var(--oxide); color: #fff; padding-top: var(--under); padding-bottom: 8mm; }
+.day { position: relative; width: max-content; margin-left: var(--side); margin-bottom: -5.4mm; padding: 2.3mm 4mm 2.5mm; background: var(--buoy); color: var(--ink); font: 600 17pt/17pt var(--font-hull); font-stretch: 75%; letter-spacing: 0.01em; }
+.owed { display: flex; justify-content: space-between; align-items: flex-end; }
+.owed h2, .deep h2 { color: #fff; }
+.how dl { display: grid; grid-template-columns: 29mm auto; row-gap: 0.4mm; margin-top: 1.5mm; }
+.how dd { font-weight: 600; }
+.total { text-align: right; }
+.total p { font: 700 29mm/1 var(--font-hull); font-stretch: 75%; text-box: trim-both cap alphabetic; margin-top: 4mm; } .total svg { display: block; height: 23mm; width: auto; max-width: 98mm; margin: 4mm 0 0 auto; fill: #fff; overflow: visible; }
+.foot { display: flex; justify-content: space-between; margin-top: var(--end); padding-top: 2.6mm; border-top: 0.5pt solid rgb(255 255 255 / 0.45); font-size: 8pt; line-height: 11pt; }
+.foot span + span { margin-left: 5mm; }
+
+@media screen { .page { margin-block: 24px; } }
+@media print { html { background: none; } .page { --less: max(0mm, 297mm - 100vh); width: auto; min-height: 100vh; } .deep { box-shadow: 0 1px 0 var(--oxide); } } /* whatever the paper is; the shadow covers the rounding at the foot */
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <!-- The name, drawn. Put your own mark here. Kestle's comes from templates/brand/mark.mjs, word({ tide: 'half' }) -->
+    <svg class="name" viewBox="0 -14 3445 1028" role="img" aria-label="Kestle"><path d="M0 590L0 0L236 0L236 384L356 0L606 0L436 478L475 590ZM674 590L674 0L1130 0L1130 192L910 192L910 404L1094 404L1094 590L1094 590ZM1394.6 590L1325 548C1240 496 1200 420 1200 288L1200 258C1200 86 1295 -14 1472.5 -14C1650 -14 1745 86 1745 258L1745 335L1513 335L1513 258C1513 200 1501 172 1472.5 172C1444 172 1432 200 1432 258C1432 322 1456 352 1514 388L1620 452C1674.5 485.3 1710.5 528.5 1729.3 590ZM1944 590L1944 198L1797 198L1797 0L2327 0L2327 198L2180 198L2180 590ZM2399 590L2399 0L2635 0L2635 590ZM2903 590L2903 0L3359 0L3359 192L3139 192L3139 404L3323 404L3323 590L3323 590Z"/><path class="wet" d="M555 590L698 1000L442 1000L351 740L316 838L316 1000L80 1000L80 590ZM1174 590L990 590L990 808L1216 808L1216 1000L754 1000L754 590ZM1809.3 590C1819.8 624.4 1825 664.6 1825 712L1825 742C1825 914 1730 1014 1552.5 1014C1375 1014 1280 914 1280 742L1280 665L1512 665L1512 742C1512 800 1524 828 1552.5 828C1581 828 1593 800 1593 742C1593 678 1569 648 1511 612L1474.6 590ZM2260 590L2260 1000L2024 1000L2024 590ZM2715 590L2715 802L2925 802L2925 1000L2479 1000L2479 590ZM3403 590L3219 590L3219 808L3445 808L3445 1000L2983 1000L2983 590Z"/></svg>
+    <div class="facts">
+      <h1>Invoice <span data-text="number"></span></h1>
+      <p data-text="dated"></p>
+    </div>
+  </header>
+
+  <section class="list">
+    <div class="who">
+      <div><h2>To</h2><p id="to"></p></div>
+      <div><h2>For</h2><p data-text="about"></p></div>
+    </div>
+    <table>
+      <thead><tr><th scope="col" class="when">When</th><th scope="col">What</th><th scope="col" class="num">Count and price</th><th scope="col" class="num">Amount</th></tr></thead>
+      <tbody id="lines"></tbody>
+    </table>
+    <div class="after">
+      <p class="note" data-text="note"></p>
+      <table class="sums"><tbody id="sums"></tbody></table>
+    </div>
+  </section>
+
+  <section class="under">
+    <p class="day">Pay by <span data-text="payBy"></span></p>
+    <div class="deep">
+    <div class="owed">
+      <div class="how">
+        <h2>How to pay</h2>
+        <dl>
+          <dt>Pay to</dt><dd data-text="account"></dd>
+          <dt>Bank</dt><dd data-text="bank"></dd>
+          <dt>Sort code</dt><dd data-text="sortCode"></dd>
+          <dt>Account</dt><dd data-text="accountNumber"></dd>
+          <dt>Reference</dt><dd data-text="number"></dd>
+          <dt>Amount</dt><dd id="amount"></dd>
+        </dl>
+      </div>
+      <div class="total" id="total"><h2>Total to pay</h2></div>
+    </div>
+    <div class="foot"><p data-text="small"></p><p id="help"></p></div>
+    </div>
+  </section>
+</main>
+<script>
+// Hull figures: 1000 high, stems 236 wide, to stand beside the letters of the mark. [width, outlines, more outlines]; holes are left out by the even-odd rule.
+const BOWL = 'M272.5 -14C95 -14 0 86 0 258L0 742C0 914 95 1014 272.5 1014C450 1014 545 914 545 742L545 258C545 86 450 -14 272.5 -14Z';
+const SIX = [['M545 335L313 335L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258L232 432C256 402 292 386 338 386C470 386 545 480 545 640L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258Z'], ['M272.5 560C244 560 232 588 232 646L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 646C313 588 301 560 272.5 560Z']].flat();
+const turn = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${Math.round((545 - x) * 10) / 10} ${Math.round((1000 - y) * 10) / 10}`);
+/** [width, outlines]. Holes run the same way round and are left out by the even-odd rule. */
+const HULL = {
+  '\u00a3': [605, ['M605 335L373 335L373 258C373 200 361 172 332.5 172C304 172 292 200 292 258L292 430L470 430L470 600L292 600L292 802L605 802L605 1000L0 1000L0 802L60 802L60 600L0 600L0 430L60 430L60 258C60 86 155 -14 332.5 -14C510 -14 605 86 605 258Z']],
+  '\u20ac': [605, ['M605 335L373 335L373 258C373 200 361 172 332.5 172C304 172 292 200 292 258L292 372L450 372L450 482L292 482L292 536L450 536L450 646L292 646L292 742C292 800 304 828 332.5 828C361 828 373 800 373 742L373 665L605 665L605 742C605 914 510 1014 332.5 1014C155 1014 60 914 60 742L60 646L0 646L0 536L60 536L60 482L0 482L0 372L60 372L60 258C60 86 155 -14 332.5 -14C510 -14 605 86 605 258Z']],
+  $: [545, ['M545 335L313 335L313 258C313 200 301 172 272.5 172C244 172 232 200 232 258C232 322 256 352 314 388L420 452C505 504 545 580 545 712L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 665L232 665L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742C313 678 289 648 231 612L125 548C40 496 0 420 0 288L0 258C0 86 95 -14 272.5 -14C450 -14 545 86 545 258Z'], ['M190 -110L355 -110L355 60L190 60Z', 'M190 940L355 940L355 1110L190 1110Z']],
+  '.': [236, ['M0 764L236 764L236 1000L0 1000Z']], ',': [236, ['M0 764L236 764L236 1000L150 1170L20 1170L72 1000L0 1000Z']], '\u2212': [420, ['M0 420L420 420L420 600L0 600Z']],
+  0: [545, [BOWL, 'M272.5 172C301 172 313 200 313 258L313 742C313 800 301 828 272.5 828C244 828 232 800 232 742L232 258C232 200 244 172 272.5 172Z']],
+  1: [336, ['M100 1000L100 322L0 322L0 176C76 170 122 120 138 0L336 0L336 1000Z']],
+  2: [545, ['M0 345L232 345L232 258C232 200 244 172 272.5 172C301 172 313 200 313 258C313 326 296 376 252 452L0 884L0 1000L545 1000L545 808L276 808L432 540C510 408 545 344 545 258C545 86 450 -14 272.5 -14C95 -14 0 86 0 258Z']],
+  3: [545, ['M0 325L232 325L232 258C232 200 244 172 272.5 172C301 172 313 200 313 258L313 322C313 382 296 404 240 404L176 404L176 588L240 588C298 588 313 612 313 672L313 742C313 800 301 828 272.5 828C244 828 232 800 232 742L232 672L0 672L0 742C0 914 95 1014 272.5 1014C450 1014 545 914 545 742L545 660C545 570 512 516 440 494C512 468 545 412 545 325L545 258C545 86 450 -14 272.5 -14C95 -14 0 86 0 258Z']],
+  4: [606, ['M286 0L530 0L530 616L606 616L606 802L530 802L530 1000L304 1000L304 802L0 802L0 616Z', 'M304 300L184 616L304 616Z']],
+  5: [545, ['M34 0L511 0L511 190L238 190L232 366C256 338 292 322 338 322C470 322 545 418 545 578L545 742C545 914 450 1014 272.5 1014C95 1014 0 914 0 742L0 672L232 672L232 742C232 800 244 828 272.5 828C301 828 313 800 313 742L313 590C313 532 301 504 272.5 504C246 504 234 522 230 558L14 558Z']],
+  6: [545, SIX], 7: [500, ['M0 0L500 0L500 178L300 1000L56 1000L262 194L0 194Z']],
+  8: [545, ['M272.5 -14C95 -14 0 80 0 240L0 306C0 398 34 456 104 488C34 520 0 582 0 678L0 756C0 920 95 1014 272.5 1014C450 1014 545 920 545 756L545 678C545 582 511 520 441 488C511 456 545 398 545 306L545 240C545 80 450 -14 272.5 -14Z', 'M272.5 164C301 164 313 188 313 240L313 330C313 382 301 406 272.5 406C244 406 232 382 232 330L232 240C232 188 244 164 272.5 164Z', 'M272.5 572C301 572 313 598 313 654L313 752C313 806 301 832 272.5 832C244 832 232 806 232 752L232 654C232 598 244 572 272.5 572Z']],
+  9: [545, SIX.map(turn)], ':': [236, ['M0 236L236 236L236 442L0 442Z', 'M0 628L236 628L236 834L0 834Z']],
+};
+const $ = (id) => document.getElementById(id), node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+for (const e of document.querySelectorAll('[data-text]')) e.textContent = TEXT[e.dataset.text];
+const say = new Intl.NumberFormat(MONEY.locale, { style: 'currency', currency: MONEY.currency }), money = (pence) => say.format(pence / 100).replace('-', '\u2212');
+const pence = (n) => Math.round(n * 100), nets = LINES.map((l) => pence(l.price) * l.count), net = nets.reduce((a, b) => a + b, 0), tax = Math.round((net * MONEY.taxPercent) / 100);
+document.querySelector('.page').classList.toggle('many', LINES.length > 6);
+TEXT.to.forEach((line, i) => $('to').append(...(i ? [node('br')] : []), i ? line : node('strong', '', line)));
+LINES.forEach((l, i) => {
+  const row = node('tr'), when = node('th', 'when'), what = node('td', '', l.what); when.scope = 'row'; when.append(node('b', '', l.time), ` ${l.day}`); if (l.more) what.append(' ', node('span', 'more', l.more));
+  row.append(when, what, node('td', 'num', `${l.count} \u00d7 ${money(pence(l.price))}`), node('td', 'num', money(nets[i]))); $('lines').append(row);
+});
+for (const [what, much] of [[`Before ${MONEY.taxName}`, net], [`${MONEY.taxName} at ${MONEY.taxPercent}%`, tax]]) { const row = node('tr'), head = node('th', '', what); head.scope = 'row'; row.append(head, node('td', 'num', money(much))); $('sums').append(row); }
+$('amount').textContent = money(net + tax);
+{ // The total in hull figures. A sign that is not drawn below puts the whole sum in the display font instead.
+  const sum = money(net + tax), all = [...sum].every((c) => HULL[c]); if (!all) $('total').append(node('p', '', sum)); else {
+    const at = 'http://www.w3.org/2000/svg', s = document.createElementNS(at, 'svg'); let x = 0;
+    for (const c of sum) { for (const part of HULL[c].slice(1)) { const p = document.createElementNS(at, 'path'); p.setAttribute('d', part.join('')); p.setAttribute('fill-rule', 'evenodd'); p.setAttribute('transform', `translate(${x})`); s.append(p); } x += HULL[c][0] + 62; }
+    s.setAttribute('viewBox', `0 0 ${x - 62} 1000`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', sum); $('total').append(s);
+  }
+}
+$('help').append(...TEXT.help.map((h) => { const s = node('span'), a = node('a', '', h); a.href = h.includes('@') ? `mailto:${h}` : `tel:${h.replace(/\s/g, '')}`; s.append(a); return s; }).flatMap((s, i) => (i ? [' ', s] : [s])));
+document.querySelector('.name').setAttribute('aria-label', TEXT.name);
+document.title = `Invoice ${TEXT.number} from ${TEXT.name}, pay by ${TEXT.payShort}`;
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "name": "second-nature",
-  "description": "Second Nature: an interface design skill, library and review team",
+  "description": "Second Nature: a design framework that looks at the finished piece, stops what is broken and names the next repair",
   "owner": {
     "name": "nirmalkcse"
   },
@@ -8,7 +8,7 @@
     {
       "name": "second-nature",
       "source": "./",
-      "description": "Design, build and review interfaces that feel like second nature, on any platform: a skill, a reference library, working code, slash commands and specialist reviewers."
+      "description": "Design, repair and judge anything people look at, from a favicon to a six-metre banner: one card a job, checks on the drawn result, blind judging, a library and reviewers."
     }
   ]
 }
