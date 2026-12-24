@@ -73,7 +73,7 @@
     .s-wrong:empty { display: none; }
 
     /* @own */
-    .s-code { display: grid; justify-items: start; gap: calc(var(--s-gap) * 0.75); }
+    .s-code { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: calc(var(--s-gap) * 0.75); }
     .s-code > * { margin: 0; }
     .s-code-field {
       --digits: 6; inline-size: calc(var(--digits) * 1.6ch + var(--s-gap) * 1.5 + 0.4ch); max-inline-size: 100%; padding-block: calc(var(--s-gap) * 0.75);

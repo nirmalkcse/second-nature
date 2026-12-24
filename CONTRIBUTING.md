@@ -35,7 +35,7 @@ node tools/library.mjs lint --warnings   # after touching a reference file
 node bin/sn.mjs audit skills/second-nature/assets   # after touching CSS
 ```
 
-CI runs the first three on Node 20, 22 and 24 on Linux, macOS and Windows. There are no dependencies to install.
+CI runs the first three on Node 20, 22 and 24 on Linux and Windows. For a Mac, press "Run workflow" on the CI page: GitHub has few of them, and a job that never gets one turns the whole run red. There are no dependencies to install.
 
 ## Rules the code keeps
 

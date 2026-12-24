@@ -606,7 +606,7 @@ async function prove(cdp, p, view, shots) {
     await page.media(false);
     if (!p.group.includes('mail')) for (const x of (await page.run(`__sn.strangers(${JSON.stringify(variables(p.css.vars))})`)).slice(0, 5)) no('clothes', x);
     const frame = 'new Promise((r)=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))';
-    for (const [name, on, off] of [['at twice the text size', "document.documentElement.style.fontSize='200%'", "document.documentElement.style.fontSize=''"], ['in right-to-left', "document.documentElement.dir='rtl'", "document.documentElement.dir='ltr'"]]) {
+    for (const [name, on, off] of [['at twice the text size in a wide face', `(()=>{const s=document.documentElement.style;s.fontSize='200%';s.setProperty('--sn-font','${WIDE[0]}');s.setProperty('--sn-font-mono','${WIDE[1]}')})()`, "(()=>{const s=document.documentElement.style;s.fontSize='';s.removeProperty('--sn-font');s.removeProperty('--sn-font-mono')})()"], ['in right-to-left', "document.documentElement.dir='rtl'", "document.documentElement.dir='ltr'"]]) {
       await page.run(on); await page.run(frame);
       const w = await page.run('__sn.wide()');
       if (w > 0) no('sideways', `${w} px too wide ${name}`);
@@ -642,6 +642,8 @@ async function prove(cdp, p, view, shots) {
   return [...found].map((f) => { const i = f.indexOf(': '); return { at: f.slice(0, i), says: `${f.slice(i + 2)} [${view.width}]` }; });
 }
 
+/** The widest faces people are likely to be shown: Linux falls back on DejaVu, and Verdana and Lucida Console are as wide. Text that fits in these fits in the rest. */
+const WIDE = ['Verdana, DejaVu Sans, sans-serif', 'Lucida Console, DejaVu Sans Mono, Menlo, monospace'];
 export const SIZES = Object.freeze([{ width: 320, height: 640 }, { width: 1280, height: 800 }]);
 /** Proves snippets in a browser, two pages at a time. → [{ id, ms, faults: [{ at, says }] }]. Rejects with ENOBROWSER. */
 export async function check(ids = [], { all = load(), sizes = SIZES, shots = null, onDone = null } = {}) {

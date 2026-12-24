@@ -54,6 +54,11 @@ await ok('a page that is mostly Arabic and still laid out as English', () => { c
 await ok('the same fault in ten places is said once', () => { const r = judge(page(Array.from({ length: 10 }, () => piece('hi', { spacing: 1 })))); assert.equal(r.findings.length, 1); assert.match(r.findings[0].said, /10 places/); assert.match(report({ file: 'x.html', ...r }), /^STOPPED[\s\S]*native reader/); });
 await ok('one word of another language is a note, not a fault', () => { const r = judge(page([piece('ta', { text: 'தமிழ்', n: 5, lang: 'en', lines: 1 })])); assert.deepEqual(must(r), []); assert.equal(r.findings[0].level, 'note'); });
 
+await ok('bold in a borrowed face: the page is not blamed when it names good faces that this computer lacks, and is when it names none', () => {
+  const lacks = (list) => judge(page([piece('ar', { weight: 700, face: face('ar', { list, has: [], first: null, fake: { bold: true, italic: false } }) })])), r = lacks(['Segoe UI', 'Noto Naskh Arabic', 'sans-serif']); assert.deepEqual(must(r), []); assert.match(r.findings.find((f) => f.id === 'face').said, /not on this machine/);
+  assert.deepEqual(lacks(['Tarn Sans', 'sans-serif']).findings.filter((f) => f.level === 'fix').map((f) => f.id).sort(), ['face', 'fake']);
+});
+
 await ok('which script: Chinese by lang, Japanese by its kana, Urdu by its letters, Vietnamese by its marks', () => {
   for (const s of data.systems) assert.equal(scriptOf(`${s.sample} ${s.more}`, s.lang || s.codes[0]), s.id, s.id); assert.equal(scriptOf('茶', 'ja'), 'ja'); assert.equal(scriptOf('茶', ''), 'zh-hans'); assert.equal(scriptOf('茶', 'zh-HK'), 'zh-hant'); assert.equal(scriptOf('お茶', ''), 'ja'); assert.equal(scriptOf(of('ur').sample, ''), 'ur'); assert.equal(scriptOf(of('vi').sample, ''), 'vi');
   assert.equal(scriptOf('A cliché, a façade and a naïve résumé', ''), 'latin'); assert.equal(scriptOf('We met Nguyễn at the harbour and talked about boats all day', 'en'), 'latin'); assert.equal(scriptOf('16:30 → 14:10', ''), null); for (const r of Object.values(LETTERS)) new RegExp(r, 'u');

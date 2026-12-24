@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import * as S from '../skills/second-nature/scripts/sign.mjs';
 import { findBrowser } from '../skills/second-nature/scripts/browser.mjs';
 import { camera } from '../skills/second-nature/scripts/eye/camera.mjs';
+import { facts } from '../skills/second-nature/scripts/scripts.mjs';
 import { decodePNG, encodePNG } from '../skills/second-nature/scripts/eye/raster.mjs';
 
 const at = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url)), near = (a, b, by) => assert.ok(Math.abs(a - b) <= by, `${a} is not within ${by} of ${b}`), IN = 25.4, FT = 0.3048, MPH = 0.44704;
@@ -120,8 +121,12 @@ try {
         const bars = (x, y, tall) => Array.from({ length: 8 }, (_, i) => `<path d="M${x + i * tall * 0.7} ${y}h${tall * 0.5}v${tall * 0.2}h${-tall * 0.3}v${tall * 0.8}h${-tall * 0.2}Z" fill="#0f2238"/>`).join(''), named = board(6000, 2000, sea, [], `<g data-stop="1"><title>TIDE FIRST</title>${bars(300, 500, 600)}</g>`), r = await read(named); assert.deepEqual(ids(r), []); near(r.facts.largest.cap, 600, 6); assert.equal(r.facts.words, 2);
         assert.deepEqual(ids(await read(board(6000, 2000, sea, [], `<g data-stop="1"><title>TIDE FIRST</title>${bars(300, 500, 90)}</g>`))), ['letters']); const plain = await read(board(6000, 2000, sea, [], bars(300, 500, 600))); assert.deepEqual(ids(plain), []); near(plain.facts.largest.cap, 600, 12);
       });
-      for (const [file, o] of [['banner', { size: '6x2m', distance: '40m' }], ['rollup', { size: '850x2000mm', distance: '8m', near: '2m', finish: 'rollup' }], ['board-multilingual', { size: '3.6x1.5m', distance: '15m', place: 'chennai', finish: 'frame' }]]) await ok(`clean: the template ${file}.html`, async () => { const spec = S.makeSpec(o), r = S.judge(await S.measure(at(`skills/second-nature/templates/sign/${file}.html`), spec, { cam, wait: 120, long: 1200 }), spec); assert.deepEqual(ids(r), [], r.findings.map((f) => f.said).join(' | ')); });
-      await ok('the other rule of the multilingual board holds too', async () => { const spec = S.makeSpec({ size: '3.6x1.5m', distance: '15m', place: 'bengaluru', finish: 'frame' }), r = S.judge(await S.measure(at('skills/second-nature/templates/sign/board-multilingual.html'), spec, { cam, wait: 120, long: 1200, set: ['rule=60-40'] }), spec); assert.deepEqual(ids(r), [], r.findings.map((f) => f.said).join(' | ')); });
+      const many = at('skills/second-nature/templates/sign/board-multilingual.html'), clean = (file, o, more = {}) => async () => { const spec = S.makeSpec(o), r = S.judge(await S.measure(at(`skills/second-nature/templates/sign/${file}.html`), spec, { cam, wait: 120, long: 1200, ...more }), spec); assert.deepEqual(ids(r), [], r.findings.map((f) => f.said).join(' | ')); };
+      await ok('clean: the template banner.html', clean('banner', { size: '6x2m', distance: '40m' })); await ok('clean: the template rollup.html', clean('rollup', { size: '850x2000mm', distance: '8m', near: '2m', finish: 'rollup' }));
+      // The board is lettered in Tamil, Hindi and Kannada. A borrowed face is thinner and of another height, and saying so is the checker's work, so it is judged only in a face it names
+      const lacking = (await facts(many, { cam })).items.filter((i) => i.face && !i.face.has.length); if (['win32', 'darwin'].includes(process.platform)) assert.equal(lacking.length, 0, 'this system has the faces');
+      if (lacking.length) console.log(`  --  no face here for "${lacking[0].text}": the board in several languages was not judged`);
+      else { await ok('clean: the template board-multilingual.html', clean('board-multilingual', { size: '3.6x1.5m', distance: '15m', place: 'chennai', finish: 'frame' })); await ok('the other rule of the multilingual board holds too', clean('board-multilingual', { size: '3.6x1.5m', distance: '15m', place: 'bengaluru', finish: 'frame' }, { set: ['rule=60-40'] })); }
     } finally { await cam.close(); }
   }
 

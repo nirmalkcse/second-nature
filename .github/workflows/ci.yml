@@ -6,12 +6,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # by hand, on a Mac: GitHub's hosted Macs are scarce, and a job that never gets one fails the whole run
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -22,15 +23,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        node: [20, 22, 24]
-        include: # one is enough: hosted macOS machines are scarce, and a job that never starts fails the run
-          - { os: macos-latest, node: 22 }
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
+        node: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[22]' || '[20, 22, 24]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+      - name: Faces for the other scripts # one Linux has them and two do not, because people have both
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends fonts-noto-core fonts-noto-cjk
       - name: Tests
         run: npm test
       - name: Generated files are up to date

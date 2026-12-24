@@ -64,9 +64,11 @@
     /* @own */
     .s-rows { margin: 0; padding: 0; list-style: none; }
     .s-rows li {
-      display: flex; align-items: center; justify-content: space-between; gap: var(--s-gap); padding-block: calc(var(--s-gap) * 0.25);
+      display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-gap); padding-block: calc(var(--s-gap) * 0.25);
       border-block-end: 1px solid var(--s-line);
     }
+    .s-rows li > :first-child { flex: 1 1 min-content; min-inline-size: 0; overflow-wrap: break-word; } /* the name wraps first; the button goes under it only when a word leaves no room */
+    .s-rows li > .s-button { margin-inline-start: auto; }
     .s-rows li[hidden], .s-rows-none[hidden] { display: none; }
     .s-undo {
       inset: auto 0 max(var(--s-gap), env(safe-area-inset-bottom)); box-sizing: border-box; inline-size: max-content;
