@@ -8,6 +8,11 @@
  *   legacy (2025-11-25 and earlier): initialize -> notifications/initialized -> requests; ping
  *   modern (2026-07-28): no handshake; server/discover; each request carries
  *     params._meta["io.modelcontextprotocol/protocolVersion"], and every result gets resultType: "complete".
+ *     Lists, discovery and resources say how long they may be kept (ttlMs, cacheScope); ping and logging/setLevel are gone;
+ *     a resource that is not there is -32602 (it was -32002).
+ *
+ * Every tool says what it is (annotations): all but one only read, and only those that take an address reach beyond this
+ * machine. A tool asked for JSON also returns it as structuredContent. A request that is cancelled stops its script.
  *
  * Tools: skill_instructions, library_index, library_read, library_search, and one tool per script
  * (see SCRIPT_TOOLS: adding a script means adding one row there). Prompts: the commands in tools/build-commands.cjs.
@@ -107,16 +112,17 @@ function readText(path) {
 
 // ------------------------------------------------------------------ running scripts
 
-function runScript(script, args, timeout = TIMEOUT_MS) {
+function runScript(script, args, timeout = TIMEOUT_MS, signal = undefined) {
   const file = join(SCRIPTS, script);
   if (!existsSync(file)) throw new ToolError(`Script ${script} is not installed with this copy of Second Nature.`);
   return new Promise((done) => {
     execFile(process.execPath, [file, ...args], {
-      cwd: process.cwd(), timeout, maxBuffer: 8 * 1024 * 1024, windowsHide: true, encoding: 'utf8',
+      cwd: process.cwd(), timeout, maxBuffer: 8 * 1024 * 1024, windowsHide: true, encoding: 'utf8', ...(signal && { signal }),
     }, (error, stdout, stderr) => {
       const code = error ? (typeof error.code === 'number' ? error.code : null) : 0;
-      const timedOut = Boolean(error && (error.killed || error.signal) && code === null);
-      done({ code, timedOut, stdout: stdout || '', stderr: stderr || '', message: error && code === null && !timedOut ? error.message : '' });
+      const cancelled = Boolean(signal?.aborted);
+      const timedOut = !cancelled && Boolean(error && (error.killed || error.signal) && code === null);
+      done({ code, timedOut, cancelled, stdout: stdout || '', stderr: stderr || '', message: error && code === null && !timedOut ? error.message : '' });
     });
   });
 }
@@ -379,7 +385,7 @@ export const SCRIPT_TOOLS = [
     args: (a) => [has(a, 'card') ? noFlag(a.card, 'card') : 'list', ...(has(a, 'card') && has(a, 'part') ? [`--${a.part}`] : []), ...(a.json ? ['--json'] : [])],
   },
   {
-    name: 'look', title: 'What is seen first, and what to repair', script: 'eye.mjs',
+    name: 'look', world: true, title: 'What is seen first, and what to repair', script: 'eye.mjs',
     description: 'Look at a finished design as if from across the room: what pulls the eye first, what is faint, crowded, flat or level, and the one repair to make now. Any medium: HTML, SVG or a picture in the project folder, or a page served from this machine. Make the repair, then look again with it in `done`. Runs scripts/eye.mjs.',
     inputSchema: S.obj({
       design: S.str('A file relative to the project folder, or an http://localhost address.'), kind: S.str('What it is (default page).', { enum: ['page', 'app', 'tool', 'poster', 'banner', 'social', 'slide', 'document', 'pack', 'game', 'mark', 'still'] }),
@@ -397,7 +403,7 @@ export const SCRIPT_TOOLS = [
     okCodes: { 1: 'No repair matches these words.' },
   },
   {
-    name: 'next', title: 'The one thing to do now', script: 'next.mjs',
+    name: 'next', writes: true, title: 'The one thing to do now', script: 'next.mjs',
     description: 'Run after every change to a page, an app screen or a poster in the project folder. It uses the page (every control, state and width, the keyboard, a dead server), measures it, looks at it from a distance, and says the one thing to do now, whether the last change made it better or worse, and which version was the best. Writes its pictures and versions to .second-nature/next. Runs scripts/next.mjs.',
     inputSchema: S.obj({ page: S.str('An HTML file or picture relative to the project folder.'), kind: S.str('What it is.', { enum: ['page', 'app', 'tool', 'poster', 'banner', 'social', 'slide', 'document', 'card', 'pack', 'mark'] }), all: S.bool('Everything found, not only the next thing.'), quick: S.bool('A shorter trial.'), json: S.bool('Return data instead of text.') }, ['page']),
     args: (a) => [confine(process.cwd(), need(a, 'page'), 'page'), ...(has(a, 'kind') ? ['--kind', a.kind] : []), ...(a.all ? ['--all'] : []), ...(a.quick ? ['--quick'] : []), ...(a.json ? ['--json'] : [])],
@@ -494,7 +500,7 @@ export const SCRIPT_TOOLS = [
     okCodes: { 1: 'Nothing fits, or something to fix; it is listed.' },
   },
   {
-    name: 'writing_system', title: 'What a script needs', script: 'scripts.mjs',
+    name: 'writing_system', world: true, title: 'What a script needs', script: 'scripts.mjs',
     description: 'Tamil, Hindi, Bengali, Arabic, Urdu, Hebrew, Thai, Chinese, Japanese, Korean, Amharic, Greek, Cyrillic or Vietnamese: direction, line height, size beside Latin, bold, emphasis, line breaks, digits, faces and the usual mistakes. Or check a page in the project folder. Runs scripts/scripts.mjs.',
     inputSchema: S.obj({ language: S.str('A language or script.'), page: S.str('A page to check: an HTML file relative to the project folder, or an http://localhost address.'), json: S.bool('Return data instead of text.') }),
     args: (a) => [...(has(a, 'page') ? ['check', ...localPages([a.page])] : [noFlag(need(a, 'language'), 'language')]), ...(a.json ? ['--json'] : [])],
@@ -502,7 +508,7 @@ export const SCRIPT_TOOLS = [
     okCodes: { 1: 'Something to fix; it is listed.' },
   },
   {
-    name: 'gate', title: 'May this be shown?', script: 'gate.mjs',
+    name: 'gate', world: true, title: 'May this be shown?', script: 'gate.mjs',
     description: 'Open pages in a browser on this machine and stop the ones that should not be shown: measured faults first (contrast, names, targets, overflow and more), then sameness with the typical page. Files in the project folder, or a page served from this machine. Runs scripts/gate.mjs.',
     inputSchema: S.obj({
       pages: S.arr('HTML files relative to the project folder, or http://localhost addresses.', { type: 'string' }, { minItems: 1, maxItems: 6 }),
@@ -550,7 +556,7 @@ export const SCRIPT_TOOLS = [
     okCodes: { 1: 'Nothing fits.' },
   },
   {
-    name: 'film', title: 'Does it move well?', script: 'film.mjs',
+    name: 'film', world: true, title: 'Does it move well?', script: 'film.mjs',
     description: 'Film a page in a browser on this machine: late frames while scrolling and under the pointer, script time, movement that never rests, what remains for people who asked for less motion, and usual habits. A file in the project folder, or a page served from this machine. Runs scripts/film.mjs.',
     inputSchema: S.obj({ page: S.str('An HTML file relative to the project folder, or an http://localhost address.'), press: S.str('A selector to press and film.'), phone: S.bool('At phone size, with touch.'), json: S.bool('Return data instead of text.') }, ['page']),
     args: (a) => [...localPages([need(a, 'page')]), ...(has(a, 'press') ? ['--press', noFlag(a.press, 'press')] : []), ...(a.phone ? ['--phone'] : []), ...(a.json ? ['--json'] : [])],
@@ -565,7 +571,7 @@ export const SCRIPT_TOOLS = [
     okCodes: { 1: 'It must be fixed first; the reasons are listed.' },
   },
   {
-    name: 'distinct', title: 'How typical is this page?', script: 'distinct.mjs',
+    name: 'distinct', world: true, title: 'How typical is this page?', script: 'distinct.mjs',
     description: 'Score a drawn page from 0 (its own) to 100 (typical) and name the choices that make it so. It measures sameness, not quality. Runs scripts/distinct.mjs.',
     inputSchema: S.obj({ page: S.str('An HTML file relative to the project folder, or an http://localhost address.'), json: S.bool('Return data instead of text.') }, ['page']),
     args: (a) => [...localPages([need(a, 'page')]), ...(a.json ? ['--json'] : [])],
@@ -671,7 +677,18 @@ const LIBRARY_TOOLS = [
 
 const TOOLS = [...LIBRARY_TOOLS, ...SCRIPT_TOOLS];
 
-async function callTool(name, args = {}) {
+/** What a client may assume about a tool without reading its description. Nothing here deletes or overwrites. */
+const annotationsOf = (t) => (t.writes
+  ? { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: Boolean(t.world) }
+  : { readOnlyHint: true, openWorldHint: Boolean(t.world) });
+
+/** Output that was asked for as JSON is also handed over as data. */
+function structured(args, stdout) {
+  if (!args.json) return {};
+  try { const data = JSON.parse(stdout); return data && typeof data === 'object' && !Array.isArray(data) ? { structuredContent: data } : {}; } catch { return {}; }
+}
+
+async function callTool(name, args = {}, { signal } = {}) {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) throw invalid(`Unknown tool: ${name}`);
   if (args === null || typeof args !== 'object' || Array.isArray(args)) throw invalid('Tool arguments must be an object.');
@@ -679,12 +696,13 @@ async function callTool(name, args = {}) {
     if (tool.run) return { content: [{ type: 'text', text: tool.run(args) }], isError: false };
     const argv = tool.args(args);
     const limit = Math.max(TIMEOUT_MS, tool.slow?.(args) ?? 0); // filming takes as long as it takes to watch
-    const r = await runScript(tool.script, argv, limit);
+    const r = await runScript(tool.script, argv, limit, signal);
+    if (r.cancelled) return { content: [{ type: 'text', text: `${tool.script} was stopped.` }], isError: true };
     if (r.timedOut) return { content: [{ type: 'text', text: `${tool.script} did not finish within ${limit / 1000} s.` }], isError: true };
     const out = [r.stdout.trimEnd(), r.stderr.trim() && `stderr:\n${r.stderr.trim()}`].filter(Boolean).join('\n\n');
-    if (r.code === 0) return { content: [{ type: 'text', text: out || '(no output)' }], isError: false };
+    if (r.code === 0) return { content: [{ type: 'text', text: out || '(no output)' }], ...structured(args, r.stdout), isError: false };
     const verdict = tool.okCodes?.[r.code];
-    if (verdict) return { content: [{ type: 'text', text: `${out}\n\nExit status ${r.code}: ${verdict}` }], isError: false };
+    if (verdict) return { content: [{ type: 'text', text: `${out}\n\nExit status ${r.code}: ${verdict}` }], ...structured(args, r.stdout), isError: false };
     return { content: [{ type: 'text', text: `${tool.script} failed (exit status ${r.code ?? 'unknown'}). ${r.message}\n${out}`.trim() }], isError: true };
   } catch (error) {
     if (error instanceof RpcError) throw error;
@@ -740,7 +758,7 @@ function listResources() {
   ];
 }
 
-function readResource(uri) {
+function readResource(uri, modern = false) {
   if (typeof uri !== 'string') throw invalid('"uri" must be a string.');
   let file;
   try {
@@ -751,7 +769,7 @@ function readResource(uri) {
     return { contents: [{ uri, mimeType: 'text/markdown', text: readText(file) }] };
   } catch (error) {
     if (error instanceof RpcError) throw error;
-    throw new RpcError(-32002, `Resource not found: ${uri}`, { uri, reason: error.message });
+    throw new RpcError(modern ? -32602 : -32002, `Resource not found: ${uri}`, { uri, reason: error.message }); // the code changed with 2026-07-28
   }
 }
 
@@ -759,7 +777,11 @@ function readResource(uri) {
 
 const CAPABILITIES = { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { subscribe: false, listChanged: false } };
 
-async function dispatch(method, params) {
+/** How long a client may keep what does not change while this copy is installed, and that it is the same for everybody. */
+const KEEP = { ttlMs: 3_600_000, cacheScope: 'public' };
+
+async function dispatch(method, params, { modern = false, signal } = {}) {
+  const keep = (result) => (modern ? { ...result, ...KEEP } : result);
   switch (method) {
     case 'initialize': {
       const requested = params?.protocolVersion;
@@ -767,22 +789,23 @@ async function dispatch(method, params) {
       return { protocolVersion, capabilities: CAPABILITIES, serverInfo: SERVER_INFO, instructions: INSTRUCTIONS };
     }
     case 'server/discover':
-      return { supportedVersions: SUPPORTED, capabilities: CAPABILITIES, _meta: { 'io.modelcontextprotocol/serverInfo': SERVER_INFO }, instructions: INSTRUCTIONS };
-    case 'ping': return {};
-    case 'tools/list': return { tools: TOOLS.map(({ name, title, description, inputSchema }) => ({ name, title, description, inputSchema })) };
+      return keep({ supportedVersions: SUPPORTED, capabilities: CAPABILITIES, _meta: { 'io.modelcontextprotocol/serverInfo': SERVER_INFO }, instructions: INSTRUCTIONS });
+    case 'ping': case 'logging/setLevel': // both left the protocol with 2026-07-28
+      if (modern) throw new RpcError(-32601, `Method not found: ${method}`);
+      return {};
+    case 'tools/list': return keep({ tools: TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema, annotations: annotationsOf(t) })) });
     case 'tools/call': {
       if (!params || typeof params.name !== 'string') throw invalid('tools/call needs params.name.');
-      return callTool(params.name, params.arguments ?? {});
+      return callTool(params.name, params.arguments ?? {}, { signal });
     }
-    case 'prompts/list': return { prompts: listPrompts() };
+    case 'prompts/list': return keep({ prompts: listPrompts() });
     case 'prompts/get': {
       if (!params || typeof params.name !== 'string') throw invalid('prompts/get needs params.name.');
       return getPrompt(params.name, params.arguments);
     }
-    case 'resources/list': return { resources: listResources() };
-    case 'resources/templates/list': return { resourceTemplates: [] };
-    case 'resources/read': return readResource(params?.uri);
-    case 'logging/setLevel': return {};
+    case 'resources/list': return keep({ resources: listResources() });
+    case 'resources/templates/list': return keep({ resourceTemplates: [] });
+    case 'resources/read': return keep(readResource(params?.uri, modern));
     case 'completion/complete': return { completion: { values: [], hasMore: false } };
     default: throw new RpcError(-32601, `Method not found: ${method}`);
   }
@@ -790,20 +813,28 @@ async function dispatch(method, params) {
 
 function send(message) { process.stdout.write(`${JSON.stringify(message)}\n`); }
 
+/** Requests at work, by id, so that one can be stopped. */
+const RUNNING = new Map();
+
 async function handle(msg) {
   if (msg === null || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0') {
     send({ jsonrpc: '2.0', id: msg?.id ?? null, error: { code: -32600, message: 'Invalid request.' } });
     return;
   }
   const isRequest = Object.prototype.hasOwnProperty.call(msg, 'id') && msg.method !== undefined;
-  if (!isRequest) return; // notifications (initialized, cancelled, ...) and stray responses need no reply
+  if (!isRequest) { // notifications need no reply; a cancelled request stops its script and is not answered
+    if (msg.method === 'notifications/cancelled') RUNNING.get(msg.params?.requestId)?.abort();
+    return;
+  }
   const { id, method, params } = msg;
   const version = params?._meta?.[META_VERSION];
   const modern = version !== undefined;
   try {
     if (modern && !SUPPORTED.includes(version)) throw new RpcError(-32022, `Unsupported protocol version: ${version}`, { supported: SUPPORTED, requested: version });
     if (typeof method !== 'string') throw new RpcError(-32600, 'Invalid request: method must be a string.');
-    const result = await dispatch(method, params);
+    const stop = new AbortController(); RUNNING.set(id, stop);
+    const result = await dispatch(method, params, { modern, signal: stop.signal });
+    if (stop.signal.aborted) return;
     send({ jsonrpc: '2.0', id, result: modern ? { resultType: 'complete', ...result } : result });
   } catch (error) {
     if (error instanceof RpcError) send({ jsonrpc: '2.0', id, error: { code: error.code, message: error.message, ...(error.data !== undefined && { data: error.data }) } });
@@ -811,7 +842,7 @@ async function handle(msg) {
       log('internal error:', error.stack || error.message);
       send({ jsonrpc: '2.0', id, error: { code: -32603, message: 'Internal error.' } });
     }
-  }
+  } finally { RUNNING.delete(id); }
 }
 
 // ------------------------------------------------------------------ stdio

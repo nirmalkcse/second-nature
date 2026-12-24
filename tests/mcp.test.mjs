@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { TOOLS } from '../mcp/server.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SERVER = fileURLToPath(new URL('../mcp/server.mjs', import.meta.url));
@@ -14,6 +15,7 @@ const test = async (name, fn) => { await fn(); passed++; console.log(`  ok  ${na
 function client() {
   const child = spawn(process.execPath, [SERVER], { cwd: ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
   const waiting = new Map();
+  const timers = new Map();
   const unsolicited = [];
   let buffer = '';
   let nextId = 1;
@@ -30,13 +32,14 @@ function client() {
   });
   const raw = (text, id) => new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`no reply to ${text.slice(0, 80)}`)), /"name":"(film|next|try)"/.test(text) ? 90_000 : 20_000); // a film is watched in real time
+    timers.set(id, timer);
     waiting.set(id, (m) => { clearTimeout(timer); resolve(m); });
     child.stdin.write(`${text}\n`);
   });
   const request = (method, params, id = nextId++) => raw(JSON.stringify({ jsonrpc: '2.0', id, method, ...(params !== undefined && { params }) }), id);
   const notify = (method, params) => child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method, ...(params && { params }) })}\n`);
   const close = () => new Promise((resolve) => { child.on('exit', (code) => resolve(code)); child.stdin.end(); });
-  return { request, notify, raw, close, unsolicited };
+  return { request, notify, raw, close, unsolicited, get last() { return nextId - 1; }, forget(id) { clearTimeout(timers.get(id)); waiting.delete(id); } };
 }
 
 const text = (reply) => reply.result.content.map((c) => c.text).join('\n');
@@ -219,6 +222,39 @@ await test('prompts: the seven commands, with the argument substituted and no pl
   }
   const bad = await c.request('prompts/get', { name: 'nope' });
   assert.equal(bad.error.code, -32602);
+});
+
+await test('the protocol of 2026-07-28: what may be kept and for how long, what is gone, and the new code for a resource that is not there', async () => {
+  for (const [method, params] of [['server/discover', {}], ['tools/list', {}], ['prompts/list', {}], ['resources/list', {}], ['resources/templates/list', {}], ['resources/read', { uri: 'sn://skill/SKILL.md' }]]) {
+    const now = await c.request(method, { ...params, _meta: MODERN }), then = await c.request(method === 'server/discover' ? 'tools/list' : method, params);
+    assert.ok(Number.isInteger(now.result.ttlMs) && now.result.ttlMs > 0, `${method} says how long it may be kept`); assert.ok(['public', 'private'].includes(now.result.cacheScope), method);
+    assert.equal(then.result.ttlMs, undefined, `${method}: an older client is not sent fields it does not know`);
+  }
+  for (const gone of ['ping', 'logging/setLevel']) { assert.equal((await c.request(gone, { _meta: MODERN })).error.code, -32601, gone); assert.deepEqual((await c.request(gone, {})).result, {}, `${gone} still answers an older client`); }
+  assert.equal((await c.request('resources/read', { uri: 'sn://references/no-such.md', _meta: MODERN })).error.code, -32602);
+  assert.equal((await c.request('resources/read', { uri: 'sn://references/no-such.md' })).error.code, -32002);
+});
+
+await test('every tool says whether it only reads and whether it reaches beyond this machine', async () => {
+  const { tools } = (await c.request('tools/list')).result, by = Object.fromEntries(tools.map((t) => [t.name, t.annotations]));
+  for (const t of tools) { assert.equal(typeof t.annotations?.readOnlyHint, 'boolean', t.name); assert.equal(typeof t.annotations.openWorldHint, 'boolean', t.name); }
+  assert.deepEqual(tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name), ['next'], 'one tool keeps versions; the rest only read');
+  assert.deepEqual(by.next, { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false });
+  assert.deepEqual(tools.filter((t) => t.annotations.openWorldHint).map((t) => t.name).sort(), ['distinct', 'film', 'gate', 'look', 'writing_system'], 'those that take an address');
+  // the claim is held against the tools themselves: none hands a script a flag that writes
+  for (const t of TOOLS) if (!t.writes && t.args) assert.doesNotMatch(t.args.toString(), /--(out|to|save|write|apply|yes|sheet|shots|mend|back)\b/, t.name);
+});
+
+await test('what was asked for as JSON also comes as data', async () => {
+  const flow = { action: 'check', input: 'skills/second-nature/assets/flows/save.json' }, j = await call(c, 'states', { ...flow, json: true }), plain = await call(c, 'states', flow);
+  assert.equal(typeof j.result.structuredContent, 'object'); assert.deepEqual(j.result.structuredContent, JSON.parse(j.result.content[0].text)); assert.equal(plain.result.structuredContent, undefined);
+});
+
+await test('a request that is cancelled stops its script and is not answered', async () => {
+  const d = client(), began = Date.now(), slow = d.request('tools/call', { name: 'try', arguments: { page: 'demo/kit.html' } }); let answered = false; slow.then(() => { answered = true; });
+  await new Promise((r) => { setTimeout(r, 400); }); d.notify('notifications/cancelled', { requestId: d.last, reason: 'the person went on' });
+  const asked = d.last, after = await d.request('tools/list'); assert.ok(after.result.tools.length > 10, 'the server goes on answering');
+  assert.equal(await d.close(), 0); d.forget(asked); assert.equal(answered, false); assert.ok(!d.unsolicited.some((m) => m.id === asked), 'no answer came for it'); assert.ok(Date.now() - began < 8000, `it stopped in ${Date.now() - began} ms`);
 });
 
 await test('resources: SKILL.md and the references, readable by uri', async () => {
