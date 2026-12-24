@@ -18,7 +18,7 @@
  * A chain:  "look": { "hides": "how it looks", "makes": ["contracts/tokens.json"], "needs": ["contracts/frame.json"], "owns": ["contracts/tokens.json"],
  *             "size": 2, "ends": [{ "run": "sn gate look.html", "proves": "…" }, { "act": "Walk it by keyboard", "proves": "…" }], "fails": "what to do then" }
  *   hides   the one decision nobody outside has to know. A chain that only names a step ("do the CSS") hides nothing
- *   needs   a file somebody makes, or one that is there already; "contracts/data.json#visit" needs that part only
+ *   needs   a file somebody makes, or one that is there already; "contracts/data.json#things.visit" needs that part only
  *   owns    files and folders ("src/look/") that only this chain writes        size   in any unit, the same for all
  *   reads   true for a chain that writes nothing but its verdict, such as a review
  *
@@ -31,8 +31,8 @@
  */
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' });
@@ -62,27 +62,33 @@ export const RULES = {
 
 /* ── Files ─────────────────────────────────────────────────────────────── */
 
-const tidy = (p) => String(p).replace(/\\/g, '/').replace(/^\.\//, ''), wide = (p) => (tidy(p).endsWith('/') ? `${tidy(p)}**` : tidy(p));
+const tidy = (p) => String(p).replace(/\\/g, '/').replace(/\/{2,}/g, '/').replace(/(^|\/)(?:\.\/)+/g, '$1').replace(/^\.$/, ''), wide = (p) => { const t = tidy(p); return t === '' ? '**' : t.endsWith('/') ? `${t}**` : t; };
+const plainPath = (p) => !/[*?]/.test(p) && !tidy(p).endsWith('/') && tidy(p) !== '';
 const safe = (p) => typeof p === 'string' && p.trim() && !/^([a-z]:|\/|~)/i.test(p) && !tidy(p).split('/').includes('..');
 const wild = (seg) => new RegExp(`^${seg.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`);
 /** Could two patterns name the same file? "src/a/" is everything in it; * stays within a folder, ** does not. */
 export function overlap(a, b) {
   const seg = (x, y) => { if (!/[*?]/.test(x)) return wild(y).test(x); if (!/[*?]/.test(y)) return wild(x).test(y); const h = (s) => s.split(/[*?]/)[0], t = (s) => s.split(/[*?]/).at(-1); return (h(x).startsWith(h(y)) || h(y).startsWith(h(x))) && (t(x).endsWith(t(y)) || t(y).endsWith(t(x))); };
   const go = (x, y) => { if (!x.length && !y.length) return true; if (x[0] === '**') return go(x.slice(1), y) || (y.length > 0 && go(x, y.slice(1))); if (y[0] === '**') return go(y, x); return x.length > 0 && y.length > 0 && seg(x[0], y[0]) && go(x.slice(1), y.slice(1)); };
-  return go(wide(a).split('/'), wide(b).split('/'));
+  const both = (p) => (plainPath(p) ? [wide(p), `${wide(p)}/**`] : [wide(p)]); // "src/look" may be a file or a folder
+  return both(a).some((x) => both(b).some((y) => go(x.split('/'), y.split('/'))));
 }
-const covers = (owns, file) => list(owns).some((p) => overlap(p, file));
+/** Is all of `made` inside what is owned? A folder is only covered by itself or by what holds it. */
+const covers = (owns, made) => list(owns).some((p) => { const own = wide(p), m = wide(made); if (own === m || own === '**') return true; const top = own.endsWith('/**') ? own.slice(0, -2) : plainPath(p) ? `${own}/` : null; if (top && !/[*?]/.test(top)) return m.startsWith(top) || m === top.slice(0, -1); return !/[*?]/.test(m) && overlap(p, m); });
 const SKIP = new Set(['node_modules', '.git']);
+const kindOf = (path) => { try { const s = lstatSync(path); return s.isSymbolicLink() ? 'link' : s.isDirectory() ? 'folder' : s.isFile() ? 'file' : null; } catch { return null; } };
+/** The files a path or pattern stands for. A link inside a folder is not followed: it may lead out, or round in a circle. */
 function files(pattern, dir) {
-  const p = wide(pattern), fixed = p.split('/'); const cut = fixed.findIndex((s) => /[*?]/.test(s)); if (cut < 0) return existsSync(join(dir, p)) && statSync(join(dir, p)).isFile() ? [p] : [];
-  const out = [], walk = (at) => { const full = join(dir, at); if (!existsSync(full) || !statSync(full).isDirectory()) return; for (const n of readdirSync(full).sort()) { if (SKIP.has(n)) continue; const f = at ? `${at}/${n}` : n; if (statSync(join(dir, f)).isDirectory()) walk(f); else if (overlap(p, f)) out.push(f); } };
+  let p = wide(pattern); if (plainPath(pattern)) { let k = kindOf(join(dir, p)); if (k === 'link') { try { k = statSync(join(dir, p)).isFile() ? 'file' : null; } catch { k = null; } } if (k !== 'folder') return k === 'file' ? [p] : []; p += '/**'; }
+  const fixed = p.split('/'), cut = fixed.findIndex((s) => /[*?]/.test(s)), out = [];
+  const walk = (at) => { if (at && kindOf(join(dir, at)) !== 'folder') return; for (const n of readdirSync(join(dir, at)).sort()) { if (SKIP.has(n)) continue; const f = at ? `${at}/${n}` : n, k = kindOf(join(dir, f)); if (k === 'folder') walk(f); else if (k === 'file' && overlap(p, f)) out.push(f); } };
   walk(fixed.slice(0, cut).join('/')); return out;
 }
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 /** What a need amounts to: a short sum of its content, or null when it is not there. */
 export function hash(need, dir = '.') {
   const [path, part] = String(need).split('#'), found = files(path, dir); if (!found.length) return null; const h = createHash('sha256');
-  for (const f of found) { let text = readFileSync(join(dir, f)); if (/\.json$/i.test(f)) { try { let v = JSON.parse(text); if (part) { v = part.split(/[./]/).filter(Boolean).reduce((o, k) => o?.[k], v); if (v === undefined) return null; } text = JSON.stringify(sorted(v)); } catch { text = String(text); } } else if (!text.includes(0)) text = String(text).replace(/\r\n/g, '\n'); h.update(found.length > 1 ? `${f}\n` : '').update(text); }
+  for (const f of found) { let text = readFileSync(join(dir, f)); if (/\.json$/i.test(f)) { try { let v = JSON.parse(text); if (part) { v = part.split(/[./]/).filter(Boolean).reduce((o, k) => o?.[k], v); if (v === undefined) return null; } text = JSON.stringify(sorted(v)); } catch { text = String(text); } } else if (!text.includes(0)) text = String(text).replace(/\r\n/g, '\n'); h.update(found.length > 1 || f !== tidy(path) ? `${f}\n` : '').update(text); }
   return h.digest('hex').slice(0, 12);
 }
 
@@ -99,7 +105,8 @@ function rings(links) { // groups of chains that wait for each other
 }
 
 /** The plan as time: waves, all of the work, the longest chain of it, and what N writers would gain. */
-export function shape(plan, { writers = plan.writers || WRITERS } = {}) {
+export function shape(plan, { writers = plan.writers } = {}) {
+  if (!(Number.isInteger(writers) && writers > 0)) writers = WRITERS;
   const links = before(plan), all = new Map(chainsOf(plan)), size = (id) => (all.get(id).size > 0 ? all.get(id).size : 1), wave = new Map(), long = new Map(), via = new Map();
   if (rings(links).length) return null;
   const depth = (id) => { if (!wave.has(id)) { let w = 0, l = 0, v = null; for (const b of links.get(id)) { depth(b); w = Math.max(w, wave.get(b) + 1); if (long.get(b) > l) { l = long.get(b); v = b; } } wave.set(id, w); long.set(id, l + size(id)); via.set(id, v); } return wave.get(id); };
@@ -111,18 +118,23 @@ export function shape(plan, { writers = plan.writers || WRITERS } = {}) {
   return { waves, total, longest: long.get(last), path, writers, time: days, gain: round(gain), best: round(total / long.get(last)), most, one: gain <= GAIN || most < 2 };
 }
 
+/** A command as it is, with nothing a terminal would swallow. */
+const plainly = (t) => String(t).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+
 /** What is wrong with a plan. known: names of `sn` commands that exist. */
 export function check(plan, { dir = '.', known = null } = {}) {
   const found = [], add = (rule, at, say) => found.push({ rule, level: RULES[rule].level, at, say, why: RULES[rule].why }), all = chainsOf(plan);
-  if (!all.length) { add('shape', 'plan', 'It needs "chains": an object with one entry for each chain.'); return { findings: found, shape: null }; }
+  if (!all.length || all.some(([, c]) => !c || typeof c !== 'object' || Array.isArray(c))) { for (const [id, c] of all) if (!c || typeof c !== 'object' || Array.isArray(c)) add('shape', id, 'It is not an object.'); if (all.length) return { findings: found, shape: null }; add('shape', 'plan', 'It needs "chains": an object with one entry for each chain.'); return { findings: found, shape: null }; }
+  if (plan.writers !== undefined && !(Number.isInteger(plan.writers) && plan.writers > 0)) add('shape', 'plan', '"writers" must be a whole number above 0.');
   const WORDS = new Set(['hides', 'makes', 'needs', 'owns', 'size', 'ends', 'fails', 'reads', 'notes']);
   for (const [id, c] of all) {
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) add('shape', id, 'The name must be lower-case words joined by hyphens.'); if (!c || typeof c !== 'object') { add('shape', id, 'It is not an object.'); return { findings: found, shape: null }; }
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) add('shape', id, 'The name must be lower-case words joined by hyphens.');
     for (const k of Object.keys(c)) if (!WORDS.has(k)) add('shape', id, `"${k}" is not a word a chain knows.`); for (const k of ['makes', 'needs', 'owns']) for (const p of list(c[k])) if (!safe(pathOf(p))) add('shape', id, `"${p}" in "${k}" must be a path inside the project.`);
-    if (c.size !== undefined && !(c.size > 0)) add('shape', id, '"size" must be a number above 0.'); if (!list(c.makes).length) add('shape', id, 'It makes nothing. Name the file that shows it is done.');
+    if (c.size !== undefined && !(typeof c.size === 'number' && c.size > 0)) add('shape', id, '"size" must be a number above 0.'); if (!list(c.makes).length) add('shape', id, 'It makes nothing. Name the file that shows it is done.');
     for (const m of list(c.makes)) if (!covers(c.owns, m)) add('outside', id, `It makes ${m}, which is not under "owns".`);
-    const ends = list(c.ends), runs = ends.filter((e) => e?.run); if (!ends.length) add('no-end', id, 'Nothing says how it is checked ("ends").'); else if (!runs.length && !c.reads) add('by-hand', id, 'Every check of it is done by hand.');
-    for (const e of ends) { if (!e?.run && !e?.act) add('shape', id, 'A check needs "run" (a command) or "act" (something done by hand).'); if (!e?.proves) add('shape', id, `Say what "${e?.run || e?.act}" proves.`); const name = /^sn\s+([a-z-]+)/.exec(e?.run || '')?.[1]; if (name && known && !known.has(name)) add('command', id, `sn ${name} is not a command.`); }
+    const ends = list(c.ends), runs = ends.filter((e) => typeof e?.run === 'string' && e.run.trim()); if (!ends.length) add('no-end', id, 'Nothing says how it is checked ("ends").'); else if (!runs.length && !c.reads) add('by-hand', id, 'Every check of it is done by hand.');
+    for (const n of list(c.needs)) { if (list(c.makes).some((m) => overlap(m, pathOf(n))) && !all.some(([o, x]) => o !== id && list(x.makes).some((m) => overlap(m, pathOf(n))))) add('cycle', id, `It needs ${n}, which it makes itself.`); else if (String(n).includes('#') && files(pathOf(n), dir).length && hash(n, dir) === null) add('unmade', id, `${pathOf(n)} is there and has no part "${String(n).split('#')[1]}".`); }
+    for (const e of ends) { if (typeof e?.run !== 'string' && typeof e?.act !== 'string') { add('shape', id, 'A check needs "run" (a command) or "act" (something done by hand), in words.'); continue; } if (/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(e.run || '')) add('shape', id, `The command ${plainly(e.run)} holds characters that hide what it does.`); if (!e?.proves) add('shape', id, `Say what "${e?.run || e?.act}" proves.`); const name = /^sn\s+([a-z-]+)/.exec(e?.run || '')?.[1]; if (name && known && !known.has(name)) add('command', id, `sn ${name} is not a command.`); }
     if (!c.hides) add('hides', id, 'Say which decision it keeps to itself.'); if (!c.fails) add('fails', id, 'Say what to do when its check fails.');
   }
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const [[a, x], [b, y]] = [all[i], all[j]]; const both = list(x.owns).flatMap((p) => list(y.owns).filter((q) => overlap(p, q)).map((q) => (tidy(p) === tidy(q) ? tidy(p) : `${tidy(p)} and ${tidy(q)}`))); if (both.length) add('two-owners', `${a}, ${b}`, `Both own ${both[0]}.`); }
@@ -132,7 +144,7 @@ export function check(plan, { dir = '.', known = null } = {}) {
   for (const ring of rings(links)) add('cycle', ring.join(', '), `${and(ring)} wait for each other.`);
   const writers = all.filter(([, c]) => !c.reads), ends = writers.filter(([id]) => !writers.some(([o]) => links.get(o).has(id)));
   if (writers.length > 1 && !rings(links).length) { if (ends.length > 1) add('no-whole', and(ends.map(([id]) => id)), 'They all end on their own. Add one chain that needs them all and checks them together.'); }
-  if (writers.length > 1 && ends.length === 1) { const seen = new Set(writers.filter(([id]) => id !== ends[0][0]).flatMap(([, c]) => list(c.ends).map((e) => e.run || e.act))); if (list(ends[0][1].ends).length && list(ends[0][1].ends).every((e) => seen.has(e.run || e.act))) add('same', ends[0][0], 'Its checks are the same as those of the parts.'); }
+  if (writers.length > 1 && ends.length === 1) { const seen = new Set(writers.filter(([id]) => id !== ends[0][0]).flatMap(([, c]) => list(c.ends).map((e) => e?.run || e?.act))); if (list(ends[0][1].ends).length && list(ends[0][1].ends).every((e) => seen.has(e?.run || e?.act))) add('same', ends[0][0], 'Its checks are the same as those of the parts.'); }
   const s = found.some((f) => ['cycle', 'shape'].includes(f.rule)) ? null : shape(plan);
   if (s && s.writers > WRITERS) add('crowd', 'plan', `${s.writers} writers at once. ${WRITERS} is where we stop unless there is a reason.`);
   found.sort((a, b) => (a.level === b.level ? 0 : a.level === 'must' ? -1 : 1)); return { findings: found, shape: s };
@@ -140,14 +152,14 @@ export function check(plan, { dir = '.', known = null } = {}) {
 
 /** Where the work stands. done: what chains.done.json holds. */
 export function status(plan, done = {}, { dir = '.' } = {}) {
+  done = done && typeof done === 'object' ? done : {};
   const links = before(plan), out = new Map(), all = new Map(chainsOf(plan));
   if (rings(links).length) throw usage('The plan goes round in a circle. Run sn chains check first.');
   const tell = (id) => {
     if (out.has(id)) return out.get(id); const c = all.get(id), was = done[id], needs = list(c.needs).map((n) => ({ need: n, now: hash(n, dir), then: was?.needs?.[n] })), open = [...links.get(id)].filter((b) => tell(b).state !== 'done'); let r;
-    const changed = was ? needs.filter((n) => n.now !== n.then).map((n) => n.need) : [], touched = was ? list(c.makes).filter((m) => hash(m, dir) !== was.makes?.[m]) : [];
-    const missing = needs.filter((n) => n.now === null).map((n) => n.need);
-    if (was && !changed.length && !touched.length) r = { state: 'done', at: was.at }; else if (was && changed.length) r = { state: 'stale', why: `${and(changed)} changed since`, blocked: open }; else if (was) r = { state: 'stale', why: `${and(touched)} changed after its check`, blocked: open }; else r = open.length ? { state: 'waiting', blocked: open } : missing.length ? { state: 'waiting', blocked: [], why: `${and(missing)} is not there` } : { state: 'ready' };
-    if (r.state === 'stale' && !open.length) r.can = true; if (r.state === 'ready') r.can = true; out.set(id, { id, ...r }); return out.get(id);
+    const missing = needs.filter((n) => n.now === null).map((n) => n.need), changed = was ? needs.filter((n) => n.now === null || n.now !== n.then).map((n) => n.need) : [], touched = was ? list(c.makes).filter((m) => hash(m, dir) !== was.makes?.[m]) : [];
+    if (was && !changed.length && !touched.length) r = { state: 'done', at: was.at }; else if (was && changed.length) r = { state: 'stale', why: `${and(changed.map((n) => (missing.includes(n) ? `${n} is gone` : `${n} changed`)))} since`, blocked: open }; else if (was) r = { state: 'stale', why: `${and(touched)} changed after its check`, blocked: open }; else r = open.length ? { state: 'waiting', blocked: open } : missing.length ? { state: 'waiting', blocked: [], why: `${and(missing)} is not there` } : { state: 'ready' };
+    if (r.state === 'stale' && !open.length && !missing.length) r.can = true; if (r.state === 'ready') r.can = true; out.set(id, { id, ...r }); return out.get(id);
   };
   for (const id of all.keys()) tell(id); return [...out.values()].sort((a, b) => [...all.keys()].indexOf(a.id) - [...all.keys()].indexOf(b.id));
 }
@@ -175,14 +187,14 @@ const WRITES = [
 ];
 /** A data contract → the decisions nobody has written down yet. */
 export function decisions(contract) {
-  const things = contract && typeof contract.things === 'object' && contract.things ? Object.entries(contract.things) : []; if (!things.length) throw usage('A data contract needs "things": { "visit": { "fields": { … }, "old": "60 s", … } }.');
+  const things = contract && typeof contract.things === 'object' && contract.things ? Object.entries(contract.things).map(([id, t]) => [id, t && typeof t === 'object' ? t : {}]) : []; if (!things.length) throw usage('A data contract needs "things": { "visit": { "fields": { … }, "old": "60 s", … } }.');
   const open = []; for (const [id, t] of things) {
     const blank = (v) => v === undefined || v === null || !String(v).trim() || v === '…'; if (!t.fields || !Object.keys(t.fields).length) open.push({ thing: id, key: 'fields', ask: 'Which fields does it have, of what kind, in what unit?', why: 'Two agents agreed who edits which lines and still differed about a default value (CooperBench 2026).' });
     for (const [f, v] of Object.entries(t.fields || {})) if (/number|integer|decimal|amount|duration/i.test(String(v)) && !/\bin\b|count|%|per cent|\bof\b/i.test(String(v))) open.push({ thing: id, key: `fields.${f}`, ask: `"${v}" in what unit?`, why: 'A number without a unit is read two ways.' });
     for (const [k, ask, why] of [...DECIDE, ...(t.writes === false ? [] : WRITES)]) if (blank(t[k])) open.push({ thing: id, key: k, ask, why });
   } return { things: things.length, open };
 }
-export const foreign = (plan, id, changed) => { const c = plan.chains?.[id]; if (!c) throw usage(`There is no chain "${id}".`); return changed.map(tidy).filter((f) => !covers(c.owns, f) && !/(^|\/)chains\.done\.json$/.test(f)).map((f) => ({ file: f, owner: chainsOf(plan).find(([o, x]) => o !== id && covers(x.owns, f))?.[0] || null })); };
+export const foreign = (plan, id, changed, dir = '.') => { const c = plan.chains?.[id]; if (!c) throw usage(`There is no chain "${id}".`); return changed.map((f) => tidy(isAbsolute(f) ? relative(resolve(dir), f) : f)).filter((f) => !covers(c.owns, f) && !/(^|\/)chains\.done\.json$/.test(f)).map((f) => ({ file: f, owner: chainsOf(plan).find(([o, x]) => o !== id && covers(x.owns, f))?.[0] || null })); };
 
 /** A plan to start from: contracts first, one chain for each task, one for the whole, one that only looks. */
 export function starter(name, tasks) {
@@ -212,11 +224,11 @@ if (isMain()) {
   try {
     const json = flag('json'), help = flag('help'), force = flag('force'), yes = flag('yes'), tasks = take('tasks'), out = take('out'), saw = take('saw'), named = take('plan'), odd = argv.find((a) => a.startsWith('--')); if (odd) throw usage(`${odd} is not an option of this command.`);
     const [verb, ...rest] = argv, VERBS = ['new', 'check', 'next', 'brief', 'pass', 'mine', 'data']; let data, text, bad = false;
-    const planFile = named || (verb === 'check' && rest[0]) || 'chains.json', dir = dirname(resolve(planFile)), doneFile = join(dir, DONE), load = () => { if (!existsSync(planFile)) throw usage(`There is no ${planFile} here. Begin with: sn chains new "<name>" --tasks "…, …" --out chains.json`); return open(planFile); };
-    const done = () => (existsSync(doneFile) ? open(doneFile) : {}), one = () => { if (!rest[0]) throw usage(`Name the chain: sn chains ${verb} look`); return rest[0]; };
+    const planFile = named || (verb === 'check' && rest[0]) || 'chains.json', dir = dirname(resolve(planFile)), doneFile = join(dir, DONE), load = () => { if (named === undefined && verb === 'next' && rest[0]) throw usage(`next takes no name. For another plan: sn chains next --plan ${rest[0]}`); if (!existsSync(planFile)) throw usage(`There is no ${planFile} here. Begin with: sn chains new "<name>" --tasks "…, …" --out chains.json`); const plan = open(planFile); if (!plan || typeof plan !== 'object') throw usage(`${planFile} is not a plan.`); if (verb !== 'check') { const wrong = check(plan, { dir }).findings.find((f) => f.rule === 'shape'); if (wrong) throw usage(`${wrong.at}: ${wrong.say} See: sn chains check`); } return plan; };
+    const done = () => (existsSync(doneFile) ? open(doneFile) || {} : {}), one = () => { if (!rest[0]) throw usage(`Name the chain: sn chains ${verb} look`); return rest[0]; };
     if (!verb || help) { text = readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim(); if (!help) process.exitCode = 2; } else if (!VERBS.includes(verb)) throw usage(`"${verb}" is not one of: ${VERBS.join(', ')}.`); else if (verb === 'new') {
       if (!rest[0]) throw usage('Name the application: sn chains new "Field notes" --tasks "log a visit, plan a route"'); data = starter(rest.join(' '), (tasks || '').split(',').map((t) => t.trim()).filter(Boolean)); text = JSON.stringify(data, null, 2);
-      if (out) { if (existsSync(out) && !force) throw usage(`${out} is already there. Add --force to write over it.`); writeFileSync(out, `${text}\n`); const s = shape(data); data = { wrote: out }; text = `Wrote ${out}: ${plural(Object.keys(JSON.parse(readFileSync(out, 'utf8')).chains).length, 'chain')}. Write the goal and the word, set the sizes, take out what you do not need. Then: sn chains check${s.one ? '\nAs it stands, one worker is the better plan.' : ''}`; }
+      if (out) { if (existsSync(out) && !force) throw usage(`${out} is already there. Add --force to write over it.`); if (!existsSync(dirname(out))) throw usage(`There is no folder ${dirname(out)}.`); writeFileSync(out, `${text}\n`); const s = shape(data); data = { wrote: out }; text = `Wrote ${out}: ${plural(Object.keys(JSON.parse(readFileSync(out, 'utf8')).chains).length, 'chain')}. Write the goal and the word, set the sizes, take out what you do not need. Then: sn chains check${s.one ? '\nAs it stands, one worker is the better plan.' : ''}`; }
     } else if (verb === 'check') {
       const known = existsSync(REG) ? new Set((await import(REG.href)).COMMANDS.flatMap((c) => [c.name, ...(c.aliases || [])])) : null, r = data = check(load(), { dir, known }), must = r.findings.filter((f) => f.level === 'must'), should = r.findings.filter((f) => f.level !== 'must'), show = (l) => l.map((f) => `  ${f.at}: ${f.say}\n    ${f.why}`).join('\n'), s = r.shape; bad = must.length > 0;
       text = [must.length && `Must be fixed\n${show(must)}`, should.length && `Should be, or have a reason\n${show(should)}`, s && `The work\n${s.waves.map((w, i) => `  ${i + 1}. ${w.join(', ')}`).join('\n')}\n  In all ${round(s.total)}; the longest line is ${round(s.longest)}: ${s.path.join(' → ')}.\n  With ${plural(s.writers, 'writer')}: ${round(s.time)}, which is ${s.gain} times as fast. More hands never get past ${s.best}.`, s && (s.one ? `Use one worker, in this order. ${s.most < 2 ? 'Nothing here can be written side by side.' : `A gain of ${s.gain} does not pay for the talking:`} in one study parallel agents cost 2.6 to 3.8 times as much for 1 to 5 points on random tasks (Lyu et al. 2026). Contracts and checks are worth having all the same.` : `Splitting may pay in time. It costs more in all, and the figures leave out the talking. Freeze the contracts first, then at most ${plural(Math.min(s.writers, s.most), 'writer')} at once.`), !r.findings.length && 'The plan holds together. Next: sn chains next'].filter(Boolean).join('\n\n');
@@ -224,12 +236,13 @@ if (isMain()) {
       const plan = load(), r = data = status(plan, done(), { dir }), word = { done: 'done', stale: 'out of date', ready: 'can start', waiting: 'waits' }, w = Math.max(...r.map((c) => c.id.length)); const go = r.filter((c) => c.can && !plan.chains[c.id].reads), most = plan.writers || WRITERS;
       text = `${r.map((c) => `  ${c.id.padEnd(w)}  ${word[c.state].padEnd(11)}  ${[c.why, c.blocked?.length && `${c.state === 'stale' ? 'first' : 'for'} ${and(c.blocked)}`].filter(Boolean).join('; ')}`.trimEnd()).join('\n')}\n\n${r.every((c) => c.state === 'done') ? 'Everything is done and up to date.' : go.length ? `Now: ${and(go.slice(0, most).map((c) => `sn chains brief ${c.id}`))}${go.length > most ? `. ${plural(go.length - most, 'more')} could start; ${most} at once is enough` : ''}.` : `Now: ${and(r.filter((c) => c.can).map((c) => `sn chains brief ${c.id}`)) || 'nothing can start. Look at what is missing above'}.`}`;
     } else if (verb === 'brief') { text = brief(load(), one(), { dir, file: planFile }).trimEnd(); data = { brief: text }; } else if (verb === 'data') { const r = data = decisions(open(one())); bad = r.open.length > 0; text = r.open.length ? `${plural(r.open.length, 'decision')} open\n${r.open.map((o) => `  ${o.thing}.${o.key}: ${o.ask}\n    ${o.why}`).join('\n')}` : `Everything is decided for ${plural(r.things, 'thing')}.`; } else if (verb === 'mine') {
-      const plan = load(), id = one(); let changed = rest.slice(1); if (!changed.length) { try { changed = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '-z', '.'], { cwd: dir, encoding: 'utf8' }).split('\0').filter((l) => /^.. /.test(l)).map((l) => l.slice(3)); const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8' }).trim(); changed = changed.map((f) => relative(realpathSync(dir), join(realpathSync(top), f)).split(sep).join('/')); } catch { throw usage('This is not a git repository. Name the files.'); } }
-      const r = data = foreign(plan, id, changed); bad = r.length > 0; text = r.length ? `Not ${id}'s to write\n${r.map((f) => `  ${f.file}${f.owner ? `, which belongs to ${f.owner}` : ', which nobody owns: say who does'}`).join('\n')}` : `${plural(changed.length, 'file')} changed, all of them ${id}'s own.`;
+      const plan = load(), id = one(); let changed = rest.slice(1); if (!changed.length) { try { changed = execFileSync('git', ['status', '--porcelain', '--no-renames', '--untracked-files=all', '-z', '.'], { cwd: dir, encoding: 'utf8' }).split('\0').filter((l) => /^.. /.test(l)).map((l) => l.slice(3)); const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8' }).trim(); changed = changed.map((f) => relative(realpathSync(dir), join(realpathSync(top), f)).split(sep).join('/')); } catch { throw usage('This is not a git repository. Name the files.'); } }
+      const r = data = foreign(plan, id, changed, dir); bad = r.length > 0; text = r.length ? `Not ${id}'s to write\n${r.map((f) => `  ${f.file}${f.owner ? `, which belongs to ${f.owner}` : ', which nobody owns: say who does'}`).join('\n')}` : `${plural(changed.length, 'file')} changed, all of them ${id}'s own.`;
     } else {
       const plan = load(), id = one(), c = plan.chains?.[id]; if (!c) throw usage(`There is no chain "${id}". There are: ${Object.keys(plan.chains || {}).join(', ')}.`); const where = status(plan, done(), { dir }).find((x) => x.id === id), runs = list(c.ends).filter((e) => e.run), acts = list(c.ends).filter((e) => e.act);
       if (where.blocked?.length || where.state === 'waiting') throw usage(`${id} cannot be passed yet: ${where.blocked?.length ? `${and(where.blocked)} must be done first` : where.why}.`); const gone = list(c.makes).filter((m) => hash(m, dir) === null); if (gone.length) throw usage(`${id} was to make ${and(gone)}. It is not there.`);
-      if (!yes) { data = { would: runs.map((e) => e.run), hand: acts.map((e) => e.act) }; text = `Would run in ${dir}:\n${runs.map((e) => `  ${e.run}`).join('\n') || '  nothing'}${acts.length ? `\nTo be done by hand, then told with --saw:\n${acts.map((e) => `  ${e.act}`).join('\n')}` : ''}\n\nRead them, then add --yes.`; } else {
+      if (!runs.length && !acts.length) throw usage(`${id} names no check ("ends"), so it can never be done.`); const lost = list(c.needs).filter((n) => hash(n, dir) === null); if (lost.length) throw usage(`${id} was built on ${and(lost)}, which is not there.`);
+      if (!yes) { data = { would: runs.map((e) => e.run), hand: acts.map((e) => e.act) }; text = `Would run in ${dir}:\n${runs.map((e) => `  ${plainly(e.run)}`).join('\n') || '  nothing'}${acts.length ? `\nTo be done by hand, then told with --saw:\n${acts.map((e) => `  ${e.act}`).join('\n')}` : ''}\n\nRead them, then add --yes.`; } else {
         if (acts.length && !saw) throw usage(`Part of this is done by hand: ${and(acts.map((e) => e.act))}. Do it, then say what you saw: --saw "…"`); const ran = [];
         for (const e of runs) { const line = existsSync(BIN) ? e.run.replace(/^sn(?=\s)/, `"${process.execPath}" "${BIN}"`) : e.run, r = spawnSync(line, { cwd: dir, shell: true, encoding: 'utf8', timeout: 600_000, maxBuffer: 64 << 20 }); ran.push({ run: e.run, ok: r.status === 0, said: `${r.stdout || ''}${r.stderr || ''}`.trim() }); if (r.status !== 0) break; }
         const failed = ran.find((r) => !r.ok); if (failed) { bad = true; data = { passed: false, ran }; text = `${id} is not done: ${failed.run}\n${failed.said.split('\n').slice(0, 30).map((l) => `  ${l}`).join('\n')}\n\n${c.fails || ''}`.trimEnd(); } else {

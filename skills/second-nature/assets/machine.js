@@ -7,7 +7,7 @@
  *   import { flow, bind } from './machine.js';
  *   const save = flow(definition, { calls: { save: ({ context, signal }) => fetch('/note', { method: 'PUT', body: context.text, signal }) } });
  *   save.listen((now) => console.log(now.states, now.sees));
- *   save.send('SAVE');                       true when the event meant something here
+ *   save.send('SAVE');                       true when the event meant something here; null when sent from inside an action, to be done next
  *   bind(document.querySelector('#note'), save);
  *
  * The definition is JSON in the shape XState 5 reads (a part of it), so a project that has XState can use the file as it is:
@@ -73,11 +73,11 @@ export function read(definition) {
   });
   for (const node of nodes.values()) {
     const d = node.def;
-    if (node.kind === 'compound') { node.initial = down(node, String(typeof d.initial === 'object' && d.initial ? d.initial.target : d.initial ?? '').replace(/^\./, '').split('.')); if (!node.initial) { wrong(node.path, d.initial ? `It starts at "${d.initial}", which is not in it.` : 'It has states inside and no "initial".'); node.initial = node.children[0]; } }
+    if (node.kind === 'compound') { node.initial = down(node, String(typeof d.initial === 'object' && d.initial ? d.initial.target : d.initial ?? '').replace(/^\./, '').split('.')); if (node.initial?.kind === 'history') { wrong(node.path, `It starts at "${d.initial}", which only remembers. Name a real state.`); node.initial = node.children.find((c) => c.kind !== 'history') || null; } if (!node.initial) { wrong(node.path, d.initial ? `It starts at "${d.initial}", which is not in it.` : 'It has states inside and no "initial".'); node.initial = node.children[0]; } }
     if (node.kind === 'atomic' && d.initial) wrong(node.path, `It starts at "${d.initial}" and has no states inside.`);
     if (node.kind === 'parallel' && !node.children.some((c) => c.kind !== 'history')) wrong(node.path, 'It is parallel and has no regions inside.');
     if (node.kind === 'final' && (d.on || d.after || d.always || d.invoke)) wrong(node.path, 'A final state is the end: nothing can follow from it.');
-    if (node.kind === 'history') { node.deep = d.history === 'deep'; node.fallback = d.target ? find(node, d.target) : null; if (d.target && !node.fallback) wrong(node.path, `It falls back to "${d.target}", which is not there.`); if (!d.target && node.parent?.kind === 'parallel') wrong(node.path, 'A history state beside parallel regions needs a "target" for the first visit.'); continue; }
+    if (node.kind === 'history') { node.deep = d.history === 'deep'; node.fallback = d.target ? find(node, d.target) : null; if (d.target && !node.fallback) wrong(node.path, `It falls back to "${d.target}", which is not there.`); if (node.fallback?.kind === 'history') wrong(node.path, 'It falls back to a state that only remembers. Name a real one.'); if (!d.target && node.parent?.kind === 'parallel') wrong(node.path, 'A history state beside parallel regions needs a "target" for the first visit.'); continue; }
     if (node.kind === 'final') continue;
     for (const [event, raw] of Object.entries(d.on || {})) node.on.set(event, link(node, raw, event));
     node.always = link(node, d.always, 'always');
@@ -134,11 +134,11 @@ function choose(active, event, holds, memory, eventless = false) {
 /** Every state an edge brings to life: the target, what it starts with, what holds it, and the regions beside it. */
 function entering(edges, memory) {
   const enter = new Set(), regions = (n) => { for (const c of n.children) if (c.kind !== 'history' && ![...enter].some((x) => under(x, c))) { enter.add(c); down(c); } };
-  const up = (n, top) => { if (n === top) return; for (let p = n.parent; p && p !== top; p = p.parent) { enter.add(p); if (p.kind === 'parallel') regions(p); } if (top?.kind === 'parallel') regions(top); };
+  const up = (n, top, whole = false) => { if (n === top) return; for (let p = n.parent; p && p !== top; p = p.parent) { enter.add(p); if (p.kind === 'parallel') regions(p); } if (whole && top?.kind === 'parallel') regions(top); };
   const down = (n) => {
     if (n.kind === 'history') { const to = memory.get(n.path) || fallback(n); for (const t of to) { enter.add(t); down(t); } for (const t of to) up(t, n.parent); } else if (n.kind === 'compound') { if (n.initial.kind !== 'history') enter.add(n.initial); down(n.initial); up(n.initial, n); } else if (n.kind === 'parallel') regions(n);
   };
-  for (const e of edges) if (!e.stays) { const top = scope(e, memory); for (const t of e.to) { if (t.kind !== 'history' && (t !== e.from || t !== top || e.reenter)) enter.add(t); down(t); } for (const t of landing(e, memory)) up(t, top); }
+  for (const e of edges) if (!e.stays) { const top = scope(e, memory); for (const t of e.to) { if (t.kind !== 'history' && (t !== e.from || t !== top || e.reenter)) enter.add(t); down(t); } for (const t of landing(e, memory)) up(t, top, true); }
   return [...enter].sort(byOrder);
 }
 const finished = (n, active) => (n.kind === 'final' ? active.has(n) : n.kind === 'compound' ? n.children.some((c) => c.kind === 'final' && active.has(c)) : n.kind === 'parallel' && n.children.every((c) => c.kind === 'history' || finished(c, active)));
@@ -154,37 +154,39 @@ function move(edges, active, memory, log, queue) {
 }
 function enterAll(nodes, active, log, queue) {
   const told = new Set();
-  for (const n of nodes) if (!active.has(n)) {
+  for (const n of nodes) {
     active.add(n); log.push({ enter: n }); if (n.kind !== 'final') continue;
     if (n.parent.kind === 'compound') queue.push(`end@${n.parent.path}`);
     for (let p = n.parent.kind === 'parallel' ? n.parent : n.parent.parent; p && p.kind === 'parallel' && !told.has(p) && finished(p, active); p = p.parent) { told.add(p); queue.push(`end@${p.path}`); }
   }
 }
 /**
- * Follows what needs no event (always, and the end of an inner flow) until it rests. A condition is asked with the number of actions
- * that have run since the event: while that number stands still, nothing can have changed its answer.
+ * Follows what needs no event (always, and the end of an inner flow) until it rests. `did` hears what happened after each small step,
+ * so that actions have run before the next condition is asked, and answers whether they changed anything: an `always` without a target
+ * that changed nothing is done. `most` is how many small steps are allowed; 0 means that no place may be passed twice.
  */
-function rest(active, memory, log, queue, holds) {
-  const seen = new Set(), age = () => log.filter((l) => (l.edge ? l.edge.actions.length : (l.enter || l.exit).def[l.enter ? 'entry' : 'exit'] !== undefined)).length, here = () => leaves(active).map((n) => n.path).join(' + ');
-  const round = (guarded) => { const last = log.filter((l) => l.edge).map((l) => l.edge), turn = last.slice(last.lastIndexOf(last.at(-1), -2) + 1); throw Object.assign(new Error(`It goes round and round without anybody doing anything: ${[...new Set(turn.map((e) => e.from.path || '(top)'))].join(', ')}.`), { code: LOOP, guarded, at: turn[0].from.path, conditions: [...new Set(turn.map((e) => e.guard).filter(Boolean))], log }); };
+function rest(active, memory, log, queue, holds, { did = () => false, most = 0 } = {}) {
+  const seen = new Set(), here = () => leaves(active).map((n) => n.path).join(' + '); let again = true;
+  const age = () => log.filter((l) => (l.edge ? l.edge.actions.length : (l.enter || l.exit).def[l.enter ? 'entry' : 'exit'] !== undefined)).length;
+  const round = (guarded) => { const last = log.filter((l) => l.edge).map((l) => l.edge), turn = last.slice(last.lastIndexOf(last.at(-1), -2) + 1); throw Object.assign(new Error(`It goes round and round without anybody doing anything: ${[...new Set(turn.map((e) => e.from.path || '(top)'))].join(', ')}.`), { code: LOOP, guarded, at: turn[0]?.from.path || '', conditions: [...new Set(turn.map((e) => e.guard).filter(Boolean))], log }); };
   for (let turn = 0; !finished(rootOf([...active][0]), active); turn++) {
-    const now = age(); let asked = false, edges = choose(active, '', (e) => { asked = true; return holds(e, now); }, memory, true); if (turn > 100) round(asked);
-    if (edges.length) { if (seen.has(here())) round(asked); seen.add(here()); }
+    const now = age(); let asked = false, edges = again ? choose(active, '', (e) => { asked = true; return holds(e, now); }, memory, true) : []; if (turn > (most || 100)) round(asked);
+    const free = edges.length > 0, moves = edges.some((e) => !e.stays); if (free && moves && !most) { if (seen.has(here())) round(asked); seen.add(here()); }
     while (!edges.length && queue.length) edges = choose(active, queue.shift(), (e) => holds(e, now), memory);
-    if (!edges.length) return; move(edges, active, memory, log, queue);
+    if (!edges.length) return; const from = log.length; move(edges, active, memory, log, queue); const changed = did(log.slice(from)); again = !free || moves || !!changed;
   }
 }
 const pack = (active, memory, log) => ({ active, memory, log, key: leaves(active).map((n) => n.path).join(' + '), edges: log.filter((l) => l.edge).map((l) => l.edge), ended: finished(rootOf([...active][0]), active) });
 
-/** Where a flow starts. holds(edge) answers a guard. */
-export function first(model, holds = () => true) {
+/** Where a flow starts. holds(edge, age) answers a guard; `by` is { did, most }, see rest(). */
+export function first(model, holds = () => true, by = {}) {
   const active = new Set(), memory = new Map(), log = [], queue = [];
-  enterAll(entering([{ from: model.root, to: [model.root], reenter: true }], memory), active, log, queue); rest(active, memory, log, queue, holds); return pack(active, memory, log);
+  enterAll(entering([{ from: model.root, to: [model.root], reenter: true }], memory), active, log, queue); by.did?.(log.slice()); rest(active, memory, log, queue, holds, by); return pack(active, memory, log);
 }
 /** One event → the place after it, with everything that happened on the way; null when the event means nothing here. */
-export function react(at, event, holds = () => true) {
+export function react(at, event, holds = () => true, by = {}) {
   const active = new Set(at.active), memory = new Map(at.memory), log = [], queue = [], edges = choose(active, event, (e) => holds(e, 0), memory);
-  if (!edges.length) return null; move(edges, active, memory, log, queue); rest(active, memory, log, queue, holds); return pack(active, memory, log);
+  if (!edges.length) return null; move(edges, active, memory, log, queue); by.did?.(log.slice()); rest(active, memory, log, queue, holds, by); return pack(active, memory, log);
 }
 /** Every event that has an answer at this place, inner states first. */
 export function events(at) {
@@ -196,37 +198,48 @@ export function events(at) {
 /**
  * A flow that runs. guards: { name: (context, event) => boolean }, actions: { name: (context, event) => changes or nothing },
  * calls: { name: ({ context, event, signal, send }) => promise }. One without "onDone" keeps watching: it calls send('EVENT') when something happens,
- * delays: { name: milliseconds, or (context, event) => milliseconds }. An answer that comes after its state was left is ignored, and its signal aborted.
+ * delays: { name: milliseconds, or (context, event) => milliseconds }. An action that throws undoes its step: the flow stays where it was.
+ * An answer that comes after its state was left is ignored, and its signal aborted.
  */
 export function flow(definition, { guards = {}, actions = {}, calls = {}, delays = {}, context = {}, clock = globalThis } = {}) {
   const model = read(definition); if (model.faults.length) throw new Error(`${model.id || 'This flow'} cannot run. ${model.faults.map((f) => `${f.at}: ${f.say}`).join(' ')}`);
   const missing = [...new Set(model.edges.filter((e) => e.guard && !guards[nameOf(e.guardIs)]).map((e) => nameOf(e.guardIs)))], silent = [...new Set([...model.nodes.values()].flatMap((n) => n.calls.map((c) => c.src)).filter((s) => !calls[s]))], late = [...new Set([...model.nodes.values()].flatMap((n) => n.after.map((t) => t.name)).filter((t) => t && delays[t] === undefined))];
   if (missing.length || silent.length || late.length) throw new Error(`${model.id} needs ${[missing.length && `guards: ${missing.join(', ')}`, silent.length && `calls: ${silent.join(', ')}`, late.length && `delays: ${late.join(', ')}`].filter(Boolean).join('; ')}.`);
-  const hears = new Set(), live = new Map(), queue = []; let data = { ...(definition.context || {}), ...context }, place, busy = false, stopped = false, now;
-  const act = (names, event) => { for (const a of names) { const f = actions[nameOf(a)], change = f && f(data, event, a); if (change && typeof change === 'object') data = { ...data, ...change }; } };
-  const seen = () => { const deep = [...place.active].sort((a, b) => b.depth - a.depth || a.order - b.order), own = (k) => deep.map((n) => n.def.meta?.[k]).find((v) => v !== undefined); return { states: leaves(place.active).map((n) => n.path), context: data, sees: own('sees'), says: own('says'), focus: own('focus'), tags: [...new Set([...place.active].flatMap((n) => list(n.def.tags)))], waiting: [...place.active].some((n) => n.calls.some((c) => c.answers)), ended: place.ended }; };
+  const hears = new Set(), live = new Map(), open = new Set(), queue = [], MOST = 1000; let data = { ...(definition.context || {}), ...context }, place, busy = true, stopped = false, now;
+  const complain = (e) => (globalThis.reportError ? globalThis.reportError(e) : console.error(e));
+  const act = (names, event) => { let changed = false; for (const a of names) { const f = actions[nameOf(a)], change = f && f(data, event, a); if (change && typeof change === 'object' && typeof change.then !== 'function') { data = { ...data, ...change }; changed = true; } } return changed; };
+  /** Runs the actions of one small step, before the next condition is asked. */
+  const did = (event) => (log) => { let changed = false; for (const l of log) if (act(l.edge ? l.edge.actions : list(l.exit ? l.exit.def.exit : l.enter.def.entry), event)) changed = true; return changed; };
+  const seen = (came) => {
+    const deep = (l) => [...l].sort((a, b) => b.depth - a.depth || a.order - b.order), own = (l, k) => deep(l).map((n) => n.def.meta?.[k]).find((v) => v !== undefined), all = place.active;
+    return { states: leaves(all).map((n) => n.path), context: data, sees: own(all, 'sees'), says: own(came, 'says') ?? own(all, 'says'), focus: own(came, 'focus'), tags: [...new Set([...all].flatMap((n) => list(n.def.tags)))], waiting: open.size > 0, ended: place.ended };
+  };
   const quiet = (n) => { for (const off of live.get(n) || []) off(); live.delete(n); };
+  const later = (event) => { try { put(event); } catch (e) { complain(e); } };
   const wake = (n, event) => {
     const off = []; live.set(n, off); const current = () => !stopped && live.get(n) === off;
-    for (const t of n.after) { const id = clock.setTimeout(() => current() && put({ type: t.event }), t.name ? (typeof delays[t.name] === 'function' ? delays[t.name](data, event) : delays[t.name]) : t.ms); off.push(() => clock.clearTimeout(id)); }
-    for (const c of n.calls) { const stop = new AbortController(); off.push(() => stop.abort()); new Promise((yes) => { yes(calls[c.src]({ context: data, event, signal: stop.signal, send: (type, more = {}) => current() && put({ ...more, type }) })); }).then((output) => current() && put({ type: c.done, output }), (error) => current() && put({ type: c.fail, error })); }
+    for (const t of n.after) { const id = clock.setTimeout(() => current() && later({ type: t.event }), t.name ? (typeof delays[t.name] === 'function' ? delays[t.name](data, event) : delays[t.name]) : t.ms); off.push(() => clock.clearTimeout(id)); }
+    for (const c of n.calls) {
+      const stop = new AbortController(), mark = {}, end = () => open.delete(mark); if (c.answers) open.add(mark); off.push(() => { end(); stop.abort(); });
+      new Promise((yes) => { yes(calls[c.src]({ context: data, event, signal: stop.signal, send: (type, more = {}) => (current() ? put({ ...more, type }) : false) })); }).then((output) => { if (current()) { end(); later({ type: c.done, output }); } }, (error) => { if (current()) { end(); later({ type: c.fail, error }); } });
+    }
   };
-  const settle = (next, event) => {
-    const begun = new Set(); place = next;
-    for (const l of next.log) { if (l.exit) { act(list(l.exit.def.exit), event); quiet(l.exit); begun.delete(l.exit); } else if (l.enter) { act(list(l.enter.def.entry), event); begun.add(l.enter); } else act(l.edge.actions, event); }
-    if (next.ended) { stopped = true; for (const n of [...live.keys()]) quiet(n); } else for (const n of begun) wake(n, event);
-    now = seen(); for (const f of [...hears]) f(now, event);
+  /** Nothing is kept of a step whose actions throw: the flow stays where it was, and the error goes to whoever sent the event. */
+  const step = (event) => {
+    const before = data, by = { did: did(event), most: MOST }, holds = (e) => !!guards[nameOf(e.guardIs)](data, event, e.guardIs); let next;
+    try { next = place ? react(place, event.type, holds, by) : first(model, holds, by); if (next?.ended) for (const n of [...next.active].sort((a, b) => b.order - a.order)) act(list(n.def.exit), event); } catch (e) { data = before; throw e; }
+    if (!next) return false; const was = place; place = next; const left = new Set(next.log.filter((l) => l.exit).map((l) => l.exit)), came = new Set(next.log.filter((l) => l.enter && next.active.has(l.enter)).map((l) => l.enter));
+    for (const n of new Set([...left, ...came])) quiet(n); if (stopped) { place = was || next; return true; } if (next.ended) { stopped = true; for (const n of [...live.keys()]) quiet(n); } else for (const n of came) wake(n, event);
+    now = seen(came); for (const f of [...hears]) try { f(now, event); } catch (e) { complain(e); } return true;
   };
-  const holds = (event) => (e) => !!guards[nameOf(e.guardIs)](data, event, e.guardIs);
-  const put = (event) => {
-    if (stopped) return false; queue.push(event); if (busy) return true; busy = true; let first = null;
-    try { while (queue.length && !stopped) { const e = queue.shift(), next = react(place, e.type, holds(e)); if (first === null) first = !!next; if (next) settle(next, e); } } finally { busy = false; if (stopped) queue.length = 0; } return first;
-  };
-  busy = true; const start = { type: 'start' }; try { settle(first(model, holds(start)), start); } finally { busy = false; }
+  const drain = () => { let trouble = null; while (queue.length && !stopped) try { step(queue.shift()); } catch (e) { trouble ||= { e }; } queue.length = 0; busy = false; if (trouble) throw trouble.e; };
+  /** true: it meant something. false: it did not. null: it came from inside another step and waits for its turn. */
+  const put = (event) => { if (stopped) return false; if (busy) { queue.push(event); return null; } busy = true; let meant = false, trouble = null; try { meant = step(event); } catch (e) { trouble = { e }; } try { drain(); } catch (e) { trouble ||= { e }; } if (trouble) throw trouble.e; return meant; };
+  const start = { type: 'start' }; try { step(start); } catch (e) { stopped = true; for (const n of [...live.keys()]) quiet(n); throw e; } drain();
   return {
     get now() { return now; },
     send: (event, more = {}) => put(typeof event === 'string' ? { ...more, type: event } : event),
-    can: (type) => !stopped && !!react(place, type, holds({ type })),
+    can: (type) => !stopped && choose(place.active, type, (e) => !!guards[nameOf(e.guardIs)](data, { type }, e.guardIs), place.memory).length > 0,
     is: (path) => [...place.active].some((n) => n.path === path),
     listen: (f) => { hears.add(f); return () => hears.delete(f); },
     stop: () => { stopped = true; for (const n of [...live.keys()]) quiet(n); hears.clear(); },
@@ -239,7 +252,8 @@ export function bind(root, f) {
     const held = root.contains(document.activeElement) ? document.activeElement : null; root.dataset.state = now.states.join(' '); if (now.waiting) root.setAttribute('aria-busy', 'true'); else root.removeAttribute('aria-busy');
     for (const el of root.querySelectorAll('[data-when]')) el.hidden = !el.dataset.when.split(/\s+/).some((p) => f.is(p));
     const status = root.querySelector('[role="status"]'); if (status && event && status.textContent !== (now.says ?? '')) status.textContent = now.says ?? '';
-    if (event && now.focus) root.querySelector(now.focus)?.focus(); else if (held && held !== root && held.closest('[hidden]')) { if (!root.hasAttribute('tabindex')) root.tabIndex = -1; root.focus({ preventScroll: true }); }
+    const go = (el, how) => { el.focus(how); if (document.activeElement !== el) { el.tabIndex = -1; el.focus(how); } return document.activeElement === el; }, goal = event && now.focus && root.querySelector(now.focus);
+    if (goal && !goal.closest('[hidden]') && go(goal)) return; if (held && held !== root && held.closest('[hidden]')) go(root, { preventScroll: true });
   };
   const press = (e) => { const el = e.target.closest?.('[data-send]'); if (!el || !root.contains(el) || el.matches('form')) return; f.send(el.dataset.send, { from: el }); };
   const submit = (e) => { const form = e.target.closest?.('form[data-send]'); if (!form || !root.contains(form)) return; e.preventDefault(); f.send(form.dataset.send, { from: form, values: Object.fromEntries(new FormData(form)) }); };
