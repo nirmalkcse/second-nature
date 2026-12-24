@@ -374,9 +374,9 @@ export const SCRIPT_TOOLS = [
   },
   {
     name: 'start', title: 'Where to begin', script: 'start.mjs',
-    description: 'First call for any design request. Give it the request in the words it came in: it names the kind of work, the size, how far to go, what the project has already decided, what to decide and what stops the work. Unsure, it offers a choice; call again with `as`. Runs scripts/start.mjs.',
-    inputSchema: S.obj({ request: S.str('What was asked for, in its own words.'), as: S.str('A card, when you know better, such as poster.'), json: S.bool('Return data instead of text.') }, ['request']),
-    args: (a) => [noFlag(need(a, 'request'), 'request'), ...(has(a, 'as') ? ['--as', noFlag(a.as, 'as')] : []), ...(a.json ? ['--json'] : [])],
+    description: 'First call for any design request. Give it the request in the words it came in, vague or misspelt as they are: it says what it understood (how it should feel and how strongly, who it is for, what is pointed at, what must stay), and offers the names of what it knows so that you can say what is meant beyond the words (call again with `meant`). It names the kind of work, the size, how far to go, what the project has already decided, what to decide and what stops the work. Unsure, it offers a choice; call again with `as`. Runs scripts/start.mjs.',
+    inputSchema: S.obj({ request: S.str('What was asked for, in its own words.'), as: S.str('A card, when you know better, such as poster.'), meant: S.str('What you, having read the request, say is meant, by the names the first answer offers: "calm,-pop,older:3" (minus: not wanted; :3 strongly; :1 only a little).'), json: S.bool('Return data instead of text.') }, ['request']),
+    args: (a) => [noFlag(need(a, 'request'), 'request'), ...(has(a, 'as') ? ['--as', noFlag(a.as, 'as')] : []), ...(has(a, 'meant') ? ['--meant', noFlag(a.meant, 'meant')] : []), ...(a.json ? ['--json'] : [])],
   },
   {
     name: 'card', title: 'One card for a part of design', script: 'pack.mjs',

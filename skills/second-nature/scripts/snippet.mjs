@@ -475,7 +475,7 @@ function connect(child) {
   }) };
 }
 
-async function open(cdp, url, { width, height, phone, keeps = false }) {
+async function open(cdp, url, { width, height, phone, keeps = false, again: twice = keeps }) {
   // Files on disk all share one storage, and two pages are proved at once: each gets a browser of its own to keep things in
   const { browserContextId } = await cdp.send('Target.createBrowserContext', {}),
     { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId }),
@@ -507,8 +507,10 @@ async function open(cdp, url, { width, height, phone, keeps = false }) {
     await run('new Promise((r)=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))');
   };
   // About one load in a thousand on a busy machine, Chrome gives a page a storage that is not connected to anything: what it saves is gone at the next load. Such a page is loaded again (measured: 2,080 rounds, 4 found, nothing lost)
-  const alive = async (act) => { for (let i = 0; i < 5; i++) { await settled(act); if (!keeps || await run('__sn.stores()')) return; } };
-  const go = (to = url) => alive(() => s('Page.navigate', { url: to })), again = () => alive(() => s('Page.reload'));
+  // tried again by loading the same address again, never by going there a second time: that would put it twice into the history, and Back would lead to itself
+  const alive = async (act) => { for (let i = 0; i < 5; i++) { await settled(i ? () => s('Page.reload') : act); if (!keeps || await run('__sn.stores()')) return; } };
+  // a reload is only tried again where the page keeps things in storage shared with other tabs: one that takes what it kept in its own tab on loading would find nothing the second time
+  const go = (to = url) => alive(() => s('Page.navigate', { url: to })), again = () => (twice ? alive(() => s('Page.reload')) : settled(() => s('Page.reload')));
   const press = async (name, times = 1) => {
     const bits = name.split('+'), key = bits.pop() || '+', mods = bits.reduce((n, m) => n | (MODS[m] || 0), 0), one = [...key].length === 1,
       code = KEYS[key] ?? (/[a-z\d]/i.test(key) ? key.toUpperCase().codePointAt(0) : 0),
@@ -582,7 +584,7 @@ const NAMES = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'ch
 async function prove(cdp, p, view, shots) {
   const found = new Set(), no = (at, says) => found.add(`${at}: ${says}`), phone = view.width < 600, host = phone ? await serve(p.file, async (req, res) => {
     if (req.url !== '/favicon.ico') return false; res.writeHead(204).end(); return true;
-  }) : null, page = await open(cdp, host ? host.base + host.path : pathToFileURL(p.file).href, { ...view, phone, keeps: /\b(?:local|session)Storage\b|history\.state\b/.test(readFileSync(p.file, 'utf8')) }); // what a page keeps for a reload is lost now and then on its first load, in the tab's own storage as in the shared one
+  }) : null, page = await open(cdp, host ? host.base + host.path : pathToFileURL(p.file).href, { ...view, phone, keeps: /\b(?:local|session)Storage\b|history\.state\b/.test(readFileSync(p.file, 'utf8')), again: /\blocalStorage\b/.test(readFileSync(p.file, 'utf8')) }); // what a page keeps for a reload is lost now and then on its first load, in the tab's own storage as in the shared one
   const look = async (when) => {
     const w = await page.run('__sn.wide()'); if (w > 0) no('sideways', `${w} px too wide ${when}`);
     const f = await page.run('(()=>{const y=scrollY,r=__sn.probe(window);scrollTo({top:y,behavior:"instant"});return{low:r.low.slice(0,3),small:phoneSmall(r),edges:__sn.edges()};function phoneSmall(r){return r.small24}})()');

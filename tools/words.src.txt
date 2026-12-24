@@ -17,7 +17,7 @@ not: deleting content people came for; grey text; smaller type
 check: sn look: grouping, near-miss; count the edges that things align to
 because: in a tested scale of website looks, "well structured" belongs to simplicity most strongly (.85) and "too dense" least (.63) (Moshagen and Thielsch 2010, read)
 
-modern | more modern, modern, modernise, modernize, contemporary, up to date, up-to-date, current, -dated, -old-fashioned, -old fashioned, -outdated, -out of date, -looks old, -old looking, -stuck in the past, -feels 2010, -feels 2015, -from the 90s, -from the nineties, refresh, fresher look, 2026, this decade, trendy, on trend, in fashion, fashionable, hip, -years old, -it shows, -showing its age, -not been updated, -needs updating, -needs an update, -behind the times, -old school look, up to date look, bring it up to date
+modern | more modern, modern, modernise, modernize, contemporary, up to date, up-to-date, current, -dated, -old-fashioned, -old fashioned, -outdated, -out of date, -looks old, -old looking, -stuck in the past, -feels 2010, -feels 2015, -from the 90s, -from the nineties, refresh, fresher look, this decade, trendy, on trend, in fashion, fashionable, hip, -years old, -it shows, -showing its age, -not been updated, -needs updating, -needs an update, -behind the times, -old school look, up to date look, bring it up to date
 means: of now, and a little inventive; not: plain
 try: today's conventions for this kind of thing, kept; one element nobody expects; real photographs or drawings of now, no clip art
 not: flat, minimal and sans serif; that is "clean", which people judge separately
@@ -59,7 +59,7 @@ not: everything bigger; everything in capitals
 check: sn look: levels and size-steps; cover the main thing with a thumb: is the rest quiet?
 because: darker and more saturated colours were felt as more dominant (Valdez and Mehrabian 1994, abstract). Asymmetric logos made brands seem more exciting, in four experiments (Bajaj and Bond 2018, abstract)
 
-boring | -boring, -bland, -dull, -plain, -flat, -lifeless, -generic, -templated, -template, -like a template, -cookie-cutter, -cookie cutter, -like everybody else, -like everyone else, -like every other, -forgettable, -too safe, -basic, -meh, -vanilla, -soulless, -no personality, unique, original, memorable, distinctive, one of a kind, character, personality, different, -samey, -same as everyone, -same as everybody, -nothing special, -run of the mill, -run-of-the-mill, -uninspiring, -uninspired, -lacklustre, -ordinary, -dreary, -beige look, -corporate template, something special, special, stand apart, own identity, own character
+boring | -boring, -bland, -dull, -plain, -flat, -lifeless, -generic, -templated, -like a template, -cookie-cutter, -cookie cutter, -like everybody else, -like everyone else, -like every other, -forgettable, -too safe, -basic, -meh, -vanilla, -soulless, -no personality, unique, original, memorable, distinctive, one of a kind, character, personality, different, -samey, -same as everyone, -same as everybody, -nothing special, -run of the mill, -run-of-the-mill, -uninspiring, -uninspired, -lacklustre, -ordinary, -dreary, -beige look, -corporate template, something special, special, stand apart, own identity, own character
 means: nothing in it is invented
 try: one invented element that comes from this subject, with the usual anatomy kept; one colour used over a large area; a picture nobody else could use
 not: decoration; animation on everything; a different layout that people must learn
@@ -108,7 +108,7 @@ not: "made by AI". People judge by what they believe, not by where it came from
 check: sn distinct; sn widen worn lists the defaults
 because: no study of what makes an interface look generated was found: the lists are practitioners' (convention). People told that work was machine-made rated it lower even when they could not tell (Horton, White and Iyengar 2023, six experiments, abstract)
 
-calm | calm, calmer, calming, soothing, relaxing, relaxed, peaceful, serene, tranquil, quiet, quieter, gentle, zen, restful, -stressful, -hectic, -frantic, -shouting, -in your face, -aggressive, -too loud, soft, softly, mellow, chill, chilled, laid back, laid-back, easy on the eye, easy on the eyes, -my eyes hurt, -hurts my eyes, -hurts the eyes, -gives me a headache, -headache, -too much, -full on, -overpowering
+calm | calm, calmer, calming, soothing, relaxing, relaxed, peaceful, serene, tranquil, quiet, quieter, gentle, zen, restful, -stressful, -hectic, -frantic, -shouting, -in your face, -aggressive, -too loud, soft, softly, mellow, chill, chilled, laid back, laid-back, easy on the eye, easy on the eyes, -my eyes hurt, -hurts my eyes, -hurts the eyes, -gives me a headache, -headache, -full on, -overpowering
 means: nothing on it hurries or startles them
 try: colours close to each other in hue and low in strength, with lightness doing the separating; fewer things on each screen and more space between them; nothing that moves or appears by itself
 not: grey and lifeless; pale text that is hard to read
@@ -143,7 +143,7 @@ not: fewer features; icons without words; hiding things in a menu
 check: sn effort for the main task, before and after; sn try: every control does what its words say; somebody new does the task unaided
 because: time to choose grows with the number of choices (Hick 1952, graded in references/effort.md). People spend most of their time on other sites, so they expect yours to work the same way (Jakob Nielsen's law of web experience: convention)
 
-fast | fast, faster, quick, quicker, snappy, snappier, speedy, instant, instantly, lightweight, lighter weight, light-weight, performant, -slow, -sluggish, -laggy, -lag, -lags, -heavy to load, -takes forever, -takes ages, -janky scrolling
+fast | fast, faster, snappy, snappier, speedy, instant, instantly, lightweight, lighter weight, light-weight, performant, -slow, -sluggish, -laggy, -lag, -lags, -heavy to load, -takes forever, -takes ages, -janky scrolling, quick to load, quick to use, loads quickly, loads fast
 means: it answers before they wonder
 try: answer every press within a tenth of a second, even if the work goes on; show the shape of what is coming in place of a spinner; send less: fewer fonts, smaller pictures, no script that the first screen does not need
 not: animations that hide the wait; skeletons that stay
@@ -174,7 +174,7 @@ check: thumb reach on a phone; somebody of that age says what it is for in five 
 because: convention. No study read
 
 older | kind: reader
-older | older people, older, elderly, seniors, senior, senior citizens, pensioners, retirees, retired, grandparents, grandma, grandad, grandpa, my mum, my mom, my dad, my parents, over 60, over 65, over 70, older customers, older clients, older crowd, not so young, old people, old folk, older folk, the elderly, oap, oaps, pensioner, old age, aged, my nan, my gran, grandmother, grandfather, older generation, older members, older residents, older patients, older users
+older | older people, older, elderly, seniors, senior, senior citizens, pensioners, retirees, retired, grandparents, grandma, grandad, grandpa, my mum, my mom, my dad, my parents, over 60, over 65, over 70, older customers, older clients, older crowd, not so young, old people, old folk, older folk, the elderly, oap, oaps, pensioner, old age, my nan, my gran, grandmother, grandfather, older generation, older members, older residents, older patients, older users
 means: readers with long experience, who may see small or pale things badly and aim less exactly
 try: body text 18 px or more that grows when they ask the browser, and strong contrast; large targets with space between, and nothing that needs a double press, a drag or a quick hand; plain labels in words on everything, and every step can be taken back
 not: a simpler product with things left out; talking down; icons alone
@@ -206,7 +206,7 @@ check: sn try: every failure says what to do next; no word on the page that they
 because: convention. Plain words are asked for by WCAG 2.2, 3.1.5 (AAA): text that needs no more than lower secondary schooling (standard)
 
 international | kind: reader
-international | international, multilingual, multi-language, multiple languages, several languages, two languages, bilingual, tourists, visitors from abroad, foreigners, non-native, not native speakers, english is not, translated, translation, worldwide, global audience, expats, arabic, hebrew, chinese, japanese, hindi, tamil, spanish and english, many countries, other countries, different countries, from abroad, overseas, foreign, from all over the world, all over the world, second language, do not speak english, don t speak english, limited english, little english, urdu, french and english, welsh and english, in welsh
+international | international, multilingual, multi-language, multiple languages, several languages, two languages, bilingual, tourists, visitors from abroad, foreigners, non-native, not native speakers, english is not, translated, translation, worldwide, global audience, expats, arabic, hebrew, chinese, japanese, hindi, tamil, spanish and english, many countries, other countries, different countries, from abroad, overseas, foreign, from all over the world, all over the world, second language, do not speak english, don t speak english, limited english, little english, urdu, french and english, welsh and english, in welsh, 6 languages, 2 languages, 3 languages, 4 languages, 5 languages, in several languages, languages, other languages, more languages, localised, localized, localisation, localization, rtl, right to left, right-to-left
 means: readers in other languages and writing systems, some reading from right to left
 try: room for words a third longer, and nothing whose width depends on a word; no words inside pictures; dates, numbers, money and names in each reader's own form
 not: flags for languages; a translate button over fixed layouts; idioms and jokes

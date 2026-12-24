@@ -46,10 +46,10 @@ wage wages wait waited waiter waiting wake walk walked walking wall walls want w
 yard yeah year yearly years yellow yesterday young younger youngest your yours yourself youth
 `.split(/\s+/).filter((w) => w.length >= 3);
 
-/** Every word of three letters and more in the library's own writing. Code, addresses and file names are left out. */
+/** Every word of three letters and more in the library's own writing. Code, addresses and file names are left out, and so is what stands in quotation marks: a slip quoted as an example ("resturant") is no word. */
 export function prose({ without = [] } = {}) {
   const files = [], walk = (d) => { for (const f of readdirSync(d)) { if (/^(node_modules|\.git|dist|fixtures)$/.test(f) || without.includes(f)) continue; const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(md|txt)$/.test(f) && f !== 'known.txt') files.push(p); } }; walk(root);
-  const all = new Set(); for (const f of files) for (const w of readFileSync(f, 'utf8').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ').replace(/https?:\S+/g, ' ').toLowerCase().match(/(?<![\p{L}\p{N}_/.-])[a-z]{3,}(?![\p{L}\p{N}_/-]|\.[a-z])/gu) || []) all.add(w);
+  const all = new Set(); for (const f of files) for (const w of readFileSync(f, 'utf8').replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ').replace(/https?:\S+/g, ' ').replace(/"[^"\n]{1,40}"/g, ' ').toLowerCase().match(/(?<![\p{L}\p{N}_/.-])[a-z]{3,}(?![\p{L}\p{N}_/-]|\.[a-z])/gu) || []) all.add(w);
   return all;
 }
 

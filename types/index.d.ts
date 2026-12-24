@@ -486,9 +486,13 @@ export function film(target: string, options?: { press?: string | null; phone?: 
 
 export type DesignKind = 'page' | 'app' | 'tool' | 'poster' | 'banner' | 'social' | 'slide' | 'document' | 'pack' | 'game' | 'mark' | 'still';
 export interface Card { id: string; name: string; kind: 'element' | 'medium'; for: string; words: string[]; decide: { ask: string; pick: string }[]; stops: { fault: string; seen: string }[]; [field: string]: any }
-export interface Beginning { task: string; lead: string | null; others: string[]; parts: string[]; lane: 'in' | 'out' | null; because: string[]; named?: boolean; unsure: string | boolean; size: Record<string, any> | null; known: { lock: Record<string, any> | null; lessons: string[]; brand: string | null }; ask: { ask: string; else: string }[]; pack: Card | null; [field: string]: any }
+export interface Beginning { task: string; read?: Reading; lead: string | null; others: string[]; parts: string[]; lane: 'in' | 'out' | null; because: string[]; named?: boolean; unsure: string | boolean; size: Record<string, any> | null; known: { lock: Record<string, any> | null; lessons: string[]; brand: string | null }; ask: { ask: string; else: string }[]; pack: Card | null; [field: string]: any }
 /** Where to begin with a request: the kind of work, the lane, the size, what is already decided and the card to work from. */
-export function start(request: string, options?: { dir?: string; as?: string | null }): Beginning;
+export function start(request: string, options?: { dir?: string; as?: string | null; meant?: string }): Beginning;
+/** One thing read from a request: a feeling, a reader, something pointed at, a colour, a part or a named look. `named` when the reader said it and not the words. */
+export interface Meant { id: string; kind: 'feel' | 'reader' | 'like' | 'colour' | 'hue' | 'part' | 'style'; called: string; way: 'want' | 'away'; much: 'little' | 'lot' | null; strength: 1 | 2 | 3; named?: boolean }
+/** What `start` understood of a vague request, in `Beginning.read`. `read` lists slips of spelling as [as said, as read]. */
+export interface Reading { text: string; read: [string, string][]; feel: Meant[]; away: Meant[]; readers: Meant[]; like: Meant[]; styles: Meant[]; parts: Meant[]; points: string[]; colour: Meant[]; keep: string[]; not: string[]; far: { how: 'small' | 'large' | null; said: string }; torn: [Meant, Meant][]; own: string[]; named: boolean }
 /** One card for each part of design and each kind of work. `dir` is the project whose own cards join in. */
 export const cards: {
   get(id: string, options?: { dir?: string }): Card;

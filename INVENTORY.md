@@ -222,6 +222,7 @@ Each runs with plain Node (`node <path> --help`) or through `sn`.
 | `skills/second-nature/scripts/try.mjs` | Uses a page the way an impatient person does, and says what gives way. |
 | `skills/second-nature/scripts/type.mjs` | Openly licensed typefaces sorted by what they say, ready sets of two or three, and a check for tired ones. |
 | `skills/second-nature/scripts/typecheck.mjs` | Typecheck.mjs. |
+| `skills/second-nature/scripts/understand.mjs` | Reads a request as it was said, however vague or badly spelt, and says what was understood, each thing with the words it was read from, so that one word from the person changes it. |
 | `skills/second-nature/scripts/widen.mjs` | Gets ideas past the first one that comes to mind. |
 
 ## Data

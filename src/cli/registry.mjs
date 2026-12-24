@@ -40,9 +40,9 @@ export const GROUPS = [
 export const COMMANDS = [
   {
     name: 'start', group: 'loop', module: 'studio', summary: 'Where to begin: say what you need, get the kind of work, the size, how far to go and one card',
-    usage: 'sn start "<what you need>" [--as <card>] [--dir .]', args: '"<what you need>"',
-    options: [O('as', 'string', 'You know better which card it is.'), O('dir', 'string', 'The project, whose own decisions and cards are read. Default: here.')],
-    examples: ['sn start "a flex banner, 10 by 4 feet, for a school science fair"', 'sn start "make the checkout calmer" --dir ./shop', 'sn start "logo, menu and website for a dosa counter"'],
+    usage: 'sn start "<what you need>" [--as <card>] [--meant <names>] [--dir .]', args: '"<what you need>"',
+    options: [O('as', 'string', 'You know better which card it is.'), O('meant', 'string', 'What is meant beyond the words, by the names the answer offers: calm,-pop,older:3.'), O('dir', 'string', 'The project, whose own decisions and cards are read. Default: here.')],
+    examples: ['sn start "a flex banner, 10 by 4 feet, for a school science fair"', 'sn start "make the checkout calmer" --dir ./shop', 'sn start "my resturant site looks dated, a bit more premium, keep the logo"', 'sn start "logo, menu and website for a dosa counter"'],
     requires: 'scripts/start.mjs',
   },
   {

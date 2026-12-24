@@ -2,6 +2,22 @@
 
 # Benchmark: does the skill change the result?
 
+## Understanding trial, 24 December 2026: how much of a vague request do words give?
+
+`sn start` learned to read vague requests. Before any of it was written, two writers who could not see the library each wrote 45 messy requests with what was meant; one set was used while building, the other was kept back and run once at the end. Because both writers had the table's names in hand for labelling, a third writer, who knew no names, wrote 40 more "as people really write", and a fourth labelled them.
+
+| | wishes found | readers | kind of work | slips read, and words wrongly changed |
+| --- | --- | --- | --- | --- |
+| Set kept back (45, names in hand), before | 28 of 50 | not read | 35 of 45 | not read |
+| Set kept back, after, first run | 49 of 50 | 8 of 9 | 39 of 45 | 13 of 15, none |
+| Written freely (40), before | 1 of 41 | not read | 26 of 40 | not read |
+| Written freely, after, words alone, first run | 6 of 41 | 4 of 13 | 26 of 40 | 2 of 14, two (since mended: none) |
+| Written freely, after, with a reader's names | 37 of 41 | 13 of 13 | 26 of 40 | |
+
+What it shows. A table of words understands people who use its words, and few do: they say "it gives me a headache" and "my mum could not find the button". The first run on free writing found a seventh of what was meant. That is why the reading has a second step: the answer offers the table's names, and whoever read the request says which are meant. A fifth model, given only the requests and the names, named 150 in all; 37 of the 41 labelled wishes were among them, and about as many that the labeller had not chosen.
+
+Read with care. Every writer, labeller and reader was an AI model; no person wrote or judged anything. The labels are one reading, and the second reader's extra names may be as right as the labels. The kind of work was not helped by any of this on free writing. The first run on free writing changed two words that were no slips ("collegue" to "college"); the rule was then changed so that any real word as near speaks against a reading, and that run is the one in the tests. Whether a design gets better when its request is read this way was not tried.
+
 ## One-line trial, 24 December 2026: the skill before and after it learned to use a page
 
 **No difference that can be shown.** Four requests of one line, each made twice, with the skill as it was in the morning and as it was in the evening. People-like testers found 26 faults in the old pages and 26 in the new. Judges chose two of the old and two of the new. The new way took 12% more tokens and half as much time again. The questions and what would count as failure were [written down first](trial/engine/PLAN.md), and by those rules the main one failed.

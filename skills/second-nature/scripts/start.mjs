@@ -10,13 +10,16 @@
  *   node start.mjs "make this look better" --dir ./shop                  it reads the pages there and says which kind they are
  *   node start.mjs "make the checkout calmer" --dir ./shop
  *   node start.mjs "logo, menu and website for a dosa counter"         several pieces, in the order to make them
+ *   node start.mjs "my resturant site looks dated, a bit more premium"   vague and misspelt: it says what it understood (understand.mjs)
  *   --as <card>     you know better which card it is       --dir <folder>  the project (default: here)       --json   data
+ *   --meant calm,-pop,older:3   what you, having read the request, say is meant, by the names it offers: it answers with what is known of each
  *
  * Lanes: "fit in" is a change to something that has a look already, and good means nobody notices.
  * "Stand out" is a piece with a face of its own, and good means nobody takes it for somebody else's.
  * "Renew" is "make this better": the words, the data and what works stay, the look may change as far as it needs.
  *
- * It matches words, it does not understand them. On 100 requests written by somebody who had not seen its words it named the
+ * It matches words, it does not understand them: say what is meant beyond the words with --meant, by the names it offers.
+ * Words alone: on 100 requests written by somebody who had not seen its words it named the
  * right card for 67 of 92, was sure and wrong for 3, and saw all 8 that nobody could place. Unsure, it offers a short choice.
  *
  * What it knows of a trade is judgement (assets/trades.json); a project may put its own in .second-nature/trades.json.
@@ -32,7 +35,7 @@ import { lessons, read as trace } from './learn.mjs';
 import { readLock } from './lock.mjs';
 import { card, load } from './pack.mjs';
 import { find as partsFor, load as snippets } from './snippet.mjs';
-import { mend, sense, table, tell, understand } from './understand.mjs';
+import { limits, mend, sense, table, tell, understand } from './understand.mjs';
 
 const plain = (s) => ` ${String(s).toLowerCase().normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[’']s\b/g, '').replace(/[^\p{L}\p{N}.×]+/gu, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim()} `;
 const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' });
@@ -67,13 +70,16 @@ export function route(task, { dir = '.', as = null } = {}) {
   const clauses = []; { let at = 0; for (const piece of line.split(/(?<= and | then | plus | also )|(?= (?:need|needs|want|wants|would like|looking for) (?:a|an|some|our|my|the|new|to have) )/)) { const m = AFTER.exec(piece.replace(PART, (x) => x.replace(/ of $/, ' -- ')).replace(/looking for /, 'looking --- ')); clauses.push({ from: at, turn: at + (m ? m.index : piece.length), to: at + piece.length }); at += piece.length; } }
   const weigh = (i) => { const c = clauses.find((x) => i >= x.from && i < x.to) || clauses.at(-1); return i <= c.turn ? 1 : 0.38; };
   for (const p of packs.values()) {
+    // a name with a second meaning is the thing itself when it is used as one: "a sign for the stall" is a sign
     const found = [], own = new Set([p.name, p.id.replace(/-/g, ' ')].map((x) => plain(x).trim())); // called by its own name counts for more
     for (const w of new Set([...p.words, p.name.toLowerCase(), p.id.replace(/-/g, ' ')].map((x) => plain(x).trim()))) {
-      for (const form of [w, `${w}s`, `${w}es`, ...(w.length > 5 && w.endsWith('s') ? [w.slice(0, -1)] : [])]) { const i = line.indexOf(` ${form} `); if (i >= 0 && !taken.some(([a, b]) => i >= a && i + form.length + 2 <= b)) { const thin = hint.thin.has(w) && count > w.split(' ').length + 2; found.push({ w, i, thin, to: i + form.length + 1, long: w.split(' ').length, k: (1 + 0.9 * (w.split(' ').length - 1)) * (own.has(w) && !thin ? 1.2 : 1) * weigh(i) }); break; } }
+      for (const form of [w, `${w}s`, `${w}es`, ...(w.length > 5 && w.endsWith('s') ? [w.slice(0, -1)] : [])]) { const i = line.indexOf(` ${form} `); if (i >= 0 && !taken.some(([a, b]) => i >= a && i + form.length + 2 <= b)) { const thin = hint.thin.has(w) && count > w.split(' ').length + 2 && !(/ (?:a|an|new) $/.test(line.slice(0, i + 1)) && /^ (?:for|about|above|outside) /.test(line.slice(i + form.length + 1))); found.push({ w, i, thin, to: i + form.length + 1, long: w.split(' ').length, k: (1 + 0.9 * (w.split(' ').length - 1)) * (own.has(w) && !thin ? 1.2 : 1) * weigh(i) }); break; } }
     }
     const near = new Set(hint.clues.filter(([id]) => id === p.id).flatMap(([, set]) => [...set].filter((w) => line.includes(` ${w} `)))); // each hint counts once
     if (found.length || near.size) hits.push({ id: p.id, kind: p.kind, found, near: [...near] });
   }
+  // Nothing was named before the "on": then "on my app" is the work itself. "Make the three lines bigger on my app" is an app; "a poster for our app" is still a poster.
+  if (!hits.some((h) => h.found.some((f) => !(hint.thin.has(f.w) && count > f.long + 2) && weigh(f.i) === 1))) for (const h of hits) if (h.kind === 'medium') for (const f of h.found) if (/ (?:on|in|of|to) (?:my|our) $/.test(line.slice(0, f.i + 1))) f.k /= weigh(f.i);
   // A longer phrase owns its words: "app icon" is not an app.
   const all = hits.flatMap((h) => h.found.map((f) => ({ ...f, id: h.id })));
   for (const h of hits) {
@@ -91,14 +97,16 @@ export function route(task, { dir = '.', as = null } = {}) {
   // The kind of work leads. A part of design leads when it is named first and the work is only where it goes ("icons for our app").
   const top = live[0], medium = live.find((h) => h.kind === 'medium' && h.score >= 1);
   // A feeling is not the kind of work: "the website is too busy" is a website, and how it should feel is read apart. A part of design that was only hinted at,
-  // or found by a vague word, or by "colours" said after the work, or by the name of their trade ("my photography site"), gives way to the work that was found.
-  vague ||= new Set(table().filter((w) => w.kind === 'feel' || w.kind === 'colour').flatMap((w) => w.words.map((x) => plain(x).trim())));
-  const theirs = trade(task, { dir })?.called || '', faint = top.kind === 'element' && top.found.every((f) => vague.has(f.w) || /^colou?rs?$/.test(f.w) || ` ${theirs} `.includes(` ${f.w} `)), work = !faint ? null : live.find((h) => h.kind === 'medium' && (h.found.length ? top.found.every((f) => vague.has(f.w) || ` ${theirs} `.includes(` ${f.w} `)) || h.at < top.at : h.score >= 0.3 * Math.min(5, top.near.length) * (top.found.length ? 1 : 0.75) && (!top.found.length || top.found.every((f) => vague.has(f.w) || ` ${theirs} `.includes(` ${f.w} `)))));
+  // or found by a vague word, or by "colours" said after the work, or by the name of their trade ("my photography site"), or by what is only to be kept ("keep the fonts"), gives way to the work that was found.
+  vague ||= new Set(table().filter((w) => w.kind === 'feel' || w.kind === 'colour' || w.kind === 'style').flatMap((w) => w.words.map((x) => plain(x).trim())));
+  const theirs = trade(task, { dir })?.called || '', held = ` ${Object.values(limits(task)).flat().map((x) => plain(x).trim()).join(' | ')} `, soft = (f) => vague.has(f.w) || ` ${theirs} `.includes(` ${f.w} `) || held.includes(` ${f.w} `) || held.includes(` ${f.w}s `), faint = top.kind === 'element' && top.found.every((f) => soft(f) || /^colou?rs?$/.test(f.w)), work = !faint ? null : live.find((h) => h.kind === 'medium' && (h.found.length ? top.found.every(soft) || h.at < top.at : h.score >= 0.3 * Math.min(5, top.near.length) * (top.found.length ? 1 : 0.75) && top.found.every(soft)));
   const lead = work || (medium && top.kind === 'element' && medium.score >= top.score * 0.75 && !['logo', 'favicon', 'icons'].includes(top.id) ? medium : top);
   const several = media.length > 1 && /,| and | plus /.test(` ${task.toLowerCase()} `) ? media.map((h) => h.id).sort((a, b) => rank(a) - rank(b)) : [];
   return settle(several[0] || lead.id, live, packs, line, several, dir);
 }
-let vague = null;
+let vague = null, longer = null;
+/** The sayings of the table that are about how it should look, not for whom: a trade's word inside one of them is not the trade. */
+const sayings = (dir) => (longer ||= table({ dir }).filter((w) => w.kind === 'feel' || w.kind === 'style' || w.kind === 'colour').flatMap((w) => w.words.map((x) => plain(x).trim())).filter((x) => x.includes(' ')));
 const rank = (id) => { const i = ORDER.indexOf(id); return i < 0 ? 50 : i; };
 function settle(id, live, packs, line, parts, dir) {
   const p = packs.get(id), small = SMALL.test(line), large = LARGE.test(line), decided = existsSync(join(resolve(dir), 'DESIGN.md'));
@@ -145,6 +153,7 @@ export function trade(task, { dir = '.' } = {}) {
   // The name of more words first, then their own trade ("my gym", "we are a bakery"), then the longer, then the one said first: "no stock photos" is not a stock room
   let best = null; for (const t of [...get(join(resolve(dir), '.second-nature', 'trades.json')), ...ours]) for (const w of t.words || []) {
     const x = plain(w).trim(), at = [x, `${x}s`, `${x}es`].map((f) => line.indexOf(` ${f} `)).filter((i) => i >= 0)[0]; if (at === undefined) continue;
+    if (sayings(dir).some((f) => f.length > x.length && f.includes(x) && line.includes(` ${f} `) && line.indexOf(` ${f} `) <= at && line.indexOf(` ${f} `) + f.length >= at + x.length)) continue; // "old-school" is no school
     const before = line.slice(0, at + 1), own = /\b(?:my|our|we are an?|i am an?|i m an?|im an?|(?:i|we) (?:run|have|own) (?:an?|the)) (?:\S+ ){0,2}$/.test(before), barred = /\b(?:no|not|without|avoid) (?:\S+ )?$/.test(before);
     const now = { t: { ...t, called: x }, long: x.length, own: own && !barred ? 1 : 0, many: x.split(' ').length, at }, order = (a, b) => b.many - a.many || b.own - a.own || (a.many > 1 ? b.long - a.long : 0) || a.at - b.at || b.long - a.long;
     if (!barred && (!best || order(now, best) < 0)) best = now;
@@ -186,7 +195,7 @@ const BETTER = /\b(better|nicer|prettier|improve|beautif\w+|ugly|awful|horrible|
 const LIVE = { website: 'page', shop: 'page', app: 'app', saas: 'tool', system: 'tool', assistant: 'tool', desktop: 'tool', plugin: 'tool' };
 const FRESH = /\b(new|create|build|need|want|make (?:me|us)|design (?:a|an|me|us)|start)\b/;
 
-export function start(asked, { dir = '.', as = null } = {}) {
+export function start(asked, { dir = '.', as = null, meant: byName = '' } = {}) {
   const task = mend(asked).text; // a word spelt nearly like a known one is read as that one; what was read how is told with the answer
   let r = route(task, { dir, as }); const packs = load({ dir }), line = plain(task).trim(), has = known({ dir }), there = survey(dir), better = BETTER.test(line) || / (?:fix|sort out|help with|do something about) (?:it|this|that|these)(?: up| please)? $/.test(` ${line} `);
   // "Make this look better" names no kind of work, because the work is lying there: read it off the page.
@@ -197,7 +206,8 @@ export function start(asked, { dir = '.', as = null } = {}) {
     lane = renew && p ? 'renew' : r.lane === 'in' && live && bare && !SMALL.test(line) ? 'out' : r.lane; // where nothing is, there is nothing to fit into
   const old = lane === 'out' && kind ? questions(kind, { redesign: /\bre ?(design|brand|do|fresh)/.test(task.toLowerCase()) }).round1.slice(0, 4).map((q) => ({ id: q.id, ask: q.ask, else: q.ifUnknown })) : [];
   const ask = lane === 'out' && p ? (of && live ? [{ id: 'trade', ask: of.ask, else: of.else }] : old.filter((q) => q.id !== 'truth').slice(0, 1)) : [];
-  const read = understand(asked, { dir, also: [...(r.because || []), of?.called, of?.name, p?.name, p?.id].filter(Boolean) });
+  const read = understand(asked, { dir, meant: byName, also: [...(r.because || []), of?.called, of?.name, p?.name, p?.id].filter(Boolean) });
+  Object.defineProperty(read, 'dir', { value: dir, enumerable: false });
   return { task: asked, ...r, lane, read, said: meant(task, { dir }), hard: live ? hardParts(task, of) : [], name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
 }
 
@@ -206,7 +216,7 @@ const LANES = { in: 'to fit in', out: 'to stand out', renew: 'to renew' };
 /** The answer as text, under about 1000 tokens. */
 export function text(s) {
   const out = [], say = (title, rows) => { if (rows.length) out.push('', title, ...rows.map((r) => `  ${r}`)); };
-  const understood = s.read ? tell(s.read) : [], words = understood.length ? ['', ...understood] : [];
+  const understood = s.read ? tell(s.read, { ask: true, dir: s.read.dir || '.' }) : [], words = understood.length ? ['', ...understood] : [];
   if (!s.pack || (s.unsure && !s.named)) { // nobody named it: offer a choice, not a whole card that may be the wrong one
     const near = [s.lead, ...s.others].filter(Boolean).map((id) => s.packs.get(id)), rest = [...s.packs.values()].filter((p) => !near.includes(p)), names = (kind) => rest.filter((p) => p.kind === kind).map((p) => p.id).join(', '), wide = Math.max(0, ...near.map((p) => p.id.length));
     return [`These words do not name a kind of work.${s.lane === 'in' ? ' If it is a small change, read nothing: match what is there, then run sn audit and sn look on the result.' : ''}`, ...(near.length ? ['Nearest, best guess first:', ...near.map((p) => `  ${p.id.padEnd(wide)}  ${p.for}`)] : []), `${near.length ? 'Other kinds' : 'Kinds'} of work: ${names('medium')}.`, `Parts of design: ${names('element')}.`, 'You understand the request better than a word list does: choose one and run it again with --as, for example --as poster.', ...words].join('\n');
@@ -244,9 +254,9 @@ export function text(s) {
 const isMain = () => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; } };
 if (isMain()) {
   const argv = process.argv.slice(2), take = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; }, json = argv.includes('--json');
-  const words = argv.filter((a, i) => !a.startsWith('--') && !['--dir', '--as'].includes(argv[i - 1]));
+  const words = argv.filter((a, i) => !a.startsWith('--') && !['--dir', '--as', '--meant'].includes(argv[i - 1]));
   try {
-    const odd = argv.find((a) => a.startsWith('--') && !['--json', '--dir', '--as', '--help'].includes(a)); if (odd) throw usage(`${odd} is not an option of this command.`);
-    if (!words.length || argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim()); process.exitCode = argv.includes('--help') ? 0 : 2; } else { const s = start(words.join(' '), { dir: take('--dir') || '.', as: take('--as') }); console.log(json ? JSON.stringify({ ...s, packs: undefined }, null, 2) : text(s)); }
+    const odd = argv.find((a) => a.startsWith('--') && !['--json', '--dir', '--as', '--meant', '--help'].includes(a)); if (odd) throw usage(`${odd} is not an option of this command.`);
+    if (!words.length || argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim()); process.exitCode = argv.includes('--help') ? 0 : 2; } else { const s = start(words.join(' '), { dir: take('--dir') || '.', as: take('--as'), meant: take('--meant') || '' }); console.log(json ? JSON.stringify({ ...s, packs: undefined }, null, 2) : text(s)); }
   } catch (e) { if (e.code !== 'EUSAGE') throw e; console.error(e.message); process.exitCode = 2; }
 }

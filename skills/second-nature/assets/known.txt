@@ -267,7 +267,6 @@ advised
 adviser
 advisers
 advises
-advisors
 advisory
 aero
 aeroplane
@@ -283,7 +282,6 @@ affection
 affective
 affects
 afferent
-affiliate
 affiliated
 affinity
 affirmative
@@ -409,7 +407,6 @@ alison
 alive
 all
 allcott
-allemand
 allen
 allergen
 allergens
@@ -463,7 +460,6 @@ altos
 altshuller
 aluminium
 always
-ama
 amabile
 amateur
 amazing
@@ -489,7 +485,6 @@ americas
 amershi
 ames
 amharic
-amidst
 amiri
 amirshahi
 among
@@ -537,7 +532,6 @@ and
 andersen
 anderson
 andrade
-andrea
 andreassen
 android
 androidx
@@ -570,8 +564,6 @@ animators
 anisotropy
 anker
 ankle
-ann
-anna
 annals
 annealing
 annex
@@ -593,7 +585,6 @@ annoyed
 annoying
 annoys
 annual
-annually
 anodised
 anomalies
 anomalous
@@ -732,7 +723,6 @@ april
 apron
 aps
 apt
-aqua
 aquarium
 arabic
 arango
@@ -765,7 +755,6 @@ arditi
 are
 area
 areas
-aren
 arena
 argue
 argued
@@ -948,7 +937,6 @@ atms
 atom
 atomic
 atoms
-atrium
 atsc
 attach
 attached
@@ -1024,7 +1012,6 @@ australia
 australian
 austria
 ausubel
-authentic
 authenticate
 authentication
 authenticator
@@ -1106,7 +1093,6 @@ awkward
 awwwards
 axe
 axes
-axioms
 axis
 ayres
 ayton
@@ -1191,7 +1177,6 @@ ballinger
 balloon
 balloons
 ballot
-ballpark
 bally
 balm
 ban
@@ -1295,7 +1280,6 @@ bazley
 bbc
 bbs
 bcp
-bdd
 beach
 bead
 beak
@@ -1419,7 +1403,6 @@ beobachtungen
 bereichsbildungen
 beresford
 berger
-bergou
 berkeley
 berlin
 berliner
@@ -1552,7 +1535,6 @@ blackburn
 blacker
 blackletter
 blacklight
-blacklist
 blackmagic
 blackrock
 blacks
@@ -1574,7 +1556,6 @@ blanking
 blanks
 blasted
 blattner
-blazing
 bleach
 bleed
 bleeding
@@ -1620,7 +1601,6 @@ blooms
 blossom
 blotches
 blow
-blowing
 blown
 blows
 blue
@@ -1628,7 +1608,6 @@ blueback
 bluebells
 blueprint
 blueprinted
-blueprinting
 blueprints
 bluer
 blues
@@ -1655,7 +1634,6 @@ board
 boarding
 boards
 boat
-boateng
 boats
 bob
 boden
@@ -1670,7 +1648,6 @@ boia
 boil
 boiled
 boils
-bokeh
 bolanowski
 bold
 bolder
@@ -1689,7 +1666,6 @@ bonnet
 bono
 bonus
 book
-bookbinding
 booked
 booking
 bookings
@@ -1838,7 +1814,6 @@ braungart
 brave
 braver
 brazil
-brdf
 breach
 breached
 breaching
@@ -2000,7 +1975,6 @@ building
 buildings
 builds
 built
-bukimi
 bulb
 bulgarian
 bulge
@@ -2251,7 +2225,6 @@ carer
 carers
 cares
 caret
-caretaker
 carets
 caricature
 carl
@@ -2264,7 +2237,6 @@ carolyn
 carousel
 carousels
 carpenter
-carpentered
 carpentry
 carpet
 carplay
@@ -2304,7 +2276,6 @@ cash
 cashless
 casiez
 casing
-casino
 cask
 caslon
 casscells
@@ -2339,7 +2310,6 @@ categories
 categorisation
 categorised
 categorises
-categorization
 category
 catenary
 caterer
@@ -2431,7 +2401,6 @@ certificates
 certification
 certifications
 certified
-certify
 ces
 cesarini
 cesario
@@ -2507,7 +2476,6 @@ charts
 chase
 chased
 chasing
-chasm
 chat
 chatbot
 chatbots
@@ -2855,7 +2823,6 @@ cobra
 cobras
 cobs
 cockburn
-cockpit
 cockpits
 cocktail
 cocoa
@@ -2972,7 +2939,6 @@ combination
 combinational
 combinations
 combinator
-combinatorial
 combine
 combined
 combines
@@ -3020,7 +2986,6 @@ commitments
 commits
 committed
 committee
-committees
 committing
 commodity
 common
@@ -3105,7 +3070,6 @@ complication
 complications
 compliment
 complimentary
-compliments
 comply
 component
 componential
@@ -3276,7 +3240,6 @@ connoted
 connotes
 conrad
 consalvo
-conscious
 consciously
 consciousness
 consecutive
@@ -3371,7 +3334,6 @@ contingency
 continual
 continuation
 continue
-continued
 continues
 continuing
 continuity
@@ -3400,7 +3362,6 @@ contrasting
 contrasts
 contrasty
 contribute
-contributed
 contributes
 contributing
 contribution
@@ -3585,6 +3546,7 @@ coupled
 coupling
 coupon
 courier
+couriers
 coursaris
 course
 courses
@@ -3640,7 +3602,6 @@ crd
 crdts
 cream
 creams
-creamy
 crease
 creases
 create
@@ -3678,7 +3639,6 @@ cries
 crilly
 crime
 crimson
-crippled
 crisis
 crisp
 crispness
@@ -3765,7 +3725,6 @@ cue
 cueing
 cues
 cuff
-culinary
 culling
 culnan
 cultivating
@@ -4148,7 +4107,6 @@ demos
 demote
 demoted
 demotivates
-demotivating
 demsetz
 demuxer
 demy
@@ -4269,7 +4227,6 @@ desks
 desktop
 desktops
 desmet
-desperately
 despite
 dessert
 desserts
@@ -4304,14 +4261,12 @@ deterding
 determinant
 determinants
 determinate
-determinative
 determine
 determinism
 deterministic
 detractors
 detriment
 detrimental
-deutsch
 dev
 devalues
 devanagari
@@ -4354,7 +4309,6 @@ diagrams
 diakopoulos
 dial
 dialect
-dialectics
 dialects
 dialled
 dialog
@@ -4374,7 +4328,6 @@ dictation
 dictionaries
 dictionary
 did
-didn
 didone
 die
 died
@@ -4421,7 +4374,6 @@ digits
 dignity
 dihedral
 dilemma
-dilemmas
 diliberto
 diligence
 dill
@@ -4453,7 +4405,6 @@ dioxide
 dip
 diploma
 diplomas
-dipped
 dips
 direct
 directed
@@ -4721,7 +4672,6 @@ domain
 domains
 dome
 domestic
-domesticity
 dominance
 dominant
 dominate
@@ -4820,7 +4770,6 @@ drags
 drain
 drains
 draisin
-drama
 dramas
 dramatic
 dramatically
@@ -5200,7 +5149,6 @@ empower
 empowering
 empowerment
 emptied
-emptier
 empties
 emptiest
 emptiness
@@ -5296,7 +5244,6 @@ enhancing
 enjoined
 enjoy
 enjoyed
-enjoying
 enjoyment
 enjoys
 enlarge
@@ -5322,6 +5269,7 @@ entering
 enterprise
 enters
 entertainer
+entertainers
 entertainment
 enthusiasm
 entire
@@ -5414,7 +5362,6 @@ escape
 escaped
 escapes
 escaping
-escutcheons
 esef
 esko
 esm
@@ -5641,7 +5588,6 @@ explode
 exploded
 explodes
 exploit
-exploitation
 exploiting
 exploits
 explorable
@@ -5651,7 +5597,6 @@ explore
 explored
 explorer
 explorers
-explores
 exploring
 explosion
 expo
@@ -5687,7 +5632,6 @@ extend
 extendable
 extended
 extenders
-extending
 extends
 extension
 extensions
@@ -5716,7 +5660,6 @@ extruded
 exxon
 eyal
 eye
-eyebrow
 eyedropper
 eyelets
 eyelid
@@ -5742,7 +5685,6 @@ faceted
 faceting
 facets
 facial
-facilitate
 facilitates
 facilitation
 facilitator
@@ -5871,7 +5813,6 @@ favourable
 favourably
 favoured
 favourite
-favourited
 favourites
 favours
 favreau
@@ -5887,9 +5828,7 @@ feasible
 feather
 feathers
 feature
-featured
 features
-featurism
 february
 fechner
 fed
@@ -6222,7 +6161,6 @@ flyer
 flyers
 flying
 flykt
-flywheel
 fmri
 fmvss
 foam
@@ -6279,7 +6217,6 @@ footprints
 footrest
 footstep
 footsteps
-footwear
 for
 forage
 forager
@@ -6367,7 +6304,6 @@ forums
 forward
 forwards
 foster
-fosters
 fotios
 fought
 found
@@ -6456,7 +6392,6 @@ fresnel
 fret
 freyd
 freytag
-fri
 friction
 frictionless
 friday
@@ -6596,7 +6531,6 @@ gamblers
 gambling
 game
 gamecontroller
-gamefulness
 gamepad
 gameplay
 games
@@ -6682,7 +6616,6 @@ generalise
 generalised
 generalises
 generality
-generalized
 generally
 generate
 generated
@@ -6750,7 +6683,6 @@ gielis
 gif
 gifs
 gift
-gifted
 gifts
 gig
 gigabyte
@@ -6860,14 +6792,12 @@ gomes
 gomez
 goms
 gone
-gonna
 gonzalez
 good
 goodbye
 goodhardt
 goodhart
 goodman
-goodness
 goods
 goodwill
 gooey
@@ -7173,7 +7103,6 @@ halved
 halves
 halving
 halvorson
-ham
 hamari
 hambidge
 hambrick
@@ -7233,7 +7162,6 @@ happened
 happening
 happens
 happier
-happily
 happiness
 happy
 haptic
@@ -7428,7 +7356,6 @@ her
 herb
 herbal
 herd
-herds
 here
 hereditary
 heritage
@@ -7862,7 +7789,6 @@ illegal
 illegibility
 illegible
 illness
-illocutionary
 illuminance
 illuminated
 illumination
@@ -8045,7 +7971,6 @@ indoor
 indoors
 induces
 inducing
-induction
 indulgence
 indulgent
 industrial
@@ -8058,7 +7983,6 @@ inert
 inertia
 inertial
 inertialise
-inertialization
 ines
 inevitable
 inexpensive
@@ -8173,7 +8097,6 @@ inspector
 inspectors
 inspects
 inspiration
-inspired
 inspiring
 instability
 instagram
@@ -8212,7 +8135,6 @@ insured
 intact
 intaglio
 intake
-intangibles
 integer
 integral
 integrated
@@ -8247,7 +8169,6 @@ interacting
 interaction
 interactions
 interactive
-interactives
 interactivity
 interacts
 intercept
@@ -8327,7 +8248,6 @@ interviewing
 interviews
 intimacy
 intimate
-intimation
 into
 intricacy
 intrinsic
@@ -8343,7 +8263,6 @@ intruded
 intrusion
 intrusive
 intuition
-intuitionist
 intuitive
 invalid
 invalidates
@@ -8571,8 +8490,6 @@ joachims
 joachimsthaler
 job
 jobs
-joe
-jogging
 johansson
 johari
 john
@@ -8838,7 +8755,6 @@ kirsh
 kiss
 kit
 kitchen
-kitchens
 kite
 kits
 kivetz
@@ -8982,7 +8898,6 @@ lads
 lady
 laer
 lag
-laggards
 lagging
 laggy
 lags
@@ -9032,7 +8947,6 @@ lans
 lanterns
 lanyard
 lao
-laoghaire
 lap
 lapel
 laplace
@@ -9170,7 +9084,6 @@ ledge
 ledger
 ledgers
 lee
-leeds
 leek
 leelawadee
 leeuwen
@@ -9281,7 +9194,6 @@ licensed
 licensee
 licenses
 licensing
-licensor
 lichen
 lichtenberg
 lichtenstein
@@ -9389,7 +9301,6 @@ linter
 linux
 lion
 lip
-lippincott
 lipstick
 liquid
 lisa
@@ -9455,10 +9366,10 @@ localisation
 localise
 localised
 localization
+localized
 locally
 locals
 locate
-located
 locates
 locating
 location
@@ -9621,7 +9532,6 @@ luo
 lupton
 lure
 lures
-lurkers
 lusch
 lusory
 lut
@@ -9787,7 +9697,6 @@ mapped
 mapping
 mappings
 maps
-mar
 mara
 marathi
 marble
@@ -9922,7 +9831,6 @@ maxim
 maximal
 maximise
 maximised
-maximiser
 maximising
 maximize
 maxims
@@ -10019,7 +9927,6 @@ medium
 mednick
 medvec
 meehan
-meerkat
 meert
 meet
 meeting
@@ -10228,7 +10135,6 @@ minds
 mindset
 mindtrek
 mine
-miniature
 miniatures
 minibus
 minicab
@@ -10267,8 +10173,6 @@ misalignment
 misalignments
 misapplied
 misattribution
-misbehaviour
-misc
 mischoice
 misconceptions
 misfit
@@ -10374,7 +10278,6 @@ moderator
 moderators
 modern
 modernise
-modernised
 modernism
 modernist
 modernists
@@ -10430,7 +10333,6 @@ monogram
 monograms
 monograph
 monographs
-monoline
 monospace
 monospaced
 monotonic
@@ -10451,6 +10353,7 @@ moo
 mood
 moodboard
 moodboards
+moods
 moody
 moon
 moonlet
@@ -10546,7 +10449,6 @@ much
 mud
 muddy
 muds
-mudsplashes
 mueller
 mug
 mugs
@@ -10833,6 +10735,7 @@ nine
 nineteen
 nineteenth
 nineties
+ninety
 nintendo
 ninth
 ninths
@@ -10992,7 +10895,6 @@ oak
 oap
 oaps
 oasis
-oat
 oath
 obar
 obedience
@@ -11381,7 +11283,6 @@ overbeeke
 overcast
 overclaiming
 overcome
-overcrowd
 overdamped
 overdid
 overdrafts
@@ -11455,7 +11356,6 @@ overwritten
 ovsiankina
 owe
 owed
-owen
 owes
 owl
 owls
@@ -11574,7 +11474,6 @@ paralipomena
 parallax
 parallaxes
 parallel
-paralyses
 parameter
 parameterisation
 parameters
@@ -11647,7 +11546,6 @@ passes
 passing
 passini
 passion
-passionate
 passive
 passively
 passivity
@@ -11913,7 +11811,6 @@ philosophical
 philosophy
 phone
 phones
-phonetic
 phonics
 phosphor
 photo
@@ -12246,7 +12143,6 @@ popularity
 popularly
 population
 populations
-populi
 popup
 popups
 porcelain
@@ -12413,8 +12309,6 @@ premature
 premise
 premises
 premium
-premortem
-premultiplied
 premultiply
 prentice
 preparation
@@ -12749,7 +12643,6 @@ psychology
 psychometrics
 psychonomic
 psychophys
-psychophysical
 psychophysically
 psychophysics
 psychophysik
@@ -12760,7 +12653,6 @@ publication
 publications
 publicise
 publicised
-publicitaire
 publicity
 publicly
 publish
@@ -12916,7 +12808,6 @@ quieter
 quietly
 quilez
 quill
-quintic
 quinton
 quirks
 quirky
@@ -12970,7 +12861,6 @@ railway
 rain
 rainbow
 rainbows
-raining
 rains
 raise
 raised
@@ -13335,7 +13225,6 @@ reflexively
 reflow
 reflowable
 reflows
-refocus
 refocusing
 reform
 reformat
@@ -13429,7 +13318,6 @@ reinterpretation
 reintroduced
 reissued
 reissues
-reiwa
 reject
 rejected
 rejecting
@@ -13590,17 +13478,14 @@ replay
 replayed
 replaying
 replenishment
-replica
 replicas
 replicate
 replicated
 replicates
 replication
 replications
-replied
 replies
 reply
-replying
 repo
 report
 reported
@@ -13777,7 +13662,6 @@ resumes
 resuming
 resumption
 resurface
-resurrected
 retail
 retailer
 retailers
@@ -14272,7 +14156,6 @@ sangam
 sanitise
 sanitised
 sanitiser
-sanity
 sankey
 sans
 santacreu
@@ -14280,11 +14163,9 @@ sapir
 sapphire
 sara
 sarabun
-sarah
 saris
 sarsa
 sarter
-sarto
 sas
 sashiko
 sass
@@ -14293,7 +14174,6 @@ sat
 satire
 satirical
 satisfaction
-satisfice
 satisfices
 satisficing
 satisfied
@@ -14313,7 +14193,6 @@ sauna
 sauro
 saussure
 sauvette
-savage
 savanna
 save
 saved
@@ -14362,7 +14241,6 @@ scatter
 scattered
 scattering
 scatterplot
-scatterplots
 scenario
 scenarios
 scene
@@ -14451,7 +14329,6 @@ scqa
 scramble
 scrambled
 scrambles
-scrambling
 scrap
 scrapbook
 scraping
@@ -14467,7 +14344,6 @@ screening
 screenplay
 screenplays
 screens
-screenshake
 screenshot
 screenshots
 screenshotting
@@ -14648,7 +14524,6 @@ sensitivity
 sensor
 sensors
 sensory
-sensual
 sent
 sentence
 sentences
@@ -14930,7 +14805,6 @@ sidefx
 sidenotes
 sides
 sideways
-sie
 siegel
 siek
 siemsen
@@ -14967,7 +14841,6 @@ signing
 signpost
 signs
 signup
-signups
 siguaw
 sijs
 sil
@@ -15086,7 +14959,6 @@ sketching
 sketchnote
 sketchnotes
 sketchpad
-skeuomorph
 skeuomorphic
 skeuomorphism
 skew
@@ -15129,7 +15001,6 @@ slack
 slam
 slamecka
 slammed
-slams
 slang
 slant
 slanted
@@ -15143,8 +15014,6 @@ slate
 slater
 slates
 slats
-slave
-slaving
 sleek
 sleep
 sleeper
@@ -15165,7 +15034,6 @@ slider
 sliders
 slides
 slideshow
-slideument
 sliding
 slight
 slightly
@@ -15174,7 +15042,6 @@ slip
 slipped
 slips
 slit
-slithery
 slits
 sliver
 slivers
@@ -15266,7 +15133,6 @@ snoddy
 snooze
 snow
 snyder
-soak
 soap
 soaps
 soares
@@ -15450,7 +15316,6 @@ specify
 specifying
 specimen
 specimens
-specious
 specker
 specks
 specs
@@ -15528,7 +15393,6 @@ spoke
 spoken
 spokes
 sponsor
-sponsored
 sponsors
 spontaneous
 spontaneously
@@ -15595,11 +15459,9 @@ srinivasan
 srm
 srt
 ssl
-sso
 stab
 stabilise
 stability
-stabilization
 stable
 stack
 stacked
@@ -15697,7 +15559,6 @@ statistic
 statistical
 statistician
 statistics
-stats
 statue
 stature
 status
@@ -15828,7 +15689,6 @@ storyboard
 storyboards
 storybook
 storyline
-storylining
 storyteller
 storytelling
 stove
@@ -16086,7 +15946,6 @@ sun
 sundar
 sundararajan
 sunday
-sundays
 sunflower
 sung
 sunk
@@ -16269,7 +16128,6 @@ sydnor
 sykes
 syllable
 syllables
-symbiosis
 symbol
 symbolic
 symbolism
@@ -16376,7 +16234,6 @@ tam
 tamarind
 tame
 tamil
-taming
 tamper
 tan
 tanaka
@@ -16385,7 +16242,6 @@ tangent
 tangents
 tangible
 tangibles
-tani
 tank
 tankala
 tannenbaum
@@ -16433,6 +16289,7 @@ tauri
 tax
 taxes
 taxi
+taxis
 taxonomies
 taxonomy
 tay
@@ -16783,7 +16640,6 @@ times
 timescales
 timestamp
 timestamps
-timestep
 timetable
 timetables
 timid
@@ -17057,7 +16913,6 @@ traps
 trash
 trattoria
 traugott
-traumatic
 trautmann
 travel
 travelled
@@ -17065,7 +16920,6 @@ travelling
 travels
 tray
 trays
-treadmill
 treads
 treat
 treated
@@ -17187,7 +17041,6 @@ tuch
 tuck
 tucked
 tucks
-tue
 tuesday
 tufano
 tufte
@@ -17225,6 +17078,7 @@ tutor
 tutorial
 tutorials
 tutoring
+tutors
 tvcg
 tversky
 tvos
@@ -17264,7 +17118,6 @@ typecheck
 typed
 typeface
 typefaces
-typeform
 types
 typescript
 typesetting
@@ -17285,7 +17138,6 @@ typology
 typos
 typst
 tyre
-tyres
 uastc
 uber
 ubiquitous
@@ -17328,7 +17180,6 @@ unasked
 unauthorised
 unavailable
 unavoidable
-unaware
 unbalanced
 unbleached
 unbound
@@ -17342,7 +17193,6 @@ uncanny
 uncertain
 uncertainty
 unchanged
-uncheck
 unchecked
 unchecks
 unclamped
@@ -17376,7 +17226,6 @@ under
 underbase
 undercuts
 underdamped
-underdog
 underestimate
 underestimated
 underestimates
@@ -17445,7 +17294,6 @@ unfolded
 unfolds
 unforced
 unforeseeable
-unforgettable
 unformatted
 unfortunate
 unfortunately
@@ -17475,10 +17323,8 @@ unimodal
 unimpeded
 unimportant
 uninformative
-uninspired
 unintended
 unintentionally
-uninteresting
 uninterrupted
 uninvited
 union
@@ -17533,7 +17379,6 @@ unmoderated
 unmodified
 unmount
 unmounts
-unmute
 unmuted
 unnamed
 unnatural
@@ -17600,7 +17445,6 @@ unset
 unsettled
 unsettling
 unsignalled
-unskilled
 unskippable
 unsoftened
 unsolicited
@@ -17616,7 +17460,6 @@ unstyled
 unsubscribe
 unsubscribes
 unsubscribing
-unsuccessful
 unsupported
 unsure
 unsurveyed
@@ -17663,7 +17506,6 @@ upgrading
 upheld
 uphill
 upkeep
-uplift
 upload
 uploaded
 uploading
@@ -17942,7 +17784,6 @@ violet
 violets
 violin
 violins
-viral
 virality
 virgin
 virginia
@@ -18028,7 +17869,6 @@ von
 voorhees
 voronoi
 voros
-vorstellungen
 vorticity
 vorvoreanu
 vote
@@ -18036,7 +17876,6 @@ voted
 voters
 votes
 voting
-vous
 vowel
 vowels
 vox
@@ -18287,12 +18126,10 @@ weniger
 wensveen
 went
 were
-weren
 werner
 wertenbroch
 wertheimer
 wery
-wesentliche
 wesley
 west
 western
@@ -18333,7 +18170,6 @@ whisperx
 whitaker
 white
 whiteboard
-whitelist
 whitenton
 whites
 whitespace
@@ -18444,6 +18280,7 @@ wisconsin
 wisdom
 wise
 wish
+wishes
 wishlist
 wisteria
 wit
@@ -18529,7 +18366,6 @@ worldwide
 worm
 worn
 worried
-worries
 worry
 worse
 worsen
@@ -18541,7 +18377,6 @@ worthless
 worthwhile
 wotton
 would
-wouldn
 wound
 woven
 wow

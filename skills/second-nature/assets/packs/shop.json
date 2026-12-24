@@ -5,7 +5,7 @@
   "group": "screen",
   "lane": "out",
   "for": "A buyer always knows the full price, the day it comes and how to send it back, and pays without opening an account.",
-  "words": ["shop", "online shop", "online store", "web shop", "webshop", "e-commerce", "ecommerce", "product page", "product detail page", "pdp", "category page", "product listing", "product grid", "shopping cart", "cart", "basket", "checkout", "checkout page", "checkout flow", "shopify theme", "shopify store", "woocommerce", "payment page", "wishlist", "marketplace", "store page", "order page", "returns page", "booking page"],
+  "words": ["shop", "online shop", "online store", "web shop", "webshop", "e-commerce", "ecommerce", "product page", "product detail page", "pdp", "category page", "product listing", "product grid", "shopping cart", "cart", "basket", "checkout", "checkout page", "checkout flow", "shopify theme", "shopify store", "woocommerce", "payment page", "wishlist", "marketplace", "store page", "order page", "returns page", "booking page", "shop online", "store online", "sell online", "selling online"],
   "decide": [
     { "ask": "What stops people buying here?", "pick": "Read the abandoned baskets first. The usual: extra costs 40%, mistrust 19%, forced account 18%, too long 17% (Baymard, B).", "why": "A nicer picture repairs none of these." },
     { "ask": "What stands beside the button?", "pick": "Price and total with delivery, the day it arrives, every size (sold-out ones too), how to return it.", "why": "67% of shops give no total near the button (Baymard, B)." },
