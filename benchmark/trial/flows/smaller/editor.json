@@ -1,0 +1,231 @@
+{
+  "id": "document-editor",
+  "initial": "loading",
+  "states": {
+    "loading": {
+      "meta": {
+        "sees": "The document title with grey placeholder lines where the text will be. A status line reads Opening document."
+      },
+      "invoke": {
+        "src": "loadDocument",
+        "onDone": { "target": "editing", "actions": "storeDocument" },
+        "onError": [
+          { "target": "notFound", "guard": "isNotFound" },
+          { "target": "loadFailed", "actions": "recordLoadError" }
+        ]
+      }
+    },
+    "loadFailed": {
+      "meta": {
+        "sees": "A message that the document could not be opened, with a Try again button. If a copy from this device exists, a button to open that copy read-only is also offered."
+      },
+      "on": {
+        "RETRY": "loading",
+        "OPEN_LOCAL_COPY_READ_ONLY": "readOnlyLocalCopy"
+      }
+    },
+    "readOnlyLocalCopy": {
+      "meta": {
+        "sees": "The text from this device, marked Read only copy, with no editing controls. A banner explains the copy may be older than the server version."
+      },
+      "on": {
+        "RETRY": "loading"
+      }
+    },
+    "notFound": {
+      "type": "final",
+      "meta": {
+        "sees": "A message that the document does not exist or is no longer shared with this account, with a link back to the list of documents."
+      }
+    },
+    "editing": {
+      "type": "parallel",
+      "meta": {
+        "sees": "The full editor: the text, a toolbar, the title, and a status area near the title that reports saving, offline and collaborators."
+      },
+      "on": {
+        "CLOSE": [
+          { "target": "closed", "guard": "allChangesSaved" },
+          { "target": "closingWithUnsaved", "actions": "warnUnsavedChanges" }
+        ]
+      },
+      "states": {
+        "saving": {
+          "initial": "clean",
+          "meta": {
+            "sees": "The save status, shown beside the title."
+          },
+          "states": {
+            "clean": {
+              "meta": {
+                "sees": "The words Saved with a check mark and the time of the last save."
+              },
+              "on": {
+                "EDIT": { "target": "dirty", "actions": "applyLocalEdit" }
+              }
+            },
+            "dirty": {
+              "meta": {
+                "sees": "The words Editing. Changes are already kept on this device; the server save is about to start."
+              },
+              "always": {
+                "target": "queued",
+                "guard": "isOffline"
+              },
+              "after": {
+                "1500": { "target": "syncing" }
+              },
+              "on": {
+                "EDIT": { "target": "dirty", "actions": "applyLocalEdit" }
+              }
+            },
+            "syncing": {
+              "meta": {
+                "sees": "The words Saving with a small pulsing dot. Typing is still allowed and does not interrupt the save."
+              },
+              "invoke": {
+                "src": "pushChanges",
+                "onDone": [
+                  { "target": "dirty", "guard": "hasUnsyncedEdits", "actions": "markRevisionSynced" },
+                  { "target": "clean", "actions": "markRevisionSynced" }
+                ],
+                "onError": [
+                  { "target": "rebasing", "guard": "isStaleRevision" },
+                  { "target": "queued", "guard": "isNetworkError" },
+                  { "target": "retryWait", "guard": "isServerBusy", "actions": "recordSaveError" },
+                  { "target": "failed", "actions": "recordSaveError" }
+                ]
+              },
+              "on": {
+                "EDIT": { "actions": "applyLocalEdit" }
+              }
+            },
+            "queued": {
+              "meta": {
+                "sees": "The words Offline. Changes are saved on this device and will sync when the connection returns. Editing works normally."
+              },
+              "on": {
+                "EDIT": { "actions": "applyLocalEdit" },
+                "NETWORK_BACK": { "target": "dirty" }
+              }
+            },
+            "retryWait": {
+              "meta": {
+                "sees": "The words Saving paused. Trying again in a moment."
+              },
+              "after": {
+                "retryDelay": { "target": "syncing" }
+              },
+              "on": {
+                "EDIT": { "actions": "applyLocalEdit" }
+              }
+            },
+            "rebasing": {
+              "meta": {
+                "sees": "A quiet note: Merging changes from a collaborator. No action is needed."
+              },
+              "invoke": {
+                "src": "rebaseOntoServer",
+                "onDone": { "target": "syncing", "actions": "applyRebase" },
+                "onError": { "target": "conflicted", "actions": "recordRebaseError" }
+              }
+            },
+            "conflicted": {
+              "meta": {
+                "sees": "A banner: We could not merge one passage, because it was changed in two places. Buttons: Keep mine, Keep theirs, Keep both as comments."
+              },
+              "on": {
+                "KEEP_MINE": { "target": "syncing", "actions": "forceLocalSection" },
+                "KEEP_THEIRS": { "target": "clean", "actions": "discardLocalSection" },
+                "KEEP_BOTH": { "target": "clean", "actions": "saveBothAsComments" }
+              }
+            },
+            "failed": {
+              "meta": {
+                "sees": "The words Not saved yet with a red mark. Text: The server rejected the save. Your changes are kept on this device. Buttons: Try again and Download a copy."
+              },
+              "on": {
+                "RETRY": { "target": "syncing" },
+                "EXPORT_LOCAL_COPY": { "actions": "downloadLocalCopy" },
+                "EDIT": { "actions": "applyLocalEdit" }
+              }
+            }
+          }
+        },
+        "connection": {
+          "initial": "online",
+          "meta": {
+            "sees": "A small banner at the top when the connection is lost; nothing when online."
+          },
+          "states": {
+            "online": {
+              "meta": {
+                "sees": "No connection banner. Other people's cursors and changes appear live."
+              },
+              "entry": "openRealtimeChannel",
+              "on": {
+                "NETWORK_LOST": { "target": "offline", "actions": "noteOfflineSince" }
+              }
+            },
+            "offline": {
+              "meta": {
+                "sees": "A grey banner: You are offline. You can keep editing. Changes are saved on this device."
+              },
+              "on": {
+                "NETWORK_BACK": { "target": "online", "actions": "reconnectRealtimeChannel" }
+              }
+            }
+          }
+        },
+        "presence": {
+          "initial": "solo",
+          "meta": {
+            "sees": "Avatars of the people viewing the document in the header, and their cursors in the text."
+          },
+          "states": {
+            "solo": {
+              "meta": {
+                "sees": "Only your own avatar in the header. No other cursors."
+              },
+              "on": {
+                "PEER_JOINED": { "target": "shared", "actions": "addPeer" }
+              }
+            },
+            "shared": {
+              "meta": {
+                "sees": "Other people's avatars and cursors in their own colours, each with a name tag that fades after a few seconds. Text typed at the same time is merged, and nothing is silently overwritten."
+              },
+              "on": {
+                "PEER_JOINED": { "actions": "addPeer" },
+                "PEER_LEFT": [
+                  { "target": "solo", "guard": "lastPeerLeft", "actions": "removePeer" },
+                  { "actions": "removePeer" }
+                ],
+                "REMOTE_UPDATE": { "actions": "mergeRemoteUpdate" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "closingWithUnsaved": {
+      "meta": {
+        "sees": "A dialog: You have changes that are not saved yet. They are kept on this device and will be saved when you are online. Buttons: Keep editing and Close anyway."
+      },
+      "always": {
+        "target": "closed",
+        "guard": "allChangesSaved"
+      },
+      "on": {
+        "KEEP_EDITING": "editing",
+        "CLOSE_ANYWAY": "closed"
+      }
+    },
+    "closed": {
+      "type": "final",
+      "meta": {
+        "sees": "The document closes and the list of documents is shown."
+      }
+    }
+  }
+}

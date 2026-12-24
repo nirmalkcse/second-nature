@@ -1,0 +1,338 @@
+{
+  "id": "chat",
+  "initial": "chatting",
+  "states": {
+    "chatting": {
+      "type": "parallel",
+      "meta": { "sees": "The conversation with support, and below it the message box with an attach button and a Send button." },
+      "on": {
+        "CONVERSATION_ENDED": { "target": "ended", "actions": "storeEndReason" }
+      },
+      "states": {
+        "connection": {
+          "initial": "live",
+          "meta": { "sees": "A thin status line above the message box, shown only when there is something to say about the connection." },
+          "on": {
+            "NETWORK_LOST": { "target": ".offline", "actions": "recordDisconnected" }
+          },
+          "states": {
+            "live": {
+              "meta": { "sees": "The conversation, connected or connecting." },
+              "initial": "connecting",
+              "invoke": {
+                "src": "liveConnection",
+                "onDone": { "target": "waiting", "actions": "recordDisconnected" },
+                "onError": [
+                  { "guard": "isSignInExpired", "target": "signedOut", "actions": "recordDisconnected" },
+                  { "target": "waiting", "actions": "recordDisconnected" }
+                ]
+              },
+              "always": { "guard": "signInHasExpired", "target": "signedOut" },
+              "on": {
+                "CONNECTION_LOST": { "target": "waiting", "actions": "recordDisconnected" }
+              },
+              "states": {
+                "connecting": {
+                  "meta": { "sees": "The status line says Connecting. The box can be written in, and messages sent now will wait their turn." },
+                  "on": { "CONNECTED": "catchingUp" },
+                  "after": { "10000": { "target": "#chat.chatting.connection.waiting", "actions": "recordDisconnected" } }
+                },
+                "catchingUp": {
+                  "meta": { "sees": "The conversation, with a brief note that missed messages are loading. The reading position does not move." },
+                  "entry": ["recordConnected", "resetConnectionAttempts"],
+                  "invoke": {
+                    "src": "loadMissedMessages",
+                    "onDone": { "target": "online", "actions": "mergeMissedMessages" },
+                    "onError": "gapInHistory"
+                  },
+                  "after": { "15000": "gapInHistory" },
+                  "on": { "MESSAGE_RECEIVED": { "actions": "addReceivedMessage" } }
+                },
+                "gapInHistory": {
+                  "meta": { "sees": "A line in the conversation where messages may be missing, with a Load them button. New messages still arrive." },
+                  "on": {
+                    "LOAD_MISSED": "catchingUp",
+                    "MESSAGE_RECEIVED": { "actions": "addReceivedMessage" },
+                    "DELIVERY_UPDATED": { "actions": "updateDeliveryStatus" }
+                  }
+                },
+                "online": {
+                  "meta": { "sees": "No status line. New messages, and whether support is writing, appear as they happen." },
+                  "on": {
+                    "MESSAGE_RECEIVED": { "actions": ["addReceivedMessage", "announceReceivedMessage"] },
+                    "DELIVERY_UPDATED": { "actions": "updateDeliveryStatus" },
+                    "SUPPORT_TYPING_CHANGED": { "actions": "storeSupportTyping" }
+                  }
+                }
+              }
+            },
+            "waiting": {
+              "meta": { "sees": "The status line says Connection lost, trying again shortly, with a Try now button. Writing carries on as normal." },
+              "entry": ["countConnectionAttempt", "clearSupportTyping"],
+              "always": { "guard": "tooManyConnectionAttempts", "target": "gaveUp" },
+              "after": { "connectionRetryDelay": "live" },
+              "on": { "RECONNECT": "live", "NETWORK_BACK": "live" }
+            },
+            "gaveUp": {
+              "meta": { "sees": "The status line says We cannot reach support chat, with Try again and another way to get in touch. Unsent messages are kept on this device." },
+              "entry": "announceConnectionProblem",
+              "on": {
+                "RECONNECT": { "target": "live", "actions": "resetConnectionAttempts" },
+                "NETWORK_BACK": { "target": "live", "actions": "resetConnectionAttempts" }
+              }
+            },
+            "offline": {
+              "meta": { "sees": "The status line says You are offline. Messages will be sent when you are back." },
+              "entry": "clearSupportTyping",
+              "on": {
+                "NETWORK_BACK": { "target": "live", "actions": "resetConnectionAttempts" },
+                "RECONNECT": { "target": "live", "actions": "resetConnectionAttempts" }
+              }
+            },
+            "signedOut": {
+              "meta": { "sees": "The status line says You were signed out, with a Sign in button. The draft and unsent messages are kept." },
+              "entry": "recordDisconnected",
+              "on": {
+                "SIGNED_IN": { "target": "live", "actions": ["clearSignInExpired", "resetConnectionAttempts"] },
+                "NETWORK_LOST": { "actions": "recordDisconnected" }
+              }
+            }
+          }
+        },
+        "composer": {
+          "initial": "restoring",
+          "meta": { "sees": "The text field and the Send button." },
+          "states": {
+            "restoring": {
+              "meta": { "sees": "The message box, for a moment not yet editable while an unfinished draft is looked for." },
+              "invoke": {
+                "src": "loadSavedDraft",
+                "onDone": { "target": "editing", "actions": "storeDraft" },
+                "onError": "editing"
+              },
+              "after": { "1500": "editing" }
+            },
+            "editing": {
+              "initial": "sorting",
+              "meta": { "sees": "The text field, ready for writing." },
+              "on": {
+                "TEXT_CHANGED": { "target": ".sorting", "actions": ["storeDraft", "saveDraft", "tellSupportTyping"] },
+                "EDIT_FAILED_MESSAGE": { "guard": "canReturnMessageToDraft", "target": ".sorting" }
+              },
+              "states": {
+                "sorting": {
+                  "meta": { "sees": "Nothing of its own: passes at once to empty, drafting or too long." },
+                  "always": [
+                    { "guard": "draftIsTooLong", "target": "tooLong" },
+                    { "guard": "draftHasText", "target": "drafting" },
+                    { "target": "empty" }
+                  ]
+                },
+                "empty": {
+                  "meta": { "sees": "An empty text field labelled Write a message. Send is quiet unless a file is attached." },
+                  "on": {
+                    "SEND": [
+                      { "guard": "attachmentIsReady", "target": "sorting", "actions": ["addMessageToOutbox", "clearDraft"] },
+                      { "guard": "attachmentIsInProgress", "target": "#chat.chatting.composer.waitingForUpload" }
+                    ]
+                  }
+                },
+                "drafting": {
+                  "meta": { "sees": "Their text, with Send ready. Close to the limit, the number of characters left is shown." },
+                  "on": {
+                    "SEND": [
+                      { "guard": "attachmentIsInProgress", "target": "#chat.chatting.composer.waitingForUpload" },
+                      { "guard": "attachmentHasProblem", "actions": "explainAttachmentProblem" },
+                      { "target": "sorting", "actions": ["addMessageToOutbox", "clearDraft"] }
+                    ]
+                  }
+                },
+                "tooLong": {
+                  "meta": { "sees": "Their full text, with how many characters it is over the limit. Nothing is cut off." },
+                  "on": { "SEND": { "actions": "explainTooLong" } }
+                }
+              }
+            },
+            "waitingForUpload": {
+              "meta": { "sees": "Their text, held still, with the words Will send when the file has uploaded, and a Keep editing button." },
+              "always": [
+                { "guard": "attachmentIsReady", "target": "editing", "actions": ["addMessageToOutbox", "clearDraft"] },
+                { "guard": "attachmentIsNotInProgress", "target": "editing" }
+              ],
+              "on": { "KEEP_EDITING": "editing" }
+            }
+          }
+        },
+        "attachment": {
+          "initial": "none",
+          "meta": { "sees": "The attach button, and the attached file when there is one." },
+          "states": {
+            "none": {
+              "meta": { "sees": "The attach button only. A file can also be dropped or pasted into the box." },
+              "entry": "forgetAttachment",
+              "on": { "ATTACH_FILE": { "target": "checking", "actions": "storeAttachment" } }
+            },
+            "checking": {
+              "meta": { "sees": "The file's name above the text field, being checked." },
+              "entry": "recordAttachmentInProgress",
+              "invoke": {
+                "src": "checkFile",
+                "onDone": "uploading",
+                "onError": { "target": "refused", "actions": "storeAttachmentError" }
+              },
+              "on": { "REMOVE_ATTACHMENT": "none" }
+            },
+            "refused": {
+              "meta": { "sees": "The file's name with the reason it cannot be sent, such as too large or a type not accepted, what is accepted, and buttons to choose another or remove it." },
+              "entry": ["recordAttachmentProblem", "announceAttachmentProblem"],
+              "on": {
+                "ATTACH_FILE": { "target": "checking", "actions": "storeAttachment" },
+                "REMOVE_ATTACHMENT": "none"
+              }
+            },
+            "uploading": {
+              "initial": "moving",
+              "meta": { "sees": "The file's name with a progress bar and a Remove button. The text can be written meanwhile." },
+              "entry": "recordAttachmentInProgress",
+              "invoke": {
+                "src": "uploadFile",
+                "onDone": { "target": "ready", "actions": "storeUploadedFile" },
+                "onError": [
+                  { "guard": "isFileRefused", "target": "refused", "actions": "storeAttachmentError" },
+                  { "guard": "isSignInExpired", "target": "uploadFailed", "actions": ["storeAttachmentError", "recordSignInExpired"] },
+                  { "target": "uploadFailed", "actions": "storeAttachmentError" }
+                ]
+              },
+              "on": { "REMOVE_ATTACHMENT": "none" },
+              "states": {
+                "moving": {
+                  "meta": { "sees": "The progress bar moving, with the share uploaded." },
+                  "on": { "UPLOAD_PROGRESS": { "target": "moving", "reenter": true, "actions": "storeUploadProgress" } },
+                  "after": { "15000": "stalled" }
+                },
+                "stalled": {
+                  "meta": { "sees": "The progress bar standing still, with the words Upload is slow, still trying." },
+                  "on": { "UPLOAD_PROGRESS": { "target": "moving", "actions": "storeUploadProgress" } },
+                  "after": { "45000": { "target": "#chat.chatting.attachment.uploadFailed", "actions": "storeTimeoutError" } }
+                }
+              }
+            },
+            "uploadFailed": {
+              "meta": { "sees": "The file's name with Upload failed, and Try again and Remove buttons. The text is untouched." },
+              "entry": ["recordAttachmentProblem", "announceAttachmentProblem"],
+              "on": {
+                "RETRY_UPLOAD": "uploading",
+                "ATTACH_FILE": { "target": "checking", "actions": "storeAttachment" },
+                "REMOVE_ATTACHMENT": "none"
+              }
+            },
+            "ready": {
+              "meta": { "sees": "The file's name, size and a small preview if it is a picture, with a Remove button." },
+              "entry": "recordAttachmentReady",
+              "always": { "guard": "attachmentWasHandedToMessage", "target": "none" },
+              "on": {
+                "ATTACH_FILE": { "target": "checking", "actions": "storeAttachment" },
+                "REMOVE_ATTACHMENT": "none"
+              }
+            }
+          }
+        },
+        "outbox": {
+          "initial": "idle",
+          "meta": { "sees": "The person's own messages in the conversation, each with its state in words: waiting, sending, sent or not sent." },
+          "states": {
+            "idle": {
+              "meta": { "sees": "Every message they sent is marked Sent, Delivered or Read." },
+              "always": [
+                { "guard": "canSendNextMessage", "target": "sending" },
+                { "guard": "hasQueuedMessages", "target": "waitingForConnection" }
+              ]
+            },
+            "waitingForConnection": {
+              "meta": { "sees": "Their message in the conversation marked Waiting to send, with a Delete link." },
+              "always": [
+                { "guard": "canSendNextMessage", "target": "sending" },
+                { "guard": "hasNoQueuedMessages", "target": "idle" }
+              ],
+              "on": { "DELETE_MESSAGE": { "actions": "removeQueuedMessage" } }
+            },
+            "sending": {
+              "meta": { "sees": "Their message in the conversation marked Sending. More can be written and sent; it follows in order." },
+              "entry": "markMessageSending",
+              "invoke": {
+                "src": "sendMessage",
+                "onDone": { "target": "idle", "actions": ["markMessageSent", "removeSentFromOutbox"] },
+                "onError": [
+                  { "guard": "isSignInExpired", "target": "waitingForConnection", "actions": ["recordSignInExpired", "recordDisconnected", "markMessageWaiting"] },
+                  { "guard": "isMessageRefused", "target": "failed", "actions": "storeSendError" },
+                  { "guard": "tooManySendAttempts", "target": "failed", "actions": "storeSendError" },
+                  { "target": "waitingToRetry", "actions": "storeSendError" }
+                ]
+              },
+              "after": {
+                "20000": [
+                  { "guard": "tooManySendAttempts", "target": "failed", "actions": "storeTimeoutError" },
+                  { "target": "waitingToRetry", "actions": "storeTimeoutError" }
+                ]
+              }
+            },
+            "waitingToRetry": {
+              "meta": { "sees": "Their message marked Not sent yet, trying again, with a Try now link. The same message number is used, so it cannot appear twice." },
+              "entry": ["countSendAttempt", "markMessageWaiting"],
+              "after": { "sendRetryDelay": "idle" },
+              "on": { "RETRY_MESSAGE": "idle" }
+            },
+            "failed": {
+              "meta": { "sees": "Their message marked Not sent, with the reason and Try again, Edit and Delete. Later messages wait behind it so the order holds." },
+              "entry": ["markMessageFailed", "announceSendFailure"],
+              "on": {
+                "RETRY_MESSAGE": { "target": "idle", "actions": "resetSendAttempts" },
+                "EDIT_FAILED_MESSAGE": { "guard": "canReturnMessageToDraft", "target": "idle", "actions": ["returnFailedMessageToDraft", "resetSendAttempts"] },
+                "DELETE_MESSAGE": [
+                  { "guard": "isFailedMessage", "target": "idle", "actions": ["removeFailedMessage", "resetSendAttempts"] },
+                  { "actions": "removeQueuedMessage" }
+                ]
+              }
+            }
+          }
+        },
+        "leaving": {
+          "initial": "notLeaving",
+          "meta": { "sees": "Nothing, unless the person closes the chat with something unsent." },
+          "states": {
+            "notLeaving": {
+              "meta": { "sees": "The chat as normal, with a Close button." },
+              "on": {
+                "CLOSE": [
+                  { "guard": "hasUnsentMessagesOrUpload", "target": "asking" },
+                  { "target": "#chat.closed", "actions": "saveDraft" }
+                ]
+              }
+            },
+            "asking": {
+              "meta": { "sees": "A dialog: Something has not been sent yet. Buttons Stay and Close anyway. Sending carries on behind it, and it goes away by itself once everything is sent." },
+              "always": { "guard": "nothingIsUnsent", "target": "notLeaving" },
+              "on": {
+                "STAY": "notLeaving",
+                "CONFIRM_CLOSE": { "target": "#chat.closed", "actions": ["saveDraft", "saveOutbox"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ended": {
+      "meta": { "sees": "The conversation, readable, with a line that support has ended it and why. The box is replaced by Start a new conversation. Any unsent text is shown with a Copy button." },
+      "entry": "announceConversationEnded",
+      "on": {
+        "COPY_UNSENT_TEXT": { "actions": "copyUnsentText" },
+        "START_NEW": { "target": "chatting", "actions": "startNewConversation" },
+        "CLOSE": "closed"
+      }
+    },
+    "closed": {
+      "type": "final",
+      "meta": { "sees": "The page behind the chat, with the button that opens it again. A saved draft will be there on return." }
+    }
+  }
+}

@@ -1,0 +1,1017 @@
+{
+  "id": "documentEditor",
+  "initial": "opening",
+  "states": {
+    "opening": {
+      "id": "editorOpening",
+      "invoke": {
+        "src": "loadDocument",
+        "onDone": {
+          "target": "open",
+          "actions": "storeDocument"
+        },
+        "onError": [
+          {
+            "guard": "isNotFound",
+            "target": "notFound"
+          },
+          {
+            "guard": "hasNoAccess",
+            "target": "noAccess"
+          },
+          {
+            "guard": "isSignInNeeded",
+            "target": "signedOut"
+          },
+          {
+            "guard": "hasCopyOnDevice",
+            "target": "open",
+            "actions": "useCopyFromDevice"
+          },
+          {
+            "target": "openFailed",
+            "actions": "storeError"
+          }
+        ]
+      },
+      "after": {
+        "15000": [
+          {
+            "guard": "hasCopyOnDevice",
+            "target": "open",
+            "actions": "useCopyFromDevice"
+          },
+          {
+            "target": "openFailed"
+          }
+        ]
+      },
+      "on": {
+        "CLOSE": "closed"
+      },
+      "meta": {
+        "sees": "The outline of the page with the document title. If a copy is on this device, its text appears at once, still locked."
+      }
+    },
+    "openFailed": {
+      "entry": "announceError",
+      "invoke": {
+        "src": "watchConnection"
+      },
+      "on": {
+        "RETRY": "opening",
+        "CONNECTION_RESTORED": "opening",
+        "CLOSE": "closed"
+      },
+      "meta": {
+        "sees": "\"The document could not be opened.\" The likely reason, Try again and Close. It says that the document itself is not harmed."
+      }
+    },
+    "notFound": {
+      "entry": "focusHeading",
+      "on": {
+        "CLOSE": "closed"
+      },
+      "meta": {
+        "sees": "\"This document does not exist or was deleted.\" A button to all documents."
+      }
+    },
+    "signedOut": {
+      "on": {
+        "SIGN_IN": {
+          "actions": "openSignIn"
+        },
+        "SIGNED_IN": "opening",
+        "CLOSE": "closed"
+      },
+      "meta": {
+        "sees": "\"Sign in to open this document.\" Buttons: Sign in, Close."
+      }
+    },
+    "noAccess": {
+      "initial": "offering",
+      "on": {
+        "CLOSE": "closed",
+        "SWITCH_ACCOUNT": {
+          "actions": "openSignIn"
+        },
+        "SIGNED_IN": "opening",
+        "ACCESS_GRANTED": "opening"
+      },
+      "states": {
+        "offering": {
+          "entry": "focusHeading",
+          "on": {
+            "REQUEST_ACCESS": "asking"
+          },
+          "meta": {
+            "sees": "Buttons: Ask for access, Use another account, Close."
+          }
+        },
+        "asking": {
+          "invoke": {
+            "src": "requestAccess",
+            "onDone": "asked",
+            "onError": "askFailed"
+          },
+          "after": {
+            "15000": "askFailed"
+          },
+          "meta": {
+            "sees": "The button reads \"Asking\"."
+          }
+        },
+        "asked": {
+          "entry": "announceAccessAsked",
+          "invoke": {
+            "src": "watchAccess"
+          },
+          "meta": {
+            "sees": "\"The owner has been asked. You will get a message when they answer.\""
+          }
+        },
+        "askFailed": {
+          "entry": "announceError",
+          "on": {
+            "REQUEST_ACCESS": "asking"
+          },
+          "meta": {
+            "sees": "\"Your request was not sent\", with Try again."
+          }
+        }
+      },
+      "meta": {
+        "sees": "\"You do not have access to this document\", and which account is signed in."
+      }
+    },
+    "open": {
+      "id": "open",
+      "type": "parallel",
+      "invoke": {
+        "id": "connection",
+        "src": "watchConnection"
+      },
+      "on": {
+        "DOCUMENT_DELETED": "deleted",
+        "CLOSE": [
+          {
+            "guard": "hasUnsentChanges",
+            "target": "leaving"
+          },
+          {
+            "target": "closed"
+          }
+        ]
+      },
+      "states": {
+        "access": {
+          "initial": "deciding",
+          "states": {
+            "deciding": {
+              "always": [
+                {
+                  "guard": "canEdit",
+                  "target": "editing"
+                },
+                {
+                  "target": "viewing"
+                }
+              ],
+              "meta": {
+                "sees": "The toolbar as it opens; this lasts no visible time."
+              }
+            },
+            "editing": {
+              "entry": "makeEditable",
+              "on": {
+                "UNDO": {
+                  "actions": "sendUndoAsEdit"
+                },
+                "REDO": {
+                  "actions": "sendRedoAsEdit"
+                },
+                "ACCESS_CHANGED": [
+                  {
+                    "guard": "isEditingStillAllowed",
+                    "actions": "storeAccess"
+                  },
+                  {
+                    "target": "viewing",
+                    "actions": [
+                      "storeAccess",
+                      "announceViewOnly"
+                    ]
+                  }
+                ]
+              },
+              "meta": {
+                "sees": "The text with a cursor and the full toolbar. Undo takes back only this person's own changes."
+              }
+            },
+            "viewing": {
+              "entry": "makeReadOnly",
+              "on": {
+                "REQUEST_ACCESS": {
+                  "actions": "requestEditingRights"
+                },
+                "ACCESS_CHANGED": [
+                  {
+                    "guard": "isEditingNowAllowed",
+                    "target": "editing",
+                    "actions": [
+                      "storeAccess",
+                      "announceCanEdit"
+                    ]
+                  },
+                  {
+                    "actions": "storeAccess"
+                  }
+                ]
+              },
+              "meta": {
+                "sees": "The text can be read, selected and copied. A label says \"View only\" and offers to ask for editing rights."
+              }
+            }
+          },
+          "meta": {
+            "sees": "What this person may do with the document."
+          }
+        },
+        "saving": {
+          "initial": "starting",
+          "on": {
+            "ACCESS_CHANGED": {
+              "guard": "isEditingRemovedWithUnsentChanges",
+              "target": ".notAllowed",
+              "actions": "storeAccess"
+            }
+          },
+          "states": {
+            "starting": {
+              "always": [
+                {
+                  "guard": "hasOpenConflicts",
+                  "target": "conflict"
+                },
+                {
+                  "guard": "hasUnsentChanges",
+                  "target": "reconnecting"
+                },
+                {
+                  "target": "saved"
+                }
+              ],
+              "meta": {
+                "sees": "The save line as the document opens; this lasts no visible time."
+              }
+            },
+            "saved": {
+              "id": "editorSaved",
+              "on": {
+                "EDIT": {
+                  "guard": "canEdit",
+                  "target": "unsaved",
+                  "actions": [
+                    "applyEdit",
+                    "storeEditOnDevice"
+                  ]
+                },
+                "CONNECTION_RESTORED": "catchingUp",
+                "LIVE_JOINED": {
+                  "guard": "mayHaveMissedChanges",
+                  "target": "catchingUp"
+                },
+                "SAVE_NOW": {
+                  "actions": "announceAlreadySaved"
+                }
+              },
+              "meta": {
+                "sees": "\"Saved\", with the time on request."
+              }
+            },
+            "unsaved": {
+              "initial": "typing",
+              "after": {
+                "10000": "choosingRoute"
+              },
+              "on": {
+                "SAVE_NOW": "choosingRoute",
+                "CONNECTION_LOST": "keptOnDevice"
+              },
+              "states": {
+                "typing": {
+                  "after": {
+                    "1000": "#chooseSaveRoute"
+                  },
+                  "on": {
+                    "EDIT": {
+                      "guard": "canEdit",
+                      "target": "typing",
+                      "reenter": true,
+                      "actions": [
+                        "applyEdit",
+                        "storeEditOnDevice"
+                      ]
+                    }
+                  },
+                  "meta": {
+                    "sees": "The text as it is typed; a pause of one second sends it."
+                  }
+                }
+              },
+              "meta": {
+                "sees": "\"Saving\" while the person types. Every change is already on this device."
+              }
+            },
+            "choosingRoute": {
+              "id": "chooseSaveRoute",
+              "always": [
+                {
+                  "guard": "isOffline",
+                  "target": "keptOnDevice"
+                },
+                {
+                  "target": "sending"
+                }
+              ],
+              "meta": {
+                "sees": "\"Saving\"; this lasts no visible time."
+              }
+            },
+            "sending": {
+              "entry": "clearChangedSinceSend",
+              "invoke": {
+                "src": "sendChanges",
+                "onDone": [
+                  {
+                    "guard": "hasChangedSinceSend",
+                    "target": "unsaved",
+                    "actions": "markChangesSent"
+                  },
+                  {
+                    "target": "saved",
+                    "actions": [
+                      "markChangesSent",
+                      "resetRetries"
+                    ]
+                  }
+                ],
+                "onError": [
+                  {
+                    "guard": "isOffline",
+                    "target": "keptOnDevice"
+                  },
+                  {
+                    "guard": "isBehindOthers",
+                    "target": "catchingUp"
+                  },
+                  {
+                    "guard": "isSignInNeeded",
+                    "target": "signInNeeded"
+                  },
+                  {
+                    "guard": "hasNoEditingRights",
+                    "target": "notAllowed"
+                  },
+                  {
+                    "guard": "isRefusedForGood",
+                    "target": "cannotSave",
+                    "actions": "storeError"
+                  },
+                  {
+                    "target": "waitingToRetry"
+                  }
+                ]
+              },
+              "after": {
+                "20000": "waitingToRetry"
+              },
+              "on": {
+                "EDIT": {
+                  "guard": "canEdit",
+                  "actions": [
+                    "applyEdit",
+                    "storeEditOnDevice",
+                    "markChangedSinceSend"
+                  ]
+                }
+              },
+              "meta": {
+                "sees": "\"Saving.\" Typing goes on as usual."
+              }
+            },
+            "waitingToRetry": {
+              "entry": [
+                "countRetry",
+                "announceAfterRepeatedFailure"
+              ],
+              "after": {
+                "retryDelay": "choosingRoute"
+              },
+              "on": {
+                "EDIT": {
+                  "guard": "canEdit",
+                  "actions": [
+                    "applyEdit",
+                    "storeEditOnDevice",
+                    "markChangedSinceSend"
+                  ]
+                },
+                "RETRY": "choosingRoute",
+                "SAVE_NOW": "choosingRoute",
+                "CONNECTION_LOST": "keptOnDevice",
+                "CONNECTION_RESTORED": "reconnecting",
+                "DOWNLOAD_COPY": {
+                  "actions": "downloadCopy"
+                }
+              },
+              "meta": {
+                "sees": "\"Not saved online yet, trying again. Your work is safe on this device.\" A Try now button. After several failures the line is more visible and offers to download a copy."
+              }
+            },
+            "keptOnDevice": {
+              "entry": "announceKeptOnDevice",
+              "on": {
+                "EDIT": {
+                  "guard": "canEdit",
+                  "actions": [
+                    "applyEdit",
+                    "storeEditOnDevice",
+                    "markChangedSinceSend"
+                  ]
+                },
+                "SAVE_NOW": {
+                  "actions": "announceKeptOnDevice"
+                },
+                "CONNECTION_RESTORED": "reconnecting"
+              },
+              "meta": {
+                "sees": "\"Offline. Your changes are kept on this device and will be saved when you are back.\""
+              }
+            },
+            "reconnecting": {
+              "always": [
+                {
+                  "guard": "isOffline",
+                  "target": "keptOnDevice"
+                },
+                {
+                  "target": "catchingUp"
+                }
+              ],
+              "meta": {
+                "sees": "\"Saving your changes\"; this lasts no visible time."
+              }
+            },
+            "catchingUp": {
+              "invoke": {
+                "src": "fetchAndMergeChanges",
+                "onDone": [
+                  {
+                    "guard": "hasOpenConflicts",
+                    "target": "conflict",
+                    "actions": "storeMergedDocument"
+                  },
+                  {
+                    "guard": "hasUnsentChanges",
+                    "target": "choosingRoute",
+                    "actions": "storeMergedDocument"
+                  },
+                  {
+                    "target": "saved",
+                    "actions": [
+                      "storeMergedDocument",
+                      "resetRetries"
+                    ]
+                  }
+                ],
+                "onError": [
+                  {
+                    "guard": "isOffline",
+                    "target": "keptOnDevice"
+                  },
+                  {
+                    "guard": "isSignInNeeded",
+                    "target": "signInNeeded"
+                  },
+                  {
+                    "guard": "hasNoEditingRights",
+                    "target": "notAllowed"
+                  },
+                  {
+                    "target": "waitingToRetry"
+                  }
+                ]
+              },
+              "after": {
+                "20000": "waitingToRetry"
+              },
+              "on": {
+                "EDIT": {
+                  "guard": "canEdit",
+                  "actions": [
+                    "applyEdit",
+                    "storeEditOnDevice",
+                    "markChangedSinceSend"
+                  ]
+                }
+              },
+              "meta": {
+                "sees": "\"Bringing in changes from others.\" The cursor and the scroll position stay where they are."
+              }
+            },
+            "conflict": {
+              "entry": "announceConflict",
+              "on": {
+                "EDIT": {
+                  "guard": "canEdit",
+                  "actions": [
+                    "applyEdit",
+                    "storeEditOnDevice",
+                    "markChangedSinceSend"
+                  ]
+                },
+                "KEEP_MINE": [
+                  {
+                    "guard": "isLastConflict",
+                    "target": "choosingRoute",
+                    "actions": "keepMine"
+                  },
+                  {
+                    "actions": [
+                      "keepMine",
+                      "showNextConflict"
+                    ]
+                  }
+                ],
+                "KEEP_THEIRS": [
+                  {
+                    "guard": "isLastConflict",
+                    "target": "choosingRoute",
+                    "actions": "keepTheirs"
+                  },
+                  {
+                    "actions": [
+                      "keepTheirs",
+                      "showNextConflict"
+                    ]
+                  }
+                ],
+                "KEEP_BOTH": [
+                  {
+                    "guard": "isLastConflict",
+                    "target": "choosingRoute",
+                    "actions": "keepBoth"
+                  },
+                  {
+                    "actions": [
+                      "keepBoth",
+                      "showNextConflict"
+                    ]
+                  }
+                ]
+              },
+              "meta": {
+                "sees": "\"You and Sam both changed this paragraph.\" Both versions side by side at that place, with who and when. Buttons: Keep mine, Keep theirs, Keep both. The rest of the document can still be edited, and any choice can be undone."
+              }
+            },
+            "signInNeeded": {
+              "entry": "announceError",
+              "on": {
+                "EDIT": {
+                  "guard": "canEdit",
+                  "actions": [
+                    "applyEdit",
+                    "storeEditOnDevice",
+                    "markChangedSinceSend"
+                  ]
+                },
+                "SIGN_IN": {
+                  "actions": "openSignIn"
+                },
+                "SIGNED_IN": "reconnecting",
+                "DOWNLOAD_COPY": {
+                  "actions": "downloadCopy"
+                }
+              },
+              "meta": {
+                "sees": "\"You were signed out. Your changes are kept on this device.\" A Sign in button; the text stays on screen and can be edited."
+              }
+            },
+            "cannotSave": {
+              "entry": "announceError",
+              "on": {
+                "EDIT": {
+                  "guard": "canEdit",
+                  "actions": [
+                    "applyEdit",
+                    "storeEditOnDevice",
+                    "markChangedSinceSend"
+                  ]
+                },
+                "RETRY": "choosingRoute",
+                "DOWNLOAD_COPY": {
+                  "actions": "downloadCopy"
+                }
+              },
+              "meta": {
+                "sees": "\"This document can no longer be saved online\", with the reason (for example, it is too large) and what helps. Buttons: Try again, Download a copy."
+              }
+            },
+            "notAllowed": {
+              "initial": "offering",
+              "on": {
+                "ACCESS_CHANGED": [
+                  {
+                    "guard": "isEditingNowAllowed",
+                    "target": "reconnecting",
+                    "actions": "storeAccess"
+                  },
+                  {
+                    "actions": "storeAccess"
+                  }
+                ]
+              },
+              "states": {
+                "offering": {
+                  "entry": "announceError",
+                  "on": {
+                    "SAVE_MY_COPY": "copying",
+                    "DOWNLOAD_COPY": {
+                      "actions": "downloadCopy"
+                    },
+                    "DISCARD": "confirmingDiscard"
+                  },
+                  "meta": {
+                    "sees": "The unsaved changes, marked in the text. Buttons: Keep them as my own document, Download a copy, Discard them."
+                  }
+                },
+                "confirmingDiscard": {
+                  "on": {
+                    "KEEP": "offering",
+                    "CONFIRM_DISCARD": {
+                      "target": "#editorSaved",
+                      "actions": "discardUnsentChanges"
+                    }
+                  },
+                  "meta": {
+                    "sees": "\"Discard your unsaved changes? This cannot be undone.\" Buttons: Keep them, Discard."
+                  }
+                },
+                "copying": {
+                  "invoke": {
+                    "src": "createOwnCopy",
+                    "onDone": {
+                      "target": "#editorSaved",
+                      "actions": [
+                        "showLinkToCopy",
+                        "discardUnsentChanges"
+                      ]
+                    },
+                    "onError": "copyFailed"
+                  },
+                  "after": {
+                    "20000": "copyFailed"
+                  },
+                  "meta": {
+                    "sees": "\"Making your copy.\""
+                  }
+                },
+                "copyFailed": {
+                  "entry": "announceError",
+                  "on": {
+                    "RETRY": "copying",
+                    "DOWNLOAD_COPY": {
+                      "actions": "downloadCopy"
+                    },
+                    "DISCARD": "confirmingDiscard"
+                  },
+                  "meta": {
+                    "sees": "\"The copy was not made. Your changes are still on this device.\" Buttons: Try again, Download a copy."
+                  }
+                }
+              },
+              "meta": {
+                "sees": "\"You can no longer edit this document. Some of your changes were not saved to it.\""
+              }
+            }
+          },
+          "meta": {
+            "sees": "The save line beside the title. It never covers the text, and typing never has to wait for it."
+          }
+        },
+        "deviceCopy": {
+          "initial": "working",
+          "states": {
+            "working": {
+              "on": {
+                "DEVICE_STORAGE_FAILED": "failed"
+              },
+              "meta": {
+                "sees": "Nothing extra: the device keeps every change."
+              }
+            },
+            "failed": {
+              "entry": "announceError",
+              "on": {
+                "DEVICE_STORAGE_WORKS": "working",
+                "DOWNLOAD_COPY": {
+                  "actions": "downloadCopy"
+                }
+              },
+              "meta": {
+                "sees": "A lasting notice: \"This device cannot keep a copy (storage is full or blocked). Stay online until it says Saved.\" Button: Download a copy."
+              }
+            }
+          },
+          "meta": {
+            "sees": "Whether this device can keep the work safe."
+          }
+        },
+        "connection": {
+          "initial": "deciding",
+          "states": {
+            "deciding": {
+              "always": [
+                {
+                  "guard": "isOffline",
+                  "target": "offline"
+                },
+                {
+                  "target": "online"
+                }
+              ],
+              "meta": {
+                "sees": "No label yet; this lasts no visible time."
+              }
+            },
+            "online": {
+              "on": {
+                "CONNECTION_LOST": {
+                  "target": "offline",
+                  "actions": "markOffline"
+                }
+              },
+              "meta": {
+                "sees": "No label: being online is normal."
+              }
+            },
+            "offline": {
+              "on": {
+                "CONNECTION_RESTORED": {
+                  "target": "backOnline",
+                  "actions": "markOnline"
+                }
+              },
+              "meta": {
+                "sees": "A small \"Offline\" label. Things that need the network, such as sharing, say so when pressed."
+              }
+            },
+            "backOnline": {
+              "entry": "announceBackOnline",
+              "after": {
+                "4000": "online"
+              },
+              "on": {
+                "CONNECTION_LOST": {
+                  "target": "offline",
+                  "actions": "markOffline"
+                }
+              },
+              "meta": {
+                "sees": "\"Back online\" for a few seconds."
+              }
+            }
+          },
+          "meta": {
+            "sees": "Whether the document is connected."
+          }
+        },
+        "people": {
+          "initial": "live",
+          "states": {
+            "live": {
+              "initial": "joining",
+              "invoke": {
+                "id": "liveSession",
+                "src": "joinLiveSession",
+                "onDone": "notLive",
+                "onError": "notLive"
+              },
+              "on": {
+                "CONNECTION_LOST": "notLive",
+                "LIVE_DROPPED": "notLive",
+                "PEOPLE_CHANGED": [
+                  {
+                    "guard": "areOthersHere",
+                    "target": ".withOthers",
+                    "actions": "storePeople"
+                  },
+                  {
+                    "target": ".alone",
+                    "actions": "storePeople"
+                  }
+                ],
+                "REMOTE_CHANGE": {
+                  "actions": "mergeRemoteChangeKeepingCursor"
+                }
+              },
+              "states": {
+                "joining": {
+                  "after": {
+                    "10000": "#peopleNotLive"
+                  },
+                  "on": {
+                    "LIVE_JOINED": [
+                      {
+                        "guard": "areOthersHere",
+                        "target": "withOthers",
+                        "actions": "storePeople"
+                      },
+                      {
+                        "target": "alone",
+                        "actions": "storePeople"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "sees": "An empty place where people will appear."
+                  }
+                },
+                "alone": {
+                  "meta": {
+                    "sees": "Only this person's picture. The document says who it is shared with on request."
+                  }
+                },
+                "withOthers": {
+                  "entry": "announcePeopleQuietly",
+                  "on": {
+                    "CURSOR_MOVED": {
+                      "actions": "showOthersCursor"
+                    },
+                    "GO_TO_PERSON": {
+                      "actions": "scrollToPerson"
+                    }
+                  },
+                  "meta": {
+                    "sees": "Pictures and names of the others, and their cursors in the text, told apart by name as well as colour. New text from others appears without moving what this person is reading."
+                  }
+                }
+              },
+              "meta": {
+                "sees": "The live link with other people."
+              }
+            },
+            "notLive": {
+              "id": "peopleNotLive",
+              "entry": "clearOthersCursors",
+              "after": {
+                "retryDelay": {
+                  "guard": "isOnline",
+                  "target": "live"
+                }
+              },
+              "on": {
+                "CONNECTION_RESTORED": "live"
+              },
+              "meta": {
+                "sees": "The pictures are greyed with \"Live updates paused\". Others' changes come in with the next save."
+              }
+            }
+          },
+          "meta": {
+            "sees": "Who else is in the document."
+          }
+        }
+      },
+      "meta": {
+        "sees": "The document, a toolbar, one quiet line that says whether the work is saved, and small pictures of the other people here."
+      }
+    },
+    "leaving": {
+      "initial": "deciding",
+      "on": {
+        "STAY": "open"
+      },
+      "states": {
+        "deciding": {
+          "always": [
+            {
+              "guard": "canSendNow",
+              "target": "sending"
+            },
+            {
+              "target": "warning"
+            }
+          ],
+          "meta": {
+            "sees": "The document as it closes; this lasts no visible time."
+          }
+        },
+        "sending": {
+          "invoke": {
+            "src": "sendChanges",
+            "onDone": {
+              "target": "#editorClosed",
+              "actions": "markChangesSent"
+            },
+            "onError": "warning"
+          },
+          "after": {
+            "8000": "warning"
+          },
+          "meta": {
+            "sees": "\"Saving your last changes.\" Usually too short to notice, with a Stay button."
+          }
+        },
+        "warning": {
+          "entry": "trapFocus",
+          "exit": "returnFocus",
+          "on": {
+            "RETRY": "sending",
+            "DOWNLOAD_COPY": {
+              "actions": "downloadCopy"
+            },
+            "LEAVE_ANYWAY": {
+              "target": "#editorClosed",
+              "actions": "saveInBackgroundWhenPossible"
+            }
+          },
+          "meta": {
+            "sees": "\"Your last changes are not online yet.\" If they are kept on this device it says they will be saved the next time it is open and online; if not, it says plainly that they will be lost. Buttons: Stay, Try again, Download a copy, Leave."
+          }
+        }
+      },
+      "meta": {
+        "sees": "The document closes once the last changes are safe."
+      }
+    },
+    "deleted": {
+      "initial": "offering",
+      "on": {
+        "CLOSE": "closed",
+        "DOCUMENT_RESTORED": "opening"
+      },
+      "states": {
+        "offering": {
+          "entry": [
+            "makeReadOnly",
+            "focusHeading"
+          ],
+          "on": {
+            "SAVE_MY_COPY": "copying",
+            "DOWNLOAD_COPY": {
+              "actions": "downloadCopy"
+            }
+          },
+          "meta": {
+            "sees": "Buttons: Keep a copy as my own document, Download a copy, Close."
+          }
+        },
+        "copying": {
+          "invoke": {
+            "src": "createOwnCopy",
+            "onDone": {
+              "target": "#editorOpening",
+              "actions": "switchToCopy"
+            },
+            "onError": "copyFailed"
+          },
+          "after": {
+            "20000": "copyFailed"
+          },
+          "on": {
+            "CLOSE": {
+              "actions": "announceStillCopying"
+            }
+          },
+          "meta": {
+            "sees": "\"Making your copy.\""
+          }
+        },
+        "copyFailed": {
+          "entry": "announceError",
+          "on": {
+            "RETRY": "copying",
+            "DOWNLOAD_COPY": {
+              "actions": "downloadCopy"
+            }
+          },
+          "meta": {
+            "sees": "\"The copy was not made.\" Buttons: Try again, Download a copy, Close."
+          }
+        }
+      },
+      "meta": {
+        "sees": "\"This document was deleted\", with who did it if known. The text stays readable for now."
+      }
+    },
+    "closed": {
+      "type": "final",
+      "id": "editorClosed",
+      "meta": {
+        "sees": "The list of documents. One with changes still waiting on this device is marked."
+      }
+    }
+  }
+}

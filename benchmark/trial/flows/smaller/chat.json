@@ -1,0 +1,144 @@
+{
+  "id": "support-chat",
+  "initial": "session",
+  "states": {
+    "session": {
+      "type": "parallel",
+      "meta": {
+        "sees": "The chat window: the message list with the newest message at the bottom, the composer at the bottom edge, and a status line above the composer that shows the connection state."
+      },
+      "states": {
+        "composer": {
+          "initial": "empty",
+          "meta": {
+            "sees": "The message box and its controls: attach, send, and a character counter that appears near the limit."
+          },
+          "states": {
+            "empty": {
+              "meta": {
+                "sees": "An empty box with the placeholder Write a message. The send button is disabled. The attach icon is enabled."
+              },
+              "on": {
+                "TYPE": { "target": "composing", "actions": "storeDraft" },
+                "ATTACH": "attaching"
+              }
+            },
+            "composing": {
+              "meta": {
+                "sees": "The typed text, with a counter that turns amber at 90 percent of the limit and red over it. Attachments appear as chips with a remove x. The send button is enabled when there is text or an attachment."
+              },
+              "on": {
+                "TYPE": { "actions": "storeDraft" },
+                "ATTACH": "attaching",
+                "REMOVE_ATTACHMENT": { "actions": "removeAttachment" },
+                "CLEAR": { "target": "empty", "actions": "clearDraft" },
+                "SEND": {
+                  "target": "sending",
+                  "guard": "canSend",
+                  "actions": "snapshotDraft"
+                }
+              }
+            },
+            "attaching": {
+              "meta": {
+                "sees": "A chip with the file name and a progress bar. Sending is disabled until the upload finishes. A cancel link sits beside the chip."
+              },
+              "invoke": {
+                "src": "uploadAttachment",
+                "onDone": { "target": "composing", "actions": "addAttachment" },
+                "onError": { "target": "composing", "actions": "showAttachmentError" }
+              },
+              "on": {
+                "CANCEL_UPLOAD": "composing"
+              }
+            },
+            "sending": {
+              "meta": {
+                "sees": "The message appears at the bottom of the list, faded, with a small clock icon. The box is already empty so the person can keep typing."
+              },
+              "entry": "appendPendingMessage",
+              "invoke": {
+                "src": "sendMessage",
+                "onDone": {
+                  "target": "empty",
+                  "actions": ["markMessageSent", "clearDraft"]
+                },
+                "onError": [
+                  { "target": "empty", "guard": "isNetworkError", "actions": "queueMessage" },
+                  { "target": "sendFailed", "actions": "markMessageFailed" }
+                ]
+              }
+            },
+            "sendFailed": {
+              "meta": {
+                "sees": "The failed message stays in the list with a red mark and the words Not sent. Buttons under it: Try again, Edit, and Discard."
+              },
+              "on": {
+                "RETRY": { "target": "sending", "guard": "canRetrySend" },
+                "EDIT": { "target": "composing", "actions": "restoreFailedDraft" },
+                "DISCARD": { "target": "empty", "actions": "discardFailedMessage" }
+              }
+            }
+          }
+        },
+        "connection": {
+          "initial": "connecting",
+          "meta": {
+            "sees": "A single status line above the composer that changes with the connection."
+          },
+          "states": {
+            "connecting": {
+              "meta": {
+                "sees": "A grey line: Connecting to support."
+              },
+              "after": {
+                "10000": { "target": "reconnecting", "actions": "recordConnectTimeout" }
+              },
+              "on": {
+                "SOCKET_OPEN": "online",
+                "SOCKET_CLOSED": "reconnecting",
+                "NETWORK_OFFLINE": "offline"
+              }
+            },
+            "online": {
+              "meta": {
+                "sees": "A green dot and the words Connected. When support is typing, a small line appears: Support is typing."
+              },
+              "entry": ["flushOutbox", "resetReconnectCount"],
+              "on": {
+                "SOCKET_CLOSED": "reconnecting",
+                "NETWORK_OFFLINE": "offline"
+              }
+            },
+            "reconnecting": {
+              "meta": {
+                "sees": "An amber line: Connection lost. Reconnecting in a few seconds, with a Retry now link. Messages written now are kept and marked as waiting."
+              },
+              "entry": "countReconnectAttempt",
+              "always": {
+                "target": "offline",
+                "guard": "retriesExhausted"
+              },
+              "after": {
+                "reconnectBackoff": { "target": "connecting" }
+              },
+              "on": {
+                "SOCKET_OPEN": "online",
+                "RETRY_NOW": "connecting"
+              }
+            },
+            "offline": {
+              "meta": {
+                "sees": "A red line: You are offline. Your messages are saved on this device and will be sent when you are back. A Retry button is shown. The composer still works."
+              },
+              "on": {
+                "NETWORK_ONLINE": "connecting",
+                "RETRY_NOW": "connecting"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

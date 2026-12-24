@@ -1,0 +1,1197 @@
+{
+  "id": "transfer",
+  "initial": "loading",
+  "states": {
+    "loading": {
+      "invoke": {
+        "src": "loadAccountsAndRecipients",
+        "onDone": [
+          {
+            "guard": "hasUnresolvedTransfer",
+            "target": "checkingOutcome",
+            "actions": [
+              "storeAccounts",
+              "restoreUnresolvedTransfer"
+            ]
+          },
+          {
+            "guard": "noAccountCanSend",
+            "target": "cannotSend",
+            "actions": "storeAccounts"
+          },
+          {
+            "target": "preparing",
+            "actions": "storeAccounts"
+          }
+        ],
+        "onError": {
+          "target": "loadFailed",
+          "actions": "storeError"
+        }
+      },
+      "after": {
+        "15000": "loadFailed"
+      },
+      "on": {
+        "LEAVE": "cancelled"
+      },
+      "meta": {
+        "sees": "The transfer screen in outline while accounts and saved recipients load. A Close button works from the start."
+      }
+    },
+    "loadFailed": {
+      "entry": "announceError",
+      "on": {
+        "RETRY": "loading",
+        "LEAVE": "cancelled"
+      },
+      "meta": {
+        "sees": "\"We could not load your accounts.\" The likely reason, a Try again button and a Close button. No money has moved."
+      }
+    },
+    "cannotSend": {
+      "on": {
+        "GET_HELP": {
+          "actions": "openHelp"
+        },
+        "LEAVE": "cancelled"
+      },
+      "meta": {
+        "sees": "An explanation of why none of the accounts can send money (for example frozen, or view only), how to change that, and a Close button."
+      }
+    },
+    "preparing": {
+      "initial": "recipient",
+      "invoke": [
+        {
+          "id": "session",
+          "src": "watchSession"
+        },
+        {
+          "id": "connection",
+          "src": "watchConnection"
+        }
+      ],
+      "on": {
+        "LEAVE": [
+          {
+            "guard": "hasEnteredDetails",
+            "target": "confirmingLeave"
+          },
+          {
+            "target": "cancelled"
+          }
+        ],
+        "SESSION_EXPIRED": {
+          "target": "signedOut",
+          "actions": "clearSensitiveDetails"
+        },
+        "CONNECTION_LOST": {
+          "actions": "markOffline"
+        },
+        "CONNECTION_RESTORED": {
+          "actions": "markOnline"
+        }
+      },
+      "states": {
+        "recipient": {
+          "initial": "choosing",
+          "onDone": [
+            {
+              "guard": "hasAmount",
+              "target": "amount.checking"
+            },
+            {
+              "target": "amount"
+            }
+          ],
+          "states": {
+            "choosing": {
+              "entry": "focusHeading",
+              "on": {
+                "SEARCH_CHANGED": {
+                  "actions": "filterRecipients"
+                },
+                "SELECT_RECIPIENT": [
+                  {
+                    "guard": "needsNameCheck",
+                    "target": "checkingName",
+                    "actions": "storeRecipient"
+                  },
+                  {
+                    "target": "chosen",
+                    "actions": "storeRecipient"
+                  }
+                ],
+                "ADD_NEW": "enteringNew",
+                "BACK": {
+                  "guard": "isEditingFromReview",
+                  "target": "#review"
+                }
+              },
+              "meta": {
+                "sees": "A search field, recent and saved recipients with name and the last digits of the account, and an \"Add someone new\" button. An empty search says so and offers to add the person."
+              }
+            },
+            "enteringNew": {
+              "on": {
+                "CHANGE_DETAILS": {
+                  "actions": [
+                    "storeDetails",
+                    "clearFieldError"
+                  ]
+                },
+                "SUBMIT_DETAILS": [
+                  {
+                    "guard": "areRecipientDetailsValid",
+                    "target": "checkingName"
+                  },
+                  {
+                    "actions": [
+                      "showFieldErrors",
+                      "focusFirstError"
+                    ]
+                  }
+                ],
+                "BACK": "choosing"
+              },
+              "meta": {
+                "sees": "Fields for the name and account number, filled with whatever was typed before. Any problem is written under its field: missing, wrong format, account not found, or your own account."
+              }
+            },
+            "checkingName": {
+              "invoke": {
+                "src": "checkRecipientName",
+                "onDone": [
+                  {
+                    "guard": "isAccountNotFound",
+                    "target": "enteringNew",
+                    "actions": [
+                      "showAccountNotFound",
+                      "focusFirstError"
+                    ]
+                  },
+                  {
+                    "guard": "doesNameMatch",
+                    "target": "chosen",
+                    "actions": "storeNameCheck"
+                  },
+                  {
+                    "guard": "isNameClose",
+                    "target": "nameClose",
+                    "actions": "storeNameCheck"
+                  },
+                  {
+                    "target": "nameDifferent",
+                    "actions": "storeNameCheck"
+                  }
+                ],
+                "onError": "nameNotChecked"
+              },
+              "after": {
+                "10000": "nameNotChecked"
+              },
+              "on": {
+                "BACK": "enteringNew"
+              },
+              "meta": {
+                "sees": "The details stay visible with \"Checking the name with their bank\" beside them. Back is available."
+              }
+            },
+            "nameClose": {
+              "entry": "focusHeading",
+              "on": {
+                "USE_SUGGESTED_NAME": {
+                  "target": "chosen",
+                  "actions": "storeSuggestedName"
+                },
+                "EDIT": "enteringNew",
+                "CONTINUE_ANYWAY": {
+                  "target": "chosen",
+                  "actions": "recordNameWarningAccepted"
+                },
+                "BACK": "enteringNew"
+              },
+              "meta": {
+                "sees": "\"Did you mean ...?\" The typed name and the name the bank holds, one above the other. Buttons: Use the bank's name, Edit details, Keep what I typed."
+              }
+            },
+            "nameDifferent": {
+              "entry": "focusHeading",
+              "on": {
+                "EDIT": "enteringNew",
+                "CONTINUE_ANYWAY": {
+                  "guard": "mayOverrideNameWarning",
+                  "target": "chosen",
+                  "actions": "recordNameWarningAccepted"
+                },
+                "BACK": "enteringNew"
+              },
+              "meta": {
+                "sees": "A clear warning: the name does not match this account, money sent to the wrong account may not come back. Edit details is the main button; continuing is a quieter second choice."
+              }
+            },
+            "nameNotChecked": {
+              "entry": "announceError",
+              "on": {
+                "RETRY": "checkingName",
+                "EDIT": "enteringNew",
+                "CONTINUE_ANYWAY": {
+                  "target": "chosen",
+                  "actions": "recordNameWarningAccepted"
+                },
+                "BACK": "enteringNew"
+              },
+              "meta": {
+                "sees": "\"We could not check this name right now.\" Advice to confirm the details with the person by phone. Buttons: Check again, Edit details, Continue without the check."
+              }
+            },
+            "chosen": {
+              "type": "final",
+              "meta": {
+                "sees": "The chosen recipient, ticked, as the next step opens."
+              }
+            }
+          },
+          "meta": {
+            "sees": "Step 1: who the money goes to."
+          }
+        },
+        "amount": {
+          "initial": "entering",
+          "on": {
+            "BACK": [
+              {
+                "guard": "isEditingFromReview",
+                "target": "review"
+              },
+              {
+                "target": "recipient"
+              }
+            ]
+          },
+          "states": {
+            "entering": {
+              "entry": "focusAmount",
+              "on": {
+                "CHANGE_AMOUNT": {
+                  "actions": [
+                    "storeAmount",
+                    "clearFieldError"
+                  ]
+                },
+                "CHANGE_ACCOUNT": {
+                  "actions": [
+                    "storeAccount",
+                    "clearFieldError"
+                  ]
+                },
+                "CHANGE_REFERENCE": {
+                  "actions": "storeReference"
+                },
+                "CONTINUE": [
+                  {
+                    "guard": "isAmountMissingOrInvalid",
+                    "actions": [
+                      "showAmountError",
+                      "focusAmount"
+                    ]
+                  },
+                  {
+                    "guard": "isMoreThanAvailable",
+                    "actions": [
+                      "showNotEnoughMoney",
+                      "focusAmount"
+                    ]
+                  },
+                  {
+                    "target": "checking"
+                  }
+                ]
+              },
+              "meta": {
+                "sees": "An amount field with the currency, the account to pay from with its available balance, and an optional reference. A problem is written under the field in words, such as \"This is 20.00 more than you have available\", and the typed amount is kept."
+              }
+            },
+            "checking": {
+              "id": "preparingAmountCheck",
+              "invoke": {
+                "src": "checkBalanceLimitsAndFees",
+                "onDone": [
+                  {
+                    "guard": "isMoreThanAvailable",
+                    "target": "entering",
+                    "actions": "showNotEnoughMoney"
+                  },
+                  {
+                    "guard": "isOverLimit",
+                    "target": "overLimit",
+                    "actions": "storeLimits"
+                  },
+                  {
+                    "target": "#review",
+                    "actions": [
+                      "storeQuote",
+                      "clearEditingFromReview"
+                    ]
+                  }
+                ],
+                "onError": {
+                  "target": "checkFailed",
+                  "actions": "storeError"
+                }
+              },
+              "after": {
+                "15000": "checkFailed"
+              },
+              "meta": {
+                "sees": "The amount stays in place, the button reads \"Checking\". Fee, limit and arrival time are being looked up."
+              }
+            },
+            "overLimit": {
+              "entry": "focusHeading",
+              "on": {
+                "USE_MAXIMUM": {
+                  "guard": "isAnythingLeftOfLimit",
+                  "target": "checking",
+                  "actions": "storeMaximumAmount"
+                },
+                "EDIT": "entering",
+                "GET_HELP": {
+                  "actions": "openLimitHelp"
+                }
+              },
+              "meta": {
+                "sees": "The limit that applies, how much of it is left and when it resets. Buttons: Send the most I can, Change the amount, How to raise my limit."
+              }
+            },
+            "checkFailed": {
+              "entry": "announceError",
+              "on": {
+                "RETRY": "checking",
+                "EDIT": "entering"
+              },
+              "meta": {
+                "sees": "\"We could not check this amount.\" The amount is kept. Buttons: Try again, Change the amount."
+              }
+            }
+          },
+          "meta": {
+            "sees": "Step 2: how much, from which account, and a reference. The recipient is shown at the top."
+          }
+        },
+        "review": {
+          "id": "review",
+          "initial": "deciding",
+          "on": {
+            "EDIT_RECIPIENT": {
+              "target": "recipient",
+              "actions": "markEditingFromReview"
+            },
+            "EDIT_AMOUNT": {
+              "target": "amount",
+              "actions": "markEditingFromReview"
+            },
+            "BACK": "amount"
+          },
+          "states": {
+            "deciding": {
+              "always": [
+                {
+                  "guard": "isOffline",
+                  "target": "offline"
+                },
+                {
+                  "guard": "needsScamWarning",
+                  "target": "scamWarning"
+                },
+                {
+                  "target": "ready"
+                }
+              ],
+              "meta": {
+                "sees": "The review page as it opens; this lasts no visible time."
+              }
+            },
+            "ready": {
+              "entry": "focusHeading",
+              "on": {
+                "CONFIRM": [
+                  {
+                    "guard": "isQuoteOutOfDate",
+                    "target": "#preparingAmountCheck",
+                    "actions": "announceQuoteRefreshed"
+                  },
+                  {
+                    "guard": "looksLikeDuplicate",
+                    "target": "duplicateWarning"
+                  },
+                  {
+                    "target": "#authorising",
+                    "actions": "createTransferKey"
+                  }
+                ],
+                "CONNECTION_LOST": {
+                  "target": "offline",
+                  "actions": "markOffline"
+                }
+              },
+              "meta": {
+                "sees": "The full summary and one main button that names the act and the sum: \"Send 250.00 to Ana Ruiz\". It says that a security code comes next."
+              }
+            },
+            "scamWarning": {
+              "entry": "focusHeading",
+              "on": {
+                "STOP": {
+                  "target": "#cancelled",
+                  "actions": "recordScamStop"
+                },
+                "CONTINUE_ANYWAY": {
+                  "target": "deciding",
+                  "actions": "recordScamWarningAccepted"
+                },
+                "GET_HELP": {
+                  "actions": "openHelp"
+                }
+              },
+              "meta": {
+                "sees": "A calm full page warning fitted to this payment: \"Has someone asked you to move money quickly?\" with the usual signs. Buttons: Stop this transfer, It is safe, continue."
+              }
+            },
+            "duplicateWarning": {
+              "entry": "focusHeading",
+              "on": {
+                "BACK": "ready",
+                "CONTINUE_ANYWAY": {
+                  "target": "#authorising",
+                  "actions": "createTransferKey"
+                }
+              },
+              "meta": {
+                "sees": "\"You sent the same amount to this person today at 10:42.\" Buttons: Go back, Send it again as well."
+              }
+            },
+            "offline": {
+              "entry": "announceOffline",
+              "on": {
+                "CONNECTION_RESTORED": {
+                  "target": "deciding",
+                  "actions": "markOnline"
+                }
+              },
+              "meta": {
+                "sees": "The summary is still readable. A line says \"You are offline. Nothing has been sent.\" The send button waits for the connection."
+              }
+            }
+          },
+          "meta": {
+            "sees": "Step 3: everything on one page: recipient, name check result, amount, fee, total, account, reference and arrival time, each with an Edit link."
+          }
+        },
+        "authorising": {
+          "id": "authorising",
+          "type": "parallel",
+          "exit": "clearCode",
+          "on": {
+            "BACK": "review"
+          },
+          "states": {
+            "code": {
+              "initial": "requesting",
+              "states": {
+                "requesting": {
+                  "invoke": {
+                    "src": "requestOrReuseSecurityCode",
+                    "onDone": {
+                      "target": "entering",
+                      "actions": "storeCodeDetails"
+                    },
+                    "onError": [
+                      {
+                        "guard": "isAuthorisationBlocked",
+                        "target": "#blocked"
+                      },
+                      {
+                        "target": "notSent",
+                        "actions": "storeError"
+                      }
+                    ]
+                  },
+                  "after": {
+                    "20000": "notSent"
+                  },
+                  "meta": {
+                    "sees": "\"Sending a code to the phone ending 42.\" Back is available."
+                  }
+                },
+                "notSent": {
+                  "entry": "announceError",
+                  "on": {
+                    "RETRY": "requesting",
+                    "USE_OTHER_METHOD": {
+                      "target": "requesting",
+                      "actions": "storeNextCodeMethod"
+                    }
+                  },
+                  "meta": {
+                    "sees": "\"We could not send the code.\" Buttons: Try again, Use another way (app or call), Back to review."
+                  }
+                },
+                "entering": {
+                  "entry": "focusCode",
+                  "after": {
+                    "timeUntilCodeExpires": "expired"
+                  },
+                  "on": {
+                    "CHANGE_CODE": {
+                      "actions": [
+                        "storeCode",
+                        "clearFieldError"
+                      ]
+                    },
+                    "SUBMIT_CODE": [
+                      {
+                        "guard": "isCodeComplete",
+                        "target": "verifying"
+                      },
+                      {
+                        "actions": [
+                          "showCodeIncomplete",
+                          "focusCode"
+                        ]
+                      }
+                    ],
+                    "RESEND": {
+                      "guard": "isResendAllowed",
+                      "target": "sendingNew"
+                    },
+                    "USE_OTHER_METHOD": {
+                      "target": "requesting",
+                      "actions": "storeNextCodeMethod"
+                    }
+                  },
+                  "meta": {
+                    "sees": "One code field that accepts paste and automatic fill, where the code was sent and how long it lasts. After a wrong code: \"That code is not right, 2 tries left\", and the field is empty again."
+                  }
+                },
+                "sendingNew": {
+                  "invoke": {
+                    "src": "sendNewSecurityCode",
+                    "onDone": {
+                      "target": "entering",
+                      "actions": [
+                        "storeCodeDetails",
+                        "announceNewCode"
+                      ]
+                    },
+                    "onError": [
+                      {
+                        "guard": "isAuthorisationBlocked",
+                        "target": "#blocked"
+                      },
+                      {
+                        "target": "notSent",
+                        "actions": "storeError"
+                      }
+                    ]
+                  },
+                  "after": {
+                    "20000": "notSent"
+                  },
+                  "meta": {
+                    "sees": "\"Sending a new code.\" It says that the earlier code no longer works."
+                  }
+                },
+                "verifying": {
+                  "invoke": {
+                    "src": "verifySecurityCode",
+                    "onDone": {
+                      "target": "#sending",
+                      "actions": "storeAuthorisation"
+                    },
+                    "onError": [
+                      {
+                        "guard": "hasNoCodeAttemptsLeft",
+                        "target": "#blocked"
+                      },
+                      {
+                        "guard": "isCodeExpired",
+                        "target": "expired"
+                      },
+                      {
+                        "guard": "isCodeWrong",
+                        "target": "entering",
+                        "actions": [
+                          "clearCode",
+                          "showCodeWrong",
+                          "announceError"
+                        ]
+                      },
+                      {
+                        "target": "checkFailed",
+                        "actions": "storeError"
+                      }
+                    ]
+                  },
+                  "after": {
+                    "20000": "checkFailed"
+                  },
+                  "on": {
+                    "BACK": {
+                      "actions": "announceStillChecking"
+                    },
+                    "LEAVE": {
+                      "actions": "announceStillChecking"
+                    }
+                  },
+                  "meta": {
+                    "sees": "The code is locked in place and the button reads \"Checking code\". Back and Close wait for the few seconds this takes, and say so if pressed."
+                  }
+                },
+                "checkFailed": {
+                  "entry": "announceError",
+                  "on": {
+                    "RETRY": "verifying",
+                    "RESEND": {
+                      "guard": "isResendAllowed",
+                      "target": "sendingNew"
+                    }
+                  },
+                  "meta": {
+                    "sees": "\"We could not check the code. Nothing has been sent.\" Buttons: Try again, Get a new code, Back to review."
+                  }
+                },
+                "expired": {
+                  "entry": [
+                    "clearCode",
+                    "announceError"
+                  ],
+                  "on": {
+                    "RESEND": {
+                      "guard": "isResendAllowed",
+                      "target": "sendingNew"
+                    },
+                    "USE_OTHER_METHOD": {
+                      "target": "requesting",
+                      "actions": "storeNextCodeMethod"
+                    }
+                  },
+                  "meta": {
+                    "sees": "\"This code has run out.\" One main button: Get a new code. Nothing else is lost."
+                  }
+                }
+              },
+              "meta": {
+                "sees": "The code field and what is happening to it."
+              }
+            },
+            "resend": {
+              "initial": "waiting",
+              "states": {
+                "waiting": {
+                  "after": {
+                    "timeUntilResendAllowed": "available"
+                  },
+                  "meta": {
+                    "sees": "\"You can ask for a new code in 30 seconds\", counting down quietly without being read aloud each second."
+                  }
+                },
+                "available": {
+                  "on": {
+                    "RESEND": [
+                      {
+                        "guard": "isLastResend",
+                        "target": "usedUp"
+                      },
+                      {
+                        "target": "waiting",
+                        "actions": "startResendWait"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "sees": "A \"Send a new code\" button."
+                  }
+                },
+                "usedUp": {
+                  "on": {
+                    "GET_HELP": {
+                      "actions": "openHelp"
+                    }
+                  },
+                  "meta": {
+                    "sees": "\"No more codes can be sent just now\", with the other ways to confirm and a link to help."
+                  }
+                }
+              },
+              "meta": {
+                "sees": "The line under the code field about getting another code."
+              }
+            }
+          },
+          "meta": {
+            "sees": "Step 4: the security code. The amount and recipient stay in view, with a reminder that the bank never asks for this code by phone."
+          }
+        },
+        "resume": {
+          "id": "resumePreparing",
+          "type": "history",
+          "history": "deep",
+          "target": "recipient",
+          "meta": {
+            "sees": "The step the person was on, exactly as they left it."
+          }
+        }
+      },
+      "meta": {
+        "sees": "The transfer in four steps, with the current step named, a Back button and a Close button. Nothing is sent until the security code is accepted."
+      }
+    },
+    "confirmingLeave": {
+      "entry": "trapFocus",
+      "exit": "returnFocus",
+      "after": {
+        "300000": {
+          "target": "signedOut",
+          "actions": "clearSensitiveDetails"
+        }
+      },
+      "on": {
+        "STAY": "#resumePreparing",
+        "LEAVE_ANYWAY": {
+          "target": "cancelled",
+          "actions": "clearSensitiveDetails"
+        }
+      },
+      "meta": {
+        "sees": "A small dialog: \"Leave without sending? Nothing has been sent, and these details will not be kept.\" Buttons: Stay, Leave."
+      }
+    },
+    "signedOut": {
+      "entry": "focusHeading",
+      "on": {
+        "SIGN_IN": {
+          "actions": "openSignIn"
+        },
+        "SIGNED_IN": "loading",
+        "LEAVE": "cancelled"
+      },
+      "meta": {
+        "sees": "\"You were signed out to keep your account safe. Nothing was sent.\" Buttons: Sign in again, Close."
+      }
+    },
+    "blocked": {
+      "id": "blocked",
+      "entry": [
+        "clearSensitiveDetails",
+        "focusHeading"
+      ],
+      "on": {
+        "GET_HELP": {
+          "actions": "openHelp"
+        },
+        "LEAVE": "cancelled"
+      },
+      "meta": {
+        "sees": "\"Too many wrong codes. Transfers are paused to protect you. Nothing was sent.\" When it opens again, how to reach the bank now, and a Close button."
+      }
+    },
+    "sending": {
+      "id": "sending",
+      "initial": "underWay",
+      "entry": "rememberUnresolvedTransfer",
+      "invoke": {
+        "src": "sendTransferOnce",
+        "onDone": [
+          {
+            "guard": "wasTransferSent",
+            "target": "#sent",
+            "actions": [
+              "storeReceipt",
+              "forgetUnresolvedTransfer"
+            ]
+          },
+          {
+            "guard": "isTransferHeldForChecks",
+            "target": "#held",
+            "actions": "storeTransferStatus"
+          },
+          {
+            "guard": "isTransferProcessing",
+            "target": "#processing",
+            "actions": "storeTransferStatus"
+          },
+          {
+            "target": "checkingOutcome"
+          }
+        ],
+        "onError": [
+          {
+            "guard": "needsNewCode",
+            "target": "#authorising",
+            "actions": [
+              "forgetUnresolvedTransfer",
+              "announceNewCodeNeeded"
+            ]
+          },
+          {
+            "guard": "isDefinitelyRejected",
+            "target": "rejected",
+            "actions": [
+              "storeRejectionReason",
+              "forgetUnresolvedTransfer"
+            ]
+          },
+          {
+            "target": "checkingOutcome"
+          }
+        ]
+      },
+      "after": {
+        "30000": "checkingOutcome"
+      },
+      "states": {
+        "underWay": {
+          "entry": "announceSending",
+          "after": {
+            "8000": "slow"
+          },
+          "meta": {
+            "sees": "\"Sending 250.00 to Ana Ruiz.\""
+          }
+        },
+        "slow": {
+          "entry": "announceSlow",
+          "meta": {
+            "sees": "\"This is taking longer than usual. Please do not send it again, we are still on it.\""
+          }
+        }
+      },
+      "meta": {
+        "sees": "A page that cannot be sent twice: the amount, the recipient and \"Sending\". There is no Back or Cancel, because the order has left."
+      }
+    },
+    "checkingOutcome": {
+      "id": "transferOutcome",
+      "invoke": {
+        "src": "findTransferByKey",
+        "onDone": [
+          {
+            "guard": "wasTransferCancelled",
+            "target": "withdrawn",
+            "actions": "forgetUnresolvedTransfer"
+          },
+          {
+            "guard": "wasTransferSent",
+            "target": "#sent",
+            "actions": [
+              "storeReceipt",
+              "forgetUnresolvedTransfer"
+            ]
+          },
+          {
+            "guard": "isTransferHeldForChecks",
+            "target": "#held",
+            "actions": "storeTransferStatus"
+          },
+          {
+            "guard": "isTransferProcessing",
+            "target": "#processing",
+            "actions": "storeTransferStatus"
+          },
+          {
+            "guard": "wasTransferRejected",
+            "target": "rejected",
+            "actions": [
+              "storeRejectionReason",
+              "forgetUnresolvedTransfer"
+            ]
+          },
+          {
+            "guard": "isConfirmedNeverReceived",
+            "target": "notReceived",
+            "actions": "forgetUnresolvedTransfer"
+          },
+          {
+            "target": "outcomeUnknown"
+          }
+        ],
+        "onError": "outcomeUnknown"
+      },
+      "after": {
+        "20000": "outcomeUnknown"
+      },
+      "on": {
+        "CLOSE": "closedUnresolved"
+      },
+      "meta": {
+        "sees": "\"We are checking whether your transfer went through.\" The amount and recipient stay in view. There is no button to send again."
+      }
+    },
+    "outcomeUnknown": {
+      "entry": "announceOutcomeUnknown",
+      "invoke": {
+        "src": "watchConnection"
+      },
+      "after": {
+        "10000": {
+          "guard": "hasAutomaticChecksLeft",
+          "target": "checkingOutcome",
+          "actions": "countAutomaticCheck"
+        }
+      },
+      "on": {
+        "CHECK_AGAIN": "checkingOutcome",
+        "CONNECTION_RESTORED": "checkingOutcome",
+        "GET_HELP": {
+          "actions": "openHelp"
+        },
+        "CLOSE": "closedUnresolved"
+      },
+      "meta": {
+        "sees": "\"We do not know yet whether this went through. Please do not send it again.\" It says that the app keeps checking and will send a message. Buttons: Check now, Get help, Close."
+      }
+    },
+    "notReceived": {
+      "entry": "focusHeading",
+      "on": {
+        "RETRY": "sending",
+        "EDIT": "#review",
+        "CLOSE": "cancelled"
+      },
+      "meta": {
+        "sees": "\"Your transfer did not reach us. No money has left your account.\" Buttons: Send it now, Change something, Close."
+      }
+    },
+    "rejected": {
+      "id": "rejected",
+      "entry": [
+        "focusHeading",
+        "announceError"
+      ],
+      "on": {
+        "EDIT_AMOUNT": {
+          "guard": "canBeFixedByEditing",
+          "target": "preparing.amount"
+        },
+        "EDIT_RECIPIENT": {
+          "guard": "canBeFixedByEditing",
+          "target": "preparing.recipient"
+        },
+        "RETRY": {
+          "guard": "mayTryAgain",
+          "target": "#review"
+        },
+        "GET_HELP": {
+          "actions": "openHelp"
+        },
+        "CLOSE": "cancelled"
+      },
+      "meta": {
+        "sees": "\"This transfer was not sent. No money has left your account.\" The reason in plain words and what to do about it. Buttons that fit the reason: Change the amount, Change the recipient, Get help, Close."
+      }
+    },
+    "held": {
+      "id": "held",
+      "entry": "focusHeading",
+      "initial": "waiting",
+      "invoke": {
+        "src": "watchTransferStatus"
+      },
+      "on": {
+        "TRANSFER_SENT": {
+          "target": "#sent",
+          "actions": [
+            "storeReceipt",
+            "forgetUnresolvedTransfer"
+          ]
+        },
+        "TRANSFER_REJECTED": {
+          "target": "#rejected",
+          "actions": [
+            "storeRejectionReason",
+            "forgetUnresolvedTransfer"
+          ]
+        },
+        "DONE": "closedUnresolved"
+      },
+      "states": {
+        "waiting": {
+          "on": {
+            "CANCEL_TRANSFER": "confirmingCancel"
+          },
+          "meta": {
+            "sees": "The transfer marked \"Being checked\". After a failed attempt to cancel, a line says it is still under way."
+          }
+        },
+        "confirmingCancel": {
+          "on": {
+            "KEEP": "waiting",
+            "CONFIRM_CANCEL": "cancelling"
+          },
+          "meta": {
+            "sees": "\"Cancel this transfer?\" with the amount and recipient. Buttons: Keep it, Cancel the transfer."
+          }
+        },
+        "cancelling": {
+          "invoke": {
+            "src": "cancelHeldTransfer",
+            "onDone": {
+              "target": "#withdrawn",
+              "actions": "forgetUnresolvedTransfer"
+            },
+            "onError": [
+              {
+                "guard": "wasTransferSent",
+                "target": "#sent",
+                "actions": "storeReceipt"
+              },
+              {
+                "target": "waiting",
+                "actions": [
+                  "showCancelFailed",
+                  "announceError"
+                ]
+              }
+            ]
+          },
+          "after": {
+            "20000": "#transferOutcome"
+          },
+          "on": {
+            "DONE": {
+              "actions": "announceStillCancelling"
+            }
+          },
+          "meta": {
+            "sees": "\"Cancelling.\" It is not yet certain that this works."
+          }
+        }
+      },
+      "meta": {
+        "sees": "\"The bank is checking this transfer before it goes out.\" Why, how long it usually takes, and that nothing more is needed unless the bank asks. Buttons: Cancel this transfer, Done."
+      }
+    },
+    "processing": {
+      "id": "processing",
+      "entry": "focusHeading",
+      "invoke": {
+        "src": "watchTransferStatus"
+      },
+      "on": {
+        "TRANSFER_SENT": {
+          "target": "#sent",
+          "actions": [
+            "storeReceipt",
+            "forgetUnresolvedTransfer"
+          ]
+        },
+        "TRANSFER_REJECTED": {
+          "target": "#rejected",
+          "actions": [
+            "storeRejectionReason",
+            "forgetUnresolvedTransfer"
+          ]
+        },
+        "SHARE_RECEIPT": {
+          "actions": "openShareSheet"
+        },
+        "DONE": "closedUnresolved"
+      },
+      "meta": {
+        "sees": "\"Accepted and on its way.\" The expected arrival time, the reference number, and that a message will follow. The page changes by itself when the money arrives. Button: Done."
+      }
+    },
+    "sent": {
+      "id": "sent",
+      "entry": [
+        "focusHeading",
+        "announceSent"
+      ],
+      "initial": "receipt",
+      "on": {
+        "SHARE_RECEIPT": {
+          "actions": "openShareSheet"
+        },
+        "SEND_ANOTHER": {
+          "target": "loading",
+          "actions": "resetTransfer"
+        },
+        "DONE": "finished"
+      },
+      "states": {
+        "receipt": {
+          "on": {
+            "SAVE_RECIPIENT": {
+              "guard": "isRecipientNew",
+              "target": "savingRecipient"
+            }
+          },
+          "meta": {
+            "sees": "The receipt. If the recipient is new, a quiet offer to save them."
+          }
+        },
+        "savingRecipient": {
+          "invoke": {
+            "src": "saveRecipient",
+            "onDone": "recipientSaved",
+            "onError": "recipientNotSaved"
+          },
+          "after": {
+            "15000": "recipientNotSaved"
+          },
+          "meta": {
+            "sees": "The receipt, with \"Saving\" on the offer."
+          }
+        },
+        "recipientSaved": {
+          "entry": "announceRecipientSaved",
+          "meta": {
+            "sees": "The receipt, with \"Saved to your recipients\"."
+          }
+        },
+        "recipientNotSaved": {
+          "on": {
+            "RETRY": "savingRecipient"
+          },
+          "meta": {
+            "sees": "The receipt, with \"The recipient was not saved. Your transfer is not affected\" and Try again."
+          }
+        }
+      },
+      "meta": {
+        "sees": "\"250.00 sent to Ana Ruiz\", the time, the reference number and the new balance. Buttons: Done, Share receipt, Send another."
+      }
+    },
+    "withdrawn": {
+      "id": "withdrawn",
+      "entry": "focusHeading",
+      "on": {
+        "DONE": "cancelled"
+      },
+      "meta": {
+        "sees": "\"This transfer was cancelled. The money is back in your account.\" Button: Done."
+      }
+    },
+    "finished": {
+      "type": "final",
+      "meta": {
+        "sees": "The accounts page, with the transfer at the top of the list."
+      }
+    },
+    "closedUnresolved": {
+      "type": "final",
+      "meta": {
+        "sees": "The accounts page, with this transfer marked \"in progress\". Opening transfers again continues with its status."
+      }
+    },
+    "cancelled": {
+      "type": "final",
+      "id": "cancelled",
+      "meta": {
+        "sees": "The accounts page. No transfer from this visit is under way."
+      }
+    }
+  }
+}

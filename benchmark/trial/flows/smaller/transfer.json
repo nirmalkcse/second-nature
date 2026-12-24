@@ -1,0 +1,228 @@
+{
+  "id": "send-money",
+  "initial": "recipient",
+  "states": {
+    "recipient": {
+      "initial": "choosing",
+      "meta": {
+        "sees": "The first step, labelled To. Saved payees are listed first, then a field for an account number or phone number."
+      },
+      "states": {
+        "choosing": {
+          "meta": {
+            "sees": "Saved payees as buttons, and an empty field below them with the placeholder Account number or phone."
+          },
+          "on": {
+            "SELECT_SAVED": { "target": "verifying", "actions": "storeRecipientCandidate" },
+            "ENTER_IDENTIFIER": { "target": "verifying", "actions": "storeRecipientCandidate" }
+          }
+        },
+        "verifying": {
+          "meta": {
+            "sees": "The entered identifier with a spinner and the words Checking the account. Nothing can be typed in the field until the check ends."
+          },
+          "invoke": {
+            "src": "lookupRecipient",
+            "onDone": [
+              { "target": "#send-money.amount", "guard": "recipientIsEligible", "actions": "storeRecipient" },
+              { "target": "choosing", "actions": "showRecipientNotEligible" }
+            ],
+            "onError": { "target": "choosing", "actions": "showLookupError" }
+          }
+        }
+      },
+      "on": {
+        "CANCEL": "cancelled"
+      }
+    },
+    "amount": {
+      "initial": "editing",
+      "meta": {
+        "sees": "The second step, labelled Amount. The recipient's name is shown at the top. An amount field with currency, the available balance, and the daily limit still left. Continue stays disabled until the amount is valid."
+      },
+      "states": {
+        "editing": {
+          "meta": {
+            "sees": "The amount field and an optional reference field. Any fee is shown as a line under the amount."
+          },
+          "on": {
+            "SET_AMOUNT": { "actions": "storeAmount" },
+            "SET_REFERENCE": { "actions": "storeReference" },
+            "CONTINUE": { "target": "checkingLimits", "guard": "amountPositive" }
+          }
+        },
+        "checkingLimits": {
+          "meta": {
+            "sees": "The amount, with a spinner and the words Checking limits and fees."
+          },
+          "invoke": {
+            "src": "checkLimitsAndFees",
+            "onDone": [
+              { "target": "#send-money.review", "guard": "withinLimits", "actions": "storeQuote" },
+              { "target": "editing", "actions": "showLimitExceeded" }
+            ],
+            "onError": { "target": "editing", "actions": "showFeeLookupError" }
+          }
+        }
+      },
+      "on": {
+        "BACK": "recipient",
+        "CANCEL": "cancelled"
+      }
+    },
+    "review": {
+      "meta": {
+        "sees": "A summary: To (name and masked account), amount, fee, total, from account, reference, and when it arrives. Buttons: Send and Edit. A line says the price holds for 5 minutes."
+      },
+      "after": {
+        "quoteExpiry": { "target": "amount", "actions": "markQuoteExpired" }
+      },
+      "on": {
+        "EDIT": "amount",
+        "SEND": { "target": "securityCode", "guard": "reviewComplete" },
+        "CANCEL": "cancelled"
+      }
+    },
+    "securityCode": {
+      "initial": "awaitingCode",
+      "entry": "requestSecurityCode",
+      "meta": {
+        "sees": "The third step, a security check. Text: Enter the 6-digit code we sent to your phone ending in the last two digits. A countdown and a Resend code link that appears after 30 seconds."
+      },
+      "states": {
+        "awaitingCode": {
+          "meta": {
+            "sees": "Six boxes for the code, with the countdown and the Resend link."
+          },
+          "after": {
+            "codeExpiry": { "target": "codeExpired" }
+          },
+          "on": {
+            "ENTER_CODE": { "target": "verifyingCode", "actions": "storeCode" },
+            "RESEND": { "target": "awaitingCode", "guard": "resendAllowed", "actions": "requestSecurityCode" },
+            "BACK": "#send-money.review"
+          }
+        },
+        "verifyingCode": {
+          "meta": {
+            "sees": "The six boxes are dimmed with a spinner and the words Checking the code."
+          },
+          "invoke": {
+            "src": "verifySecurityCode",
+            "onDone": [
+              { "target": "#send-money.sending", "guard": "codeAccepted" },
+              { "target": "wrongCode", "actions": "countWrongAttempt" }
+            ],
+            "onError": { "target": "awaitingCode", "actions": "showVerifyError" }
+          }
+        },
+        "wrongCode": {
+          "meta": {
+            "sees": "A red line: That code is not right. Attempts left: the number shown. The boxes are cleared for a new entry."
+          },
+          "always": {
+            "target": "#send-money.locked",
+            "guard": "noAttemptsLeft",
+            "actions": "lockSecurityCheck"
+          },
+          "on": {
+            "ENTER_CODE": { "target": "verifyingCode", "actions": "storeCode" },
+            "RESEND": { "target": "awaitingCode", "guard": "resendAllowed", "actions": "requestSecurityCode" }
+          }
+        },
+        "codeExpired": {
+          "meta": {
+            "sees": "A notice: This code has expired. Button: Send a new code."
+          },
+          "on": {
+            "RESEND": { "target": "awaitingCode", "actions": "requestSecurityCode" }
+          }
+        }
+      }
+    },
+    "sending": {
+      "meta": {
+        "sees": "A spinner and the words Sending your money. Please keep this screen open. There is no Back button."
+      },
+      "entry": "ensureTransferIdempotencyKey",
+      "invoke": {
+        "src": "submitTransfer",
+        "onDone": [
+          { "target": "succeeded", "guard": "transferSettled", "actions": "storeTransferResult" },
+          { "target": "pendingReview", "guard": "transferPending", "actions": "storeTransferResult" },
+          { "target": "declined", "actions": "storeTransferResult" }
+        ],
+        "onError": [
+          { "target": "statusUnknown", "guard": "isNetworkError" },
+          { "target": "failed", "actions": "storeError" }
+        ]
+      }
+    },
+    "statusUnknown": {
+      "meta": {
+        "sees": "A notice: We could not confirm the payment yet. Do not send it again. We are checking, which can take a minute."
+      },
+      "invoke": {
+        "src": "getTransferStatus",
+        "onDone": [
+          { "target": "succeeded", "guard": "transferSettled", "actions": "storeTransferResult" },
+          { "target": "pendingReview", "guard": "transferPending", "actions": "storeTransferResult" },
+          { "target": "sending", "guard": "transferNotFound" },
+          { "target": "declined", "actions": "storeTransferResult" }
+        ],
+        "onError": { "target": "contactSupport", "actions": "recordStatusError" }
+      }
+    },
+    "contactSupport": {
+      "meta": {
+        "sees": "A notice that the payment status is not yet known, with the reference number and a phone number. Buttons: Check again and Done. Do not send the money again."
+      },
+      "on": {
+        "CHECK_AGAIN": "statusUnknown",
+        "DONE": "cancelled"
+      }
+    },
+    "succeeded": {
+      "type": "final",
+      "meta": {
+        "sees": "A confirmation: Payment sent. Amount, recipient, reference number and expected arrival time. Buttons: Save receipt and Done."
+      }
+    },
+    "pendingReview": {
+      "type": "final",
+      "meta": {
+        "sees": "A message that the payment is on hold for a short review. We will tell the person within one working day. The reference number is shown."
+      }
+    },
+    "declined": {
+      "meta": {
+        "sees": "A message that the payment was not sent, with the reason in plain words, such as the daily limit or insufficient funds. Button: Change details."
+      },
+      "on": {
+        "CHANGE_DETAILS": "amount",
+        "CANCEL": "cancelled"
+      }
+    },
+    "failed": {
+      "meta": {
+        "sees": "A message that the payment could not be sent and nothing was taken. Buttons: Review again and Done."
+      },
+      "on": {
+        "REVIEW_AGAIN": "review",
+        "DONE": "cancelled"
+      }
+    },
+    "locked": {
+      "type": "final",
+      "meta": {
+        "sees": "A message that too many codes were wrong, so transfers are paused for security. The person is asked to call the bank. A reference number is shown."
+      }
+    },
+    "cancelled": {
+      "type": "final",
+      "meta": {
+        "sees": "A message that the transfer was cancelled. Nothing was sent."
+      }
+    }
+  }
+}

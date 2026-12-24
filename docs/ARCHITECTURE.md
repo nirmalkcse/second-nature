@@ -16,6 +16,8 @@ Every piece of work, on any surface, passes the same nine points. Each is one co
  REPAIR     one move, then look again; three rounds, then the idea is at fault           sn fix
  CHECK      the rules of the surface: a press, a road, an inbox, a host program          sn pdf, sign, mail, host …
  JUDGE      blind pairs by somebody who did not make it; may say "cannot tell"           sn judge
+            for many screens:   sn states  proves each flow before it is drawn
+                                sn chains  cuts the work, or says not to
  KEEP       colours, sizes, faces and corrections stay with the project                  sn lock, learn, brand
  MEASURE    did it work, of how many people, how sure                                    sn measure
 ```

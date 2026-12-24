@@ -1,0 +1,786 @@
+{
+  "id": "inviteTeam",
+  "initial": "loading",
+  "states": {
+    "loading": {
+      "invoke": {
+        "src": "loadTeam",
+        "onDone": [
+          {
+            "guard": "mayNotInvite",
+            "target": "notAllowed"
+          },
+          {
+            "target": "managing",
+            "actions": [
+              "storeTeam",
+              "restoreDraft"
+            ]
+          }
+        ],
+        "onError": [
+          {
+            "guard": "hasNoAdminRights",
+            "target": "notAllowed"
+          },
+          {
+            "guard": "isSignInNeeded",
+            "target": "signedOut"
+          },
+          {
+            "target": "loadFailed",
+            "actions": "storeError"
+          }
+        ]
+      },
+      "after": {
+        "15000": "loadFailed"
+      },
+      "on": {
+        "CLOSE": "closed"
+      },
+      "meta": {
+        "sees": "The outline of the people page while members, open invitations, roles and free places load."
+      }
+    },
+    "loadFailed": {
+      "entry": "announceError",
+      "on": {
+        "RETRY": "loading",
+        "CLOSE": "closed"
+      },
+      "meta": {
+        "sees": "\"The team could not be loaded.\" Buttons: Try again, Close."
+      }
+    },
+    "notAllowed": {
+      "entry": "focusHeading",
+      "on": {
+        "CLOSE": "closed"
+      },
+      "meta": {
+        "sees": "\"Only administrators can invite people\", with the names of the administrators to ask, and Close."
+      }
+    },
+    "signedOut": {
+      "on": {
+        "SIGN_IN": {
+          "actions": "openSignIn"
+        },
+        "SIGNED_IN": "loading",
+        "CLOSE": "closed"
+      },
+      "meta": {
+        "sees": "\"You were signed out. The addresses you typed are kept.\" Buttons: Sign in, Close."
+      }
+    },
+    "managing": {
+      "type": "parallel",
+      "invoke": {
+        "id": "invitationUpdates",
+        "src": "watchInvitations"
+      },
+      "on": {
+        "ADMIN_RIGHTS_LOST": "notAllowed",
+        "SESSION_EXPIRED": {
+          "target": "signedOut",
+          "actions": "keepDraft"
+        },
+        "INVITATIONS_CHANGED": {
+          "actions": "updateInvitationList"
+        },
+        "SEATS_CHANGED": {
+          "actions": "storeSeats"
+        }
+      },
+      "states": {
+        "form": {
+          "initial": "editing",
+          "states": {
+            "editing": {
+              "on": {
+                "ADD_ADDRESSES": {
+                  "actions": [
+                    "splitAndAddAddresses",
+                    "removeRepeats",
+                    "markMalformed",
+                    "announceAddressCount"
+                  ]
+                },
+                "EDIT_ADDRESS": {
+                  "actions": [
+                    "replaceAddress",
+                    "markMalformed"
+                  ]
+                },
+                "REMOVE_ADDRESS": {
+                  "actions": [
+                    "removeAddress",
+                    "moveFocusToNextAddress"
+                  ]
+                },
+                "CHANGE_ROLE": {
+                  "actions": "storeRole"
+                },
+                "CHANGE_MESSAGE": {
+                  "actions": "storeMessage"
+                },
+                "SEND": [
+                  {
+                    "guard": "hasNoAddresses",
+                    "actions": [
+                      "showAddressNeeded",
+                      "focusAddressField"
+                    ]
+                  },
+                  {
+                    "guard": "hasTooManyAddresses",
+                    "actions": [
+                      "showTooManyAddresses",
+                      "focusAddressField"
+                    ]
+                  },
+                  {
+                    "guard": "hasMalformedAddresses",
+                    "target": "sorting",
+                    "actions": "sortAddresses"
+                  },
+                  {
+                    "target": "checking"
+                  }
+                ]
+              },
+              "meta": {
+                "sees": "A field that takes many addresses, typed or pasted with commas, spaces or lines. Each becomes a tag that can be edited or removed. A role, an optional message, the number of free places, and a button with the count: \"Invite 6 people\". A badly written address is marked in words at its tag."
+              }
+            },
+            "checking": {
+              "invoke": {
+                "src": "checkAddresses",
+                "onDone": [
+                  {
+                    "guard": "areAllReady",
+                    "target": "sending",
+                    "actions": [
+                      "storeAddressCheck",
+                      "createBatchKey"
+                    ]
+                  },
+                  {
+                    "target": "sorting",
+                    "actions": [
+                      "storeAddressCheck",
+                      "sortAddresses"
+                    ]
+                  }
+                ],
+                "onError": {
+                  "target": "checkFailed",
+                  "actions": "storeError"
+                }
+              },
+              "after": {
+                "15000": "checkFailed"
+              },
+              "on": {
+                "EDIT": "editing"
+              },
+              "meta": {
+                "sees": "The addresses stay in view, the button reads \"Checking 6 addresses\". A Back to editing link works."
+              }
+            },
+            "checkFailed": {
+              "entry": "announceError",
+              "on": {
+                "RETRY": "checking",
+                "EDIT": "editing"
+              },
+              "meta": {
+                "sees": "\"We could not check the addresses. Nothing was sent.\" Every address is kept. Buttons: Try again, Back to editing."
+              }
+            },
+            "sorting": {
+              "entry": [
+                "focusHeading",
+                "announceSortedCounts"
+              ],
+              "on": {
+                "EDIT_ADDRESS": {
+                  "actions": [
+                    "replaceAddress",
+                    "markAddressUnchecked",
+                    "sortAddresses"
+                  ]
+                },
+                "USE_SUGGESTION": {
+                  "actions": [
+                    "useSuggestedAddress",
+                    "markAddressUnchecked",
+                    "sortAddresses"
+                  ]
+                },
+                "REMOVE_ADDRESS": {
+                  "actions": [
+                    "removeAddress",
+                    "sortAddresses",
+                    "moveFocusToNextAddress"
+                  ]
+                },
+                "CHANGE_ROLE": {
+                  "actions": "storeRole"
+                },
+                "ADD_SEATS": {
+                  "guard": "mayBuySeats",
+                  "actions": "openSeatPurchase"
+                },
+                "SEATS_CHANGED": {
+                  "actions": [
+                    "storeSeats",
+                    "sortAddresses"
+                  ]
+                },
+                "EDIT": "editing",
+                "SEND_READY": [
+                  {
+                    "guard": "hasNoReadyAddresses",
+                    "actions": "showNothingReady"
+                  },
+                  {
+                    "guard": "hasUncheckedAddresses",
+                    "target": "checking"
+                  },
+                  {
+                    "guard": "hasTooFewSeats",
+                    "actions": [
+                      "showTooFewSeats",
+                      "announceError"
+                    ]
+                  },
+                  {
+                    "target": "sending",
+                    "actions": "createBatchKey"
+                  }
+                ]
+              },
+              "meta": {
+                "sees": "Nothing has been sent yet. The addresses in groups with a count each: Ready; Needs correcting (with the reason, and a suggestion such as \"gmail.com?\"); Already members, who will be left out; Already invited, with Send again; Not allowed by the team's rules. If places are short, how many are missing."
+              }
+            },
+            "sending": {
+              "entry": "announceSending",
+              "invoke": {
+                "src": "sendInvitationsOnce",
+                "onDone": [
+                  {
+                    "guard": "wereAllSent",
+                    "target": "sent",
+                    "actions": [
+                      "storeSendResult",
+                      "addSentToList",
+                      "clearSentAddresses"
+                    ]
+                  },
+                  {
+                    "guard": "wereSomeSent",
+                    "target": "partlySent",
+                    "actions": [
+                      "storeSendResult",
+                      "addSentToList",
+                      "clearSentAddresses"
+                    ]
+                  },
+                  {
+                    "target": "notSent",
+                    "actions": "storeSendResult"
+                  }
+                ],
+                "onError": [
+                  {
+                    "guard": "isCertainNothingWasSent",
+                    "target": "notSent",
+                    "actions": "storeError"
+                  },
+                  {
+                    "target": "checkingResult"
+                  }
+                ]
+              },
+              "after": {
+                "60000": "checkingResult"
+              },
+              "on": {
+                "SEND_PROGRESS": {
+                  "actions": "storeProgress"
+                }
+              },
+              "meta": {
+                "sees": "\"Sending 6 invitations\", with the number done so far. The form is locked and the list below still works."
+              }
+            },
+            "checkingResult": {
+              "invoke": {
+                "src": "findBatchByKey",
+                "onDone": [
+                  {
+                    "guard": "isBatchStillRunning",
+                    "target": "resultUnknown"
+                  },
+                  {
+                    "guard": "wereAllSent",
+                    "target": "sent",
+                    "actions": [
+                      "storeSendResult",
+                      "addSentToList",
+                      "clearSentAddresses"
+                    ]
+                  },
+                  {
+                    "guard": "wereSomeSent",
+                    "target": "partlySent",
+                    "actions": [
+                      "storeSendResult",
+                      "addSentToList",
+                      "clearSentAddresses"
+                    ]
+                  },
+                  {
+                    "target": "notSent",
+                    "actions": "storeSendResult"
+                  }
+                ],
+                "onError": "resultUnknown"
+              },
+              "after": {
+                "20000": "resultUnknown"
+              },
+              "meta": {
+                "sees": "\"The connection dropped. We are checking which invitations went out.\" There is no Send button, so nobody gets two."
+              }
+            },
+            "resultUnknown": {
+              "entry": "announceError",
+              "after": {
+                "10000": {
+                  "guard": "hasAutomaticChecksLeft",
+                  "target": "checkingResult",
+                  "actions": "countAutomaticCheck"
+                }
+              },
+              "on": {
+                "CHECK_AGAIN": "checkingResult",
+                "GET_HELP": {
+                  "actions": "openHelp"
+                }
+              },
+              "meta": {
+                "sees": "\"We cannot tell yet which invitations went out.\" It keeps checking by itself. Buttons: Check now, Get help."
+              }
+            },
+            "partlySent": {
+              "entry": [
+                "focusHeading",
+                "announceSendResult"
+              ],
+              "on": {
+                "RETRY": {
+                  "target": "sending",
+                  "actions": "createBatchKey"
+                },
+                "EDIT": "editing",
+                "DISCARD_FAILED": {
+                  "target": "editing",
+                  "actions": "clearForm"
+                }
+              },
+              "meta": {
+                "sees": "\"4 invited, 2 not.\" The two that failed, each with its reason. Buttons: Try those again, Correct them, Leave them out. The four are already in the list below."
+              }
+            },
+            "notSent": {
+              "entry": "announceError",
+              "on": {
+                "RETRY": "checking",
+                "EDIT": "editing"
+              },
+              "meta": {
+                "sees": "\"No invitations were sent\", with the reason. Every address is kept. Buttons: Try again, Back to editing."
+              }
+            },
+            "sent": {
+              "entry": [
+                "clearForm",
+                "announceSendResult"
+              ],
+              "on": {
+                "INVITE_MORE": {
+                  "target": "editing",
+                  "actions": "focusAddressField"
+                },
+                "ADD_ADDRESSES": {
+                  "target": "editing",
+                  "actions": [
+                    "splitAndAddAddresses",
+                    "removeRepeats",
+                    "markMalformed"
+                  ]
+                }
+              },
+              "meta": {
+                "sees": "\"6 people invited\", when the invitations run out, and any members who were left out. Button: Invite more people."
+              }
+            }
+          },
+          "meta": {
+            "sees": "The form to invite several people at once."
+          }
+        },
+        "invitations": {
+          "initial": "deciding",
+          "states": {
+            "deciding": {
+              "always": [
+                {
+                  "guard": "hasOpenInvitations",
+                  "target": "listed"
+                },
+                {
+                  "target": "empty"
+                }
+              ],
+              "meta": {
+                "sees": "The list as it opens; this lasts no visible time."
+              }
+            },
+            "empty": {
+              "id": "noInvitations",
+              "always": {
+                "guard": "hasOpenInvitations",
+                "target": "listed"
+              },
+              "meta": {
+                "sees": "\"No open invitations. People you invite appear here until they join.\""
+              }
+            },
+            "listed": {
+              "id": "invitationList",
+              "initial": "quiet",
+              "on": {
+                "RESEND": [
+                  {
+                    "guard": "wasSentMomentsAgo",
+                    "actions": [
+                      "showWaitBeforeResend",
+                      "announceNotice"
+                    ]
+                  },
+                  {
+                    "target": "#resending",
+                    "actions": "storeSelection"
+                  }
+                ],
+                "WITHDRAW": {
+                  "target": "#confirmingWithdrawal",
+                  "actions": "storeSelection"
+                },
+                "CORRECT_ADDRESS": {
+                  "target": "#correcting",
+                  "actions": "storeSelection"
+                },
+                "SELECT": {
+                  "actions": "storeSelection"
+                },
+                "FILTER": {
+                  "actions": "filterInvitations"
+                }
+              },
+              "states": {
+                "quiet": {
+                  "always": {
+                    "guard": "hasNoOpenInvitations",
+                    "target": "#noInvitations"
+                  },
+                  "meta": {
+                    "sees": "The list with no message."
+                  }
+                },
+                "resent": {
+                  "entry": "announceNotice",
+                  "after": {
+                    "6000": "quiet"
+                  },
+                  "meta": {
+                    "sees": "\"Sent again to ana@example.com\", and that the earlier link no longer works."
+                  }
+                },
+                "resendFailed": {
+                  "entry": "announceError",
+                  "on": {
+                    "RETRY": "#resending",
+                    "DISMISS": "quiet"
+                  },
+                  "meta": {
+                    "sees": "\"Not sent again\", with the reason, on the invitation itself. The earlier invitation still stands. Buttons: Try again, Dismiss."
+                  }
+                },
+                "withdrawn": {
+                  "entry": "announceNotice",
+                  "after": {
+                    "10000": "quiet"
+                  },
+                  "on": {
+                    "INVITE_AGAIN": "#resending"
+                  },
+                  "meta": {
+                    "sees": "\"Invitation withdrawn. Its link no longer works.\" Button: Invite again."
+                  }
+                },
+                "withdrawFailed": {
+                  "entry": "announceError",
+                  "on": {
+                    "RETRY": "#withdrawing",
+                    "DISMISS": "quiet"
+                  },
+                  "meta": {
+                    "sees": "\"The invitation was not withdrawn and can still be accepted.\" Buttons: Try again, Dismiss."
+                  }
+                },
+                "alreadyJoined": {
+                  "entry": [
+                    "moveToMembers",
+                    "announceNotice"
+                  ],
+                  "on": {
+                    "SEE_MEMBER": {
+                      "actions": "openMember"
+                    },
+                    "DISMISS": "quiet"
+                  },
+                  "meta": {
+                    "sees": "\"Ana has already joined\", so the invitation is gone from the list. Buttons: See member, Dismiss."
+                  }
+                },
+                "corrected": {
+                  "entry": "announceNotice",
+                  "after": {
+                    "6000": "quiet"
+                  },
+                  "meta": {
+                    "sees": "\"The invitation now goes to the new address. The old one was withdrawn.\""
+                  }
+                }
+              },
+              "meta": {
+                "sees": "Each invitation with its address, role, who sent it and when, and its state in words: Waiting, Not delivered, Expired. Buttons on each: Send again, Withdraw, and Correct address if it was not delivered. Several can be selected."
+              }
+            },
+            "resending": {
+              "id": "resending",
+              "invoke": {
+                "src": "resendInvitations",
+                "onDone": {
+                  "target": "listed.resent",
+                  "actions": "updateInvitationList"
+                },
+                "onError": [
+                  {
+                    "guard": "hasAlreadyJoined",
+                    "target": "listed.alreadyJoined"
+                  },
+                  {
+                    "target": "listed.resendFailed",
+                    "actions": "storeError"
+                  }
+                ]
+              },
+              "after": {
+                "20000": {
+                  "target": "listed.resendFailed",
+                  "actions": "storeTimeout"
+                }
+              },
+              "on": {
+                "RESEND": {
+                  "actions": "announceStillWorking"
+                },
+                "WITHDRAW": {
+                  "actions": "announceStillWorking"
+                }
+              },
+              "meta": {
+                "sees": "The button on that invitation reads \"Sending\". Other rows stay readable."
+              }
+            },
+            "confirmingWithdrawal": {
+              "id": "confirmingWithdrawal",
+              "entry": "trapFocus",
+              "exit": "returnFocus",
+              "on": {
+                "KEEP": "listed",
+                "CONFIRM_WITHDRAW": "withdrawing"
+              },
+              "meta": {
+                "sees": "A dialog that names the address or the number selected: \"Withdraw the invitation to ana@example.com? The link stops working at once.\" Buttons: Keep it, Withdraw."
+              }
+            },
+            "withdrawing": {
+              "id": "withdrawing",
+              "invoke": {
+                "src": "withdrawInvitations",
+                "onDone": {
+                  "target": "listed.withdrawn",
+                  "actions": "updateInvitationList"
+                },
+                "onError": [
+                  {
+                    "guard": "hasAlreadyJoined",
+                    "target": "listed.alreadyJoined"
+                  },
+                  {
+                    "target": "listed.withdrawFailed",
+                    "actions": "storeError"
+                  }
+                ]
+              },
+              "after": {
+                "20000": {
+                  "target": "listed.withdrawFailed",
+                  "actions": "storeTimeout"
+                }
+              },
+              "on": {
+                "RESEND": {
+                  "actions": "announceStillWorking"
+                },
+                "WITHDRAW": {
+                  "actions": "announceStillWorking"
+                }
+              },
+              "meta": {
+                "sees": "The invitation stays in the list, marked \"Withdrawing\", until it is certain."
+              }
+            },
+            "correcting": {
+              "id": "correcting",
+              "initial": "typing",
+              "states": {
+                "typing": {
+                  "entry": "focusRowField",
+                  "on": {
+                    "CHANGE_ADDRESS": {
+                      "actions": [
+                        "storeCorrection",
+                        "clearFieldError"
+                      ]
+                    },
+                    "SUBMIT_CORRECTION": [
+                      {
+                        "guard": "isCorrectionValid",
+                        "target": "replacing"
+                      },
+                      {
+                        "actions": [
+                          "showCorrectionError",
+                          "focusRowField"
+                        ]
+                      }
+                    ],
+                    "CANCEL": "#invitationList"
+                  },
+                  "meta": {
+                    "sees": "The field with the old address, any problem written under it. Buttons: Send to this address, Cancel."
+                  }
+                },
+                "replacing": {
+                  "invoke": {
+                    "src": "replaceInvitation",
+                    "onDone": {
+                      "target": "#invitationList.corrected",
+                      "actions": "updateInvitationList"
+                    },
+                    "onError": {
+                      "target": "typing",
+                      "actions": [
+                        "showCorrectionError",
+                        "announceError"
+                      ]
+                    }
+                  },
+                  "after": {
+                    "20000": {
+                      "target": "typing",
+                      "actions": [
+                        "showCorrectionError",
+                        "announceError"
+                      ]
+                    }
+                  },
+                  "meta": {
+                    "sees": "\"Sending to the new address.\""
+                  }
+                }
+              },
+              "meta": {
+                "sees": "The address in an open field on its row, with the reason it was not delivered."
+              }
+            }
+          },
+          "meta": {
+            "sees": "The list of invitations not yet accepted."
+          }
+        },
+        "leaving": {
+          "initial": "notAsked",
+          "states": {
+            "notAsked": {
+              "on": {
+                "CLOSE": [
+                  {
+                    "guard": "isChangeInProgress",
+                    "target": "asking"
+                  },
+                  {
+                    "guard": "hasUnsentAddresses",
+                    "target": "asking"
+                  },
+                  {
+                    "target": "#inviteClosed"
+                  }
+                ]
+              },
+              "meta": {
+                "sees": "A Close button and nothing more."
+              }
+            },
+            "asking": {
+              "entry": "trapFocus",
+              "exit": "returnFocus",
+              "on": {
+                "STAY": "notAsked",
+                "LEAVE_ANYWAY": {
+                  "target": "#inviteClosed",
+                  "actions": "keepDraft"
+                }
+              },
+              "meta": {
+                "sees": "A dialog that fits the moment. With addresses typed: \"Leave without inviting these 6 people?\" While sending: \"Invitations are still going out. They carry on if you leave, and the result will be here.\" Buttons: Stay, Leave."
+              }
+            }
+          },
+          "meta": {
+            "sees": "Closing the page."
+          }
+        }
+      },
+      "meta": {
+        "sees": "The people page: a form to invite at the top, the open invitations below."
+      }
+    },
+    "closed": {
+      "type": "final",
+      "id": "inviteClosed",
+      "meta": {
+        "sees": "The page the administrator came from. Invitations that were sent stay valid, and unsent addresses are kept as a draft."
+      }
+    }
+  }
+}

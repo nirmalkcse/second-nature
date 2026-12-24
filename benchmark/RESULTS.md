@@ -39,6 +39,26 @@ These changes have not been tried.
 
 **Limits.** One design per brief and way of working, so luck could explain any row. Makers and judges are models from one family. The judges saw pictures, not working screens, a printed sheet or a fence beside a road. Nobody who drills wells, cooks lunches or wears hearing aids was asked.
 
+## Flow trial, 24 December 2026: what `sn states` finds in flows written without it
+
+**It found no dead end, and a quieter fault almost everywhere: silence treated as a refusal, or a wait with no end.** This measures what the check catches. It does not show that anybody designs better with it.
+
+**How.** Two models of one family, a strong one (two makers, three flows each) and a smaller one (one maker), wrote the same six flows as state machines: booking a doctor, a chat box, an export, a bank transfer, a shared editor, inviting a team. They were asked for production quality and did not know that a check exists. The files are in `trial/flows/`.
+
+| | Strong model | Smaller model |
+| --- | --- | --- |
+| Flows, states | 6, 260 | 6, 95 |
+| "Must be fixed" | 0 | 0 |
+| A write whose silence leads to the same state as a refusal | 11, in 5 flows | 1 (a failed look-up) |
+| of those, a screen that would say something untrue | 7, in 4 flows | not read |
+| Calls that wait without any end | 5, in 3 flows | 17, in all 6 |
+
+The untrue ones, read one by one: "Not sent" in the chat, "The copy was not made" twice in the editor, "Not sent again" and "The invitation was not withdrawn and can still be accepted", "We could not send the code", "The recipient was not saved". The strong model had got the main write of each flow right and the smaller ones beside it wrong. The other four findings were harmless: their words stayed true.
+
+**What the losses say.** The first version of the check called 27 things in the strong flows serious, and **all 27 were false alarms**: states that are only passed through were "unreachable", and live subscriptions were "calls without an answer". It also refused two files for using named delays, took opposite conditions for endless loops, and needed over a minute for the largest flow. All of that is mended and held by `tests/states.test.mjs`. The planted faults in our own tests had shown none of it.
+
+**Limits.** Six briefs, one reading of the words by the maker of the check, makers from one family of models, and flows on paper: a wait without an end may still be cut off by the code that makes the call. The largest flow is too large to walk completely. `sn chains` was tried on small invented plans only; no application has been built with it.
+
 ## Logo trials, December 2026: with the logo package and without it
 
 **The package lost twice and split the third. It is not evidence of better logos.** The same model designed for the same client twice, once with `references/logo/` and its tools and once from its own judgement. Fresh judges saw both in identical conditions, without knowing which was which.

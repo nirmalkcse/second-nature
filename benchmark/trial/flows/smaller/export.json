@@ -1,0 +1,154 @@
+{
+  "id": "report-export",
+  "initial": "configuring",
+  "states": {
+    "configuring": {
+      "meta": {
+        "sees": "A form for the report: date range, sections to include, and format (PDF or spreadsheet). Beneath it, an estimate such as about 5 minutes for 40,000 rows. The Export button is at the bottom."
+      },
+      "on": {
+        "CHANGE_OPTION": { "actions": "updateOption" },
+        "SUBMIT": [
+          { "target": "requesting", "guard": "optionsValid", "actions": "freezeOptions" },
+          { "actions": "showOptionErrors" }
+        ]
+      }
+    },
+    "requesting": {
+      "meta": {
+        "sees": "A spinner with the words Starting your export. The options are shown read-only. A Cancel button is available."
+      },
+      "invoke": {
+        "src": "startExport",
+        "onDone": { "target": "preparing", "actions": "storeJobId" },
+        "onError": [
+          { "target": "quotaExceeded", "guard": "isQuotaError" },
+          { "target": "failed", "actions": "recordError" }
+        ]
+      },
+      "on": {
+        "CANCEL": "cancelled"
+      }
+    },
+    "preparing": {
+      "meta": {
+        "sees": "A progress bar with a percentage, the elapsed time, and the words Preparing your report. Below: You can leave this page. We will email you when it is ready. Buttons: Cancel export."
+      },
+      "initial": "waiting",
+      "states": {
+        "waiting": {
+          "meta": {
+            "sees": "The same progress view; the bar holds its last value until the next check."
+          },
+          "after": {
+            "pollInterval": { "target": "checking" }
+          }
+        },
+        "checking": {
+          "meta": {
+            "sees": "The same progress view; a small indicator shows that the status is being checked."
+          },
+          "invoke": {
+            "src": "fetchJobStatus",
+            "onDone": [
+              { "target": "#report-export.ready", "guard": "jobReady", "actions": "storeDownloadLink" },
+              { "target": "#report-export.failed", "guard": "jobFailed", "actions": "recordJobError" },
+              { "target": "waiting", "actions": "updateProgress" }
+            ],
+            "onError": [
+              { "target": "waiting", "guard": "pollErrorsBelowLimit", "actions": "recordPollError" },
+              { "target": "#report-export.failed", "actions": "recordPollError" }
+            ]
+          }
+        }
+      },
+      "after": {
+        "600000": { "target": "timedOut" }
+      },
+      "on": {
+        "CANCEL": "cancelling",
+        "PAGE_LEFT": { "actions": "scheduleEmailNotice" }
+      }
+    },
+    "cancelling": {
+      "meta": {
+        "sees": "The progress view with the words Stopping your export. The Cancel button is disabled."
+      },
+      "invoke": {
+        "src": "cancelJob",
+        "onDone": { "target": "cancelled" },
+        "onError": { "target": "preparing", "actions": "recordCancelError" }
+      }
+    },
+    "ready": {
+      "meta": {
+        "sees": "A green check and the words Your report is ready. The file name, size, and a Download button. Below: the link stays valid for 24 hours."
+      },
+      "after": {
+        "linkExpiry": { "target": "expired" }
+      },
+      "on": {
+        "DOWNLOAD": "downloading",
+        "NEW_EXPORT": { "target": "configuring", "actions": "resetOptions" }
+      }
+    },
+    "downloading": {
+      "meta": {
+        "sees": "The Download button shows a spinner. The browser begins saving the file, and a line says Saving to your downloads."
+      },
+      "invoke": {
+        "src": "downloadFile",
+        "onDone": { "target": "downloaded" },
+        "onError": [
+          { "target": "expired", "guard": "linkExpired" },
+          { "target": "ready", "actions": "recordDownloadError" }
+        ]
+      }
+    },
+    "downloaded": {
+      "type": "final",
+      "meta": {
+        "sees": "A note: Saved to your downloads. The file name is shown with a Done button."
+      }
+    },
+    "expired": {
+      "meta": {
+        "sees": "A notice: The download link has expired. Button: Export again with the same options."
+      },
+      "on": {
+        "RETRY": { "target": "requesting", "actions": "clearDownloadLink" },
+        "NEW_EXPORT": { "target": "configuring", "actions": "resetOptions" }
+      }
+    },
+    "failed": {
+      "meta": {
+        "sees": "A message that the report could not be made, with the reason in plain words. Buttons: Try again and Change options."
+      },
+      "on": {
+        "RETRY": "requesting",
+        "CHANGE_OPTIONS": "configuring"
+      }
+    },
+    "timedOut": {
+      "meta": {
+        "sees": "A message that the report is taking longer than expected. It may still finish. Buttons: Check again and Stop export."
+      },
+      "on": {
+        "CHECK_AGAIN": "preparing",
+        "STOP": "cancelling"
+      }
+    },
+    "quotaExceeded": {
+      "type": "final",
+      "meta": {
+        "sees": "A message that the export limit for today has been reached, with the time it resets."
+      }
+    },
+    "cancelled": {
+      "type": "final",
+      "meta": {
+        "sees": "A message that the export was cancelled. Nothing was downloaded. Button: New export."
+      }
+    }
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "id": "export",
+  "initial": "lookingForEarlier",
+  "states": {
+    "lookingForEarlier": {
+      "meta": { "sees": "The Export report panel, for a moment showing that it is opening. If an export was left running, the panel picks it up again." },
+      "invoke": {
+        "src": "findUnfinishedExport",
+        "onDone": [
+          { "guard": "exportIsReady", "target": "ready", "actions": "storeFile" },
+          { "guard": "exportIsRunning", "target": "preparing", "actions": "storeJob" },
+          { "target": "choosing" }
+        ],
+        "onError": "choosing"
+      },
+      "after": { "5000": "choosing" },
+      "on": { "CLOSE": "closed" }
+    },
+    "choosing": {
+      "meta": { "sees": "The Export report panel with its options." },
+      "initial": "loadingOptions",
+      "on": { "CLOSE": "closed" },
+      "states": {
+        "loadingOptions": {
+          "meta": { "sees": "The outline of the form and the words Loading options." },
+          "always": { "guard": "optionsAreLoaded", "target": "editing" },
+          "invoke": {
+            "src": "loadExportOptions",
+            "onDone": { "target": "editing", "actions": "storeAvailableOptions" },
+            "onError": [
+              { "guard": "isNotAllowed", "target": "#export.notAllowed" },
+              { "target": "optionsFailed", "actions": "storeError" }
+            ]
+          },
+          "after": { "15000": { "target": "optionsFailed", "actions": "storeTimeoutError" } }
+        },
+        "optionsFailed": {
+          "meta": { "sees": "A message that the options could not be loaded, with a Try again button." },
+          "entry": "announceError",
+          "on": { "RETRY": "loadingOptions" }
+        },
+        "editing": {
+          "meta": { "sees": "Date range, contents, columns and file format, with sensible choices already made, a rough size and waiting time, and a Start export button." },
+          "on": {
+            "OPTION_CHANGED": { "actions": ["storeOption", "updateEstimate"] },
+            "START": [
+              { "guard": "optionsAreValid", "target": "#export.requesting", "actions": "createRequestKey" },
+              { "target": "correcting", "actions": "storeOptionErrors" }
+            ]
+          }
+        },
+        "correcting": {
+          "meta": { "sees": "The same options, with a message beside each one that needs changing, such as an end date before the start date. Focus is on the first." },
+          "entry": "focusFirstOptionError",
+          "on": {
+            "OPTION_CHANGED": { "actions": ["storeOption", "clearOptionError", "updateEstimate"] },
+            "START": [
+              { "guard": "optionsAreValid", "target": "#export.requesting", "actions": "createRequestKey" },
+              { "actions": ["storeOptionErrors", "focusFirstOptionError"] }
+            ]
+          }
+        }
+      }
+    },
+    "requesting": {
+      "meta": { "sees": "The options, locked, with the button reading Starting, and a Cancel button." },
+      "invoke": {
+        "src": "requestExport",
+        "onDone": { "target": "preparing", "actions": "storeJob" },
+        "onError": [
+          { "guard": "isOptionsRejected", "target": "choosing.correcting", "actions": "storeOptionErrors" },
+          { "guard": "isNothingToExport", "target": "nothingToExport" },
+          { "guard": "isTooManyExports", "target": "limitReached", "actions": "storeLimit" },
+          { "guard": "isNotAllowed", "target": "notAllowed" },
+          { "target": "requestFailed", "actions": "storeError" }
+        ]
+      },
+      "after": { "20000": { "target": "requestFailed", "actions": "storeTimeoutError" } },
+      "on": { "CANCEL": "cancelling" }
+    },
+    "requestFailed": {
+      "meta": { "sees": "A message that the export could not be started, with Try again and Change options. Trying again never makes a second export." },
+      "entry": "announceError",
+      "on": {
+        "RETRY": "requesting",
+        "CHANGE_OPTIONS": "cancelling",
+        "CLOSE": "closed"
+      }
+    },
+    "nothingToExport": {
+      "meta": { "sees": "A message that nothing matches these options, naming the dates and filters used, with a Change options button." },
+      "on": { "CHANGE_OPTIONS": "choosing", "CLOSE": "closed" }
+    },
+    "limitReached": {
+      "meta": { "sees": "A message that too many exports are already running or used up, when another can be started, and a Try again button. The options are kept." },
+      "on": { "RETRY": "requesting", "CHANGE_OPTIONS": "choosing", "CLOSE": "closed" }
+    },
+    "notAllowed": {
+      "meta": { "sees": "A message that this account may not export this report, and whom to ask for access." },
+      "on": { "CLOSE": "closed" }
+    },
+    "preparing": {
+      "type": "parallel",
+      "meta": { "sees": "Preparing your report, with what was asked for, how far it is, a Cancel button, and a note that the page can be left: a message will come when it is ready." },
+      "on": {
+        "EXPORT_READY": { "target": "ready", "actions": "storeFile" },
+        "EXPORT_FAILED": { "target": "failed", "actions": "storeError" },
+        "EXPORT_CANCELLED_ELSEWHERE": "cancelled",
+        "CLOSE": "runningInBackground"
+      },
+      "states": {
+        "progress": {
+          "initial": "watching",
+          "meta": { "sees": "The progress area." },
+          "states": {
+            "watching": {
+              "initial": "queued",
+              "meta": { "sees": "Progress as the server reports it." },
+              "invoke": {
+                "src": "watchExport",
+                "onDone": [
+                  { "guard": "exportIsReady", "target": "#export.ready", "actions": "storeFile" },
+                  { "guard": "exportFailed", "target": "#export.failed", "actions": "storeError" },
+                  { "guard": "exportWasCancelled", "target": "#export.cancelled" },
+                  { "target": "lostTouch" }
+                ],
+                "onError": [
+                  { "guard": "isExportGone", "target": "#export.expired" },
+                  { "target": "lostTouch" }
+                ]
+              },
+              "after": { "900000": "overdue" },
+              "states": {
+                "queued": {
+                  "meta": { "sees": "Waiting to start, with the place in the queue if known. Skipped if the work had already begun when progress is picked up again." },
+                  "always": { "guard": "workHasStarted", "target": "working" },
+                  "on": {
+                    "QUEUE_MOVED": { "actions": "storeQueuePlace" },
+                    "PROGRESS": { "target": "working", "actions": ["storeProgress", "resetWatchAttempts"] }
+                  }
+                },
+                "working": {
+                  "meta": { "sees": "A progress bar with the share done, the current step in words and roughly how long is left. Screen readers hear it only now and then." },
+                  "on": {
+                    "PROGRESS": { "target": "working", "reenter": true, "actions": ["storeProgress", "resetWatchAttempts", "announceProgressSparingly"] }
+                  },
+                  "after": { "45000": "quiet" }
+                },
+                "quiet": {
+                  "meta": { "sees": "The progress bar where it was, with the words Still working, this part can take a few minutes. No made up progress." },
+                  "on": { "PROGRESS": { "target": "working", "actions": "storeProgress" } }
+                }
+              }
+            },
+            "lostTouch": {
+              "meta": { "sees": "The last known progress with the words Connection lost. Your report is still being prepared; reconnecting. A Try now button." },
+              "entry": "countWatchAttempt",
+              "always": { "guard": "tooManyWatchAttempts", "target": "cannotReach" },
+              "after": { "watchRetryDelay": "watching" },
+              "on": { "RETRY": "watching", "NETWORK_BACK": "watching" }
+            },
+            "cannotReach": {
+              "meta": { "sees": "A message that progress cannot be shown at the moment, that the export may well still be running, and a Check again button." },
+              "entry": "announceError",
+              "on": {
+                "RETRY": { "target": "watching", "actions": "resetWatchAttempts" },
+                "NETWORK_BACK": { "target": "watching", "actions": "resetWatchAttempts" }
+              }
+            },
+            "overdue": {
+              "meta": { "sees": "A message that this is taking much longer than expected, with Keep waiting, Cancel, and a link to support that carries the export's number." },
+              "entry": "announceOverdue",
+              "on": { "KEEP_WAITING": "watching" }
+            }
+          }
+        },
+        "cancelQuestion": {
+          "initial": "closed",
+          "meta": { "sees": "The Cancel button and the question it may ask." },
+          "states": {
+            "closed": {
+              "meta": { "sees": "The Cancel button." },
+              "on": {
+                "CANCEL": [
+                  { "guard": "muchWorkIsDone", "target": "asking" },
+                  { "target": "#export.cancelling" }
+                ]
+              }
+            },
+            "asking": {
+              "meta": { "sees": "A dialog: Stop preparing this report? The work so far will be lost. Buttons Keep going and Stop export. Progress carries on behind it; if the report finishes first, the download appears instead." },
+              "on": {
+                "KEEP_GOING": "closed",
+                "CONFIRM_CANCEL": "#export.cancelling"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cancelling": {
+      "meta": { "sees": "The words Stopping the export, with the other buttons at rest." },
+      "invoke": {
+        "src": "cancelExport",
+        "onDone": [
+          { "guard": "exportHadAlreadyFinished", "target": "ready", "actions": ["storeFile", "noteFinishedBeforeCancel"] },
+          { "target": "cancelled" }
+        ],
+        "onError": [
+          { "guard": "isExportGone", "target": "cancelled" },
+          { "target": "cancelFailed", "actions": "storeError" }
+        ]
+      },
+      "after": { "15000": { "target": "cancelFailed", "actions": "storeTimeoutError" } }
+    },
+    "cancelFailed": {
+      "meta": { "sees": "A message that we could not confirm the export has stopped and it may still be running, with Try to stop again and Check on the export." },
+      "entry": "announceError",
+      "on": {
+        "RETRY": "cancelling",
+        "CHECK_EXPORT": "lookingForEarlier",
+        "CLOSE": "closed"
+      }
+    },
+    "cancelled": {
+      "meta": { "sees": "Export stopped, no file was made. Change options and start again, with the earlier choices kept, or Close." },
+      "entry": ["clearJob", "announceCancelled"],
+      "on": { "CHANGE_OPTIONS": "choosing", "CLOSE": "closed" }
+    },
+    "failed": {
+      "meta": { "sees": "A message that the report could not be prepared, the reason in plain words if known, the export's number for support, and Try again and Change options." },
+      "entry": "announceError",
+      "on": {
+        "RETRY": { "target": "requesting", "actions": ["clearJob", "createRequestKey"] },
+        "CHANGE_OPTIONS": { "target": "choosing", "actions": "clearJob" },
+        "CLOSE": "closed"
+      }
+    },
+    "ready": {
+      "meta": { "sees": "Your report is ready: file name, format, size and until when it can be downloaded." },
+      "initial": "offering",
+      "entry": ["announceReady", "notifyIfPageHidden"],
+      "on": {
+        "FILE_EXPIRED": "expired",
+        "NEW_EXPORT": { "target": "choosing", "actions": "clearJob" },
+        "CLOSE": "closed"
+      },
+      "states": {
+        "offering": {
+          "meta": { "sees": "A Download button, and a quieter New export link." },
+          "on": { "DOWNLOAD": "gettingLink" }
+        },
+        "gettingLink": {
+          "meta": { "sees": "The button reading Starting download." },
+          "invoke": {
+            "src": "getDownloadLink",
+            "onDone": { "target": "downloading", "actions": "storeDownloadLink" },
+            "onError": [
+              { "guard": "isExportGone", "target": "#export.expired" },
+              { "target": "downloadFailed", "actions": "storeError" }
+            ]
+          },
+          "after": { "15000": { "target": "downloadFailed", "actions": "storeTimeoutError" } },
+          "on": { "CANCEL": "offering" }
+        },
+        "downloading": {
+          "meta": { "sees": "A bar showing how much of the file has arrived, with Cancel download. Stopping it does not lose the report." },
+          "invoke": {
+            "src": "downloadFile",
+            "onDone": "downloaded",
+            "onError": [
+              { "guard": "isExportGone", "target": "#export.expired" },
+              { "target": "downloadFailed", "actions": "storeError" }
+            ]
+          },
+          "on": {
+            "DOWNLOAD_PROGRESS": { "actions": "storeDownloadProgress" },
+            "CANCEL": "offering",
+            "CLOSE": { "actions": "explainDownloadIsRunning" }
+          }
+        },
+        "downloadFailed": {
+          "meta": { "sees": "A message that the download did not finish but the report is still there, with a Try again button. There is no need to prepare it again." },
+          "entry": "announceError",
+          "on": { "RETRY": "gettingLink" }
+        },
+        "downloaded": {
+          "meta": { "sees": "Downloaded, with the file's name and a Download again link, New export and Done." },
+          "entry": "announceDownloaded",
+          "on": { "DOWNLOAD": "gettingLink", "DONE": "#export.finished", "CLOSE": "#export.finished" }
+        }
+      }
+    },
+    "expired": {
+      "meta": { "sees": "A message that this file is no longer kept, with Prepare it again using the same options, and Change options." },
+      "entry": "announceError",
+      "on": {
+        "PREPARE_AGAIN": [
+          { "guard": "optionsAreValid", "target": "requesting", "actions": ["clearJob", "createRequestKey"] },
+          { "target": "choosing", "actions": "clearJob" }
+        ],
+        "CHANGE_OPTIONS": { "target": "choosing", "actions": "clearJob" },
+        "CLOSE": "closed"
+      }
+    },
+    "runningInBackground": {
+      "type": "final",
+      "entry": "askServerToNotifyWhenReady",
+      "meta": { "sees": "The report page, with a small note that the export carries on and that a message will come when it is ready. Opening Export again shows its progress." }
+    },
+    "finished": {
+      "type": "final",
+      "meta": { "sees": "The report page. The file is on the person's device." }
+    },
+    "closed": {
+      "type": "final",
+      "meta": { "sees": "The report page, with the export panel closed. A finished file not yet downloaded can be found by opening Export again." }
+    }
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "id": "booking",
+  "initial": "active",
+  "states": {
+    "active": {
+      "meta": { "sees": "The booking page: the steps doctor, time, details, review, with the current step marked and a way to leave." },
+      "initial": "choosingDoctor",
+      "on": {
+        "LEAVE": [
+          { "guard": "hasAnythingToLose", "target": "#booking.askingToLeave" },
+          { "target": "#booking.left" }
+        ]
+      },
+      "states": {
+        "lastStep": {
+          "type": "history",
+          "history": "deep",
+          "meta": { "sees": "Nothing of its own: returns the person to the step they were on, with everything they entered." }
+        },
+        "choosingDoctor": {
+          "meta": { "sees": "The first step, titled Choose a doctor." },
+          "initial": "loading",
+          "states": {
+            "loading": {
+              "meta": { "sees": "Placeholder rows where the doctors will appear, and the words Loading doctors." },
+              "invoke": {
+                "src": "loadDoctors",
+                "onDone": [
+                  { "guard": "hasDoctors", "target": "listing", "actions": "storeDoctors" },
+                  { "target": "none" }
+                ],
+                "onError": { "target": "failed", "actions": "storeError" }
+              },
+              "after": { "15000": { "target": "failed", "actions": "storeTimeoutError" } }
+            },
+            "listing": {
+              "meta": { "sees": "A searchable list of doctors with name, speciality, place and languages. An earlier choice is still marked. If a search matches nobody, the list says so and offers to clear the search." },
+              "on": {
+                "SEARCH_CHANGED": { "actions": "filterDoctors" },
+                "SEARCH_CLEARED": { "actions": "clearDoctorFilter" },
+                "CHOOSE_DOCTOR": [
+                  { "guard": "isSameDoctor", "target": "#booking.active.loadingTimes" },
+                  { "target": "#booking.active.loadingTimes", "actions": ["storeDoctor", "clearChosenTime"] }
+                ]
+              }
+            },
+            "none": {
+              "meta": { "sees": "A message that no doctor can be booked online at present, with the practice's phone number and a Check again button." },
+              "on": { "RETRY": "loading" }
+            },
+            "failed": {
+              "meta": { "sees": "A message that the doctors could not be loaded, a Try again button and the practice's phone number." },
+              "entry": "announceError",
+              "on": { "RETRY": "loading" }
+            }
+          }
+        },
+        "loadingTimes": {
+          "meta": { "sees": "The chosen doctor's name at the top, an empty calendar outline and the words Looking for free times. Back still works." },
+          "invoke": {
+            "src": "loadFreeTimes",
+            "onDone": [
+              { "guard": "hasFreeTimes", "target": "choosingTime", "actions": "storeFreeTimes" },
+              { "target": "noTimes", "actions": "storeNextFreeDate" }
+            ],
+            "onError": [
+              { "guard": "isDoctorUnavailable", "target": "doctorUnavailable" },
+              { "target": "timesFailed", "actions": "storeError" }
+            ]
+          },
+          "after": { "15000": { "target": "timesFailed", "actions": "storeTimeoutError" } },
+          "on": { "BACK": "choosingDoctor" }
+        },
+        "timesFailed": {
+          "meta": { "sees": "A message that the free times could not be loaded, with Try again and Choose another doctor. The chosen doctor and dates are kept." },
+          "entry": "announceError",
+          "on": { "RETRY": "loadingTimes", "BACK": "choosingDoctor" }
+        },
+        "noTimes": {
+          "meta": { "sees": "A message that this doctor has no free time in these dates, with the next free date if there is one, and buttons to look at other dates or choose another doctor." },
+          "on": {
+            "SHOW_NEXT_FREE_DATE": { "guard": "hasNextFreeDate", "target": "loadingTimes", "actions": "moveToNextFreeDate" },
+            "CHANGE_DATES": { "target": "loadingTimes", "actions": "storeDateRange" },
+            "BACK": "choosingDoctor"
+          }
+        },
+        "doctorUnavailable": {
+          "meta": { "sees": "A message that this doctor can no longer be booked online, with a button to choose another doctor. Details already typed are kept." },
+          "entry": ["clearChosenDoctor", "clearChosenTime"],
+          "on": { "BACK": "choosingDoctor", "CHOOSE_ANOTHER_DOCTOR": "choosingDoctor" }
+        },
+        "choosingTime": {
+          "meta": { "sees": "Free times grouped by day, with the time zone, and a note that a time is not reserved until the booking is confirmed." },
+          "initial": "showing",
+          "on": {
+            "PICK_TIME": [
+              { "guard": "timeIsStillListedAndDetailsComplete", "target": "reviewing", "actions": "storeTime" },
+              { "guard": "timeIsStillListed", "target": "enteringDetails", "actions": "storeTime" }
+            ],
+            "CHANGE_DATES": { "target": "loadingTimes", "actions": "storeDateRange" },
+            "BACK": "choosingDoctor"
+          },
+          "states": {
+            "showing": {
+              "meta": { "sees": "The list of free times, ready to pick from." },
+              "after": { "60000": "refreshing" },
+              "on": { "REFRESH": "refreshing", "PAGE_BECAME_VISIBLE": "refreshing" }
+            },
+            "refreshing": {
+              "meta": { "sees": "The same list, still usable, with a small note that it is being updated. Times that have gone are marked as taken and do not make the list jump." },
+              "invoke": {
+                "src": "loadFreeTimes",
+                "onDone": [
+                  { "guard": "hasFreeTimes", "target": "showing", "actions": "mergeFreeTimes" },
+                  { "target": "#booking.active.noTimes", "actions": "storeNextFreeDate" }
+                ],
+                "onError": { "target": "showing", "actions": "noteTimesMayBeOutOfDate" }
+              },
+              "after": { "15000": { "target": "showing", "actions": "noteTimesMayBeOutOfDate" } }
+            }
+          }
+        },
+        "enteringDetails": {
+          "meta": { "sees": "The chosen doctor and time at the top, then a form: name, date of birth, phone, email and reason for the visit (optional). Each field says why it is needed." },
+          "initial": "editing",
+          "on": {
+            "FIELD_CHANGED": { "actions": ["storeField", "clearFieldError"] },
+            "FIELD_LEFT": { "actions": "checkField" },
+            "BACK": "loadingTimes"
+          },
+          "states": {
+            "editing": {
+              "meta": { "sees": "The form, with anything typed before still in place. A field that was left with a mistake says what to correct." },
+              "on": {
+                "CONTINUE": [
+                  { "guard": "detailsAreValid", "target": "#booking.active.reviewing" },
+                  { "target": "correcting", "actions": "storeFieldErrors" }
+                ]
+              }
+            },
+            "correcting": {
+              "meta": { "sees": "The form with a short list of what needs correcting at the top and a message beside each such field. Focus is on the first one. Nothing typed is lost." },
+              "entry": "focusFirstFieldError",
+              "on": {
+                "CONTINUE": [
+                  { "guard": "detailsAreValid", "target": "#booking.active.reviewing" },
+                  { "actions": ["storeFieldErrors", "focusFirstFieldError"] }
+                ]
+              }
+            }
+          }
+        },
+        "reviewing": {
+          "meta": { "sees": "A summary: doctor, date, time, place, the person's details and the cancellation terms. Each part has a Change link. The button says Confirm booking." },
+          "entry": "prepareBookingRequestKey",
+          "on": {
+            "CONFIRM": "confirming",
+            "CHANGE_DOCTOR": "choosingDoctor",
+            "CHANGE_TIME": "loadingTimes",
+            "CHANGE_DETAILS": "enteringDetails",
+            "BACK": "enteringDetails"
+          }
+        },
+        "confirming": {
+          "meta": { "sees": "The same summary, locked, with the button reading Booking your appointment. After a moment a line asks the person to keep the page open." },
+          "invoke": {
+            "src": "confirmBooking",
+            "onDone": { "target": "#booking.booked", "actions": "storeBooking" },
+            "onError": [
+              { "guard": "isTimeTaken", "target": "timeTaken", "actions": "clearChosenTime" },
+              { "guard": "isDoctorUnavailable", "target": "doctorUnavailable" },
+              { "guard": "isDetailsRejected", "target": "enteringDetails.correcting", "actions": "storeFieldErrors" },
+              { "guard": "isSignInExpired", "target": "signInNeeded" },
+              { "guard": "isOutcomeUnclear", "target": "checkingOutcome" },
+              { "target": "confirmFailed", "actions": "storeError" }
+            ]
+          },
+          "after": { "20000": "checkingOutcome" },
+          "on": { "LEAVE": { "actions": "explainBookingIsBeingMade" } }
+        },
+        "checkingOutcome": {
+          "meta": { "sees": "The locked summary with the words: This is taking longer than usual. We are checking whether your booking went through." },
+          "invoke": {
+            "src": "findBookingByRequestKey",
+            "onDone": [
+              { "guard": "bookingWasMade", "target": "#booking.booked", "actions": "storeBooking" },
+              { "guard": "bookingIsStillInProgress", "target": "outcomeUnknown" },
+              { "guard": "bookingLostToSomebodyElse", "target": "timeTaken", "actions": "clearChosenTime" },
+              { "target": "confirmFailed", "actions": "storeError" }
+            ],
+            "onError": { "target": "outcomeUnknown", "actions": "storeError" }
+          },
+          "after": { "15000": "outcomeUnknown" },
+          "on": { "LEAVE": { "actions": "explainBookingIsBeingMade" } }
+        },
+        "outcomeUnknown": {
+          "meta": { "sees": "A plain warning: We could not find out whether your appointment was booked. Please do not book again yet. A Check again button, the practice's phone number, and the doctor and time asked for." },
+          "entry": "announceError",
+          "on": {
+            "CHECK_AGAIN": "checkingOutcome",
+            "CONNECTION_RESTORED": "checkingOutcome",
+            "LEAVE": "#booking.leftUnconfirmed"
+          }
+        },
+        "confirmFailed": {
+          "meta": { "sees": "A message that the appointment was not booked and why, with Try again, Change time and the practice's phone number. The summary is unchanged." },
+          "entry": "announceError",
+          "on": {
+            "RETRY": "confirming",
+            "CHANGE_TIME": "loadingTimes",
+            "CHANGE_DETAILS": "enteringDetails",
+            "BACK": "reviewing"
+          }
+        },
+        "signInNeeded": {
+          "meta": { "sees": "A sign in panel over the summary: You were signed out. Sign in to finish; your choices are kept. The appointment is not booked yet." },
+          "on": {
+            "SIGNED_IN": "reviewing",
+            "BACK": "reviewing"
+          }
+        },
+        "timeTaken": {
+          "meta": { "sees": "The heading: Somebody else has just taken that time. Below it, that nothing was booked and that the person's details are kept." },
+          "entry": "announceTimeTaken",
+          "initial": "findingOthers",
+          "on": {
+            "SEE_ALL_TIMES": "loadingTimes",
+            "CHOOSE_ANOTHER_DOCTOR": "choosingDoctor"
+          },
+          "states": {
+            "findingOthers": {
+              "meta": { "sees": "Under the heading, the words Looking for the nearest free times, with See all times already usable." },
+              "invoke": {
+                "src": "loadNearestFreeTimes",
+                "onDone": [
+                  { "guard": "hasFreeTimes", "target": "offeringOthers", "actions": "storeNearestTimes" },
+                  { "target": "nothingNear" }
+                ],
+                "onError": "nothingNear"
+              },
+              "after": { "10000": "nothingNear" }
+            },
+            "offeringOthers": {
+              "meta": { "sees": "Under the heading, a few of the nearest free times with the same doctor. Picking one goes straight back to the summary to confirm." },
+              "on": { "PICK_TIME": { "target": "#booking.active.reviewing", "actions": "storeTime" } }
+            },
+            "nothingNear": {
+              "meta": { "sees": "Under the heading, a line that no nearby time could be suggested, with See all times and Choose another doctor." }
+            }
+          }
+        }
+      }
+    },
+    "askingToLeave": {
+      "meta": { "sees": "A dialog: Leave without booking? What you entered will be lost. Buttons Keep booking and Leave. Escape means Keep booking." },
+      "on": {
+        "STAY": "#booking.active.lastStep",
+        "CONFIRM_LEAVE": "left"
+      }
+    },
+    "booked": {
+      "meta": { "sees": "Your appointment is booked: doctor, date, time, place and reference number, where the confirmation was sent, how to change or cancel, and Add to calendar and Done buttons." },
+      "entry": ["announceBooked", "clearSavedEntries"],
+      "on": {
+        "ADD_TO_CALENDAR": { "actions": "downloadCalendarFile" },
+        "DONE": "finished"
+      }
+    },
+    "finished": {
+      "type": "final",
+      "meta": { "sees": "The person's list of appointments, with the new one in it." }
+    },
+    "left": {
+      "type": "final",
+      "entry": "clearSavedEntries",
+      "meta": { "sees": "The page they came from. Nothing was booked." }
+    },
+    "leftUnconfirmed": {
+      "type": "final",
+      "entry": "rememberUnconfirmedRequest",
+      "meta": { "sees": "The page they came from, with a notice that one booking request is unconfirmed and how to check it or phone the practice." }
+    }
+  }
+}

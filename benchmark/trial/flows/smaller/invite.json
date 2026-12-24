@@ -1,0 +1,159 @@
+{
+  "id": "team-invites",
+  "initial": "composing",
+  "states": {
+    "composing": {
+      "meta": {
+        "sees": "A large box labelled Email addresses. Hint: separate with commas or new lines. Under it, a role menu (Member or Admin), an optional personal message, and a count of addresses found so far."
+      },
+      "on": {
+        "EDIT_ADDRESSES": { "actions": "storeRawAddresses" },
+        "SET_ROLE": { "actions": "setRole" },
+        "CHECK": {
+          "target": "checkingMembers",
+          "guard": "hasAddresses",
+          "actions": "splitAndValidateAddresses"
+        },
+        "CLOSE": "closed"
+      }
+    },
+    "checkingMembers": {
+      "meta": {
+        "sees": "Each address in a list with a spinner beside it, and the words Checking whether they are already in the team or already invited."
+      },
+      "invoke": {
+        "src": "checkExistingMembers",
+        "onDone": { "target": "reviewing", "actions": "storeMemberStatus" },
+        "onError": { "target": "checkFailed", "actions": "recordCheckError" }
+      },
+      "after": {
+        "20000": { "target": "checkFailed", "actions": "recordCheckTimeout" }
+      }
+    },
+    "checkFailed": {
+      "meta": {
+        "sees": "A message that the addresses could not be checked. Nothing has been sent. Buttons: Try again and Edit addresses."
+      },
+      "on": {
+        "RETRY": "checkingMembers",
+        "EDIT": "composing"
+      }
+    },
+    "reviewing": {
+      "meta": {
+        "sees": "A table with one row per address and a status: Ready, Not a valid address, Already a member, or Already invited. Invalid addresses can be corrected in place. Each row has a Remove link. The main button reads Send N invitations, where N counts only the ready rows."
+      },
+      "on": {
+        "FIX_ADDRESS": { "target": "checkingMembers", "actions": "correctAddress" },
+        "REMOVE_ROW": { "actions": "removeRow" },
+        "EDIT": "composing",
+        "SEND": [
+          { "target": "seatLimit", "guard": "exceedsSeatLimit" },
+          { "target": "sending", "guard": "hasSendableRows", "actions": "freezeSendableRows" },
+          { "actions": "showNothingToSend" }
+        ]
+      }
+    },
+    "seatLimit": {
+      "meta": {
+        "sees": "A message: The team has N seats and this would need M more. Buttons: Remove some addresses and Upgrade seats."
+      },
+      "on": {
+        "REMOVE_ROW": { "target": "reviewing", "actions": "removeRow" },
+        "EDIT": "reviewing"
+      }
+    },
+    "sending": {
+      "meta": {
+        "sees": "A progress line: Sending 3 of 5 invitations. Each row turns into Sent or Failed as results arrive. The send button is disabled."
+      },
+      "entry": "assignInvitationIds",
+      "invoke": {
+        "src": "sendInvitations",
+        "onDone": [
+          { "target": "managing", "guard": "allSent", "actions": "storeSendResults" },
+          { "target": "partiallySent", "actions": "storeSendResults" }
+        ],
+        "onError": { "target": "sendFailed", "actions": "recordSendError" }
+      }
+    },
+    "partiallySent": {
+      "meta": {
+        "sees": "A summary: N sent, M failed. Each failed address is listed with the reason in plain words, such as the mailbox is full or the address bounced. Buttons: Retry failed, Edit addresses, Done."
+      },
+      "on": {
+        "RETRY_FAILED": { "target": "sending", "guard": "hasFailedRows", "actions": "selectFailedRows" },
+        "EDIT": "composing",
+        "DONE": "managing"
+      }
+    },
+    "sendFailed": {
+      "meta": {
+        "sees": "A message that nothing was sent because the mail service could not be reached. Buttons: Try again and Edit."
+      },
+      "on": {
+        "RETRY": "sending",
+        "EDIT": "reviewing"
+      }
+    },
+    "managing": {
+      "initial": "listing",
+      "meta": {
+        "sees": "The team's invitations: address, role, status (Pending, Accepted, Expired, or Withdrawn), date sent, and per-row Resend and Withdraw buttons. A New invitations button sits at the top."
+      },
+      "on": {
+        "NEW_INVITATIONS": { "target": "composing", "actions": "clearAddressList" },
+        "CLOSE": "#team-invites.closed"
+      },
+      "states": {
+        "listing": {
+          "meta": {
+            "sees": "The invitation list. Resend is greyed out with a short reason when the invitation was resent in the last 24 hours or has been accepted."
+          },
+          "on": {
+            "RESEND": { "target": "resending", "guard": "canResend" },
+            "WITHDRAW": "confirmWithdraw"
+          }
+        },
+        "resending": {
+          "meta": {
+            "sees": "The row for that address shows Sending again with a spinner. Other rows stay usable."
+          },
+          "invoke": {
+            "src": "resendInvitation",
+            "onDone": { "target": "listing", "actions": "markResent" },
+            "onError": { "target": "listing", "actions": "showResendError" }
+          }
+        },
+        "confirmWithdraw": {
+          "meta": {
+            "sees": "A dialog: Withdraw the invitation to this address? The invitation link stops working straight away. Buttons: Withdraw and Keep."
+          },
+          "on": {
+            "CONFIRM_WITHDRAW": "withdrawing",
+            "CANCEL": "listing"
+          }
+        },
+        "withdrawing": {
+          "meta": {
+            "sees": "The row shows Withdrawing with a spinner."
+          },
+          "invoke": {
+            "src": "withdrawInvitation",
+            "onDone": { "target": "listing", "actions": "markWithdrawn" },
+            "onError": [
+              { "target": "listing", "guard": "isAlreadyAccepted", "actions": "markAccepted" },
+              { "target": "listing", "actions": "showWithdrawError" }
+            ]
+          }
+        }
+      }
+    },
+    "closed": {
+      "type": "final",
+      "meta": {
+        "sees": "The dialog closes and the team's member list refreshes."
+      }
+    }
+  }
+}

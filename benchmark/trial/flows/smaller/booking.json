@@ -1,0 +1,147 @@
+{
+  "id": "booking",
+  "initial": "chooseDoctor",
+  "states": {
+    "chooseDoctor": {
+      "meta": {
+        "sees": "A searchable list of doctors, each with specialty, clinic, and the next free day. A search box sits above the list. Choosing a doctor opens that doctor's calendar."
+      },
+      "on": {
+        "SEARCH": { "actions": "setDoctorFilter" },
+        "SELECT_DOCTOR": {
+          "target": "loadingSlots",
+          "guard": "doctorIsBookable",
+          "actions": "storeDoctor"
+        }
+      }
+    },
+    "loadingSlots": {
+      "meta": {
+        "sees": "The chosen doctor's name with a spinner and the words Checking free times. The date range being searched is shown under the name."
+      },
+      "invoke": {
+        "src": "fetchFreeSlots",
+        "onDone": [
+          { "target": "noSlots", "guard": "slotsEmpty", "actions": "storeSlots" },
+          { "target": "pickSlot", "actions": "storeSlots" }
+        ],
+        "onError": { "target": "slotsError", "actions": "recordLoadError" }
+      },
+      "after": {
+        "15000": { "target": "slotsError", "actions": "recordLoadTimeout" }
+      },
+      "on": {
+        "BACK": "chooseDoctor"
+      }
+    },
+    "slotsError": {
+      "meta": {
+        "sees": "A short message that free times could not be loaded, with Try again and Back buttons. Nothing has been held or booked."
+      },
+      "on": {
+        "RETRY": "loadingSlots",
+        "BACK": "chooseDoctor"
+      }
+    },
+    "noSlots": {
+      "meta": {
+        "sees": "A message that there are no free times in the next 14 days, with options to look further ahead, to join the waiting list, or to choose another doctor."
+      },
+      "on": {
+        "WIDEN_RANGE": { "target": "loadingSlots", "actions": "extendRange" },
+        "JOIN_WAITLIST": { "target": "waitlisted", "guard": "patientCanWaitlist" },
+        "BACK": "chooseDoctor"
+      }
+    },
+    "waitlisted": {
+      "type": "final",
+      "meta": {
+        "sees": "A confirmation that the patient is on the waiting list. They will get a message as soon as a time opens up with this doctor."
+      }
+    },
+    "pickSlot": {
+      "meta": {
+        "sees": "Free times grouped by day, each a button. A note says a time is held for a few minutes once picked. If the list is more than 10 minutes old, a notice says the times may have changed."
+      },
+      "after": {
+        "600000": { "target": "loadingSlots", "actions": "markSlotsStale" }
+      },
+      "on": {
+        "SELECT_SLOT": {
+          "target": "enterDetails",
+          "guard": "slotStillListed",
+          "actions": "storeSlot"
+        },
+        "REFRESH": "loadingSlots",
+        "BACK": "chooseDoctor"
+      }
+    },
+    "enterDetails": {
+      "meta": {
+        "sees": "A form with full name, date of birth, phone, optional reason for visit, and an insurance number if the clinic asks for one. The chosen time and doctor are shown at the top with a Change link. Missing or wrong fields are marked next to them."
+      },
+      "on": {
+        "SUBMIT_DETAILS": [
+          { "target": "confirming", "guard": "detailsValid", "actions": "storeDetails" },
+          { "actions": "showFieldErrors" }
+        ],
+        "CHANGE_SLOT": "pickSlot",
+        "BACK": "pickSlot"
+      }
+    },
+    "confirming": {
+      "meta": {
+        "sees": "The confirm button is replaced by a spinner and the words Booking your time. The screen asks the person to keep it open. Back and edit controls are hidden."
+      },
+      "entry": "ensureIdempotencyKey",
+      "invoke": {
+        "src": "confirmBooking",
+        "onDone": { "target": "booked", "actions": "storeConfirmation" },
+        "onError": [
+          { "target": "slotTaken", "guard": "isSlotConflict", "actions": "releaseSlot" },
+          { "target": "confirmFailed", "actions": "recordError" }
+        ]
+      },
+      "after": {
+        "20000": { "target": "confirmUnknown", "actions": "recordConfirmTimeout" }
+      }
+    },
+    "confirmUnknown": {
+      "meta": {
+        "sees": "A notice: We have not heard back from the clinic yet. The booking may already have gone through. Please wait while we check, so you are not booked twice. A Check again button appears after a few seconds."
+      },
+      "invoke": {
+        "src": "lookupBookingByKey",
+        "onDone": [
+          { "target": "booked", "guard": "bookingFound", "actions": "storeConfirmation" },
+          { "target": "confirming" }
+        ],
+        "onError": { "target": "confirmFailed", "actions": "recordError" }
+      }
+    },
+    "confirmFailed": {
+      "meta": {
+        "sees": "A message that the booking did not go through, with the reason in plain words such as a connection problem. The time is still held for a few more minutes. Buttons: Try again and Pick another time."
+      },
+      "on": {
+        "RETRY": { "target": "confirming", "guard": "canRetryConfirm" },
+        "PICK_ANOTHER": { "target": "pickSlot", "actions": "releaseSlot" }
+      }
+    },
+    "slotTaken": {
+      "meta": {
+        "sees": "A message that the time was just booked by someone else. Below it, the nearest free times with this doctor, each a button, plus a Back button."
+      },
+      "on": {
+        "CHOOSE_NEARBY": { "target": "loadingSlots", "actions": "loadNearbySlots" },
+        "BACK": "chooseDoctor"
+      }
+    },
+    "booked": {
+      "type": "final",
+      "meta": {
+        "sees": "A confirmation: doctor, date, time, clinic address and a booking reference. Buttons: Add to calendar and Done. A line says a reminder will be sent the day before."
+      }
+    }
+  }
+}
