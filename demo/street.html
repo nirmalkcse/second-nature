@@ -88,8 +88,8 @@ function parsePath(d) {
   const out = []; let x = 0, y = 0, sx = 0, sy = 0, cur = null, last = '', cx = 0, cy = 0;
   for (const [, letter, body] of String(d).matchAll(/([MLHVCSQTAZ])([^MLHVCSQTAZ]*)/gi)) {
     let cmd = letter.toUpperCase(); const rel = letter !== cmd, n = ARITY[cmd];
-    // The two arc flags may be written without a space: a10 10 0 0110 20
-    const nums = cmd === 'A' ? [...body.matchAll(/\s*,?\s*([-+]?[\d.]+(?:e[-+]?\d+)?)[\s,]*([-+]?[\d.]+(?:e[-+]?\d+)?)[\s,]*([-+]?[\d.]+(?:e[-+]?\d+)?)[\s,]*([01])[\s,]*([01])[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi)].flatMap((m) => m.slice(1).map(Number)) : (body.match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || []).map(Number);
+    // Optimisers leave out every space they can: a.75.75 0 01.53 1.28 is two radii, a turn, two flags and a point
+    const nums = cmd === 'A' ? [...body.matchAll(/\s*,?\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)[\s,]*([01])[\s,]*([01])[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi)].flatMap((m) => m.slice(1).map(Number)) : (body.match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || []).map(Number);
     if (cmd === 'Z') { if (cur) { cur.closed = true; x = sx; y = sy; cur = null; } last = 'Z'; continue; }
     for (let i = 0; i + n <= nums.length; i += n) {
       const v = nums.slice(i, i + n), ox = rel ? x : 0, oy = rel ? y : 0;

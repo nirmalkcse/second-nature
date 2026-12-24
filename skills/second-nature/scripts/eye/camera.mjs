@@ -48,7 +48,7 @@ function collect() {
     seen.set(el, ok); return ok;
   };
   /** Words that lie under a bar which stays put are covered by it now and free a moment later: they are not in the picture. */
-  const barred = (el, q) => { const x = q.x + q.width / 2, y = q.y + q.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; const top = document.elementFromPoint(x, y); if (!top || top === el || el.contains(top) || top.contains(el)) return false; for (let n = top; n && n !== document.body; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position)) return !n.contains(el); return false; };
+  const barred = (el, q) => { const x = q.x + q.width / 2, y = q.y + q.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; const top = document.elementFromPoint(x, y); if (!top || top === el || el.contains(top) || top.contains(el)) return false; let solid = false; for (let n = top; n && n !== document.body; n = n.parentElement) { const k = getComputedStyle(n); if (bytes(k.backgroundColor)[3] > 0.9 || /^(img|video|canvas)$/i.test(n.tagName)) solid = true; if (/fixed|sticky/.test(k.position)) return solid && !n.contains(el); } return false; }; // a line without a ground of its own hides nothing: that is a pile
   const texts = [], walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
   let block = 0; const blocks = new Map();
   for (let n; (n = walk.nextNode()) && texts.length < 3000;) {

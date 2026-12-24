@@ -93,7 +93,7 @@ export function probe(win) {
     if (size < smallest) smallest = size;
     if (i.cs.webkitBackgroundClip === 'text' || i.cs.backgroundClip === 'text') { gradientText++; continue; }
     if (n > 90 && i.cs.display !== 'inline') { paras++; const perLine = i.w / (size * 0.5); if (perLine > 88) longLines++; }
-    if (!i.el.closest('[disabled],[aria-disabled="true"],[inert]')) toRead.push({ i, t, size });
+    if (!i.el.closest('[disabled],[aria-disabled="true"],[inert]') && !i.el.closest('label')?.control?.disabled) toRead.push({ i, t, size });
   }
 
   // 4. colour by area, on a coarse grid painted in document order

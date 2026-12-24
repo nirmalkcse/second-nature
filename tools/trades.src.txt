@@ -137,7 +137,7 @@ usual: a script face; watercolour flowers; gold rings; "happily ever after"; a c
 true: how they met, as an object; the place and its road; two families' food; what is not allowed
 ask: Is this for guests to answer, or to remember by? | else: for guests to answer
 
-event | festival, conference, meetup, exhibition, fair, concert, market, fundraiser, workshop, open day, science fair
+event | festival, conference, meetup, exhibition, fair, concert, market, fundraiser, workshops, open day, science fair
 wants: what, when, where, how much; what is on at which hour; how to get there and home; is it cancelled if it rains
 usual: a crowd with raised hands; a purple gradient; round portraits of speakers; a countdown
 true: the first year's number of people; the map drawn by whoever runs it; what is built and taken down again; the queue
@@ -169,7 +169,7 @@ ask: Is it to win new members, or to run the club? | else: to win new members
 
 museum | museum, gallery, heritage, historic house, botanical garden, zoo, aquarium
 wants: open today; price, and what is free; what is on now; how long does it take; can I bring a child or a wheelchair
-usual: one huge picture with white letters over it; a grid of exhibitions; "discover"
+usual: one huge picture with white letters over it; a grid of exhibitions; "discover"; the building at dusk
 true: one object and the hand that made it; what is in store and never shown; the guard's favourite
 ask: Is it to plan a visit, or to look at things from home? | else: to plan a visit
 

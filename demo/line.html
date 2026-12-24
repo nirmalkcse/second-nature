@@ -2848,7 +2848,7 @@ canvas.addEventListener('pointerdown', (e) => { if (!hands?.held && cam.w / cam.
 canvas.addEventListener('pointermove', (e) => { if (!swipe || swipe.id !== e.pointerId) return; if (hands.held) swipe = null; else { panTo = clamp(swipe.from - (e.clientX - swipe.x) / cam.w * 2.9, -1.15, 2.1); if (loop.paused) pan = panTo; frame(cam.w, cam.h); loop.wake(); } });
 for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { swipe = null; });
 slider.addEventListener('input', () => { hour = +slider.value; readOut(); tell(); drawRail(); move(); });
-$('still').addEventListener('click', () => { if (loop.paused) loop.resume(); else loop.pause(); label(); });
+$('still').addEventListener('click', () => { if (!loop) return; if (loop.paused) loop.resume(); else loop.pause(); label(); });
 const label = () => { $('still').textContent = loop.paused ? 'Let it blow' : 'Pause the wind'; };
 canvas.addEventListener('pointermove', (e) => { if (hands?.held || e.pointerType !== 'mouse') return; const b = canvas.getBoundingClientRect(); canvas.style.cursor = pickAt(e.clientX - b.left, e.clientY - b.top) < 0 ? '' : 'grab'; });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); loop.pause(); label(); });

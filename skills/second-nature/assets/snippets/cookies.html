@@ -144,7 +144,7 @@
       try {
         localStorage.setItem(KEY, JSON.stringify({ version: VERSION, at: Date.now(), kinds: now }));
       } catch { /* storage is off: it will ask again, and nothing runs meanwhile */ }
-      bar.hidden = true; room.disconnect(); document.documentElement.style.removeProperty('--cookies-block'); from?.focus(); from = null;
+      bar.hidden = true; room.disconnect(); document.documentElement.style.removeProperty('--cookies-block'); const back = from || document.querySelector('main'); if (back && !from) back.tabIndex = -1; back?.focus({ preventScroll: true }); from = null;
       // what already runs can only be stopped by starting again. Delete its cookies on the server too
       if (had.some((k) => !now.includes(k))) location.reload(); else wake(now);
     });
