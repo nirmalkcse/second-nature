@@ -59,7 +59,7 @@ export async function gather(target, { kind = 'page', quick = false, flow = null
 /** What was found, worst first: [{ group, id, say, fix, where }]. */
 export function rank(e) {
   const out = [], add = (group, id, say, fix = '', where = '') => { if (!out.some((x) => x.say === say)) out.push({ group, id, say, fix, where }); }, limit = LIMIT[LIVE[e.kind] || 'poster']?.ours ?? 45;
-  const WORKS = new Set(['error', 'dead', 'nowhere', 'unreachable', 'trap', 'silence']), READ = new Set(['wide', 'state-contrast', 'state-name', 'dark-contrast']); const tried = e.tried?.findings || [];
+  const WORKS = new Set(['error', 'dead', 'nowhere', 'unreachable', 'trap', 'silence', 'untrue', 'lost', 'twice']), READ = new Set(['wide', 'state-contrast', 'state-name', 'dark-contrast']); const tried = e.tried?.findings || [];
   for (const f of tried) add(WORKS.has(f.rule) ? 'works' : READ.has(f.rule) ? 'read' : 'holds', f.rule, f.say, f.fix, f.where);
   for (const c of e.floor.filter((x) => !x.ok)) { if (c.id === 'phone' && tried.some((f) => f.rule === 'wide')) continue; const [group, fix] = FLOOR[c.id] || ['finish', '']; add(c.stop ? group : 'finish', c.id, `${c.said[0].toUpperCase()}${c.said.slice(1)}.`, fix); }
   for (const l of e.looks) {

@@ -122,7 +122,7 @@ export async function camera({ gpu = false, timeoutMs = 45_000 } = {}) {
       await s('Page.enable'); await size(width, height, scale); await s('Emulation.setEmulatedMedia', { ...(media ? { media } : {}), features: [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }] });
       const loaded = new Promise((r) => cdp.on(sessionId, 'Page.loadEventFired', r)), went = await s('Page.navigate', { url: base + (picture ? '/__sn/picture' : path) });
       if (went.errorText) throw fail(`Could not open ${target}: ${went.errorText}`, 'ENOTARGET');
-      let wait; await Promise.race([loaded, new Promise((r) => { wait = setTimeout(r, 15_000); })]); clearTimeout(wait); await run('Promise.race([document.fonts.ready.then(()=>1),new Promise((r)=>setTimeout(r,4000))])');
+      let most; await Promise.race([loaded, new Promise((r) => { most = setTimeout(r, 15_000); })]); clearTimeout(most); await run('Promise.race([document.fonts.ready.then(()=>1),new Promise((r)=>setTimeout(r,4000))])');
       const shoot = async (w, h, y = 0, x = 0) => decodePNG(Buffer.from((await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { x, y, width: w, height: h, scale: 1 } })).data, 'base64'));
       if (picture) {
         const [w, h] = await run('(()=>{const i=document.images[0];return[i.naturalWidth||i.width,i.naturalHeight||i.height]})()'); if (!w || !h) throw fail(`${target} is not a picture this browser can open.`, 'ENOTARGET');

@@ -22,7 +22,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { findBrowser, serve } from './browser.mjs';
 
-const fail = (message, code) => Object.assign(new Error(message), { code }), sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const fail = (message, code) => Object.assign(new Error(message), { code }), sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }),
+  limit = (ms) => new Promise((r) => { setTimeout(r, ms).unref(); }); // the most that is waited: it does not keep the program running once the rest is done
 export const KEYS = Object.freeze({ Tab: [9, ''], Enter: [13, '\r'], Escape: [27, ''], Space: [32, ' '], ArrowRight: [39, ''], ArrowLeft: [37, ''], ArrowDown: [40, ''], ArrowUp: [38, ''] });
 
 function connect(child) {
@@ -42,7 +43,7 @@ export async function browse(target, use, { inject = '', timeoutMs = 180_000 } =
     const cdp = connect(child);
     const tab = async ({ width = 1280, height = 900, phone = false, media = {} } = {}) => {
       const { browserContextId } = await cdp.send('Target.createBrowserContext'), { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId }), { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
-      const s = (m, p) => cdp.send(m, p, sessionId), on = (e, f) => cdp.on(sessionId, e, f), log = { errors: [], requests: [], stopped: [], missing: [], downloads: 0, dialogs: [], moved: [], writes: [], hosts: new Set() }; let offline = false, plays = null, mute = false, loadedOnce = null, going = false;
+      const s = (m, p) => cdp.send(m, p, sessionId), on = (e, f) => cdp.on(sessionId, e, f), log = { errors: [], requests: [], stopped: [], missing: [], downloads: 0, dialogs: [], moved: [], writes: [], hosts: new Set() }; let offline = false, plays = null, mute = false, pace = Infinity, loadedOnce = null, going = false;
       const run = async (expression) => { const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
       const size = (w, h = height, touch = phone) => s('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: touch });
       const settings = (features) => s('Emulation.setEmulatedMedia', { features: Object.entries(features).map(([name, value]) => ({ name, value })) });
@@ -65,17 +66,17 @@ export async function browse(target, use, { inject = '', timeoutMs = 180_000 } =
         if (!own && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) { log.stopped.push(`${request.method} ${request.url}`); return answer('Fetch.failRequest', { errorReason: 'BlockedByClient' }); }
         return answer('Fetch.continueRequest');
       });
-      const settle = async (most = 900) => run(`__sn.settle(${most})`).catch(async () => { await sleep(150); });
-      const load = async ({ fresh = true, patience = 15_000 } = {}) => {
+      const settle = async (most = 900) => run(`__sn.settle(${Math.min(most, pace)})`).catch(async () => { await sleep(150); });
+      const load = async ({ fresh = true, patience = 15_000, fonts = 2500 } = {}) => {
         if (fresh) await s('Storage.clearDataForOrigin', { origin: base, storageTypes: 'all' }).catch(() => {}); going = true; const loaded = new Promise((r) => { loadedOnce = r; }), went = await s('Page.navigate', { url: base + path }); if (went.errorText) throw fail(`Could not open ${target}: ${went.errorText}`, 'ENOTARGET');
-        await Promise.race([loaded, sleep(patience)]); loadedOnce = null; await run('Promise.race([document.fonts.ready.then(()=>1),new Promise(r=>setTimeout(r,2500))])').catch(() => {}); going = false; await settle(1500);
+        await Promise.race([loaded, limit(patience)]); loadedOnce = null; await run('Promise.race([document.fonts.ready.then(()=>1),new Promise(r=>setTimeout(r,' + fonts + '))])').catch(() => {}); going = false; await settle(1500);
       };
       const leave = async () => {
-        going = true; const { currentIndex, entries } = await s('Page.getNavigationHistory'), back = entries[currentIndex].id; await s('Page.navigate', { url: 'about:blank' }); await sleep(150); const loaded = new Promise((r) => { loadedOnce = r; }); await s('Page.navigateToHistoryEntry', { entryId: back }); await Promise.race([loaded, sleep(6000)]); loadedOnce = null; await sleep(60); going = false; await settle(1500);
+        going = true; const { currentIndex, entries } = await s('Page.getNavigationHistory'), back = entries[currentIndex].id; await s('Page.navigate', { url: 'about:blank' }); await sleep(150); const loaded = new Promise((r) => { loadedOnce = r; }); await s('Page.navigateToHistoryEntry', { entryId: back }); await Promise.race([loaded, limit(6000)]); loadedOnce = null; await sleep(60); going = false; await settle(1500);
       };
       const mouse = (type, x, y, more) => s('Input.dispatchMouseEvent', { type, x, y, ...more });
       return {
-        s, run, log, size, settings, load, leave, settle, base, path, others: async (v) => { mute = v; await s('Network.setCacheDisabled', { cacheDisabled: v }); },
+        s, run, log, size, settings, load, leave, settle, base, path, pace: (ms) => { pace = ms; }, others: async (v) => { mute = v; await s('Network.setCacheDisabled', { cacheDisabled: v }); },
         hover: (x, y) => mouse('mouseMoved', x, y),
         press: async (x, y) => { await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }); await mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 }); },
         key: async (name, modifiers = 0) => { const [code, text] = KEYS[name], what = { key: name === 'Space' ? ' ' : name, code: name, windowsVirtualKeyCode: code, modifiers }; await s('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...what, ...(text ? { text } : {}) }); await s('Input.dispatchKeyEvent', { type: 'keyUp', ...what }); },
