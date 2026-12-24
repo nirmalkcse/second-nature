@@ -32,6 +32,7 @@ import { lessons, read as trace } from './learn.mjs';
 import { readLock } from './lock.mjs';
 import { card, load } from './pack.mjs';
 import { find as partsFor, load as snippets } from './snippet.mjs';
+import { mend, sense, table, tell, understand } from './understand.mjs';
 
 const plain = (s) => ` ${String(s).toLowerCase().normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[’']s\b/g, '').replace(/[^\p{L}\p{N}.×]+/gu, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim()} `;
 const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' });
@@ -88,10 +89,16 @@ export function route(task, { dir = '.', as = null } = {}) {
   // Several pieces asked for by name, each before its own "for": a list of works.
   const piece = live.filter((h) => h.kind === 'medium' || ['logo', 'favicon', 'icons'].includes(h.id)), media = piece.filter((h) => h.named >= 1 || (piece.some((o) => o.named >= 1) && h.found.some((f) => f.thin && f.k >= 1 && new RegExp(`(?:,|\\band|\\bplus)\\s+(?:an? |the |our |new )*${f.w}`).test(task.toLowerCase())))); // in a list, a name with two meanings is a name
   // The kind of work leads. A part of design leads when it is named first and the work is only where it goes ("icons for our app").
-  const top = live[0], medium = live.find((h) => h.kind === 'medium' && h.score >= 1), lead = medium && top.kind === 'element' && medium.score >= top.score * 0.75 && !['logo', 'favicon', 'icons'].includes(top.id) ? medium : top;
+  const top = live[0], medium = live.find((h) => h.kind === 'medium' && h.score >= 1);
+  // A feeling is not the kind of work: "the website is too busy" is a website, and how it should feel is read apart. A part of design that was only hinted at,
+  // or found by a vague word, or by "colours" said after the work, or by the name of their trade ("my photography site"), gives way to the work that was found.
+  vague ||= new Set(table().filter((w) => w.kind === 'feel' || w.kind === 'colour').flatMap((w) => w.words.map((x) => plain(x).trim())));
+  const theirs = trade(task, { dir })?.called || '', faint = top.kind === 'element' && top.found.every((f) => vague.has(f.w) || /^colou?rs?$/.test(f.w) || ` ${theirs} `.includes(` ${f.w} `)), work = !faint ? null : live.find((h) => h.kind === 'medium' && (h.found.length ? top.found.every((f) => vague.has(f.w) || ` ${theirs} `.includes(` ${f.w} `)) || h.at < top.at : h.score >= 0.3 * Math.min(5, top.near.length) * (top.found.length ? 1 : 0.75) && (!top.found.length || top.found.every((f) => vague.has(f.w) || ` ${theirs} `.includes(` ${f.w} `)))));
+  const lead = work || (medium && top.kind === 'element' && medium.score >= top.score * 0.75 && !['logo', 'favicon', 'icons'].includes(top.id) ? medium : top);
   const several = media.length > 1 && /,| and | plus /.test(` ${task.toLowerCase()} `) ? media.map((h) => h.id).sort((a, b) => rank(a) - rank(b)) : [];
   return settle(several[0] || lead.id, live, packs, line, several, dir);
 }
+let vague = null;
 const rank = (id) => { const i = ORDER.indexOf(id); return i < 0 ? 50 : i; };
 function settle(id, live, packs, line, parts, dir) {
   const p = packs.get(id), small = SMALL.test(line), large = LARGE.test(line), decided = existsSync(join(resolve(dir), 'DESIGN.md'));
@@ -135,7 +142,13 @@ let ours = null;
 /** What people want from this trade, its usual look, where a true thing hides, and the one question. Null when nobody has written the trade down. */
 export function trade(task, { dir = '.' } = {}) {
   const line = plain(task), get = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')).trades || []; } catch { return []; } }; ours ||= get(fileURLToPath(new URL('../assets/trades.json', import.meta.url)));
-  let best = null; for (const t of [...get(join(resolve(dir), '.second-nature', 'trades.json')), ...ours]) for (const w of t.words || []) { const x = plain(w).trim(), at = [x, `${x}s`, `${x}es`].map((f) => line.indexOf(` ${f} `)).filter((i) => i >= 0)[0]; if (at === undefined) continue; const long = x.length; if (!best || long > best.long) best = { t: { ...t, called: x }, long }; }
+  // The name of more words first, then their own trade ("my gym", "we are a bakery"), then the longer, then the one said first: "no stock photos" is not a stock room
+  let best = null; for (const t of [...get(join(resolve(dir), '.second-nature', 'trades.json')), ...ours]) for (const w of t.words || []) {
+    const x = plain(w).trim(), at = [x, `${x}s`, `${x}es`].map((f) => line.indexOf(` ${f} `)).filter((i) => i >= 0)[0]; if (at === undefined) continue;
+    const before = line.slice(0, at + 1), own = /\b(?:my|our|we are an?|i am an?|i m an?|im an?|(?:i|we) (?:run|have|own) (?:an?|the)) (?:\S+ ){0,2}$/.test(before), barred = /\b(?:no|not|without|avoid) (?:\S+ )?$/.test(before);
+    const now = { t: { ...t, called: x }, long: x.length, own: own && !barred ? 1 : 0, many: x.split(' ').length, at }, order = (a, b) => b.many - a.many || b.own - a.own || (a.many > 1 ? b.long - a.long : 0) || a.at - b.at || b.long - a.long;
+    if (!barred && (!best || order(now, best) < 0)) best = now;
+  }
   return best?.t || null;
 }
 
@@ -147,14 +160,8 @@ export function hardParts(task, of = null) {
   return [...out.values()].slice(0, 4);
 }
 
-let dict = null;
-/** What people usually mean by the vague words in a request ("make it pop", "more premium"): at most two, the longest saying first. */
-export function meant(task, { dir = '.' } = {}) {
-  const line = plain(task), get = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')).words || []; } catch { return []; } }; dict ||= get(fileURLToPath(new URL('../assets/words.json', import.meta.url)));
-  const hits = []; for (const w of [...get(join(resolve(dir), '.second-nature', 'words.json')), ...dict]) { if (hits.some((h) => h.w.id === w.id)) continue; let best = null; for (const x of w.words || []) { const at = line.indexOf(` ${plain(x).trim()} `); if (at >= 0 && (!best || x.length > best.x.length)) best = { x, at }; } if (best) hits.push({ w: { ...w, called: best.x }, ...best }); }
-  // a longer saying owns its words: "clean and fresh" is not also "clean"
-  return hits.filter((h) => !hits.some((o) => o !== h && o.x.length > h.x.length && o.at <= h.at && o.at + o.x.length >= h.at + h.x.length)).sort((a, b) => a.at - b.at).slice(0, 2).map((h) => h.w);
-}
+/** What people usually mean by the vague words in a request ("make it pop", "more premium"): the feelings they want, at most two, in the order said. The whole reading is understand.mjs. */
+export function meant(task, { dir = '.' } = {}) { return sense(task, { dir }).filter((f) => f.kind === 'feel' && f.way === 'want').slice(0, 2).map((f) => ({ ...f.word, called: f.called })); }
 
 const SKIP = /^(node_modules|\.git|dist|build|out|coverage|vendor|\..*)$/, PAGE = /\.(html?|jsx|tsx|vue|svelte|astro)$/i;
 /** The pages that are there already: { pages: [{ file, title, card }], stack }. Reads at most 40 files, three folders deep. */
@@ -179,7 +186,8 @@ const BETTER = /\b(better|nicer|prettier|improve|beautif\w+|ugly|awful|horrible|
 const LIVE = { website: 'page', shop: 'page', app: 'app', saas: 'tool', system: 'tool', assistant: 'tool', desktop: 'tool', plugin: 'tool' };
 const FRESH = /\b(new|create|build|need|want|make (?:me|us)|design (?:a|an|me|us)|start)\b/;
 
-export function start(task, { dir = '.', as = null } = {}) {
+export function start(asked, { dir = '.', as = null } = {}) {
+  const task = mend(asked).text; // a word spelt nearly like a known one is read as that one; what was read how is told with the answer
   let r = route(task, { dir, as }); const packs = load({ dir }), line = plain(task).trim(), has = known({ dir }), there = survey(dir), better = BETTER.test(line) || / (?:fix|sort out|help with|do something about) (?:it|this|that|these)(?: up| please)? $/.test(` ${line} `);
   // "Make this look better" names no kind of work, because the work is lying there: read it off the page.
   const page = there.pages[0], renew = !!page && better && (r.lane !== 'out' || !FRESH.test(line)) && (!r.lead || !r.named || packs.get(r.lead)?.kind === 'element' || !!LIVE[r.lead]);
@@ -189,7 +197,8 @@ export function start(task, { dir = '.', as = null } = {}) {
     lane = renew && p ? 'renew' : r.lane === 'in' && live && bare && !SMALL.test(line) ? 'out' : r.lane; // where nothing is, there is nothing to fit into
   const old = lane === 'out' && kind ? questions(kind, { redesign: /\bre ?(design|brand|do|fresh)/.test(task.toLowerCase()) }).round1.slice(0, 4).map((q) => ({ id: q.id, ask: q.ask, else: q.ifUnknown })) : [];
   const ask = lane === 'out' && p ? (of && live ? [{ id: 'trade', ask: of.ask, else: of.else }] : old.filter((q) => q.id !== 'truth').slice(0, 1)) : [];
-  return { task, ...r, lane, said: meant(task, { dir }), hard: live ? hardParts(task, of) : [], name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
+  const read = understand(asked, { dir, also: [...(r.because || []), of?.called, of?.name, p?.name, p?.id].filter(Boolean) });
+  return { task: asked, ...r, lane, read, said: meant(task, { dir }), hard: live ? hardParts(task, of) : [], name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
 }
 
 const show = (s) => (!s ? null : s.unit === null ? `${s.said}: say the unit` : s.said ? `${s.w} × ${s.h} ${s.unit} (${s.said})` : `${s.sure ? '' : 'probably '}${s.w} × ${s.h} ${s.unit}${s.bleed ? `, bleed ${s.bleed}` : ''} (${s.name}${s.sure || !s.others.length ? '' : `; or ${s.others.slice(0, 2).join(', ')}`})`);
@@ -197,7 +206,7 @@ const LANES = { in: 'to fit in', out: 'to stand out', renew: 'to renew' };
 /** The answer as text, under about 1000 tokens. */
 export function text(s) {
   const out = [], say = (title, rows) => { if (rows.length) out.push('', title, ...rows.map((r) => `  ${r}`)); };
-  const words = (s.said || []).flatMap((w) => ['', `"${w.called}" usually means: ${w.means}`, `  Try first: ${w.try.join('; ')}.`, `  It is not: ${w.not.join('; ')}.`, `  It worked when: ${w.check}.`]);
+  const understood = s.read ? tell(s.read) : [], words = understood.length ? ['', ...understood] : [];
   if (!s.pack || (s.unsure && !s.named)) { // nobody named it: offer a choice, not a whole card that may be the wrong one
     const near = [s.lead, ...s.others].filter(Boolean).map((id) => s.packs.get(id)), rest = [...s.packs.values()].filter((p) => !near.includes(p)), names = (kind) => rest.filter((p) => p.kind === kind).map((p) => p.id).join(', '), wide = Math.max(0, ...near.map((p) => p.id.length));
     return [`These words do not name a kind of work.${s.lane === 'in' ? ' If it is a small change, read nothing: match what is there, then run sn audit and sn look on the result.' : ''}`, ...(near.length ? ['Nearest, best guess first:', ...near.map((p) => `  ${p.id.padEnd(wide)}  ${p.for}`)] : []), `${near.length ? 'Other kinds' : 'Kinds'} of work: ${names('medium')}.`, `Parts of design: ${names('element')}.`, 'You understand the request better than a word list does: choose one and run it again with --as, for example --as poster.', ...words].join('\n');

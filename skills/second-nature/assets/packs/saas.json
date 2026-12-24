@@ -5,7 +5,7 @@
   "group": "screen",
   "lane": "in",
   "for": "A tool for all-day work: what needs somebody comes first, frequent tasks take few steps, nothing shifts under the hand.",
-  "words": ["saas", "dashboard", "admin panel", "admin dashboard", "web app", "settings page", "settings screen", "data table", "crm", "erp", "analytics dashboard", "back office", "internal tool", "onboarding flow", "control panel", "user management", "billing page", "monitoring screen", "kpi", "admin screen", "reporting tool", "b2b software", "table view", "list view", "empty state", "command palette", "sidebar menu", "settings menu", "side menu"],
+  "words": ["saas", "dashboard", "admin panel", "admin dashboard", "web app", "settings page", "settings screen", "data table", "crm", "erp", "analytics dashboard", "back office", "internal tool", "onboarding flow", "control panel", "user management", "billing page", "monitoring screen", "kpi", "admin screen", "reporting tool", "b2b software", "table view", "list view", "empty state", "command palette", "sidebar menu", "settings menu", "side menu", "dash board"],
   "decide": [
     { "ask": "Which three tasks fill the day?", "pick": "Write them down with how often each is done. They get the fewest steps and a key of their own.", "why": "Everything else may cost one more click; these may not." },
     { "ask": "What does the dashboard say first?", "pick": "The state in one line, then what needs somebody. Two to five figures, each with its comparison and its period.", "why": "A figure with nothing to compare it to cannot be acted on." },

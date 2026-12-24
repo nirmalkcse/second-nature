@@ -6,13 +6,13 @@ true: how each loaf is cut; the hour the oven is lit; what sells out first; the 
 ask: Should people come by, order ahead, or ask about cakes? | else: come by
 parts: send
 
-cafe | cafe, coffee shop, coffee house, tea room, espresso bar
+cafe | cafe, coffee shop, coffee house, tea room, espresso bar, coffee, tea shop, roastery, coffee roaster, juice bar, ice cream parlour, ice cream shop
 wants: open now; where, and is there room to sit; the menu with prices; can I work there, bring a child, a dog
 usual: beans in a scoop; latte art from above; black, white and kraft paper; a round stamp logo; "more than coffee"
 true: the regulars' orders; which table everybody wants; the machine and its habits; what the chalkboard says on a wet day
 ask: Is it for people who stay, or people who take away? | else: people who stay
 
-restaurant | restaurant, bistro, eatery, diner, pizzeria, trattoria, dosa, sushi, ramen, curry house, food truck, takeaway
+restaurant | restaurant, bistro, eatery, diner, pizzeria, trattoria, dosa, sushi, ramen, curry house, food truck, takeaway, chippy, chip shop, fish and chips, fish and chip shop, kebab shop, noodle bar, burger bar, steakhouse, grill, canteen, caterer, catering
 wants: the menu with prices, as text and not a PDF; a table tonight; where and when; allergens; roughly what an evening costs
 usual: a dark photograph of a plate from above; a script face; "a culinary journey"; a chef with folded arms; a parallax room
 true: one dish and how it is really made; the pan, the fire, the order in which plates leave the pass; who does the washing up
@@ -25,14 +25,14 @@ usual: black with gold; a neon sign; a hop or a grape in a circle; "crafted"; gl
 true: the numbers on the taps; the cellar book; last orders; the shape of the glass each thing is poured in
 ask: What brings people in: the drinks, the room, or what is on? | else: the drinks
 
-hotel | hotel, guesthouse, guest house, bed and breakfast, b&b, hostel, inn, holiday home, holiday let, cottage, villa, campsite
+hotel | hotel, guesthouse, guest house, bed and breakfast, b&b, hostel, inn, holiday home, holiday let, cottage, villa, campsite, lodge, glamping, holiday cottage, holiday park, caravan park
 wants: is it free on my dates, and what does it cost with everything; the actual room; where exactly; how to get in; can I cancel
 usual: a full-width drone picture; thin wide capitals; beige; "your home away from home"; a booking bar over the hero
 true: what is seen from each window; the key and how it is handed over; the sound in the morning; what the house was before
 ask: Do people come for the place around it, or for the house itself? | else: the place around it
 parts: send
 
-food producer | farm, dairy, orchard, honey, olive oil, sea salt, cheese, vineyard, market garden, producer, beekeeper, butcher, fishmonger
+food producer | farm, dairy, orchard, honey, olive oil, sea salt, cheese, vineyard, market garden, producer, beekeeper, butcher, fishmonger, honey jars, jam, preserves, chutney, eggs, farm shop, smokehouse
 wants: what there is this week; how to buy it, and does it reach me; how it is made, in one honest paragraph; how long it keeps
 usual: a green leaf; hands holding soil; kraft labels; "from farm to table"; a sunrise over a field
 true: the batch, the field name, the weather that week; the tool that is used every day; what is thrown away and what is not
@@ -50,7 +50,7 @@ usual: blush pink and sage; a script logo; eucalyptus; a bunch from above on lin
 true: the week's flower names from the auction; the bucket room; how long each lasts; the paper and the knot
 ask: Mostly bunches for today, or events? | else: bunches for today
 
-hairdresser | hairdresser, hair salon, barber, barbershop, nail salon, nails, beauty salon, tattoo, tattoo studio
+hairdresser | hairdresser, hair salon, barber, barbershop, nail salon, nails, beauty salon, tattoo, tattoo studio, hairdressing, salon, beautician, beauty therapist, lashes, brows, makeup artist, barbers
 wants: an appointment, when; what it costs for my hair; who does it, with their own work; where; what if I hate it
 usual: black and gold, or millennial pink; scissors and a pole; a model from a picture library; "where style meets"
 true: what people say in the chair; the order of a cut; the drawer of combs; each person's own way
@@ -64,42 +64,42 @@ true: how a class really begins; the sound of the room; the worn place on the fl
 ask: Who should come first: beginners, or people who know what they want? | else: beginners
 parts: slot, send
 
-gym | gym, fitness, personal trainer, crossfit, climbing gym, boxing, martial arts
+gym | gym, fitness, personal trainer, crossfit, climbing gym, boxing, martial arts, fitness studio, fitness classes, personal training, dance studio, dance school, zumba, bootcamp, spin class
 wants: price a month and how to leave; hours, and when it is empty; what is there; a first visit
 usual: black with neon; slanted capitals; a sweating torso; "unleash"; a countdown
 true: the chalk; the numbers people write on the wall; the oldest member; what is banned
 ask: Is it a place to train alone, or classes with people? | else: a place to train alone
 parts: send
 
-dentist | dentist, dental, orthodontist, optician, pharmacy
+dentist | dentist, dental, orthodontist, optician, pharmacy, dental clinic, dental practice, dentistry, hygienist, orthodontics
 wants: can I be seen, how soon, and in pain; what it costs or who pays; what will happen; where, and is there a lift
 usual: a white smile; blue and mint; a tooth with a swoosh; stock people laughing; "we care"
 true: what the first ten minutes are like; who holds the mirror; how they deal with fear; the sign on the door
 ask: Mostly new patients, or people who already come? | else: new patients
 parts: slot, send
 
-vet | vet, veterinary, animal hospital, dog groomer, pet shop, kennel, cattery, dog walker, animal shelter
+vet | vet, veterinary, animal hospital, dog groomer, pet shop, kennel, cattery, dog walker, animal shelter, dog walking, pet sitter, pet sitting, dog trainer, dog training, pet grooming, animal rescue, rescue centre
 wants: an emergency number now; an appointment; prices; what to do until then
 usual: a paw print; a heart made of a dog and a cat; teal; a puppy on white
 true: which animals really come; the scales; what frightened animals do in the waiting room; the names in the book
 ask: What comes first: emergencies, or everyday visits? | else: everyday visits
 parts: slot, send
 
-lawyer | law firm, lawyer, solicitor, attorney, notary, barrister
+lawyer | law firm, lawyer, solicitor, attorney, notary, barrister, legal, law practice, legal practice, conveyancing, family law, immigration lawyer
 wants: can you help with this, in my words; what it will cost and how long; who I will speak to; is it private
 usual: columns, scales, a gavel; navy and gold; handshakes; "trusted advisors"; a skyline
 true: the questions people ask in the first call; the letters that arrive; how a case really goes, week by week
 ask: Which one problem do you most want people to come with? | else: the one named first in the request
 parts: send
 
-accountant | accountant, bookkeeper, tax adviser, financial adviser, insurance, mortgage
+accountant | accountant, bookkeeper, tax adviser, financial adviser, insurance, mortgage, accountancy, accountancy firm, accounting, accounting firm, bookkeeping, tax returns, financial planner, financial advice, insurance broker, mortgage broker
 wants: what will it cost; what do you need from me and by when; do you know my line of work; am I in trouble
 usual: a rising arrow; a calculator; blue; "peace of mind"; coins with leaves growing
 true: the shoe box of receipts; the dates of the year; the one form everybody gets wrong
 ask: For people on their own, or for companies? | else: for people on their own
 parts: send
 
-tradesperson | plumber, electrician, builder, carpenter, joiner, roofer, painter and decorator, handyman, locksmith, window cleaner, cleaner, chimney sweep, tiler, plasterer
+tradesperson | plumber, electrician, builder, carpenter, joiner, roofer, painter and decorator, handyman, locksmith, window cleaner, cleaner, chimney sweep, tiler, plasterer, plumbing, heating engineer, gas engineer, electrical contractor, building firm, building company, roofing, carpentry, joinery, decorator, decorating, removals, pest control, cleaning company, cleaning business, cleaning service, scaffolder, glazier
 wants: a number to ring; do you come here; how soon; roughly what it costs; are you insured; pictures of real jobs
 usual: a van from a picture library; yellow and black; a house with a spanner; "no job too small"; five badges
 true: the marks on the wall before the work; what is in the van and where; the job nobody else wanted; the notebook
@@ -139,7 +139,7 @@ usual: white walls; tiny captions; "explores the relationship between"; a hand o
 true: the test pieces; the kiln log, the plate, the offcuts; one piece from start to end; the size beside a hand
 ask: Is it to sell pieces, or to be invited? | else: to sell pieces
 
-writer | writer, author, poet, journalist, blog, blogger, newsletter, magazine, podcast
+writer | writer, author, poet, journalist, blog, blogger, newsletter, magazine, podcast, memoir, novelist, my book, a book about, written a book, self-published
 wants: something to read or hear at once; the newest; how to follow; who is this
 usual: a typewriter; a coffee cup and a notebook; a portrait in black and white; three columns of posts
 true: the first sentence; the notebook; what was cut; the time of day it is written
@@ -173,13 +173,13 @@ true: one day there, hour by hour; the shelf that is always empty; what people b
 ask: Who comes first: people who need help, or people who give? | else: people who need help
 parts: payment, send
 
-faith | church, mosque, temple, synagogue, parish, chapel
+faith | church, mosque, temple, synagogue, parish, chapel, gurdwara, mandir, congregation, diocese, sunday school
 wants: when is the next service; may I just come, and what happens; somebody to talk to; the hall, weddings, funerals
 usual: a dove; light through a window; purple; "all are welcome" and nothing else
 true: the sound before it begins; the tea after; the oldest thing in the building and the newest
 ask: For people who already come, or for a first visit? | else: for a first visit
 
-club | sports club, football club, rowing club, tennis club, scout group, allotment, society, amateur theatre, chess club, running club
+club | sports club, football club, rowing club, tennis club, scout group, allotment, society, amateur theatre, chess club, running club, club, bowls club, cricket club, golf club, rugby club, social club, book club, gardening club, astronomy society, history society, youth club, supporters club
 wants: when is the next one; how do I join and what does it cost; results; who do I ring
 usual: a shield; a ball in motion; two loud colours; a wall of sponsors
 true: the board with names since the start; the kit bag; the oldest record; what happens when it rains
@@ -307,3 +307,46 @@ usual: a spine in blue; hands on a back; a skeleton; green and white; "your jour
 true: the exercise sheet and where it hangs at home; what people point at; the couch and its paper roll; the first thing that is asked; the stairs to the door
 ask: Do people book a time themselves, or ask first? | else: they book a time themselves
 parts: slot, send
+
+handmade goods | candles, candle, candle shop, soap, soaps, handmade soap, skincare, natural skincare, bath bombs, handmade cosmetics, knitwear, craft stall, craft business, handmade gifts, things i make, wax melts, perfume
+wants: what it is made of, all of it; what it smells or feels like, in words that are true; the price and the size; how to buy and when it comes; whether it is safe for my skin, my child, my dog
+usual: kraft paper and twine; a leaf in a circle; lavender sprigs; "small batch, made with love"; a script face for the name; flat lays on linen
+true: the kitchen or shed where it is made; the batch number and the day; the one that went wrong and what was learned; where each ingredient comes from, by name; the hands, the pot, the mould
+ask: Is it bought online, at a market stall, or through shops? | else: online
+parts: send
+
+transport | taxi, taxi company, taxi firm, cab, cab firm, minicab, private hire, chauffeur, airport transfer, airport transfers, courier, delivery company, delivery drivers, delivery service, haulage, logistics, van hire, man with a van, coach hire, minibus hire, driving school, driving instructor, driving lessons
+wants: can you come now, or at this hour; what it will cost before I get in; who is coming and when exactly; how to pay; the number to ring
+usual: a yellow car on a city skyline; a map pin; chequered stripes; black and yellow; "reliable, friendly, professional"
+true: the regular runs and their times; what the drivers know that a map does not; the night the phones do not stop; the oldest customer; the hours each car really waits
+ask: Is it for people who need a ride now, for bookings ahead, or for the drivers themselves? | else: a ride now
+parts: slot, send
+
+repair shop | phone repair, phone repairs, mobile repair, computer repair, laptop repair, pc repair, tv repair, watch repair, shoe repair, cobbler, tailor, alterations, key cutting, dry cleaner, dry cleaning, launderette, laundry, appliance repair
+wants: can you mend this, and by when; what it will cost, and what if it cannot be mended; where, and until when today; will my things on it be safe; how long the repair is guaranteed
+usual: a cracked screen with a spanner; a blue gradient; brand logos in a row; "fast, cheap, reliable"; a stock technician with a magnifier
+true: the drawer of parts taken from dead ones; what breaks most, and why; the repair nobody else would try; the tickets and how they are numbered; the bench and its lamp
+ask: Is it to bring something in today, to send it by post, or to ask a price? | else: to bring it in
+parts: slot, send
+
+entertainer | children's entertainer, childrens entertainer, kids entertainer, magician, magic show, clown, face painter, face painting, bouncy castle, party entertainer, kids parties, children's parties, birthday parties, balloon artist, balloon modelling, puppet show, soft play, storyteller
+wants: is my date free; what happens, minute by minute, and for which ages; what it costs and for how many children; what you need from me: room, time, a table; proof that children really liked it
+usual: rainbow letters and stars; a clip-art clown; every colour at once; a balloon typeface; exclamation marks; a wall of tiny photographs
+true: the trick that always works and the one that once did not; what the shy child does at the end; the case and what is in it; what the children shout; the route between two parties on one Saturday
+ask: Is it the parents who book, or schools and venues? | else: the parents
+parts: slot, send
+
+tutor | tutor, tutoring, tuition, private tutor, maths tutor, english tutor, maths, math, phonics, times tables, spelling, reading practice, language school, language lessons, learn english, exam preparation, revision, homework help, learning game
+wants: can you help with this subject, this age, this exam; when and where, or online; what it costs; who you are and why you can; how I will know that it works
+usual: an owl in a mortar board; a light bulb; pencils and an apple; primary colours; chalkboard texture; "unlock your potential"
+true: the mistake every pupil makes in the same place; the way it is explained when the book fails; the marked page; the moment it is understood, and what was said just before; the timetable of one real week
+ask: Is it the learner who uses it, or the parent who chooses? | else: the parent chooses, the learner uses
+parts: slot, send
+
+care home | care home, nursing home, residential home, home care, care agency, carer, carers, retirement home, retirement village, sheltered housing, day centre, hospice, respite care, dementia care, elderly care
+wants: is there a place, and what does it cost by the week; who will look after my mother, by name and training; what a day is like, hour by hour; may we visit, and when; the last inspection, in full
+usual: two hands holding; a grey-haired couple laughing on a lawn; lilac and teal; a heart in a house; "a home from home"; photographs from a library
+true: the menu of this week; who sits where and why; the names of the cats, the bus and the garden beds; what the night staff do at three; a letter from a family, with the hard part left in
+ask: Is it the family who reads this, the person themselves, or staff you want to hire? | else: the family
+parts: slot, send
+

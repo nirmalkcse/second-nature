@@ -5,7 +5,7 @@
   "group": "print",
   "lane": "out",
   "for": "One idea that stops a person who is walking past, then answers what, when and where at arm's length.",
-  "words": ["poster", "flyer", "leaflet", "handbill", "gig poster", "event poster", "film poster", "movie poster", "a2", "a3 print", "playbill", "notice"],
+  "words": ["poster", "flyer", "leaflet", "handbill", "gig poster", "event poster", "film poster", "movie poster", "a2", "a3 print", "playbill", "notice", "leaf let"],
   "decide": [
     { "ask": "From how far, and for how long?", "pick": "Set the stopping distance first. The title needs about 3 mm of letter height for each metre.", "why": "Distance sets the size of type. The size of the paper does not." },
     { "ask": "What is the one thing?", "pick": "One picture or one shape made of words, holding most of the area and most of the contrast.", "why": "Two equal things share the one second between them, and neither is seen." },

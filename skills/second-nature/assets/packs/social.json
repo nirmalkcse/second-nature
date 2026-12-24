@@ -5,7 +5,7 @@
   "group": "campaign",
   "lane": "out",
   "for": "One idea seen small, cropped and without sound, and known as yours with the name covered.",
-  "words": ["social", "social post", "social media post", "instagram post", "instagram story", "instagram carousel", "reel cover", "reels cover", "linkedin post", "linkedin carousel", "linkedin banner", "facebook post", "facebook cover", "youtube thumbnail", "thumbnail", "youtube banner", "channel art", "tiktok cover", "pinterest pin", "x post", "tweet image", "whatsapp status", "story template", "social media template", "social media kit", "quote card", "podcast cover", "swipe post"],
+  "words": ["social", "social post", "social media post", "instagram post", "instagram story", "instagram carousel", "reel cover", "reels cover", "linkedin post", "linkedin carousel", "linkedin banner", "facebook post", "facebook cover", "youtube thumbnail", "thumbnail", "youtube banner", "channel art", "tiktok cover", "pinterest pin", "x post", "tweet image", "whatsapp status", "story template", "social media template", "social media kit", "quote card", "podcast cover", "swipe post", "tiktok", "tick tock", "instagram", "tiktok video", "instagram pictures", "facebook page"],
   "decide": [
     { "ask": "Where does it live first?", "pick": "One place, one shape, then adapt. Drawn at 1080 px, it is seen about 375 wide: judge it there.", "why": "A design that is fine on the desk is a stamp in the hand." },
     { "ask": "What does the first card or second say?", "pick": "The claim itself in about seven words. Not a title, not the logo, not \"swipe\".", "why": "Most people see only that card." },

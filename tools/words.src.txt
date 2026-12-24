@@ -1,107 +1,567 @@
-# One word to a block. id | the ways people say it
+# One word to a block. id | the ways people say it. A saying that begins with - is a complaint: they have it and do not want it.
+# kind (may be left out, then feel): feel, how it should feel | reader, who it is for | like, something they point at | colour | part, a part by the name people give it | style, a look that has a name.
+# A saying may stand twice only as a complaint under one word and a wish under another ("old-fashioned"): which is meant is read from the words round it.
 # means: what they usually mean | try: the first changes, best supported first | not: what it is taken for | check: how to see that it worked
-# because: what is known, and how far the source was read: (read) the paper itself, (abstract) only its abstract, (convention) practice, no study found.
-pop | make it pop, pop, pops, punchier, more punch, more impact, eye-catching, more striking, wow factor, stand out more
+# because: what is known, and how far the source was read: (read) the paper itself, (abstract) only its abstract, (convention) practice, no study found, (standard) a published standard, (not confirmed) remembered, not read again.
+pop | make it pop, pop, pops, popping, punchier, punchy, more punch, more impact, impactful, eye-catching, eye catching, catch the eye, catches the eye, grab attention, attention-grabbing, more striking, wow factor, wow, stand out more, stand out, stands out, jump out, flashy, flash, jazzy, snazzy, showy, shouty, jazz it up, jazz up, spice it up, spice up, liven up, zing, oomph, pizzazz, punch, striking, vibrant look, exciting, excitement
 means: the main thing does not win the first glance
 try: give one thing the only strong colour, and take colour from its neighbours; make it plainly the largest thing; leave more empty space round it
 not: colour everywhere; shadows and effects on everything
 check: sn look: what pulls first is what you marked data-stop="1"
 because: saturated colour takes attention and looks larger, in six experiments (Hagtvedt and Brasel 2017, abstract). The rest is convention
 
-clean | cleaner, clean, too busy, busy, cluttered, messy, crowded, tidy, tidier, simpler, less noise
+clean | cleaner, clean, -too busy, -busy, -cluttered, -clutter, -messy, -a mess, -crowded, -too much going on, -a lot going on, -overwhelming, -chaotic, -noisy, tidy, tidier, tidy up, simpler, less noise, uncluttered, declutter, organised, organized, neat, neater, whitespace, white space, breathing room, room to breathe, airy layout, -all over the place, -everywhere, -jumbled, -jumble, -hard to look at, -too much stuff, -too many things, -a dog s breakfast, -dog s dinner, -untidy, tidy it up, tidied up, sort it out, organise it, well organised, well organized, structured, orderly
 means: it is hard to take in, more than that there is too much
 try: put what belongs together close together and align it to fewer edges; then one size and one weight less; cut only after that
 not: deleting content people came for; grey text; smaller type
 check: sn look: grouping, near-miss; count the edges that things align to
 because: in a tested scale of website looks, "well structured" belongs to simplicity most strongly (.85) and "too dense" least (.63) (Moshagen and Thielsch 2010, read)
 
-modern | more modern, modern, contemporary, up to date, dated, old-fashioned, outdated, looks old, refresh, fresher look
+modern | more modern, modern, modernise, modernize, contemporary, up to date, up-to-date, current, -dated, -old-fashioned, -old fashioned, -outdated, -out of date, -looks old, -old looking, -stuck in the past, -feels 2010, -feels 2015, -from the 90s, -from the nineties, refresh, fresher look, 2026, this decade, trendy, on trend, in fashion, fashionable, hip, -years old, -it shows, -showing its age, -not been updated, -needs updating, -needs an update, -behind the times, -old school look, up to date look, bring it up to date
 means: of now, and a little inventive; not: plain
 try: today's conventions for this kind of thing, kept; one element nobody expects; real photographs or drawings of now, no clip art
 not: flat, minimal and sans serif; that is "clean", which people judge separately
 check: sn distinct: low; and somebody who does not know it says which year
 because: asked to rate sites, people put "modern" with creative, colourful and original (.75), not with clean and clear (.09) (Lavie and Tractinsky 2004, n = 145, read)
 
-premium | premium, more premium, ultra premium, luxurious, luxury, high-end, high end, expensive, upmarket, elegant, classy, sophisticated, exclusive
+premium | premium, more premium, ultra premium, luxurious, luxury, high-end, high end, expensive, expensive-looking, upmarket, upscale, elegant, classy, sophisticated, exclusive, refined, fancy, posh, boutique, top-notch, world-class, world class, look expensive, looks expensive, expensive looking, high class, high-class, classy look, quality, high quality, top quality, top end, five star, 5 star, luxe, lux, luxury feel, deluxe, exquisite
 means: costly, and held back
 try: far more empty space round one thing; fewer things on the page; finish with no flaw at all: edges, spacing, pictures
 not: black and gold; thin grey type; effects
 check: sn look: one first stop; the gate's floor finds nothing; sn typecheck
 because: more space between things made a shop seem more prestigious and its goods more beautiful (Sevilla and Townsend 2016, abstract). Capitals in a wordmark read premium, and gaudy to people who like quiet signals (Yu and others 2022, abstract)
 
-professional | professional, more professional, serious, businesslike, corporate, credible, grown-up, polished
+professional | professional, more professional, professional-looking, serious, businesslike, business-like, corporate, grown-up, polished, legit, proper, respectable, formal, enterprise
 means: made by somebody competent and careful
 try: remove every flaw first: a broken picture, a typing error, a misaligned edge; one plain typeface, used consistently; real content in every place
 not: corporate blue; stock photographs of handshakes
 check: sn next: nothing under "Does not work" or "Cannot be read"; sn typecheck
 because: flaws lowered how good a site seemed, then trust, then the wish to buy, and the first flaw cost most (Everard and Galletta 2005, n = 272, abstract). Serif faces read stable, practical and formal (Shaikh and others 2006, through a later paper)
 
-trustworthy | trustworthy, trust, more trust, safe, reliable, reassuring, legitimate, looks like a scam, scammy, dodgy
+trustworthy | trustworthy, trust, trusted, more trust, safe, secure, reliable, dependable, reassuring, legitimate, honest, -looks like a scam, -scammy, -dodgy, -sketchy, -shady, -fishy, credible, credibility, believable, serious business, real business, established, look established, reputable, official, official-looking
 means: safe to act on
 try: finish, before anything else; say who is behind it, where, and how to reach them; the full price and what happens next, before the button
 not: badges and padlocks; a wall of logos
 check: sn try: every form says the truth when the server fails; the address and a name are on the page
 because: of two pages with the same content, the better-looking one was believed in 19 of 21 pairs (Robins and Holmes 2008, read). "The look" was what people named most when asked why they believed a site (Fogg and others 2003, abstract). Blue was trusted a little more than black; the effect was small (Alberts and van der Geest 2011, abstract)
 
-friendly | friendlier, friendly, warmer, warm, approachable, welcoming, inviting, more human, softer, less cold, cosy
+friendly | friendlier, friendly, warmer, warm, approachable, welcoming, inviting, more human, human, personal, softer, less cold, cosy, cozy, homely, homey, kind, neighbourly, -cold, -clinical, -sterile, -intimidating, -stiff, real people work here, people behind it, personal touch, down-to-earth people, local feel, family run, family-run, like a friend, neighbourhood, community feel
 means: easy to approach, made by people
 try: rounder corners and rounder letters; the name in small letters; a face, or a hand, of somebody real; words as somebody would say them
 not: warm colours alone; cartoon mascots
 check: read the first screen aloud: would somebody say it?
 because: rounder logos made a company seem warmer and its goods softer, in five experiments (Jiang and others 2016, abstract). Small letters in a name read friendlier, capitals stronger (Xu, Chen and Liu 2017, abstract). Warm hues: convention
 
-bold | bolder, bold, stronger, more confident, more attitude, braver, louder, daring, edgy
+bold | bolder, bold, stronger, strong, confident, more confident, more attitude, attitude, braver, brave, louder, loud, daring, edgy, powerful, punk, fearless, -timid, -weak, -shy, in your face look, hard hitting, hard-hitting, striking and strong, big and bold, shout, make a statement, statement
 means: sure of itself
 try: darker and more saturated colour over more of the piece; one thing much larger than feels safe; break the symmetry
 not: everything bigger; everything in capitals
 check: sn look: levels and size-steps; cover the main thing with a thumb: is the rest quiet?
 because: darker and more saturated colours were felt as more dominant (Valdez and Mehrabian 1994, abstract). Asymmetric logos made brands seem more exciting, in four experiments (Bajaj and Bond 2018, abstract)
 
-boring | boring, bland, dull, plain, flat, lifeless, generic, templated, like a template, like everybody else, forgettable, too safe
+boring | -boring, -bland, -dull, -plain, -flat, -lifeless, -generic, -templated, -template, -like a template, -cookie-cutter, -cookie cutter, -like everybody else, -like everyone else, -like every other, -forgettable, -too safe, -basic, -meh, -vanilla, -soulless, -no personality, unique, original, memorable, distinctive, one of a kind, character, personality, different, -samey, -same as everyone, -same as everybody, -nothing special, -run of the mill, -run-of-the-mill, -uninspiring, -uninspired, -lacklustre, -ordinary, -dreary, -beige look, -corporate template, something special, special, stand apart, own identity, own character
 means: nothing in it is invented
 try: one invented element that comes from this subject, with the usual anatomy kept; one colour used over a large area; a picture nobody else could use
 not: decoration; animation on everything; a different layout that people must learn
 check: sn distinct; cover the name: could it be a rival's?
 because: "uninspired" and "uninteresting" are the strongest marks of a site lacking variety (.86, .85) (Moshagen and Thielsch 2010, read). Layouts of sites grew over 30% more alike between 2007 and 2019 (Goree and others 2021, abstract)
 
-fun | more fun, fun, playful, lively, cheerful, joyful, happier, quirky, whimsical, energetic
+fun | more fun, fun, playful, lively, cheerful, cheery, joyful, happy, happier, quirky, whimsical, energetic, silly, cute, cartoonish, bubbly, -too serious, -dry, -stuffy, jolly, bright and cheerful, light-hearted, lighthearted, cheeky, humour, humor, funny, joyful look, party, festive
 means: pleasant, and awake
 try: brighter and more saturated colour; one display or script face for a few words; one thing that answers when it is touched
 not: childish; jokes in place of information; movement nobody asked for
 check: the news is still read first: sn look; less movement is respected: sn try
 because: saturation raised arousal and brightness lowered it (Valdez and Mehrabian 1994, abstract). Script and display faces read happy, casual and creative (Shaikh and others 2006, through a later paper)
 
-minimal | minimal, minimalist, minimalistic, less is more, stripped back, pared down, simple and clean, zen
+minimal | minimal, minimalist, minimalistic, minimalism, less is more, stripped back, stripped down, pared down, simple and clean, bare, sparse, understated, restrained, hardly anything, hardly anything on it, not much on it, lots of white, lots of space, plenty of space, nothing extra, no frills, fuss-free, no fuss, plain, basic
 means: few things, each on purpose
 try: fewer regions and fewer colours; one thing large, the rest small and alike; more space, used unevenly
 not: empty; pale grey on white; hiding what people need behind a menu
 check: sn look: contrast and first-read; count what a newcomer can do without opening anything
 because: liking of sites at first sight peaked a little below the middle of the complexity scale, not at its low end (Reinecke and Gajos 2014, graded B in references/aesthetics.md). The rest is convention
 
-techy | techy, technical, high-tech, hi-tech, futuristic, engineered, developer look, for developers
+techy | techy, technical, high-tech, hi-tech, high tech, futuristic, sci-fi, engineered, developer look, hacker, cyber, digital, cutting-edge, cutting edge, innovative
 means: made by engineers, exact
 try: a grid that shows; figures in a monospaced or tabular face; exact numbers and units in place of adjectives
 not: neon on black; a terminal as costume; glowing lines
 check: sn typecheck; every figure has its unit
 because: convention. No study found
 
-fresh | fresh, fresher, lighter, airy, breezy, crisp, clean and fresh
+fresh | fresh, fresher, freshen, lighter, airy, breezy, crisp, clean and fresh, light and airy, -heavy, -stale, -tired, -stuffy looking, new and fresh, spring, springlike, zesty, clean look and fresh
 means: light, and new
 try: lighter values over most of the area; one clear hue; more space between lines and blocks
 not: green; a white page with nothing on it
 check: sn look: flat-values stays quiet; the page still reads in the dark setting
 because: convention. No study found
 
-cheap | cheap, cheap-looking, looks cheap, tacky, amateur, amateurish, unpolished, rough, homemade, unfinished
+cheap | -cheap, -cheap-looking, -cheap looking, -looks cheap, -cheesy, -tacky, -amateur, -amateurish, -unprofessional, -unpolished, -rough, -homemade, -home-made, -unfinished, -half-done, -sloppy, -janky, -ugly, -awful, -terrible, -horrible, -bad, -looks off, -rubbish, -diy, -like i made it myself, -made it myself, -my nephew made it, -thrown together, -slapped together, -not finished, -shoddy, -naff, -scrappy, -clunky, -clumsy
 means: made carelessly, or shouting about a price
 try: mend what is wrong before adding anything: alignment, pictures, spacing that differs by a few pixels; fewer things shouting; more space round each thing
 not: too few effects; add gradients and shadows
 check: sn audit and sn improve find nothing; sn look: near-miss
 because: each flaw lowered how good a site seemed, the first most (Everard and Galletta 2005, abstract). Crowded shelves made goods seem cheaper (Sevilla and Townsend 2016, abstract)
 
-ai | ai-looking, looks ai, looks like ai, ai-generated, ai generated, looks generated, like chatgpt made it, vibe coded, vibe-coded, ai slop
+ai | -ai-looking, -ai looking, -looks ai, -looks like ai, -ai-generated, -ai generated, -looks generated, -like chatgpt made it, -chatgpt, -vibe coded, -vibe-coded, -ai slop, -slop, -made by a robot, -bootstrap, -default tailwind, -shadcn default, -robot made it, -a robot made, -made by a machine, -machine made, -computer made, -computer generated, -computer-generated, -no soul, real people, human made, made by people
 means: like the first answer of a machine: the default palette, the default layout, pictures of nothing in particular
 try: replace what is default: the gradient, the three equal cards, the rounded sans; put in one true thing of this subject that no machine would guess; real pictures, or none
 not: "made by AI". People judge by what they believe, not by where it came from
 check: sn distinct; sn widen worn lists the defaults
 because: no study of what makes an interface look generated was found: the lists are practitioners' (convention). People told that work was machine-made rated it lower even when they could not tell (Horton, White and Iyengar 2023, six experiments, abstract)
+
+calm | calm, calmer, calming, soothing, relaxing, relaxed, peaceful, serene, tranquil, quiet, quieter, gentle, zen, restful, -stressful, -hectic, -frantic, -shouting, -in your face, -aggressive, -too loud, soft, softly, mellow, chill, chilled, laid back, laid-back, easy on the eye, easy on the eyes, -my eyes hurt, -hurts my eyes, -hurts the eyes, -gives me a headache, -headache, -too much, -full on, -overpowering
+means: nothing on it hurries or startles them
+try: colours close to each other in hue and low in strength, with lightness doing the separating; fewer things on each screen and more space between them; nothing that moves or appears by itself
+not: grey and lifeless; pale text that is hard to read
+check: sn palettes find calm; sn film: nothing moves that was not touched; sn look: no rival to the first stop
+because: saturation raises arousal (Valdez and Mehrabian 1994, abstract; graded A in references/aesthetics.md). The rest is convention
+
+retro | retro, vintage, old-school, old school, nostalgic, throwback, classic, heritage, traditional, timeless, 70s, 80s, 90s, seventies, eighties, nineties, y2k, art deco, mid-century, old-fashioned, old fashioned, olden days, like the old days, period
+means: of a remembered time, on purpose
+try: name the decade and the thing: a shop sign, a record sleeve, a ticket, a tin; take its lettering, its few colours and its printing faults; keep today's sizes, contrast and behaviour
+not: dated by accident; a brown filter over a modern page; small low-contrast type because old things had it
+check: somebody names the decade without being told; sn look still passes contrast
+because: convention. No study found
+
+natural | natural, earthy, organic, eco, eco-friendly, sustainable, rustic, handmade, hand-made, handcrafted, artisan, artisanal, crafty, botanical, wholesome, farm, down to earth, -plastic, -synthetic, -artificial, homemade, home-made
+means: made of real things, by hand, near the ground
+try: colours that clay, wood, leaf and dye really have, at the strength a pigment can reach; one true material shown large: the grain, the weave, the soil; lines that a hand made, slightly uneven
+not: green everywhere; a leaf for a logo; kraft paper texture under everything
+check: sn palettes find earthy; nothing glows; name the material each colour comes from
+because: convention. No study found
+
+sleek | sleek, slick, smooth, streamlined, sharp, crisp and sleek, sexy, glossy, seamless, stylish, cool, cooler, chic
+means: nothing sticks out, nothing drags
+try: fewer edges: align to fewer lines and take away boxes and rules; one typeface in two weights; every movement short and slowed at its end
+not: dark with glowing edges; glass panels; thin grey type
+check: sn look: near-miss and levels; sn film: no late frames
+because: convention. No study found
+
+easy | easy, easier, easy to use, simple to use, simple, intuitive, user-friendly, user friendly, straightforward, self-explanatory, obvious, idiot-proof, foolproof, no-brainer, effortless, usable, usability, -confusing, -confused, -complicated, -hard to use, -hard to find, -frustrating, -can't find, -cannot find, -get lost, -too many steps, -too many clicks, clear, clearer, simple to follow, easy to follow, easy to read, easy to find, find things, find it, find what they need, cant find it, can t find it, where things are, self explanatory
+means: nobody should have to think, ask or look twice
+try: one thing to do on each screen, and it is the only loud one; the words people use themselves on every button and heading; fewer choices at a time, and what is rarely needed behind one more step
+not: fewer features; icons without words; hiding things in a menu
+check: sn effort for the main task, before and after; sn try: every control does what its words say; somebody new does the task unaided
+because: time to choose grows with the number of choices (Hick 1952, graded in references/effort.md). People spend most of their time on other sites, so they expect yours to work the same way (Jakob Nielsen's law of web experience: convention)
+
+fast | fast, faster, quick, quicker, snappy, snappier, speedy, instant, instantly, lightweight, lighter weight, light-weight, performant, -slow, -sluggish, -laggy, -lag, -lags, -heavy to load, -takes forever, -takes ages, -janky scrolling
+means: it answers before they wonder
+try: answer every press within a tenth of a second, even if the work goes on; show the shape of what is coming in place of a spinner; send less: fewer fonts, smaller pictures, no script that the first screen does not need
+not: animations that hide the wait; skeletons that stay
+check: sn film: late frames; the gate's weight check; sn try: a slow server
+because: under about 0.1 s a response feels immediate, about 1 s keeps the thought, about 10 s loses attention (Miller 1968; Nielsen 1993: not confirmed here, the figures are in references/interface.md)
+
+moving | animated, animation, animations, animate, interactive, interaction, dynamic, motion, moving, movement, alive, come alive, comes alive, transitions, parallax, scroll effects, 3d, micro-interactions, microinteractions, -static, -lifeless page, -dead, move when, moves when, move as, moves as, when you scroll, as you scroll, on scroll, slide in, slides in, fade in, fades in, zoom in, bounce, wiggle, spin, hover effect, hover effects
+means: it should answer to them, and show that it is alive
+try: let the things people touch answer first: press, drag, hover; one movement that explains something: where a thing came from, what changed; everything stops for people who asked for less movement
+not: things that move by themselves on every scroll; a film behind the headline; waiting for an entrance before reading
+check: sn film; sn try: says whether the page ever rests; sn motion for the kind of work
+because: convention, and WCAG 2.2: 2.2.2 lets people pause what moves by itself for more than five seconds, 2.3.3 asks that movement from interaction can be switched off (standard)
+
+children | kind: reader
+children | for kids, kids, for children, children, child, kid-friendly, kid friendly, child-friendly, toddlers, preschool, pre-school, primary school, elementary, little ones, ages 4, ages 5, ages 6, ages 7, ages 8, ages 9, ages 10, pupils, aged 4, aged 5, aged 6, aged 7, aged 8, aged 9, aged 10, age 4, age 5, age 6, age 7, age 8, age 9, age 10, year olds, year old, infants, juniors, reception class, nursery children, young children, small children, little kids
+means: readers who are learning to read, with small hands and little patience for words
+try: large targets with space between them, and one thing to do at a time; pictures and a few short words, read aloud where it can be; an answer to every touch, at once
+not: childish for the parents, who choose and pay; small text for the grown-ups hidden at the foot; colour as the only thing that tells two things apart
+check: a child of that age does the main thing unaided; targets 44 px and more with gaps; no reading needed to begin
+because: convention. Nielsen Norman Group has tested with children of 3 to 12 (not confirmed here)
+
+teenagers | kind: reader
+teenagers | teenagers, teens, teenager, teen, for teens, gen z, gen-z, high school, secondary school, students, young people, youth, young adults, college students, uni students, teenage, teenage girls, teenage boys, schoolkids, school kids, sixth form, sixth formers, young girls, young lads, twenties, early twenties, young crowd, younger crowd, younger audience, tiktok generation
+means: quick, on a phone, and allergic to being talked down to
+try: a phone first, held in one hand; show, in their own words, and let them do something at once; nothing that poses as young
+not: slang written by grown-ups; childish; a wall of text
+check: thumb reach on a phone; somebody of that age says what it is for in five seconds
+because: convention. No study read
+
+older | kind: reader
+older | older people, older, elderly, seniors, senior, senior citizens, pensioners, retirees, retired, grandparents, grandma, grandad, grandpa, my mum, my mom, my dad, my parents, over 60, over 65, over 70, older customers, older clients, older crowd, not so young, old people, old folk, older folk, the elderly, oap, oaps, pensioner, old age, aged, my nan, my gran, grandmother, grandfather, older generation, older members, older residents, older patients, older users
+means: readers with long experience, who may see small or pale things badly and aim less exactly
+try: body text 18 px or more that grows when they ask the browser, and strong contrast; large targets with space between, and nothing that needs a double press, a drag or a quick hand; plain labels in words on everything, and every step can be taken back
+not: a simpler product with things left out; talking down; icons alone
+check: sn try: text at twice the size; contrast 4.5:1 everywhere, targets 44 px; no time limit without a way to extend it
+because: WCAG 2.2: 1.4.4 text resizes to 200%, 1.4.3 contrast 4.5:1, 2.5.8 targets of 24 px at least, 2.2.1 time limits can be extended (standard). That it helps older readers most is convention
+
+busy | kind: reader
+busy | busy people, in a hurry, in a rush, on the go, on the move, at a glance, glanceable, quick look, no time, short attention, while driving, while walking, one hand, one-handed, skim, skimmable, scannable, hurry, always in hurry, in hurry, rushed, rushing, rushed off, between jobs, on site, on a ladder, at the wheel, gloves on, wearing gloves, outdoors, in sunlight, in the sun, in bright light, at arm length, at arm s length, from across the room
+means: readers who give it two seconds, with half their mind elsewhere
+try: the answer they came for is the largest thing, before any greeting; numbers and words they can read without stopping, few of them; the next step under the thumb, the rest behind it
+not: less information altogether; tiny summaries; carousels
+check: sn look: what is seen first is the answer; somebody says it back after two seconds
+because: convention. Appeal is judged within 50 ms (Lindgaard and others 2006, graded A in references/aesthetics.md), which is about liking, not about finding
+
+experts | kind: reader
+experts | experts, expert, power users, power user, professionals at work, pros, all day, heavy users, daily users, developers, engineers, analysts, traders, operators, staff, employees, internal tool, internal, back office, admins, technicians, warehouse staff, shop floor, call centre, dispatchers, nurses, doctors, clinicians, accountants at work, every day at work, eight hours a day, all shift, on shift
+means: people who use it all day, know the words, and want speed over comfort
+try: more on one screen, dense and aligned, with the keyboard for everything that is done often; their own terms, unexplained; nothing that moves, greets or asks twice
+not: a beginner's tour; large friendly cards; hiding the numbers
+check: sn effort for the three daily tasks; every frequent action has a key; sn pack saas
+because: convention. With practice people get faster at a task by a power law (Newell and Rosenbloom 1981: not confirmed here)
+
+newcomers | kind: reader
+newcomers | not technical, non-technical, non technical, not tech-savvy, not tech savvy, tech-savvy, first time, first-time, first timers, beginners, beginner, newbies, novices, never used, not good with computers, not good with technology, anyone can use, my customers are not, layman, laypeople, ordinary people, general public, not very technical, not techie, not techy people, technophobe, technophobes, hate computers, scared of computers, afraid of computers, not confident, never done this, never used an app, not used to, struggle with, struggles with, gets confused, get confused, easily confused
+means: people who have not done this before and blame themselves when it goes wrong
+try: one question or one step at a time, each said in everyday words; show what will happen before it happens, and let every step be undone; say what went wrong and what to do, never a code
+not: a manual; tooltips on everything; fewer functions for everybody else
+check: sn try: every failure says what to do next; no word on the page that they would not say themselves
+because: convention. Plain words are asked for by WCAG 2.2, 3.1.5 (AAA): text that needs no more than lower secondary schooling (standard)
+
+international | kind: reader
+international | international, multilingual, multi-language, multiple languages, several languages, two languages, bilingual, tourists, visitors from abroad, foreigners, non-native, not native speakers, english is not, translated, translation, worldwide, global audience, expats, arabic, hebrew, chinese, japanese, hindi, tamil, spanish and english, many countries, other countries, different countries, from abroad, overseas, foreign, from all over the world, all over the world, second language, do not speak english, don t speak english, limited english, little english, urdu, french and english, welsh and english, in welsh
+means: readers in other languages and writing systems, some reading from right to left
+try: room for words a third longer, and nothing whose width depends on a word; no words inside pictures; dates, numbers, money and names in each reader's own form
+not: flags for languages; a translate button over fixed layouts; idioms and jokes
+check: sn try: words a third longer; sn scripts for each writing system; the snippet language for the switch
+because: text in other languages is often a third longer (convention, see references/internationalization.md). Logical properties and a declared language are web standards (standard)
+
+everyone | kind: reader
+everyone | accessible, accessibility, a11y, wcag, ada, ada compliant, section 508, screen reader, screen readers, blind, low vision, visually impaired, partially sighted, colour blind, color blind, colourblind, colorblind, deaf, hard of hearing, disabilities, disabled, dyslexia, dyslexic, motor, keyboard only, inclusive, for everyone, for everybody, all abilities, cant see well, can t see well, cannot see well, poor eyesight, bad eyesight, poor sight, sight loss, hard of sight, can t hear, hearing loss, wheelchair, shaky hands, tremor, arthritis, one hand only, learning difficulties, learning disability, autism, autistic, adhd, cognitive, easy read
+means: it has to work for people who cannot see it well, hear it, hold a pointer steady or read fast
+try: everything by keyboard, in a sensible order, with a mark that shows where you are; a name on every control and words beside every colour and icon; text that grows, contrast that holds, sound and film with their words written out
+not: an overlay or a widget that promises it; a separate simple version; aria labels on top of the wrong elements
+check: sn try: the keyboard, text at twice the size, names, contrast; sn audit; then a person with a screen reader, which no tool here replaces
+because: WCAG 2.2 at level AA (standard). Automatic checks find only a part of the failures: testing by people is still needed (convention, see references/accessibility.md)
+
+apple | kind: like
+apple | apple, apple.com, like apple, iphone, ios style, mac style, cupertino, jony ive
+means: one thing shown very large on a lot of empty ground, with few words
+try: one product, picture or sentence to a screen, far larger than feels safe; very few words, each line a plain statement; perfect finish in spacing and pictures, and movement tied to the scroll or the hand
+not: San Francisco, grey gradients and their product shots: that is their costume; white space with nothing worth looking at in it
+check: sn look: one first stop on every screen; the pictures are your own and good enough to be that large
+because: convention: what people who say this usually point at. A company's own look is its own, and changes
+
+google | kind: like
+google | google, material, material design, material you, android style, gmail, google docs
+means: plain, light, and the same everywhere
+try: a white or tinted ground, one clear colour for what acts; the same few components used the same way on every screen; everything explained by its place and a short label
+not: their four colours, their floating button, their typeface
+check: sn lock check: nothing drifts between screens; sn audit
+because: convention: what people who say this usually point at
+
+stripe | kind: like
+stripe | stripe, stripe.com, stripe-level, stripe level, stripe docs
+means: technical and exact, and beautifully finished
+try: real, exact content: figures, code, a working part of the product on the page; a strict grid with generous space, and one confident colour treatment; details that are right at any zoom: alignment, numbers in columns, states of every control
+not: their slanted gradient; a wall of feature cards; fake dashboards
+check: sn look: near-miss, levels; sn typecheck; every figure and line of code on the page is real
+because: convention: what people who say this usually point at
+
+notion | kind: like
+notion | notion, notion vibes, notion-like, notion style
+means: quiet, like paper, and friendly without colour
+try: black on off-white with almost no colour, and one plain typeface; small drawings by hand in place of photographs; the content itself is the interface: blocks, lists, a page
+not: their drawings and emoji; grey on grey
+check: sn look: contrast and levels; colour on less than a tenth of the area
+because: convention: what people who say this usually point at
+
+linear | kind: like
+linear | linear, linear.app, linear-like, linear style, like linear, vercel, raycast, arc browser, superhuman
+means: fast, dark, exact, made for people who use the keyboard
+try: every action has a key, and the screen answers at once; dense, aligned rows with small exact type and very little colour; movement that is short and never in the way
+not: a dark page with a glowing gradient and nothing behind it; small low-contrast text
+check: sn effort with keys; sn film: no late frames; contrast holds in the dark
+because: convention: what people who say this usually point at
+
+airbnb | kind: like
+airbnb | airbnb, air bnb, booking.com, like airbnb
+means: large true photographs, and a search that leads everything
+try: the pictures of the real thing are the page, large and many; the one question first: where, when, how many; the price and what it includes beside every picture
+not: their coral, their rounded cards; stock photographs
+check: every picture is of the real place or thing; the full price is seen before the last step
+because: convention: what people who say this usually point at
+
+spotify | kind: like
+spotify | spotify, like spotify, apple music, soundcloud
+means: dark, with the pictures of the things themselves as the colour
+try: a dark ground on which covers and pictures carry all the colour; rows that slide sideways, each one kind of thing; one bright colour for the one thing that plays or acts
+not: their green; a dark theme with grey boxes where pictures should be
+check: contrast in the dark; every tile has its own picture
+because: convention: what people who say this usually point at
+
+duolingo | kind: like
+duolingo | duolingo, like duolingo, headspace, kahoot
+means: a game: bright, round, with a character and a reward for every step
+try: one small step to a screen, and a clear answer to each: right, wrong, done; thick round shapes in a few bright colours; a character or a voice of its own that speaks to them
+not: their owl; streaks that punish; confetti on everything
+check: each step can be done in ten seconds; sn pack game or app; movement stops for people who asked for less
+because: convention: what people who say this usually point at. Streaks help while intact and hurt when broken (see references/engagement.md)
+
+nike | kind: like
+nike | nike, like nike, adidas, supreme, red bull
+means: one strong picture of a person in action and very few, very large words
+try: a photograph or drawing with movement in it, filling the screen; a few words in a heavy face, as large as the picture allows; black, white and one colour
+not: their tick, their slogans; athletes from a stock library
+check: sn look: the words and the picture do not fight; the picture is yours
+because: convention: what people who say this usually point at
+
+ikea | kind: like
+ikea | ikea, like ikea, muji, uniqlo
+means: plain, cheerful, useful, with the price said out loud
+try: the thing in use, in a real room, with its price large beside it; plain short words and drawings that explain how; one or two flat colours used boldly
+not: their blue and yellow; assembly-drawing people
+check: the price is on the first screen; somebody understands the drawing without words
+because: convention: what people who say this usually point at
+
+newspaper | kind: like
+newspaper | newspaper, like a newspaper, magazine, like a magazine, editorial, new york times, nyt, the guardian, the economist, monocle, vogue, kinfolk, medium.com, substack, blog style, long read, old newspaper, broadsheet, tabloid, front page, like a book, like a novel, storybook
+means: made for reading: columns, headlines of several sizes, and pictures with captions
+try: a real text face at reading size in a column of sixty to seventy characters; headlines in three clear sizes that say the news; pictures that are evidence, each with a caption
+not: a serif headline over the same three cards; justified text with rivers; drop caps everywhere
+check: sn typecheck; sn page for the measure; sn look: levels
+because: line length and reading: see references/typography.md. The rest is convention
+
+netflix | kind: like
+netflix | netflix, like netflix, disney plus, disney+, hbo, youtube, prime video, cinematic, like a film, like a movie, movie poster
+means: dark, wide and filmic: one large moving or still picture, then rows to choose from
+try: one picture across the whole first screen, with the title on its quiet part; rows of covers below, each row one reason to choose; nothing else: the pictures are the page
+not: their red; a film that starts by itself with sound; text over the busy part of a picture
+check: sn look: text-on-picture; film that moves by itself can be paused
+because: convention: what people who say this usually point at
+
+warm | kind: colour
+warm | warm colours, warm colors, warm tones, warm palette, warmer colours, warmer colors, earth tones, earthy colours, earthy colors, autumn colours, autumn colors, sunset colours, terracotta, cream and brown, browns, oranges and reds, cosy colours, cozy colors, warm and cosy, warm feel colours, honey colours, golden tones, warm light
+means: reds, oranges, yellows and browns lead, with one cool note so that the warmth shows
+try: sn palettes find "warm"; a warm white or cream for the ground in place of pure white; keep text nearly black: a brown on cream is often too faint
+not: orange text on yellow; everything the same warmth
+check: contrast of every pair: sn contrast
+because: convention
+
+cool | kind: colour
+cool | cool colours, cool colors, cool tones, cool palette, cooler colours, cooler colors, blues, blue tones, blues and greens, icy, ocean colours, ocean colors, sea colours
+means: blues, greens and violets lead, with one warm note so that it does not go cold
+try: sn palettes find "cool"; a slightly blue white or a deep blue for the ground; one warm accent for what acts
+not: corporate blue with grey; cyan on white for text
+check: contrast of every pair: sn contrast
+because: convention
+
+dark | kind: colour
+dark | dark mode, dark theme, dark version, dark, darker, dark background, black background, night mode, moody, dark and moody, dark colours, dark colors, dark look, dark green, dark blue, deep colours, deep colors, deep and rich, rich colours, rich colors
+means: a dark ground with light words, as a choice or beside a light version
+try: sn palettes find "dark" --mode dark; choose the dark colours by eye and measure them, do not turn the light ones round; lighter, less saturated versions of each colour, and tone in place of shadow to lift things
+not: pure white on pure black for long text; the light theme with its colours inverted
+check: sn try: in the dark, every state; follow the reader's own setting unless they chose
+because: convention. Both appearances are asked for by people's own settings (prefers-color-scheme, standard)
+
+light | kind: colour
+light | light mode, light theme, light version, light background, white background, bright and light, light and bright
+means: a light ground with dark words
+try: sn palettes find "light" --mode light; a white or nearly white ground and text close to black; colour kept for what acts
+not: pale grey text; white with nothing on it
+check: contrast of every pair: sn contrast
+because: convention
+
+pastel | kind: colour
+pastel | pastel, pastels, pastel colours, pastel colors, soft colours, soft colors, baby pink, baby blue, candy colours, sorbet, macaron, soft pink, soft blue, pale colours, pale colors, pale pink, pale blue, light colours, light colors, powder blue, blush, blush pink
+means: very light, soft colours, with dark words on them
+try: sn palettes find "pastel"; the pastels are grounds and shapes, never words; one deep colour, not black, for text and for what acts
+not: pastel text on white; pastel on pastel
+check: every text pair reaches 4.5:1: sn contrast
+because: convention
+
+vivid | kind: colour
+vivid | colourful, colorful, vibrant, vivid, bright colours, bright colors, bright, brighter, more colour, more color, more colours, more colors, lots of colour, lots of color, rainbow, saturated, neon, -grey, -gray, -drab, -colourless, -colorless, -washed out, -dull colours, splash of colour, splash of color, pop of colour, pop of color, bit of colour, bit of color, some colour, some color, colour in it, more life, bright and bold, bold colours, bold colors, strong colours, strong colors, happy colours, happy colors
+means: strong colour over a large part of it
+try: sn palettes find "vivid"; one strong colour over a third of the area or more, and a second for contrast; black or white words on it, measured
+not: five strong colours at equal strength; strong colour only on a small button
+check: sn look: loud-colours; contrast of every pair
+because: saturation takes attention (Hagtvedt and Brasel 2017, abstract)
+
+muted | kind: colour
+muted | muted, muted colours, muted colors, subtle colours, subtle colors, soft tones, toned down, tone it down, less colour, less color, neutral, neutrals, neutral colours, neutral colors, beige, greige, understated colours, -garish, -gaudy, -too colourful, -too colorful, -too bright, -loud colours, -loud colors, -clashing, soft colours and muted, earthy muted, calm colours, calm colors, gentle colours, gentle colors, quiet colours, quiet colors, nothing too bright, not too bright, less bright
+means: quiet colour: low in strength, close in lightness, nothing that shouts
+try: sn palettes find "muted"; keep one colour at full strength, small, for what acts; let lightness, not hue, separate things
+not: grey text on grey; no colour at all
+check: contrast of every text pair; sn look: flat-values stays quiet
+because: convention
+
+monochrome | kind: colour
+monochrome | monochrome, black and white, black & white, b&w, greyscale, grayscale, one colour, one color, single colour, single color, two colours, two colors, two-tone, duotone
+means: one colour in several depths, or black, white and at most one more
+try: sn palettes find "mono"; lightness does all the work: at least four clear steps of it; one accent, the same family pushed to full strength, or one opposite colour, small
+not: grey on grey; the accent used everywhere
+check: sn look: without colour it reads the same; contrast of every pair
+because: convention
+
+menu-button | kind: part
+menu-button | three lines, the three lines, three lines thing, three line thing, three little lines, three bars, hamburger, hamburger menu, burger menu, menu button, menu icon, the menu thing, three dots, the three dots, kebab menu, dots menu
+means: the button that opens the menu. Its trade name is the hamburger; three dots are called a kebab or overflow menu
+try: write "Menu" beside or in place of the three lines; make it 44 px at least, in a corner the thumb reaches; on a wide screen, show the menu's own items in place of the button
+not: a larger icon without a word; a second menu elsewhere; moving it where no other site has it
+check: sn snippet nav; sn try: the keyboard opens and closes it; somebody who has not seen the page finds the menu at once
+because: an icon with its label is found more reliably than an icon alone (Nielsen Norman Group on hamburger menus and icon usability: not confirmed here). Target size: WCAG 2.2, 2.5.8 (standard)
+
+popup | kind: part
+popup | pop-up, popup, pop up, pop-ups, popups, pop ups, the box that comes up, box that pops up, thing that pops up, modal, dialog, dialogue box, lightbox, overlay, the window that appears, cookie box, cookie banner, cookie popup, newsletter popup, sign up box
+means: a box that opens over the page and takes the screen: a dialog (modal). One for consent is a cookie banner
+try: ask whether it is needed at all, or could sit in the page; if it stays: smaller, with a plain way out that is seen at once, and never before they have read anything; give the keyboard to it while it is open and back afterwards
+not: one that opens on arrival; a close button that is hard to hit; two at once
+check: sn snippet dialog, or cookies for consent; sn try: Escape closes it and focus comes back; it fits a small phone
+because: WCAG 2.2: 2.1.2 no keyboard trap, 2.4.3 focus order, 2.4.11 focus not hidden (standard). That arrival pop-ups annoy is convention
+
+slider | kind: part
+slider | slider, sliders, slideshow, slide show, carousel, the pictures that move, pictures that change, moving pictures, rotating banner, rotating pictures, image rotator, the thing that slides, sliding pictures, swipe through pictures, gallery that moves
+means: several pictures or messages in one place, shown one after another: a carousel
+try: ask which one matters, and show that one, still; if several stay: no moving by itself, arrows and dots large enough to hit, and swiping on a phone; say how many there are and which this is
+not: turning by itself every few seconds; the only copy of anything important on the second slide; tiny dots as the only control
+check: sn try: it can be stopped and worked by keyboard; sn film: nothing moves that was not touched; sn snippet tabs for the same content side by side
+because: WCAG 2.2, 2.2.2: what moves by itself for more than five seconds can be paused (standard). That later slides are rarely seen is reported by Nielsen Norman Group (not confirmed here)
+
+top-part | kind: part
+top-part | the top bit, top bit, the bit at the top, bit at the top, thing at the top, the top part, top part, top of the page, the top bar, top bar, the header, header, the banner at the top, banner at the top, hero, hero section, hero image, the big picture at the top, big picture at the top, above the fold, first screen, the first thing you see, first thing you see, first thing people see
+means: the top of the page: the header (name and menu), and under it the hero, the first screen before any scrolling
+try: say in one line what this is and for whom, and give the one next step; one picture that is evidence, or none; keep the bar itself thin, so that the page begins on the first screen
+not: a slideshow; a greeting ("Welcome to"); a film that starts by itself; a bar that takes a quarter of a phone
+check: sn snippet header; sn look: one first stop; sn page fold: what a small screen shows before scrolling
+because: appeal is judged within 50 ms (Lindgaard and others 2006, graded A in references/aesthetics.md), so the first screen carries the judgement. The rest is convention
+
+bottom-part | kind: part
+bottom-part | the bottom bit, bottom bit, the bit at the bottom, bit at the bottom, thing at the bottom, bottom of the page, the footer, footer, the small print, small print, bar at the bottom, bottom bar, the buttons at the bottom
+means: the foot of the page (footer), or on a phone the bar of buttons along the bottom (tab bar)
+try: in a footer: address, hours, contact and the legal links, in plain columns; in a bottom bar: three to five places, each an icon with its word, the current one marked; nothing in either that exists nowhere else
+not: the whole menu again; grey text too pale to read; a bottom bar that hides what is behind it
+check: sn snippet bottom-bar; contrast of the small text: sn contrast; sn try: nothing is covered by the bar
+because: convention. Contrast for small text: WCAG 2.2, 1.4.3 (standard)
+
+dropdown | kind: part
+dropdown | drop-down, dropdown, drop down, drop-downs, dropdowns, drop down list, drop down menu, the list that drops down, pull-down, pull down menu, select box, picker, the little arrow list, combo box, combobox, autocomplete, suggestions, type ahead, typeahead
+means: a list that opens under a field or a button: a select, a menu, or with typing a combobox
+try: with five choices or fewer, show them all as buttons; with many, let people type and narrow the list; make it work with arrows, Enter and Escape, and say how many there are
+not: a home-made list that the keyboard cannot use; a list of two hundred countries to scroll; a menu that opens on hover only
+check: sn snippet menu, or search for typing; sn try: the arrows, Enter, Escape
+because: time to choose grows with the number of choices (Hick 1952, graded in references/effort.md). The keys are the ARIA Authoring Practices for menus and comboboxes (standard)
+
+boxes | kind: part
+boxes | the boxes, boxes, the squares, squares, the tiles, tiles, cards, the cards, card layout, the panels, panels, the blocks, blocks, grid of boxes, three boxes, the little boxes, bento, bento grid, bento box
+means: content in framed rectangles: cards, laid out in a grid. Of unequal sizes it is lately called a bento
+try: ask what each box is for: if they are equal items, a plain list or table reads faster; if they stay, fewer of them, of clearly different weight, the important one larger; take away borders and shadows that only decorate
+not: three equal cards with an icon, a title and two lines; a card inside a card; everything in a box
+check: sn look: grouping and levels; sn gate: the floor names the three-card row
+because: convention. Grouping by nearness works without frames (Gestalt proximity: see references/composition.md)
+
+loading | kind: part
+loading | loading, the loading thing, loading circle, spinning circle, spinning wheel, spinner, the wheel, the circle that spins, loading bar, progress bar, takes time to load, while it loads, skeleton, placeholder, shimmer, please wait
+means: what is shown while something is fetched or done: a spinner, a progress bar, or a skeleton that holds the place
+try: answer the press at once, on the thing pressed; under a second show nothing more; longer than that, show the shape of what is coming, and for a long job how far it is and a way to stop
+not: a spinner over the whole screen; a skeleton that stays for ever when it failed; a bar that does not tell the truth
+check: sn try: a slow server and one that never answers; sn snippet list-states and send
+because: about 0.1 s feels immediate, about 1 s keeps the thought, about 10 s loses attention (Miller 1968; Nielsen 1993: not confirmed here, see references/interface.md)
+
+form | kind: part
+form | the form, form, forms, contact form, the boxes you type in, boxes to fill in, fields, text boxes, the fill-in bit, fill in, filling in, sign up form, booking form, enquiry form, order form, questionnaire, the questions
+means: fields to fill in and send: a form
+try: ask for less: every field that can go, goes; a label above each field, always visible, and the mistake said beside the field in words; keep what was typed when something fails, and say plainly that it was sent
+not: labels inside the fields that vanish; red borders without words; a form that empties on error; a captcha before anything else
+check: sn snippet send, or steps for a long one; sn try: fills it and sends it, to a server that fails
+because: WCAG 2.2: 3.3.1 error identification, 3.3.2 labels, 3.3.7 no asking twice (standard). That fewer fields raise completion is convention
+
+writing | kind: part
+writing | the writing, the wording, wording, the words, the text, the copy, the blurb, the letters, lettering, the font, font, fonts, typeface, the type, text size, writing is too small, text is too small, too small to read, hard to read, can t read it, cant read it, cannot read it, unreadable, squint, small print is tiny, bigger writing, bigger text, larger text, bigger font, bigger letters
+means: the words themselves (copy) and the letters they are set in (type): two different jobs
+try: for reading: 16 to 18 px at least for running text, lines of 60 to 70 characters, and strong contrast; for the words: shorter, in the reader's own terms, the important thing first; one typeface in two weights before a second face
+not: a new font as the first answer; grey text; capitals for whole sentences
+check: sn typecheck; sn page for the line length; sn try: text at twice the size; contrast 4.5:1
+because: WCAG 2.2: 1.4.3 contrast, 1.4.4 resize, 1.4.12 text spacing (standard). Line length: see references/typography.md
+
+pictures | kind: part
+pictures | the pictures, pictures, the photos, photos, photographs, the images, images, imagery, pics, snaps, stock photos, stock pictures, stock images, clip art, clipart, the little pictures, little pictures, the symbols, symbols, icons, the icons, illustrations, drawings, graphics, the graphics
+means: photographs, drawings, and the small signs beside words (icons): three different things
+try: ask what each picture proves: a picture of the real thing, place or person, or none; one kind of picture throughout, in one treatment; icons only with their word, all from one family
+not: photographs from a library of people who are not you; a different drawing style on each screen; an icon for decoration
+check: sn rights for where each picture comes from; sn look: text-on-picture; sn icons for one family
+because: convention. People look at pictures of real people and things and pass over filler (Nielsen Norman Group eyetracking: not confirmed here)
+
+buttons | kind: part
+buttons | the buttons, buttons, button, the button, the links, links, the clicky bits, clickable, things you click, things you press, things you tap, tap targets, call to action, call-to-action, cta, ctas, the buy button, the book now button, book now button, the main button
+means: what people press: buttons do something, links go somewhere. The one that matters most is the call to action
+try: one main button to a screen, the only one in the strong colour, saying what happens ("Book a table"); 44 px high at least, with space round it; every state drawn: resting, under the pointer, focused, pressed, busy, off
+not: several equal buttons side by side; "Click here" or "Submit"; a link dressed as a button that does something
+check: sn look: one first stop; sn try: every control does what its words say; sn micro for the states
+because: target size: WCAG 2.2, 2.5.8, and Fitts 1954 (graded in references/effort.md). One loud thing: convention
+
+spacing | kind: part
+spacing | spacing, the spacing, space between, the gaps, gaps, gap, padding, margin, margins, squashed, squashed together, squished, cramped, crammed, too close together, too tight, tight, no room, too spread out, too much space, too far apart, floating, lost in space, lines too close, breathing space
+means: the empty room between and round things: margins outside, padding inside, the gap between neighbours
+try: put less space between things that belong together than between groups, at every level; take every distance from one short scale of steps; then give the whole more room at the edges
+not: the same gap everywhere; more space as the only move; squeezing to fit one more thing in
+check: sn look: grouping, near-miss; sn spacing; count the different distances in use
+because: nearness groups (Gestalt proximity: see references/composition.md). A scale of steps is convention
+
+layout | kind: part
+layout | the layout, layout, the arrangement, arranged, how it is laid out, laid out, the structure, the order of things, where things go, all in the wrong place, in the wrong place, wrong order, lined up, line up, lines up, not lined up, wonky, crooked, off centre, off center, lopsided, uneven, all over the shop
+means: where things stand and how they line up: the layout, on a grid
+try: order by what the reader needs first, not by what the owner has; align everything to few shared edges; make the difference between important and less important plainly visible in size
+not: centring everything; a new alignment for each block; moving things without asking what they are for
+check: sn look: near-miss and levels; sn layout; count the edges that things align to
+because: convention. Order of importance: see references/composition.md
+
+phone-view | kind: part
+phone-view | on my phone, on a phone, on phones, on the phone, on mobile, on mobiles, mobile version, mobile view, mobile friendly, mobile-friendly, phone friendly, works on phones, small screen, small screens, responsive, on a tablet, on ipad, on my ipad, on tablets, different screen sizes, all screen sizes, any screen, zoom in to read, have to zoom, pinch and zoom, goes off the screen, off the side, cut off, scrolls sideways
+means: how it behaves on a small screen held in a hand: a responsive layout
+try: begin with the phone: one column, the main thing first, targets for a thumb; let it grow into the wide screen, not shrink from it; nothing wider than the screen, ever
+not: the desktop page made smaller; a separate thin version with things missing; hiding content on phones
+check: sn try: 320 px wide, and words a third longer; sn page fold; sn look at 390 and 1280
+because: WCAG 2.2, 1.4.10: content reflows at 320 px without scrolling both ways (standard). Phone first is convention
+
+brutalist | kind: style
+brutalist | brutalist, brutalism, neo-brutalist, neobrutalism, neo brutalism, raw, raw look, anti-design, anti design, ugly on purpose
+means: raw and unsoftened: thick black outlines, hard shadows, system type, flat loud colour, no polish on purpose
+try: one typeface, heavy, very large; hard edges, hard offsets, no blur and no gradient; let the structure show: the grid, the borders, the default link
+not: unreadable on purpose; ignoring contrast, targets and focus; the outlines and yellow of every other such page
+check: sn look still passes contrast and targets; sn distinct: low, though the style is common now
+because: convention: a style named after raw concrete in building. No study read
+
+glass | kind: style
+glass | glassmorphism, glass effect, frosted glass, frosted, glassy, glass look, blurry background, blurred panels, translucent, see-through panels, liquid glass, aero
+means: panels like frosted glass: a blurred, translucent layer over colour, with a thin light edge
+try: use it for one layer that really floats: a bar, a sheet; put a solid tint behind any words, strong enough for contrast over every background; give a plain version to people who asked for less transparency
+not: glass on glass; text straight on the blur; the purple-blue blobs behind it
+check: contrast over the lightest and darkest thing that can pass behind; sn try: prefers-reduced-transparency; sn film: blur is costly on phones
+because: convention. Contrast over a changing background: WCAG 2.2, 1.4.3 (standard)
+
+neumorphic | kind: style
+neumorphic | neumorphism, neumorphic, soft ui, soft shadows look, embossed, pillowy, puffy, clay, claymorphism, 3d buttons, skeuomorphic, skeuomorphism, realistic buttons, like real objects
+means: things that look pressed out of, or into, the surface, by soft double shadows: or, older, made to look like real objects
+try: keep it for a few controls that are worth touching; add a plain sign of state as well: a mark, a colour, a word; test the edges for contrast, since the look lives on faint ones
+not: every surface puffed; controls told apart by shadow alone; pale grey text on pale grey
+check: contrast of every edge that carries meaning, 3:1 at least; sn try: every state can be told apart; sn look: flat-values
+because: WCAG 2.2, 1.4.11: parts of controls need 3:1 against their surroundings (standard). The style is convention
+
+swiss | kind: style
+swiss | swiss, swiss style, international style, grid-based, helvetica, bauhaus, modernist, modernism, dieter rams, braun, functional, form follows function
+means: strict and objective: a visible grid, one plain sans serif, flush left, much white, and photographs in place of drawing
+try: one grid for everything and nothing off it; one typeface, few sizes, in clear steps; asymmetry: weight on one side, space on the other
+not: Helvetica and a red square as the whole idea; cold for a subject that is warm; centred text
+check: sn look: near-miss, levels; sn typecheck; count the type sizes: four or fewer
+because: convention: named after Swiss typography of the 1950s. No study read
+
+playful-shapes | kind: style
+playful-shapes | memphis, memphis style, squiggles, squiggly, blobs, blobby, confetti shapes, doodles, doodly, hand-drawn, hand drawn, scribbles, sticker style, stickers, cut-out, cutout, collage, scrapbook, zine style
+means: drawn or cut by hand, on purpose loose: squiggles, blobs, stickers, collage
+try: one hand throughout: the same pen, the same wobble; shapes that mean something here, not filler in the corners; a strict layout under it, so that loose reads as chosen
+not: stock squiggles and blobs behind the headline; five drawing styles; text that wobbles too
+check: somebody says who drew it; sn look: the words still win; sn rights for drawings taken from elsewhere
+because: convention. No study read
+
+gradient | kind: style
+gradient | gradient, gradients, colour fade, color fade, fading colours, ombre, mesh gradient, aurora, glow, glowing, neon glow, shiny, shine, sheen, metallic, chrome, holographic, iridescent
+means: colour that changes across a surface, or light that seems to come from it
+try: between two near neighbours in hue, in a colour space that keeps the middle clean; on one large thing, with flat colour round it; words on its calm part only, measured at their own place
+not: purple into blue behind a headline; a glow round every card; gradient text for whole paragraphs
+check: sn look measures words on a gradient where they stand; sn gate: the floor names the usual purple one
+because: convention. A gradient through oklch keeps its middle from going grey (CSS Color 4, standard)
+
+dark-luxe | kind: style
+dark-luxe | black and gold, gold and black, gold foil, gold lettering, marble, velvet, gatsby, champagne, rose gold
+means: the costume of luxury: black, gold, marble, thin capitals
+try: ask what is truly costly about the thing, and show that instead: the material, the time, the hand; if gold stays: one place, small, and as a real metal in print, not a yellow gradient on a screen; much space and perfect finish do more than any colour
+not: gold gradient text; marble behind everything; thin grey capitals nobody can read
+check: sn look: one first stop; contrast of gold on dark; sn typecheck
+because: convention. "Premium" in this table says the same from the other side
+
+flat | kind: style
+flat | flat design, flat, flat look, flat colours, flat colors, flat illustration, material look, simple shapes, solid colours, solid colors, no shadows, 2d
+means: plain areas of colour without shadow, shine or depth
+try: let colour and size carry what shadow would have: which thing is on top, which can be pressed; give every control a shape that says it is one; keep one or two true shadows where something really floats
+not: buttons that look like labels; everything one level; corporate flat people with long limbs
+check: sn try: every control can be told from text; sn look: levels and flat-values
+because: flat controls with weak signs of clickability are found more slowly (Nielsen Norman Group on flat design: not confirmed here)
+

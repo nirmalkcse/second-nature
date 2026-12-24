@@ -5,7 +5,7 @@
   "group": "identity",
   "lane": "out",
   "for": "Moving everything an organisation shows to a new look, in an order that can be reversed, until no old mark is left.",
-  "words": ["rebrand", "rebranding", "re-brand", "brand refresh", "new identity", "visual identity", "brand identity", "corporate identity", "identity rollout", "brand rollout", "brand roll-out", "name change", "new name", "brand migration", "brand guidelines", "brand guide", "brand book", "style guide", "brand audit", "brand kit", "brand system", "merger", "logo rollout", "brand architecture"],
+  "words": ["rebrand", "rebranding", "re-brand", "brand refresh", "new identity", "visual identity", "brand identity", "corporate identity", "identity rollout", "brand rollout", "brand roll-out", "name change", "new name", "brand migration", "brand guidelines", "brand guide", "brand book", "style guide", "brand audit", "brand kit", "brand system", "merger", "logo rollout", "brand architecture", "logo and everything", "logo and all", "whole new identity", "completely new look", "complete new look", "whole new look", "new look for our", "new look for my", "new look for the"],
   "decide": [
     { "ask": "What changed in the organisation?", "pick": "Name the fact: a merger, a new offer, a legal order. If there is none, refresh the drawing and keep the name.", "why": "A new look without a reason is read as hiding something." },
     { "ask": "What do people know you by?", "pick": "Before drawing, show 100 buyers the colour, shape and mark without the name. What passes stays.", "why": "Of tested assets 15% were truly owned; of colours, 4% (Ipsos and JKR 2023, B)." },
