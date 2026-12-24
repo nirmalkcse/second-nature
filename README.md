@@ -22,18 +22,18 @@ npx github:nirmalkcse/second-nature look your-page.html
 Keep it the same size. Keep it in the same place. Now change every decision around it.
 
 <p align="center"><a
-href="demo/round/README.md#poster"><img src="docs/gallery/round/eclipse-square.webp" width="25%" alt="Poster: Six minutes of night. The black Moon in front of the Sun over Luxor"></a><a
-href="demo/round/README.md#packaging"><img src="docs/gallery/round/soap-square.webp" width="25%" alt="Packaging: a round soap in red and white pleated paper"></a><a
-href="demo/round/README.md#app"><img src="docs/gallery/round/app-square.webp" width="25%" alt="App: a recorder writing down a grandmother's recipe for pepper rasam"></a><a
-href="demo/round/README.md#record"><img src="docs/gallery/round/record-square.webp" width="25%" alt="Record: a red and peach label on black vinyl"></a><a
-href="demo/round/README.md#map"><img src="docs/gallery/round/map-square.webp" width="25%" alt="Map: Five Ways, where five coloured lines meet"></a><a
-href="demo/round/README.md#game"><img src="docs/gallery/round/game-square.webp" width="25%" alt="Game: Moonlet, a small pixel moon with a ship going round it"></a><a
-href="demo/round/README.md#stamp"><img src="docs/gallery/round/stamp-square.webp" width="25%" alt="Print: an engraved stamp of a balloon with two people in its basket"></a><a
-href="demo/round/README.md#book"><img src="docs/gallery/round/well-square.webp" width="25%" alt="Book: The Well. Somebody leans over the edge, seen from the bottom"></a><a
-href="demo/round/README.md#product"><img src="docs/gallery/round/camera-square.webp" width="25%" alt="Product: a silver and black camera, its lens in the middle"></a><a
-href="demo/round/README.md#banner"><img src="docs/gallery/round/banner-square.webp" width="25%" alt="Banner: a dosa on a banana leaf, with its name in Tamil"></a><a
-href="demo/round/README.md#chart"><img src="docs/gallery/round/daylight-square.webp" width="25%" alt="Chart: a year of daylight in Reykjavík as 365 rays"></a><a
-href="demo/round/README.md#textile"><img src="docs/gallery/round/cloth-square.webp" width="25%" alt="Textile: indigo cloth, tied and dipped"></a></p>
+href="demo/round/README.md#poster"><img src="docs/gallery/round/eclipse-square.webp" width="25%" align="top" alt="Poster: Six minutes of night. The black Moon in front of the Sun over Luxor"></a><a
+href="demo/round/README.md#packaging"><img src="docs/gallery/round/soap-square.webp" width="25%" align="top" alt="Packaging: a round soap in red and white pleated paper"></a><a
+href="demo/round/README.md#app"><img src="docs/gallery/round/app-square.webp" width="25%" align="top" alt="App: a recorder writing down a grandmother's recipe for pepper rasam"></a><a
+href="demo/round/README.md#record"><img src="docs/gallery/round/record-square.webp" width="25%" align="top" alt="Record: a red and peach label on black vinyl"></a><a
+href="demo/round/README.md#map"><img src="docs/gallery/round/map-square.webp" width="25%" align="top" alt="Map: Five Ways, where five coloured lines meet"></a><a
+href="demo/round/README.md#game"><img src="docs/gallery/round/game-square.webp" width="25%" align="top" alt="Game: Moonlet, a small pixel moon with a ship going round it"></a><a
+href="demo/round/README.md#stamp"><img src="docs/gallery/round/stamp-square.webp" width="25%" align="top" alt="Print: an engraved stamp of a balloon with two people in its basket"></a><a
+href="demo/round/README.md#book"><img src="docs/gallery/round/well-square.webp" width="25%" align="top" alt="Book: The Well. Somebody leans over the edge, seen from the bottom"></a><a
+href="demo/round/README.md#product"><img src="docs/gallery/round/camera-square.webp" width="25%" align="top" alt="Product: a silver and black camera, its lens in the middle"></a><a
+href="demo/round/README.md#banner"><img src="docs/gallery/round/banner-square.webp" width="25%" align="top" alt="Banner: a dosa on a banana leaf, with its name in Tamil"></a><a
+href="demo/round/README.md#chart"><img src="docs/gallery/round/daylight-square.webp" width="25%" align="top" alt="Chart: a year of daylight in Reykjavík as 365 rays"></a><a
+href="demo/round/README.md#textile"><img src="docs/gallery/round/cloth-square.webp" width="25%" align="top" alt="Textile: indigo cloth, tied and dipped"></a></p>
 
 Twelve trades, twelve worlds, and every one is drawn by code in this repository. No stock photographs. No image generator. Press any of them to see what was decided and why.
 
@@ -195,14 +195,6 @@ An agent reads 7 KB first, then one card of about 600 tokens, and more only when
 </details>
 
 It needs Node 20 or newer. To look at a design it also needs Chrome or Edge.
-
-<br>
-
-## What we can prove, and what we cannot
-
-In a blind trial of four briefs, work made with it was chosen **10 times to 6** over the same model without it. That is a hint, not a proof: the judges were AI models, and it used about a fifth more tokens. The logo package has not made better logos. No native reader, printer or real phone has tried it yet.
-
-We publish the losses beside the wins: [the trials](benchmark/RESULTS.md), and [everything that was tested and everything that was not](docs/VERIFIED.md).
 
 <br>
 

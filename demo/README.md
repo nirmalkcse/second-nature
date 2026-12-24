@@ -5,12 +5,12 @@
 Each page here is one file that works by itself. GitHub shows a page as code, so clone the repository, or download the one file, and open it in a browser.
 
 <p align="center"><a
-href="letter.html"><img src="../docs/gallery/letter.webp" width="33.33%" alt="A man writes a letter by lamplight in a kitchen in 1953"></a><a
-href="heron.html"><img src="../docs/gallery/heron.webp" width="33.33%" alt="A drawn heron standing in still water among reeds"></a><a
-href="sill.html"><img src="../docs/gallery/sill.webp" width="33.33%" alt="A glass of water, a pear, an egg and a bowl in evening sun"></a><a
-href="moka.html"><img src="../docs/gallery/moka.webp" width="33.33%" alt="A coffee pot taken apart into its nine pieces"></a><a
-href="line.html"><img src="../docs/gallery/line.webp" width="33.33%" alt="Washing blowing on a line above a field"></a><a
-href="street.html"><img src="../docs/gallery/street.webp" width="33.33%" alt="Twelve shop signs, each one shape on one colour"></a></p>
+href="letter.html"><img src="../docs/gallery/letter.webp" width="33.33%" align="top" alt="A man writes a letter by lamplight in a kitchen in 1953"></a><a
+href="heron.html"><img src="../docs/gallery/heron.webp" width="33.33%" align="top" alt="A drawn heron standing in still water among reeds"></a><a
+href="sill.html"><img src="../docs/gallery/sill.webp" width="33.33%" align="top" alt="A glass of water, a pear, an egg and a bowl in evening sun"></a><a
+href="moka.html"><img src="../docs/gallery/moka.webp" width="33.33%" align="top" alt="A coffee pot taken apart into its nine pieces"></a><a
+href="line.html"><img src="../docs/gallery/line.webp" width="33.33%" align="top" alt="Washing blowing on a line above a field"></a><a
+href="street.html"><img src="../docs/gallery/street.webp" width="33.33%" align="top" alt="Twelve shop signs, each one shape on one colour"></a></p>
 
 | Page | What to do |
 | --- | --- |
