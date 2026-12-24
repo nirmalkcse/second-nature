@@ -172,7 +172,7 @@ Then ask for something. *"This landing page looks like every other one."* *"Make
 <summary><b>MCP server, JavaScript, and every other way in</b></summary>
 <br>
 
-**Any MCP host** gets 41 tools, with no dependencies:
+**Any MCP host** gets 43 tools, with no dependencies:
 
 ```bash
 node mcp/server.mjs
