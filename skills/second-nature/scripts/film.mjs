@@ -162,7 +162,7 @@ export async function film(target, { press = null, phone = false, out = null, se
       const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', newWindow: true }), { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
       const s = (m, p) => cdp.send(m, p, sessionId), run = async (expression) => { const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
       await s('Page.enable'); await s('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: phone }); if (phone) await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-      if (reduced) await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] }); // said either way: this machine may have movement switched off
       await s('Page.addScriptToEvaluateOnNewDocument', { source: `(${recorder})(${deep})` });
       if (onFrame) { cdp.on(sessionId, 'Page.screencastFrame', (p) => { onFrame(p); s('Page.screencastFrameAck', { sessionId: p.sessionId }).catch(() => {}); }); await s('Page.startScreencast', { format: 'jpeg', quality: 72, maxWidth: W, maxHeight: H, everyNthFrame: 1 }); }
       const loaded = new Promise((r) => cdp.on(sessionId, 'Page.loadEventFired', r));

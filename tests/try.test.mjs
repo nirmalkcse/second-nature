@@ -1,6 +1,6 @@
 // Run: node tests/try.test.mjs   Using a page: one planted fault for each rule, a sound page that stays quiet, the page that asks its owner, and the one thing to do now
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -59,6 +59,11 @@ try {
     const wild = (stop) => page('<h1>Fair</h1><p id="w" style="transform:none">Round and round</p><button>Nothing at all</button><button id="b">Say it</button><p id="p"></p>', '', `b.onclick=()=>{p.textContent+='It is said. '};let i=0;(function go(){if(${stop})return;w.style.transform='translateX('+(i=(i+1)%40)+'px)';requestAnimationFrame(go)})()`);
     const [kind, rude] = await Promise.all([attempt(put('kind.html', wild("matchMedia('(prefers-reduced-motion: reduce)').matches")), { quick: true }), attempt(put('rude.html', wild('false')), { quick: true })]);
     assert.equal(kind.moves, 'unless asked not to'); assert.match(kind.findings.find((f) => f.rule === 'dead')?.say || '', /"Nothing at all"/, report(kind)); assert.equal(rude.moves, 'always'); assert.deepEqual(rude.unsure, ['"Nothing at all"']); assert.match(report(rude), /never stands still.*press them yourself/); assert.ok(kind.seconds < 25, String(kind.seconds));
+  });
+  await test('a page is tried as anybody gets it, not with the settings of this machine', async () => {
+    const says = put('media.html', page('<p id="p"></p>', '', "p.textContent=['prefers-reduced-motion: reduce','prefers-color-scheme: dark'].map((q)=>matchMedia('('+q+')').matches).join()")), had = process.env.SN_BROWSER, ask = () => browse(says, async (b) => { const p = await b.tab({}); await p.load(); const usual = await p.run('p.textContent'); await p.settings({ 'prefers-color-scheme': 'dark' }); await p.load(); return [usual, await p.run('p.textContent')]; }, { inject: 'window.__sn={settle:()=>1}' });
+    if (process.platform !== 'win32') { const odd = put('odd.sh', `#!/bin/sh\nexec "${findBrowser().path}" --force-prefers-reduced-motion --blink-settings=preferredColorScheme=0 "$@"\n`); chmodSync(odd, 0o755); process.env.SN_BROWSER = odd; } // a machine that is dark and has movement switched off; the Windows servers that run these tests have it off by themselves
+    try { assert.deepEqual(await ask(), ['false,false', 'false,true']); } finally { if (had === undefined) delete process.env.SN_BROWSER; else process.env.SN_BROWSER = had; }
   });
   await test('every kind of fault that stops a page is at the top of the loop', () => { for (const [id, r] of Object.entries(RULES)) if (r.level === 'must') assert.notEqual(rank({ kind: 'page', floor: [], looks: [], same: 0, found: [], tried: { findings: [{ rule: id, level: 'must', where: '', say: id, fix: '' }] } })[0].group, 'holds', id); });
   await test('what closes, prints, lies in a closed drawer or waits to grow is no fault', async () => {

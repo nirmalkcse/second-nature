@@ -24,6 +24,9 @@ import { findBrowser, serve } from './browser.mjs';
 
 const fail = (message, code) => Object.assign(new Error(message), { code }), sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }),
   limit = (ms) => new Promise((r) => { setTimeout(r, ms).unref(); }); // the most that is waited: it does not keep the program running once the rest is done
+/** What a page is told when nobody has asked for anything else. Said every time: left unsaid, the browser passes on this machine's own settings, and a
+ * page is then tried in the dark, or standing still, without anybody knowing. Windows servers have animations switched off. */
+const USUAL = { 'prefers-reduced-motion': 'no-preference', 'prefers-color-scheme': 'light', 'prefers-contrast': 'no-preference' };
 export const KEYS = Object.freeze({ Tab: [9, ''], Enter: [13, '\r'], Escape: [27, ''], Space: [32, ' '], ArrowRight: [39, ''], ArrowLeft: [37, ''], ArrowDown: [40, ''], ArrowUp: [38, ''] });
 
 function connect(child) {
@@ -37,9 +40,7 @@ function connect(child) {
 export async function browse(target, use, { inject = '', timeoutMs = 180_000 } = {}) {
   const browser = findBrowser(); if (!browser) throw fail('No Chrome, Edge, Chromium or Brave found. Install one, or point SN_BROWSER at a browser.', 'ENOBROWSER');
   const { base, path, close } = await serve(target), profile = mkdtempSync(join(tmpdir(), 'sn-drive-')); let ended = false;
-  const child = spawn(browser.path, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', '--hide-scrollbars', '--disable-background-networking', '--disable-features=BackForwardCache', '--disable-gpu',
-    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', // on Windows a tab nobody looks at ticks once a second: a page that moves would seem to stand still
-    `--user-data-dir=${profile}`, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
+  const child = spawn(browser.path, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', '--hide-scrollbars', '--disable-background-networking', '--disable-features=BackForwardCache', '--disable-gpu', `--user-data-dir=${profile}`, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
   const late = setTimeout(() => { ended = true; child.kill(); }, timeoutMs);
   try {
     const cdp = connect(child);
@@ -48,8 +49,8 @@ export async function browse(target, use, { inject = '', timeoutMs = 180_000 } =
       const s = (m, p) => cdp.send(m, p, sessionId), on = (e, f) => cdp.on(sessionId, e, f), log = { errors: [], requests: [], stopped: [], missing: [], downloads: 0, dialogs: [], moved: [], writes: [], hosts: new Set() }; let offline = false, plays = null, mute = false, pace = Infinity, loadedOnce = null, going = false;
       const run = async (expression) => { const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
       const size = (w, h = height, touch = phone) => s('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: touch });
-      const settings = (features) => s('Emulation.setEmulatedMedia', { features: Object.entries(features).map(([name, value]) => ({ name, value })) });
-      await s('Page.enable'); await s('Runtime.enable'); await s('Network.enable'); await s('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {}); // the page is in front, whatever the machine thinks await size(width); await settings(media); if (phone) await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+      const settings = (features) => s('Emulation.setEmulatedMedia', { features: Object.entries({ ...USUAL, ...features }).map(([name, value]) => ({ name, value })) });
+      await s('Page.enable'); await s('Runtime.enable'); await s('Network.enable'); await s('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {}); await size(width); await settings(media); if (phone) await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
       if (inject) await s('Page.addScriptToEvaluateOnNewDocument', { source: inject });
       on('Runtime.exceptionThrown', (p) => log.errors.push((p.exceptionDetails.exception?.description || p.exceptionDetails.text || '').split('\n')[0].slice(0, 200)));
       on('Page.javascriptDialogOpening', (p) => { log.dialogs.push(p.message); s('Page.handleJavaScriptDialog', { accept: p.type !== 'beforeunload' ? true : true }).catch(() => {}); });
