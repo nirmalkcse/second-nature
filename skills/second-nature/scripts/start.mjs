@@ -21,7 +21,7 @@
  *
  * What it knows of a trade is judgement (assets/trades.json); a project may put its own in .second-nature/trades.json.
  *
- * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, survey, start, text. Importing runs nothing.
+ * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, meant, survey, start, text. Importing runs nothing.
  */
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -138,6 +138,15 @@ export function trade(task, { dir = '.' } = {}) {
   return best?.t || null;
 }
 
+let dict = null;
+/** What people usually mean by the vague words in a request ("make it pop", "more premium"): at most two, the longest saying first. */
+export function meant(task, { dir = '.' } = {}) {
+  const line = plain(task), get = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')).words || []; } catch { return []; } }; dict ||= get(fileURLToPath(new URL('../assets/words.json', import.meta.url)));
+  const hits = []; for (const w of [...get(join(resolve(dir), '.second-nature', 'words.json')), ...dict]) { if (hits.some((h) => h.w.id === w.id)) continue; let best = null; for (const x of w.words || []) { const at = line.indexOf(` ${plain(x).trim()} `); if (at >= 0 && (!best || x.length > best.x.length)) best = { x, at }; } if (best) hits.push({ w: { ...w, called: best.x }, ...best }); }
+  // a longer saying owns its words: "clean and fresh" is not also "clean"
+  return hits.filter((h) => !hits.some((o) => o !== h && o.x.length > h.x.length && o.at <= h.at && o.at + o.x.length >= h.at + h.x.length)).sort((a, b) => a.at - b.at).slice(0, 2).map((h) => h.w);
+}
+
 const SKIP = /^(node_modules|\.git|dist|build|out|coverage|vendor|\..*)$/, PAGE = /\.(html?|jsx|tsx|vue|svelte|astro)$/i;
 /** The pages that are there already: { pages: [{ file, title, card }], stack }. Reads at most 40 files, three folders deep. */
 export function survey(dir = '.') {
@@ -171,7 +180,7 @@ export function start(task, { dir = '.', as = null } = {}) {
     lane = renew && p ? 'renew' : r.lane === 'in' && live && bare && !SMALL.test(line) ? 'out' : r.lane; // where nothing is, there is nothing to fit into
   const old = lane === 'out' && kind ? questions(kind, { redesign: /\bre ?(design|brand|do|fresh)/.test(task.toLowerCase()) }).round1.slice(0, 4).map((q) => ({ id: q.id, ask: q.ask, else: q.ifUnknown })) : [];
   const ask = lane === 'out' && p ? (of && live ? [{ id: 'trade', ask: of.ask, else: of.else }] : old.filter((q) => q.id !== 'truth').slice(0, 1)) : [];
-  return { task, ...r, lane, name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
+  return { task, ...r, lane, said: meant(task, { dir }), name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
 }
 
 const show = (s) => (!s ? null : s.unit === null ? `${s.said}: say the unit` : s.said ? `${s.w} × ${s.h} ${s.unit} (${s.said})` : `${s.sure ? '' : 'probably '}${s.w} × ${s.h} ${s.unit}${s.bleed ? `, bleed ${s.bleed}` : ''} (${s.name}${s.sure || !s.others.length ? '' : `; or ${s.others.slice(0, 2).join(', ')}`})`);
@@ -179,14 +188,16 @@ const LANES = { in: 'to fit in', out: 'to stand out', renew: 'to renew' };
 /** The answer as text, under about 1000 tokens. */
 export function text(s) {
   const out = [], say = (title, rows) => { if (rows.length) out.push('', title, ...rows.map((r) => `  ${r}`)); };
+  const words = (s.said || []).flatMap((w) => ['', `"${w.called}" usually means: ${w.means}`, `  Try first: ${w.try.join('; ')}.`, `  It is not: ${w.not.join('; ')}.`, `  It worked when: ${w.check}.`]);
   if (!s.pack || (s.unsure && !s.named)) { // nobody named it: offer a choice, not a whole card that may be the wrong one
     const near = [s.lead, ...s.others].filter(Boolean).map((id) => s.packs.get(id)), rest = [...s.packs.values()].filter((p) => !near.includes(p)), names = (kind) => rest.filter((p) => p.kind === kind).map((p) => p.id).join(', '), wide = Math.max(0, ...near.map((p) => p.id.length));
-    return [`These words do not name a kind of work.${s.lane === 'in' ? ' If it is a small change, read nothing: match what is there, then run sn audit and sn look on the result.' : ''}`, ...(near.length ? ['Nearest, best guess first:', ...near.map((p) => `  ${p.id.padEnd(wide)}  ${p.for}`)] : []), `${near.length ? 'Other kinds' : 'Kinds'} of work: ${names('medium')}.`, `Parts of design: ${names('element')}.`, 'You understand the request better than a word list does: choose one and run it again with --as, for example --as poster.'].join('\n');
+    return [`These words do not name a kind of work.${s.lane === 'in' ? ' If it is a small change, read nothing: match what is there, then run sn audit and sn look on the result.' : ''}`, ...(near.length ? ['Nearest, best guess first:', ...near.map((p) => `  ${p.id.padEnd(wide)}  ${p.for}`)] : []), `${near.length ? 'Other kinds' : 'Kinds'} of work: ${names('medium')}.`, `Parts of design: ${names('element')}.`, 'You understand the request better than a word list does: choose one and run it again with --as, for example --as poster.', ...words].join('\n');
   }
   const p = s.pack, k = s.known, t = s.trade, page = s.there.pages[0]?.file || 'index.html', kind = s.live || 'poster', phone = p.id === 'app' || p.id === 'website' || p.id === 'shop', num = (l) => l.map((x, i) => `${i + 1}. ${x}`);
   out.push(`${p.name}, ${LANES[s.lane] || LANES.out}${s.size ? ` · ${show(s.size)}` : ''}${s.lane === 'renew' ? ` · ${s.there.pages.slice(0, 3).map((x) => x.file).join(', ')}${s.there.stack ? ` (${s.there.stack})` : ''}` : ''}`, p.for);
   if (s.taken) out.push(`Nobody said what it should be. Taken as ${s.taken}.`);
   if (s.unsure) out.push(`Not sure: it could also be ${s.unsure} (run again with --as ${s.unsure}).`);
+  out.push(...words);
   if (s.parts.length > 1) out.push(`${s.parts.length} pieces. Make them in this order, one at a time, and run sn lock write on the first so the rest follow it: ${s.parts.join(', ')}. This is the card for ${s.lead}.`);
   say('Already decided here', [...(k.lock ? [k.lock.plain ? 'DESIGN.md: read it first; it outranks everything below.' : `DESIGN.md: ${[k.lock.concept && `"${k.lock.concept}"`, `${k.lock.colours.slice(0, 5).join(' ')}`, k.lock.faces.join(', ')].filter(Boolean).join(' · ')}`] : []), ...(k.brand ? [`${k.brand}: colours, type and mark come from it.`] : []), ...k.lessons]);
   if (s.lane === 'in') {
