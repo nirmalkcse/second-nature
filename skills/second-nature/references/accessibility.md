@@ -209,7 +209,7 @@ SC 4.1.3 (AA) requires status messages to be announced without a focus move. Do 
 | Focus indicator | 3:1 between focused and unfocused | 2.4.13, AAA; 1.4.11 |
 | Inactive (disabled) components, logos | exempt | 1.4.3, 1.4.11 |
 
-Ratios are computed from relative luminance and are not rounded: 4.499 fails. Measure with `node skills/second-nature/scripts/palette.mjs --check <text> <background>`. WCAG's formula underrates light-on-dark and ignores weight; APCA (in `assets/color.js`) is a better guide to legibility and is not a conformance method (WCAG 3 draft). Text on images and gradients must pass at the worst pixel behind it.
+Ratios are computed from relative luminance and are not rounded: 4.499 fails. Measure with `node skills/second-nature/scripts/palette.mjs --check <text> <background>`. WCAG's formula ignores which colour is the text and how heavy it is, and overstates contrast between two dark colours, so a grey on near-black can pass and still read poorly; APCA (in `assets/color.js`) is a better guide to legibility and is not a conformance method (WCAG 3 draft). Text on images and gradients must pass at the worst pixel behind it.
 
 **Text spacing (SC 1.4.12, AA).** Nothing may be lost when a person sets: line height 1.5 times the font size, paragraph spacing 2 times, letter spacing 0.12 em, word spacing 0.16 em. So no fixed heights on text containers, no `overflow: hidden` on labels, and use `min-block-size` so buttons grow.
 

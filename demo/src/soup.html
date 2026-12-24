@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17343d" />
+    <title>Soup for one: a cut-paper film</title>
+    <meta name="description" content="A fourteen-second stop-motion film about making soup, cut from paper: a carrot, a leek, a red pot and one bowl. Watch it on twos, or on ones." />
+    <style>
+      :root {
+        --petrol: #17343d;
+        --petrol-2: #21464f;
+        --broth: #f0b43a;
+        --tape: #ead9ae;
+        --pencil: #40392c;
+        --chalk: #f6efe2;
+        --carrot: #ee7a1c;
+        --pink: #e8a496;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { height: 100%; }
+      body {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        height: 100dvh;
+        overflow: hidden;
+        background: var(--petrol);
+        color: var(--chalk);
+        font: 500 1rem/1.3 "Gill Sans Nova", "Gill Sans", "Gill Sans MT", Seravek, "Trebuchet MS", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── The film ─────────────────────────────────────────────────────── */
+      .film { position: relative; min-height: 0; background: var(--broth); }
+      .film canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--broth); }
+
+      /* ── The edge of the animation table ──────────────────────────────── */
+      .table {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 22px;
+        padding: 14px max(28px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
+        background-color: var(--petrol);
+        background-image: var(--paper);
+        background-blend-mode: overlay;
+        box-shadow: 0 -1px 0 #4d7079, 0 -5px 12px -2px rgb(8 16 24 / .5);
+      }
+      .name h1 { font-size: 1.375rem; line-height: 1.1; font-weight: 600; letter-spacing: -.005em; }
+      .name p { font-size: .9375rem; color: #b9cdcb; }
+
+      button, input { font: inherit; color: inherit; }
+      :focus-visible { outline: 3px solid var(--broth); outline-offset: 4px; }
+
+      .play {
+        width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+        display: grid; place-items: center; cursor: pointer;
+        color: var(--chalk);
+        background-color: #cb3a2a;
+        background-image: var(--paper);
+        background-blend-mode: overlay;
+        box-shadow: inset 1.5px 1.5px 0 #ec8272, inset -1.5px -1.5px 0 #8f2116, 2px 4px 5px rgb(6 12 18 / .5);
+        transform: rotate(-3deg);
+        transition: transform .22s cubic-bezier(.2, 1.4, .4, 1), box-shadow .16s;
+      }
+      .play:active { transform: rotate(-3deg) translate(1px, 3px); box-shadow: inset 1.5px 1.5px 0 #ec8272, inset -1.5px -1.5px 0 #8f2116, 0 1px 1px rgb(6 12 18 / .6); transition-duration: .06s; }
+      .play svg { width: 26px; height: 26px; fill: currentColor; filter: drop-shadow(1px 1.5px 0 rgb(60 8 4 / .45)); }
+      .play .go, .play[data-on="true"] .stop { display: none; }
+      .play .stop, .play[data-on="true"] .go { display: block; }
+
+      /* The scrubber: a strip of masking tape with pencil marks, and a slice of carrot to push along it */
+      .strip { position: relative; height: 56px; --at: 0; }
+      .tape {
+        position: absolute; inset: 8px 0; pointer-events: none;
+        background-color: var(--tape);
+        background-image: var(--paper);
+        background-blend-mode: overlay;
+        clip-path: polygon(0 4%, .3% 18%, 0 34%, .45% 52%, .1% 70%, .4% 86%, 0 100%, 100% 97%, 99.7% 80%, 100% 63%, 99.6% 47%, 99.9% 30%, 99.55% 14%, 100% 0);
+        color: var(--pencil);
+      }
+      .tape::before { /* one pencil tick a second, a longer one where a scene starts */
+        content: ""; position: absolute; inset: auto 22px 0; height: 7px;
+        background: repeating-linear-gradient(90deg, rgb(64 57 44 / .7) 0 1.25px, transparent 1.25px calc((100% - 1.25px) / 14));
+      }
+      .tape span { position: absolute; top: 5px; left: calc(22px + (100% - 44px) * var(--p)); padding-left: 6px; font-size: .875rem; line-height: 1.2; border-left: 1.5px solid rgb(64 57 44 / .75); height: 100%; }
+      .strip input {
+        position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+        appearance: none; background: none; cursor: grab; touch-action: pan-y; border-radius: 4px;
+      }
+      .strip input:active { cursor: grabbing; }
+      .strip input::-webkit-slider-runnable-track { height: 56px; background: none; }
+      .strip input::-moz-range-track { height: 56px; background: none; }
+      .strip input::-webkit-slider-thumb {
+        appearance: none; width: 44px; height: 44px; margin-top: 6px; border: 0; border-radius: 47% 53% 51% 49% / 52% 48% 53% 47%;
+        background: radial-gradient(circle at 50% 50%, #ffc46d 0 15%, #f79a35 16% 24%, #ffb253 25% 31%, var(--carrot) 32% 84%, #d9620f 85%);
+        box-shadow: inset 1.5px 1.5px 0 #ffc07c, 2px 5px 6px rgb(40 24 8 / .5);
+      }
+      .strip input::-moz-range-thumb {
+        width: 44px; height: 44px; border: 0; border-radius: 47% 53% 51% 49% / 52% 48% 53% 47%;
+        background: radial-gradient(circle at 50% 50%, #ffc46d 0 15%, #f79a35 16% 24%, #ffb253 25% 31%, var(--carrot) 32% 84%, #d9620f 85%);
+        box-shadow: inset 1.5px 1.5px 0 #ffc07c, 2px 5px 6px rgb(40 24 8 / .5);
+      }
+
+      /* The switch: a slot with a paper tab that slides behind the two words */
+      .time { border: 0; padding: 0; min-width: 0; position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 56px; padding: 6px; border-radius: 6px; background: #0f262d; box-shadow: inset 0 2px 5px rgb(0 0 0 / .55), 0 1px 0 #3b606a; }
+      .time legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .time label { position: relative; z-index: 1; display: grid; place-items: center; padding: 0 18px; min-height: 44px; cursor: pointer; white-space: nowrap; color: #c6d6d3; transition: color .15s; }
+      .time input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+      .time label:has(:checked) { color: var(--petrol); background-color: var(--pink); background-image: var(--paper); background-blend-mode: overlay; clip-path: polygon(1% 0, 99% 3%, 100% 97%, 0 100%); transition: color .15s, background-color 0s .4s, background-image 0s .4s; }
+      .time label:has(:focus-visible) { clip-path: none; outline: 3px solid var(--broth); outline-offset: 3px; border-radius: 4px; }
+      .time::before {
+        content: ""; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc(50% - 6px);
+        background-color: var(--pink); background-image: var(--paper); background-blend-mode: overlay;
+        clip-path: polygon(1% 0, 99% 3%, 100% 97%, 0 100%);
+        transition: transform .42s cubic-bezier(.3, 1.35, .45, 1);
+      }
+      .time:has(#ones:checked)::before { transform: translateX(100%); }
+
+      @media (max-width: 1000px) { .name p { display: none; } }
+      @media (max-width: 720px) {
+        .table { grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+        .name { display: none; }
+        .time { grid-column: 1 / -1; }
+        .tape span { font-size: .8125rem; padding-left: 4px; }
+        .tape { inset-block: 6px; }
+      }
+      @media (max-height: 480px) { .table { padding-block: 6px; } }
+      @media (prefers-reduced-motion: reduce) { .play, .time::before, .time label { transition: none; } }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    </style>
+  </head>
+  <body>
+    <main class="film" id="film">
+      <canvas id="screen" role="img" aria-label="A kitchen made of cut paper. A knife that nobody holds chops a carrot and a leek. The slices jump into a red pot, a ladle stirs, and one bowl is filled and given a spoon."></canvas>
+    </main>
+    <section class="table" aria-label="Film controls">
+      <button class="play" id="play" aria-label="Play" data-on="false">
+        <svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.6 20.4 12.2 6.6 20.6Z" /></svg>
+        <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 4 10.2 3.7 10 20.4 5.2 20Zm8.6-.2 4.8.4-.2 16-4.7.2Z" /></svg>
+      </button>
+      <div class="name">
+        <h1>Soup for one</h1>
+        <p>Paper, scissors, fourteen seconds</p>
+      </div>
+      <div class="strip">
+        <div class="tape" aria-hidden="true">
+          <span style="--p:.1">chop</span><span style="--p:.482">toss</span><span style="--p:.61">stir</span><span style="--p:.75">serve</span>
+        </div>
+        <input id="scrub" type="range" min="0" max="14" step="0.0833333" value="0" aria-label="Place in the film" />
+      </div>
+      <fieldset class="time">
+        <legend>How many drawings a second</legend>
+        <label><input type="radio" name="time" id="twos" checked /><span>On twos</span></label>
+        <label><input type="radio" name="time" id="ones" /><span>On ones, smooth</span></label>
+      </fieldset>
+    </section>
+
+    <script>
+      // @module Physics skills/second-nature/assets/physics.js
+      // @module Choreo skills/second-nature/assets/choreo.js
+
+      (() => {
+        'use strict';
+        const { keys, timeline, follow, overshoot, sCurve, settle, wobble, stagger, squash, onTwos } = Choreo;
+        const $ = (id) => document.getElementById(id);
+        const TAU = Math.PI * 2;
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+        const slip = { x: 0, y: 0, r: 0 };
+        const rnd = (seed, i) => wobble(seed, i, slip).x; // -1 to 1, the same every time
+
+        /* ── Paper ──────────────────────────────────────────────────────────
+           Everything is cut once into a small picture (a cel) and moved after that. */
+
+        const stage = $('screen');
+        const out = stage.getContext('2d');
+        const DPR = Math.min(2, window.devicePixelRatio || 1);
+        const long = Math.max(innerWidth, innerHeight * 0.9);
+        const R = clamp((long / 1240) * DPR, 0.8, 2.2); // pixels for each unit of the set
+        const SHADOW = '#140f2b';
+        const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) });
+
+        /** Mottling, tooth and fibres around mid grey, repeating with no visible joint, laid over colour as an overlay. */
+        function paperTile(size, seed, fibres, later, own) {
+          const c = own ?? canvas(size, size);
+          const g = c.getContext('2d', { willReadFrequently: Boolean(own) });
+          const img = g.createImageData(size, size);
+          const cells = [8, 32].map((n) => ({ n, v: Float32Array.from({ length: n * n }, (_, i) => rnd(seed + n, i)) }));
+          let s = seed * 7919 + 1;
+          for (let from = 0; from < size; from += 64) later(() => { for (let y = from; y < from + 64; y++) for (let x = 0; x < size; x++) {
+            let v = 128;
+            for (const { n, v: k } of cells) {
+              const fx = (x / size) * n, fy = (y / size) * n;
+              const x0 = fx | 0, y0 = fy | 0, x1 = (x0 + 1) % n, y1 = (y0 + 1) % n;
+              let tx = fx - x0, ty = fy - y0;
+              tx *= tx * (3 - 2 * tx); ty *= ty * (3 - 2 * ty);
+              const a = k[y0 * n + x0] + (k[y0 * n + x1] - k[y0 * n + x0]) * tx;
+              const b = k[y1 * n + x0] + (k[y1 * n + x1] - k[y1 * n + x0]) * tx;
+              v += (a + (b - a) * ty) * (n === 8 ? 9 : 7);
+            }
+            s = (Math.imul(s, 1664525) + 1013904223) | 0;
+            v += ((s >>> 24) / 255 - 0.5) * 26;
+            const i = (y * size + x) * 4;
+            img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+            img.data[i + 3] = 255;
+          } });
+          later(() => { g.putImageData(img, 0, 0); g.lineCap = 'round'; });
+          for (let from = 0; from < fibres; from += 130) later(() => { for (let i = from; i < Math.min(fibres, from + 130); i++) {
+            const x = (rnd(seed, i * 5) + 1) * size / 2, y = (rnd(seed, i * 5 + 1) + 1) * size / 2;
+            const a = rnd(seed, i * 5 + 2) * Math.PI, l = 7 + (rnd(seed, i * 5 + 3) + 1) * 13, bend = rnd(seed, i * 5 + 4) * 9;
+            g.strokeStyle = i % 5 < 3 ? 'rgb(255 255 255 / .3)' : 'rgb(0 0 0 / .26)';
+            g.lineWidth = i % 4 ? 0.8 : 1.4;
+            for (const ox of [0, -size, size]) for (const oy of [0, -size, size]) {
+              if (x + ox < -30 || x + ox > size + 30 || y + oy < -30 || y + oy > size + 30) continue;
+              g.beginPath();
+              g.moveTo(x + ox, y + oy);
+              g.quadraticCurveTo(x + ox + Math.cos(a) * l / 2 - Math.sin(a) * bend, y + oy + Math.sin(a) * l / 2 + Math.cos(a) * bend, x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l);
+              g.stroke();
+            }
+          } });
+          return c;
+        }
+
+        /** The whole kitchen, as a list of small jobs so that no frame waits for it to be cut out. */
+        const jobs = [];
+        const job = (fn) => jobs.push(fn);
+        const tile = paperTile(512, 3, 520, job);
+        // the controls are cut from paper too: a small sheet kept off the GPU, so that reading it back costs nothing
+        if (typeof OffscreenCanvas === 'function') {
+          const small = paperTile(256, 9, 130, job, new OffscreenCanvas(256, 256));
+          job(async () => document.documentElement.style.setProperty('--paper', `url(${URL.createObjectURL(await small.convertToBlob())})`));
+        }
+
+        /* Shapes, as paths a pair of scissors would make */
+
+        /** Straight cuts, each a little off. Points in, path out. */
+        function cut(points, seed = 1, error = 0.9, path = new Path2D()) {
+          let k = 0;
+          points.forEach(([x, y], i) => {
+            const [nx, ny] = points[(i + 1) % points.length];
+            const n = Math.max(1, Math.round(Math.hypot(nx - x, ny - y) / 46));
+            for (let j = 0; j < n; j++, k++) {
+              const px = x + ((nx - x) * j) / n + rnd(seed, k) * error, py = y + ((ny - y) * j) / n + rnd(seed + 9, k) * error;
+              if (k) path.lineTo(px, py); else path.moveTo(px, py);
+            }
+          });
+          path.closePath();
+          return path;
+        }
+        /** A curve cut by turning the paper: long arcs with a corner where the hand let go. */
+        function round(points, path = new Path2D()) {
+          const n = points.length;
+          const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          const s = mid(points[n - 1], points[0]);
+          path.moveTo(s[0], s[1]);
+          for (let i = 0; i < n; i++) { const m = mid(points[i], points[(i + 1) % n]); path.quadraticCurveTo(points[i][0], points[i][1], m[0], m[1]); }
+          path.closePath();
+          return path;
+        }
+        const ring = (rx, ry, seed = 1, n = 15, error = 0.022, cx = 0, cy = 0) => Array.from({ length: n }, (_, i) => {
+          const a = (i / n) * TAU + rnd(seed, i + 50) * 0.05;
+          const k = 1.012 + rnd(seed, i) * error;
+          return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+        });
+        const oval = (rx, ry, seed, cx, cy, n, error) => round(ring(rx, ry, seed, n, error, cx, cy));
+        const box = (x, y, w, h, seed, error) => cut([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], seed, error);
+        /** Torn, not cut: a rough edge at two sizes. */
+        function torn(points, seed, rough = 3) {
+          const path = new Path2D();
+          let k = 0;
+          points.forEach(([x, y], i) => {
+            const [nx, ny] = points[(i + 1) % points.length];
+            const n = Math.max(2, Math.round(Math.hypot(nx - x, ny - y) / 5));
+            for (let j = 0; j < n; j++, k++) {
+              const e = rnd(seed, k) * rough * 0.55 + rnd(seed, 900 + (k >> 2)) * rough;
+              const f = rnd(seed + 5, k) * rough * 0.55 + rnd(seed + 5, 900 + (k >> 2)) * rough;
+              path[k ? 'lineTo' : 'moveTo'](x + ((nx - x) * j) / n + e, y + ((ny - y) * j) / n + f);
+            }
+          });
+          path.closePath();
+          return path;
+        }
+
+        const cels = {};
+        // A canvas nobody has looked at yet is only a list of things to draw. One pixel copied from it makes the browser do the drawing now.
+        const peek = canvas(4, 4).getContext('2d');
+        const develop = (c) => peek.drawImage(c, 0, 0, 4, 4);
+        const scratch = canvas(900 * R, 620 * R), edge = canvas(900 * R, 620 * R); // the largest cel, so that they are made once
+        const sg = scratch.getContext('2d'), eg = edge.getContext('2d');
+        let sheet = 0;
+
+        /** Make one cel. `make` gets paste(path, colour, options) and pencil(fn). Bounds are around the pivot, in units. */
+        function cel(name, [left, top, right, bottom], make) {
+          const w = Math.ceil((right - left) * R), h = Math.ceil((bottom - top) * R);
+          const c = canvas(w, h);
+          const g = c.getContext('2d');
+          for (const s of [scratch, edge]) { if (s.width < w) s.width = w; if (s.height < h) s.height = h; }
+          const at = (ctx, dx = 0, dy = 0) => ctx.setTransform(R, 0, 0, R, (-left + dx) * R, (-top + dy) * R);
+          const flat = (ctx) => ctx.setTransform(1, 0, 0, 1, 0, 0);
+          const paste = (path, colour, { grain = 0.5, rim = 1, lift = 1.6, curl = 0.16, dx = 0, dy = 0, o = 1, glued = true } = {}) => {
+            sheet++;
+            flat(sg); sg.globalAlpha = 1; sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, w, h);
+            sg.fillStyle = colour; sg.fillRect(0, 0, w, h);
+            // the sheet it was cut from: tooth and fibres, at a place and angle of its own
+            sg.globalCompositeOperation = 'overlay'; sg.globalAlpha = grain;
+            const p = sg.createPattern(tile, 'repeat');
+            const a = rnd(4, sheet) * 3, k = Math.max(0.6, R * 0.62);
+            p.setTransform(new DOMMatrix([Math.cos(a) * k, Math.sin(a) * k, -Math.sin(a) * k, Math.cos(a) * k, rnd(5, sheet) * 400, rnd(6, sheet) * 400]));
+            sg.fillStyle = p; sg.fillRect(0, 0, w, h);
+            if (curl) { // no sheet lies quite flat
+              const s = sg.createLinearGradient(0, 0, w * 0.7, h);
+              s.addColorStop(0, '#ffffff'); s.addColorStop(0.45, '#808080'); s.addColorStop(1, '#101018');
+              sg.globalCompositeOperation = 'soft-light'; sg.globalAlpha = curl * 2; sg.fillStyle = s; sg.fillRect(0, 0, w, h);
+            }
+            sg.globalAlpha = 1; sg.globalCompositeOperation = 'destination-in'; at(sg, dx, dy); sg.fillStyle = '#000'; sg.fill(path, 'evenodd');
+            // the cut edge: its white core catches the light above, and is in shade below
+            if (rim) for (const [d, ink] of [[0.9, `rgb(255 252 244 / ${0.62 * rim})`], [-0.9, `rgb(24 10 30 / ${0.3 * rim})`]]) {
+              flat(eg); eg.globalCompositeOperation = 'source-over'; eg.clearRect(0, 0, w, h);
+              at(eg, dx, dy); eg.fillStyle = ink; eg.fill(path, 'evenodd');
+              eg.globalCompositeOperation = 'destination-out'; at(eg, dx + d, dy + d * 1.25); eg.fillStyle = '#000'; eg.fill(path, 'evenodd');
+              flat(sg); sg.globalCompositeOperation = 'source-atop'; sg.drawImage(edge, 0, 0, w, h, 0, 0, w, h);
+            }
+            flat(g); g.globalAlpha = o;
+            if (lift && glued) {
+              g.save(); g.globalCompositeOperation = 'source-atop';
+              g.shadowColor = 'rgb(20 12 40 / .55)'; g.shadowBlur = lift * 2.6 * R; g.shadowOffsetX = lift * 0.8 * R; g.shadowOffsetY = lift * 1.4 * R;
+              g.drawImage(scratch, 0, 0, w, h, 0, 0, w, h); g.restore();
+            }
+            g.drawImage(scratch, 0, 0, w, h, 0, 0, w, h);
+          };
+          const pencil = (fn) => { g.save(); at(g); g.globalCompositeOperation = 'source-atop'; g.lineCap = 'round'; fn(g); g.restore(); };
+          make(paste, pencil);
+          cels[name] = { c, left, top, w: right - left, h: bottom - top, shade: shades(c, right - left, bottom - top) };
+          develop(c);
+          for (const { s } of cels[name].shade) develop(s);
+        }
+
+        /** Its shadow at three heights, drawn small because it is soft. */
+        const BLUR = [2.2, 8, 24];
+        function shades(c, w, h) {
+          return BLUR.map((b) => {
+            const q = Math.min(R, 2.4 / Math.sqrt(b)), pad = b * 2.2;
+            const s = canvas((w + pad * 2) * q, (h + pad * 2) * q);
+            const g = s.getContext('2d');
+            g.shadowColor = SHADOW; g.shadowBlur = b * q * 1.6; g.shadowOffsetX = 9999;
+            g.drawImage(c, pad * q - 9999, pad * q, w * q, h * q);
+            return { s, pad };
+          });
+        }
+
+        /** Put a cel down, with the shadow that its height above the table gives it. Light comes from the upper left. */
+        function put(g, view, name, x, y, r = 0, sx = 1, sy = 1, z = 0, o = 1, dark = 1) {
+          const c = cels[name];
+          if (!c || o <= 0) return;
+          const { k, tx, ty } = view;
+          const a = (r * Math.PI) / 180, cos = Math.cos(a) * k, sin = Math.sin(a) * k;
+          const lay = (dx, dy) => g.setTransform(cos * sx, sin * sx, -sin * sy, cos * sy, (x + dx) * k + tx, (y + dy) * k + ty);
+          const h = clamp(z, 0, 160);
+          const level = h < 34 ? h / 34 : 1 + (h - 34) / 126;
+          const i = Math.min(1, Math.floor(level)), mix = level - i;
+          lay(1.2 + h * 0.4, 2.2 + h * 0.62);
+          for (const [n, part] of [[i, 1 - mix], [i + 1, mix]]) {
+            if (part < 0.02) continue;
+            const { s, pad } = c.shade[n];
+            g.globalAlpha = o * dark * part * (0.62 - h * 0.0021);
+            g.drawImage(s, c.left - pad, c.top - pad, c.w + pad * 2, c.h + pad * 2);
+          }
+          lay(0, 0);
+          g.globalAlpha = o;
+          g.drawImage(c.c, c.left, c.top, c.w, c.h);
+          g.globalAlpha = 1;
+        }
+
+        /* ── What is in the kitchen ───────────────────────────────────────── */
+
+        const C = { wall: '#24525e', tile: ['#6ea8a3', '#649f9b', '#78b0a9', '#5c9895', '#83b7ac'], trim: '#f0b43a', top: '#e9a598', front: '#bf5c50', drawer: '#cf6f61', board: '#bd7f48', boardEdge: '#8c5530', carrot: '#ee7a1c', carrotLight: '#f99c44', carrotDark: '#cf5a0e', core: '#ffbe62', leek: '#f3f0d8', leekMid: '#b9d182', leekDark: '#3f8a4b', steel: '#bccbd1', steelDark: '#8fa3ad', ink: '#232a3b', red: '#cb3a2a', redLight: '#e4604c', redDark: '#8e2318', broth: '#f0b43a', brothLight: '#f8cc68', wood: '#d79a55', woodDark: '#a96b31', white: '#f5eee0', blue: '#2f62a6', night: '#1c2350' };
+        const BASE = 1000; // the front row on the board
+
+        const CUTS = [724, 655, 588, 522, 458];          // where the knife meets the carrot
+        const RINGS = [742, 696, 650, 604];              // and the leek
+        const carrotHalf = (x) => (x > 790 ? Math.sqrt(Math.max(0, (822 - x) / 32)) * 15 : 15 + ((790 - x) / 420) * 39);
+
+        const LETTERS = {
+          S: [[[0, 0], [96, 4], [94, 38], [40, 36], [41, 52], [98, 54], [96, 140], [2, 136], [4, 102], [58, 104], [57, 88], [0, 86]]],
+          U: [[[0, 2], [36, 0], [38, 98], [60, 99], [61, 1], [98, 3], [95, 138], [4, 140]]],
+          P: [[[2, 0], [97, 3], [95, 88], [40, 90], [39, 140], [0, 138]], [[40, 30], [62, 31], [61, 60], [40, 61]]],
+          F: [[[0, 3], [94, 0], [92, 36], [40, 37], [41, 56], [82, 55], [80, 88], [41, 89], [42, 140], [3, 138]]],
+          R: [[[0, 0], [96, 4], [94, 82], [77, 87], [100, 138], [60, 140], [41, 96], [40, 140], [2, 138]], [[40, 30], [61, 31], [60, 58], [40, 59]]],
+          N: [[[0, 2], [36, 0], [60, 64], [59, 3], [97, 1], [99, 139], [64, 140], [38, 74], [39, 138], [3, 140]]],
+          E: [[[3, 0], [94, 3], [92, 36], [41, 35], [42, 53], [82, 54], [80, 84], [42, 83], [41, 104], [96, 102], [95, 138], [0, 140]]],
+        };
+
+        /** A slice seen from above, with the ring a carrot has. */
+        const coin = (paste, r, seed, flat = 1) => {
+          paste(oval(r, r * flat, seed), C.carrot, { glued: false });
+          paste(oval(r * 0.6, r * 0.6 * flat, seed + 1, r * 0.03, 0), C.carrotLight, { lift: 0.9 });
+          paste(oval(r * 0.3, r * 0.3 * flat, seed + 2, 0, r * 0.02, 9, 0.06), C.core, { lift: 0.7 });
+        };
+        const leekRing = (paste, r, seed, flat = 1) => {
+          paste(oval(r, r * flat, seed), C.leekMid, { glued: false });
+          paste(oval(r * 0.8, r * 0.8 * flat, seed + 1), C.leek, { lift: 0.8 });
+          paste(oval(r * 0.52, r * 0.52 * flat, seed + 2, r * 0.03, 0), C.leekMid, { lift: 0.6 });
+          paste(oval(r * 0.34, r * 0.34 * flat, seed + 3, r * 0.02, 0, 9), C.leek, { lift: 0.6 });
+        };
+
+        // the title: letters and the sheet they stand on
+        for (const [name, shapes] of Object.entries(LETTERS)) job(() => cel(`letter${name}`, [-62, -84, 66, 84], (paste) => {
+          const path = new Path2D();
+          shapes.forEach((s, i) => cut(s.map(([x, y]) => [x - 50, y - 70]), 11 + i, 0.8, path));
+          paste(path, C.wall, { glued: false, rim: 0.8, curl: 0.22 });
+        }));
+        job(() => cel('letterO', [-76, -82, 76, 82], (paste) => coin(paste, 69, 21)));
+        job(() => { ready = true; redraw(); }); // the title can be looked at while the kitchen is cut out
+
+        // carrot: the whole one, then a shorter one for every cut, as a modeller would lay them out in a tray
+        for (let i = 0; i <= CUTS.length; i++) job(() => cel(`carrot${i}`, [-140, -90, 470, 80], (paste, pencil) => {
+          const end = i ? CUTS[i - 1] : 822, X = 370; // drawn from the crown at 0
+          const xs = [];
+          for (let x = X; x < end; x += 28) xs.push(x);
+          xs.push(end);
+          const up = xs.map((x) => [x - X, -carrotHalf(x)]), down = xs.map((x) => [x - X, carrotHalf(x)]).reverse();
+          // greens first: they are glued behind
+          for (const [a, l, w, col] of [[-28, 128, 15, C.leekDark], [-6, 136, 13, '#56a052'], [17, 112, 15, C.leekDark], [-46, 84, 11, '#56a052']]) {
+            const s = Math.sin((a * Math.PI) / 180), c = Math.cos((a * Math.PI) / 180);
+            const leaf = [[4, -w * 0.4], [-l * 0.35, -w], [-l * 0.5, -w * 0.45], [-l * 0.72, -w * 1.1], [-l, 0], [-l * 0.76, w * 0.9], [-l * 0.52, w * 0.4], [-l * 0.3, w], [4, w * 0.4]];
+            paste(cut(leaf.map(([x, y]) => [x * c - y * s, x * s + y * c - 6]), 30 + a, 0.8), col, { glued: false });
+          }
+          paste(cut([[-12, -34], ...up, ...down, [-12, 34], [-20, 0]], 41, 0.8), C.carrot, { curl: 0.24 });
+          paste(cut([...xs.filter((x) => x < end - 6).map((x) => [x - X, -carrotHalf(x) * 0.72]), ...xs.filter((x) => x < end - 6).map((x) => [x - X, -carrotHalf(x) * 0.34]).reverse()], 42, 1.1), C.carrotLight, { lift: 0.8 });
+          pencil((g) => {
+            g.strokeStyle = C.carrotDark; g.lineWidth = 3;
+            for (const [x, y, l] of [[414, 0.5, 26], [446, -0.05, 18], [488, 0.62, 22], [506, 0.1, 15], [552, 0.45, 20], [610, 0.05, 15], [636, 0.6, 15], [690, 0.3, 13], [744, 0.2, 10]]) {
+              if (x > end - 14) continue;
+              const h = carrotHalf(x) * y;
+              g.beginPath(); g.moveTo(x - X, h); g.quadraticCurveTo(x - X + 4, h + l / 2, x - X - 1, Math.min(carrotHalf(x) * 0.95, h + l)); g.stroke();
+            }
+          });
+          if (i) { const h = carrotHalf(end); paste(oval(h * 0.2, h, 47, end - X, 0), C.carrotLight, { lift: 1 }); paste(oval(h * 0.1, h * 0.46, 48, end - X + 1, 0, 9), C.core, { lift: 0.6 }); }
+        }));
+        job(() => cel('tip', [-60, -30, 60, 30], (paste) => {
+          const pts = [724, 750, 775, 790, 806, 818, 822].map((x) => [x - 770, -carrotHalf(x)]);
+          paste(cut([...pts, ...pts.slice(0, -1).map(([x, y]) => [x, -y]).reverse()], 51, 0.6), C.carrot, { glued: false });
+          paste(oval(5, 20, 52, -45, 0), C.carrotLight, { lift: 0.8 });
+        }));
+        for (let i = 1; i < CUTS.length; i++) {
+          const r = carrotHalf(CUTS[i - 1]) + 3;
+          job(() => cel(`edge${i}`, [-34, -64, 34, 64], (paste) => { paste(box(-15, -r, 24, r * 2, 60 + i), C.carrot, { glued: false }); paste(oval(9, r, 65 + i, 10, 0), C.carrotLight, { lift: 1 }); }));
+          job(() => cel(`half${i}`, [-50, -64, 50, 64], (paste) => coin(paste, r, 70 + i * 3, 1)));
+          job(() => cel(`coin${i}`, [-64, -48, 64, 48], (paste) => { paste(oval(r, r * 0.6, 80 + i * 3, 0, 9), C.carrotDark, { glued: false }); coin((p, c, o) => paste(p, c, { ...o, glued: true }), r, 80 + i * 3, 0.6); }));
+        }
+
+        // leek
+        const LX = 330;
+        for (let i = 0; i <= RINGS.length; i++) job(() => cel(`leek${i}`, [-130, -90, 480, 70], (paste, pencil) => {
+          const end = (i ? RINGS[i - 1] : 786) - LX;
+          for (const [a, l, w, col] of [[10, 200, 20, '#2f7440'], [-9, 226, 21, C.leekDark], [-24, 176, 18, '#549a4e']]) {
+            const s = Math.sin((a * Math.PI) / 180), c = Math.cos((a * Math.PI) / 180);
+            paste(cut([[120, -w], [-l * 0.3 + 90, -w * 1.15], [90 - l, -w * 0.3], [92 - l * 0.92, w * 0.5], [-l * 0.3 + 90, w], [120, w]].map(([x, y]) => [(x - 100) * c - y * s + 100, (x - 100) * s + y * c]), 90 + a, 1), col, { glued: false });
+          }
+          paste(cut([[70, -29], [end, -30], [end, 30], [70, 29], [96, 0]], 94), C.leekMid, { curl: 0.24 });
+          paste(cut([[168, -31], [end, -31], [end, 31], [190, 31], [214, 2]], 95), C.leek, { lift: 1.2, curl: 0.24 });
+          pencil((g) => { g.strokeStyle = '#a9bf79'; g.lineWidth = 2; for (const y of [-17, -4, 9, 20]) { g.beginPath(); g.moveTo(212, y + 1); g.lineTo(end - 20, y); g.stroke(); } });
+          if (!i) paste(cut([[end - 2, -26], [end + 12, -28], [end + 8, -12], [end + 24, -8], [end + 9, 2], [end + 22, 14], [end + 6, 14], [end + 10, 28], [end - 2, 26]], 96, 0.6), '#dccfa4', { lift: 1 });
+          else { paste(oval(8, 30, 97, end, 0), C.leekMid, { lift: 1 }); paste(oval(5, 21, 98, end + 1, 0), C.leek, { lift: 0.7 }); }
+        }));
+        job(() => cel('root', [-44, -40, 44, 40], (paste) => { paste(cut([[-22, -30], [16, -30], [28, -10], [40, -6], [27, 2], [37, 14], [24, 14], [16, 30], [-22, 30]], 99, 0.7), C.leek, { glued: false }); paste(oval(6, 29, 100, -22, 0), C.leekMid, { lift: 0.8 }); }));
+        job(() => cel('ringEdge', [-26, -40, 26, 40], (paste) => { paste(box(-12, -31, 20, 62, 101), C.leek, { glued: false }); paste(oval(7, 31, 102, 9, 0), C.leekMid, { lift: 0.8 }); }));
+        for (const i of [0, 1]) job(() => cel(`ring${i}`, [-44, -34, 44, 34], (paste) => { paste(oval(32, 19, 104 + i, 0, 8), C.leekMid, { glued: false }); leekRing((p, c, o) => paste(p, c, { ...o, glued: true }), 32, 106 + i * 5, 0.6); }));
+
+        // knife, drawn lying with its tip to the left and its edge down
+        job(() => cel('knife', [-200, -60, 330, 62], (paste, pencil) => {
+          paste(cut([[-188, 30], [-172, 4], [-128, -26], [-60, -42], [142, -46], [146, 44], [-120, 46]], 111, 0.6), C.steel, { glued: false, curl: 0.3 });
+          paste(cut([[-186, 31], [-120, 34], [146, 30], [146, 45], [-120, 47]], 112, 0.6), '#e3edee', { lift: 0.8 });
+          paste(cut([[136, -44], [312, -36], [322, 4], [300, 18], [214, 10], [138, 22]], 113, 0.8), C.ink, { curl: 0.24 });
+          for (const x of [172, 224, 276]) paste(oval(6, 6, x, x, -10, 9), C.trim, { lift: 0.7 });
+          pencil((g) => { g.strokeStyle = 'rgb(255 255 255 / .5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-56, -28); g.lineTo(120, -33); g.stroke(); });
+        }));
+
+        job(() => cel('board', [-390, -110, 390, 120], (paste, pencil) => {
+          paste(cut([[-372, 60], [372, 60], [372, 92], [-372, 92]], 121), C.boardEdge, { glued: false });
+          paste(cut([[-340, -92], [340, -92], [372, 64], [-372, 64]], 122), C.board, { lift: 1, curl: 0.22 });
+          pencil((g) => {
+            g.lineWidth = 2.4;
+            for (let i = 0; i < 9; i++) { const y = -78 + i * 16; g.strokeStyle = i % 2 ? 'rgb(122 70 32 / .34)' : 'rgb(236 184 126 / .38)'; g.beginPath(); g.moveTo(-346 - i * 2, y); g.bezierCurveTo(-150, y + rnd(6, i) * 13, 120, y + rnd(7, i) * 13, 346 + i * 2, y + rnd(8, i) * 5); g.stroke(); }
+          });
+        }));
+
+        // pot, in the layers it is stacked in: back, broth, front
+        job(() => cel('potBack', [-250, -70, 250, 80], (paste) => { paste(oval(214, 47, 131, 0, 0, 22, 0.008), C.redLight, { glued: false }); paste(oval(196, 37, 132, 1, 1, 22, 0.008), '#5d1a1b', { lift: 1 }); }));
+        job(() => cel('broth', [-200, -50, 200, 60], (paste) => { paste(oval(186, 32, 133, 0, 2, 22, 0.01), C.broth, { glued: false }); paste(oval(150, 20, 134, -8, -2, 16, 0.03), C.brothLight, { lift: 0.5, rim: 0.5 }); }));
+        for (let i = 0; i < 2; i++) job(() => cel(`brothFront${i}`, [-206, -30, 206, 60], (paste) => {
+          const pts = [];
+          for (let x = -188; x <= 188; x += 18) pts.push([x, 4 + Math.sin(x / 26 + i * 2.6) * 4.5]);
+          for (let x = 188; x >= -188; x -= 18) pts.push([x, Math.sqrt(Math.max(0, 1 - (x / 190) ** 2)) * 36 + 5]);
+          paste(round(pts), C.broth, { glued: false, curl: 0.05 });
+        }));
+        job(() => cel('potFront', [-330, -40, 330, 270], (paste) => {
+          for (const s of [-1, 1]) { // handles: a ring of card on each side
+            const path = new Path2D();
+            cut([[s * 196, 34], [s * 286, 40], [s * 296, 58], [s * 288, 104], [s * 200, 104]], 136 + s, 0.8, path);
+            cut([[s * 216, 56], [s * 266, 60], [s * 264, 84], [s * 216, 84]], 139 + s, 0.8, path);
+            paste(path, C.redDark, { glued: false });
+          }
+          const rim = [];
+          for (let x = -212; x <= 212; x += 20) rim.push([x, Math.sqrt(Math.max(0, 1 - (x / 214) ** 2)) * 46]);
+          paste(cut([...rim, [212, 0], [204, 196], [186, 238], [-186, 238], [-204, 196], [-212, 0]], 141, 0.7), C.red, { glued: false, curl: 0.34 });
+          paste(cut([...rim, [212, 2], [211, 20], ...rim.map(([x, y]) => [x, y + 19]).reverse(), [-211, 20]], 142, 0.4), C.redLight, { lift: 1.2 });
+          paste(cut([[-170, 78], [-146, 84], [-142, 176], [-160, 190], [-168, 150]], 143, 1), '#f0917f', { lift: 0.7 });
+          paste(cut([[-196, 214], [196, 214], [186, 238], [-186, 238]], 144, 0.8), C.redDark, { lift: 0.8 });
+        }));
+        job(() => cel('burner', [-250, -20, 250, 60], (paste) => {
+          for (const x of [-150, 0, 150]) paste(cut([[x - 34, -14], [x + 34, -14], [x + 24, 8], [x - 24, 8]], 151 + x, 0.7), '#3a4157', { glued: false });
+          paste(cut([[-226, 4], [226, 4], [236, 50], [-236, 50]], 152), C.ink, { curl: 0.26 });
+          paste(oval(13, 13, 153, 170, 27, 11), C.trim, { lift: 1.4 });
+          paste(cut([[168, 17], [172, 17], [172, 28], [168, 28]], 154, 0.2), C.ink, { lift: 0 });
+        }));
+        for (let i = 0; i < 3; i++) job(() => cel(`flame${i}`, [-190, -44, 190, 10], (paste) => {
+          for (let j = 0; j < 7; j++) {
+            const x = -150 + j * 50, h = 27 + rnd(160 + i, j) * 9, lean = rnd(170 + i, j) * 8;
+            paste(round([[x - 15, 4], [x - 13, -h * 0.5], [x + lean, -h * 1.35], [x + 13, -h * 0.45], [x + 15, 4], [x, 8]]), j % 2 ? '#f6a62a' : '#ef6c23', { glued: false, lift: 1 });
+            paste(round([[x - 7, 5], [x - 6, -h * 0.3], [x + lean * 0.6, -h * 0.8], [x + 6, -h * 0.26], [x + 7, 5]]), '#fbdc7c', { lift: 0.6 });
+          }
+        }));
+
+        // ladle: the pivot is in its bowl
+        for (const full of [false, true]) job(() => cel(full ? 'ladleFull' : 'ladle', [-70, -330, 70, 56], (paste) => {
+          const handle = new Path2D();
+          cut([[-11, -12], [-13, -290], [-6, -318], [10, -318], [15, -290], [12, -12]], 181, 0.8, handle);
+          round(ring(5, 6, 182, 9, 0.05, 1, -300), handle);
+          paste(handle, C.wood, { glued: false, curl: 0.2 });
+          if (full) paste(oval(50, 13, 184, 0, -13), C.brothLight, { glued: false });
+          paste(round([[-56, -15], [-52, 22], [-24, 46], [24, 46], [52, 22], [56, -15], [30, -5], [0, -2], [-30, -5]]), C.woodDark, { lift: full ? 1.2 : 1.6 });
+          paste(round([[-44, 4], [-38, 24], [-18, 36], [-22, 22], [-34, 8]]), C.wood, { lift: 0.7 });
+        }));
+
+        // bowl, in layers
+        job(() => cel('bowlBack', [-190, -50, 190, 60], (paste) => { paste(oval(168, 36, 191, 0, 0, 20, 0.008), C.white, { glued: false }); paste(oval(152, 27, 192, 1, 1, 20, 0.008), '#cfc3ad', { lift: 1 }); }));
+        job(() => cel('bowlBroth', [-160, -44, 160, 44], (paste) => { paste(oval(146, 24, 193, 0, 0, 20, 0.01), C.broth, { glued: false }); paste(oval(112, 13, 194, -8, -3, 14, 0.04), C.brothLight, { lift: 0.5, rim: 0.5 }); }));
+        job(() => cel('bowlFront', [-190, -10, 190, 176], (paste) => {
+          const lip = [];
+          for (let x = -166; x <= 166; x += 16.6) lip.push([x, Math.sqrt(Math.max(0, 1 - (x / 168) ** 2)) * 35]);
+          paste(cut([[-62, 128], [62, 128], [70, 158], [-70, 158]], 195, 0.7), '#ded2bd', { glued: false });
+          paste(cut([...lip, [166, 2], [154, 60], [122, 110], [72, 142], [-72, 142], [-122, 110], [-154, 60], [-166, 2]], 196, 0.6), C.white, { glued: false, curl: 0.3 });
+          const band = (y, h, k) => { const p = []; for (let x = -k; x <= k; x += k / 9) p.push([x, y + Math.sqrt(Math.max(0, 1 - (x / 168) ** 2)) * 33]); return [...p, ...p.map(([x, y2]) => [x * 0.992, y2 + h]).reverse()]; };
+          paste(cut(band(18, 17, 158), 197, 0.7), C.blue, { lift: 1 });
+          paste(cut(band(44, 7, 146), 198, 0.6), C.blue, { lift: 0.8 });
+        }));
+        job(() => cel('spoon', [-140, -40, 150, 40], (paste) => {
+          paste(cut([[-40, -5], [122, -10], [138, 0], [122, 10], [-40, 5]], 201, 0.6), C.blue, { glued: false });
+          paste(oval(46, 24, 202, -78, 0, 13), C.blue, { lift: 0.6 });
+          paste(oval(34, 15, 203, -80, -1, 12), '#234c86', { lift: 0.6 });
+        }));
+        for (let i = 0; i < 2; i++) job(() => cel(`pour${i}`, [-26, -14, 26, 150], (paste) => {
+          const pts = [];
+          for (let y = -8; y <= 134; y += 14) pts.push([-9 + Math.sin(y / 17 + i * 3) * 3.4 + y * 0.02, y]);
+          for (let y = 134; y >= -8; y -= 14) pts.push([10 + Math.sin(y / 15 + i * 2 + 1) * 3.4 - y * 0.02, y]);
+          paste(round(pts), C.broth, { glued: false });
+          paste(cut([[-3, 0], [3, 4], [1, 96], [-3, 90]], 205 + i, 1), C.brothLight, { lift: 0.4 });
+        }));
+        for (let i = 0; i < 3; i++) job(() => cel(`drop${i}`, [-22, -26, 22, 22], (paste) => paste(round([[0, -20], [8 + i * 2, -3], [8, 11], [-2, 14], [-10, 9], [-8 - i, -4]]), i === 1 ? C.brothLight : C.broth, { glued: false })));
+        job(() => cel('parsley', [-34, -26, 34, 24], (paste) => { for (const [x, y, a] of [[-12, 2, 1], [10, 4, 2], [0, -9, 3]]) paste(cut([[x - 9, y], [x - 12, y - 9], [x - 3, y - 7], [x + 1, y - 13], [x + 5, y - 6], [x + 13, y - 7], [x + 9, y + 2], [x + 3, y + 7], [x - 5, y + 6]], 210 + a, 0.8), a === 2 ? '#56a052' : C.leekDark, { glued: a > 1, lift: 0.9 }); }));
+
+        // steam: strips of tissue torn by hand, two sheets thick in the middle
+        for (let i = 0; i < 5; i++) job(() => cel(`steam${i}`, [-92, -132, 92, 132], (paste) => {
+          // a curl: thin where it leaves, fullest at two thirds, drawn out to a point
+          const wisp = (w, len, shift, turn = 3.6 + (i % 3) * 0.7) => {
+            const side = (sign) => Array.from({ length: 13 }, (_, j) => {
+              const v = j / 12, body = (v ** 0.7 * (1 - v) ** 0.55) * 1.75;
+              return [Math.sin(v * turn + i * 1.7) * (14 + v * 26) + shift * v + sign * (w * body * (1 + rnd(220 + i, j + sign * 20) * 0.12) + 1), (0.5 - v) * len];
+            });
+            return [...side(-1), ...side(1).reverse()];
+          };
+          paste(torn(wisp(40, 250, 0), 221 + i, 2.2), '#dfeceb', { glued: false, o: 0.5, rim: 0.3, grain: 1, curl: 0 });
+          paste(torn(wisp(27, 222, 6), 231 + i, 1.9), '#f6faf7', { o: 0.62, lift: 0.7, rim: 0.4, grain: 1, curl: 0 });
+          paste(torn(wisp(12, 180, 2), 241 + i, 1.5), '#ffffff', { o: 0.66, lift: 0.5, rim: 0.4, grain: 1, curl: 0 });
+        }));
+
+        // on the rail
+        job(() => cel('whisk', [-60, -12, 60, 262], (paste, pencil) => {
+          paste(cut([[-9, 0], [9, 0], [12, 110], [-12, 110]], 251, 0.7), C.ink, { glued: false });
+          for (const w of [48, 30, 12]) { const p = new Path2D(); round([[-6, 104], [-w, 170], [-w * 0.8, 240], [0, 252], [w * 0.8, 240], [w, 170], [6, 104]], p); const k = w - 6; round([[-3, 112], [-k, 172], [-k * 0.78, 235], [0, 245], [k * 0.78, 235], [k, 172], [3, 112]], p); paste(p, C.steel, { glued: w < 40, lift: 1 }); }
+        }));
+        job(() => cel('sieve', [-86, -12, 86, 250], (paste, pencil) => {
+          paste(cut([[-8, 0], [8, 0], [9, 112], [-9, 112]], 255, 0.7), C.trim, { glued: false });
+          paste(oval(74, 70, 256, 0, 174, 20, 0.01), C.steelDark, { glued: false });
+          paste(oval(62, 58, 257, 0, 174, 20, 0.01), '#d5e0e0', { lift: 1 });
+          pencil((g) => { g.beginPath(); g.ellipse(0, 174, 61, 57, 0, 0, TAU); g.clip(); g.strokeStyle = 'rgb(70 92 104 / .55)'; g.lineWidth = 1.6; for (let i = -7; i < 8; i++) { g.beginPath(); g.moveTo(i * 9, 100); g.lineTo(i * 9 + 1, 250); g.moveTo(-80, 174 + i * 9); g.lineTo(80, 175 + i * 9); g.stroke(); } });
+        }));
+
+        /* The set itself is glued down once, on one big sheet */
+        const WORLD = { x: -500, y: -420, w: 3600, h: 2000 };
+        const set = canvas(8, 8);
+        const setK = Math.min(R * 0.92, 4600 / WORLD.w);
+        const home = { k: setK, tx: -WORLD.x * setK, ty: -WORLD.y * setK };
+        let bg;
+        const glue = (name, x, y, r = 0, z = 0, sx = 1, sy = 1) => put(bg, home, name, x, y, r, sx, sy, z);
+        const sheetOf = (x, y, w, h, colour, seed) => { // too big for a cel: painted straight on
+          bg.setTransform(setK, 0, 0, setK, home.tx, home.ty);
+          bg.save();
+          bg.shadowColor = 'rgb(16 10 36 / .6)'; bg.shadowBlur = 12 * setK; bg.shadowOffsetY = 5 * setK; bg.shadowOffsetX = 2 * setK;
+          const path = box(x, y, w, h, seed, 1.6);
+          bg.fillStyle = colour; bg.fill(path); bg.restore(); bg.save(); bg.clip(path);
+          bg.globalCompositeOperation = 'overlay'; bg.globalAlpha = 0.55;
+          const p = bg.createPattern(tile, 'repeat'); p.setTransform(new DOMMatrix([0.8, seed * 0.01, -seed * 0.01, 0.8, seed * 37, seed * 91]));
+          bg.fillStyle = p; bg.fillRect(x, y, w, h); bg.restore();
+          bg.strokeStyle = 'rgb(255 250 240 / .35)'; bg.lineWidth = 1.6; bg.beginPath(); bg.moveTo(x, y + 1); bg.lineTo(x + w, y + 1); bg.stroke();
+        };
+        job(() => { set.width = WORLD.w * setK; set.height = WORLD.h * setK; bg = set.getContext('2d'); sheetOf(WORLD.x, WORLD.y, WORLD.w, 1500, C.wall, 3); });
+        C.tile.forEach((colour, i) => job(() => cel(`tile${i}`, [-58, -58, 58, 58], (paste) => paste(cut([[-51, -51], [51, -50], [50, 51], [-51, 50]], 260 + i, 1.1), colour, { glued: false, curl: 0.24, grain: 0.62 }))));
+        for (let row = 0; row < 4; row++) job(() => { for (let col = 0; col < 34; col++) { const i = row * 40 + col; glue(`tile${Math.floor((rnd(270, i) + 1) * 2.499)}`, WORLD.x + 40 + col * 107 + rnd(271, i) * 1.6, 502 + row * 107 + rnd(272, i) * 1.6, rnd(273, i) * 0.9, 1.5); } });
+        job(() => { sheetOf(WORLD.x, 432, WORLD.w, 16, C.trim, 5); });
+
+        // rail, shelf, and what one person keeps on it
+        job(() => cel('rail', [-420, -14, 420, 14], (paste) => { paste(cut([[-410, -5], [410, -6], [410, 6], [-410, 5]], 281, 0.6), C.steel, { glued: false }); for (const x of [-396, 396]) paste(oval(11, 11, x, x, 0, 10), C.steelDark, { lift: 1 }); }));
+        job(() => glue('rail', 1200, 372, 0, 9));
+        job(() => cel('shelf', [-440, -10, 440, 60], (paste) => { for (const x of [-330, 330]) paste(cut([[x - 9, 20], [x + 9, 20], [x + 4, 54], [x - 4, 54]], 284 + x, 0.5), C.boardEdge, { glued: false }); paste(cut([[-430, 0], [430, -1], [428, 24], [-428, 25]], 283, 0.9), C.wood, { curl: 0.2 }); }));
+        job(() => cel('jar', [-52, -130, 52, 10], (paste) => { paste(cut([[-42, -96], [42, -96], [44, 0], [-44, 0]], 291, 0.7), '#cfe3dc', { glued: false }); paste(cut([[-40, -58], [40, -62], [42, -3], [-42, -3]], 292, 0.9), '#e9b98a', { lift: 0.8 }); paste(cut([[-36, -120], [36, -120], [38, -94], [-38, -94]], 293, 0.6), C.red); paste(cut([[-22, -48], [22, -49], [23, -20], [-22, -19]], 294, 0.5), C.white, { lift: 1 }); }));
+        job(() => cel('tin', [-46, -150, 46, 10], (paste) => { paste(cut([[-38, -132], [38, -132], [38, 0], [-38, 0]], 296, 0.7), C.pink ?? '#e8a496', { glued: false, curl: 0.3 }); paste(cut([[-38, -92], [38, -93], [38, -42], [-38, -41]], 297, 0.7), C.blue, { lift: 0.9 }); paste(oval(17, 17, 298, 0, -67, 12), C.white, { lift: 1 }); paste(cut([[-41, -144], [41, -144], [41, -128], [-41, -128]], 299, 0.5), C.steel); }));
+        job(() => cel('cup', [-62, -90, 80, 10], (paste) => { const h = new Path2D(); round(ring(30, 28, 301, 11, 0.02, 44, -44), h); round(ring(17, 15, 302, 9, 0.02, 44, -44), h); paste(h, C.trim, { glued: false }); paste(cut([[-46, -80], [46, -80], [38, 0], [-38, 0]], 303, 0.7), C.trim, { glued: false, curl: 0.3 }); paste(cut([[-43, -50], [43, -51], [41, -36], [-41, -35]], 304, 0.6), C.white, { lift: 0.8 }); }));
+        job(() => cel('plant', [-90, -190, 90, 10], (paste) => { for (const [a, l, s] of [[-52, 96, 1], [-24, 132, 2], [4, 146, 3], [30, 122, 4], [58, 88, 5]]) { const r = (a * Math.PI) / 180, p = (d, w) => [Math.sin(r) * d + Math.cos(r) * w, -56 - Math.cos(r) * d + Math.sin(r) * w]; paste(round([p(0, 0), p(l * 0.4, -17), p(l, -2), p(l * 0.5, 17)]), s % 2 ? C.leekDark : '#63a95b', { glued: s > 1 }); } paste(cut([[-40, -66], [40, -66], [30, 0], [-30, 0]], 306, 0.7), C.red, { curl: 0.3 }); }));
+        job(() => cel('clock', [-90, -90, 90, 90], (paste) => { paste(oval(82, 82, 311, 0, 0, 24, 0.006), C.red, { glued: false }); paste(oval(67, 67, 312, 1, 0, 22, 0.008), C.white, { lift: 1.6 }); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; paste(oval(i % 3 ? 2.6 : 5, i % 3 ? 2.6 : 5, 313 + i, Math.sin(a) * 54, -Math.cos(a) * 54, 8), C.ink, { lift: 0.5 }); } paste(cut([[-4, 8], [-24, -34], [-18, -38], [5, 5]], 326, 0.4), C.ink, { lift: 1 }); paste(cut([[-6, -4], [4, -7], [40, 30], [35, 34]], 327, 0.4), C.ink, { lift: 1.2 }); paste(oval(6, 6, 328, 0, 0, 9), C.trim, { lift: 0.8 }); }));
+        job(() => { glue('shelf', 640, 226, 0, 12); glue('tin', 330, 226, -0.6, 5); glue('jar', 446, 227, 0.5, 5); glue('cup', 700, 227, 0, 6); glue('plant', 940, 226, 0, 6); glue('clock', 610, -60, -2, 8); });
+        job(() => { glue('shelf', 1560, 120, 0, 12, 0.9); glue('jar', 1330, 120, -0.8, 5); glue('tin', 1450, 120, 0.7, 5); glue('jar', 1760, 120, 0.8, 5, 0.9, 0.86); });
+
+        // the window, and the only other light on
+        job(() => cel('window', [-240, -270, 240, 300], (paste, pencil) => {
+          paste(cut([[-216, -250], [216, -250], [216, 250], [-216, 250]], 331), C.white, { glued: false, curl: 0.24 });
+          paste(cut([[-190, -224], [190, -224], [190, 224], [-190, 224]], 332), C.night, { lift: 1, curl: 0.2 });
+          paste(oval(44, 44, 333, 86, -132, 20, 0.01), '#fbe9b4', { lift: 1.6 });
+          paste(oval(40, 41, 334, 108, -144, 18, 0.01), C.night, { lift: 0.9, rim: 0.4 });
+          paste(cut([[-190, 60], [-120, 58], [-120, 0], [-40, 2], [-40, 90], [30, 88], [30, 30], [70, -20], [112, 30], [112, 100], [190, 98], [190, 224], [-190, 224]], 335), '#2f3a72', { lift: 1.8 });
+          paste(cut([[-190, 140], [-90, 138], [-90, 96], [-10, 98], [-10, 156], [190, 152], [190, 224], [-190, 224]], 336), '#3e4c8c', { lift: 1.8 });
+          for (const [x, y] of [[-104, 24], [-72, 24], [60, 40], [-66, 118], [128, 176]]) paste(box(x, y, 16, 22, 340 + x, 0.5), x === 128 ? '#ffd257' : '#53609e', { lift: 0.6 });
+          paste(box(-9, -226, 18, 452, 347), C.white, { lift: 1.6 }); paste(box(-192, -20, 384, 16, 348), C.white, { lift: 1.6 });
+        }));
+        job(() => cel('sill', [-270, -14, 270, 40], (paste) => paste(cut([[-256, 0], [256, 0], [262, 30], [-262, 30]], 349), C.white, { glued: false, curl: 0.2 })));
+        job(() => { glue('window', 2150, 330, 0, 8); glue('sill', 2150, 578, 0, 14); });
+
+        // worktop, drawers, towel
+        job(() => { sheetOf(WORLD.x, 880, WORLD.w, 262, C.top, 7); });
+        job(() => { sheetOf(WORLD.x, 1134, WORLD.w, 480, C.front, 9); sheetOf(WORLD.x, 1126, WORLD.w, 26, '#f4bdb0', 11); });
+        job(() => cel('drawer', [-250, -90, 250, 90], (paste) => { paste(cut([[-236, -76], [236, -76], [236, 76], [-236, 76]], 351, 1), C.drawer, { glued: false, curl: 0.2 }); paste(cut([[-46, -12], [46, -12], [38, 10], [-38, 10]], 352, 0.6), C.trim, { lift: 2.4 }); }));
+        job(() => { for (let i = -1; i < 7; i++) { glue('drawer', i * 490 + 160, 1246, rnd(353, i) * 0.3, 3); glue('drawer', i * 490 + 160, 1418, rnd(354, i) * 0.3, 3); } });
+        job(() => cel('towel', [-90, -20, 90, 260], (paste) => { // woven, strip by strip
+          paste(cut([[-72, 0], [72, 0], [76, 232], [-74, 236]], 361, 1.2), C.white, { glued: false, curl: 0.3 });
+          for (let i = 0; i < 4; i++) paste(cut([[-58 + i * 34, 0], [-42 + i * 34, 0], [-40 + i * 34, 234], [-57 + i * 34, 234]], 362 + i, 0.8), C.blue, { lift: 0.8 });
+          for (let j = 0; j < 6; j++) for (let i = 0; i < 9; i++) if ((i + j) % 2) paste(box(-74 + i * 17, 16 + j * 36, 17.5, 15, 370 + i + j * 9, 0.5), i % 2 ? '#5d86bf' : '#234c86', { lift: 0.5, curl: 0 });
+        }));
+        job(() => { glue('towel', 900, 1172, 0.8, 9); glue('towel', 1830, 1172, -0.7, 9); });
+
+        /* ── The performance ──────────────────────────────────────────────────
+           Written in drawings, twelve to a second, so every important pose falls on one. */
+
+        const D = 1 / 12;
+        const LENGTH = 168;
+        const film = timeline({ loop: true, duration: LENGTH * D, on: 2, inertia: 0.18, still: 151 * D, view: stage, onUpdate: draw });
+        const P = {};
+        let seeds = 1;
+        const actor = (name, first, poses = [], hand = {}) => {
+          const p = (P[name] = { cel: name, x: 0, y: 0, r: 0, s: 1, sx: 1, sy: 1, z: 0, o: 1 });
+          const list = [{ d: 0, ...first }, ...poses].map(({ d, ...rest }) => ({ at: d * D, ...rest }));
+          film.add(p, list, { wobble: { seed: seeds++, px: hand.px ?? 0.9, deg: hand.deg ?? 0.35 }, on: hand.on });
+          return p;
+        };
+        const FALL = sCurve(0.75, 0.02), THROW = sCurve(0.12, 0.12), FLICK = sCurve(0.2, 0.85);
+
+        const CHOPS = [28, 34, 39, 44, 48]; // each beat a little shorter than the last
+        const LEEKS = [60, 64, 68, 72];
+        const LAUNCH = 83;
+
+        // The knife: lifts, hangs for one drawing, drops in one, and stays down for one
+        {
+          const poses = [{ d: 20, x: 900, y: 250, r: -40, z: 150 }];
+          const chop = (d, x, y, lift, z) => {
+            poses.push({ d: d - 2, x: x + 26, y: y - lift, r: -66, z, in: 0.8 });
+            poses.push({ d: d - 1, x: x + 28, y: y - lift - 14, r: -63, z: z + 6 });
+            poses.push({ d, x, y, r: -89, z: 8, ease: FALL });
+            poses.push({ d: d + 1, x: x - 1, y: y + 1, r: -89, z: 8 });
+          };
+          CHOPS.forEach((d, i) => chop(d, CUTS[i] - 46, 878, i ? 120 : 190, i ? 54 : 80));
+          poses.push({ d: 53, x: 760, y: 660, r: -60, z: 90 }, { d: 56, x: 762, y: 654, r: -60, z: 90 });
+          LEEKS.forEach((d, i) => chop(d, RINGS[i] - 46, 806, 92, 46));
+          poses.push({ d: 77, x: 700, y: 640, r: -58, z: 90, arc: 0.1 }, { d: 82, x: 520, y: -40, r: -20, z: 150, in: 0.1, out: 1 }, { d: 83, x: 900, y: 250, r: -40, z: 150, o: 0 }, { d: 167, x: 900, y: 250, o: 0 });
+          actor('knife', { x: 900, y: -160, r: -30, z: 150, o: 1 }, poses, { px: 1.1, deg: 0.5 });
+        }
+
+        // The board is hit from below, and everything on it arrives late
+        const bump = (late, x, y, extra = 1) => [{ d: 78 + late, x, y }, { d: 80 + late, x, y: y + 9 }, { d: LAUNCH + late, x, y: y - 26 * extra, ease: FLICK }, { d: 86 + late, x, y: y + 3, ease: FALL }, { d: 88 + late, x, y }];
+        const thud = (x, y, hits) => hits.flatMap((d) => [{ d, x, y }, { d: d + 0.99, x, y: y + 2.4 }, { d: d + 2, x, y }]);
+        actor('board', { x: 640, y: BASE - 20 }, [...thud(640, BASE - 20, CHOPS), ...bump(0, 640, BASE - 20)], { px: 0.4, deg: 0.08 });
+        actor('carrot', { cel: 'carrot0', x: 370, y: BASE + 4, r: 0, z: 2 }, [
+          ...CHOPS.map((d, i) => ({ d, cel: `carrot${i + 1}`, x: 370 - i * 0.6, y: BASE + 4, r: i % 2 ? 0.5 : -0.4 })),
+          ...bump(0.99, 368, BASE + 4, 1.5).map((p, i) => ({ ...p, z: i === 2 ? 26 : 2, r: i === 2 ? -4 : 0 })),
+        ]);
+        actor('leek', { cel: 'leek0', x: LX, y: 930, z: 2 }, [
+          ...LEEKS.map((d, i) => ({ d, cel: `leek${i + 1}`, x: LX - i * 0.8, y: 930, r: i % 2 ? 0.4 : -0.5 })),
+          ...bump(1.99, LX - 3, 930, 1.3).map((p, i) => ({ ...p, z: i === 2 ? 22 : 2, r: i === 2 ? 3 : 0 })),
+        ]);
+
+        // Slices: cut free, tipped, and swapped on the way for a slice seen edge on, then half round, then flat
+        const POT = { x: 1500, y: 772 };
+        const slices = [];
+        const slice = (name, d, from, to, faces) => slices.push({ name, d, from, to, faces });
+        slice('tip', CHOPS[0], [770, BASE + 4], [946, 1012, 24], ['tip', 'tip', 'tip']);
+        [[892, 978, -8], [842, 1024, 12], [776, 986, -5], [700, 1022, 9]].forEach((to, i) => slice(`c${i + 1}`, CHOPS[i + 1], [CUTS[i + 1] + 22, BASE + 4], to, [`edge${i + 1}`, `half${i + 1}`, `coin${i + 1}`]));
+        slice('root', LEEKS[0], [764, 930], [938, 918, 30], ['root', 'root', 'root']);
+        [[874, 922, 6], [812, 936, -10], [742, 920, 8]].forEach((to, i) => slice(`l${i + 1}`, LEEKS[i + 1], [RINGS[i + 1] + 20, 930], to, ['ringEdge', 'ringEdge', `ring${i % 2}`]));
+        const wait = stagger(slices.map((s) => s.to), { by: 'distance', from: [POT.x, POT.y], total: 9 });
+        const splashes = [];
+        slices.forEach((s, i) => {
+          const [x, y, r] = s.to, go = LAUNCH + Math.round(wait[i]), land = go + 8 + (i % 3);
+          const tx = POT.x + rnd(400, i) * 110;
+          s.go = go; s.land = land;
+          splashes.push([land, tx]);
+          actor(s.name, { cel: 'none', x: s.from[0], y: s.from[1], z: 3 }, [
+            { d: s.d, cel: s.faces[0], x: s.from[0] + 6, y: s.from[1], r: 0, z: 4 },
+            { d: s.d + 1, cel: s.faces[0], x: s.from[0] + 24, y: s.from[1] - 4, r: 14, z: 12, in: 0.3 },
+            { d: s.d + 2, cel: s.faces[1], x: s.from[0] + (x - s.from[0]) * 0.5, y: y - 26, r: 32 + r, z: 34, through: true },
+            { d: s.d + 4, cel: s.faces[2], x: x + 5, y: y + 1, r: r - 5, z: 3, in: 0.4 },
+            { d: s.d + 6, x, y, r, z: 2 },
+            { d: LAUNCH - 5, x, y, r }, { d: LAUNCH - 3, x, y: y + 9, r },
+            { d: LAUNCH, x, y: y - 20, r, z: 20, ease: FLICK },
+            ...(go > LAUNCH ? [{ d: go, x: x + 4, y: y - 36, r: r + 8, z: 34, in: 0.6 }] : []),
+            { d: land, x: tx, y: POT.y + 30, r: r + 300 + (i % 4) * 90, z: 14, arc: 0.5 + (i % 3) * 0.07, ease: THROW },
+            { d: land + 0.01, cel: 'none', z: 3 },
+          ]);
+        });
+
+        // What floats: it goes in with the slices, and round with the ladle
+        const bits = Array.from({ length: 11 }, (_, i) => ({ cel: i % 3 === 2 ? `ring${i % 2}` : `coin${1 + (i % 4)}`, a: (i / 11) * TAU + rnd(410, i) * 0.3, k: 0.42 + (rnd(411, i) + 1) * 0.24, s: 0.6 + rnd(412, i) * 0.07, from: splashes[Math.min(8, i)][0], r: rnd(413, i) * 60 }));
+        const swirl = keys([{ at: 0, a: 0 }, { at: 100 * D, a: 0.15, in: 0 }, { at: 104 * D, a: 0.4, through: true }, { at: 121 * D, a: 5.2, through: true }, { at: 150 * D, a: 7, in: 1 }, { at: 168 * D, a: 7.05 }]);
+
+        // The ladle comes off its hook, stirs, serves and hangs itself up again
+        {
+          const stir = [];
+          const at = (q) => ({ x: 1500 + Math.cos(q * TAU) * 104, y: 806 + Math.sin(q * TAU) * 13, r: -Math.cos(q * TAU) * 13, z: 6 });
+          for (let i = 0; i <= 8; i++) stir.push({ d: 104 + i * 2.1, ...at(0.5 + i / 4), through: i > 0 && i < 8 });
+          const swing = [{ d: 151, r: 9 }, { d: 153, r: -6 }, { d: 155, r: 4 }, { d: 157, r: -2 }, { d: 160, r: 0 }].map((p) => ({ x: 1240, y: 676, z: 9, in: 0.5, ...p }));
+          actor('ladle', { cel: 'ladle', x: 1240, y: 676, r: 0, z: 9 }, [
+            { d: 91, x: 1240, y: 676, r: 0, z: 9 }, { d: 93, y: 684, r: -2 }, { d: 95, y: 630, r: 3, z: 60, ease: FLICK },
+            { d: 100, x: 1396, y: 640, r: -12, z: 70, arc: 0.25 }, { d: 101, x: 1396, y: 632, r: -13, z: 70 }, { d: 104, ...at(0.5), ease: sCurve(0.7, 0.4) },
+            ...stir.slice(1),
+            { d: 122, x: 1500, y: 812, r: 0, z: 6 }, { d: 122.5, cel: 'ladleFull' },
+            { d: 126, x: 1520, y: 640, r: 4, z: 60, in: 0.6 }, { d: 127, x: 1514, y: 640, r: 2, z: 60 },
+            { d: 133, x: 1962, y: 806, r: -4, z: 60, arc: 0.16, in: 0.85, out: 0.4 }, { d: 134, x: 1954, y: 806, r: -6, z: 60 },
+            { d: 137, x: 1952, y: 812, r: 52, z: 60, in: 0.7 }, { d: 140, cel: 'ladle', x: 1950, y: 808, r: 60, z: 60 },
+            { d: 142, x: 1946, y: 780, r: 8, z: 70 }, { d: 149, x: 1240, y: 664, r: 14, z: 60, arc: 0.24, in: 0.7 },
+            ...swing,
+          ], { px: 1, deg: 0.5 });
+        }
+        actor('pour', { cel: 'none', x: 1998, y: 800, sy: 0.1 }, [{ d: 135.5, cel: 'pour0', sy: 0.2 }, { d: 137, sy: 1, in: 0.1 }, { d: 140, y: 812, sy: 1 }, { d: 142, y: 928, sy: 0.12, in: 0.1 }, { d: 142.01, cel: 'none' }], { px: 0.4, deg: 0.3 });
+
+        const hits = splashes.map(([d]) => d);
+        const jolt = squash(0.03), back = squash(-0.015);
+        const quake = [...new Set(hits)].sort((a, b) => a - b).filter((d, i, all) => !i || d - all[i - 1] >= 2);
+        actor('pot', { x: POT.x, y: 1010 }, quake.flatMap((d) => [{ d, sx: 1, sy: 1, r: 0 }, { d: d + 0.99, ...jolt, r: d % 2 ? 0.7 : -0.7, in: 0.2 }, { d: d + 1.99, ...back, r: 0 }]).concat([{ d: 108, sx: 1, sy: 1, r: 0 }]), { px: 0.3, deg: 0.1 });
+
+        const dip = squash(0.045), rise = squash(-0.02);
+        actor('bowl', { x: 2030, y: 1086, z: 3 }, [{ d: 136, sx: 1, sy: 1 }, { d: 138, ...dip }, { d: 141, sx: 1, sy: 1 }, { d: 143, ...rise }, { d: 145, sx: 1, sy: 1 }], { px: 0.3, deg: 0.1 });
+        actor('fill', { cel: 'bowlBroth', y: 74 }, [{ d: 136.5, y: 74 }, { d: 142, y: 4, ease: settle(5) }], { px: 0, deg: 0 });
+        [[-62, 2, 'coin3', 0.62, 142], [6, 7, 'ring0', 0.7, 143], [58, -2, 'coin1', 0.66, 144], [-14, -7, 'coin2', 0.5, 145]].forEach(([x, y, c, s, d], i) => actor(`g${i}`, { cel: 'none', x, y: -1000, s, r: -240 }, [{ d: d - 3, cel: c, y: -1000 }, { d: d + 2, y: y + 9, r: 8, ease: FALL }, { d: d + 4, y, r: 0, in: 0.4 }], { px: 0.4 }));
+        actor('parsley', { cel: 'none', x: 18, y: -900, r: -200, s: 1.15 }, [{ d: 143, cel: 'parsley', y: -900 }, { d: 149, y: 2, r: 20, ease: FALL }, { d: 151, y: -4, r: 12 }], { px: 0.6 });
+
+        // One spoon. It lands on its back, rocks, and is still
+        actor('spoon', { x: 2720, y: 860, r: 130, z: 120 }, [{ d: 141 }, { d: 147, x: 2318, y: 1078, r: -6, z: 4, arc: 0.3, ease: sCurve(0.15, 0.1) }, { d: 149, x: 2304, y: 1064, r: 5, z: 24, in: 0.6 }, { d: 151, x: 2300, y: 1080, r: -2, z: 3, ease: FALL }, { d: 153, r: 1, z: 6 }, { d: 155, r: 0, z: 2 }]);
+
+        // The sheet with the title on it. It hangs from the top edge: 0 is down, -1 is away
+        const sheetPose = { y: 0 };
+        film.add(sheetPose, keys([{ at: 0, y: 0 }, { at: 11 * D, y: 0 }, { at: 13 * D, y: 0.022 }, { at: 20 * D, y: -1.16, ease: sCurve(0.72, 0.3) }, { at: 153 * D, y: -1.16 }, { at: 160 * D, y: 0, ease: overshoot(2.4, 1) }, { at: 14, y: 0 }]));
+        const TITLE = [...'SOUPFORONE'].map((c, i) => ({ c, i }));
+        TITLE.forEach(({ c, i }) => {
+          const land = 156 + i * 0.8;
+          actor(`t${i}`, { cel: `letter${c}`, x: 0, y: 0, r: rnd(420, i) * 2.6, z: 5 }, [
+            { d: 4 + (i % 5), y: 0, r: rnd(420, i) * 2.6, z: 5 }, { d: 6 + (i % 5), y: -13, r: rnd(421, i) * 7, z: 20, in: 0.6 }, { d: 8 + (i % 5), y: 0, r: rnd(422, i) * 3, z: 5, ease: FALL },
+            { d: 90, cel: 'none' }, { d: land - 0.01, cel: 'none' },
+            { d: land, cel: `letter${c}`, y: -70, r: rnd(423, i) * 24, z: 70 }, { d: Math.min(167.5, land + 2), y: 0, r: rnd(420, i) * 2.6, z: 5, ease: FALL },
+          ], { px: 1.2, deg: 0.6 });
+        });
+
+        // Things that hang swing after things that hit: a chain, worked out once so that it can be scrubbed
+        const knocks = [[91, 2.4], [95, -3.4], [149, 5]].map(([d, k]) => [d * D, k]);
+        const shake = (t) => knocks.reduce((v, [at, k]) => v + (t > at && t < at + 0.16 ? k : 0), 0);
+        const hang = follow(2, { lag: 0.1, bounce: 0.82, taper: 1.25 }).bake(shake, 14, { loop: true });
+        const steamBend = follow(6, { lag: 0.13, bounce: 0.35, taper: 1.05 }).bake((t) => (t > 104 * D && t < 121 * D ? Math.sin(((t / D - 104) / 8.4) * TAU + 1.6) * 52 : Math.sin((t / 14) * TAU * 3) * 14), 14, { loop: true });
+
+        /* ── The camera ───────────────────────────────────────────────────────
+           Two shot lists: a wide frame sees the room, a tall one follows the work. It never steps. */
+
+        const shots = (a) => keys(a.map(([d, x, y, w, h, more]) => ({ at: d * D, x, y, w, h, ...more })));
+        const PAN = { ease: sCurve(0.42, 0.78) };
+        const WIDE = shots([[0, 940, 800, 1570, 880], [20, 940, 800, 1570, 880], [78, 910, 806, 1500, 840, { in: 0.9, out: 0.2 }], [96, 1560, 776, 1290, 740, PAN], [122, 1590, 780, 1230, 706, { in: 0.6 }], [137, 1880, 826, 1330, 763, PAN], [168, 1910, 836, 1240, 712, { in: 0.9, out: 0.1 }]]);
+        const TALL = shots([[0, 650, 640, 800, 1420], [20, 650, 640, 800, 1420], [78, 660, 660, 770, 1366, { in: 0.9, out: 0.2 }], [94, 1500, 640, 700, 1240, PAN], [122, 1520, 650, 672, 1190, { in: 0.6 }], [137, 2050, 690, 760, 1348, PAN], [168, 2104, 700, 730, 1295, { in: 0.9, out: 0.1 }]]);
+
+        /* ── One frame ────────────────────────────────────────────────────── */
+
+        let W = 1, H = 1, light, ready = false, lastKey = '';
+        let carried = 0;
+        const shot = {}, view = { k: 1, tx: 0, ty: 0 }, front = { k: 1, tx: 0, ty: 0 };
+        const place = (p, dx = 0, dy = 0) => put(out, view, p.cel, p.x + dx, p.y + dy, p.r, p.s * p.sx, p.s * p.sy, p.z, p.o);
+        const prop = (name, x, y, r, z, sx = 1, sy = 1, o = 1) => put(out, view, name, x, y, r, sx, sy, z, o);
+
+        function draw(time) {
+          if (!ready) return;
+          const on = film.on;
+          const cam = on ? onTwos(time, { on: 1 }) : time; // the camera is a machine: it moves on every frame
+          const key = on ? `${cam.toFixed(3)}` : '';
+          if (on && key === lastKey) return;
+          lastKey = key;
+          const t = onTwos(time, { on });
+          const n = Math.round(t / D);      // which drawing this is
+          const d = t / D;
+
+          const list = W / H < 0.95 ? TALL : WIDE;
+          // While the camera follows something on ones, a piece held for two frames would slip back and stutter.
+          // So what it follows goes half way with it: the animators' "one and a half"
+          carried = on ? -list.at(t, shot).x : 0;
+          list.at(cam, shot);
+          if (on) carried = (carried + shot.x) * 0.5;
+          view.k = Math.min(W / shot.w, H / shot.h);
+          view.tx = W / 2 - shot.x * view.k; view.ty = H / 2 - shot.y * view.k;
+          const away = sheetPose.y > -1.1;
+          const covered = sheetPose.y > -0.02 && sheetPose.y < 0.02;
+
+          if (!covered) {
+            out.setTransform(view.k / setK, 0, 0, view.k / setK, WORLD.x * view.k + view.tx, WORLD.y * view.k + view.ty);
+            out.drawImage(set, 0, 0);
+            kitchen(t, d, n, on);
+          }
+          if (away) title();
+
+          // light: one lamp, up and to the left; and the grain and flicker of a photograph
+          out.setTransform(1, 0, 0, 1, 0, 0);
+          out.globalCompositeOperation = 'soft-light';
+          out.globalAlpha = on ? 0.94 + rnd(500, n) * 0.05 : 0.94;
+          out.drawImage(light, 0, 0, W, H);
+          out.globalCompositeOperation = 'source-over'; out.globalAlpha = 1;
+          tell(time);
+          pace();
+        }
+
+        const between = [], early = [];
+        function kitchen(t, d, n, on) {
+          prop('whisk', 1056, 372, hang(t, 1) * 1.1, 10);
+          prop('sieve', 1420, 372, hang(t, 0), 10);
+
+          place(P.board); place(P.leek);
+          between.length = early.length = 0;
+          for (const s of slices) (d >= s.go ? between : early).push(P[s.name]);
+          for (let i = early.length - 1; i >= 0; i--) if (early[i].y < 960) place(early[i]);
+          place(P.carrot);
+          for (const p of early) if (p.y >= 960) place(p);
+          place(P.knife);
+
+          // fire
+          const pot = P.pot, lift = 1 - pot.sy;
+          prop('burner', POT.x, 1050, 0, 11);
+          if (on) prop(`flame${n % 3}`, POT.x, 1042, 0, 4); else prop('flame0', POT.x, 1042, 0, 4, 1 + Math.sin(t * 9) * 0.02, 1 + Math.sin(t * 13) * 0.12);
+
+          // pot, from the back forward
+          const top = 1010 - 238 * pot.sy;
+          put(out, view, 'potBack', pot.x, top, pot.r, pot.sx, 1, 5);
+          prop('broth', pot.x, top + 6, pot.r, 0);
+          const a0 = swirl.at(t, slip).a;
+          const float = (front) => bits.forEach((b, i) => {
+            if (d < b.from) return;
+            const a = b.a + a0 * (1.25 - b.k * 0.5), y = Math.sin(a);
+            if (y > 0.05 !== front) return;
+            const bob = (on ? rnd(430 + i, n >> 1) : Math.sin(t * 3 + i)) * 1.4;
+            prop(b.cel, pot.x + Math.cos(a) * 172 * b.k * 1.1, top + 9 + y * 26 * b.k * 1.3 + bob, b.r * 0.1, 1.5, b.s, b.s * 0.62);
+          });
+          float(false);
+          for (const p of between) place(p, carried);
+          place(P.ladle, d > 126 && d < 134 ? carried : 0);
+          prop(on ? `brothFront${(n >> 1) % 2}` : 'brothFront0', pot.x, top + 6, pot.r, 0.4);
+          float(true);
+          // drops thrown up by each slice, hidden again behind the rim as they fall
+          for (let i = 0; i < splashes.length; i++) {
+            const [at, x] = splashes[i];
+            const p = (d - at) / 6;
+            if (p <= 0 || p >= 1) continue;
+            for (let j = 0; j < 3; j++) { const vx = (j - 1) * 46 + rnd(440 + i, j) * 20, up = 84 + rnd(450 + i, j) * 34; prop(`drop${j}`, x + vx * p, top + 6 - up * 4 * p * (1 - p), vx * p * 0.9, 16, 0.9, 0.9); }
+          }
+          put(out, view, 'potFront', pot.x, 1010 - 238 * pot.sy, pot.r, pot.sx, pot.sy, 20 + lift);
+
+          // steam from the pot: more of it once there is something in it
+          steam(t, n, on, pot.x, top + 6, 6, 0.72 + 0.4 * clamp((d - 92) / 14, 0, 1) * clamp((168 - d) / 8, 0, 1), 1);
+
+          // bowl
+          const b = P.bowl, lip = 1086 - 158 * b.sy;
+          prop('bowlBack', b.x, lip, b.r, 6, b.sx, 1);
+          if (P.fill.y < 60) {
+            out.save(); out.setTransform(view.k, 0, 0, view.k, view.tx, view.ty); out.beginPath(); out.ellipse(b.x, lip + 1, 151, 27, 0, 0, TAU); out.rect(b.x - 200, lip - 1600, 400, 1600); out.clip();
+            prop('bowlBroth', b.x, lip + P.fill.y, 0, 0);
+            for (let i = 0; i < 4; i++) { const g = P[`g${i}`]; put(out, view, g.cel, b.x + g.x, lip + g.y + 3, g.r, g.s * b.sx, g.s * 0.62, 2, 1); }
+            place(P.parsley, b.x, lip);
+            out.restore();
+          }
+          if (P.pour.cel !== 'none') prop(on ? `pour${n % 2}` : 'pour0', P.pour.x, P.pour.y, P.pour.r, 8, 1, P.pour.sy);
+          put(out, view, 'bowlFront', b.x, lip, b.r, b.sx, b.sy, 17);
+          place(P.spoon);
+          if (d > 140) steam(t, n, on, b.x, lip + 4, 4, 0.4 + 0.32 * clamp((d - 140) / 10, 0, 1), 2);
+        }
+
+        /** Torn wisps climbing one after another. The higher they are, the later they hear about the ladle. */
+        function steam(t, n, on, x, y, count, size, seed) {
+          const life = 3.5;
+          for (let i = 0; i < count; i++) {
+            const turn = t / life + i / count, a = turn - Math.floor(turn);
+            const lane = (i * 2 + seed) % 3 - 1;
+            const show = Math.min(1, a / 0.22) * Math.min(1, (1 - a) / 0.34);
+            const up = 40 + a ** 0.9 * 330 * (0.5 + size * 0.5);
+            const level = a * 5, l = Math.min(4, Math.floor(level));
+            const bend = (steamBend(t, l) + (steamBend(t, l + 1) - steamBend(t, l)) * (level - l)) * (seed === 1 ? 1 : 0.3);
+            const face = (i * 3 + (on ? n >> 1 : 0)) % 5; // a new strip every other drawing
+            const k = size * (0.5 + a * 0.62);
+            put(out, view, `steam${face}`, x + lane * 74 * size * (1 - a * 0.35) + Math.sin(a * 4 + i * 2.1) * 26 + bend * (0.25 + a), y - up, Math.sin(i * 2.7 + a * 2.4) * 15, (i % 2 ? -1 : 1) * k * (0.75 + show * 0.25), k * (0.45 + show * 0.55), 40, show * 0.92, 0.22);
+          }
+        }
+
+        function title() {
+          const tall = W / H < 0.95;
+          const rows = tall ? [[0, 1, 2, 3], [4, 5, 6], [7, 8, 9]] : [[0, 1, 2, 3], [4, 5, 6, 7, 8, 9]];
+          const width = tall ? 590 : 1040, height = tall ? 740 : 600;
+          front.k = Math.min(W / width, H / height);
+          const drop = sheetPose.y * H;
+          front.tx = W / 2; front.ty = H / 2 + drop;
+          // the sheet, with a cut lower edge and the shadow it throws on the kitchen
+          out.setTransform(1, 0, 0, 1, 0, 0);
+          const foot = H * 1.07 + drop, u = front.k;
+          if (foot < H + 60 * u) { const s = out.createLinearGradient(0, foot, 0, foot + 70 * u); s.addColorStop(0, 'rgb(16 10 36 / .5)'); s.addColorStop(0.35, 'rgb(16 10 36 / .2)'); s.addColorStop(1, 'rgb(16 10 36 / 0)'); out.fillStyle = s; out.fillRect(0, foot - 2, W, 70 * u); }
+          out.save(); out.beginPath(); out.moveTo(W, -10);
+          for (let i = 0; i <= 12; i++) out.lineTo((W * (12 - i)) / 12, foot + rnd(460, i) * 2.4 * u);
+          out.lineTo(0, -10); out.closePath();
+          out.clip();
+          out.fillStyle = C.broth; out.fillRect(0, 0, W, foot + 9);
+          out.globalCompositeOperation = 'overlay'; out.globalAlpha = 0.62;
+          const p = (title.paper ??= out.createPattern(tile, 'repeat')); const s = Math.max(0.6, u * 0.75);
+          p.setTransform(new DOMMatrix([s, 0, 0, s, 0, drop])); out.fillStyle = p; out.fillRect(0, 0, W, foot + 9);
+          out.restore();
+          out.strokeStyle = 'rgb(255 246 214 / .7)'; out.lineWidth = 1.2 * u; out.beginPath(); for (let i = 0; i <= 12; i++) out.lineTo((W * i) / 12, foot - 1 + rnd(460, 12 - i) * 2.4 * u); out.stroke();
+          rows.forEach((row, j) => {
+            const big = !tall && j === 1 ? 0.84 : tall ? 1 : 1.42;
+            const y = tall ? (j - 1) * 178 : j ? 146 : -96;
+            const step = 122 * big, space = !tall && j === 1 ? 56 : 0;
+            const total = (row.length - 1) * step + space;
+            row.forEach((i, c) => {
+              const l = P[`t${i}`];
+              if (l.cel === 'none') return;
+              put(out, front, l.cel, -total / 2 + c * step + (space && c > 2 ? space : 0) + l.x, y + l.y, l.r, big, big, l.z);
+            });
+          });
+        }
+
+        /* ── Playing it ───────────────────────────────────────────────────── */
+
+        const play = $('play'), scrub = $('scrub');
+        const SCENES = [[0, 'the title'], [20, 'chopping'], [81, 'into the pot'], [102, 'stirring'], [126, 'serving'], [153, 'the title']];
+        let said = -1, dragging = false, shown;
+        function tell(t) {
+          if (!dragging) scrub.value = t;
+          const s = Math.floor(t);
+          if (s !== said) { said = s; scrub.setAttribute('aria-valuetext', `${s} of 14 seconds, ${SCENES.findLast(([d]) => t / D >= d)[1]}`); }
+          if (shown !== film.playing) { shown = film.playing; play.dataset.on = shown; play.setAttribute('aria-label', shown ? 'Pause' : 'Play'); }
+        }
+        const redraw = () => { lastKey = ''; film.render(film.time); tell(film.time); };
+
+        // Too slow for this screen? Draw fewer pixels, and try for all of them again a while later.
+        let sharp = 1, late = 0, before = 0, retry = 0, wait2 = 6000;
+        function pace() {
+          const now = performance.now(), gap = now - before;
+          before = now;
+          if (!film.playing || film.on || gap > 200) return;
+          late = clamp(late + (gap > 24 ? 1 : -0.25), 0, 24);
+          if (late >= 24 && sharp > 0.6) { sharp *= 0.8; late = 0; retry = now + wait2; wait2 *= 2; queueMicrotask(size); }
+          else if (sharp < 1 && late === 0 && now > retry) { sharp = 1; queueMicrotask(size); }
+        }
+        function size() {
+          const box = stage.parentElement.getBoundingClientRect();
+          W = stage.width = Math.max(1, Math.round(box.width * DPR * sharp));
+          H = stage.height = Math.max(1, Math.round(box.height * DPR * sharp));
+          light = canvas(W / 4, H / 4);
+          const g = light.getContext('2d'), w = light.width, h = light.height, l = Math.hypot(w, h);
+          g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+          const lamp = g.createRadialGradient(w * 0.3, h * 0.12, 0, w * 0.34, h * 0.3, l * 0.86);
+          lamp.addColorStop(0, 'rgb(255 236 196 / .62)'); lamp.addColorStop(0.42, 'rgb(150 138 128 / .2)'); lamp.addColorStop(1, 'rgb(10 6 44 / .72)');
+          g.fillStyle = lamp; g.fillRect(0, 0, w, h);
+          if (ready) redraw();
+        }
+
+        let resume = false, touched = false; // once somebody has used a control, the film no longer starts by itself
+        play.addEventListener('click', () => { touched = true; film.toggle(); redraw(); });
+        scrub.addEventListener('pointerdown', () => { touched = dragging = true; resume = film.playing; film.pause(); });
+        addEventListener('pointerup', () => { if (!dragging) return; dragging = false; if (resume) film.play({ force: true }); });
+        addEventListener('pointercancel', () => { dragging = false; });
+        scrub.addEventListener('input', () => { touched = true; if (film.playing) film.pause(); film.seek(+scrub.value); redraw(); });
+        for (const id of ['twos', 'ones']) $(id).addEventListener('change', () => { film.on = $('ones').checked ? 0 : 2; redraw(); });
+        addEventListener('keydown', (e) => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); touched = true; film.toggle(); redraw(); } });
+        new ResizeObserver(size).observe(stage.parentElement);
+        size();
+
+        // Cut everything out, a few milliseconds in each frame. The drawing is done later by the graphics card, so waiting
+        // for a real frame (and not only for a timer) is what keeps that work from piling up behind the first shot.
+        const nextFrame = () => new Promise((r) => { const t = setTimeout(r, 400); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r); }); });
+        (async () => {
+          let start = performance.now();
+          for (const fn of jobs) {
+            fn();
+            if (bg) develop(set);
+            if (performance.now() - start > 5) { await nextFrame(); start = performance.now(); }
+          }
+          const calmPlease = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (calmPlease && !touched) film.play(); // shows the served bowl, and stays there
+          redraw();
+          // Rehearse: the first use of a picture is the slow one, so draw each part of the film once with the title laid over it
+          for (let d = 1.5; d < 168 && !film.playing; d += 4) { // close enough to catch the title sheet on its way off
+            lastKey = ''; film.render(d / 12);
+            develop(stage);
+            redraw();
+            await nextFrame();
+          }
+          // roll when frames arrive on time, or after two seconds whatever happens
+          const by = performance.now() + 2000;
+          for (let calm = 0; calm < 4 && performance.now() < by;) {
+            const t = performance.now();
+            await nextFrame();
+            calm = performance.now() - t < 34 ? calm + 1 : 0;
+          }
+          if (!touched && !calmPlease) film.play();
+          redraw();
+        })();
+        window.soup = film;
+      })();
+    </script>
+  </body>
+</html>

@@ -29,6 +29,7 @@
     "spring",
     "animation",
     "motion",
+    "logo",
     "squircle",
     "typography",
     "accessibility",
@@ -99,6 +100,42 @@
       "types": "./types/transitions.d.ts",
       "default": "./skills/second-nature/assets/transitions.js"
     },
+    "./choreo": {
+      "types": "./types/choreo.d.ts",
+      "default": "./skills/second-nature/assets/choreo.js"
+    },
+    "./rig": {
+      "types": "./types/rig.d.ts",
+      "default": "./skills/second-nature/assets/rig.js"
+    },
+    "./logo": {
+      "types": "./types/logo.d.ts",
+      "default": "./skills/second-nature/assets/logo.js"
+    },
+    "./form": {
+      "types": "./types/form.d.ts",
+      "default": "./skills/second-nature/assets/form.js"
+    },
+    "./stage": {
+      "types": "./types/stage.d.ts",
+      "default": "./skills/second-nature/assets/stage.js"
+    },
+    "./trace": {
+      "types": "./types/trace.d.ts",
+      "default": "./skills/second-nature/assets/trace.js"
+    },
+    "./simulate": {
+      "types": "./types/simulate.d.ts",
+      "default": "./skills/second-nature/assets/simulate.js"
+    },
+    "./lens": {
+      "types": "./types/lens.d.ts",
+      "default": "./skills/second-nature/assets/lens.js"
+    },
+    "./story": {
+      "types": "./types/story.d.ts",
+      "default": "./skills/second-nature/assets/story.js"
+    },
     "./craft.css": "./skills/second-nature/assets/craft.css",
     "./transitions.css": "./skills/second-nature/assets/transitions.css",
     "./tokens.css": "./skills/second-nature/assets/tokens.css",
@@ -111,6 +148,7 @@
     "./keywords.css": "./skills/second-nature/assets/keywords.css",
     "./palettes.json": "./skills/second-nature/assets/palettes.json",
     "./color-recipes.json": "./skills/second-nature/assets/color-recipes.json",
+    "./logos.json": "./skills/second-nature/assets/logos.json",
     "./concepts.json": "./skills/second-nature/assets/concepts.json",
     "./typefaces.json": "./skills/second-nature/assets/typefaces.json",
     "./directions.json": "./skills/second-nature/assets/directions.json",

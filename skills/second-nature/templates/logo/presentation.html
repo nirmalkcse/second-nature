@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name: three marks</title>
+<!-- One idea on each page. Replace each <svg data-mark> with your own mark; it is repeated by <use>. Prints to A4 landscape. -->
+<style>
+  :root { --ink: #16181a; --quiet: #5d6266; --paper: #fff; --ground: #d9e4dc; font: 400 18px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  * { box-sizing: border-box; margin: 0; }
+  section { min-height: 100dvh; padding: clamp(24px, 5vw, 72px); display: grid; align-content: space-between; gap: 40px; break-after: page; }
+  section + section { border-top: 1px solid #0001; }
+  h1, h2 { font-weight: 600; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+  h1 { font-size: clamp(32px, 5vw, 64px); max-width: 16em; } h2 { font-size: clamp(22px, 2.4vw, 32px); max-width: 22em; }
+  p { max-width: 34em; } .quiet { color: var(--quiet); font-size: 15px; }
+  svg { display: block; fill: currentColor; } .big { width: min(46vh, 60vw); margin: auto; } .ground { background: var(--ground); }
+  .row { display: flex; flex-wrap: wrap; gap: 24px 64px; align-items: end; } .row figure { display: grid; gap: 14px; }
+  .places { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; } .places > div { height: 260px; display: grid; place-items: center; }
+  .door { background: #2f3b36; color: #f2efe6; } .tab { background: #dfe3e6; align-content: end; } .tab span { display: flex; gap: 8px; align-items: center; background: #fff; padding: 10px 56px 10px 14px; font-size: 13px; }
+  .parcel { background: #c9a77c; color: #1d1712; } .tail { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 40px; }
+  @media print { @page { size: A4 landscape; margin: 0; } section { min-height: 0; height: 210mm; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="a" viewBox="0 0 1000 1000"><path fill-rule="evenodd" d="M250 130H530C520 330 540 450 660 520C790 590 880 620 880 740V850H590V780H440V850H250C190 700 200 330 250 130Z"/></symbol>
+  <symbol id="b" viewBox="0 0 1000 1000"><path d="M160 160H840V460H160ZM160 540H460V840H160Z"/></symbol>
+  <symbol id="c" viewBox="0 0 1000 1000"><path d="M140 500A360 360 0 0 1 860 500H640A140 140 0 0 0 360 500ZM140 580H360V860H140ZM640 580H860V860H640Z"/></symbol>
+</svg>
+
+<section><p class="quiet">Name, date</p><h1>What we agreed: people should know the shop from across the road.</h1><p>One or two lines from the brief, in the owner's own words. Nothing new here.</p></section>
+
+<section><h2>Everyone else on the street uses a tile with a letter in it.</h2><div class="row" style="color:#8a8f93"><!-- Six neighbours, black or grey, one size, no names --><svg width="96" height="96" viewBox="0 0 10 10"><rect width="10" height="10" rx="2"/></svg><svg width="96" height="96" viewBox="0 0 10 10"><rect width="10" height="10" rx="2"/></svg><svg width="96" height="96" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg><svg width="96" height="96" viewBox="0 0 10 10"><rect width="10" height="10" rx="2"/></svg></div><p>So the outline has to be the thing itself.</p></section>
+
+<!-- For each mark: in place, alone, small. Repeat these two pages. -->
+<section><h2>First: the thing on the bench.</h2><div class="places"><div class="door"><svg width="150" height="150" role="img" aria-label="The mark on a dark door"><use href="#a"/></svg></div><div class="tab"><span><svg width="16" height="16"><use href="#a"/></svg>Name, opening hours</span></div><div class="parcel"><svg width="110" height="110" role="img" aria-label="The mark printed on a parcel"><use href="#a"/></svg></div></div><p>What it is, and which line of the brief it answers. Its risk: say it.</p></section>
+<section class="ground"><svg class="big" viewBox="0 0 1000 1000" role="img" aria-label="The first mark"><use href="#a"/></svg><div class="row"><svg width="64" height="64"><use href="#a"/></svg><svg width="32" height="32"><use href="#a"/></svg><svg width="16" height="16"><use href="#a"/></svg></div></section>
+
+<section><h2>The three, in the same conditions.</h2><div class="row"><figure><svg width="180" height="180" role="img" aria-label="First mark"><use href="#a"/></svg><p>The clear one</p></figure><figure><svg width="180" height="180" role="img" aria-label="Second mark"><use href="#b"/></svg><p>The warm one</p></figure><figure><svg width="180" height="180" role="img" aria-label="Third mark"><use href="#c"/></svg><p>The stretch</p></figure></div><p>What to look at: which could you describe to someone by telephone?</p></section>
+
+<section><h2>We recommend the first.</h2><p>Why, in two sentences. What it costs you. What would make us choose another.</p><div class="tail"><div><p>Next</p><p class="quiet">Drawing, small version, files: when</p></div><div><p>Needed from you</p><p class="quiet">One decision, by when</p></div><div><p>Not done</p><p class="quiet">Trademark search, printed sample, test with customers</p></div></div></section>
+</body>
+</html>

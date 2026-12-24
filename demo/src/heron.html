@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#b5bda6" />
+    <title>Nine steps a minute: a grey heron at first light</title>
+    <meta name="description" content="A grey heron hunting in shallow water. Touch the water and it comes to see what moved." />
+    <style>
+      :root {
+        --lichen: #b3bba4;
+        --primrose: #dcd8b4;
+        --mallow: #dfc8ae;
+        --water: #a3ac9b;
+        --ink: #24272f;
+        --ink-soft: #3f434a;
+        --plate: #e9e8d8;
+        --horn: #8a5a14;
+        color-scheme: light;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { height: 100%; overflow: hidden; }
+      body {
+        background: var(--primrose);
+        color: var(--ink);
+        font-family: 'Gill Sans', 'Gill Sans MT', 'Gill Sans Nova', Calibri, Candara, 'Trebuchet MS', sans-serif;
+        font-size: 1.0625rem;
+        line-height: 1.45;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .scene { position: fixed; inset: 0; background: linear-gradient(var(--lichen), var(--primrose) 34%, var(--mallow) 45%, var(--primrose) 46%, var(--water)); }
+      .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #back { opacity: 0; transition: opacity 0.4s; }
+      #front { touch-action: none; cursor: pointer; outline: none; }
+      #front:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+
+      .say { position: fixed; left: clamp(1.25rem, 4.4vw, 4rem); top: clamp(1.25rem, 5.4vh, 3.4rem); max-width: 30rem; pointer-events: none; }
+      h1 { font-size: clamp(2.9rem, 6.1vw, 5.5rem); font-weight: 400; line-height: 0.88; letter-spacing: -0.022em; margin-left: -0.045em; }
+      .say p { margin-top: 1.15rem; max-width: 17.5rem; text-wrap: pretty; }
+
+      .bar { position: fixed; left: clamp(1.25rem, 4.4vw, 4rem); right: clamp(1.25rem, 4.4vw, 4rem); bottom: max(1.5rem, env(safe-area-inset-bottom)); display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; pointer-events: none; }
+      .do { display: flex; gap: 0.5rem; pointer-events: auto; margin-right: auto; }
+      button { font: inherit; color: var(--ink); min-height: 2.75rem; padding: 0 1.05rem; border: 1px solid #24272f8c; border-radius: 3px; background: #e9e8d8; cursor: pointer; transition: background-color 0.12s, translate 0.12s; }
+      button:active { translate: 0 1px; }
+      button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+      button[aria-pressed='true'], button[aria-expanded='true'] { background: var(--ink); color: var(--plate); }
+      @media (hover: hover) and (pointer: fine) { button:not([aria-pressed='true'], [aria-expanded='true']):hover { background: #f6f5ea; } }
+      .tally { min-width: 9.5rem; }
+      .tally b { display: block; font-weight: 400; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.01em; }
+      .tally span { font-variant-numeric: tabular-nums; }
+      .keys { order: 3; text-align: right; }
+      .plate small { display: block; margin-top: 0.6rem; padding-top: 0.55rem; border-top: 1px solid #24272f40; font-size: 0.875rem; line-height: 1.35; color: var(--ink-soft); }
+      .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+      .plate { position: fixed; right: clamp(1.25rem, 4.4vw, 4rem); top: clamp(1.25rem, 5.4vh, 3.4rem); width: min(25.5rem, calc(100vw - 2.5rem)); background: var(--plate); padding: 0.75rem; opacity: 0; translate: 0 10px; visibility: hidden; transition: opacity 0.18s, translate 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.18s; pointer-events: none; }
+      .plate[data-open] { opacity: 1; translate: none; visibility: visible; transition-delay: 0s; }
+      .plate > div { border: 1px solid #24272f73; padding: 0.7rem 0.9rem 0.85rem; }
+      .plate canvas { display: block; width: 100%; aspect-ratio: 1.06; }
+      .plate h2 { font-size: 1.0625rem; font-weight: 400; text-align: center; font-style: italic; }
+      .plate ol { list-style: none; padding: 0; margin-top: 0.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.12rem 1rem; counter-reset: n; line-height: 1.3; }
+      .plate li { counter-increment: n; display: flex; gap: 0.45rem; }
+      .plate li::before { content: counter(n); color: var(--horn); min-width: 0.6rem; font-variant-numeric: tabular-nums; }
+
+      @media (max-width: 760px) {
+        .say { max-width: none; right: 1.25rem; top: max(1.4rem, env(safe-area-inset-top)); }
+        h1 { font-size: clamp(2.9rem, 15.4vw, 4rem); }
+        .say p { margin-top: 0.75rem; max-width: 17rem; }
+        .keys { display: none; }
+        .bar { inset-inline: 0; bottom: 0; padding: 0.8rem 1.25rem max(0.9rem, env(safe-area-inset-bottom)); background: var(--plate); border-top: 1px solid #24272f73; pointer-events: auto; flex-direction: column-reverse; align-items: stretch; gap: 0.7rem; }
+        .do { margin-right: 0; } .do button { flex: 1; }
+        .plate { top: auto; bottom: 9.2rem; padding: 0.5rem; left: 1.25rem; right: 1.25rem; width: auto; }
+        .plate canvas { aspect-ratio: 1.42; }
+        .plate small { display: none; }
+        .plate > div { padding: 0.5rem 0.7rem 0.6rem; }
+        .plate li { font-size: 0.9375rem; }
+      }
+      @media (max-height: 560px) { .say p, .keys, .plate ol, .plate small { display: none; } .plate { width: min(20rem, calc((100vh - 9.5rem) * 1.06)); } .plate h2 { font-size: 0.9375rem; } }
+      @media (prefers-reduced-motion: reduce) { .plate { translate: none; transition: opacity 0.15s, visibility 0s 0.15s; } button:active { translate: none; } }
+      @media (forced-colors: active) { button { border-color: ButtonText; } button[aria-pressed='true'], button[aria-expanded='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } .plate { border: 1px solid; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="scene">
+        <canvas id="back" aria-hidden="true"></canvas>
+        <canvas id="front" tabindex="0" role="application" aria-roledescription="living drawing" aria-label="A grey heron standing in shallow water at first light. Left and right arrow keys lead it, Enter makes it strike." aria-describedby="keys">A grey heron stands in shallow water at first light, its reflection broken by ripples.</canvas>
+      </div>
+      <header class="say">
+        <h1>Nine steps <br />a minute</h1>
+        <p>A grey heron hunts that slowly. Touch the water, and it comes to see what moved.</p>
+      </header>
+      <aside class="plate" id="plate" aria-label="How the heron is rigged">
+        <div>
+          <h2>Ardea cinerea, the moving parts</h2>
+          <canvas id="rig" role="img" aria-label="The heron's bones, drawn live: skull, nine neck links, folded wing, and two legs planted on marked points."></canvas>
+          <ol>
+            <li>Skull, still in space</li>
+            <li>Neck, nine links</li>
+            <li>The long link</li>
+            <li>Folded wing</li>
+            <li>Hock, bends back</li>
+            <li>Foot, planted</li>
+          </ol>
+          <small>Adults took 8.8 steps a minute on average, over forty ten-minute watches in July. Gwiazda and others, Avian Biology Research, 2017.</small>
+        </div>
+      </aside>
+      <div class="bar">
+        <p class="tally"><b id="doing">Standing</b><span id="count">Nothing caught yet</span></p>
+        <p class="keys" id="keys">Arrow keys lead. Enter strikes.</p>
+        <div class="do">
+          <button id="strike" type="button">Strike</button>
+          <button id="show" type="button" aria-expanded="false" aria-controls="plate">Bones</button>
+          <button id="pause" type="button" aria-pressed="false">Pause</button>
+        </div>
+      </div>
+      <p class="hush" role="status" id="told"></p>
+    </main>
+    <script type="module">
+      // @module Rig skills/second-nature/assets/rig.js
+      const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, PI, floor, random } = Math;
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v), mix = (a, b, t) => a + (b - a) * t, soft = (t) => ((t = clamp(t, 0, 1)), t * t * (3 - 2 * t));
+      const $ = (id) => document.getElementById(id);
+      const front = $('front'), back = $('back'), ctx = front.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* The day's colours, taken from lichen, old reeds and a bird the grey of wet slate. */
+      const C = {
+        ink: '#2f3340', body: '#868c98', shade: '#6d7380', wing: '#989da8', dark: '#353945', pale: '#dcd9ce', white: '#f1eee2', under: '#dcd9ce',
+        bill: '#c79a45', billLow: '#a97d38', leg: '#87805a', legFar: '#716d55', eye: '#ecc648', reed: '#92936a', reedFar: '#9ba488', plume: '#a08778', near: '#4d523f', fish: '#5b6458', fishOut: '#cfd2c4',
+      };
+
+      /* ── The bird: one unit is about a sixth of a centimetre. X along the shore, Y up from the water, Z toward you. ── */
+
+      const DEEP = 30, TIBIA = 108, TARSUS = 102, K = 0.26;
+      const NECK = [30, 31, 31, 32, 47, 33, 31, 28, 25], S_CURVE = [-52, -34, 2, 42, 66, 34, -14, -46, -62].map((d) => (d * PI) / 180); // the long link is where the neck folds
+      const NECK_LONG = NECK.reduce((a, b) => a + b);
+      const LIMITS = NECK.map((_, i) => (i ? [-1.25, 1.25] : null));
+
+      // How far the S reaches at each amount of fold, so the right fold for a distance can be looked up.
+      const FOLDS = Array.from({ length: 81 }, (_, i) => {
+        const f = (i / 80) * 1.75;
+        let x = 0, y = 0;
+        NECK.forEach((l, j) => { x += l * cos(S_CURVE[j] * f); y += l * sin(S_CURVE[j] * f); });
+        return [f, hypot(x, y), atan2(y, x)];
+      });
+      const fold = [0, 0];
+      function foldFor(d) {
+        let i = 0;
+        while (i < 79 && FOLDS[i + 1][1] > d) i++;
+        const a = FOLDS[i], b = FOLDS[i + 1], t = clamp((a[1] - d) / (a[1] - b[1] || 1), 0, 1);
+        fold[0] = mix(a[0], b[0], t); fold[1] = mix(a[2], b[2], t);
+      }
+
+      /** A smooth list of [x, y, …] stations through a few drawn ones. */
+      function through(keys, per) {
+        const out = [];
+        for (let i = 0; i < keys.length - 1; i++) {
+          const p = keys[max(0, i - 1)], a = keys[i], b = keys[i + 1], q = keys[min(keys.length - 1, i + 2)];
+          for (let s = 0; s < per; s++) { const t = s / per; out.push(a.map((_, k) => 0.5 * (2 * a[k] + (b[k] - p[k]) * t + (2 * p[k] - 5 * a[k] + 4 * b[k] - q[k]) * t * t + (3 * a[k] - p[k] - 3 * b[k] + q[k]) * t * t * t))); }
+        }
+        out.push(keys.at(-1).slice());
+        return out;
+      }
+      // body: [along, back, belly, half width]
+      const BODY = through([[-188, -25, -27, 2], [-150, -8, -33, 9], [-112, 6, -40, 18], [-72, 19, -47, 28], [-30, 28, -52, 36], [14, 32, -52, 39], [52, 31, -45, 35], [84, 23, -31, 27], [106, 10, -14, 15]], 3);
+      const WING = [84, 6, 62, 25, 14, 31, -40, 27, -96, 11, -150, -9, -182, -24, -150, -25, -96, -30, -40, -36, 8, -36, 48, -27, 76, -10];
+      const QUILLS = [-20, -31, -70, -12, -118, -4, -176, -23, -196, -30, -150, -31, -96, -35, -52, -39];
+      const FEATHERS = [];
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 9 - row; i++) { const x = 62 - i * 14.5 - row * 5, y = 20 - row * 13 - i * 1.4 + (i < 2 ? -i * -2 : 0), w = 13; FEATHERS.push(x, y, x - w * 0.75, y - 9.5, x - w * 1.5, y + 0.5); }
+
+      // The head's outline, bill and lid as one list of points, so shapes can move any of them.
+      const SKULL = [-19, 1, -14, 10.5, -3, 15.5, 9, 14.6, 21, 9.6, 31, 4, 28, -3, 18, -8, 4, -11.5, -10, -10], UPPER = [21, 9.4, 36, 5.8, 72, 1.8, 109, -2.6, 72, -2, 20, -2.4], LOWER = [16, -2.4, 72, -2, 106, -2.8, 68, -5.6, 36, -7.6, 18, -7.8], LID = [7.6, 5, 9.6, 9, 13, 10.6, 16.4, 9, 18.4, 5, 16.4, 9.4, 13, 10.9, 9.6, 9.4];
+      const HEAD = [...SKULL, ...UPPER, ...LOWER, ...LID], at = { skull: 0, upper: SKULL.length, lower: SKULL.length + UPPER.length };
+      at.lid = at.lower + LOWER.length;
+      const shaped = (fn) => { const o = HEAD.slice(); fn(o); return o; };
+      const swing = (o, from, to, px, py, a) => { for (let i = from; i < to; i += 2) { const x = o[i] - px, y = o[i + 1] - py; o[i] = px + x * cos(a) - y * sin(a); o[i + 1] = py + x * sin(a) + y * cos(a); } };
+      const face = Rig.createShapes(HEAD, {
+        open: shaped((o) => { swing(o, at.lower, at.lid, 18, -3, -0.42); swing(o, at.upper, at.lower, 21, 0, 0.05); o[15] -= 3; }),
+        blink: shaped((o) => { o[at.lid + 11] = 1.2; o[at.lid + 13] = -0.4; o[at.lid + 15] = 1.2; }),
+        gulp: shaped((o) => { o[15] -= 6; o[17] -= 9; o[19] -= 7; o[18] -= 2; }),
+      }, { correctives: [{ when: { open: 1, gulp: 1 }, relative: true, shape: shaped((o) => { o[15] -= 2; for (let i = at.lower; i < at.lid; i++) o[i] = HEAD[i]; }) }], limits: [{ of: ['open', 'gulp'], max: 1.4 }] });
+      const head = new Float64Array(HEAD.length), weights = { open: 0, blink: 0, gulp: 0 };
+
+      const bones = Rig.createSkeleton([
+        { name: 'body' }, { name: 'neck', parent: 'body', at: [92, 3, 0] }, { name: 'kneeL', parent: 'body', at: [0, -24, -15] }, { name: 'kneeR', parent: 'body', at: [0, -24, 15] }, { name: 'tail', parent: 'body', at: [-120, -14, 0] }, { name: 'head' },
+      ]);
+      const controls = Rig.createControls({
+        crouch: { drives: { hip: [[0, 0], [0.6, -24], [1, -50]], lean: [[0, 0], [1, -0.1]], tail: [[0, 0], [1, 0.12]] } },
+        breath: { min: -1.2, max: 1.2, drives: { chest: [[-1, -0.02], [1, 0.035]], hip: [[-1, -0.8], [1, 0.8]] } },
+        fluff: { drives: { chest: [[0, 0], [1, 0.16]], tail: [[0, 0], [1, -0.16]] } },
+      }, { hip: 219, lean: 0, tail: 0, chest: 1 });
+      const STRIDE = 196;
+      const gait = Rig.createGait({ legs: [{ home: [4, -14], offset: 0 }, { home: [4, 14], offset: 0.5 }], stride: STRIDE, duty: 0.66, lift: 74, swing: 0.5, clear: 0.2, reach: 128, settle: 0.13, onPlant: (i, f) => foot(f, true), onLift: (i, f) => foot(f, false) });
+      const hold = Rig.createHold({ reach: 46, lead: 0.55, thrust: 0.24 });
+      const look = Rig.createLook({ parts: [{ limit: 0.3, duration: 0.08 }, { limit: 1.7, duration: 0.3 }] }), nod = Rig.createLook({ parts: [{ limit: 0.2, duration: 0.08 }, { limit: 0.9, duration: 0.34 }] });
+      const life = Rig.createLife({ seed: 11, breaths: 17, blinks: 9, close: 0.06, shut: 0.03, open: 0.12, glance: 3, most: 9, every: 1.1 });
+      const dice = Rig.seeded(20);
+
+      /* Poses. crouch, pitch, head ahead of the hips, head above the water, bill, open, foot raised, fluff, aim, neck stretch */
+      const pose = (...v) => (o) => { for (let i = 0; i < v.length; i++) o[i] = v[i]; };
+      const deg = PI / 180;
+      const states = {
+        stand: { blend: 0.9, pose: pose(0.02, 25 * deg, 104, 436, -7 * deg, 0, 0, 0, 0) },
+        rest: { blend: 1.6, pose: pose(0, 32 * deg, 118, 318, -13 * deg, 0, 1, 0.45, 0) },
+        walk: { blend: 0.8, pose: pose(0.26, 18 * deg, 168, 384, -10 * deg, 0, 0, 0, 0) },
+        stalk: { blend: 1, pose: pose(0.52, 9 * deg, 226, 300, -26 * deg, 0, 0, 0, 0) },
+        aim: { blend: 0.9, pose: (o, t) => { pose(0.72 + 0.12 * soft(t / 1.4), (6 - 4 * soft(t / 1.4)) * deg, 240 - 24 * soft(t / 1.3), 262 - 14 * soft(t / 1.3), -40 * deg, 0, 0, 0, 1)(o); } },
+        strike: { blend: 0.1, pose: (o, t) => { pose(0.95, -7 * deg, 290, 110, -50 * deg, t > 0.07 && t < 0.17 ? 0.6 : 0, 0, 0, 1)(o); } },
+        recover: { blend: 0.55, pose: pose(0.5, 10 * deg, 214, 290, -22 * deg, 0, 0, 0, 0) },
+        swallow: { blend: 0.6, pose: (o, t) => { const toss = max(0, sin((t - 0.75) * 9)) * (t > 0.75 && t < 1.8 ? 1 : 0); pose(0.12, 23 * deg, 112, 400 + 14 * soft((t - 1.7) * 2), mix(-4, 44, soft((t - 0.35) * 2.2) * (1 - soft((t - 2) * 1.4))) * deg, 0.12 + 0.42 * toss, 0, 0, 0)(o); if (t > 1.9) o[5] = 0; } },
+        shake: { blend: 0.3, pose: (o, t) => { const k = soft(t * 3) * (1 - soft((t - 1) * 2)); pose(0.1, (24 + 2.5 * k * sin(t * 47)) * deg, 100, 388, (-9 + 6 * k * sin(t * 44)) * deg, 0, 0, k, 0)(o); } },
+      };
+      const motion = Rig.createMachine({ states, channels: 9, initial: 'stand' });
+      const P = { x: 0, z: 0, heading: 0.12, speed: 0, turning: 0, y: 200, vx: 0 };
+      const S = { mode: 'idle', t: 0, wait: 3.2, target: null, next: null, held: null, bulge: -1, caught: 0, missed: 0, gazeYaw: 0, gazeNod: 0, glance: 1, rush: 0, hit: false, billFrom: 0 };
+      const H = [120, 390, 0], strikeFrom = [0, 0, 0], strikeTo = [0, 0, 0], left = new Float64Array(21), hv = [0, 0, 0];
+      let plateOpen = false, leftFor = 1e9, headYaw = 0.12, headPitch = 0, bankT = 0;
+      const lean = [0, 0, 0, 0, 0, 0], support = [0, 0], chain = new Float64Array(30), legs = [new Float64Array(6), new Float64Array(6)], ankle = [[0, 0, 0], [0, 0, 0]], wet = [true, true], toes = [1, 0, 1, 0];
+
+      /* ── Water: rings that spread, drops that fall, small fish ── */
+
+      const RINGS = 20, rings = new Float32Array(RINGS * 4).fill(-1e4), born = new Float64Array(RINGS).fill(-1e4);
+      let ring = 0, now = 0;
+      function ripple(x, z, amp) { rings[ring * 4] = x; rings[ring * 4 + 1] = z; rings[ring * 4 + 3] = amp; born[ring] = now; ring = (ring + 1) % RINGS; }
+      const drops = Array.from({ length: 36 }, () => ({ on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }));
+      let drop = 0;
+      function fall(x, y, z, vx, vy, vz) { const d = drops[drop]; drop = (drop + 1) % drops.length; d.on = true; d.x = x; d.y = y; d.z = z; d.vx = vx; d.vy = vy; d.vz = vz; }
+      function foot(f, down) { if (down) ripple(f.x, f.z, 0.16); }
+      const shoal = Array.from({ length: 6 }, (_, i) => ({ x: -330 + i * 150, z: i % 2 ? 34 : -46, a: i, v: 12, want: null, flee: 0, beat: i, shown: 1 }));
+
+      function fish(dt) {
+        for (const f of shoal) {
+          if (f === S.held) continue;
+          f.shown = min(1, f.shown + dt * 0.6);
+          if (abs(f.x - P.x) > 760) { f.x = P.x + (dice() < 0.5 ? -1 : 1) * (420 + 200 * dice()); f.z = -70 + 130 * dice(); f.want = null; f.shown = 0; }
+          f.flee = max(0, f.flee - dt);
+          let goal = f.a + sin(now * 0.7 + f.beat * 9) * 0.6 * dt, speed = 11 + 7 * sin(now * 0.4 + f.beat);
+          if (f.want) { const dx = f.want.x - f.x, dz = f.want.z - f.z, d = hypot(dx, dz); goal = d > 9 ? atan2(dz, dx) : f.a; speed = d > 9 ? min(150, 26 + d * 0.9) : 2.5; } else if (!f.flee) { for (const g of gait.feet) { const dx = f.x - g.x, dz = f.z - g.z; if (hypot(dx, dz) < 46) goal = atan2(dz, dx); } if (abs(f.z + 8) > 62) goal = atan2(-f.z, cos(f.a) * 60); }
+          if (f.flee) { speed = 420 * f.flee + 40; goal = f.a; }
+          f.a = Rig.lerpAngle(f.a, goal, 1 - exp(-dt * (f.want ? 5 : 1.6)));
+          f.v = Rig.damp(f.v, speed, 0.12, dt);
+          f.beat += (dt * (2 + f.v * 0.05)) / 2;
+          f.x += cos(f.a) * f.v * dt; f.z = clamp(f.z + sin(f.a) * f.v * dt, -110, 120);
+        }
+      }
+
+      /* ── What it does, and why ── */
+
+      const say = { idle: 'Standing', rest: 'On one leg', walk: 'Walking', stalk: 'Stalking', turn: 'Turning', aim: 'Not a feather moves', strike: 'Strike', recover: 'Missed', swallow: 'Caught one', shake: 'Shaking out its feathers' };
+      let said = '';
+      function doing(k) { if (say[k] !== said) { said = say[k]; $('doing').textContent = said; } }
+      function tally(line) { $('count').textContent = `${S.caught} caught, ${S.missed} missed`; $('told').textContent = line; }
+
+      /** Something moved at x, z. The nearest small fish goes to see, and so does the heron. */
+      function lure(x, z, seen = true) {
+        z = clamp(z, -60, 70);
+        if (seen) ripple(x, z, 0.75);
+        let best = null, d = 1e9;
+        for (const f of shoal) { if (f === S.held) continue; f.want = null; const e = hypot(f.x - x, f.z - z); if (e < d) { d = e; best = f; } }
+        if (d > 260) { best.x = x + (x > P.x ? 1 : -1) * 150; best.z = z; best.shown = 0; }
+        best.want = { x, z };
+        const t = { x, z, fish: best };
+        if (S.mode === 'strike' || S.mode === 'recover' || S.mode === 'swallow') { S.next = t; return; }
+        S.target = t; S.mode = 'go'; S.t = 0;
+      }
+      function strike() {
+        if (S.mode === 'strike' || S.mode === 'swallow' || (S.mode === 'recover' && S.t < 0.3)) return;
+        S.due = S.mode === 'go' && (abs(sin(P.heading)) > 0.3 || abs(P.turning) > 0.25); // half way round it finishes the turn first
+        if (S.due) return;
+        const ahead = cos(P.heading) >= 0 ? 1 : -1;
+        if (!S.target || abs((S.target.x - P.x) * ahead - REACHES) > 95) {
+          let best = null, d = 95;
+          for (const f of shoal) { const e = hypot((f.x - P.x) * ahead - REACHES, f.z - P.z); if (e < d) { d = e; best = f; } }
+          S.target = best ? { x: best.x, z: best.z, fish: best } : { x: P.x + ahead * REACHES, z: P.z + 6, fish: null };
+        }
+        const f = S.target.fish, tx = f ? f.x : S.target.x, tz = f ? f.z : S.target.z, dx = tx - H[0], dy = -15 - H[1], dz = tz - H[2], d = hypot(dx, dy, dz) || 1;
+        for (let c = 0; c < 3; c++) strikeFrom[c] = H[c];
+        strikeTo[0] = tx - (dx / d) * 101; strikeTo[1] = -15 - (dy / d) * 101; strikeTo[2] = tz - (dz / d) * 101;
+        S.pitch = atan2(dy, hypot(dx, dz)); S.yaw = atan2(dz, dx); S.billFrom = headPitch; S.yawFrom = headYaw;
+        S.mode = 'strike'; S.t = 0; S.hit = false; S.quick = f && dice() < 0.5 ? 0.02 + 0.07 * dice() : 9; // half the time the fish is quicker
+        motion.go('strike'); doing('strike');
+      }
+
+      function think(dt) {
+        S.t += dt;
+        const ahead = cos(P.heading) >= 0 ? 1 : -1;
+        let speed = 0, turning = 0;
+        if (S.mode === 'idle') {
+          if ((S.wait -= dt) <= 0) {
+            const r = dice();
+            S.wait = 4 + 6 * dice();
+            if (r < 0.62) lure(P.x + (dice() < 0.68 ? ahead : -ahead) * (330 + 330 * dice()), -30 + 70 * dice(), false);
+            else if (r < 0.76) { motion.go('shake'); S.mode = 'pause'; S.t = 0; S.until = 1.9; doing('shake'); } else if (r < 0.9 && !gait.airborne) { motion.go('rest'); S.mode = 'pause'; S.t = 0; S.until = 7 + 5 * dice(); doing('rest'); }
+          }
+        } else if (S.mode === 'pause') {
+          if (S.t > S.until) { S.mode = 'idle'; motion.go('stand'); doing('idle'); }
+        } else if (S.mode === 'go') {
+          const T = S.target, side = T.x - P.x, dir = abs(side) < 170 ? ahead : side > 0 ? 1 : -1, goal = T.x - dir * REACHES, want = dir > 0 ? 0.1 : PI - 0.1, off = want - P.heading, gap = (goal - P.x) * dir;
+          if (S.due && abs(off) < 0.15 && abs(P.turning) < 0.25) { strike(); return; }
+          if (abs(off) > 0.03) turning = clamp(off * 2.2, -1.5, 1.5);
+          const near = abs(gap) < 230, k = max(0, 1 - abs(off) * 1.1);
+          speed = k * clamp(gap * 0.75, -46, near ? 74 : 142);
+          if (abs(gap) < 9) speed = 0;
+          if (motion.out[6] > 0.25) speed = turning = 0;
+          const s = abs(off) > 0.7 || !near ? 'walk' : 'stalk';
+          if (motion.state !== s && (motion.state !== 'stalk' || S.t < 0.1 || !near)) motion.go(s);
+          doing(abs(off) > 0.5 ? 'turn' : s);
+          if (abs(gap) < 9 && abs(off) < 0.08 && !gait.airborne && abs(P.speed) < 8) { S.mode = 'aim'; S.t = 0; S.until = 1.5 + 1.5 * dice(); motion.go('aim'); doing('aim'); }
+        } else if (S.mode === 'aim') {
+          if (S.t > S.until) strike();
+        } else if (S.mode === 'strike') {
+          const f = S.target.fish;
+          if (f && S.t > S.quick && !f.flee && !S.hit) { f.flee = 0.5; f.want = null; f.a = S.yaw + (dice() < 0.5 ? -1 : 1) * (0.9 + dice()); }
+          if (!S.hit && S.t >= REACH) {
+            S.hit = true;
+            const bx = strikeTo[0] + cos(S.yaw) * cos(S.pitch) * 101, bz = strikeTo[2] + sin(S.yaw) * cos(S.pitch) * 101;
+            ripple(bx, bz, 1.25);
+            for (let i = 0; i < 9; i++) fall(bx, 1, bz, (dice() - 0.5) * 130 + cos(S.yaw) * 40, 90 + 150 * dice(), (dice() - 0.5) * 120);
+            if (f && hypot(f.x - bx, f.z - bz) < 15) { S.held = f; f.want = null; S.flap = 1; }
+            for (const g of shoal) if (g !== S.held && hypot(g.x - bx, g.z - bz) < 170) { g.flee = 0.45 + 0.2 * dice(); g.want = null; g.a = atan2(g.z - bz, g.x - bx); }
+          }
+          if (S.t > REACH + 0.13) {
+            const got = !!S.held;
+            S.mode = got ? 'swallow' : 'recover'; S.t = 0; S.target = null; S.drip = 0;
+            motion.go(S.mode); doing(S.mode);
+            if (got) S.caught++; else S.missed++;
+            tally(got ? 'Caught a small fish.' : 'Missed. The fish got away.');
+            S.leave = true;
+          }
+        } else if (S.mode === 'recover' || S.mode === 'swallow') {
+          if (S.mode === 'swallow' && S.t > 1.75 && S.held) { S.held.x = P.x - ahead * 480; S.held.z = -40; S.held.shown = 0; S.held = null; S.bulge = 0; }
+          if (S.t > (S.mode === 'swallow' ? 3.4 : 1.7)) {
+            if (S.next) { S.target = S.next; S.next = null; S.mode = 'go'; } else { S.mode = 'idle'; S.wait = 2.5 + 4 * dice(); motion.go('stand'); doing('idle'); }
+            S.t = 0;
+          }
+        }
+        if (S.next && S.mode === 'idle') { S.target = S.next; S.next = null; S.mode = 'go'; S.t = 0; }
+        P.turning = Rig.damp(P.turning, turning, 0.14, dt);
+        // the body surges with each step and hangs between them
+        let air = 0;
+        for (const f of gait.feet) if (!f.down) air = sin(PI * f.u);
+        P.speed = Rig.damp(P.speed, speed * (S.mode === 'go' ? 0.62 + 0.62 * air : 1), 0.13, dt);
+      }
+      let REACHES = 400; // how far ahead of its hips it likes the fish to be
+      const REACH = 0.15; // seconds from a standstill to the water
+
+      /* ── One moment ── */
+
+      const spring = new Float64Array(8);
+      spring[2] = 219;
+      const calmUp = [0, 0, 0];
+      function step(dt) {
+        now += dt; S.age = (S.age || 0) + dt;
+        think(dt);
+        const m = motion.step(dt), alive = life.step(dt);
+        life.out.alert = S.mode === 'aim' || S.mode === 'go' ? 1 : 0;
+        fish(dt);
+
+        P.heading += P.turning * dt;
+        P.x += cos(P.heading) * P.speed * dt; P.z += sin(P.heading) * P.speed * dt;
+        P.z = Rig.damp(P.z, 0, 1.6, S.mode === 'go' ? dt : 0);
+        gait.step(dt, P);
+        gait.support(support);
+        controls.set('crouch', m[0]).set('breath', alive.breath * (S.mode === 'aim' ? 0.35 : 1)).set('fluff', m[7]).solve();
+        const c = controls.out;
+        Rig.springStep(spring, 0, m[6] > 0.02 ? 9 * m[6] : (support[1] - P.z) * 0.32, dt, 0.7);
+        Rig.springStep(spring, 2, c.hip, dt, 0.42);
+        Rig.springStep(spring, 4, P.speed * 0.0007 + (S.mode === 'strike' ? -0.1 : 0), dt, 0.4);
+        const lunge = S.mode === 'strike' ? 30 * soft(S.t / 0.17) : 0;
+        Rig.springStep(spring, 6, lunge, dt, 0.16);
+
+        // body
+        const bx = P.x + (support[0] - P.x) * 0.16 + cos(P.heading) * spring[6], bz = P.z + spring[0] + sin(P.heading) * spring[6];
+        let bob = 0;
+        for (const f of gait.feet) if (!f.down) bob = -7 * sin(PI * f.u);
+        const by = spring[2] - DEEP + bob;
+        P.y = by;
+        bones.pos[0] = bx; bones.pos[1] = by; bones.pos[2] = bz;
+        Rig.quatAxis(turn, -P.heading, 0, 1, 0); Rig.quatAxis(tilt, m[1] + c.lean + spring[4]); Rig.quatMul(bones.rot, turn, tilt);
+        bones.turn('tail', c.tail - spring[4] * 1.4);
+        bones.update();
+
+        // head: where it wants to be, held still while the body goes on
+        const f = cos(P.heading), g = sin(P.heading);
+        let hx, hy, hz;
+        if (S.mode === 'strike') {
+          const t = min(1, S.t / REACH), e = t * t * (1.9 - 0.9 * t), past = S.t > REACH ? 9 * exp(-(S.t - REACH) * 26) * sin((S.t - REACH) * 50) : 0;
+          hx = strikeFrom[0] + (strikeTo[0] - strikeFrom[0]) * e + cos(S.yaw) * past; hy = strikeFrom[1] + (strikeTo[1] - strikeFrom[1]) * e - past; hz = strikeFrom[2] + (strikeTo[2] - strikeFrom[2]) * e;
+          hold.set(hx, 0, hz); leftFor = 1e9;
+        } else {
+          const wx = P.x + f * m[2], wz = P.z + g * m[2];
+          if (S.mode !== 'go') { hold.reach = 5; hold.thrust = 0.5; } else { hold.reach = motion.state === 'walk' ? 40 : 34; hold.thrust = 0.24; }
+          const round = abs(P.turning) > 0.2, p = S.leave || round ? (hold.set(wx, 0, wz), hold.at) : hold.step(dt, wx, 0, wz);
+          // whenever that place jumps (out of the water, into a turn) the head sets off from where it is, at the speed it has
+          if (S.leave || round !== !!S.round) { for (let i = 0; i < 3; i++) Rig.inertia(left, H[i] - [p[0], m[3], p[2]][i], hv[i], S.leave ? 0.85 : 0.6, i * 7); S.leave = false; leftFor = 0; }
+          S.round = round; leftFor += dt;
+          hx = p[0] + Rig.inertiaAt(left, leftFor, 0); hy = m[3] + Rig.inertiaAt(left, leftFor, 7) + alive.breath * 0.6; hz = p[2] + Rig.inertiaAt(left, leftFor, 14);
+        }
+        hv[0] = (hx - H[0]) / dt; hv[1] = (hy - H[1]) / dt; hv[2] = (hz - H[2]) / dt;
+        H[0] = hx; H[1] = hy; H[2] = hz;
+
+        // where it looks
+        if ((S.glance -= dt) <= 0) {
+          S.glance = S.mode === 'go' ? 1.2 + dice() : 0.9 + 2.8 * dice();
+          const r = dice();
+          S.gazeYaw = S.mode === 'go' || r < 0.35 ? (dice() - 0.5) * 0.3 : r < 0.75 ? (0.35 + 1.1 * dice()) * (f > 0 ? 1 : -1) : -(0.2 + 0.5 * dice()) * (f > 0 ? 1 : -1);
+          S.gazeNod = (dice() - 0.55) * 0.22;
+          if (abs(S.gazeYaw - look.out[1]) > 0.8 && dice() < 0.6) life.blink();
+        }
+        if (S.mode === 'strike') {
+          const e = soft(S.t / 0.09);
+          headPitch = mix(S.billFrom, S.pitch, e); headYaw = Rig.lerpAngle(S.yawFrom, S.yaw, e);
+          if (S.t > REACH - 0.05 && S.t - dt <= REACH - 0.05) life.blink();
+        } else {
+          let yaw = S.gazeYaw, nodTo = S.gazeNod;
+          if (S.mode === 'swallow') yaw = 0.25 * (f > 0 ? 1 : -1); else if (m[8] > 0.1 && S.target) yaw = clamp(atan2(S.target.z - H[2], (S.target.x - H[0]) * (f > 0 ? 1 : -1)), -0.5, 0.5) * (f > 0 ? 1 : -1);
+          if (m[8] > 0.1) nodTo = 0;
+          look.step(dt, yaw); nod.step(dt, nodTo);
+          let pitch = m[4] + nod.out[1];
+          if (m[8] > 0 && S.target) { const T = S.target.fish || S.target, a = atan2(-15 - H[1], max(20, hypot(T.x - H[0], T.z - H[2]))); pitch = mix(pitch, max(a, -1.15), clamp(m[8], 0, 1)); }
+          headPitch = leftFor < 0.6 ? Rig.damp(headPitch, pitch, 0.09, dt) : Rig.damp(headPitch, pitch, 0.02, dt);
+          const to = P.heading + look.out[1];
+          headYaw = Rig.damp(headYaw, to, leftFor < 0.6 ? 0.09 : 0.02, dt);
+        }
+        bones.pos.set(H, 15);
+        Rig.quatAxis(turn, -headYaw, 0, 1, 0); Rig.quatAxis(tilt, headPitch); Rig.quatMul(bones.rot, turn, tilt, 20);
+        bones.update(5);
+        weights.open = clamp(m[5] + (S.held && S.mode === 'swallow' ? 0.12 : 0), 0, 1); weights.blink = alive.blink; weights.gulp = S.bulge >= 0 ? max(0, 1 - S.bulge * 4) : 0;
+        face.apply(head, weights);
+        if (S.bulge >= 0 && (S.bulge += dt * 0.72) > 1.1) S.bulge = -1;
+        if (S.held) S.flap *= exp(-dt * 0.9);
+
+        neck();
+        limbs(dt, m[6]);
+        plumes(dt);
+        water(dt);
+        Rig.springStep(view.at, 0, plateOpen && view.W >= 760 ? view.W * 0.41 : view.cx, dt, 0.9);
+        const cam = P.x + f * view.ahead;
+        Rig.springStep(view.cam, 0, cam, dt, 1.9);
+      }
+      let neckSlack = 0;
+      const turn = [0, 0, 0, 1], tilt = [0, 0, 0, 1], SOLVE = { limits: LIMITS, iterations: 10, tolerance: 0.2 }, flat = new Float64Array(30), base3 = [0, 0, 0], goal2 = [0, 0, 0];
+
+      /** The neck: an S folded to suit the distance, then reached exactly by FABRIK in the plane of the body. */
+      function neck() {
+        const b = bones.index('neck') * 3, f = cos(P.heading), g = sin(P.heading), wp = bones.worldPos;
+        const near = hypot(H[0] - wp[b], H[1] - wp[b + 1], H[2] - wp[b + 2]), slack = soft((235 - near) / 130); // folded, its foot sinks into the breast
+        neckSlack = slack;
+        bones.point(base3, 'body', mix(92, 48, slack), mix(3, -10, slack));
+        const bx = base3[0], by = base3[1], bz = base3[2], dx = H[0] - bx, dy = H[1] - by, dz = H[2] - bz;
+        let along = dx * f + dz * g;
+        const side = -dx * g + dz * f, d = hypot(along, dy);
+        foldFor(min(d, NECK_LONG * 0.995));
+        const a = atan2(dy, along) - fold[1];
+        let x = 0, y = 0;
+        flat[0] = flat[1] = flat[2] = 0;
+        for (let i = 0; i < 9; i++) {
+          const w = i > 6 ? (i - 6) * 0.12 : 0, t = mix(a + S_CURVE[i] * fold[0], headPitch + 0.75, w); // the last links turn to meet the skull
+          x += NECK[i] * cos(t); y += NECK[i] * sin(t);
+          flat[i * 3 + 3] = x; flat[i * 3 + 4] = y; flat[i * 3 + 5] = 0;
+        }
+        goal2[0] = along; goal2[1] = dy;
+        Rig.fabrik(flat, NECK, goal2, SOLVE);
+        for (let i = 0; i <= 9; i++) {
+          const t = i / 9, s = side * t * sqrt(t), u = flat[i * 3];
+          chain[i * 3] = bx + u * f - s * g; chain[i * 3 + 1] = by + flat[i * 3 + 1]; chain[i * 3 + 2] = bz + u * g + s * f;
+        }
+      }
+
+      const target3 = [0, 0, 0], pole3 = [0, 0, 0], hip3 = [0, 0, 0], tuck = [0, 0, 0], SOFT = { soft: 0.06 };
+      function limbs(dt, raised) {
+        const f = cos(P.heading), g = sin(P.heading);
+        for (let i = 0; i < 2; i++) {
+          const k = (i + 2) * 3, q = gait.feet[i];
+          for (let c = 0; c < 3; c++) hip3[c] = bones.worldPos[k + c];
+          target3[0] = q.x; target3[1] = q.y - DEEP; target3[2] = q.z;
+          if (i === 1 && raised > 0) { // one leg drawn up into the feathers
+            const w = soft(raised);
+            bones.point(tuck, 'body', 36, -40, 12);
+            target3[0] = mix(target3[0], tuck[0], w * w * (3 - 2 * w)); target3[1] = mix(target3[1], tuck[1], w); target3[2] = mix(target3[2], tuck[2], w);
+          }
+          pole3[0] = hip3[0] - f * 300; pole3[1] = hip3[1] - 60; pole3[2] = hip3[2] - g * 300;
+          Rig.twoBone(legs[i], hip3, target3, TIBIA, TARSUS, pole3, SOFT);
+          for (let c = 0; c < 3; c++) ankle[i][c] = target3[c];
+          const y = legs[i][4], dry = y > 0;
+          if (dry === wet[i]) { ripple(target3[0], target3[2], dry ? 0.3 : 0.42); wet[i] = !dry; if (dry) S['drip' + i] = 0.9; }
+          if (S['drip' + i] > 0) { S['drip' + i] -= dt; if (dry && dice() < dt * 9) fall(legs[i][3], y - 6, legs[i][5], 0, 0, 0); }
+          Rig.springStep(toes, i * 2, y < -DEEP * 0.45 ? 1 : 0, dt, y < 0 ? 0.24 : 0.34);
+        }
+        if (S.mode === 'recover' || S.mode === 'swallow') { S.drip += dt; if (dice() < dt * 11 * exp(-S.drip * 1.6)) { bones.point(tuck, 'head', 60 + 40 * dice(), -5, 0); if (tuck[1] > 6) fall(tuck[0], tuck[1], tuck[2], 0, -10, 0); } }
+      }
+
+      function water(dt) {
+        for (const d of drops) {
+          if (!d.on) continue;
+          d.vy -= 980 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
+          if (d.y < 0) { d.on = false; ripple(d.x, d.z, 0.13); }
+        }
+      }
+
+      /* Feathers that hang and trail. Each: a root and a direction in the frame of what carries it. */
+      const plumeSet = [];
+      const plume = (o) => { o.rest = new Float64Array(o.n * 3); o.strand = null; plumeSet.push(o); };
+      for (const s of [-1, 1]) for (let i = 0; i < 7; i++) plume({ kind: 'back', side: s, i, n: 6, len: 118 - i * 5 + (i % 2) * 14, stiffness: 0.2, x: 50 - i * 14, y: 23 - i * 1.2, z: s * (24 + i), a: PI + 0.17 + i * 0.035 });
+      for (let i = 0; i < 13; i++) plume({ kind: 'breast', i, n: 5, len: 44 + 8 * ((i * 3) % 5), stiffness: 0.2 });
+      for (let i = 0; i < 2; i++) plume({ kind: 'crest', i, n: 6, len: 92 - i * 18, stiffness: 0.24 });
+      const wind = [0, 0, 0], root3 = [0, 0, 0], tip3 = [0, 0, 0];
+      function plumes(dt) {
+        const f = cos(P.heading), g = sin(P.heading), gust = sin(now * 0.63) + 0.6 * sin(now * 1.71 + 1) + 0.3 * sin(now * 4.1);
+        wind[0] = -60 - gust * 90; wind[1] = 20 * gust; wind[2] = 30 * sin(now * 0.9);
+        const fl = motion.out[7];
+        for (const o of plumeSet) {
+          const r = o.rest, l = o.len / (o.n - 1);
+          if (o.kind === 'back') {
+            bones.point(root3, 'body', o.x, o.y * controls.out.chest, o.z);
+            for (let c = 0; c < 3; c++) r[c] = root3[c];
+            for (let k = 1; k < o.n; k++) { const a = o.a + k * 0.045 - fl * 0.35, x = o.x + cos(a) * l * k, y = o.y + sin(a) * l * k; bones.point(tip3, 'body', x, y, o.z + (o.side * 9 * k) / o.n); for (let c = 0; c < 3; c++) r[k * 3 + c] = tip3[c]; }
+          } else if (o.kind === 'breast') {
+            const j = 0.75 + o.i * 0.125, a = floor(j) * 3, t = j - floor(j), lx = (o.i % 2 ? 7 : -7);
+            const dx = chain[a + 3] - chain[a], dy = chain[a + 4] - chain[a + 1], d = NECK[floor(j)], q = 17 - o.i * 0.55, u = dx * f + (chain[a + 5] - chain[a + 2]) * g;
+            r[0] = mix(chain[a], chain[a + 3], t) + (dy / d) * f * q - lx * g; r[1] = mix(chain[a + 1], chain[a + 4], t) - (u / d) * q; r[2] = mix(chain[a + 2], chain[a + 5], t) + (dy / d) * g * q + lx * f;
+            // they lie back along the breast, then hang a little more with every joint
+            for (let k = 1; k < o.n; k++) { const w = 0.95 - k * 0.13, ax = (-dx / d) * w - f * 0.12, ay = (-dy / d) * w - 0.45 - k * 0.07, az = ((chain[a + 2] - chain[a + 5]) / d) * w - g * 0.12, m = l / hypot(ax, ay, az); r[k * 3] = r[k * 3 - 3] + ax * m; r[k * 3 + 1] = r[k * 3 - 2] + ay * m; r[k * 3 + 2] = r[k * 3 - 1] + az * m; }
+          } else {
+            for (let k = 0; k < o.n; k++) { const t = k / (o.n - 1); bones.point(tip3, 'head', -15 - t * o.len * 0.93, 8 - t * t * o.len * (0.34 + o.i * 0.1), (o.i ? 3 : -3) * (1 + t)); for (let c = 0; c < 3; c++) r[k * 3 + c] = tip3[c]; }
+          }
+          if (!o.strand) o.strand = Rig.createStrand({ points: r, stiffness: o.stiffness, drag: 0.16, taper: 0.7, swing: o.kind === 'crest' ? 0.34 : 0.5 });
+          o.strand.step(dt, r, wind);
+        }
+      }
+
+      /* ── Drawing ── */
+
+      const view = { W: 1, HH: 1, dpr: 1, sc: 1, water: 1, horizon: 1, cx: 1, ahead: 60, cam: new Float64Array(2), at: new Float64Array(2), flip: 1, ox: 0, oy: 0 };
+      let g2 = ctx, sc = 1, camX = 0, cx = 0, wy = 0, flip = 1, X = 0, Y = 0;
+      const spot = (x, y, z) => { X = cx + (x - camX) * sc; Y = wy - y * sc * flip + z * sc * K; };
+      const B = new Float64Array(12);
+      /** Take the frame of a bone, so that local points can be put straight on the page. */
+      function frame(i) {
+        const o = i * 3, q = i * 4;
+        Rig.quatRotate(B, bones.worldRot, 1, 0, 0, 0, q); Rig.quatRotate(B, bones.worldRot, 0, 1, 0, 3, q); Rig.quatRotate(B, bones.worldRot, 0, 0, 1, 6, q);
+        B[9] = bones.worldPos[o]; B[10] = bones.worldPos[o + 1]; B[11] = bones.worldPos[o + 2];
+      }
+      const local = (x, y, z) => spot(B[9] + x * B[0] + y * B[3] + z * B[6], B[10] + x * B[1] + y * B[4] + z * B[7], B[11] + x * B[2] + y * B[5] + z * B[8]);
+
+      /** A closed soft shape through flat [x, y] points in the current frame. */
+      function blob(p, z = 0, from = 0, to = p.length, ky = 1) {
+        local(p[to - 2], p[to - 1] * ky, z);
+        let ax = X, ay = Y;
+        local(p[from], p[from + 1] * ky, z);
+        let bx = X, by = Y;
+        g2.moveTo((ax + bx) / 2, (ay + by) / 2);
+        for (let i = from + 2; i <= to; i += 2) { const j = i === to ? from : i; local(p[j], p[j + 1] * ky, z); g2.quadraticCurveTo(bx, by, (bx + X) / 2, (by + Y) / 2); bx = X; by = Y; }
+      }
+      function poly(p, z, from, to) { for (let i = from; i < to; i += 2) { local(p[i], p[i + 1], z); if (i === from) g2.moveTo(X, Y); else g2.lineTo(X, Y); } g2.closePath(); }
+      const fill = (c) => { g2.fillStyle = c; g2.fill(); };
+      const line = (w, c = C.ink) => { g2.lineWidth = w; g2.strokeStyle = c; g2.stroke(); };
+      let LINE = 1.1;
+
+      /** A tapering leaf along a strand, feather or reed. */
+      function leaf(p, n, wide, colour, edge) {
+        const px = leafX, py = leafY;
+        for (let i = 0; i < n; i++) { spot(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); px[i] = X; py[i] = Y; }
+        g2.beginPath(); g2.moveTo(px[0], py[0]);
+        let lx = px[0], ly = py[0];
+        for (let k = 1; k <= 2 * n - 2; k++) {
+          const s = k < n ? 1 : -1, i = k < n ? k : 2 * n - 2 - k, a = max(0, i - 1), b = min(n - 1, i + 1), dx = px[b] - px[a], dy = py[b] - py[a], d = hypot(dx, dy) || 1, w = i === n - 1 || i === 0 ? 0 : s * wide * sc * sin(PI * (0.2 + 0.7 * (i / (n - 1))));
+          const qx = px[i] - (dy / d) * w, qy = py[i] + (dx / d) * w;
+          if (i === n - 1) g2.quadraticCurveTo(lx, ly, qx, qy); else g2.quadraticCurveTo(lx, ly, (lx + qx) / 2, (ly + qy) / 2);
+          lx = qx; ly = qy;
+        }
+        if (edge) line(edge * 2, '#8b9099');
+        fill(colour);
+      }
+      const leafX = new Float64Array(12), leafY = new Float64Array(12);
+
+      function heron(ghost = false) {
+        const facing = cos(P.heading), near = facing >= 0 ? 1 : 0;
+        g2.lineJoin = 'round'; g2.lineCap = 'round';
+        LINE = max(0.55, 0.85 * sqrt(sc));
+        if (!ghost) { leg(1 - near, false); }
+        // tail
+        frame(4);
+        g2.beginPath(); poly(TAIL, 0, 0, TAIL.length); if (!ghost) line(LINE * 2); fill(ghost || C.shade);
+        frame(0);
+        if (!ghost) leg(near, true); else { thigh(0); thigh(1); }
+        frame(0);
+        body(ghost);
+        if (!ghost) wing();
+        neckShape(ghost);
+        headShape(ghost, near);
+      }
+      const TAIL = [6, 8, -30, 0, -62, -9, -78, -15, -72, -20, -44, -21, 4, -20];
+
+      const kx = new Float64Array(64), ky = new Float64Array(64), hx2 = new Float64Array(64), hy2 = new Float64Array(64);
+      function body(ghost) {
+        const n = BODY.length, turned = abs(sin(P.heading)), ch = controls.out.chest;
+        const trace = () => {
+          g2.beginPath();
+          for (let i = 0; i < n; i++) { local(BODY[i][0], BODY[i][1] * ch, 0); if (i) g2.lineTo(X, Y); else g2.moveTo(X, Y); }
+          for (let i = n - 1; i >= 0; i--) { local(BODY[i][0], BODY[i][2] * ch, 0); g2.lineTo(X, Y); }
+          g2.closePath();
+        };
+        const rounds = () => {
+          g2.beginPath();
+          for (let i = 2; i < n; i++) { const b = BODY[i], r = ((b[1] - b[2]) / 2) * ch * sc * 0.965; local(b[0], ((b[1] + b[2]) / 2) * ch, 0); const rx = max(0.1, b[3] * turned * sc); g2.moveTo(X + rx, Y); g2.ellipse(X, Y, rx, r, 0, 0, 2 * PI); }
+        };
+        if (!ghost) { trace(); line(LINE * 2); if (turned > 0.16) { rounds(); line(LINE * 2); } }
+        trace(); fill(ghost || C.body);
+        if (turned > 0.16) { rounds(); fill(ghost || C.body); }
+        if (ghost) return;
+        // the pale breast and belly
+        g2.beginPath();
+        for (let i = 5; i < n; i++) { local(BODY[i][0], mix(BODY[i][2], BODY[i][1], [0.36, 0.3, 0.2, 0.05][max(0, i - n + 4)]) * ch, 0); if (i === 5) g2.moveTo(X, Y); else g2.lineTo(X, Y); }
+        for (let i = n - 1; i >= 5; i--) { local(BODY[i][0], BODY[i][2] * ch, 0); g2.lineTo(X, Y); }
+        fill(C.under);
+        if (turned > 0.35) { const b = BODY[n - 5], w = (turned - 0.35) / 0.65; local(b[0], -14, 0); g2.beginPath(); g2.ellipse(X, Y, b[3] * 0.86 * sc * w, 34 * sc * min(1, w * 2.2), 0, 0, 2 * PI); fill(C.under); }
+      }
+
+      function wing() {
+        for (const s of [-1, 1]) {
+          const seen = s * cos(P.heading);
+          if (seen < 0.04) continue;
+          const z = s * 30, ch = controls.out.chest;
+          g2.beginPath(); blob(QUILLS, z * 0.8, 0, QUILLS.length, ch); line(LINE * 1.6); fill(C.dark);
+          g2.beginPath();
+          for (let i = 0; i < 4; i++) { local(-70 - i * 9, (-19 - i * 3.5) * ch, z); g2.moveTo(X, Y); const a = X, b = Y; local(-176 + i * 11, (-27 - i * 1.4) * ch, z); g2.quadraticCurveTo((a + X) / 2, (b + Y) / 2 - 2 * sc * flip, X, Y); }
+          line(LINE * 0.7, '#6b7184');
+          g2.beginPath(); blob(WING, z, 0, WING.length, ch); line(LINE * 1.7); fill(C.wing);
+          // coverts: rows of small curved edges
+          g2.beginPath();
+          for (let i = 0; i < FEATHERS.length; i += 6) { local(FEATHERS[i], FEATHERS[i + 1] * ch, z); g2.moveTo(X, Y); local(FEATHERS[i + 2], FEATHERS[i + 3] * ch - 3, z); const a = X, b = Y; local(FEATHERS[i + 4], FEATHERS[i + 5] * ch, z); g2.quadraticCurveTo(a, b, X, Y); }
+          line(LINE * 0.75, '#6d7489');
+          // the black at the bend of the wing
+          g2.beginPath(); blob(PATCH, z, 0, PATCH.length, ch); fill(C.dark);
+        }
+        for (const o of plumeSet) if (o.kind === 'back' && o.side * cos(P.heading) > 0.04) leaf(o.strand.points, o.n, 1.7, '#c6c9cd', 0);
+      }
+      const PATCH = [90, 6, 82, 10, 64, 3, 40, -12, 18, -26, 34, -25, 60, -14, 82, -3];
+
+      /** A smooth line through the neck's joints, with a width at every point. */
+      const root9 = [0, 0, 0], NN = 59, nx = new Float64Array(NN), ny = new Float64Array(NN), nw = new Float64Array(NN), ox = new Float64Array(NN), oy = new Float64Array(NN);
+      function neckShape(ghost) {
+        const f = cos(P.heading), g = sin(P.heading), p = chain, ch = controls.out.chest;
+        bones.point(root9, 'body', mix(24, -14, neckSlack), -25 * ch);
+        for (let i = 0; i < 4; i++) { const t = i / 4; spot(mix(root9[0], p[0], t), mix(root9[1], p[1], t * t), mix(root9[2], p[2], t)); nx[i] = X; ny[i] = Y; nw[i] = mix(2, 25, t) * ch * sc; } // it begins inside the breast
+        for (let i = 4; i < NN; i++) {
+          const s = min(8.9999, (i - 4) / 6), a = floor(s), t = s - a, i0 = max(0, a - 1) * 3, i1 = a * 3, i2 = (a + 1) * 3, i3 = min(9, a + 2) * 3;
+          const cr = (c) => 0.5 * (2 * p[i1 + c] + (p[i2 + c] - p[i0 + c]) * t + (2 * p[i0 + c] - 5 * p[i1 + c] + 4 * p[i2 + c] - p[i3 + c]) * t * t + (3 * p[i1 + c] - p[i0 + c] - 3 * p[i2 + c] + p[i3 + c]) * t * t * t);
+          spot(cr(0), cr(1), cr(2)); nx[i] = X; ny[i] = Y;
+          const u = (i - 4) / (NN - 5), lump = S.bulge >= 0 ? 7.5 * exp(-(((1 - S.bulge - u) * 9) ** 2)) : 0;
+          nw[i] = (9 + 16 * (1 - u) ** 2.3 + 1.2 * sin(PI * u) + lump) * (u < 0.5 ? ch : 1) * sc;
+        }
+        for (let i = 0; i < NN; i++) { const a = max(0, i - 1), b = min(NN - 1, i + 1), dx = nx[b] - nx[a], dy = ny[b] - ny[a], d = hypot(dx, dy) || 1; ox[i] = -dy / d; oy[i] = dx / d; }
+        const side = (k, i, start) => { const x = nx[i] + ox[i] * nw[i] * k, y = ny[i] + oy[i] * nw[i] * k; if (start) g2.moveTo(x, y); else g2.lineTo(x, y); };
+        if (!ghost) { g2.beginPath(); for (const k of [1, -1]) for (let i = 12; i < NN; i++) side(k, i, i === 12); line(LINE * 2); }
+        // beads fill the tight bends that a ribbon folds over
+        g2.beginPath(); for (let i = 7; i < NN; i++) side(1, i, i === 7); for (let i = NN - 1; i >= 7; i--) side(-1, i); fill(ghost || C.pale);
+        bib(); fill(ghost || C.pale); line(1, ghost || C.pale);
+        g2.beginPath(); for (let i = 5; i < NN; i++) { g2.moveTo(nx[i] + nw[i], ny[i]); g2.arc(nx[i], ny[i], nw[i] * 0.995, 0, 2 * PI); } fill(ghost || C.pale);
+        if (ghost) return;
+        // grey along the back of the neck, two rows of dark strokes down the front
+        const dorsal = -flip * (f >= 0 ? 1 : -1), open = abs(f);
+        g2.beginPath();
+        for (let i = 12; i < NN; i++) { const x = nx[i] + ox[i] * nw[i] * dorsal, y = ny[i] + oy[i] * nw[i] * dorsal; if (i === 12) g2.moveTo(x, y); else g2.lineTo(x, y); }
+        for (let i = NN - 1; i >= 12; i--) { const k = mix(1, mix(0.35, 0.62, i / NN), min(1, (i - 12) / 9)) + (1 - open) * 0.3; g2.lineTo(nx[i] + ox[i] * nw[i] * dorsal * k, ny[i] + oy[i] * nw[i] * dorsal * k); }
+        fill('#b4b6bb');
+        g2.beginPath();
+        for (let i = 12; i < NN - 4; i += 1.5) {
+          const s = -dorsal * open;
+          for (let r = 0; r < 2; r++) {
+            if (floor(i / 1.5 + r) % 2) continue;
+            const k = s * (0.42 + r * 0.3) + (1 - open) * (r ? 0.26 : -0.26), h = floor(i), j = h + 2;
+            g2.moveTo(nx[h] + ox[h] * nw[h] * k, ny[h] + oy[h] * nw[h] * k); g2.lineTo(mix(nx[h], nx[j], 0.8) + ox[j] * nw[j] * k * 0.92, mix(ny[h], ny[j], 0.8) + oy[j] * nw[j] * k * 0.92);
+          }
+        }
+        line(1.9 * sc, C.dark);
+        for (const o of plumeSet) if (o.kind === 'breast') leaf(o.strand.points, o.n, 1.9, o.i % 3 ? C.white : '#cfccc4', LINE * 0.3);
+      }
+
+      function headShape(ghost, near) {
+        frame(5);
+        const f = cos(headYaw), turned = abs(sin(headYaw));
+        if (!ghost) for (const o of plumeSet) if (o.kind === 'crest') leaf(o.strand.points, o.n, 1.9, C.dark, 0);
+        // skull, given width when it turns toward you
+        const wide = () => { g2.beginPath(); for (let i = 0; i < 5; i++) { const x = -10 + i * 8, w = [10, 11.5, 11, 8.5, 5.5][i]; local(x, [0, 2, 2.5, 1.5, 0.5][i], 0); const r = [10, 13, 12.4, 8.6, 5][i] * sc; g2.moveTo(X + r, Y); g2.ellipse(X, Y, max(0.1, w * turned * sc), r, 0, 0, 2 * PI); } };
+        if (!ghost) { g2.beginPath(); blob(head, 0, at.skull, at.upper); line(LINE * 2); if (turned > 0.1) { wide(); line(LINE * 2); } }
+        // the bill goes behind the face when it looks away, in front when it looks at you
+        const bill = () => {
+          g2.beginPath(); poly(head, 0, at.lower, at.lid); if (!ghost) line(LINE * 1.8); fill(ghost || C.billLow);
+          if (S.held && !ghost) catchFish();
+          g2.beginPath(); poly(head, 0, at.upper, at.lower); if (!ghost) line(LINE * 1.8); fill(ghost || C.bill);
+          if (turned > 0.5) { local(30, 0, 0); const a = X, b = Y; local(106, -3, 0); const w = 5 * sc * (turned - 0.3); g2.beginPath(); g2.moveTo(a - w, b - w * flip); g2.lineTo(X, Y); g2.lineTo(a + w, b - w * flip); g2.closePath(); fill(ghost || C.bill); }
+          if (!ghost) { local(38, 1.8, 0); g2.beginPath(); g2.moveTo(X, Y); local(48, 1, 0); g2.lineTo(X, Y); line(LINE * 0.8, '#6b4a1c'); }
+        };
+        if (sin(headYaw) < 0.25) bill();
+        g2.beginPath(); blob(head, 0, at.skull, at.upper); fill(ghost || C.white);
+        if (turned > 0.1) { wide(); fill(ghost || C.white); }
+        if (!ghost) for (const s of [-1, 1]) {
+          if (s * f < -0.32 + 0.25 * (1 - turned)) continue;
+          const z = s * 10.4 * min(1, turned * 1.6 + 0.1);
+          g2.beginPath(); blob(BROW, z); fill(C.dark);
+          g2.beginPath(); poly(LORE, z, 0, LORE.length); fill('#b7a552');
+          // the eye
+          local(13, 5, z); const ex = X, ey = Y, open = max(0.34, abs(f)), r = 4.4 * sc;
+          g2.beginPath(); g2.ellipse(ex, ey, r * open, r, 0, 0, 2 * PI); line(LINE); fill(C.eye);
+          const gx = ((life.out.gaze[0] / 9) * 1.1 + look.out[0] * 2 * s) * sc, gy = ((-life.out.gaze[1] / 9) * 0.9 + 0.5) * sc * flip;
+          g2.beginPath(); g2.ellipse(ex + gx * open + 0.4 * sc * f, ey + gy, 2.1 * sc * open, 2.1 * sc, 0, 0, 2 * PI); fill('#17181d');
+          g2.beginPath(); g2.arc(ex + 0.9 * sc, ey - 1.3 * sc * flip, 0.6 * sc, 0, 2 * PI); fill('#fffdf2');
+          g2.beginPath(); poly(head, z, at.lid, HEAD.length); fill('#cfccc0');
+          if (weights.blink > 0.25) { g2.beginPath(); for (let i = 0; i < 5; i++) { const j = i < 1 ? at.lid : i > 3 ? at.lid + 8 : at.lid + 8 + (4 - i) * 2; local(head[j], head[j + 1], z); if (i) g2.lineTo(X, Y); else g2.moveTo(X, Y); } line(LINE); }
+        }
+        if (sin(headYaw) >= 0.25) bill();
+      }
+      const BROW = [17, 9.6, 11, 11.6, 2, 14.4, -10, 13, -20, 7, -24, 3, -15, 4, -5, 7.4, 4, 9.4], LORE = [17.6, 6.6, 29, 4, 29, 1, 17, 2.6];
+
+      function catchFish() {
+        const t = clamp((S.t - 0.95) / 0.75, 0, 1), beat = S.flap * sin(now * 38) * 0.7, slide = t * t * 74, a = (1 - t) * (PI / 2 + 0.2 + beat);
+        const mx = 88 - slide, my = -3;
+        fishShape((u, v) => { const c = cos(a), s = sin(a), w = 7 * S.flap * sin(now * 38 - u * 0.2) * (u / 20) ** 2 * (u < 0 ? 1 : 0.3); local(mx + (u * c - (v + w) * s), my + (u * s + (v + w) * c), 0); });
+        line(LINE * 1.6); fill(C.fishOut);
+      }
+      function fishShape(put) {
+        g2.beginPath();
+        put(20, 0); g2.moveTo(X, Y); put(12, 6.4); let a = X, b = Y; put(-2, 5); g2.quadraticCurveTo(a, b, X, Y); put(-13, 1.6); g2.lineTo(X, Y); put(-22, 6); g2.lineTo(X, Y); put(-19, 0); g2.lineTo(X, Y); put(-22, -6); g2.lineTo(X, Y); put(-13, -1.6); g2.lineTo(X, Y); put(-2, -5); g2.lineTo(X, Y); put(12, -6); a = X; b = Y; put(20, 0); g2.quadraticCurveTo(a, b, X, Y); g2.closePath();
+      }
+
+      function limb(ax, ay, bx, by, w0, w1) { const dx = bx - ax, dy = by - ay, d = hypot(dx, dy) || 1, x = -dy / d, y = dx / d; g2.beginPath(); g2.moveTo(ax + x * w0, ay + y * w0); g2.lineTo(bx + x * w1, by + y * w1); g2.arc(bx, by, w1, atan2(y, x), atan2(-y, -x), false); g2.lineTo(ax - x * w0, ay - y * w0); g2.closePath(); }
+      /** Where the neck's pale feathers end over the shoulder: three soft points. */
+      const BIB = [0.34, 0.98, 0.72, 0.62, 0.5, 0.5, 0.46, 0.34, 0.8, 0.3, 1, -0.12, 0.72, -0.12, 0.5, -0.3, 0.6, -0.44, 0.74, -0.74, 0.3, -0.9, 0, -1];
+      function bib() {
+        const ax = nx[5], ay = ny[5], dx = nx[0] - ax, dy = ny[0] - ay, d = hypot(dx, dy) || 1, w = nw[5] / d;
+        const go = (u, v) => { X = ax + dx * u * 1.12 - dy * v * w; Y = ay + dy * u * 1.12 + dx * v * w; };
+        g2.beginPath(); go(0, 1); g2.moveTo(X, Y);
+        for (let i = 0; i < BIB.length; i += 4) { go(BIB[i], BIB[i + 1]); const a = X, b = Y; go(BIB[i + 2], BIB[i + 3]); g2.quadraticCurveTo(a, b, X, Y); }
+        g2.closePath();
+      }
+      function thigh(i, near = true, plain = true) {
+        const p = bones.worldPos, k = (i + 2) * 3, L = legs[i];
+        spot(p[k], p[k + 1], p[k + 2]); const ax = X, ay = Y;
+        spot(mix(p[k], L[0], 0.62), mix(p[k + 1], L[1], 0.62), mix(p[k + 2], L[2], 0.62));
+        limb(ax, ay, X, Y, 21 * sc, 5 * sc);
+        if (!plain) line(LINE * 2);
+        fill(plain ? GHOST : near ? '#c2c1c2' : '#9fa1a9');
+      }
+      const GHOST = '#dcdccb';
+      function leg(i, near) {
+        const p = bones.worldPos, k = (i + 2) * 3, L = legs[i], tone = near ? C.leg : C.legFar;
+        spot(mix(p[k], L[0], 0.5), mix(p[k + 1], L[1], 0.5), mix(p[k + 2], L[2], 0.5)); const ax = X, ay = Y;
+        spot(L[0], L[1], L[2]); const hx = X, hy = Y;
+        const cut = L[4] < 0 ? clamp(L[1] / (L[1] - L[4]), 0, 1) : 1;
+        spot(mix(L[0], L[3], cut), mix(L[1], L[4], cut), mix(L[2], L[5], cut)); const ex = X, ey = Y;
+        for (let pass = 0; pass < 2; pass++) {
+          const e = pass ? 0 : LINE * 2, c = pass ? tone : C.ink;
+          g2.lineCap = cut < 1 ? 'butt' : 'round';
+          g2.beginPath(); g2.moveTo(hx, hy); g2.lineTo(ex, ey); line(5 * sc + e, c);
+          g2.lineCap = 'round';
+          g2.beginPath(); g2.moveTo(ax, ay); g2.lineTo(hx, hy); line(5.8 * sc + e, c);
+          g2.beginPath(); g2.arc(hx, hy, 3.7 * sc + e / 2, 0, 2 * PI); fill(c);
+        }
+        if (cut === 1) foothold(i, tone, LINE * 2);
+        thigh(i, near, false);
+      }
+      /** Toes: spread on the mud, folded and hanging as the foot leaves the water. */
+      function foothold(i, tone, edge) {
+        const L = legs[i], s = clamp(toes[i * 2], 0, 1), f = cos(P.heading), g = sin(P.heading);
+        for (let pass = edge ? 0 : 1; pass < 2; pass++) {
+          g2.beginPath();
+          for (let t = 0; t < 4; t++) {
+            const a = [0, 0.5, -0.5, PI][t] * mix(0.25, 1, s), l = [44, 38, 38, 25][t], back = t === 3, dx = (f * cos(a) - g * sin(a)) * l, dz = (g * cos(a) + f * sin(a)) * l;
+            const bend = back ? mix(-0.9, 0, s) : mix(-1.15, 0, s), c = cos(bend), n = sin(bend) * l;
+            spot(L[3], L[4], L[5]); g2.moveTo(X, Y);
+            spot(L[3] + dx * 0.5 * c, L[4] + n * 0.42 + 2.5 * s, L[5] + dz * 0.5 * c); const a1 = X, b1 = Y;
+            spot(L[3] + dx * c * mix(0.62, 1, s), L[4] + n, L[5] + dz * c * mix(0.62, 1, s)); g2.quadraticCurveTo(a1, b1, X, Y);
+          }
+          if (pass) line(3.3 * sc, tone); else line(3.3 * sc + edge, C.ink);
+        }
+      }
+
+      /* Reeds: every cell of the shore grows its own from a seed, so it goes on for ever. */
+      const cells = new Map();
+      function cell(i) {
+        let c = cells.get(i);
+        if (!c) {
+          const r = Rig.seeded(i * 977 + 5);
+          c = Array.from({ length: 2 + floor(r() * 5) }, () => ({ x: r() * 210, z: -235 - r() * 120, h: 100 + r() * 112, lean: (r() - 0.35) * 0.3, w: 0.9 + r() * 0.5, leaves: 2 + floor(r() * 3), seed: r() * 9, head: r() < 0.72 }));
+          cells.set(i, c);
+          if (cells.size > 300) cells.delete(cells.keys().next().value);
+        }
+        return c;
+      }
+      function reed(q, x0, y0, s, colour, plumeColour) {
+        const sway = (sin(now * 0.55 + q.seed) * 0.5 + sin(now * 1.27 + q.seed * 3) * 0.22) * 0.05, a = q.lean + sway, h = q.h * s, tx = x0 + sin(a) * h, ty = y0 - cos(a) * h * flip, mx = x0 + sin(a * 0.35) * h * 0.55, my = y0 - h * 0.55 * flip;
+        g2.beginPath(); g2.moveTo(x0, y0); g2.quadraticCurveTo(mx, my, tx, ty); line(q.w * 1.7 * s, colour);
+        g2.beginPath();
+        for (let i = 0; i < q.leaves; i++) {
+          const t = 0.3 + (i / q.leaves) * 0.5, u = 1 - t, bx = u * u * x0 + 2 * u * t * mx + t * t * tx, by = u * u * y0 + 2 * u * t * my + t * t * ty, d = (i + floor(q.seed)) % 2 ? 1 : -1, l = h * (0.34 - t * 0.12), dr = 0.1 + sway * 4;
+          g2.moveTo(bx, by); g2.quadraticCurveTo(bx + d * l * 0.36, by - l * 0.6 * flip, bx + d * l * (0.92 + dr), by - l * (0.34 - dr) * flip); g2.quadraticCurveTo(bx + d * l * 0.38, by - l * 0.51 * flip, bx, by + 3 * s * flip);
+        }
+        fill(colour);
+        if (!q.head) return;
+        const d = q.lean > 0 ? 1 : -1, l = (34 + q.w * 18) * s, dr2 = 1 + sway * 9;
+        g2.beginPath(); // the seed head leans over to one side, thin, with a few loose threads
+        for (let i = 0; i < 4; i++) { const u = i * 0.2, y = ty + u * l * 0.55 * flip, x = tx - sin(a) * u * l * 0.55, k = 1 - i * 0.17; g2.moveTo(x, y); g2.quadraticCurveTo(x + d * 1 * s, y - l * 0.62 * k * flip, x + d * l * 0.4 * k * dr2, y - l * 0.86 * k * flip); g2.quadraticCurveTo(x + d * l * 0.27 * k, y - l * 0.4 * k * flip, x + d * 2.4 * s, y + 3 * s * flip); }
+        fill(plumeColour);
+      }
+      function hills(par, base, amp, seed, colour) {
+        const y = view.horizon + base * flip * -1;
+        g2.beginPath(); g2.moveTo(-4, view.horizon + 1);
+        const w = view.W;
+        for (let x = -4; x <= w + 12; x += 12) { const u = (x + camX * par * sc) * 0.0021 + seed; g2.lineTo(x, y - flip * amp * (0.5 + 0.28 * sin(u * 2.1) + 0.13 * sin(u * 5.3 + 1) + 0.05 * sin(u * 23) + 0.035 * sin(u * 61))); }
+        g2.lineTo(w + 12, view.horizon + 1); g2.closePath(); fill(colour);
+      }
+      function shore() {
+        const k = view.sc;
+        hills(0.05, 6 * k, 58 * k, 0.4, '#c3c8ad'); hills(0.12, 2 * k, 34 * k, 3.1, '#adb79b');
+        // the far reedbed
+        const s = 0.2 * k, par = 0.3, off = camX * par * sc, from = floor((off - cx) / 9) - 2, to = floor((off + view.W - cx) / 9) + 2;
+        g2.beginPath();
+        for (let i = from; i <= to; i++) { const r = Math.imul(i, 2654435761) >>> 0, a = (r & 255) / 255, b = ((r >> 8) & 255) / 255; if (sin(i * 0.031) + sin(i * 0.0117 + 2) < -0.2) continue; const x = cx + i * 9 - off + a * 6, h = (90 + 120 * b) * s; g2.moveTo(x, view.horizon + 3 * k * flip); g2.quadraticCurveTo(x, view.horizon - h * 0.6 * flip, x + (a - 0.3) * 10 * k, view.horizon - h * flip); }
+        line(1.3 * k, C.reedFar);
+        for (let i = floor((camX - cx / sc) / 210) - 1; i <= floor((camX + (view.W - cx) / sc) / 210) + 1; i++) { if (sin(i * 1.7 + 0.6) < -0.25) continue; for (const q of cell(i)) { spot(i * 210 + q.x, 0, q.z); reed(q, X, Y, sc * 0.92, C.reed, C.plume); } }
+      }
+
+      /* ── Water, on the graphics card when there is one ── */
+
+      const mirror = document.createElement('canvas'), mg = mirror.getContext('2d');
+      const RGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+      const SKY = ['#aeb8a3', '#cfd0ac', '#e4d8b2', '#dfbcaa'], DEEPC = '#76857a', MIST = '#ece4c8';
+      const VERT = `#version 300 es
+      void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+      const FRAG = `#version 300 es
+      precision highp float;out vec4 o;uniform vec2 size;uniform float px,water,horizon,sc,cam,cx,time;uniform vec4 rings[${RINGS}];uniform sampler2D up;uniform vec3 sky[4];uniform vec3 deep,mist;
+      float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+      float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+      vec3 air(float e){e=clamp(e,0.,1.);vec3 c=mix(sky[3],sky[2],smoothstep(.0,.16,e));c=mix(c,sky[1],smoothstep(.12,.5,e));return mix(c,sky[0],smoothstep(.42,1.,e));}
+      void main(){vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/px;float H=size.y/px;vec3 c;
+      if(p.y<horizon){c=air((horizon-p.y)/horizon);c=mix(c,mist,.34*exp(-abs(p.y-horizon)/26.));}
+      else{vec2 w=vec2((p.x-cx)/sc+cam,(p.y-water)/(${K}*sc));float far=(p.y-horizon)/(H-horizon);vec2 g=vec2(0);float h=0.;
+      for(int i=0;i<${RINGS};i++){vec4 r=rings[i];if(r.z>4.5)continue;vec2 d=w-r.xy;float l=length(d)+.001,front=80.*r.z+4.,s=l-front,wd=12.+15.*r.z;if(abs(s)>wd*3.)continue;float e=r.w*exp(-s*s/(wd*wd))*exp(-r.z*.95)/(1.+l*.007),k=s*(.36-.03*r.z);g+=d/l*e*cos(k);h+=e*sin(k);}
+      float n=noise(vec2(w.x*.011+time*.10,w.y*.040-time*.22))+.5*noise(vec2(w.x*.027-time*.16,w.y*.11+time*.3)),m=noise(vec2(w.x*.016-time*.07+9.,w.y*.06-time*.17))+.5*noise(vec2(w.x*.05+time*.1,w.y*.17-time*.36));
+      float lift=smoothstep(.0,.5,far);vec2 off=vec2((n-.75)*13.*lift+g.x*19.,(m-.75)*20.*lift+g.y*24.);
+      c=air((p.y-horizon+off.y*1.6)/horizon*1.05);c=mix(c,deep,.10+.44*smoothstep(.1,1.,far));
+      vec2 q=vec2((p.x+off.x)/(size.x/px),(p.y-horizon+off.y)/(H-horizon));vec4 t=texture(up,q);
+      c=mix(c,mix(t.rgb/max(t.a,.001),deep,.2+.16*far),t.a*(.86-.2*far));
+      float edge=smoothstep(.10,.34,h+(m-.75)*.12*lift*step(.02,abs(h)));c=mix(c,mist,edge*.62);c=mix(c,deep*.82,smoothstep(.08,.4,-h)*.34);
+      c=mix(c,mix(sky[2],mist,.5),smoothstep(.70,.86,n*.72+far*.06)*.2*lift);
+      c=mix(c,mist,.42*exp(-abs(p.y-horizon)/15.));}
+      o=vec4(c+(hash(gl_FragCoord.xy)-.5)/255.,1);}`;
+
+      let gl = null, glu = {}, tex = null, quality = 1, slow = 0, quick = 0, patience = 240;
+      /**
+       * The water comes in after the first picture: the context in one task, the program compiled off the main
+       * thread and asked after once a frame. Until it is ready, and wherever it never is, the strips below do it.
+       */
+      function water3d(ready) {
+        const g = back.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+        if (!g || g.isContextLost()) return;
+        const side = g.getExtension('KHR_parallel_shader_compile'), pr = g.createProgram();
+        for (const [type, src] of [[g.VERTEX_SHADER, VERT], [g.FRAGMENT_SHADER, FRAG]]) { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s); g.deleteShader(s); }
+        g.linkProgram(pr);
+        const ask = () => {
+          if (over || g.isContextLost()) return;
+          if (side && !g.getProgramParameter(pr, side.COMPLETION_STATUS_KHR)) { requestAnimationFrame(ask); return; }
+          if (!g.getProgramParameter(pr, g.LINK_STATUS)) { g.deleteProgram(pr); return; }
+          g.useProgram(pr); g.bindVertexArray(g.createVertexArray());
+          for (const k of ['size', 'px', 'water', 'horizon', 'sc', 'cam', 'cx', 'time', 'rings', 'up', 'sky', 'deep', 'mist']) glu[k] = g.getUniformLocation(pr, k);
+          tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tex);
+          for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);
+          g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+          g.uniform3fv(glu.sky, SKY.flatMap(RGB)); g.uniform3fv(glu.deep, RGB(DEEPC)); g.uniform3fv(glu.mist, RGB(MIST));
+          gl = g; back.style.opacity = 1; ready();
+        };
+        requestAnimationFrame(ask);
+      }
+      let over = false, veil = 1; // how much of the plain water is still showing
+      let wet2d = null;
+      const lost = (e) => { e.preventDefault(); gl = null; veil = 1; back.style.opacity = 0; draw(); }, found = () => water3d(() => { size(); draw(); });
+      back.addEventListener('webglcontextlost', lost); back.addEventListener('webglcontextrestored', found);
+
+      function size() {
+        const W = innerWidth, HH = innerHeight, narrow = W < 760;
+        view.W = W; view.HH = HH; view.dpr = min(2, devicePixelRatio || 1);
+        view.sc = sc = narrow ? min(W / 570, HH / 960) : min(HH / 840, W / 1120);
+        REACHES = narrow ? 345 : 400;
+        view.horizon = HH * (narrow ? 0.475 : 0.485); view.water = HH * (narrow ? 0.665 : 0.70);
+        view.cx = W * (narrow ? 0.5 : 0.6); view.ahead = narrow ? 75 : 70;
+        front.width = W * view.dpr; front.height = HH * view.dpr;
+        const q = min(1.5, view.dpr) * quality;
+        back.width = W * q; back.height = HH * q;
+        mirror.width = W * min(1, q); mirror.height = (HH - view.horizon) * min(1, q);
+      }
+
+      /** Everything above the water, upside down, for the water to break up. */
+      function reflect() {
+        g2 = mg; flip = -1;
+        const q = mirror.width / view.W;
+        mg.setTransform(q, 0, 0, q, 0, -view.horizon * q);
+        mg.clearRect(0, view.horizon, view.W, view.HH);
+        shore(); heron();
+        for (const d of drops) if (d.on) { spot(d.x, d.y, d.z); mg.beginPath(); mg.arc(X, Y, 1.8 * sc, 0, 2 * PI); fill(C.white); }
+        g2 = ctx; flip = 1;
+      }
+      function drawWater() {
+        for (let i = 0; i < RINGS; i++) rings[i * 4 + 2] = now - born[i];
+        if (gl) {
+          gl.viewport(0, 0, back.width, back.height);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mirror);
+          gl.uniform2f(glu.size, back.width, back.height); gl.uniform1f(glu.px, back.width / view.W); gl.uniform1f(glu.water, view.water); gl.uniform1f(glu.horizon, view.horizon);
+          gl.uniform1f(glu.sc, sc); gl.uniform1f(glu.cam, camX); gl.uniform1f(glu.cx, cx); gl.uniform1f(glu.time, now); gl.uniform4fv(glu.rings, rings);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (calm.matches) veil = 0;
+          if (veil <= 0) return;
+          veil -= 0.04;
+        }
+        // no graphics card: the same reflection in thin strips that slide past each other
+        const c = (wet2d ??= document.createElement('canvas')), w = c.getContext('2d');
+        if (c.width !== mirror.width) { c.width = mirror.width; c.height = mirror.height; }
+        const q = mirror.width / view.W, n = mirror.height;
+        w.clearRect(0, 0, c.width, n);
+        for (let y = 0; y < n; y += 3) { const f = y / n; w.drawImage(mirror, 0, y, mirror.width, 3, (sin(y * 0.21 + now * 1.9) * 5 + sin(y * 0.083 - now * 1.2) * 7) * f * q, y, mirror.width, 3); }
+        ctx.globalAlpha = 0.62 * max(0, veil); ctx.drawImage(c, 0, view.horizon, view.W, view.HH - view.horizon); ctx.globalAlpha = 1;
+        ctx.lineWidth = 1.4; ctx.strokeStyle = MIST;
+        for (let i = 0; i < RINGS; i++) { const age = rings[i * 4 + 2]; if (age > 3) continue; spot(rings[i * 4], 0, rings[i * 4 + 1]); for (let r = 0; r < 2; r++) { const l = (80 * age - r * 18) * sc; if (l <= 1) continue; ctx.globalAlpha = max(0, veil) * min(1, rings[i * 4 + 3] * 1.6) * exp(-age * 1.1) * 0.8; ctx.beginPath(); ctx.ellipse(X, Y, l, l * K, 0, 0, 2 * PI); ctx.stroke(); } }
+        ctx.globalAlpha = 1;
+      }
+
+      function draw() {
+        camX = view.cam[0]; cx = view.at[0]; wy = view.water; sc = view.sc;
+        ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+        ctx.clearRect(0, 0, view.W, view.HH);
+        reflect();
+        drawWater();
+        g2 = ctx; flip = 1;
+        shore();
+        // under the surface: fish, and feet on the mud
+        for (const f of shoal) {
+          if (f === S.held) continue;
+          spot(f.x, 0, f.z);
+          const fx = X, fy = Y + 5 * sc, a = f.a, s = sc * 0.98;
+          fishShape((u, v) => { const w = sin(f.beat * 12 - u * 0.16) * 0.09 * (20 - u) * min(1, 0.3 + f.v / 90), c = cos(a), n = sin(a); X = fx + (u * c - (v * 0.8 + w) * n) * s; Y = fy + (u * n + (v * 0.8 + w) * c) * s * (K + 0.16) + v * 0.35 * s * abs(c); });
+          ctx.globalAlpha = 0.62 * f.shown; fill(C.fish); ctx.globalAlpha = 1;
+        }
+        for (let i = 0; i < 2; i++) {
+          const L = legs[i];
+          if (L[4] >= 0) continue;
+          const t = clamp(L[1] / (L[1] - L[4]), 0, 1), x = mix(L[0], L[3], t), z = mix(L[2], L[5], t);
+          ctx.globalAlpha = 0.34;
+          spot(x, 0, z); const ax = X, ay = Y;
+          spot(mix(x, L[3], 0.8), L[4] * 0.72, mix(z, L[5], 0.8)); g2.beginPath(); g2.moveTo(ax, ay); g2.lineTo(X, Y); line(4.6 * sc, C.near);
+          ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.ellipse(ax, ay, 8.5 * sc, 2.5 * sc, 0, 0, 2 * PI); line(LINE * 0.9, MIST); ctx.globalAlpha = 1;
+        }
+        // a bill that has gone in is not drawn below the line where it went
+        const dip = H[1] < 130;
+        if (dip) { ctx.save(); ctx.beginPath(); spot(0, 0, H[2]); ctx.rect(0, 0, view.W, max(Y, view.water + 16 * sc) + 1); ctx.clip(); }
+        heron();
+        if (dip) ctx.restore();
+        ctx.fillStyle = '#f7f4e6';
+        for (const d of drops) if (d.on) { spot(d.x, d.y, d.z); ctx.beginPath(); ctx.ellipse(X, Y, 1.5 * sc, (1.7 + min(3, abs(d.vy) * 0.006)) * sc, 0, 0, 2 * PI); ctx.fill(); }
+        if (plateOpen) drawPlate();
+      }
+
+      /* ── The plate: the bones as a naturalist would set them down ── */
+
+      const plate = $('plate'), rigC = $('rig'), rg = rigC.getContext('2d');
+      // a slim shaft with a rounded head at each end
+      let ba = 0, bb = 0, bu = 0, bv = 0, bw = 0;
+      const bend = (x1, y1, x2, y2, x3, y3) => rg.bezierCurveTo(ba + (x1 * bu - y1 * bv) * bw, bb + (x1 * bv + y1 * bu) * bw, ba + (x2 * bu - y2 * bv) * bw, bb + (x2 * bv + y2 * bu) * bw, ba + (x3 * bu - y3 * bv) * bw, bb + (x3 * bv + y3 * bu) * bw);
+      function knob(notch) { bend(1, 0.28, 0.9, 0.6, 0.35, 0.58); bend(-0.3, 0.54, -0.3, notch, 0, 0); bend(-0.3, -notch, -0.3, -0.54, 0.35, -0.58); bend(0.9, -0.6, 1, -0.28, 1.5, -0.28); }
+      function bone(ax, ay, bx, by, w) {
+        const l = hypot(bx - ax, by - ay) || 1;
+        ba = ax; bb = ay; bu = (bx - ax) / l; bv = (by - ay) / l; bw = min(w, l * 0.3);
+        rg.beginPath(); rg.moveTo(ba + (1.5 * bu - 0.28 * bv) * bw, bb + (1.5 * bv + 0.28 * bu) * bw);
+        knob(0.08);
+        ba = bx; bb = by; bu = -bu; bv = -bv;
+        rg.lineTo(ba + (1.5 * bu - 0.28 * bv) * bw, bb + (1.5 * bv + 0.28 * bu) * bw);
+        knob(0.3); rg.closePath();
+        rg.fillStyle = '#f6f4e8'; rg.fill(); rg.lineWidth = 0.9; rg.strokeStyle = C.ink; rg.stroke();
+      }
+      const marks = Array.from({ length: 6 }, () => [0, 0]), PIN = [[0.45, -1], [1, 0], [-1, 0], [-1, -0.6], [-1, 0.5], [1, -0.12]];
+      function drawPlate() {
+        const W = rigC.clientWidth0, HH = rigC.clientHeight0, k = rigC.width / W;
+        rg.setTransform(k, 0, 0, k, 0, 0); rg.clearRect(0, 0, W, HH);
+        const keep = [sc, camX, cx, wy, LINE];
+        g2 = rg; flip = 1; sc = min(W / 560, HH / 540); cx = W * 0.5; wy = HH - 58 * sc; camX = P.x + cos(P.heading) * 62;
+        heron(GHOST);
+        const p = bones.worldPos, facing = cos(P.heading), near = facing >= 0 ? 1 : 0;
+        // water line
+        rg.beginPath(); rg.moveTo(0, wy); rg.lineTo(W, wy); rg.setLineDash([1, 4]); rg.lineWidth = 1; rg.strokeStyle = C.ink; rg.stroke(); rg.setLineDash([]);
+        const legBones = (i) => {
+          const L = legs[i], h = (i + 2) * 3;
+          frame(0); local(-34, 0, i ? 8 : -8); const px = X, py = Y;
+          spot(p[h], p[h + 1], p[h + 2]); const ax = X, ay = Y; bone(px, py, ax, ay, 8 * sc);
+          spot(L[0], L[1], L[2]); const bx = X, by = Y; bone(ax, ay, bx, by, 9 * sc);
+          spot(L[3], L[4], L[5]); const ex = X, ey = Y; bone(bx, by, ex, ey, 8 * sc);
+          g2 = rg; foothold(i, '#f6f4e8', 1.8);
+          if (i === near) { marks[4][0] = bx; marks[4][1] = by; marks[5][0] = ex; marks[5][1] = ey; }
+          // the target the leg is solved to: a pin while it is down, a ring while it is in the air
+          const down = gait.feet[i].down;
+          rg.beginPath(); rg.arc(ex, ey, 3.6, 0, 2 * PI); rg.fillStyle = down ? '#8a5a14' : GHOST; rg.fill(); rg.lineWidth = 1.2; rg.strokeStyle = '#8a5a14'; rg.stroke();
+          const dx = bx - ex, dy = by - ey; rg.beginPath(); rg.moveTo(bx, by); rg.lineTo(bx - facing * 34 * (sc / 0.62), by + dy * 0 + dx * 0); rg.setLineDash([3, 3]); rg.stroke(); rg.setLineDash([]);
+        };
+        rg.globalAlpha = 0.45; legBones(1 - near); rg.globalAlpha = 1;
+        // spine and keel
+        frame(0);
+        rg.beginPath(); local(-104, -6, 0); rg.moveTo(X, Y); local(-60, 13, 0); let a = X, b = Y; local(-6, 13, 0); rg.quadraticCurveTo(a, b, X, Y); local(52, 13, 0); a = X; b = Y; local(92, 5, 0); rg.quadraticCurveTo(a, b, X, Y); rg.lineWidth = 7 * sc; rg.strokeStyle = C.ink; rg.stroke(); rg.lineWidth = 7 * sc - 1.8; rg.strokeStyle = '#f6f4e8'; rg.stroke();
+        rg.beginPath(); for (let i = 0; i < 6; i++) { const u = 62 - i * 14; local(u, 10, 0); rg.moveTo(X, Y); local(u - 14, -14, 0); a = X; b = Y; local(u - 2, -33 + i * 2, 0); rg.quadraticCurveTo(a, b, X, Y); } rg.lineWidth = 1; rg.strokeStyle = C.ink; rg.stroke();
+        rg.beginPath(); local(88, -12, 0); rg.moveTo(X, Y); local(74, -44, 0); a = X; b = Y; local(-2, -44, 0); rg.quadraticCurveTo(a, b, X, Y); local(40, -30, 0); rg.lineTo(X, Y); rg.closePath(); rg.fillStyle = '#f6f4e8'; rg.fill(); rg.stroke();
+        // wing, folded: upper arm back, forearm forward, hand back
+        const j = [[70, 12], [-26, 2], [82, -6], [6, -14], [-58, -20]];
+        for (let i = 0; i < 4; i++) { local(j[i][0], j[i][1], facing >= 0 ? 22 : -22); a = X; b = Y; local(j[i + 1][0], j[i + 1][1], facing >= 0 ? 22 : -22); bone(a, b, X, Y, [10, 9, 7, 5][i] * sc); if (i === 1) { marks[3][0] = mix(a, X, 0.3); marks[3][1] = mix(b, Y, 0.3); } }
+        legBones(near);
+        // neck
+        for (let i = 0; i < 9; i++) { spot(chain[i * 3], chain[i * 3 + 1], chain[i * 3 + 2]); a = X; b = Y; spot(chain[i * 3 + 3], chain[i * 3 + 4], chain[i * 3 + 5]); bone(a, b, X, Y, 12 * sc); if (i === 4) { marks[2][0] = (a + X) / 2; marks[2][1] = (b + Y) / 2; } if (i === 1) { marks[1][0] = (a + X) / 2; marks[1][1] = (b + Y) / 2; } }
+        // skull
+        frame(5);
+        for (const [f, t] of [[at.lower, at.lid], [at.upper, at.lower]]) { rg.beginPath(); poly(head, 0, f, t); rg.lineWidth = 0.9; rg.fillStyle = '#f6f4e8'; rg.fill(); rg.stroke(); }
+        rg.beginPath(); blob(head, 0, at.skull, at.upper); rg.fill(); rg.stroke();
+        local(13, 5, 0); rg.beginPath(); rg.arc(X, Y, 5.4 * sc, 0, 2 * PI); rg.stroke();
+        // the held point: cross hairs where the head is kept, a dot where the body would have carried it
+        spot(H[0], H[1], H[2]); a = X; b = Y; marks[0][0] = X; marks[0][1] = Y;
+        rg.strokeStyle = '#8a5a14'; rg.fillStyle = '#8a5a14'; rg.lineWidth = 1.2; rg.beginPath(); rg.arc(a, b, 8, 0, 2 * PI); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { rg.moveTo(a + x * 5, b + y * 5); rg.lineTo(a + x * 13, b + y * 13); } rg.stroke();
+        const m = motion.out; spot(P.x + cos(P.heading) * m[2], m[3], P.z + sin(P.heading) * m[2]); rg.beginPath(); rg.arc(X, Y, 2.2, 0, 2 * PI); rg.fill(); rg.beginPath(); rg.moveTo(a, b); rg.lineTo(X, Y); rg.setLineDash([2, 3]); rg.stroke(); rg.setLineDash([]);
+        // spring feathers as dotted lines
+        rg.fillStyle = '#5b6072';
+        for (const o of plumeSet) { if (o.kind === 'back' && o.side * facing < 0) continue; const q = o.strand.points; for (let i = 0; i < o.n; i++) { spot(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]); rg.beginPath(); rg.arc(X, Y, 1.1, 0, 2 * PI); rg.fill(); } }
+        // numerals on fine leaders
+        rg.font = `italic 17px ${getComputedFont}`; rg.textAlign = 'center'; rg.textBaseline = 'middle'; rg.lineWidth = 0.8; rg.strokeStyle = C.ink; rg.fillStyle = C.ink;
+        const s = facing >= 0 ? 1 : -1;
+        for (let i = 0; i < 6; i++) { const [dx, dy] = PIN[i], x = marks[i][0], y = marks[i][1], l = i === 5 ? 54 : 34, n = hypot(dx, dy), tx = clamp(x + (dx / n) * l * s, 10, W - 10), ty = clamp(y + (dy / n) * l, 12, HH - 10); rg.beginPath(); rg.moveTo(mix(x, tx, i === 0 || i === 5 ? 0.42 : 0.16), mix(y, ty, i === 0 || i === 5 ? 0.42 : 0.16)); rg.lineTo(mix(x, tx, 0.74), mix(y, ty, 0.74)); rg.stroke(); rg.fillText(i + 1, tx, ty); }
+        [sc, camX, cx, wy, LINE] = keep; g2 = ctx;
+      }
+      let getComputedFont = 'sans-serif';
+      function plateSize() { const r = rigC.getBoundingClientRect(), d = min(2, devicePixelRatio || 1); rigC.clientWidth0 = rigC.clientWidth; rigC.clientHeight0 = rigC.clientHeight; rigC.width = rigC.clientWidth * d; rigC.height = rigC.clientHeight * d; getComputedFont = getComputedStyle(document.body).fontFamily; }
+
+      /* ── Begin ── */
+
+      size();
+      view.cam[0] = 40; view.at[0] = view.cx;
+      S.wait = 99;
+      for (let i = 0; i < 12; i++) step(1 / 30); // let the feathers hang before anyone looks
+      S.wait = 2.6;
+      draw();
+
+      const loop = Rig.runRig(front, {
+        hz: 0, step, draw,
+        still() { if (S.mode !== 'idle' || S.t0) { S.t0 = 0; for (let i = 0; i < 1400; i++) { step(1 / 100); if (S.mode === 'idle' && i > 40 && !gait.airborne) break; } for (let i = 0; i < 120; i++) { S.wait = 9; step(1 / 60); } } draw(); front.animate?.([{ opacity: 0.2 }, { opacity: 1 }], 200); },
+        // fewer pixels when frames run late; back again once they have been on time for a while, and slower to try after each failure
+        onSlow(ms) {
+          if (ms > 21) { slow++; quick = 0; } else { slow = max(0, slow - 0.2); quick++; }
+          if (slow > 60 && quality > 0.55) { quality *= 0.8; slow = 0; patience = min(7200, patience * 2); size(); } else if (quick > patience && quality < 1) { quality = min(1, quality / 0.8); quick = 0; size(); }
+        },
+      });
+
+      const stir = (x, y) => { const z = (y - view.water) / (view.sc * K); lure((x - view.at[0]) / view.sc + view.cam[0], z); if (calm.matches) loop.wake(); };
+      front.addEventListener('pointerdown', (e) => { if (e.clientY > view.horizon + 14) stir(e.clientX, e.clientY); else { S.gazeYaw = e.clientX > view.at[0] ? 0.2 : -0.2; S.glance = 2; } });
+      let mark = 0;
+      addEventListener('keydown', (e) => {
+        if (e.target.closest?.('button') && e.key === 'Enter') return;
+        const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (d) { e.preventDefault(); if (loop.paused) return; const from = S.target && S.mode === 'go' && (mark - P.x) * d > 0 ? mark : P.x + d * REACHES; mark = clamp(from + d * 90, P.x - 620, P.x + 620); lure(mark, 8); if (calm.matches) loop.wake(); } else if (e.key === 'Enter') { e.preventDefault(); hit(); } else if (e.key === 'Escape' && plateOpen) $('show').click();
+      });
+      const hit = () => { if (loop.paused) return; strike(); if (calm.matches) loop.wake(); };
+      $('strike').addEventListener('click', hit);
+      $('pause').addEventListener('click', () => { const on = !loop.paused; if (on) loop.pause(); else loop.play(); $('pause').setAttribute('aria-pressed', on); });
+      $('show').addEventListener('click', () => { plateOpen = !plateOpen; plate.toggleAttribute('data-open', plateOpen); $('show').setAttribute('aria-expanded', plateOpen); if (plateOpen) { plateSize(); drawPlate(); } });
+      if (calm.matches) $('pause').hidden = true;
+      // starting the graphics card holds the page up, most of all while the first picture is still on its way: wait for that picture
+      const wetter = () => setTimeout(() => { if (!over) water3d(() => { if (loop.paused || calm.matches) draw(); }); }, 60);
+      const seen = new PerformanceObserver(() => { seen.disconnect(); wetter(); });
+      try { seen.observe({ type: 'paint', buffered: true }); } catch { wetter(); }
+      const resized = new ResizeObserver(() => { size(); if (plateOpen) plateSize(); draw(); });
+      resized.observe(document.documentElement);
+      addEventListener('pagehide', (e) => { if (e.persisted) return; over = true; loop.destroy(); resized.disconnect(); if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext(); });
+    </script>
+  </body>
+</html>

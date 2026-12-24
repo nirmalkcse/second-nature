@@ -11,7 +11,11 @@
  * a page can be distinct and bad. Every mark is allowed when the subject asks for it: the list is
  * there so that each one is a decision. --max sets the score above which it exits 1.
  *
- * Exports: MARKS, marks(facts, phoneFacts), score(found), distinct(target).
+ * Weights follow what was counted where it was counted (DATED: 300 generated pages against 132 ordinary and 123 awarded
+ * ones, one study), and our own judgement elsewhere. Habits age: count again before trusting an old list.
+ * Not for a panel inside another program, which should look like its host: use host.mjs there.
+ *
+ * Exports: DATED, MARKS, marks(facts, phoneFacts), score(found), distinct(target).
  */
 import { pathToFileURL } from 'node:url';
 import { measure } from './browser.mjs';
@@ -30,16 +34,19 @@ const DEFAULT_FACES = /^(inter|inter tight|roboto|open sans|lato|montserrat|popp
 const SECOND_WAVE = /^(playfair display|instrument serif|fraunces|cormorant( garamond)?|dm serif display|newsreader|lora|libre baskerville)$/i;
 const ALARM = /\b(seamless(ly)?|effortless(ly)?|supercharg\w+|unlock\w*|unleash\w*|elevate\w*|empower\w*|reimagin\w+|revolutioni[sz]\w+|game[- ]chang\w+|next[- ]gen(eration)?|world[- ]class|cutting[- ]edge|state[- ]of[- ]the[- ]art|all[- ]in[- ]one|built for modern|say goodbye to|take .{3,20} to the next level|in one place|loved by|trusted by)\b/gi;
 
+/** When the list was last held against counts of real pages. */
+export const DATED = '2026-12';
+
 /** Each mark: id, group, weight 1 to 3, what it is, what to ask instead, and its test. f = desk facts, p = phone facts. */
 export const MARKS = [
-  ['centred-hero', 'structure', 2, 'Headline centred in the first screen', 'Does this content have a centre? Try hanging it from an edge.', (f) => f.first.centred && f.first.size >= 32],
-  ['eyebrow', 'structure', 2, 'Small label or pill above the headline', 'Say it in the headline, or cut it.', (f) => !!f.first.eyebrow],
+  ['centred-hero', 'structure', 1, 'Headline centred in the first screen', 'Does this content have a centre? Try hanging it from an edge.', (f) => f.first.centred && f.first.size >= 32],
+  ['eyebrow', 'structure', 3, 'Small label or pill above the headline', 'Say it in the headline, or cut it.', (f) => !!f.first.eyebrow],
   ['button-pair', 'structure', 1, 'Two buttons side by side, one filled, one outlined', 'Which one matters? Make the other a plain link or drop it.', (f) => f.first.pair],
   ['equal-cards', 'structure', 3, 'A row of equal boxed cards', 'Are these really equal? Use a list, a table, or one large and the rest small.', (f) => cards(f).length >= 1],
   ['more-equal-cards', 'structure', 2, 'Equal cards again, further down', 'Give each section the shape of its own content.', (f) => cards(f).length >= 3],
   ['alternating-rows', 'structure', 2, 'Picture left, picture right, picture left', 'Show the thing once, properly, and annotate it.', (f) => { const s = f.sections.map((x) => x.split).filter(Boolean); return s.length >= 2 && s.some((x, i) => i && x !== s[i - 1]); }],
   ['logo-strip', 'structure', 1, 'A strip of logos', 'What did one of them actually do with it?', (f) => content(f).some((r) => r.pictures >= 4 && r.h < 110 && r.text < 24)],
-  ['stat-row', 'structure', 2, 'Three or four large figures in a row', 'Put the one that matters in a sentence that explains it.', (f) => content(f).some((r) => r.figures >= 3 && r.h < 260 && r.prices < r.n)],
+  ['stat-row', 'structure', 1, 'Three or four large figures in a row', 'Put the one that matters in a sentence that explains it.', (f) => content(f).some((r) => r.figures >= 3 && r.h < 260 && r.prices < r.n)],
   ['three-prices', 'structure', 1, 'Three price cards, one raised or tinted', 'Let people find their price: a ruler, a receipt, one sentence.', (f) => content(f).some((r) => r.prices >= 3 && r.n <= 4 && r.boxed >= 3 && r.buttons >= 2)],
   ['quote-cards', 'structure', 2, 'Quotes in equal cards', 'One voice at full width says more.', (f) => content(f).some((r) => r.quotes >= 3 && r.n <= 6)],
   ['accordion-faq', 'structure', 1, 'Questions folded in an accordion near the end', 'Answer each doubt where it arises.', (f) => f.details >= 4],
@@ -47,21 +54,21 @@ export const MARKS = [
   ['centred-sections', 'structure', 2, 'Most section headings centred', 'Keep one strong left edge.', (f) => { const s = f.sections.filter((x) => x.centred !== null); return s.length >= 3 && s.filter((x) => x.centred).length / s.length > 0.6; }],
   ['same-gaps', 'structure', 2, 'The same padding above every section', 'Let importance change the space.', (f) => { const p = f.sections.map((x) => x.pad).filter((x) => x > 20); return p.length >= 4 && new Set(p).size === 1; }],
   ['sidebar-stats', 'structure', 3, 'Sidebar, then a row of stat cards', 'Which one number decides anything? Lead with that.', (f) => f.sidebar && content(f).some((r) => r.boxed >= 3 && r.figures >= 3)],
-  ['default-face', 'type', 2, 'A face that arrives by default carries everything', 'Set the real headline in three faces from this subject\'s world and look.', (f) => { const t = Object.entries(f.families).sort((a, b) => b[1] - a[1]); return t.length > 0 && t.filter(([k]) => DEFAULT_FACES.test(k)).reduce((n, [, v]) => n + v, 0) / f.chars > 0.9; }],
+  ['default-face', 'type', 1, 'A face that arrives by default carries everything', 'Set the real headline in three faces from this subject\'s world and look.', (f) => { const t = Object.entries(f.families).sort((a, b) => b[1] - a[1]); return t.length > 0 && t.filter(([k]) => DEFAULT_FACES.test(k)).reduce((n, [, v]) => n + v, 0) / f.chars > 0.9; }],
   ['second-wave-serif', 'type', 2, 'One of the few display serifs that replaced the default', 'Would a less worn face say this better?', (f) => Object.keys(f.families).some((k) => SECOND_WAVE.test(k))],
   ['timid-scale', 'type', 2, 'Largest type under three times the text size', 'Make one thing unmistakably large, or everything small on purpose.', (f) => { const s = Object.entries(f.sizes).filter(([, n]) => n >= 3).map(([k]) => Number(k)); const body = Object.entries(f.sizes).sort((a, b) => b[1] - a[1])[0]; return s.length > 0 && !f.sidebar && Math.max(...s) / Number(body[0]) < 3; }],
   ['gradient-headline', 'type', 3, 'Gradient-filled words', 'Let the words carry it.', (f) => f.gradientText > 0],
-  ['one-word-coloured', 'type', 1, 'One word of the headline in another colour or italic', 'Is that the word that matters?', (f) => f.first.coloured],
-  ['eyebrow-everywhere', 'type', 2, 'Spaced capital labels above most headings', 'Keep a label where it tells people something the heading does not.', (f) => f.eyebrows >= 3],
-  ['purple', 'colour', 3, 'Purple or indigo as the main colour', 'What colour is the subject?', (f) => share(f, purple) > 0.03 || f.gradients.some((g) => g.some((c) => purple(lch(c))) && g.length > 1)],
+  ['one-word-coloured', 'type', 2, 'One word of the headline in another colour or italic', 'Is that the word that matters?', (f) => f.first.coloured],
+  ['eyebrow-everywhere', 'type', 3, 'Spaced capital labels above most headings', 'Keep a label where it tells people something the heading does not.', (f) => f.eyebrows >= 3],
+  ['purple', 'colour', 1, 'Purple or indigo as the main colour', 'What colour is the subject?', (f) => share(f, purple) > 0.03 || f.gradients.some((g) => g.some((c) => purple(lch(c))) && g.length > 1)],
   ['default-blue', 'colour', 1, 'White, grey and one blue', 'Blue is one choice among many: what is this subject\'s own?', (f) => { const v = f.grounds.filter(([k]) => k[0] === '#').map(([k, s]) => [lch(k), s]).filter(([c]) => vivid(c)); return v.length > 0 && v.every(([c]) => blue(c)) && share(f, (c) => c.l > 0.93 && c.c < 0.02) > 0.5; }],
   ['cream-terracotta', 'colour', 2, 'Cream ground with a terracotta accent', 'The second default. Sample the real material instead.', (f) => share(f, (c) => c.l > 0.92 && c.c > 0.008 && c.h > 55 && c.h < 110) > 0.4 && [...f.grounds, ...f.inks].some(([k]) => k[0] === '#' && ((c) => c.h > 25 && c.h < 60 && c.c > 0.09 && c.l > 0.45 && c.l < 0.72)(lch(k)))],
   ['no-colour', 'colour', 2, 'Colour covers almost nothing', 'Could one section, or the whole ground, be the colour?', (f) => f.pictures < 0.08 && !f.grounds.some(([k]) => k === 'gradient') && share(f, (c) => c.c > 0.035) < 0.015],
-  ['dark-neon', 'colour', 2, 'Near-black with one glowing accent', 'Tint the dark, or light one real thing.', (f) => share(f, (c) => c.l < 0.2 && c.c < 0.03) > 0.7 && (f.glows > 0 || f.shadows.length > 0) && [...f.grounds, ...f.inks].some(([k]) => k[0] === '#' && lch(k).c > 0.17)],
-  ['gradient-ground', 'colour', 1, 'A gradient behind a section', 'Would flat colour or a picture say more?', (f) => (f.grounds.find(([k]) => k === 'gradient')?.[1] || 0) > 0.06],
+  ['dark-neon', 'colour', 2, 'Near-black with one glowing accent', 'Tint the dark, or light one real thing.', (f) => share(f, (c) => c.l < 0.2 && c.c < 0.03) > 0.7 && f.glows > 0 && [...f.grounds, ...f.inks].some(([k]) => k[0] === '#' && lch(k).c > 0.17)],
+  ['gradient-ground', 'colour', 2, 'A gradient behind a section', 'Would flat colour or a picture say more?', (f) => (f.grounds.find(([k]) => k === 'gradient')?.[1] || 0) > 0.06],
   ['one-radius', 'surface', 1, 'Everything rounded by about the same amount', 'Let shape mean something: controls, sheets and pictures differ.', (f) => { const r = Object.entries(f.radii).filter(([k]) => k !== 'pill'); const n = r.reduce((a, [, v]) => a + v, 0); return n >= 8 && r.some(([k, v]) => Number(k) >= 8 && v / n > 0.7); }],
   ['soft-shadow', 'surface', 1, 'The same soft shadow on every block', 'Separate with space or tone first.', (f) => Math.max(0, ...f.shadows) >= 6],
-  ['glass', 'surface', 1, 'Frosted panels', 'Is anything moving underneath?', (f) => f.blurs >= 3],
+  ['accent-stripe', 'surface', 2, 'A coloured stripe down one edge of a card', 'What does the colour say that the heading does not?', (f) => (f.stripes || 0) >= 2],
   ['glow', 'surface', 2, 'Blurred colour blobs', 'Remove them and see if anything is missed.', (f) => f.glows >= 1],
   ['icon-tile', 'surface', 2, 'Icons in tinted rounded squares', 'Would the sentence do without the icon?', (f) => f.tinted >= 3],
   ['emoji', 'surface', 2, 'Emoji used as icons', 'Draw it, or say it.', (f) => f.emoji >= 2],

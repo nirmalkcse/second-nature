@@ -108,6 +108,19 @@ The print templates are in `print/`, with their own gallery at `print/index.html
 
 **Export.** Chrome or Edge, Print, "Save as PDF", Margins "None", "Background graphics" on. Browsers write RGB PDFs: convert to the printer's CMYK profile before press (`references/media/print-production.md`).
 
+## Motion
+
+Working files to paste and change, each with its versions and how it was tested at the top. Read [stacks.md](../references/motion/stacks.md) first.
+
+| File | Use it for |
+| --- | --- |
+| `motion/css-motion.css` | Movement without a library: springs as tokens, arriving and leaving, things tied to the scroll, one thing carried between pages |
+| `motion/motion-kit.tsx` | React with Motion: a card that opens into its page, a list whose gap closes, a list put in order by hand |
+| `motion/gsap-scene.js` | One held scene that the scroll plays, with GSAP and ScrollTrigger |
+| `motion/three-stage.js` | One object in three.js on the page's own ground: one soft light, a true contact shadow, nothing drawn at rest |
+| `motion/R3FStage.tsx` | The same stage for React Three Fiber |
+| `motion/NativeMotion.md` | The same springs and one carried picture in SwiftUI, Compose and Flutter (not compiled) |
+
 ## Documents
 
 Markdown skeletons. Copy one, fill every `[bracket]`, delete the guidance comments (`<!-- … -->`, invisible when rendered).
@@ -116,6 +129,9 @@ Markdown skeletons. Copy one, fill every `[bracket]`, delete the guidance commen
 | --- | --- |
 | `docs/brief-design.md` | A creative brief: problem, audience, one proposition, reason to believe with evidence on file, formats with dated specs, measure, sign-off |
 | `docs/brief-brand.md` | Scoping a new identity or refresh: positioning, personality poles, the category, a distinctive-assets audit, the touchpoint inventory, deliverables |
+| `logo/brief.md` | A one-page logo brief: what is true only here, the smallest important place, the neighbours, vague words turned into requirements |
+| `logo/presentation.html` | Showing marks: what was agreed, the neighbours, each mark in place and alone, the three together, one recommendation. Prints to A4 landscape |
+| `logo/client-note.md` | The page that goes with the files: which one for which place, three rules, the licence, what was not done |
 | `docs/case-study.md` | Problem, your exact role, decisions and rejected options, outcomes with baseline, period and method |
 | `docs/proposal.md` | A one-page summary, phases, both sides' commitments, three priced options, exclusions, the date the offer holds until |
 | `docs/report-outline.md` | A findings report, answer first: a stand-alone executive summary, findings as claims, figures that state their point |

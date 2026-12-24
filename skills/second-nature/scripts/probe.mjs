@@ -124,6 +124,13 @@ export function probe(win) {
   const blurs = items.filter((i) => (i.cs.backdropFilter || 'none') !== 'none').length;
   const glows = items.filter((i) => /blur\((\d+)/.test(i.cs.filter) && Number(i.cs.filter.match(/blur\((\d+)/)[1]) >= 30 && i.w > 150).length;
 
+  const bright = (c) => c[3] > 0.5 && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 60;
+  const stripes = items.filter((i) => { if (i.w < 120 || i.h < 40) return false; const b = ['Left', 'Top', 'Right', 'Bottom'].map((s) => px(i.cs[`border${s}Width`])), k = b[0] >= 3 ? 0 : b[1] >= 3 ? 1 : -1; return k >= 0 && b.every((v, n) => n === k || v <= b[k] / 2) && bright(rgba(i.cs[k ? 'borderTopColor' : 'borderLeftColor'])) && (rgba(i.cs.backgroundColor)[3] > 0.04 || i.cs.boxShadow !== 'none' || b.some((v, n) => n !== k && v > 0)); }).length;
+  // The face a reader really sees: the first of the list that changes the width of a sample against two plain ones.
+  const quill = doc.createElement('canvas').getContext('2d'), sample = 'Hamburgefonstiv 0123 WMQ@&', wide = (f) => { quill.font = `72px ${f}`; return quill.measureText(sample).width; }, plainly = { monospace: wide('monospace'), serif: wide('serif') };
+  const there = (n) => /^(serif|sans-serif|monospace|cursive|fantasy|math|emoji|system-ui|ui-[a-z-]+|-apple-system|BlinkMacSystemFont)$/i.test(n) || Object.entries(plainly).some(([g, w]) => Math.abs(wide(`"${n.replace(/"/g, '')}", ${g}`) - w) > 0.5);
+  const drawn = {}; for (const i of items) if (ownText(i.el)) { const list = i.cs.fontFamily.split(',').map((n) => n.replace(/["']/g, '').trim()); if (!(list[0] in drawn)) drawn[list[0]] = list.find(there) || 'the browser’s own'; }
+
   // 6. rows of equal siblings: cards, figures, logos, columns
   const rows = [];
   for (const p of [body, ...all]) {
@@ -197,7 +204,7 @@ export function probe(win) {
     width: VW, title: doc.title, lang: root.lang || '', height: H, screens: Math.round((H / VH) * 10) / 10, nodes: doc.getElementsByTagName('*').length,
     overflow: Math.max(0, Math.round(root.scrollWidth - VW)), requests: res.length, bytes: res.reduce((n, r) => n + (r.decodedBodySize || 0), 0) + (nav?.decodedBodySize || 0),
     chars, sizes, families, weights, smallest: smallest === 999 ? 0 : smallest, centred: chars ? centred / chars : 0, gradientText, longLines, paras, lowContrast: low.length, low: low.sort((a, b) => a.ratio - b.ratio).slice(0, 8), unknownContrast: unknown,
-    grounds, inks: Object.entries(inks).map(([k, n]) => [k, n / Math.max(1, chars)]).sort((a, b) => b[1] - a[1]).slice(0, 12), gradients, pictures, radii, shadows: Object.values(shadows), blurs, glows,
+    grounds, inks: Object.entries(inks).map(([k, n]) => [k, n / Math.max(1, chars)]).sort((a, b) => b[1] - a[1]).slice(0, 12), gradients, pictures, radii, shadows: Object.values(shadows), blurs, glows, stripes, drawn,
     rows: rows.slice(0, 60), sections: sect, first,
     controls: controls.length, unnamed: named.length, targets: targets.length, small24: targets.filter((i) => boxOf(i) < 24).length, small44: targets.filter((i) => boxOf(i) < 44).length,
     images: imgs.length, noAlt: imgs.filter((i) => !i.hasAttribute('alt')).length, broken: imgs.filter((i) => i.complete && !i.naturalWidth && i.src).length,

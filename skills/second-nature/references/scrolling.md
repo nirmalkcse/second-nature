@@ -109,7 +109,7 @@ window.addEventListener('scroll', onScroll, { passive: true }); // read-only; sc
 
 ## 7. Scroll-linked effects
 
-Effects that follow scroll position (a progress bar, a collapsing title, a reveal) run as scroll-driven animations: `animation-timeline: scroll()` or `view()`, in all engines since 27 October 2026 (Firefox 159 joined Chrome 115 and Safari 26; [immersion.md §6](immersion.md)). They run off the main thread for `transform` and `opacity`, where a scroll listener does not.
+Effects that follow scroll position (a progress bar, a collapsing title, a reveal) run as scroll-driven animations: `animation-timeline: scroll()` or `view()`, in all engines since 27 October 2026 (Firefox 159 joined Chrome 115 and Safari 26; [immersion.md §6](immersion.md)). They run off the main thread for `transform` and `opacity`, where a scroll listener does not (except `view()` in Firefox: bug 1818346, open).
 
 A large title that collapses into the bar, written so the unsupported result is the finished static bar:
 

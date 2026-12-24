@@ -1,5 +1,53 @@
 # Benchmark: does the skill change the result?
 
+## Logo trials, December 2026: with the logo package and without it
+
+**The package lost twice and split the third. It is not evidence of better logos.** The same model designed for the same client twice, once with `references/logo/` and its tools and once from its own judgement. Fresh judges saw both in identical conditions, without knowing which was which.
+
+![Three clients, the designer without the package on the left and with it on the right](trial-logos.png)
+
+*Left: without. Right: with. Top to bottom: fountain pens mended by post, tower clocks wound by hand, swimming for adults who never learned.*
+
+| Client | Judge | Without | With | Chosen |
+| --- | --- | --- | --- | --- |
+| Pen repairs | 1 | 23 | 20 | Without |
+| Tower clocks | 1 | 30 | 21 | Without |
+| Tower clocks | 2 | 30 | 22 | Without |
+| Swimming | 1 | 25 | 26 | With |
+| Swimming | 2 | 27 | 22 | Without |
+
+Seven questions, 5 points each: could it belong to anybody else, could it be described by telephone, 16 px, the client's own place, drawing, lettering, and the feeling the client asked for (for the pens, freedom from cliché).
+
+**What was changed after each**
+
+1. The pen design was a tidy initial that passed every measurement and was called anonymous. Ideas now start from what happens at this client and nowhere else, initials come last, and the sheet shows each mark beside other companies' names. The gap measurement missed real gaps; it no longer does.
+2. The clock design stood a crank beside a tower and could not be cut as a stencil with its name. Two facts must now become one shape, every condition is checked against every file, and `letters --stencil` opens closed letters.
+3. The swimming design was rated harder to copy by both judges (5 and 4 against 3 and 3). It lost one of them by showing frightened people the moment they fear, and both on 16 px. Marks are now also looked at from the side of the person they are for. This last change has not been tried.
+
+**Cost.** With the package a design took about 1.5 to 1.75 times the tokens and 1.7 to 2.4 times the time.
+
+**Limits.** One design a side, so luck could explain any row. The makers and the judges are models from one family, the judges saw pictures, and the package changed between trials. What the package does that was not judged here: outlines, spacing, measured faults, and a folder of finished files.
+
+## The motion and logo demos, judged blind, December 2026
+
+**This shows how the demos stand beside a deliberately typical page. It does not show that the skill made them better: nobody made the same pages without it.** Judges saw numbered pictures and a strip of film frames, mixed with the control page that ships with the gate, and scored nine questions out of 5 (45 in all). Two judges scored each round, in opposite orders. After the first round five demos were changed and shown to two new judges.
+
+| Demo | First round | After changes |
+| --- | --- | --- |
+| Washing line (`line`) | 35, 36 | 40, 39 |
+| Coffee pot (`moka`) | 41, 39 | not changed |
+| Paper kitchen (`soup`) | 39, 41 | not changed |
+| Slides (`slides`) | 38, 38 | not changed |
+| Shop signs (`street`) | 33, 32 | 38, 36 |
+| Heron (`heron`) | 38, 36 | 34, 36 |
+| Window sill (`sill`) | motion not judged | 36, 34 |
+| The letter (`letter`) | 37, 35 | 32, 35 |
+| The control page | 12, 12 | 12, 12 |
+
+**What the changes did.** The washing line and the signs improved. The heron and the letter did not: the new judges found faults the first ones had not, chiefly the writer's face in the letter's opening scene and a key hint printed over the heron's reflection. Both were then changed again, and so were the signs and the sill in small ways. Those last versions have not been judged.
+
+**Limits.** The judges and the maker are models from one family. Two judges disagree by up to four points on the same page, so small differences mean nothing. The sill moves only when it is used, and its strip shows one still frame, so its motion score (2 from both) says that nothing was seen. Later scenes of the coffee pot and the letter were seen only as small frames.
+
 ## Trial, December 2026: the old skill against the new one
 
 **A tie overall.** Three blind judges gave the old skill 4.4 out of 5 and the new one 4.4. The deliberately typical page mixed in got 1.1. Do not read this as proof that the new version makes better designs.

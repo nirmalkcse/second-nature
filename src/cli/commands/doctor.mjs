@@ -20,7 +20,7 @@ const REQUIRED = [
 ];
 const OPTIONAL = [
   ['scripts/format.mjs', 'sn format and sn canvas'], ['assets/formats.json', 'format specifications'],
-  ['templates', 'sn new'], ['scripts/improve.mjs', 'sn improve'], ['scripts/figma-audit.mjs', 'sn figma-audit'],
+  ['templates', 'sn new'], ['scripts/logo.mjs', 'sn logo'], ['scripts/improve.mjs', 'sn improve'], ['scripts/figma-audit.mjs', 'sn figma-audit'],
   ['references/rubrics.md', 'sn review'], ['references/principles', 'sn principle'],
   ['assets/calendar.js', 'second-nature/calendar'], ['assets/scroll.js', 'second-nature/scroll'], ['assets/keywords.css', 'data-sn keywords'],
 ];

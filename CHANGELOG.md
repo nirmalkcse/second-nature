@@ -19,6 +19,8 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 
 ### Added
 
+- **Logos, as a package of their own** (`references/logo/`, `sn logo`, `assets/logo.js`, `templates/logo/`): five starting points for any of 39 fields; a drawing engine that joins, cuts and spaces shapes and returns paths with few anchors; names set from TTF, OTF, WOFF and variable fonts with their kerning; measured tests (16 px, one colour, 47 overused shapes, your rivals, anchors, balance); a sheet, a five-second memory test, lockups, and a kit of SVG, PNG, PDF, ICO, app and web icons, guide and client note. An MCP tool, types, and `demo/street.html`.
+- **Motion and 3D** (`references/motion/`, `sn motion`, `sn film`, `sn mesh`): 144 pieces of motion and 50 kinds of work; `choreo.js`, `rig.js`, `form.js`, `stage.js`, `trace.js`, `simulate.js`, `lens.js` and `story.js`; starter files for three.js, GSAP, Motion and native; a filmed check for late frames, on a desk or with a phone's swipes.
 - **A method for work that must not look typical** (`references/signature.md`, `docs/ARCHITECTURE.md`): at most four questions, the typical version named and avoided, three dealt concepts that share nothing, sketches chosen by eye, components recast, and a gate that stops weak work before anybody sees it. Commands: `concept`, `widen`, `gate`, `distinct`, `proof`, `lock`, `learn`.
 - **Colour**: 240 checked palettes in 24 feelings, recipes for 47 use cases, `sn palettes` (find, adapt a palette or a link, series, gradients, chart colours), guides to influence, hues, combining, grading and materials, and templates for a colour plan, a specification, a grade, a moodboard and a product range.
 - **Type**: 153 open typefaces in 28 voices with 44 pairings by subject (`sn type`; no font files are included), a check for typesetting faults (`sn typecheck`), margins and line length for any format (`sn page`), a reading stylesheet (`prose.css`), 27 expressive compositions to copy, and guides to setting and pages.
@@ -27,7 +29,8 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 - `references/contrasts.md`: short avoid and prefer pairs for layout, type, colour, components, motion and copy.
 - `design-judge`, an agent that scores screenshots blind; `tools/evolve.mjs` and `benchmark/briefs/`, which accept an edit to the skill only when it wins on briefs the editor has not seen.
 - Eight more MCP tools: `concept`, `widen`, `gate`, `distinct`, `palettes`, `type`, `typecheck`, `page`. The two that open a browser accept project files and local addresses only.
-- `benchmark/RESULTS.md`: a blind trial of the previous skill against this one. It was a tie; what each did better is written down.
+- `benchmark/RESULTS.md`: a blind trial of the previous skill against this one, which was a tie, and three blind trials of the logo package, which lost two and split one against the same model without it. What each did better is written down.
+- Eight demos for the motion, 3D and logo engines: `street`, `letter`, `moka`, `sill`, `line`, `heron`, `slides`, `soup`.
 
 ### Changed
 
@@ -39,6 +42,7 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 ### Fixed
 
 - `sn render --png` at widths under 500 px: the picture was cut off instead of being that wide.
+- `sn gate --blind`: a heavy page could be missing from the judges' pictures when several were photographed at once; it is now tried again alone.
 
 ## [3.0.0-alpha.0] - not yet published
 

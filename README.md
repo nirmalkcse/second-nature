@@ -29,7 +29,9 @@ It is about principles, not costume. It keeps your brand, your design system and
 | --- | --- |
 | **The method** | Four questions, three concepts that share nothing, a board to choose from, and a gate that stops weak or typical work before you see it. How it is built, and what it rests on: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). |
 | **Colour and type** | 240 checked palettes in 24 feelings, recipes for 47 use cases, repairs for any palette or link; 153 open typefaces in 28 voices, 44 pairings by subject, and guides to setting them. |
-| **The library** | 158 reference files (about 41,000 lines), each for one job and each opening with a contents list. Every claim carries an evidence grade or a mark. |
+| **Logos** | Starting points for 39 fields and 56 ways to draw an idea; an engine that joins and cuts shapes into clean paths; names set and spaced from any font file; tests at 16 px, in one colour, against 47 shapes that belong to nobody and against real rivals; and a kit that writes every file to hand over, print and icons included. |
+| **Motion and 3D** | 144 pieces of motion and what suits 50 kinds of work; engines for timing, characters, cloth and water, picture effects, scroll stories, real-time 3D and ray-traced stills; a camera that films a page and says what stutters. |
+| **The library** | 179 reference files (about 46,000 lines), each for one job and each opening with a contents list. Every claim carries an evidence grade or a mark. |
 | **The encyclopedia** | 568 named principles, laws and effects, each with its origin, an evidence grade from A (measured and replicated) to D (folklore or disproved), the decision it supports and how it is misused. |
 | **The research canon** | 128 landmark papers, each checked against its source: what it found, how solid it is, and where the library uses it. |
 | **The code** | Design tokens, a component kit, micro-interactions, a spring and gesture physics engine, tactile controls, calendars, date and time pickers, smooth-scrolling helpers, colour maths and shape generators. Browser modules with no dependencies. |
@@ -49,6 +51,8 @@ It is about principles, not costume. It keeps your brand, your design system and
 | Colour in use | 9 | Palettes, how much and where, what colour does to people, hues one by one, use cases for screen and world, materials, grading |
 | Type in use | 5 | Voices and pairings, faces, setting, pages, expressive type |
 | Visual craft | 12 | Typography, colour, layout, shape, materials, premium finish, imagery, data visualisation, logos and icons, originality, sixteen directions |
+| Logos | 7 | Brief to choice, ideas by field, drawing, lettering, tests, systems, delivery |
+| Motion and 3D | 14 | What to use where, animation craft, stop motion, characters, form, light, simulation, effects, scroll stories, film, other libraries, smoothness |
 | Interaction craft | 7 | Micro-interactions, smooth scrolling at 60 to 144 Hz, delight, sound and haptics, immersion, motion recipes, performance recipes |
 | Structure | 6 | Flows, navigation, progressive disclosure, guidance, writing, AI interfaces |
 | Components | 11 | 115 component entries, a complete inventory with what each design system has, and calendars, date, range and time pickers in depth |
@@ -169,6 +173,21 @@ sn type pair "a repair café"
 
 The gate has three doors. A measured fault (faint text, a nameless button, a page wider than the phone) stops a design and nobody can argue it through. A score for sameness counts the choices that nearly every generated page makes. Then somebody who did not make the work judges numbered screenshots, with one deliberately typical page hidden among them: a judge who approves that page is set aside. The gate measures and compares; it does not know what is beautiful, and the last choice stays with you.
 
+### A logo
+
+```bash
+sn logo name "Moth & Mirror" --words "night, glass, wing"      # what the letters offer
+sn logo deal bakery --name "Alder"                             # five starting points that differ
+sn logo draw mark.mjs --out mark.svg                           # shapes joined and cut, few clean anchors
+sn logo letters "Alder" --font face.ttf --even 0.5 --out name.svg
+sn logo test mark.svg --rivals rivals/                         # 16 px, one colour, likeness, balance
+sn logo sheet a.svg b.svg c.svg --word "Alder"                 # side by side, in the same conditions
+sn logo recall mark.svg                                        # five seconds, then find it in a line-up
+sn logo kit mark.svg name.svg --title "Alder" --out logo/      # every file, a guide and a note
+```
+
+It measures the drawing and never claims to judge the idea. It does not clear a trademark. Start with [`logo/process.md`](skills/second-nature/references/logo/process.md).
+
 ### Improving what already exists
 
 `sn improve` reads CSS, SCSS, Less, HTML, JSX and TSX (class names, style objects, styled-components), Vue, Svelte, Angular and Tailwind class lists. It fixes what is safe to fix (contrast moved along its own hue, a focus ring, a reduced-motion guard, named transitions, leading, line length, spacing on the scale, tokens, blocked zoom) and explains the rest with the section of the library that justifies it. [`references/improve.md`](skills/second-nature/references/improve.md) is the playbook for upgrading a whole product. For Figma, export the file's JSON and run `sn figma-audit file.json`, or load the plugin in [`integrations/figma-plugin/`](integrations/figma-plugin/).
@@ -209,7 +228,15 @@ Open the pages in [`demo/`](demo/) in a browser (no server needed). Everything o
 | [`play.html`](demo/play.html) | Spin, slide, pull, pop, swipe and reorder: the tactile and fidget controls |
 | [`micro.html`](demo/micro.html) | Twenty-eight small state changes on ordinary controls |
 | [`shapes.html`](demo/shapes.html) | The geometry generators, live |
+| [`street.html`](demo/street.html) | Twelve shop signs drawn by the logo engine: walk away until they are 16 pixels high, or press one to see its anchors |
 | [`craft.html`](demo/craft.html) | Drag through a month and watch the shadow line cross the Moon: the ruler, carousel, halftone, flaps and page transitions in one piece |
+| [`letter.html`](demo/letter.html) | Eleven drawn scenes that the scroll plays: one letter crosses Ireland in a night in 1953 (story engine) |
+| [`moka.html`](demo/moka.html) | A coffee pot modelled in code: turn it, take it apart, pour it (stage engine) |
+| [`sill.html`](demo/sill.html) | Glass, fruit and tiles on a window sill, ray traced in the browser at four times of day (trace engine) |
+| [`line.html`](demo/line.html) | Washing in the wind of its own forecast: cloth you can take hold of (simulation engine) |
+| [`heron.html`](demo/heron.html) | A grey heron that hunts where you touch the water (rig engine) |
+| [`slides.html`](demo/slides.html) | Twelve colour slides in a projector, with lens, light and film (picture effects engine) |
+| [`soup.html`](demo/soup.html) | A kitchen of cut paper, filmed on twos: stop motion with no film (timing engine) |
 
 The templates have their own gallery: [`templates/index.html`](skills/second-nature/templates/index.html). To choose by eye, open the [palettes](skills/second-nature/templates/color/browse.html), the [typefaces](skills/second-nature/templates/type/browse.html) or [27 ways to make words act](skills/second-nature/templates/type/expressive.html).
 
@@ -217,7 +244,8 @@ The templates have their own gallery: [`templates/index.html`](skills/second-nat
 
 **Verified by running it**
 
-- **Tests:** 406 pass (`npm test`) across 24 suites: spring and gesture physics, colour and contrast, the token contrast floor, palettes, tokens in every format, formats and canvases, calendars and date arithmetic (every day from 1600 to 2400, ISO weeks against Temporal, five time zones across clock changes), scrolling maths, the improve engine (every reader, idempotent fixes, diffs that apply), the Figma audit, the MCP server (both protocol versions), the adapters, the command line and the API.
+- **Tests:** 632 pass (`npm test`) across 33 suites: the motion, 3D, simulation, picture-effect, scroll-story and logo engines, spring and gesture physics, colour and contrast, the token contrast floor, palettes, tokens in every format, formats and canvases, calendars and date arithmetic (every day from 1600 to 2400, ISO weeks against Temporal, five time zones across clock changes), scrolling maths, the improve engine (every reader, idempotent fixes, diffs that apply), the Figma audit, the MCP server (both protocol versions), the adapters, the command line and the API.
+- **Motion and 3D:** eight pages were filmed in Chrome at 100 frames a second on a GTX 1660 desktop, by pointer, scroll and press, and four of them also as a phone. All keep the 95th percentile at 10.1 ms while they move, with the worst single frame between 10 and 100 ms. With other programs loading the graphics card, three of them stuttered badly. Blind judges scored them 32 to 41 out of 45, and a deliberately typical page 12 ([scores and limits](benchmark/RESULTS.md)).
 - **The library's form:** `npm run library lint` checks all files for structure, length, unknown token names and broken links. It passes.
 - **Demo pages and templates:** the demo pages were checked in Chromium at 375 px and desktop widths, light and dark, with no console errors. Every print template was printed to PDF with headless Chrome and measured within 0.11 mm of its size; the slide deck prints 13 pages at exactly 1920 × 1080; social templates export at their exact pixel sizes.
 - **Text contrast, measured in the browser:** `tools/contrast-sweep.js` composites every visible text node over what is behind it; nothing readable on the demo pages falls below 4.5:1.
@@ -228,7 +256,7 @@ The templates have their own gallery: [`templates/index.html`](skills/second-nat
 
 Every reference file was checked, after it was written, by a reviewer that had not written it, against the published sources it could reach. No invented source was found; the errors were in numbers, dates and nuance, and the corrections are applied.
 
-This version added 62 files. Six reviewers checked them, each against the primary sources it could reach (standards bodies, regulators, platform help pages, papers and their publisher records), about 300 fetches in all:
+The first alpha added 62 files. Six reviewers checked them, each against the primary sources it could reach (standards bodies, regulators, platform help pages, papers and their publisher records), about 300 fetches in all:
 
 - **Print and physical media** (6 guides and 30 format rows): about 80 claims checked; about 16 corrected, among them a California recycling-label law blocked by a federal court in July 2026, the UK decision not to enforce recycling labels from April 2027, and four format sizes.
 - **Digital media and brand** (9 guides and 34 format rows): 18 corrected, one unfindable source removed. Platform specifications carry the date they were read; they change often.
@@ -237,12 +265,15 @@ This version added 62 files. Six reviewers checked them, each against the primar
 - **Disciplines, components and responsibility** (18 guides): 7 corrected; laws carry their "as of" dates; browser support for `overscroll-behavior` was settled from MDN's compatibility data.
 - **Research canon:** every printed row was verified by its author against the paper or its DOI record; 33 rows that could not be verified were left out rather than printed. Twenty rows were re-checked by the reviewers, with no errors found.
 
+**Since then: motion, 3D and logos.** Three reviewers who had not written them checked the twenty motion and logo guides: about 250 claims, about 54 lines corrected. Among them, the brightness of a full moon, a study described as unreviewed that had been published, the angle of a raking light, and video commands that wrote the wrong colour tags, which were then run and fixed. The motion inventory is generated from data and was not checked entry by entry. About fifteen sources in the logo guides were read only as search extracts, and four well-known books on film were not opened; their claims should be treated as reported.
+
 The earlier library (2.0.0) was checked the same way when it was written: 240 principles, 115 components and the web technology, people, accessibility and Apple guides, with every browser-support claim settled against MDN.
 
 Every claim carries a grade from A to D or a mark such as (reported), (convention), (estimate) or (unverified). Where the prose sounds surer than the mark, believe the mark.
 
 **Not verified**
 
+- **Real phones.** Nothing here has run on one: phone results come from a desktop browser with a phone's size and touch. That matters most for the 3D pages.
 - **Feel.** No control has been operated by hand on a real device. Spring, friction and snap values are estimates to tune. Touch momentum and pull to refresh were not tried on phones.
 - **Browsers and clients.** The calendar, scrolling and demo pages were checked in Chromium only; Safari and Firefox were not tried, and screen-reader output was not listened to. The email template was not tested in mail clients such as Outlook. The print templates were not tried in Firefox or dedicated PDF engines.
 - **The Figma plugin** was run only against a stand-in for Figma's API, not inside Figma.
@@ -251,6 +282,7 @@ Every claim carries a grade from A to D or a mark such as (reported), (conventio
 - **Code in the reference files.** Snippets marked `/* untested */` were not run.
 - **Legal and regulatory statements** are information as of December 2026, not advice.
 - **That this version designs better than the last one.** In a small blind trial (three briefs, one design each, three judges that are themselves models) the two tied at 4.4 out of 5; a deliberately typical page got 1.1. This version did better on finish, precision and fit to the client, and worse on being understood at once. The method was changed for that and has not been tried again. Pictures and scores: [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
+- **That the logo package makes better logos.** In three blind trials it lost two and split one against the same model working without it. Use it for clean outlines, measured faults, lettering and finished files; bring the idea yourself or try both. Pictures and scores: [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
 - **The first benchmark predates this version.** An earlier, much smaller version passed the same 52 checks as no skill at all on three web tasks, while adding dark mode, contrast handling, continuous corners and a token system. It has not been re-run. Details: [`benchmark/RESULTS.md`](benchmark/RESULTS.md).
 
 ## Where it comes from

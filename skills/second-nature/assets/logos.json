@@ -1,0 +1,2112 @@
+{
+ "kinds": [
+  {
+   "id": "wordmark",
+   "name": "Wordmark",
+   "is": "the name in letters that belong to it",
+   "when": "the name is short, up to about nine letters, or unknown: it teaches the name",
+   "not": "the main use is a square under 48 px",
+   "first": "choose the voice of the letters, set it, then change one thing"
+  },
+  {
+   "id": "letter",
+   "name": "Single letter",
+   "is": "one letter made its own",
+   "when": "an avatar or app icon is the main use and the letter is rare in the field",
+   "not": "the field is full of the same letter in a tile",
+   "first": "draw the letter ten ways from ten objects"
+  },
+  {
+   "id": "monogram",
+   "name": "Monogram",
+   "is": "two or three initials made into one shape",
+   "when": "the name is long or is a person's",
+   "not": "nobody will know what the letters stand for",
+   "first": "find the stroke the letters can share"
+  },
+  {
+   "id": "pictorial",
+   "name": "Picture",
+   "is": "a thing, reduced",
+   "when": "the name is a thing, or one thing can be owned in this field",
+   "not": "the picture is what the whole field sells",
+   "first": "draw the thing from life or from a photograph, then take away"
+  },
+  {
+   "id": "abstract",
+   "name": "Abstract",
+   "is": "a shape that names no thing",
+   "when": "the organisation does many things and will be seen often",
+   "not": "there is no budget of time or exposure to give it meaning",
+   "first": "decide what it does (folds, holds, turns), then draw that"
+  },
+  {
+   "id": "emblem",
+   "name": "Emblem",
+   "is": "name and picture inside one outline",
+   "when": "it is worn, stamped, sewn or fixed to a building",
+   "not": "it has to live in a browser tab without a simpler sister",
+   "first": "choose the outline from an object of the trade, not a shield"
+  },
+  {
+   "id": "character",
+   "name": "Character",
+   "is": "a figure with a face or a posture",
+   "when": "it will act: in stickers, on packs, in empty states",
+   "not": "the tone is grave",
+   "first": "find the posture as a silhouette before any face"
+  },
+  {
+   "id": "combination",
+   "name": "Symbol and name",
+   "is": "both, made to live together and apart",
+   "when": "there are many places of many shapes",
+   "not": "the symbol is there only because logos have one",
+   "first": "draw the symbol from the same stroke and corner as the letters"
+  },
+  {
+   "id": "system",
+   "name": "System",
+   "is": "a fixed rule with changing content",
+   "when": "there are many parts, events or voices, mostly on screens",
+   "not": "no one will be there to run it",
+   "first": "write the rule in one sentence, then draw five results"
+  }
+ ],
+ "groups": [
+  {
+   "id": "ground",
+   "name": "Figure and ground",
+   "say": "The empty part says something."
+  },
+  {
+   "id": "letters",
+   "name": "Letters",
+   "say": "The name does the work."
+  },
+  {
+   "id": "line",
+   "name": "Line",
+   "say": "One stroke, drawn with a reason."
+  },
+  {
+   "id": "build",
+   "name": "Build",
+   "say": "Few pieces, put together one way."
+  },
+  {
+   "id": "thing",
+   "name": "Things",
+   "say": "Something real, seen closely."
+  },
+  {
+   "id": "rule",
+   "name": "Rules",
+   "say": "It changes and stays itself."
+  }
+ ],
+ "moves": [
+  {
+   "id": "counter",
+   "group": "ground",
+   "name": "The hole is the thing",
+   "seen": "a letter whose inside is an object",
+   "how": "cut(letter, thing): the thing must fill the hole naturally, with even walls",
+   "risk": "the walls go thin; the letter stops being read",
+   "suits": [
+    "letter",
+    "monogram",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "between",
+   "group": "ground",
+   "name": "The space between",
+   "seen": "two shapes that leave a third between them",
+   "how": "draw the third shape first, then place the two against it with the same gap all round",
+   "risk": "the third shape needs an even background to appear",
+   "suits": [
+    "monogram",
+    "wordmark",
+    "pictorial"
+   ]
+  },
+  {
+   "id": "shared-edge",
+   "group": "ground",
+   "name": "One edge, two things",
+   "seen": "the outline of one is the outline of the other",
+   "how": "one path used twice: meet(tile, a) beside cut(tile, a)",
+   "risk": "both halves must be readable alone",
+   "suits": [
+    "pictorial",
+    "abstract"
+   ]
+  },
+  {
+   "id": "bite",
+   "group": "ground",
+   "name": "One piece gone",
+   "seen": "a plain shape with something taken away",
+   "how": "cut(simple, piece): put the bite where the eye enters, usually upper right",
+   "risk": "a bite with no reason is a mistake",
+   "suits": [
+    "abstract",
+    "pictorial",
+    "letter"
+   ]
+  },
+  {
+   "id": "window",
+   "group": "ground",
+   "name": "Seen through the letter",
+   "seen": "a letter used as a window on part of a thing",
+   "how": "meet(letter, thing), cropped so hard that it is almost abstract",
+   "risk": "the letter needs weight, or there is nothing to look through",
+   "suits": [
+    "letter",
+    "monogram",
+    "system"
+   ]
+  },
+  {
+   "id": "halves",
+   "group": "ground",
+   "name": "Half dark, half light",
+   "seen": "one side positive, the other reversed",
+   "how": "either(half plane, thing)",
+   "risk": "the join must fall on a feature of the thing",
+   "suits": [
+    "pictorial",
+    "letter",
+    "abstract"
+   ]
+  },
+  {
+   "id": "shadow",
+   "group": "ground",
+   "name": "Only the shadow",
+   "seen": "a thing told by its shaded side alone",
+   "how": "cut(thing, move(thing)) and keep the sliver",
+   "risk": "slivers vanish below 24 px",
+   "suits": [
+    "wordmark",
+    "letter",
+    "pictorial"
+   ]
+  },
+  {
+   "id": "notch",
+   "group": "ground",
+   "name": "The one cut",
+   "seen": "a solid with a single channel that divides it into meaning",
+   "how": "cut(solid, stroke(line, w)) with w at least a twelfth of the size",
+   "risk": "too thin a channel fills in at 16 px",
+   "suits": [
+    "abstract",
+    "letter",
+    "monogram"
+   ]
+  },
+  {
+   "id": "acts",
+   "group": "letters",
+   "name": "The letter does it",
+   "seen": "a letter leans, sinks, opens or waits",
+   "how": "move one letter or one part by a clear amount, never a slight one",
+   "risk": "only one letter may act",
+   "suits": [
+    "wordmark",
+    "letter"
+   ]
+  },
+  {
+   "id": "odd-one",
+   "group": "letters",
+   "name": "One letter changed",
+   "seen": "an ordinary word with one letter of its own",
+   "how": "set the word, then redraw one letter from the subject with the same stroke",
+   "risk": "the change must survive in the word at header size",
+   "suits": [
+    "wordmark"
+   ]
+  },
+  {
+   "id": "shared-stem",
+   "group": "letters",
+   "name": "A shared stroke",
+   "seen": "two letters that lean on one stem",
+   "how": "union the letters with the stems exactly over each other, then even out the weight",
+   "risk": "the pair may read as another letter",
+   "suits": [
+    "wordmark",
+    "monogram"
+   ]
+  },
+  {
+   "id": "turned",
+   "group": "letters",
+   "name": "A letter on its side",
+   "seen": "a letter turned until it is something else",
+   "how": "move(letter, { rotate }): try 90, 180 and the mirror before anything is drawn",
+   "risk": "it must still hint at the letter",
+   "suits": [
+    "letter"
+   ]
+  },
+  {
+   "id": "crossbar",
+   "group": "letters",
+   "name": "The bar or the dot",
+   "seen": "the crossbar, dot or tail replaced by a gesture",
+   "how": "cut the bar out and put back a part of the same area",
+   "risk": "the replacement must not be heavier than the bar was",
+   "suits": [
+    "letter",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "reads-both",
+   "group": "letters",
+   "name": "The same upside down",
+   "seen": "a word or monogram that reads turned round",
+   "how": "union(half, move(half, { rotate: 180 }))",
+   "risk": "reading comes before the trick",
+   "suits": [
+    "wordmark",
+    "monogram"
+   ]
+  },
+  {
+   "id": "block",
+   "group": "letters",
+   "name": "A block of letters",
+   "seen": "the name stacked into one solid",
+   "how": "stretch widths, never heights, until every line is one length",
+   "risk": "more than three lines stop being a name",
+   "suits": [
+    "wordmark",
+    "emblem"
+   ]
+  },
+  {
+   "id": "sliced",
+   "group": "letters",
+   "name": "One slice through",
+   "seen": "the whole word cut once and shifted",
+   "how": "half() on both sides of a line, one side moved along it",
+   "risk": "a shift under a stroke wide looks broken",
+   "suits": [
+    "wordmark"
+   ]
+  },
+  {
+   "id": "bridges",
+   "group": "letters",
+   "name": "Stencil",
+   "seen": "letters held together by bridges",
+   "how": "cut the same upright channel through every closed letter",
+   "risk": "channels at different widths look like damage",
+   "suits": [
+    "wordmark",
+    "letter",
+    "emblem"
+   ]
+  },
+  {
+   "id": "long-arm",
+   "group": "letters",
+   "name": "One arm goes on",
+   "seen": "a single stroke of the word extended to do a job",
+   "how": "lengthen a stroke that already ends there; let it carry, underline or hold",
+   "risk": "one per word",
+   "suits": [
+    "wordmark",
+    "monogram"
+   ]
+  },
+  {
+   "id": "just-enough",
+   "group": "letters",
+   "name": "Only what is needed",
+   "seen": "letters with parts left out, still read",
+   "how": "remove the part each letter can lose and stop one step before doubt",
+   "risk": "show it to someone who does not know the name",
+   "suits": [
+    "wordmark",
+    "letter"
+   ]
+  },
+  {
+   "id": "beat",
+   "group": "letters",
+   "name": "Widths with a beat",
+   "seen": "letters whose widths follow a rhythm from the subject",
+   "how": "variable font widths or stretched stems, set to a short pattern",
+   "risk": "the pattern must come from somewhere",
+   "suits": [
+    "wordmark",
+    "system"
+   ]
+  },
+  {
+   "id": "one-line",
+   "group": "line",
+   "name": "One line",
+   "seen": "drawn without lifting the pen",
+   "how": "stroke(path, w, { cap, join }) with no loose ends",
+   "risk": "curves that wobble: use few points and big arcs",
+   "suits": [
+    "pictorial",
+    "letter",
+    "character"
+   ]
+  },
+  {
+   "id": "woven",
+   "group": "line",
+   "name": "Over and under",
+   "seen": "bands that pass over and under each other",
+   "how": "weave(a, b, gap, zones)",
+   "risk": "under 32 px the gaps close: keep two crossings at most",
+   "suits": [
+    "monogram",
+    "abstract"
+   ]
+  },
+  {
+   "id": "engraved",
+   "group": "line",
+   "name": "Thick and thin",
+   "seen": "tone made from lines that swell",
+   "how": "parallel strokes whose width follows the light",
+   "risk": "needs a simpler sister for small sizes",
+   "suits": [
+    "pictorial",
+    "emblem"
+   ]
+  },
+  {
+   "id": "rings",
+   "group": "line",
+   "name": "Rings from the shape",
+   "seen": "lines that follow the outline inwards, like wood or a map",
+   "how": "shell() repeated with grow(s, -n)",
+   "risk": "three lines at most in a small mark",
+   "suits": [
+    "letter",
+    "abstract"
+   ]
+  },
+  {
+   "id": "knot",
+   "group": "line",
+   "name": "How it is fastened",
+   "seen": "the knot, stitch, hook or joint that holds",
+   "how": "strokes with gap() where one passes in front",
+   "risk": "choose a real fastening and draw it correctly",
+   "suits": [
+    "monogram",
+    "abstract",
+    "emblem"
+   ]
+  },
+  {
+   "id": "path-taken",
+   "group": "line",
+   "name": "The path taken",
+   "seen": "the trace of a movement: a dance, a tool, a flight",
+   "how": "one stroke from a real movement, simplified to arcs",
+   "risk": "if nobody can say what moved, it is a squiggle",
+   "suits": [
+    "abstract",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "brush",
+   "group": "line",
+   "name": "One gesture",
+   "seen": "a mark made by hand in one go",
+   "how": "draw it many times on paper, trace the best with few anchors",
+   "risk": "a faked brush looks faked",
+   "suits": [
+    "letter",
+    "pictorial",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "open-line",
+   "group": "line",
+   "name": "A line left open",
+   "seen": "a contour that stops and lets the eye finish",
+   "how": "cut the stroke where the form is most certain",
+   "risk": "opens at random look like errors",
+   "suits": [
+    "pictorial",
+    "letter"
+   ]
+  },
+  {
+   "id": "two-of-one",
+   "group": "build",
+   "name": "Two of the same piece",
+   "seen": "one piece used twice",
+   "how": "union(a, move(a, …)) with an exact turn or mirror",
+   "risk": "both pieces must be needed",
+   "suits": [
+    "abstract",
+    "letter",
+    "monogram"
+   ]
+  },
+  {
+   "id": "folded",
+   "group": "build",
+   "name": "A folded strip",
+   "seen": "one band that turns over itself",
+   "how": "strokes of one width; the overlap shown with gap()",
+   "risk": "a fold needs a front and a back that make sense",
+   "suits": [
+    "letter",
+    "abstract"
+   ]
+  },
+  {
+   "id": "odd-turn",
+   "group": "build",
+   "name": "An odd number round",
+   "seen": "three, five or seven pieces about a centre",
+   "how": "turn(piece, 5); the piece itself comes from the subject",
+   "risk": "six and eight look like flowers and gears",
+   "suits": [
+    "abstract",
+    "pictorial"
+   ]
+  },
+  {
+   "id": "tiles",
+   "group": "build",
+   "name": "It tiles",
+   "seen": "a mark that repeats into a pattern without a join",
+   "how": "keep the outline on a square, hexagon or stagger and test nine together",
+   "risk": "the single one must still stand alone",
+   "suits": [
+    "abstract",
+    "letter",
+    "system"
+   ]
+  },
+  {
+   "id": "joinery",
+   "group": "build",
+   "name": "Pieces that lock",
+   "seen": "shapes cut to fit each other",
+   "how": "cut(a, grow(b, gap)) with one gap throughout",
+   "risk": "one idea of joint only",
+   "suits": [
+    "monogram",
+    "abstract"
+   ]
+  },
+  {
+   "id": "inside",
+   "group": "build",
+   "name": "The same inside itself",
+   "seen": "a small one held in the large one",
+   "how": "cut(s, move(s, { scale }))",
+   "risk": "scale by a half or less, or it is only an outline",
+   "suits": [
+    "pictorial",
+    "abstract"
+   ]
+  },
+  {
+   "id": "section",
+   "group": "build",
+   "name": "Cut in half",
+   "seen": "the cross-section: fruit, log, cable, bread",
+   "how": "draw the real section; keep two rings and one detail",
+   "risk": "sections of everything are circles: show the detail that is not",
+   "suits": [
+    "pictorial",
+    "abstract"
+   ]
+  },
+  {
+   "id": "from-above",
+   "group": "build",
+   "name": "From above",
+   "seen": "the thing in plan",
+   "how": "trace a plan view or a map",
+   "risk": "unknown things from above stay unknown",
+   "suits": [
+    "pictorial",
+    "abstract",
+    "emblem"
+   ]
+  },
+  {
+   "id": "close-crop",
+   "group": "build",
+   "name": "Too close",
+   "seen": "a thing cropped so that only its character is left",
+   "how": "meet(tile, thing) with the thing at three times the size",
+   "risk": "keep one edge that explains it",
+   "suits": [
+    "pictorial",
+    "letter",
+    "system"
+   ]
+  },
+  {
+   "id": "weight",
+   "group": "build",
+   "name": "Balanced on a point",
+   "seen": "shapes that rest, lean or hang and hold",
+   "how": "place the ink centre over the support: balance() gives it",
+   "risk": "if it would fall, it looks wrong",
+   "suits": [
+    "abstract",
+    "monogram",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "tool",
+   "group": "thing",
+   "name": "The tool, exactly",
+   "seen": "the tool of the trade, in the detail only insiders know",
+   "how": "draw a real one: its proportions are the idea",
+   "risk": "the general version is an icon",
+   "suits": [
+    "pictorial",
+    "emblem"
+   ]
+  },
+  {
+   "id": "left-behind",
+   "group": "thing",
+   "name": "What the work leaves",
+   "seen": "the chip, print, stain, crease or track",
+   "how": "take a photograph of a real one and simplify it",
+   "risk": "mess needs one clear outline",
+   "suits": [
+    "abstract",
+    "pictorial"
+   ]
+  },
+  {
+   "id": "label",
+   "group": "thing",
+   "name": "The old label",
+   "seen": "the form of a ticket, tag, seal, plate or stamp",
+   "how": "the outline comes from a real object of the field",
+   "risk": "worn texture is decoration",
+   "suits": [
+    "emblem",
+    "wordmark",
+    "system"
+   ]
+  },
+  {
+   "id": "hand",
+   "group": "thing",
+   "name": "A hand doing it",
+   "seen": "one gesture of the hand from the work",
+   "how": "silhouette first; fingers as one or two shapes",
+   "risk": "hands fail small: use the gesture, not the fingers",
+   "suits": [
+    "pictorial",
+    "character"
+   ]
+  },
+  {
+   "id": "one-feature",
+   "group": "thing",
+   "name": "An animal by one feature",
+   "seen": "only the beak, the ear, the walk",
+   "how": "pick the feature that no other animal has and leave the rest out",
+   "risk": "whole animals look like clip art",
+   "suits": [
+    "pictorial",
+    "character",
+    "letter"
+   ]
+  },
+  {
+   "id": "two-words",
+   "group": "thing",
+   "name": "Two distant words",
+   "seen": "one shape that is honestly both",
+   "how": "list ten words for each side and look for a shared outline",
+   "risk": "forced pairs need explaining",
+   "suits": [
+    "pictorial",
+    "letter",
+    "abstract"
+   ]
+  },
+  {
+   "id": "of-the-place",
+   "group": "thing",
+   "name": "From the place",
+   "seen": "a roof line, a bend in the river, a bridge, a tile",
+   "how": "trace the real one from a map or a photograph",
+   "risk": "locals must recognise it",
+   "suits": [
+    "pictorial",
+    "abstract",
+    "emblem"
+   ]
+  },
+  {
+   "id": "makers-mark",
+   "group": "thing",
+   "name": "A maker's mark",
+   "seen": "a sign made to be struck, scratched or burnt",
+   "how": "straight strokes, one weight, open ends, nothing thinner than the stroke",
+   "risk": "runes and brands carry histories: check them",
+   "suits": [
+    "letter",
+    "monogram",
+    "abstract"
+   ]
+  },
+  {
+   "id": "notation",
+   "group": "thing",
+   "name": "The field's own signs",
+   "seen": "a sign from its notation: music, knitting, chess, proofing, weather",
+   "how": "redraw one sign at the weight of the name",
+   "risk": "only insiders read it: that may be the point",
+   "suits": [
+    "abstract",
+    "wordmark",
+    "letter"
+   ]
+  },
+  {
+   "id": "gauge",
+   "group": "thing",
+   "name": "A measure",
+   "seen": "a scale, a level, a depth, a dose",
+   "how": "few divisions, one of them different",
+   "risk": "it looks like a chart if it has more than five",
+   "suits": [
+    "abstract",
+    "system",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "frame",
+   "group": "rule",
+   "name": "One frame, any content",
+   "seen": "a fixed outline filled with whatever is happening",
+   "how": "export the frame as a clip and a cut-out; test with light, dark and busy pictures",
+   "risk": "the empty frame has to be good too",
+   "suits": [
+    "system",
+    "letter"
+   ]
+  },
+  {
+   "id": "parts",
+   "group": "rule",
+   "name": "A kit of parts",
+   "seen": "five or six pieces that recombine for each department",
+   "how": "one grid, one weight; publish the pieces and three rules",
+   "risk": "without an owner it drifts",
+   "suits": [
+    "system",
+    "abstract"
+   ]
+  },
+  {
+   "id": "stretch",
+   "group": "rule",
+   "name": "It takes the room it has",
+   "seen": "a mark that grows longer or taller with its space",
+   "how": "say which part stretches and the limits; letters keep their shape",
+   "risk": "needs a default size for people in a hurry",
+   "suits": [
+    "system",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "from-data",
+   "group": "rule",
+   "name": "Drawn from a number",
+   "seen": "the shape follows a real figure: tide, score, visitors",
+   "how": "one variable, a floor and a ceiling, and a still version",
+   "risk": "dead data is worse than none",
+   "suits": [
+    "system",
+    "abstract"
+   ]
+  },
+  {
+   "id": "counts",
+   "group": "rule",
+   "name": "It counts",
+   "seen": "the mark shows an edition, a year, a chapter",
+   "how": "reserve the place for the number in the drawing itself",
+   "risk": "plan for ten and for a hundred",
+   "suits": [
+    "system",
+    "emblem",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "hours",
+   "group": "rule",
+   "name": "It keeps time",
+   "seen": "it changes with the hour, the tide or the season",
+   "how": "four states drawn by hand, not a sweep of colour",
+   "risk": "each state must work as the logo",
+   "suits": [
+    "system",
+    "pictorial"
+   ]
+  },
+  {
+   "id": "speaks",
+   "group": "rule",
+   "name": "It talks",
+   "seen": "the mark is a mouth, a caret or a bracket for words",
+   "how": "design it with the longest and the shortest sentence",
+   "risk": "the speech bubble is taken",
+   "suits": [
+    "system",
+    "wordmark"
+   ]
+  },
+  {
+   "id": "crowd",
+   "group": "rule",
+   "name": "Many hands",
+   "seen": "everyone's own drawing inside one rule",
+   "how": "fix size, weight and colour; free the line",
+   "risk": "choose who edits",
+   "suits": [
+    "system"
+   ]
+  }
+ ],
+ "fields": [
+  {
+   "id": "coffee",
+   "name": "Coffee",
+   "words": [
+    "coffee",
+    "cafe",
+    "espresso",
+    "roaster",
+    "roastery",
+    "barista",
+    "beans"
+   ],
+   "usual": [
+    "drop",
+    "leaf"
+   ],
+   "also": "a bean, a cup with steam, a mermaid-like badge",
+   "look": [
+    "the crema line in a glass",
+    "a group handle from below",
+    "sack stencils",
+    "a cupping spoon",
+    "the ring a cup leaves",
+    "roast colour cards",
+    "a pour drawn as one line"
+   ],
+   "tone": "warm and exact",
+   "place": "a cup sleeve in one colour"
+  },
+  {
+   "id": "restaurant",
+   "name": "Restaurant and bar",
+   "words": [
+    "restaurant",
+    "bar",
+    "bistro",
+    "kitchen",
+    "dining",
+    "pizzeria",
+    "taqueria",
+    "food",
+    "chef",
+    "pub",
+    "wine"
+   ],
+   "usual": [
+    "flame",
+    "leaf"
+   ],
+   "also": "a fork and knife, a chef hat, a cloche",
+   "look": [
+    "the fold of a napkin",
+    "a hanging bill",
+    "the chair back",
+    "how one dish is cut",
+    "chalk marks on the pass",
+    "the door handle",
+    "the owner's handwriting"
+   ],
+   "tone": "appetite before polish",
+   "place": "the sign over the door"
+  },
+  {
+   "id": "bakery",
+   "name": "Bakery",
+   "words": [
+    "bakery",
+    "bread",
+    "baker",
+    "pastry",
+    "patisserie",
+    "cake",
+    "sourdough"
+   ],
+   "usual": [
+    "crown"
+   ],
+   "also": "a wheat ear, a rolling pin, a baker hat",
+   "look": [
+    "scoring cuts in a loaf",
+    "a proving basket's rings",
+    "bag twists",
+    "crumb in section",
+    "bread stamps",
+    "the baker's peel",
+    "string round a box"
+   ],
+   "tone": "early morning, floury",
+   "place": "a paper bag stamp"
+  },
+  {
+   "id": "food-product",
+   "name": "Packaged food",
+   "words": [
+    "snack",
+    "sauce",
+    "chocolate",
+    "honey",
+    "grocery",
+    "jam",
+    "condiment",
+    "ice",
+    "cream",
+    "frozen",
+    "cereal"
+   ],
+   "usual": [
+    "leaf",
+    "drop",
+    "heart"
+   ],
+   "also": "a leaf on a letter, a smiling bowl",
+   "look": [
+    "the shape of the first bite",
+    "tins and lids from above",
+    "crate labels",
+    "fruit stickers",
+    "the pour",
+    "a grandmother's label writing",
+    "the shelf edge"
+   ],
+   "tone": "loud at two metres",
+   "place": "the front of a pack, 30 mm wide"
+  },
+  {
+   "id": "farm",
+   "name": "Farming and growing",
+   "words": [
+    "farm",
+    "agriculture",
+    "garden",
+    "nursery",
+    "seed",
+    "plants",
+    "vineyard",
+    "orchard",
+    "florist",
+    "flowers",
+    "agritech"
+   ],
+   "usual": [
+    "sprout",
+    "leaf",
+    "drop"
+   ],
+   "also": "a tractor, a barn, rows under a sun",
+   "look": [
+    "seed packets",
+    "furrows on a contour",
+    "a graft",
+    "plant labels",
+    "ear tags",
+    "the section of a stem",
+    "weather symbols",
+    "crate stencils"
+   ],
+   "tone": "patient and practical",
+   "place": "a van door and a wooden crate"
+  },
+  {
+   "id": "health",
+   "name": "Clinics and health",
+   "words": [
+    "health",
+    "clinic",
+    "doctor",
+    "hospital",
+    "medical",
+    "care",
+    "nurse",
+    "therapy",
+    "medicine",
+    "pharma",
+    "pharmacy"
+   ],
+   "usual": [
+    "heart",
+    "drop",
+    "shield",
+    "petals"
+   ],
+   "also": "a cross, a pulse line, a stethoscope, hands round something",
+   "look": [
+    "a chart's baseline",
+    "a pill's score line",
+    "the folded gown",
+    "the bed in plan",
+    "a bandage's overlap",
+    "wayfinding lines on floors",
+    "the first question asked"
+   ],
+   "tone": "calm, plain, unhurried",
+   "place": "a door sign and an appointment text"
+  },
+  {
+   "id": "dental",
+   "name": "Dental",
+   "words": [
+    "dentist",
+    "dental",
+    "teeth",
+    "orthodontic"
+   ],
+   "usual": [
+    "sparkle"
+   ],
+   "also": "a tooth, a smile arc",
+   "look": [
+    "the arch in plan",
+    "a bite impression",
+    "the mirror's angle",
+    "numbering charts",
+    "floss as one line",
+    "the sound of the letter"
+   ],
+   "tone": "cheerful without grinning",
+   "place": "an appointment card"
+  },
+  {
+   "id": "wellness",
+   "name": "Wellness and beauty",
+   "words": [
+    "wellness",
+    "spa",
+    "yoga",
+    "beauty",
+    "skincare",
+    "cosmetics",
+    "salon",
+    "hair",
+    "massage",
+    "meditation",
+    "perfume",
+    "fragrance"
+   ],
+   "usual": [
+    "petals",
+    "leaf",
+    "drop",
+    "waves",
+    "infinity"
+   ],
+   "also": "a lotus, a woman's profile in one line, thin capitals",
+   "look": [
+    "the smear of a cream",
+    "a towel's fold",
+    "comb teeth",
+    "a dropper's bead",
+    "steam on glass",
+    "the click of a compact",
+    "pigments on a palette knife"
+   ],
+   "tone": "close and quiet",
+   "place": "a label 20 mm wide"
+  },
+  {
+   "id": "fitness",
+   "name": "Fitness and gyms",
+   "words": [
+    "gym",
+    "fitness",
+    "crossfit",
+    "running",
+    "workout",
+    "training",
+    "pilates",
+    "climbing"
+   ],
+   "usual": [
+    "bolt",
+    "shield",
+    "mountain",
+    "flame"
+   ],
+   "also": "a dumbbell, a flexed arm, a leaning letter",
+   "look": [
+    "chalk prints",
+    "plate edges side on",
+    "the lane line",
+    "a knot at the belay",
+    "rep tallies",
+    "a stopwatch's gap",
+    "tape on fingers"
+   ],
+   "tone": "blunt, breathing hard",
+   "place": "a shirt chest in one colour"
+  },
+  {
+   "id": "sport-club",
+   "name": "Sports club",
+   "words": [
+    "sport",
+    "football",
+    "club",
+    "team",
+    "league",
+    "rugby",
+    "cricket",
+    "basketball",
+    "tennis",
+    "athletics",
+    "cycling",
+    "bike",
+    "rowing",
+    "surf",
+    "ski",
+    "golf"
+   ],
+   "usual": [
+    "shield",
+    "star",
+    "crown",
+    "swoosh"
+   ],
+   "also": "a ball in a shield, an angry animal",
+   "look": [
+    "the ground's roof line",
+    "the first kit's stripe",
+    "a chant's rhythm",
+    "pitch markings",
+    "the river or street it is named after",
+    "tactical arrows",
+    "a turnstile ticket"
+   ],
+   "tone": "belonging first",
+   "place": "a crest 8 cm wide, stitched"
+  },
+  {
+   "id": "fashion",
+   "name": "Fashion",
+   "words": [
+    "fashion",
+    "clothing",
+    "apparel",
+    "clothes",
+    "streetwear",
+    "brand",
+    "label",
+    "knitwear",
+    "denim",
+    "shoes",
+    "footwear",
+    "bags"
+   ],
+   "usual": [
+    "crown"
+   ],
+   "also": "spaced thin capitals, two initials back to back",
+   "look": [
+    "pattern pieces",
+    "a selvedge",
+    "stitch types",
+    "care symbols",
+    "a hanger's hook",
+    "how a sleeve is set",
+    "bar tacks",
+    "the back of a label"
+   ],
+   "tone": "sure of itself",
+   "place": "a woven neck label"
+  },
+  {
+   "id": "jewellery",
+   "name": "Jewellery and watches",
+   "words": [
+    "jewellery",
+    "jewelry",
+    "watch",
+    "watches",
+    "ring",
+    "goldsmith",
+    "luxury",
+    "diamond"
+   ],
+   "usual": [
+    "diamond",
+    "crown",
+    "ring"
+   ],
+   "also": "a cut stone, two linked rings",
+   "look": [
+    "hallmarks",
+    "a clasp",
+    "a prong from above",
+    "the pull of wire",
+    "loupe crosshairs",
+    "the ratchet of a crown",
+    "ring sizes"
+   ],
+   "tone": "small and certain",
+   "place": "struck into metal at 3 mm"
+  },
+  {
+   "id": "interiors",
+   "name": "Furniture and interiors",
+   "words": [
+    "furniture",
+    "interior",
+    "interiors",
+    "design",
+    "studio",
+    "homeware",
+    "ceramics",
+    "pottery",
+    "lighting",
+    "carpentry",
+    "woodwork",
+    "joinery"
+   ],
+   "usual": [
+    "house",
+    "square"
+   ],
+   "also": "a chair in outline, a lamp",
+   "look": [
+    "joints in section",
+    "the underside of a table",
+    "a plan's door swing",
+    "a potter's foot ring",
+    "an exploded view",
+    "a dowel",
+    "a paint card"
+   ],
+   "tone": "made by people who measure",
+   "place": "burnt or pressed into the underside"
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture and building",
+   "words": [
+    "architecture",
+    "architect",
+    "construction",
+    "builder",
+    "building",
+    "contractor",
+    "engineering",
+    "structural",
+    "concrete"
+   ],
+   "usual": [
+    "house",
+    "up-arrow",
+    "cube",
+    "hexagon"
+   ],
+   "also": "a skyline, a set square, stacked bars",
+   "look": [
+    "section marks",
+    "north points",
+    "a formwork tie",
+    "the plan of one real corner",
+    "survey pegs",
+    "dimension ticks",
+    "the shadow at noon"
+   ],
+   "tone": "load goes somewhere",
+   "place": "a hoarding and a title block"
+  },
+  {
+   "id": "property",
+   "name": "Property",
+   "words": [
+    "property",
+    "estate",
+    "realtor",
+    "letting",
+    "rental",
+    "mortgage",
+    "homes",
+    "housing"
+   ],
+   "usual": [
+    "house",
+    "pin"
+   ],
+   "also": "a roof over a letter, a key",
+   "look": [
+    "the street in plan",
+    "a door number",
+    "keys on a hook board",
+    "a threshold",
+    "window lights at night",
+    "post through the letterbox",
+    "a fence line"
+   ],
+   "tone": "plain dealing",
+   "place": "a board on a post, read from a car"
+  },
+  {
+   "id": "hotel",
+   "name": "Hotels and stays",
+   "words": [
+    "hotel",
+    "hostel",
+    "inn",
+    "resort",
+    "stay",
+    "hospitality",
+    "guesthouse",
+    "camping",
+    "glamping"
+   ],
+   "usual": [
+    "crown",
+    "star",
+    "mountain"
+   ],
+   "also": "a crest with initials, a palm",
+   "look": [
+    "key tags",
+    "the turned-down corner of a sheet",
+    "a bell",
+    "room plan",
+    "luggage labels",
+    "the pool's shape",
+    "a do-not-disturb hanger"
+   ],
+   "tone": "you are expected",
+   "place": "a key tag"
+  },
+  {
+   "id": "travel",
+   "name": "Travel",
+   "words": [
+    "travel",
+    "tour",
+    "tours",
+    "tourism",
+    "airline",
+    "flight",
+    "trip",
+    "adventure",
+    "destination"
+   ],
+   "usual": [
+    "pin",
+    "globe",
+    "swoosh",
+    "infinity"
+   ],
+   "also": "a plane round a globe, a compass",
+   "look": [
+    "boarding stubs",
+    "a folded map",
+    "tide tables",
+    "route diagrams",
+    "the horizon from a window",
+    "stamps",
+    "luggage straps"
+   ],
+   "tone": "already half way there",
+   "place": "an app icon among airlines"
+  },
+  {
+   "id": "transport",
+   "name": "Transport and delivery",
+   "words": [
+    "transport",
+    "delivery",
+    "logistics",
+    "courier",
+    "shipping",
+    "freight",
+    "rail",
+    "train",
+    "bus",
+    "ferry",
+    "taxi",
+    "moving",
+    "fleet"
+   ],
+   "usual": [
+    "chevrons",
+    "up-arrow",
+    "swoosh",
+    "cube"
+   ],
+   "also": "wings, a parcel with speed lines",
+   "look": [
+    "timetables",
+    "route bullets",
+    "container corner castings",
+    "the tape on a box",
+    "a coupling",
+    "road markings",
+    "a rope at the quay"
+   ],
+   "tone": "on time",
+   "place": "the side of a van at 50 km/h"
+  },
+  {
+   "id": "automotive",
+   "name": "Cars and garages",
+   "words": [
+    "car",
+    "cars",
+    "auto",
+    "automotive",
+    "garage",
+    "mechanic",
+    "motorcycle",
+    "ev",
+    "charging"
+   ],
+   "usual": [
+    "shield",
+    "bolt",
+    "gear",
+    "swoosh"
+   ],
+   "also": "a car outline in one line, a piston, wings",
+   "look": [
+    "gate patterns",
+    "tyre treads",
+    "a torque mark in paint",
+    "the gap between panels",
+    "a plug's pin layout",
+    "dashboard symbols",
+    "a lug pattern"
+   ],
+   "tone": "mechanical and honest",
+   "place": "cast on a wheel centre"
+  },
+  {
+   "id": "energy",
+   "name": "Energy and climate",
+   "words": [
+    "energy",
+    "solar",
+    "wind",
+    "power",
+    "battery",
+    "climate",
+    "carbon",
+    "renewable",
+    "electricity",
+    "utility"
+   ],
+   "usual": [
+    "bolt",
+    "leaf",
+    "drop",
+    "pinwheel",
+    "flame"
+   ],
+   "also": "a sun with a leaf, a plug",
+   "look": [
+    "a load curve",
+    "insulator stacks",
+    "the angle of a panel",
+    "tide marks",
+    "a meter's dial",
+    "pylon silhouettes",
+    "a coil"
+   ],
+   "tone": "steady current",
+   "place": "a meter cupboard and a wind farm fence"
+  },
+  {
+   "id": "finance",
+   "name": "Banking and money",
+   "words": [
+    "bank",
+    "banking",
+    "finance",
+    "fintech",
+    "payments",
+    "money",
+    "invoice",
+    "accounting",
+    "accountant",
+    "tax",
+    "invest",
+    "investment",
+    "wealth",
+    "fund",
+    "insurance"
+   ],
+   "usual": [
+    "up-arrow",
+    "bars",
+    "shield",
+    "open-ring",
+    "two-circles",
+    "hexagon"
+   ],
+   "also": "an ascending arrow, a coin, a pillar, a lion",
+   "look": [
+    "guilloche lines",
+    "the edge of a coin",
+    "a tally stick",
+    "ledger rules",
+    "the tear of a receipt",
+    "a signature's last stroke",
+    "a safe's dial"
+   ],
+   "tone": "nothing to hide",
+   "place": "a card in the hand and a 24 px list row"
+  },
+  {
+   "id": "law",
+   "name": "Law and advice",
+   "words": [
+    "law",
+    "lawyer",
+    "legal",
+    "solicitor",
+    "attorney",
+    "notary",
+    "consulting",
+    "consultancy",
+    "advisory"
+   ],
+   "usual": [
+    "shield"
+   ],
+   "also": "scales, a pillar, a gavel",
+   "look": [
+    "margin lines",
+    "the section sign",
+    "ribbon through paper",
+    "a seal",
+    "a paragraph's indent",
+    "initials at the foot of a page",
+    "brackets"
+   ],
+   "tone": "says less than it knows",
+   "place": "a letterhead, 25 mm"
+  },
+  {
+   "id": "education",
+   "name": "Schools and courses",
+   "words": [
+    "education",
+    "school",
+    "university",
+    "course",
+    "learning",
+    "academy",
+    "tutor",
+    "college",
+    "training",
+    "kids"
+   ],
+   "usual": [
+    "shield",
+    "bulb",
+    "star"
+   ],
+   "also": "an open book, a mortarboard, an owl",
+   "look": [
+    "chalk strokes",
+    "a desk in plan",
+    "a punched reading card",
+    "bell times",
+    "handwriting guides",
+    "the raised hand",
+    "a hopscotch court"
+   ],
+   "tone": "curious",
+   "place": "a jumper and a login page"
+  },
+  {
+   "id": "children",
+   "name": "Children and toys",
+   "words": [
+    "children",
+    "child",
+    "kid",
+    "kids",
+    "toy",
+    "toys",
+    "baby",
+    "nursery",
+    "play",
+    "playground"
+   ],
+   "usual": [
+    "heart",
+    "star",
+    "bubble",
+    "cloud"
+   ],
+   "also": "a teddy, crayon letters, a rainbow",
+   "look": [
+    "wooden blocks' sizes",
+    "a shoe's first knot",
+    "cut paper",
+    "shadow puppets",
+    "a sticker's peeled corner",
+    "how a four-year-old draws a person"
+   ],
+   "tone": "serious about play",
+   "place": "a sticker"
+  },
+  {
+   "id": "museum",
+   "name": "Museums and culture",
+   "words": [
+    "museum",
+    "gallery",
+    "art",
+    "arts",
+    "exhibition",
+    "culture",
+    "festival",
+    "theatre",
+    "theater",
+    "opera",
+    "library",
+    "archive",
+    "heritage"
+   ],
+   "usual": [
+    "eye",
+    "square"
+   ],
+   "also": "a columned front, a frame",
+   "look": [
+    "accession numbers",
+    "the building's plan",
+    "hanging wires",
+    "a ticket's perforation",
+    "wall labels",
+    "a curtain's hem",
+    "the oldest object's outline"
+   ],
+   "tone": "makes room for others",
+   "place": "a banner and the corner of a poster"
+  },
+  {
+   "id": "music",
+   "name": "Music",
+   "words": [
+    "music",
+    "band",
+    "record",
+    "label",
+    "studio",
+    "audio",
+    "sound",
+    "podcast",
+    "radio",
+    "dj",
+    "orchestra",
+    "choir"
+   ],
+   "usual": [
+    "waves",
+    "play",
+    "bars"
+   ],
+   "also": "a sound wave, headphones, a treble clef",
+   "look": [
+    "a groove under a lens",
+    "fret diagrams",
+    "cue marks",
+    "a drum's lugs",
+    "tape edits",
+    "mixing desk legends",
+    "breath marks"
+   ],
+   "tone": "has a pulse",
+   "place": "a record centre and a tiny square"
+  },
+  {
+   "id": "film",
+   "name": "Film and media",
+   "words": [
+    "film",
+    "cinema",
+    "video",
+    "production",
+    "media",
+    "photography",
+    "photographer",
+    "broadcast",
+    "animation"
+   ],
+   "usual": [
+    "play",
+    "eye"
+   ],
+   "also": "a camera, a clapper, a film strip, an aperture",
+   "look": [
+    "focus marks on tape",
+    "sprocket gaps",
+    "slates",
+    "safe areas",
+    "the change-over dot",
+    "contact sheets",
+    "a light stand's plan"
+   ],
+   "tone": "watching closely",
+   "place": "an end card for two seconds"
+  },
+  {
+   "id": "publishing",
+   "name": "Publishing and news",
+   "words": [
+    "publishing",
+    "publisher",
+    "magazine",
+    "newspaper",
+    "news",
+    "book",
+    "books",
+    "bookshop",
+    "editorial",
+    "writer",
+    "writing",
+    "journal"
+   ],
+   "usual": [
+    "bubble"
+   ],
+   "also": "an open book, a nib, a quill",
+   "look": [
+    "proof marks",
+    "signatures of folded sheets",
+    "a colophon",
+    "column rules",
+    "the ear of a page",
+    "type metal's nick",
+    "a ribbon"
+   ],
+   "tone": "has read it twice",
+   "place": "a spine 12 mm wide"
+  },
+  {
+   "id": "software",
+   "name": "Software and SaaS",
+   "words": [
+    "software",
+    "saas",
+    "app",
+    "platform",
+    "tool",
+    "productivity",
+    "crm",
+    "cloud",
+    "startup",
+    "dashboard",
+    "workflow",
+    "b2b"
+   ],
+   "usual": [
+    "tile",
+    "hexagon",
+    "nodes",
+    "cube",
+    "overlap-squares",
+    "infinity",
+    "cloud"
+   ],
+   "also": "a letter in a gradient tile, three stacked layers",
+   "look": [
+    "the job done before computers",
+    "paper forms",
+    "pigeonholes",
+    "rubber stamps",
+    "index tabs",
+    "a physical switch",
+    "what is on the desk of the person who uses it"
+   ],
+   "tone": "useful by ten in the morning",
+   "place": "16 px in a crowded tab bar"
+  },
+  {
+   "id": "ai",
+   "name": "AI products",
+   "words": [
+    "ai",
+    "artificial",
+    "intelligence",
+    "machine",
+    "learning",
+    "model",
+    "agent",
+    "assistant",
+    "llm",
+    "chatbot",
+    "automation",
+    "robot",
+    "robotics"
+   ],
+   "usual": [
+    "sparkle",
+    "nodes",
+    "petals",
+    "pinwheel",
+    "infinity",
+    "ring"
+   ],
+   "also": "a sparkle, a glowing orb, a knot of lines, a brain",
+   "look": [
+    "marginal notes",
+    "a second pair of hands",
+    "a tuning fork",
+    "a loom's cards",
+    "the thing it saves you",
+    "a pencil's eraser",
+    "how a good assistant stands"
+   ],
+   "tone": "says what it can do",
+   "place": "beside a text box at 20 px"
+  },
+  {
+   "id": "developer",
+   "name": "Developer tools",
+   "words": [
+    "developer",
+    "devtools",
+    "api",
+    "code",
+    "coding",
+    "database",
+    "infrastructure",
+    "hosting",
+    "devops",
+    "open",
+    "source",
+    "terminal"
+   ],
+   "usual": [
+    "code",
+    "bolt",
+    "hexagon",
+    "cube",
+    "nodes",
+    "atom"
+   ],
+   "also": "angle brackets, a terminal prompt",
+   "look": [
+    "patch panels",
+    "punched cards",
+    "a cursor's blink",
+    "flow chart symbols",
+    "a rack's holes",
+    "error codes",
+    "a bench vice"
+   ],
+   "tone": "dry, exact",
+   "place": "a README and a terminal"
+  },
+  {
+   "id": "security",
+   "name": "Security",
+   "words": [
+    "security",
+    "cyber",
+    "privacy",
+    "password",
+    "vpn",
+    "encryption",
+    "identity",
+    "safety",
+    "lock"
+   ],
+   "usual": [
+    "shield",
+    "eye"
+   ],
+   "also": "a padlock, a keyhole, a fingerprint",
+   "look": [
+    "lever tumblers in section",
+    "a wax seal broken and whole",
+    "key bitting codes",
+    "a door chain",
+    "tamper tape",
+    "a watchman's clock"
+   ],
+   "tone": "awake, not alarmed",
+   "place": "a 16 px extension icon"
+  },
+  {
+   "id": "data",
+   "name": "Data and research",
+   "words": [
+    "data",
+    "analytics",
+    "research",
+    "science",
+    "lab",
+    "laboratory",
+    "biotech",
+    "insights",
+    "statistics",
+    "survey",
+    "space"
+   ],
+   "usual": [
+    "bars",
+    "nodes",
+    "atom",
+    "hexagon"
+   ],
+   "also": "a rising chart, a flask, a helix",
+   "look": [
+    "specimen labels",
+    "a balance's pointer",
+    "plotter pens",
+    "field notebooks",
+    "error bars",
+    "core samples",
+    "contour lines",
+    "a pipette's meniscus"
+   ],
+   "tone": "shows its working",
+   "place": "a slide corner"
+  },
+  {
+   "id": "charity",
+   "name": "Charities and public good",
+   "words": [
+    "charity",
+    "nonprofit",
+    "foundation",
+    "community",
+    "volunteer",
+    "council",
+    "government",
+    "civic",
+    "public",
+    "ngo",
+    "aid"
+   ],
+   "usual": [
+    "heart",
+    "three-rings",
+    "petals",
+    "globe"
+   ],
+   "also": "hands in a circle, coloured figures",
+   "look": [
+    "a queue",
+    "a name badge",
+    "a collecting tin's slot",
+    "a noticeboard's pins",
+    "what one gift buys",
+    "the bench outside",
+    "a bus stop"
+   ],
+   "tone": "one neighbour to another",
+   "place": "a tabard and a leaflet, photocopied"
+  },
+  {
+   "id": "pets",
+   "name": "Pets and animals",
+   "words": [
+    "pet",
+    "pets",
+    "dog",
+    "cat",
+    "vet",
+    "veterinary",
+    "animal",
+    "animals",
+    "horse"
+   ],
+   "usual": [
+    "heart",
+    "house"
+   ],
+   "also": "a paw print, a dog and cat in one outline",
+   "look": [
+    "the tilt of a head",
+    "a collar tag",
+    "ear shapes",
+    "a lead's clip",
+    "a bed's dent",
+    "the sit",
+    "a bowl from above"
+   ],
+   "tone": "knows them by name",
+   "place": "a tag 25 mm across"
+  },
+  {
+   "id": "trades",
+   "name": "Trades and repair",
+   "words": [
+    "plumber",
+    "electrician",
+    "repair",
+    "cleaning",
+    "painter",
+    "handyman",
+    "roofing",
+    "locksmith",
+    "tailor",
+    "laundry",
+    "trades",
+    "service"
+   ],
+   "usual": [
+    "house",
+    "drop",
+    "bolt",
+    "gear"
+   ],
+   "also": "crossed tools, a cartoon worker",
+   "look": [
+    "compression fittings",
+    "wire colours",
+    "a masking tape edge",
+    "a brush's loaded corner",
+    "a level's bubble",
+    "stitches in a mend",
+    "an old receipt book"
+   ],
+   "tone": "turns up",
+   "place": "a van, phone number beside it"
+  },
+  {
+   "id": "games",
+   "name": "Games",
+   "words": [
+    "game",
+    "games",
+    "gaming",
+    "esports",
+    "boardgame",
+    "studio",
+    "arcade"
+   ],
+   "usual": [
+    "bolt",
+    "shield",
+    "play"
+   ],
+   "also": "a controller, an angular animal",
+   "look": [
+    "dice nets",
+    "a token's silhouette",
+    "score pads",
+    "hit boxes",
+    "card backs",
+    "a joystick from above",
+    "the pause"
+   ],
+   "tone": "wants another go",
+   "place": "a store tile and a loading screen"
+  },
+  {
+   "id": "drinks",
+   "name": "Beer, wine and spirits",
+   "words": [
+    "beer",
+    "brewery",
+    "wine",
+    "winery",
+    "spirits",
+    "gin",
+    "whisky",
+    "distillery",
+    "cider",
+    "cocktail",
+    "kombucha"
+   ],
+   "usual": [
+    "drop",
+    "leaf",
+    "crown"
+   ],
+   "also": "hops, crossed barley, a stag",
+   "look": [
+    "crown caps' teeth",
+    "cask heads",
+    "lacing on a glass",
+    "a still's neck",
+    "label die-lines",
+    "a cork's end",
+    "tasting notes"
+   ],
+   "tone": "worth asking about",
+   "place": "a tap handle and a cap 26 mm wide"
+  },
+  {
+   "id": "events",
+   "name": "Weddings and events",
+   "words": [
+    "wedding",
+    "event",
+    "events",
+    "party",
+    "conference",
+    "meetup",
+    "celebration",
+    "planner"
+   ],
+   "usual": [
+    "heart",
+    "two-rings",
+    "star"
+   ],
+   "also": "two initials with an ampersand, confetti",
+   "look": [
+    "a seating plan",
+    "the knot in a ribbon",
+    "place cards",
+    "the first dance as a path",
+    "programme folds",
+    "a marquee's poles"
+   ],
+   "tone": "on the day",
+   "place": "a wax seal and a lanyard"
+  }
+ ]
+}

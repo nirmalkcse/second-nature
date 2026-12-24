@@ -2,7 +2,7 @@
 
 *How to write a brand book that a stranger can build from without asking: what each section must specify, what the best published manuals teach, and how to govern, roll out and audit a brand.*
 
-The mark itself, its construction and its delivery files are in [identity.md](../identity.md); positioning, platforms, naming and distinctive assets in [brand-strategy.md](../foundations/brand-strategy.md); tokens and the pipeline that carries brand colour and type into products in [systems.md](../systems.md); libraries and variables in [figma.md](../figma.md). How luxury and financial houses apply their rules is in [premium-brands.md](premium-brands.md). Trademark law, clearance and registration are not covered.
+The mark itself is in the [logo guides](../logo/process.md), with app icons and icon sets in [identity.md](../identity.md); positioning, platforms, naming and distinctive assets in [brand-strategy.md](../foundations/brand-strategy.md); tokens and the pipeline that carries brand colour and type into products in [systems.md](../systems.md); libraries and variables in [figma.md](../figma.md). How luxury and financial houses apply their rules is in [premium-brands.md](premium-brands.md). Trademark law, clearance and registration are not covered.
 
 ## Contents
 

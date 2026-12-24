@@ -190,6 +190,14 @@ Foundations · Perception and cognition · Typography · Layout and grids · Col
 - Mollerup, *Marks of Excellence* (1997, rev. 2013). A taxonomy of marks.
 - Airey, *Logo Design Love* (2009, 2nd ed. 2014). Process, from brief to delivery.
 - Bierut, *How to* (2015). Identity as a system, not a stamp.
+- Henderson and Cote, "Guidelines for Selecting or Modifying Logos", *Journal of Marketing* 62(2), 1998. 195 marks rated on 13 qualities.
+- van der Lans and others, "Cross-National Logo Evaluation Analysis", *Marketing Science* 28(5), 2009. The same marks in ten countries: design explains liking far better than memory.
+- Jiang, Gorn, Galli and Chattopadhyay, "Does Your Company Have the Right Logo?", *Journal of Consumer Research* 42(5), 2016. Round and angular marks, and when the effect goes away.
+- Luffarelli and others, *Journal of Marketing Research*, 2019: "The Visual Asymmetry Effect" and "Let the Logo Do the Talking".
+- Hagtvedt, "The Impact of Incomplete Typeface Logos", *Journal of Marketing* 75(4), 2011. Cian, Krishna and Elder, "This Logo Moves Me", *Journal of Marketing Research* 51(2), 2014.
+- Blake, Nazarian and Castel, "The Apple of the Mind's Eye", *Quarterly Journal of Experimental Psychology* 68(5), 2015. What is not kept.
+- Chuquichambi and others, "How Universal Is Preference for Visual Curvature?", *Annals of the New York Academy of Sciences*, 2022. McManus, Cook and Hunt, "Beyond the Golden Section", *Psychology of Aesthetics, Creativity, and the Arts*, 2010.
+- Films watched for the logo guides, used in our own words: Vox with Michael Bierut on what logos do (2015); The Futur with Sagi Haviv on appropriate, distinctive and simple, and on principles of critique; four talks and a course by Satori Graphics on testing, ownability, handover and anchor points.
 
 ## Apple
 

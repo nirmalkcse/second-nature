@@ -182,5 +182,13 @@ else {
     const r = rows(t, k); assert.ok(r.find((x) => /Sameness/.test(x.name)).better); assert.ok(r.every((x) => x.before !== undefined && x.after !== undefined));
     const lock = lockOf(k); assert.deepEqual(drift(lock, k), []); assert.ok(drift(lock, t).some((d) => d.what === 'colour'));
   });
+  await test('a colour slightly off is drift, and so is a face that is no longer there', () => {
+    const lock = lockOf(k), off = structuredClone(k); off.views[0].facts.grounds.unshift(['#131313', 0.5]); const d = drift(lock, off).filter((x) => x.what === 'colour'); assert.deepEqual([d.length, d[0].value, d[0].nearest], [1, '#131313', '#111111'], 'two steps of grey');
+    const gone = structuredClone(k); for (const v of gone.views) v.facts.drawn = { Georgia: 'serif' }; assert.deepEqual(drift(lock, gone).map((x) => [x.what, x.value]), [['face not there', 'Georgia, drawn in serif']]); assert.deepEqual(drift(lockOf(gone), gone), [], 'decided without it: no news');
+  });
+  await test('the face that is drawn is told from the face that was asked for', async () => {
+    writeFileSync(join(dir, 'faces.html'), '<!doctype html><title>x</title><body style="background:#fff"><p style="font-family:\'No Such Face\',\'Nor This\',monospace">Asked for one thing</p><p style="font-family:serif">plain</p>' + ['#c00', '#0a0'].map((c) => `<div style="border-left:4px solid ${c};background:#eee;width:300px;height:80px">a card with a stripe</div>`).join('') + '<blockquote style="border-left:4px solid #c00;width:300px;height:80px">a quote is not a card</blockquote>');
+    const f = (await measure(join(dir, 'faces.html'))).views[0].facts; assert.equal(f.drawn['No Such Face'], 'monospace'); assert.equal(f.drawn.serif, 'serif'); assert.equal(f.stripes, 2); assert.ok(marks(f).some((m) => m.id === 'accent-stripe'));
+  });
 }
 console.log(`\n${passed} passed`);

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One street, twelve signs</title>
+<style>
+  :root { --wall: #e7e1d3; --ink: #1f1d1a; color-scheme: light; font: 500 16px/1.4 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--wall); }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: 1fr auto; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  .street { display: grid; grid-template-columns: repeat(4, 1fr); align-self: stretch; }
+  .sign { position: relative; display: grid; place-items: center; min-height: 24vh; border: 0; padding: 0; font: inherit; color: var(--c); background: var(--b); cursor: pointer; overflow: hidden; container-type: size; }
+  .sign svg { width: min(68cqw, 68cqh); height: min(68cqw, 68cqh); transform: scale(var(--s, 1)); fill: currentColor; will-change: transform; overflow: visible; }
+  .sign span { position: absolute; inset: auto auto 12px 16px; font-size: 14px; transition: opacity .2s; }
+  .away .sign:not(:focus-visible, [aria-pressed=true]) span { opacity: 0; }
+  .sign:focus-visible { outline: 3px solid var(--c); outline-offset: -9px; }
+  @media (hover: hover) and (pointer: fine) { .sign.sign:hover span { opacity: 1; text-decoration: underline; text-underline-offset: 4px; } }
+  .sign .pts { opacity: 0; transition: opacity .16s; fill: var(--b); stroke: currentColor; stroke-width: 9; } .sign .pts line { stroke-width: 5; }
+  .sign[aria-pressed=true] .pts { opacity: 1; } .sign[aria-pressed=true] .body { fill-opacity: .2; stroke: currentColor; stroke-width: 7; }
+  .kerb { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 32px; align-items: center; padding: 20px clamp(16px, 3vw, 40px) calc(20px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 16px; font-weight: 600; } output { min-width: 15.5em; text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { appearance: none; width: 100%; height: 44px; background: none; cursor: grab; touch-action: pan-y; } input[type=range]:active { cursor: grabbing; }
+  input::-webkit-slider-runnable-track { height: 2px; background: var(--ink); } input::-moz-range-track { height: 2px; background: var(--ink); }
+  input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -13px; border-radius: 50%; background: var(--ink); border: 0; } input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); border: 0; }
+  input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+  @media (max-width: 760px) { .street { grid-template-columns: repeat(3, 1fr); } .sign { min-height: 19vh; } .kerb { grid-template-columns: 1fr auto; } .kerb label { grid-column: 1 / -1; grid-row: 2; } output { min-width: 0; } .sign span { inset: auto auto 8px 10px; font-size: 13px; } }
+</style>
+</head>
+<body>
+<main class="street away" id="street"></main>
+<form class="kerb" onsubmit="return false">
+  <h1>Twelve shops. Walk away: which can you still name?</h1>
+  <label><input type="range" id="far" min="0" max="1" step="0.001" value="0" aria-label="How far away you are standing"></label>
+  <output id="say" for="far"></output>
+</form>
+<script type="module">
+// @module Logo skills/second-nature/assets/logo.js
+
+/* Twelve shops. Every sign is drawn here, now, from joined and cut shapes: no image, no path from an editor. */
+const { circle, ring, box, path, poly, half, stroke, union, cut, meet, join, move } = Logo;
+const signs = [
+  ['Coffee', '#f3c64b', '#2a1710', () => union(ring(480, 480, 325, 90), circle(480, 480, 215), cut(move(box(690, 432, 280, 136, 40), { rotate: 45, about: [480, 480] }), circle(480, 480, 330)))],
+  ['Books', '#1f3d36', '#f0e6cf', () => cut(union(circle(500, 440, 340), box(160, 440, 680, 440)), box(256, 470, 92, 480), box(424, 380, 92, 570), move(box(600, 430, 92, 560), { rotate: 14, about: [646, 880] }))],
+  ['Shoe repair', '#e9e2d3', '#8c2f1c', () => cut(path('M250 130H530C520 330 540 450 660 520C790 590 880 620 880 740V850H250C190 700 200 330 250 130Z'), box(440, 780, 150, 90))],
+  ['Barber', '#b9d3e6', '#172a4a', () => cut(path('M110 250C300 90 480 340 660 240C760 185 830 190 890 230V800H110Z'), [0, 1, 2, 3].map((i) => box(214 + i * 164, 440, 80, 400)))],
+  ['Vet', '#bd4720', '#fff3e2', () => union(path('M470 330C640 330 720 640 720 760C720 860 640 890 470 890S220 860 220 760C220 640 300 330 470 330Z'), path('M470 150C590 150 640 230 640 310S580 440 470 440S300 390 300 310S350 150 470 150Z'), path('M330 260L300 80L460 170Z'), path('M560 170C640 140 720 200 730 330C660 330 600 300 560 230Z'), stroke('M640 820C800 860 880 780 850 640', 84, { cap: 'round' }))],
+  ['Piano lessons', '#23211f', '#f6f1e6', () => cut(union(box(120, 140, 224, 720), box(388, 140, 224, 720), box(656, 140, 224, 720)), box(272, 100, 188, 460), box(540, 100, 188, 460))],
+  ['Tailor', '#cfc6df', '#33204f', () => cut(box(130, 130, 740, 740), poly([[340, 130], [660, 130], [500, 600]]), stroke([[250, 60], [205, 350], [345, 375], [265, 445], [500, 770], [735, 445], [655, 375], [795, 350], [750, 60]], 66), box(467, 740, 66, 200))],
+  ['Hardware', '#f0ece2', '#1d5b8f', () => union(cut(circle(260, 500, 210), move(box(110, 445, 300, 110), { rotate: -24 })), cut(circle(770, 500, 210), move(union(box(630, 445, 280, 110), box(715, 360, 110, 280)), { rotate: 18, about: [770, 500] })))],
+  ['Launderette', '#9fd0c4', '#123b3a', () => union(ring(500, 500, 355, 90), meet(circle(500, 500, 250), path('M100 520C240 400 380 400 500 500S760 610 900 490V900H100Z')))],
+  ['Bicycles', '#efe0a8', '#24452a', () => move(cut(join(150, circle(350, 500, 150), circle(650, 500, 150)), circle(350, 500, 62), circle(650, 500, 62)), { rotate: -38, scale: 1.45 })],
+  ['Bakery', '#6b2737', '#f7d9b0', () => cut(path('M120 800V480C120 300 220 210 330 210C420 210 480 250 510 320C545 240 610 210 690 210C800 210 880 300 880 480V800Z'), path('M240 690V500C240 390 290 330 345 330C410 330 450 390 450 500V690Z'), path('M565 690V500C565 390 610 330 670 330C725 330 762 390 762 500V690Z'))],
+  ['Cinema', '#f2b8a7', '#7a1220', () => cut(box(130, 130, 740, 740), path('M455 100C450 390 390 560 270 610V900H730V610C610 560 550 390 545 100Z'), stroke('M310 60C310 330 280 470 150 590', 66), stroke('M690 60C690 330 720 470 850 590', 66))],
+];
+
+const street = document.getElementById('street'), far = document.getElementById('far'), say = document.getElementById('say');
+street.innerHTML = signs.map(([name, back, ink]) => `<button class="sign" type="button" aria-pressed="false" aria-label="${name}: show how it is drawn" style="--b:${back};--c:${ink}"><svg viewBox="0 0 1000 1000" aria-hidden="true"></svg><span>${name}</span></button>`).join('');
+/* The walls first, then one sign at a time, so that nothing waits for the tracing. */
+function paint(i) {
+  const o = Logo.outline(signs[i][3](), { detail: 128 });
+  const [x, y] = [500 - (o.box[0] + o.box[2]) / 2, 500 - (o.box[1] + o.box[3]) / 2];
+  const pts = [...o.d.matchAll(/([MLHVC])([^MLHVCZ]*)/g)].reduce((s, [, t, v]) => { const n = (v.match(/-?[\d.]+/g) || []).map(Number); if (t === 'C') { s.bar.push([s.at[0], s.at[1], n[0], n[1]], [n[4], n[5], n[2], n[3]]); s.at = [n[4], n[5]]; } else s.at = t === 'H' ? [n[0], s.at[1]] : t === 'V' ? [s.at[0], n[0]] : [n[0], n[1]]; s.dot.push(s.at); return s; }, { at: [0, 0], dot: [], bar: [] });
+  street.children[i].querySelector('svg').innerHTML = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path class="body" fill-rule="evenodd" d="${o.d}"/><g class="pts">${pts.bar.map((b) => `<line x1="${b[0]}" y1="${b[1]}" x2="${b[2]}" y2="${b[3]}"/>`).join('')}${pts.dot.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="17"/>`).join('')}</g></g>`;
+  if (i + 1 < signs.length) setTimeout(paint, 0, i + 1); else arrive();
+}
+
+/* A sign 60 cm high, seen from 4 m to 200 m. The nearest step fills the wall; each doubling halves it. */
+let want = 0, now = 0, raf = 0, walk = 0;
+/* The page opens from across the square and walks up to the wall, so that the slider explains itself. Any touch stops it. */
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, START = 0.62;
+if (!still) far.value = want = now = START;
+function arrive() {
+  if (still || walk < 0) return; let t0 = 0;
+  const step = (t) => { if (walk < 0) return; t0 ||= t; const p = Math.min(1, (t - t0 - 250) / 1900); if (p > 0) { want = now = START * (1 - p) ** 2.6; far.value = now; draw(); } if (p < 1) walk = requestAnimationFrame(step); else walk = 0; };
+  walk = requestAnimationFrame(step);
+  setTimeout(() => { if (walk > 0) { cancelAnimationFrame(walk); walk = 0; far.value = want = now = 0; draw(); } }, 2600); // where frames are scarce, arrive anyway
+}
+const metres = (t) => 4 * 50 ** t;
+function draw() {
+  now += (want - now) * 0.22; if (Math.abs(want - now) < 0.0004) now = want;
+  const d = metres(now), s = 4 / d, first = street.firstElementChild.querySelector('svg'), px = first.clientWidth * s;
+  street.style.setProperty('--s', s.toFixed(5)); street.classList.toggle('away', d > 7);
+  say.textContent = `${d < 10 ? d.toFixed(1) : Math.round(d)} m away, ${Math.round(px)} px`;
+  raf = now === want ? 0 : requestAnimationFrame(draw);
+}
+const go = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) now = want; if (!raf) raf = requestAnimationFrame(draw); };
+const stop = () => { if (walk > 0) cancelAnimationFrame(walk); walk = -1; };
+far.addEventListener('pointerdown', stop); far.addEventListener('keydown', stop); far.addEventListener('input', () => { stop(); want = +far.value; go(); });
+addEventListener('resize', go);
+street.addEventListener('click', (e) => { const b = e.target.closest('.sign'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+draw(); setTimeout(paint, 0, 0);
+</script>
+</body>
+</html>

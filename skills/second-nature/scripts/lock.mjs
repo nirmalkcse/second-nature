@@ -20,25 +20,28 @@ import { marks } from './distinct.mjs';
 
 const OPEN = '<!-- second-nature:lock -->', CLOSE = '<!-- /second-nature:lock -->';
 const DENSITY = { calm: 'one idea per screen', working: 'tools with room to think', dense: 'tables, panes, command bars' };
+/** Two colours this close are one colour written twice; anything further off is a second colour, however alike it looks. */
+const SAME = 0.5;
 const views = (m) => m.views.map((v) => v.facts);
 const colours = (f) => [...f.grounds.filter(([k]) => k.startsWith('#')), ...f.inks.filter(([, n]) => n >= 0.005)];
 
 /** The decisions a page makes: colours by use, faces, text sizes, corners, typical choices it avoided. */
 export function decide(m) {
   const fs = views(m); const set = (list) => [...new Set(list)];
-  const near = []; for (const [hex, share] of fs.flatMap(colours).sort((a, b) => b[1] - a[1])) if (!near.some((n) => difference(n, hex) < 2)) near.push(hex);
+  const near = []; for (const [hex, share] of fs.flatMap(colours).sort((a, b) => b[1] - a[1])) if (!near.some((n) => difference(n, hex) < SAME)) near.push(hex);
   return {
-    colours: near.slice(0, 16), faces: set(fs.flatMap((f) => Object.keys(f.families))),
+    colours: near.slice(0, 24), faces: set(fs.flatMap((f) => Object.keys(f.families))),
     sizes: set(fs.flatMap((f) => Object.keys(f.sizes).map(Number))).sort((a, b) => a - b), corners: set(fs.flatMap((f) => Object.keys(f.radii))),
-    typical: marks(fs[0], fs.at(-1)).map((x) => x.id),
+    typical: marks(fs[0], fs.at(-1)).map((x) => x.id), stand: Object.fromEntries(fs.flatMap((f) => Object.entries(f.drawn || {}).filter(([asked, seen]) => asked !== seen))),
   };
 }
 
 /** What a page uses that was never decided: [{ what, value, nearest }]. */
 export function drift(lock, m) {
   const now = decide(m), out = [];
-  for (const c of now.colours) { const [n, d] = lock.colours.map((l) => [l, difference(l, c)]).sort((a, b) => a[1] - b[1])[0] || [null, 99]; if (d > 3) out.push({ what: 'colour', value: c, nearest: n }); }
+  for (const c of now.colours) { const [n, d] = lock.colours.map((l) => [l, difference(l, c)]).sort((a, b) => a[1] - b[1])[0] || [null, 99]; if (d > SAME) out.push({ what: 'colour', value: c, nearest: n }); }
   for (const f of now.faces) if (!lock.faces.includes(f)) out.push({ what: 'face', value: f, nearest: lock.faces[0] });
+  for (const [asked, seen] of Object.entries(now.stand)) if (lock.faces.includes(asked) && lock.stand && lock.stand[asked] !== seen) out.push({ what: 'face not there', value: `${asked}, drawn in ${seen}`, nearest: lock.stand[asked] || asked });
   for (const s of now.sizes) { const n = [...lock.sizes].sort((a, b) => Math.abs(a - s) - Math.abs(b - s))[0]; if (Math.abs(n - s) > 0.6) out.push({ what: 'text size', value: `${s} px`, nearest: `${n} px` }); }
   for (const r of now.corners) if (!lock.corners.includes(r)) out.push({ what: 'corner', value: r, nearest: lock.corners.join(', ') || 'square' });
   for (const t of now.typical) if (!lock.typical.includes(t)) out.push({ what: 'typical choice', value: t, nearest: null });
@@ -53,7 +56,7 @@ export function readLock(text) {
 /** DESIGN.md with this lock in it. Everything outside the block is left as it was. */
 export function writeLock(text, lock) {
   const block = [OPEN, '## Decided', '', ...(lock.concept ? [`**The idea.** ${lock.concept}`, ''] : []), ...(lock.density ? [`**Density.** ${lock.density}: ${DENSITY[lock.density]}.`, ''] : []),
-    `- Colours: ${lock.colours.join(' ')}`, `- Faces: ${lock.faces.join(', ')}`, `- Text sizes: ${lock.sizes.join(', ')} px`, `- Corners: ${lock.corners.join(', ') || 'square'}`,
+    `- Colours: ${lock.colours.join(' ')}`, `- Faces: ${lock.faces.map((f) => (lock.stand?.[f] ? `${f} (not on this machine: drawn in ${lock.stand[f]})` : f)).join(', ')}`, `- Text sizes: ${lock.sizes.join(', ')} px`, `- Corners: ${lock.corners.join(', ') || 'square'}`,
     ...(lock.never?.length ? [`- Never here: ${lock.never.join('; ')}`] : []), '', 'New work uses these. A new value is a decision: make it on purpose, then run `lock write` again.', '', '```json', JSON.stringify(lock), '```', CLOSE].join('\n');
   const a = text.indexOf(OPEN), b = text.indexOf(CLOSE);
   return a >= 0 && b > a ? text.slice(0, a) + block + text.slice(b + CLOSE.length) : `${text.trim() || '# Design'}\n\n${block}\n`;

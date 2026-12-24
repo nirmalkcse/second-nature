@@ -4,7 +4,7 @@
 
 People have spent their whole lives learning how objects behave: they have weight, they keep moving until something stops them, they slow before they rest, they come back the way they went. An interface that follows those expectations needs no explaining. One that breaks them (teleporting, starting slowly, ignoring a push) feels like software.
 
-Gesture-driven motion (anything under a finger) is covered in [gestures.md](gestures.md). This file covers what moves, how, and when not to.
+Gesture-driven motion (anything under a finger) is covered in [gestures.md](gestures.md). Choosing a piece of motion for a kind of work, animation craft, characters, 3D, effects, film and scroll stories are in [motion/use-cases.md](motion/use-cases.md) and the files beside it. This file covers what moves, how, and when not to.
 
 **Goes further:** [motion-recipes](motion-recipes.md) (working code for each kind of motion) · [microinteractions](microinteractions.md) (small state changes) · [immersion](immersion.md) (scroll narratives and page transitions) · [figma](figma.md) (specifying motion a design tool cannot show).
 

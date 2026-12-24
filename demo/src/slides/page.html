@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0907" />
+    <title>Found slides, August 1968</title>
+    <meta name="description" content="Twelve colour slides from Placentia Bay, Newfoundland, August 1968: the summer the house went across the water." />
+    <style>
+      :root {
+        --glow: 200 180 150;            /* the light that comes back from the picture now on the wall */
+        --lit: 1;
+        --table: 168px;
+        --hand: "Bradley Hand", "Bradley Hand ITC", "Ink Free", "Segoe Print", "Noteworthy", cursive;
+        --plate: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+        --card: #e9e1cf;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { block-size: 100%; }
+      body { background: #0b0907; color: #efe6d4; font: 400 16px/1.35 var(--plate); overflow: hidden; -webkit-font-smoothing: antialiased; }
+      button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+      :focus-visible { outline: 2px solid #ffd9a0; outline-offset: 3px; }
+      .off { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+      main { position: fixed; inset: 0; overflow: hidden; }
+      #room { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+
+      /* The picture itself. The room is drawn over it; without WebGL2 this is what you see. */
+      .screen {
+        --w: min(100vw - 72px, (100dvh - var(--table) - 62px) * 1.5, 1180px);
+        position: absolute; inset-block-start: 34px; inset-inline-start: calc(50% - var(--w) / 2);
+        inline-size: var(--w); aspect-ratio: 3 / 2; touch-action: pan-y; cursor: grab;
+      }
+      .screen:active { cursor: grabbing; }
+      .screen img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: 12px; user-select: none; -webkit-user-drag: none; filter: sepia(0.12) blur(var(--soft, 0.3px)); box-shadow: 0 0 120px 20px rgb(var(--glow) / 0.16); }
+      .drawn .screen img { opacity: 0; }
+
+      /* On the table */
+      .table { position: absolute; inset: auto 0 0; block-size: var(--table); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 32px; padding: 0 max(36px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(36px, env(safe-area-inset-left)); pointer-events: none; }
+      .table > * { pointer-events: auto; }
+      .plain .table { background: linear-gradient(#1b120b, #0e0906); }
+
+      /* The mount of the picture that is on the wall, leaning at the table's edge */
+      .mount { position: relative; display: block; color: #2c251c; text-align: start; border-radius: 7px; background-color: var(--card);
+        background-image: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(120 90 50 / 0.1) 70%), repeating-linear-gradient(92deg, rgb(90 60 20 / 0.028) 0 1px, transparent 1px 3px); }
+      .mount::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #1d130a; opacity: 0.3; mix-blend-mode: multiply; pointer-events: none; }
+      .said { font: 700 23px/1.14 var(--hand); text-wrap: balance; }
+      .stamp { font: 400 12px/1 var(--plate); letter-spacing: 0.09em; color: #6a1d10; font-weight: 600; }
+      .no { font: 700 22px/1 var(--hand); }
+      .now { display: grid; align-content: start; inline-size: min(330px, 100%); block-size: 156px; padding: 12px 18px 0; border-end-start-radius: 0; border-end-end-radius: 0; box-shadow: 0 -1px 0 rgb(255 245 220 / 0.7), 0 -14px 30px rgb(0 0 0 / 0.4); transform-origin: 30% 140%; rotate: -1.2deg; translate: 0 6px; transition: translate 0.24s cubic-bezier(0.2, 0.9, 0.3, 1); }
+      .now:focus-visible, .now:active { translate: 0 -2px; }
+      .now .top { display: flex; justify-content: space-between; align-items: baseline; margin-block-end: 7px; }
+      .now .said { display: block; min-block-size: 56px; }
+      .now .hole { position: absolute; inset: auto 18px 0; block-size: 44px; border-radius: 7px 7px 0 0; overflow: hidden; background: #0c0a08; box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.4); }
+      .now .hole img { inline-size: 100%; display: block; opacity: 0.5; }
+
+      /* The tray: twelve mounts on edge */
+      .tray { inline-size: 560px; }
+      .tray ol { list-style: none; padding: 0 14px; display: grid; grid-template-columns: repeat(12, 1fr); block-size: 60px; }
+      .tray li { position: relative; clip-path: inset(-20px -12px -56px); }
+      .tray button { position: absolute; inset: 0 0 -44px; inline-size: 100%; }
+      .edge { position: absolute; inset: 14px 50% 0 auto; inline-size: 9px; block-size: 90px; translate: 50% 0; border-radius: 2px 2px 0 0; rotate: 2.4deg; transition: translate 0.32s cubic-bezier(0.2, 1.1, 0.3, 1);
+        background: linear-gradient(90deg, #7d705a, #d9ccb0 30%, #f3e9d2 55%, #a4957a); box-shadow: 4px 0 6px rgb(0 0 0 / 0.55); }
+      li:nth-child(3n) .edge { rotate: 1.2deg; } li:nth-child(4n + 1) .edge { rotate: 3.4deg; }
+      .tray button:active .edge { translate: 50% -8px; }
+      .tray [aria-current] .edge { translate: 50% 74px; }
+      .box { position: relative; block-size: 58px; border-radius: 5px 5px 0 0; padding: 6px 14px 0; display: grid; grid-template-columns: repeat(12, 1fr); pointer-events: none;
+        background: linear-gradient(#4c4740, #2a2622 9%, #1f1c19 60%, #151311); box-shadow: 0 -1px 0 #7a7164, 0 -6px 14px rgb(0 0 0 / 0.35); }
+      .box span { font-size: 13px; text-align: center; color: #b9ae9c; font-variant-numeric: tabular-nums; }
+      .box .here { color: #ffd9a0; }
+      .box h1 { position: absolute; inset: auto auto 7px 50%; translate: -50% 0; rotate: -0.6deg; white-space: nowrap; font: 700 17px/1 var(--hand); color: #2c251c; background: linear-gradient(90deg, #cdbf9a, #d9cda9 40%, #c8ba94); padding: 5px 16px 4px; clip-path: polygon(0 0, 1.2% 20%, 0 40%, 1.4% 62%, 0 82%, 0.8% 100%, 99% 100%, 100% 78%, 98.8% 58%, 100% 36%, 99% 16%, 100% 0); }
+
+      /* The remote, on its cable */
+      .hand { justify-self: end; position: relative; inline-size: 300px; block-size: 138px; }
+      .remote { position: absolute; inset: 0 0 26px; display: grid; grid-template-columns: 74px 74px 1fr; gap: 10px; align-items: center; padding: 0 16px; border-radius: 15px 22px 22px 15px; color: #28241d;
+        background: linear-gradient(#e2d9c5, #c5baa2 45%, #9b907a); box-shadow: inset 0 1px 0 #fff8e6, inset 0 -3px 5px rgb(60 40 10 / 0.4), 0 14px 20px rgb(0 0 0 / 0.6); }
+      .remote > button { block-size: 66px; border-radius: 9px; font-size: 15px; display: grid; place-content: center; justify-items: center; gap: 5px;
+        background: linear-gradient(#4a4238, #2c2721); color: #f3e8d2; box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.35), 0 3px 0 #14110d, 0 5px 7px rgb(0 0 0 / 0.4); transition: translate 0.09s, box-shadow 0.09s; }
+      .remote > button:active { translate: 0 3px; box-shadow: inset 0 1px 0 rgb(255 240 210 / 0.2), 0 0 0 #14110d; }
+      .remote .fwd { background: linear-gradient(#b8492c, #7f2a16); }
+      .remote svg { inline-size: 22px; block-size: 14px; fill: currentColor; }
+      .focus { justify-self: stretch; text-align: center; font-size: 15px; }
+      .wheel { position: relative; block-size: 44px; margin-block-end: 5px; border-radius: 6px; overflow: hidden; touch-action: none; cursor: ew-resize; background: #17140f; box-shadow: inset 0 3px 6px #000, 0 1px 0 rgb(255 250 230 / 0.6); }
+      .wheel i { position: absolute; inset: 5px -60px; background: repeating-linear-gradient(90deg, #14120f 0 3px, #6e675c 3px 5px, #38332c 5px 10px); transform: translateX(calc(var(--turn, 0) * 40px)); }
+      .wheel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.85), transparent 28% 72%, rgb(0 0 0 / 0.85)); }
+      .sound { position: absolute; inset-block-start: 14px; inset-inline-end: 18px; min-inline-size: 44px; min-block-size: 44px; padding: 0 10px; font-size: 15px; color: #cbbfa9; text-align: end; z-index: 2; }
+      @media (hover: hover) and (pointer: fine) { .now:hover { translate: 0 -2px; } .tray button:not([aria-current]):hover .edge { translate: 50% -8px; } .sound:hover { color: #fff2d8; } }
+
+      /* Held up to a lamp */
+      dialog { margin: auto; padding: 0; border: 0; background: none; color: inherit; max-inline-size: none; max-block-size: none; inline-size: 100%; block-size: 100%; overflow: auto; }
+      dialog[open] { display: grid; place-items: center; background: radial-gradient(ellipse 88vmin 74vmin at 50% 50%, #fff6e2 0 66%, #ffe2ab 76%, rgb(238 168 84 / 0.7) 87%, rgb(150 78 22 / 0.3) 95%, transparent); }
+      dialog::backdrop { background: #0b0704eb; }
+      .lamp { position: relative; padding: clamp(16px, 5vmin, 56px) 0; }
+      .big { inline-size: min(100vw - 28px, 118dvh - 180px, 940px); padding: clamp(12px, 2.1vmin, 24px) clamp(14px, 3.4vmin, 40px); border-radius: 12px; box-shadow: 0 2px 0 #b8aa8a, 0 24px 60px rgb(70 30 0 / 0.55); }
+      .big::before { opacity: 0.3; background: #7a4a1c; }
+      .big .row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-block-size: clamp(40px, 7vmin, 62px); padding-block: 6px; }
+      .big .said { font-size: clamp(21px, 3.6vmin, 32px); }
+      .big .stamp { font-size: 15px; }
+      .big .no { font-size: 28px; }
+      .hole { position: relative; }
+      .big .hole { border-radius: 12px; background: #fff1d4; box-shadow: 0 0 0 1px #a99b7c, 0 0 0 4px #d8ccb2; }
+      .big .hole img { display: block; inline-size: 100%; block-size: auto; border-radius: 12px; cursor: none; }
+      .back { flex: none; min-block-size: 44px; padding: 0 20px; border-radius: 8px; background: #2f281f; color: #f7ecd6; font-size: 16px; }
+      @media (prefers-reduced-motion: no-preference) {
+        dialog[open] .big { animation: lift 0.42s cubic-bezier(0.2, 1, 0.3, 1); }
+        @keyframes lift { from { transform: translateY(34vh) rotate(-5deg) scale(0.72); } }
+      }
+
+      @media (max-width: 1180px) { .table { gap: 18px; } .tray { inline-size: 440px; } .now { block-size: 154px; } }
+      @media (max-width: 1023px), (max-height: 520px) {
+        :root { --table: 330px; }
+        .screen { --w: min(100vw - 28px, (100dvh - var(--table) - 84px) * 1.5); inset-block-start: max(64px, (100dvh - var(--table) - var(--w) / 1.5) * 0.45); }
+        .table { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: end; gap: 0; padding-inline: 14px; }
+        .hand { order: 3; justify-self: center; inline-size: min(100%, 362px); block-size: 122px; }
+        .remote { inset: 14px 0 12px; grid-template-columns: 84px 84px 1fr; }
+        .now { order: 1; inline-size: min(100%, 340px); block-size: 122px; margin-block-end: -8px; }
+        .now .hole { block-size: 14px; }
+        .tray { order: 2; inline-size: min(100%, 520px); position: relative; } .box { border-radius: 5px; box-shadow: 0 -1px 0 #7a7164, 0 8px 14px rgb(0 0 0 / 0.5); }
+        .tray ol, .box { padding-inline: 4px; }
+        .tray ol { block-size: 50px; } .edge { inline-size: 7px; }
+      }
+      @media (max-height: 520px) { :root { --table: 118px; } .table { grid-template-columns: 1fr auto; } .now { display: none; } .hand { order: 2; } .tray { inline-size: 100%; } }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas id="room" width="1" height="1" aria-hidden="true"></canvas>
+      <div class="screen" id="screen">%%IMAGES%%</div>
+      <button class="sound" id="sound" aria-pressed="false">Sound off</button>
+      <div class="table">
+        <button class="mount now" id="now" aria-haspopup="dialog">
+          <span class="top"><span class="stamp" aria-hidden="true">AUG 68</span><span class="no" id="no"></span></span>
+          <span class="said" id="said"></span>
+          <span class="hole" aria-hidden="true"><img id="peek" alt="" /></span>
+          <span class="off">Hold it up to the light</span>
+        </button>
+        <nav class="tray" aria-label="The tray">
+          <ol id="tray"></ol>
+          <div class="box" id="box"><h1>Placentia Bay, summer 1968</h1></div>
+        </nav>
+        <div class="hand">
+          <div class="remote" role="group" aria-label="Projector">
+            <button id="prev"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M9 0v4h13v6H9v4L0 7z" /></svg>Back</button>
+            <button id="next" class="fwd"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M13 0v4H0v6h13v4l9-7z" /></svg>Next</button>
+            <div class="focus"><div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="Focus" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" aria-valuetext="Sharp"><i></i></div>Focus</div>
+          </div>
+        </div>
+      </div>
+      <p class="off" id="live" aria-live="polite"></p>
+    </main>
+    <dialog id="held" aria-labelledby="heldsaid">
+      <div class="lamp">
+        <div class="mount big">
+          <div class="row"><span class="stamp">AUG 68</span><span class="no" id="heldno"></span></div>
+          <div class="hole"><img id="heldimg" alt="" /></div>
+          <div class="row"><span class="said" id="heldsaid"></span><button class="back" id="put">Put it back</button></div>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module">
+// @module Physics skills/second-nature/assets/physics.js
+// @module Lens skills/second-nature/assets/lens.js
+      const { springAt, springFromBounce, prefersReducedMotion } = Physics;
+      const $ = (id) => document.getElementById(id), root = document.documentElement;
+      const slides = [...document.querySelectorAll('.screen img')], N = slides.length, calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const said = slides.map((x) => x.dataset.said), glow = slides.map((x) => x.dataset.glow.split(' ').map(Number));
+
+      /* ── The room: a creased sheet on a wall, a varnished table, one projector behind you ── */
+      const ROOM = Lens.shader({
+        name: 'room',
+        values: { rect: [0, 0, 1, 1], tableY: 0, slide: 0, speed: 0, focus: 0, jig: [0, 0], lit: 1, glow: [0.2, 0.2, 0.2], seed: 1, narrow: 0 },
+        glsl: `
+float crease(float x, float w){ float d = abs(x) / w; return exp(-d * 1.4); }
+// what the lamp sends through the gate at g: the picture where the slide lies, the mount or nothing elsewhere
+vec3 through(vec2 g, float l, float aa){
+  vec2 e = (.5 - abs(g - .5)) * vec2(1.5, 1.), c = min(e, .018); float gate = smoothstep(-aa, aa, .018 - length(.018 - c));
+  vec2 q = g - vec2(slide, 0.); e = (.5 - abs(q - .5)) * vec2(1.5, 1.); c = min(e, .018); float win = smoothstep(-aa, aa, .018 - length(.018 - c));
+  return textureLod(uA, clamp(q, .001, .999), l).rgb * gate * win; }
+float strand(vec2 g){ float d = 9.; vec2 a = vec2(.835, 1.004); for (int i = 1; i < 11; i++) { float t = float(i) / 10.; vec2 b = vec2(.835 + .050 * t + .010 * sin(t * 5.2), 1.004 - .066 * t + .034 * t * t * t); vec2 q = (g - a) * vec2(1.5, 1.), k = (b - a) * vec2(1.5, 1.); d = min(d, length(q - k * clamp(dot(q, k) / dot(k, k), 0., 1.))); a = b; } return d; }
+vec4 effect(vec2 p){
+  vec2 x = p * uSize; float w = rect.z, onTable = step(tableY, x.y);
+  // the sheet hangs in slow folds and still has its ironing creases
+  vec2 s = (x - rect.xy) / w; float hem = tableY - w * .012 + 2.5 * sin(s.x * 9.) + 1.5 * sin(s.x * 23. + 1.);
+  float side = max(-.055 - s.x, s.x - 1.055) + .003 * sin(s.y * 14.); float sheet = smoothstep(1.2, -1.2, max(side * w, x.y - hem));
+  float n1 = noise(vec2(s.x * 6. + s.y * .8, s.y * 1.1)), n2 = noise(vec2(s.x * 15., s.y * 2.4 + 4.));
+  float cx = crease(s.x - .252, .0055) - crease(s.x - .506, .005) * .8 + crease(s.x - .757, .006), cy = crease(s.y - .20 + .004 * n1, .005) * .8 - crease(s.y - .468, .0055);
+  vec2 g0 = (x - rect.xy) / rect.zw - .5;
+  float shade = 1. + (n1 - .5) * .075 + (n2 - .5) * .045 + (cx + cy) * (.05 + .13 * step(.0001, max(abs(g0.x) - .5, abs(g0.y) - .5))); vec2 bend = vec2(cx, cy) * .0009 + (vec2(n1, n2) - .5) * .0016;
+  // the projector stands a little to one side
+  vec2 v_ = x; float sharp = 1.;
+  if (onTable > .5) { v_.y = tableY - (x.y - tableY) * 2.1; }
+  vec2 g = (v_ - jig - rect.xy) / rect.zw + bend; g.y += (g.x - .5) * .006; vec2 f = g - .5; float r2 = dot(f, f);
+  float b = abs(focus + 2.6 * (r2 - .10) * (.25 + min(abs(focus), 1.)) * .5);
+  vec3 lamp = vec3(1.02, .925, .79) * 1.12;
+  float fall = pow(1. - .42 * r2, 2.);
+  vec3 light;
+  float texel = float(textureSize(uA, 0).x) / w * length(dFdx(x));
+  if (onTable > .5) { light = through(g, 5.2, .06) ; }
+  else {
+    float smear = speed * w / 48.;
+    if (b < .5 && abs(smear) < 1.) light = through(g, max(0., log2(texel)) , .0011);
+    else { float h = hash(gl_FragCoord.xy), l = max(0., log2(max(b * .4, abs(smear) / 40.) * float(textureSize(uA, 0).x) / w)); light = vec3(0); for (int i = 0; i < 40; i++) { float k = float(i) + .5, a = k * 2.39996 + h * 6.2832; vec2 o = vec2(cos(a), sin(a)) * sqrt(k / 40.) * b; o.x += smear * (fract(k * .618 + h) - .5); light += through(g + o / rect.zw, l, .0014); } light /= 40.; }
+    // dye clouds and the dirt of sixty years, both on the slide, so they go out of focus with it
+    vec2 q = (g - vec2(slide, 0.)); float soft = 1. / (1. + b * b * 2.), t = tone(light); vec2 z = q * vec2(1050., 700.) + seed * 71.;
+    vec3 gr = vec3(noise(z), noise(z + 31.), noise(z + 67.)) + .7 * vec3(noise(z * .52 + 9.), noise(z * .52 + 40.), noise(z * .52 + 80.)) - .85; gr = mix(vec3(gr.r), gr, .4);
+    light *= exp(-gr * .36 * soft * pow(max(t, .001), .6) * pow(1. - min(t, 1.), 1.1));
+    for (int i = 0; i < 5; i++) { vec2 o = vec2(hash(vec2(seed, float(i))), hash(vec2(float(i) + 9., seed))); float d = length((q - o) * vec2(1.5, 1.)) * w / 1.5; light *= 1. - .55 * smoothstep(1.7 + b, .5, d) / (1. + b); }
+    light *= 1. - .93 * smoothstep(.0021 + b / w, .0009, strand(g)) / (1. + b * .5);
+  }
+  light *= lamp * fall;
+  // glare in the old lens, and what the bright sheet gives back to the room
+  vec2 o = max(abs(f) - .5, 0.) * rect.zw; float far = length(o); vec3 veil = glow * (.040 * exp(-far / (w * .03)) + .017 * exp(-far / (w * .16)));
+  vec3 room = glow * .011 + vec3(.0012, .0008, .0005);
+  float weave_ = 1. + .035 * (hash(x * .9) - .5) + .03 * (noise(x * vec2(.8, .1)) - .5);
+  vec3 wall = (room * .34 * (.8 + .4 * noise(x / 90.)) + veil * .30) * vec3(.80, .86, .74); // green distemper
+  float under = smoothstep(0., w * .022, max(side * w, x.y - hem)); wall *= mix(.45, 1., under);
+  vec3 cloth = ((light + veil) * .93 + room) * shade * weave_;
+  vec3 c = mix(wall, cloth, sheet);
+  if (onTable > .5) { float d = x.y - tableY; float grain = noise(vec2(x.x * .006 + 3. * noise(vec2(x.x * .002, d * .02)), d * .32)) * .6 + noise(vec2(x.x * .03, d * .9)) * .4; vec3 wood = vec3(.21, .098, .047) * (.55 + .8 * grain); float edge = exp(-d / 1.4);
+    float see = .07 + .16 * exp(-d / 60.); vec3 mirror = (light * .9 + glow * .10) * see * (.75 + .5 * grain); c = wood * glow * (.13 + .10 * exp(-d / 90.)) + mirror + glow * edge * .10; }
+  c *= 1.06 * lit; c /= pow(1. + pow(c, vec3(5.)), vec3(.2)); return vec4(c, 1.); }`,
+      });
+
+      /* ── The machine ── */
+      const inSpring = springFromBounce(0.26, 0.2), focusSpring = springFromBounce(0.62, 0.24), backSpring = springFromBounce(0.34, 0.12);
+      let at = Math.max(0, slides.findIndex((x) => !x.hidden)), next = at, phase = 'rest', t = 0, x = 0, v = 0, x0 = 0, v0 = 0, side = 1, f0 = 0, tf = 9, since = 9, turn = 0, hand = 0, raf = 0, last = 0, fx = null, rect = [0, 0, 1, 1];
+      const room = $('room'), screen = $('screen'), values = { jig: [0, 0], glow: [...glow[at]] };
+
+      const measure = () => {
+        rect = [screen.offsetLeft, screen.offsetTop, screen.offsetWidth, screen.offsetHeight];
+        values.rect = rect; values.tableY = room.offsetHeight - parseFloat(getComputedStyle(document.querySelector('.table')).height) + (innerWidth < 1024 ? 62 : 34);
+        fx?.set(values);
+      };
+      const label = () => {
+        said.forEach((_, i) => { const b = tray.children[i].firstElementChild; if (i === next) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); $('box').children[i].className = i === next ? 'here' : ''; });
+      };
+      const card = () => { $('said').textContent = said[at]; $('no').textContent = at + 1; $('peek').src = slides[at].src; root.style.setProperty('--glow', slides[at].dataset.glow.split(' ').map((c) => Math.round(255 * c ** 0.45)).join(' ')); };
+      const swap = () => {
+        slides[at].hidden = true; at = next; slides[at].hidden = false; values.seed = at + 1; values.glow = [...glow[at]];
+        fx?.show(slides[at]); card();
+        $('live').textContent = `${at + 1} of ${N}. ${said[at]}`;
+      };
+      const wake = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
+      const spring = (time, from, to, velocity, s) => springAt(time, { from, to, velocity, spring: s });
+      const FAR = 1.12;
+      function tick(now) {
+        raf = 0; const dt = last ? Math.min(0.034, (now - last) / 1000) : 1 / 60; last = now;
+        t += dt; tf += dt; since += dt;
+        if (phase === 'out') { v += side * 42 * dt; x += v * dt; if (Math.abs(x) >= FAR) { swap(); phase = 'gap'; t = 0; x = side * FAR; v = 0; click(1); } }
+        else if (phase === 'gap') { if (t > 0.09) { phase = 'in'; t = 0; x0 = side * FAR; v0 = -side * 5; f0 = 11; tf = 0; since = 0; click(0.6); } }
+        else if (phase === 'in') { const s = spring(t, x0, 0, v0, inSpring); x = s.value; v = s.velocity; if (t > 0.9) { phase = 'rest'; x = v = 0; } }
+        else if (phase === 'back') { const s = spring(t, x0, 0, v0, backSpring); x = s.value; v = s.velocity; if (t > 1) { phase = 'rest'; x = v = 0; } }
+        // the lens is brought in, then the warm film buckles once and is brought in again
+        let blur = tf < 1.5 ? spring(tf, f0, 0, 0, focusSpring).value : 0;
+        const pop = tf - 1.25; if (pop > 0 && pop < 1.5) blur += 2.4 * Math.sin(Math.PI * Math.min(1, pop / 1.5)) ** 2 * (1 - pop / 1.5) * 1.6;
+        turn += (hand - turn) * (1 - Math.exp(-dt * 16)); if (Math.abs(hand - turn) < 0.002) turn = hand;
+        const shake = since < 1.2 ? Math.exp(-since * 5) : 0;
+        values.jig[0] = 0; values.jig[1] = shake * 3.2 * Math.sin(since * 58);
+        values.slide = x; values.speed = v; const open = Math.max(0.05, 1 - Math.abs(x)); for (let k = 0; k < 3; k++) values.glow[k] = glow[at][k] * open; values.focus = blur + turn * 24;
+        fx?.set(values);
+        const done = phase === 'rest' && tf > 2.8 && turn === hand;
+        if (!done && !(phase === 'held')) raf = requestAnimationFrame(tick);
+      }
+      function go(i, way = Math.sign(i - at) || 1) {
+        i = (i + N) % N; if (i === next && phase !== 'back' && phase !== 'held') return;
+        next = i; label();
+        if (calm.matches || !fx?.ok) { swap(); fx?.set(values); click(1); return; }
+        if (phase === 'gap') { swap(); return; }
+        if (phase !== 'out') { side = 1; v = Math.max(v, 0.6); phase = 'out'; t = 0; click(0.5); }
+        wake();
+      }
+
+      /* Hands: buttons, keys, and the slide itself pulled with a finger */
+      const tray = $('tray');
+      said.forEach((s, i) => {
+        const li = document.createElement('li'); li.innerHTML = '<button><span class="edge"></span><span class="off"></span></button>'; li.querySelector('.off').textContent = `${i + 1}. ${s}`;
+        li.firstChild.addEventListener('click', () => go(i)); tray.append(li);
+        const n = document.createElement('span'); n.textContent = i + 1; n.ariaHidden = 'true'; $('box').insertBefore(n, $('box').lastElementChild);
+      });
+      $('next').addEventListener('click', () => go(next + 1, 1)); $('prev').addEventListener('click', () => go(next - 1, -1));
+      addEventListener('keydown', (e) => {
+        if (e.target === $('wheel') || $('held').open || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'ArrowRight') go(next + 1, 1); else if (e.key === 'ArrowLeft') go(next - 1, -1); else return;
+        e.preventDefault();
+      });
+      let grab = null;
+      screen.addEventListener('pointerdown', (e) => { if (e.button || phase === 'out' || phase === 'gap') return; grab = { x: e.clientX, from: x, at: e.timeStamp, last: e.clientX, v: 0 }; screen.setPointerCapture(e.pointerId); });
+      screen.addEventListener('pointermove', (e) => {
+        if (!grab) return; const d = e.clientX - grab.x; if (Math.abs(d) < 5 && phase !== 'held') return;
+        const dt = Math.max(1, e.timeStamp - grab.at); grab.v = grab.v * 0.6 + 0.4 * ((e.clientX - grab.last) / dt) * 1000; grab.last = e.clientX; grab.at = e.timeStamp;
+        if (calm.matches || !fx?.ok) return;
+        phase = 'held'; x = grab.from + d / rect[2]; v = grab.v / rect[2]; tf = Math.max(tf, 9); wake();
+      });
+      const drop = (e) => {
+        if (!grab) return; const d = e.clientX - grab.x, speed = e.type === 'pointerup' && e.timeStamp - grab.at < 80 ? grab.v / rect[2] : 0; grab = null;
+        const far = Math.abs(d / rect[2] + speed * 0.12) > 0.32;
+        if (calm.matches || !fx?.ok) { if (Math.abs(d) > 60) go(next + (d < 0 ? 1 : -1)); return; }
+        if (phase !== 'held') return;
+        x0 = x; v0 = speed; t = 0;
+        if (far) { side = Math.sign(d); next = (at + (d < 0 ? 1 : -1) + N) % N; label(); v = side * Math.max(Math.abs(speed), 1); phase = 'out'; } else phase = 'back';
+        wake();
+      };
+      screen.addEventListener('pointerup', drop); screen.addEventListener('pointercancel', drop);
+
+      const wheel = $('wheel');
+      const focusTo = (k) => { hand = Math.min(1, Math.max(-1, Math.abs(k) < 0.035 ? 0 : k)); wheel.style.setProperty('--turn', hand); if (!fx?.ok) screen.style.setProperty('--soft', `${Math.abs(hand) * 16 + 0.3}px`); const n = Math.round(hand * 10); wheel.setAttribute('aria-valuenow', n); wheel.setAttribute('aria-valuetext', n ? (Math.abs(n) > 4 ? 'Far out of focus' : 'A little soft') : 'Sharp'); if (calm.matches) { turn = hand; } wake(); };
+      let twist = null;
+      wheel.addEventListener('pointerdown', (e) => { twist = [e.clientX, hand]; wheel.setPointerCapture(e.pointerId); });
+      wheel.addEventListener('pointermove', (e) => { if (twist) focusTo(twist[1] + (e.clientX - twist[0]) / 110); });
+      for (const n of ['pointerup', 'pointercancel']) wheel.addEventListener(n, () => { twist = null; });
+      wheel.addEventListener('keydown', (e) => { const k = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1 }[e.key]; if (k) focusTo(hand + k); else if (e.key === 'Home') focusTo(-1); else if (e.key === 'End') focusTo(1); else return; e.preventDefault(); });
+
+      /* Held to a lamp, with a glass */
+      const held = $('held'), big = $('heldimg'); let glass = null;
+      $('now').addEventListener('click', async () => {
+        big.src = slides[at].src; big.alt = slides[at].alt; $('heldsaid').textContent = said[at]; $('heldno').textContent = at + 1;
+        held.showModal(); await big.decode().catch(() => {});
+        if (held.open) { glass?.destroy(); glass = Lens.loupe(big, { radius: Math.min(120, big.offsetWidth * 0.2), zoom: 2.6 }); big.focus({ preventScroll: true }); if (glass.ok) glass.move(...(slides[at].dataset.look || '.5 .5').split(' ').map(Number)); }
+      });
+      $('put').addEventListener('click', () => held.close());
+      held.addEventListener('click', (e) => { if (e.target === held) held.close(); });
+      held.addEventListener('close', () => { glass?.destroy(); glass = null; });
+
+      /* The sound of it, only when asked for: a relay, a slide dropping, a fan */
+      let audio = null, fan = null;
+      const noise = (s) => { const b = audio.createBuffer(1, audio.sampleRate * s, audio.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; l = l * 0.97 + w * 0.03; d[i] = w * 0.25 + l * 3; } return b; };
+      function click(k) {
+        if (!audio || !fan) return; const now = audio.currentTime;
+        for (const [d, hz, q, g, len] of [[0, 2300, 3, 0.35, 0.018], [0.012, 640, 2, 0.6, 0.05], [0.034, 150, 1.4, 1, 0.09]]) { const s = audio.createBufferSource(), f = audio.createBiquadFilter(), a = audio.createGain(); s.buffer = burst; f.type = 'bandpass'; f.frequency.value = hz * (0.94 + Math.random() * 0.12); f.Q.value = q; a.gain.setValueAtTime(g * k * 0.5, now + d); a.gain.exponentialRampToValueAtTime(0.0001, now + d + len); s.connect(f).connect(a).connect(audio.destination); s.start(now + d, Math.random() * 0.2, len + 0.02); }
+      }
+      let burst = null;
+      $('sound').addEventListener('click', () => {
+        const on = !fan; $('sound').textContent = on ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', on);
+        if (!on) { const f = fan; fan = null; f.g.gain.setTargetAtTime(0, audio.currentTime, 0.12); setTimeout(() => { f.s.stop(); if (!fan) audio.suspend(); }, 600); return; }
+        audio ??= new AudioContext(); audio.resume(); burst ??= noise(0.4);
+        const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(); s.buffer = noise(3); s.loop = true; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0; g.gain.setTargetAtTime(0.07, audio.currentTime, 0.5); s.connect(f).connect(g).connect(audio.destination); s.start(); fan = { s, g }; click(1);
+      });
+
+      /* Begin: the slide that was left in the machine */
+      label(); card(); values.seed = at + 1;
+      new ResizeObserver(measure).observe(room);
+      (async () => {
+        const ok = await Lens.prewarm([ROOM], [slides[at]]).catch((e) => (console.error(e), false));
+        if (!ok) { root.classList.add('plain'); return; }
+        fx = Lens.effect(room, ROOM, { values }); measure(); fx.show(slides[at]);
+        await new Promise((r) => { const w = () => (fx.canvas.style.display === 'none' ? requestAnimationFrame(w) : r()); w(); });
+        root.classList.add('drawn');
+        if (!prefersReducedMotion()) { tf = 0.4; f0 = 0; wake(); } // the film warms and buckles once
+        await new Promise((r) => setTimeout(r, 2600));
+        await Lens.prewarm([Lens.LOUPE], [...slides.slice(at + 1), ...slides.slice(0, at)]);
+      })();
+    </script>
+  </body>
+</html>

@@ -2,6 +2,8 @@
 
 *Building a logo, an app icon and an icon set from the brief to the delivered files.*
 
+The logo itself has its own package: [logo/process](logo/process.md), [ideas](logo/ideas.md), [drawing](logo/drawing.md), [lettering](logo/lettering.md), [tests](logo/tests.md), [systems](logo/systems.md), [delivery](logo/delivery.md) and `scripts/logo.mjs`. This file is the overview, with app icons, icon sets and the web files.
+
 A mark is the smallest piece of design a product has and the one seen most. It has its own rules, and most of them are about what happens at 16 pixels. `scripts/mark.mjs` draws the construction grids and checks an SVG against the rules here.
 
 **Goes further:** [shape](shape.md) (generated shapes for marks and systems) · [directions](directions.md) (the identity around the mark) · [imagery](imagery.md) (icons, illustration and photography in use) · [media/brand-guidelines](media/brand-guidelines.md) (the brand book around the mark) · [foundations/brand-strategy](foundations/brand-strategy.md) (the strategy a mark serves) · [disciplines/type-design](disciplines/type-design.md) (logotype lettering and type licensing) · [media/illustration](media/illustration.md) (icon sets and pictograms) · [media/print-production](media/print-production.md) (print values for the mark).
@@ -147,12 +149,12 @@ For any platform: one idea, one focal shape, a silhouette that differs from the 
 ] }
 ```
 
-- **The SVG favicon can follow the colour scheme:** put a `<style>` with `@media (prefers-color-scheme: dark)` inside it.
+- **The SVG favicon can follow the colour scheme:** put a `<style>` with `@media (prefers-color-scheme: dark)` inside it. Safari ignores that (WebKit bug 309949, open in December 2026), so the default colours must show on a dark tab too.
 - **Maskable icons** are cropped to whatever shape the device uses. Keep everything important inside a centred circle 80% of the width; the outer tenth on each side may be cut. Ship it as a separate file from the ordinary icon.
 - **The touch icon is opaque** with its own padding; transparency becomes black.
 - **Social preview image:** 1200 × 630, the mark and one line, legible at thumbnail size.
 
-`node scripts/mark.mjs kit` prints this markup and the manifest entries.
+`node scripts/mark.mjs kit` prints this markup and the manifest entries; `node scripts/logo.mjs kit` writes the files.
 
 ## 9. Writing the SVG
 
@@ -165,7 +167,7 @@ For any platform: one idea, one focal shape, a silhouette that differs from the 
 - **Nothing embedded:** no raster images, no filters that fail at small sizes, no editor metadata.
 - **Optimise** (SVGO) and keep the `viewBox`.
 
-`node scripts/mark.mjs check logo.svg` reports on each of these.
+`node scripts/mark.mjs check logo.svg` reports on each of these; `node scripts/logo.mjs test logo.svg` measures the drawing itself.
 
 ## 10. The system around the mark
 
@@ -180,6 +182,8 @@ For any platform: one idea, one focal shape, a silhouette that differs from the 
 - **The rest of the identity** follows from the mark: its curves set the radius scale, its weight sets the icon stroke, its colour seeds the palette (`scripts/palette.mjs`), its letterforms suggest the typeface.
 
 ## 11. What to deliver
+
+`node scripts/logo.mjs kit symbol.svg name.svg --out logo/` writes most of this.
 
 - Vector masters (SVG and PDF) of each lockup, in full colour, one-colour dark and one-colour light
 - PNGs at 1×, 2× and 3× with transparency

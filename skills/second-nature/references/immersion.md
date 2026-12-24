@@ -96,7 +96,7 @@ So:
 
 ## 6. Scroll-driven animation
 
-Native in all engines since 27 October 2026, when Firefox 159 joined Chrome 115 and Safari 26 (web-features; [toolkit.md](toolkit.md), section 2): `animation-timeline: scroll()` ties an animation to a scroller's progress, `view()` to an element's travel through the viewport, and `animation-range` chooses the part of that travel. It runs off the main thread for `transform` and `opacity`, so it does not jank when the page is busy, which a scroll listener does.
+Native in all engines since 27 October 2026, when Firefox 159 joined Chrome 115 and Safari 26 (web-features; [toolkit.md](toolkit.md), section 2): `animation-timeline: scroll()` ties an animation to a scroller's progress, `view()` to an element's travel through the viewport, and `animation-range` chooses the part of that travel. It runs off the main thread for `transform` and `opacity` (not for `view()` in Firefox: bug 1818346, open), so it does not jank when the page is busy, which a scroll listener does.
 
 Use it as an enhancement behind `@supports`, written so the unsupported result is the finished, static state. Support is recent, so some people's browsers will not have it.
 

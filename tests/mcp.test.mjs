@@ -29,7 +29,7 @@ function client() {
     }
   });
   const raw = (text, id) => new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`no reply to ${text.slice(0, 80)}`)), 20000);
+    const timer = setTimeout(() => reject(new Error(`no reply to ${text.slice(0, 80)}`)), text.includes('"name":"film"') ? 70_000 : 20_000); // a film is watched in real time
     waiting.set(id, (m) => { clearTimeout(timer); resolve(m); });
     child.stdin.write(`${text}\n`);
   });
@@ -76,7 +76,7 @@ await test('modern era: server/discover, resultType on every result, unsupported
   assert.equal(tool.result.isError, false);
 });
 
-const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'gate', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
+const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'gate', 'logo', 'motion', 'film', 'mesh', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
 
 await test('tools/list: the expected tools, in a fixed order, each with an object schema', async () => {
   const r = await c.request('tools/list', {});
@@ -108,6 +108,10 @@ const CALLS = [
   ['concept', { action: 'deal', medium: 'poster', subject: 'a tide mill', count: 2 }, /\S/],
   ['widen', { action: 'ask', what: 'headline', subject: 'a tide mill' }, /tide mill/],
   ['gate', { pages: ['tests/fixtures/plain.html'] }, /\S/],
+  ['logo', { action: 'deal', input: 'bakery', name: 'Alder' }, /stretch/],
+  ['motion', { action: 'deal', input: 'bakery', subject: 'a tide mill' }, /LEAD/],
+  ['film', { page: 'tests/fixtures/plain.html' }, /MOVES|STOPPED/],
+  ['mesh', { model: 'tests/fixtures/plane.gltf', for: 'small' }, /triangles/],
   ['distinct', { page: 'tests/fixtures/plain.html' }, /\d/],
   ['palettes', { action: 'find', input: 'harbour fog', count: 2 }, /#[0-9a-f]{6}/i],
   ['type', { action: 'pair', input: 'a tide mill' }, /\S/],
@@ -158,6 +162,8 @@ await test('path traversal is refused everywhere', async () => {
     ['gate', { pages: ['https://example.com/'] }],
     ['gate', { pages: ['file:///etc/hosts'] }],
     ['distinct', { page: '../x.html' }],
+    ['film', { page: 'https://example.com/' }],
+    ['mesh', { model: '../../x.glb' }],
     ['audit', { paths: [ROOT] }],
     ['mark', { action: 'check', files: ['../../outside.svg'] }],
   ];
