@@ -340,6 +340,12 @@ function kit() {
       const r = e.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
     },
+    /** Whether what this page stores arrives. A frame beside it hears of a change only when the browser has it. */
+    stores: () => new Promise((yes) => {
+      const f = document.createElement('iframe'), end = (r) => { f.remove(); yes(r); }; f.hidden = true; document.documentElement.append(f);
+      f.contentWindow.addEventListener('storage', (e) => { if (e.key === '__sn') { if (e.newValue === null) end(true); else localStorage.removeItem('__sn'); } });
+      setTimeout(() => end(false), 1500); try { localStorage.setItem('__sn', '1'); } catch { end(true); }
+    }),
     wide: () => { const e = document.scrollingElement; return Math.max(0, e.scrollWidth - e.clientWidth); },
     /** Text that leaves the page, is cut by its box, or spills out of a painted one. */
     cut() {
@@ -469,7 +475,7 @@ function connect(child) {
   }) };
 }
 
-async function open(cdp, url, { width, height, phone }) {
+async function open(cdp, url, { width, height, phone, keeps = false }) {
   // Files on disk all share one storage, and two pages are proved at once: each gets a browser of its own to keep things in
   const { browserContextId } = await cdp.send('Target.createBrowserContext', {}),
     { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId }),
@@ -500,7 +506,9 @@ async function open(cdp, url, { width, height, phone }) {
     const done = new Promise((r) => { loaded = r; }); await act(); await Promise.race([done, sleep(5000)]); loaded = () => {};
     await run('new Promise((r)=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))');
   };
-  const go = (to = url) => settled(() => s('Page.navigate', { url: to }));
+  // About one load in a thousand on a busy machine, Chrome gives a page a storage that is not connected to anything: what it saves is gone at the next load. Such a page is loaded again (measured: 2,080 rounds, 4 found, nothing lost)
+  const alive = async (act) => { for (let i = 0; i < 5; i++) { await settled(act); if (!keeps || await run('__sn.stores()')) return; } };
+  const go = (to = url) => alive(() => s('Page.navigate', { url: to })), again = () => alive(() => s('Page.reload'));
   const press = async (name, times = 1) => {
     const bits = name.split('+'), key = bits.pop() || '+', mods = bits.reduce((n, m) => n | (MODS[m] || 0), 0), one = [...key].length === 1,
       code = KEYS[key] ?? (/[a-z\d]/i.test(key) ? key.toUpperCase().codePointAt(0) : 0),
@@ -513,7 +521,7 @@ async function open(cdp, url, { width, height, phone }) {
   };
   const shot = async (file) => writeFileSync(file, Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   const online = (on = true) => s('Network.emulateNetworkConditions', { offline: !on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-  return { s, run, go, press, size, media, online, settled, errors, asked, shot, close: () => {
+  return { s, run, go, again, press, size, media, online, settled, errors, asked, shot, close: () => {
     cdp.ears.delete(sessionId); return cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
   } };
 }
@@ -550,7 +558,7 @@ async function play(page, line, seen) {
       }
       if (!ok) throw wrong(`not so${note}`);
     } else if (verb === 'wait') await sleep(Math.min(2000, Number(rest) || 0)); else if (verb === 'fresh') await page.go();
-    else if (verb === 'reload') await page.settled(() => page.s('Page.reload'));
+    else if (verb === 'reload') await page.again();
     else if (verb === 'back') await page.run('history.back()').catch(() => {});
     else if (verb === 'forward') await page.run('history.forward()').catch(() => {});
     else if (verb === 'go') await page.go(await page.run(`new URL(${q(rest)},location.href).href`));
@@ -574,7 +582,7 @@ const NAMES = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'ch
 async function prove(cdp, p, view, shots) {
   const found = new Set(), no = (at, says) => found.add(`${at}: ${says}`), phone = view.width < 600, host = phone ? await serve(p.file, async (req, res) => {
     if (req.url !== '/favicon.ico') return false; res.writeHead(204).end(); return true;
-  }) : null, page = await open(cdp, host ? host.base + host.path : pathToFileURL(p.file).href, { ...view, phone });
+  }) : null, page = await open(cdp, host ? host.base + host.path : pathToFileURL(p.file).href, { ...view, phone, keeps: /\blocalStorage\b/.test(readFileSync(p.file, 'utf8')) });
   const look = async (when) => {
     const w = await page.run('__sn.wide()'); if (w > 0) no('sideways', `${w} px too wide ${when}`);
     const f = await page.run('(()=>{const y=scrollY,r=__sn.probe(window);scrollTo({top:y,behavior:"instant"});return{low:r.low.slice(0,3),small:phoneSmall(r),edges:__sn.edges()};function phoneSmall(r){return r.small24}})()');

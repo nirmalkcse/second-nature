@@ -58,7 +58,7 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 
 ### Fixed
 
-- `sn snippet undo` and `sn snippet code` ran off a 320 px screen at twice the text size in a wide face, such as the one Linux falls back on. The proof of every snippet now uses faces that wide, and gives each page a storage of its own: two proved at once could empty each other's.
+- `sn snippet undo` and `sn snippet code` ran off a 320 px screen at twice the text size in a wide face, such as the one Linux falls back on. The proof of every snippet now uses faces that wide, gives each page a storage of its own, and loads a page again when Chrome has given it a storage that keeps nothing, which happens about once in a thousand loads.
 - `sn scripts check`: a page that names good faces is no longer blamed for the thickened bold of the face a computer without them puts in their place. The note that says so stays.
 - `sn sign check` measured Tamil, Hindi and other letters by a fixed share of the type size, right for the faces of Windows only. It now measures a plain letter in the face the board uses, so the legal proportions and the reading distance hold for any face.
 - `sn scripts check` said that Tahoma and some Noto faces lack the vowel and tone marks of Thai. They have them.

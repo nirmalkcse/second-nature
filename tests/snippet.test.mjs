@@ -211,6 +211,14 @@ else {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
+  await test('a page whose storage goes nowhere is loaded again before it is judged', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sn-snippet-dead-'));
+    try { // the first load of this page saves nothing, as happens in Chrome now and then
+      writeFileSync(join(dir, 'bell.html'), SOUND.replace(/  proof: .*/, "  proof: clear ; fresh ; is !localStorage.setItem('mine', 'yes') ; reload ; is localStorage.getItem('mine') === 'yes'").replace('<title>', "<script>if (!sessionStorage.getItem('second')) { sessionStorage.setItem('second', '1'); Object.defineProperty(window, 'localStorage', { value: { length: 0, setItem() {}, getItem: () => null, removeItem() {}, clear() {} } }); }</script>\n  <title>"));
+      const [r] = await S.check(['bell'], { all: S.load(dir) }); assert.deepEqual(r.faults.filter((f) => f.at === 'keys' || f.at === 'page'), []);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
   await test('two pages proved at the same time keep their storage apart', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'sn-snippet-two-')), as = (id, proof) => writeFileSync(join(dir, `${id}.html`), SOUND.replace('snippet: bell', `snippet: ${id}`).replace(/  proof: .*/, `  proof: ${proof}`));
     try {
