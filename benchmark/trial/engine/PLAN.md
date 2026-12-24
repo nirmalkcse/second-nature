@@ -58,3 +58,17 @@ Whether people prefer the pages: judges and testers are models. Whether it helps
 | H5b | The ideas are not worse | Another fresh agent gives each idea, unlabelled, 1 to 5 for: would it make a good piece for this subject? | The new method is lower by half a point or more |
 
 **Subjects**, chosen because nobody has worked on them here: a website for a village choir; an app for four families who share one car; a poster for a repair café.
+
+## Added again: a third method (H5c)
+
+*24 December 2026, 14:35 UTC. Written after H5a and H5b were counted, before the third method was built.*
+
+**What was found.** With the old method 6 of 30 pairs of makers met on the same idea, with dealt hands 2 of 30. The ideas from dealt hands scored 2.9 of 5, the old ones 3.9. By the rule above H5b fails, and dealt hands do not become the usual way.
+
+**What we think.** The scorer's reasons for the low ones: "too many meanings", "overcrowd it", "hard to read". A hand forces three things (two true ones and a way of looking) into one idea. Chance may help and crowding may harm.
+
+**The change.** One true thing to a hand, no way of looking, and the simplest idea it gives.
+
+**Test.** Five fresh agents, the same three subjects. Their ideas are shuffled among the ten there are, and all fifteen are grouped by two fresh agents and scored by two fresh agents, who know of no methods. It becomes the usual way if no more than 3 of its 30 pairs meet **and** its ideas are less than half a point below the old method's. Otherwise the old way stays.
+
+**A fault of our own in the first round.** `draw` took a fixed seed unless told otherwise, so every maker with the old method drew the same places from their lists. That may have made some of them meet. Drawing is by real chance from now on, but the old ideas used here were made before.
