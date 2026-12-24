@@ -1,0 +1,289 @@
+<!doctype html>
+<!--
+  snippet: send
+  name: A form that is sent properly
+  group: web, app
+  words: send a form, submit, submit a form, submit button, form submission, form success, booking form, contact form, enquiry form, double submit, sent twice, pressed twice, idempotency key, form errors, form validation, server validation, server error, network error, timeout, no answer
+  for: A short form and everything that happens after Send: what is missing is said at its field and in a list above, one press sends once, and each answer the server can give, or its silence, is told apart in plain words.
+  needs: A server that answers in JSON and remembers the Idempotency-Key of what it has taken. Replace ask(), marked STAND-IN, with your own way to look a key up. It keeps one entry, sent, in history.state. Without its script it is an ordinary form.
+  keys: Enter sends from any field. After Send the keyboard goes to what needs it: the list of faults, whose links go to the fields, or the confirmation. While it is on its way and after a failure it stays where it was, and one polite line says what happened.
+  states: ready · something missing or wrong · sending · pressed again meanwhile · taken · a field refused by the server · gone meanwhile · the server failed · no connection · the connection broke on the way · no answer in time · asked whether it arrived · after Back
+  change: The fields, each with its message in data-wrong, and LIMIT and the words.
+  change: The answers it reads, to fit your server: 2xx { id, name, when } is what was taken, 422 { errors: { email: "why" } } goes to the fields, 409 { gone: "when", left: ["sun-10"] } says which choices can still be had.
+  wrong: Saying that it worked without reading the answer, or drawing the confirmation from the fields. Only the server knows what it took.
+  wrong: Calling silence a refusal. When no answer comes nobody knows whether it arrived: say that, and send the same key again, so that it cannot arrive twice.
+  instead: A long form, a few questions at a time: sn snippet steps. Email and password: sn snippet sign-in.
+  see: references/components/forms.md, Submission states · references/whole-apps.md, What can happen between a screen and a server
+  proof: focus [value=takes] ; press Space ; focus #send-name ; press Enter ; is at('.s-send-note') && $$('.s-send-note a').length === 3 && /Choose a time/.test(text('#send-when-wrong')) ; tab 3 ; press Enter ; is at('#send-when-1') ; press Space ; focus #send-name ; type Ada Pell ; press Enter ; is at('.s-send-note') && $$('.s-send-note a').length === 1 && !$('#send-name').hasAttribute('aria-invalid') ; tab ; press Enter ; is at('#send-email') && $('#send-email').getAttribute('aria-invalid') === 'true' ; type Ada@Example.com ; press Enter ; press Enter ; type .uk ; is at('.s-send-done h2') && /ada@example\.com(?!\.uk)/.test(text('.s-send-done')) && /Saturday at 10:00/.test(text('.s-send-done')) && /Requests received: 1\./.test(text('[data-tally]')) && !seen('.s-send form')
+  proof: focus [value=field] ; press Space ; focus #send-name ; type Ada Pell ; tab ; type ada@example.com ; tab ; press Space ; press Enter ; is at('.s-send-note') && /already/.test(text('#send-email-wrong')) && $('#send-email').getAttribute('aria-invalid') === 'true' && $('#send-name').value === 'Ada Pell' ; focus [value=gone] ; press Space ; focus #send-email ; press Enter ; is at('.s-send-note') && /Saturday at 10:00 has just been taken\. Still free: Sunday at 10:00\./.test(text('#send-when-wrong')) && $('#send-when-1').disabled && !$('#send-when-1').checked ; tab ; press Enter ; is at('#send-when-3') ; press Space ; focus [value=takes] ; press Space ; focus #send-when-3 ; press Enter ; is /Sunday at 10:00/.test(text('.s-send-done')) && /Keys: 3\./.test(text('[data-tally]'))
+  proof: clear ; fresh ; focus [value=breaks] ; press Space ; focus #send-name ; type Ada Pell ; tab ; type ada@example.com ; tab ; press Space ; press Enter ; is /could not take this/.test(text('.s-send-said')) && at('#send-when-1') && $('#send-name').value === 'Ada Pell' ; offline ; focus .s-send-row .s-button ; press Enter ; is /did not leave/.test(text('.s-send-said')) && !seen('[data-find]') && $('#send-name').value === 'Ada Pell' ; online ; focus [value=cut] ; press Space ; focus .s-send-row .s-button ; press Enter ; is /connection broke/.test(text('.s-send-said')) && /may have arrived/.test(text('.s-send-said')) && seen('[data-find]') ; focus [data-find] ; press Enter ; is at('.s-send-done h2') && /V-\d/.test(text('.s-send-done')) && /Keys: 1\. Bookings held: 1\./.test(text('[data-tally]'))
+  proof: focus [value=never] ; press Space ; focus #send-name ; type Ada Pell ; tab ; type ada@example.com ; tab ; press Space ; press Enter ; is $('.s-send-row .s-button').getAttribute('aria-disabled') === 'true' && /Sending/.test(text('.s-send-said')) ; press Enter ; is /No answer after 20 seconds/.test(text('.s-send-said')) && /Requests received: 1\./.test(text('[data-tally]')) && at('#send-when-1') ; focus [data-find] ; press Enter ; is at('.s-send-done h2') && /V-\d/.test(text('.s-send-done')) && /Saturday at 10:00/.test(text('.s-send-done'))
+  proof: focus [value=never] ; press Space ; focus #send-name ; type Ada Pell ; tab ; type ada@example.com ; tab ; press Space ; press Enter ; is /Sending/.test(text('.s-send-said')) ; go ?elsewhere ; back ; is $('#send-name').value === 'Ada Pell' && /may have arrived/.test(text('.s-send-said')) && seen('[data-find]') ; focus [data-find] ; press Enter ; is at('.s-send-done h2') && /V-\d/.test(text('.s-send-done')) && /ada@example\.com/.test(text('.s-send-done'))
+  pose: focus [value=takes] ; press Space ; focus #send-name ; type Ada Pell ; press Enter ; is seen('.s-send-note')
+  pose: focus [value=never] ; press Space ; focus #send-name ; type Ada Pell ; tab ; type ada@example.com ; tab ; press Space ; press Enter ; is seen('[data-find]')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a visit</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+    /* field */
+    .s-label { display: block; padding: 0; margin-block-end: calc(var(--s-gap) * 0.25); font-weight: 600; }
+    .s-hint { margin: 0; color: var(--s-soft); font-size: var(--s-small); }
+    .s-field {
+      box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: var(--s-hit); margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge);
+      border-radius: var(--s-corner); background: var(--s-lift); color: var(--s-ink); font: inherit; font-size: max(16px, 1em);
+    }
+    .s-field::placeholder { color: var(--s-soft); opacity: 1; }
+    .s-field[aria-invalid='true'] { border-color: var(--s-bad); box-shadow: inset 0 0 0 1px var(--s-bad); }
+    .s-wrong { margin: 0; color: var(--s-bad); font-weight: 600; }
+    .s-wrong:empty { display: none; }
+
+    /* @own */
+    .s-send, .s-send form { display: grid; gap: var(--s-gap); overflow-wrap: anywhere; } /* a reason may hold an address longer than a narrow screen */
+    .s-send :is(h2, p, ul, dl, dd) { margin: 0; }
+    .s-send [hidden] { display: none; }
+    .s-send h2 { font-size: 1.125em; line-height: 1.25; }
+    .s-send .s-wrong { margin-block: calc(var(--s-gap) * 0.25); }
+    .s-send fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .s-send fieldset[aria-invalid='true'] { padding-inline-start: calc(var(--s-gap) * 0.75); border-inline-start: 2px solid var(--s-bad); } /* never by colour alone: a bar, and the words */
+    .s-send-pick { display: flex; align-items: center; gap: calc(var(--s-gap) * 0.5); min-block-size: var(--s-hit); }
+    .s-send-pick input { flex: none; inline-size: 1.25em; block-size: 1.25em; margin: 0; font: inherit; accent-color: var(--s-act); } /* font: so that it grows with the text */
+    .s-send-pick:has(:disabled) { color: var(--s-soft); text-decoration: line-through; }
+    .s-send-note { padding: var(--s-gap); border: 1px solid var(--s-bad); border-radius: var(--s-corner); }
+    .s-send-note ul { padding-inline-start: 1.25em; }
+    .s-send-note a { display: block; padding-block: calc(var(--s-gap) * 0.25); color: var(--s-bad); }
+    .s-send-row { display: flex; flex-wrap: wrap; gap: calc(var(--s-gap) * 0.5); }
+    .s-send-said:empty { display: none; }
+    .s-send-said[data-bad] { color: var(--s-bad); font-weight: 600; }
+    .s-send-done { display: grid; gap: var(--s-gap); justify-items: start; padding: var(--s-gap); border-radius: var(--s-corner); background: var(--s-tint); }
+    .s-send-done dl { display: grid; gap: calc(var(--s-gap) * 0.5); }
+    .s-send-done dt { color: var(--s-soft); font-size: var(--s-small); }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 26rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    .s-plays {
+      display: flex; flex-wrap: wrap; gap: 0 var(--s-gap); min-inline-size: 0; margin: calc(var(--s-gap) * 3) 0 0; padding: var(--s-gap) 0 0; border: 0;
+      border-block-start: 1px dashed var(--s-edge); color: var(--s-soft);
+    }
+    .s-plays legend { padding-inline-end: calc(var(--s-gap) * 0.5); }
+    .s-plays label { display: inline-flex; align-items: center; gap: calc(var(--s-gap) * 0.25); min-block-size: var(--s-hit); }
+    .s-plays input { accent-color: var(--s-act); }
+    .s-plays p { flex-basis: 100%; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Book a visit to the seed library</h1>
+    <!-- @html -->
+    <div class="s-send">
+      <div class="s-send-note" role="group" aria-labelledby="send-faults" tabindex="-1" hidden><h2 id="send-faults"></h2><ul></ul></div>
+      <form action="/visits" method="post">
+        <div>
+          <label class="s-label" for="send-name">Name</label>
+          <input class="s-field" id="send-name" name="name" autocomplete="name" required data-wrong="Type your name" aria-describedby="send-name-wrong">
+          <p class="s-wrong" id="send-name-wrong"></p>
+        </div>
+        <div>
+          <label class="s-label" for="send-email">Email</label>
+          <input class="s-field" id="send-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required data-wrong="Type an email, such as ada@example.com" aria-describedby="send-email-wrong">
+          <p class="s-wrong" id="send-email-wrong"></p>
+        </div>
+        <fieldset role="radiogroup" aria-describedby="send-when-wrong">
+          <legend class="s-label">Time</legend>
+          <p class="s-wrong" id="send-when-wrong"></p>
+          <label class="s-send-pick"><input type="radio" id="send-when-1" name="when" value="sat-10" required data-wrong="Choose a time"> Saturday at 10:00</label>
+          <label class="s-send-pick"><input type="radio" id="send-when-2" name="when" value="sat-14" required> Saturday at 14:00</label>
+          <label class="s-send-pick"><input type="radio" id="send-when-3" name="when" value="sun-10" required> Sunday at 10:00</label>
+        </fieldset>
+        <div class="s-send-row">
+          <button class="s-button">Book the visit</button>
+          <button class="s-button" data-quiet type="button" data-find hidden>See whether it arrived</button>
+        </div>
+        <p class="s-send-said" role="status"></p>
+      </form>
+      <div class="s-send-done" hidden><h2 tabindex="-1">Booked</h2><dl></dl><button class="s-button" data-quiet type="button">Book another visit</button></div>
+    </div>
+    <!-- @end -->
+    <fieldset class="s-plays"><legend>What the server does</legend>
+      <label><input type="radio" name="plays" value="yours"> Your server</label>
+      <label><input type="radio" name="plays" value="takes"> Takes it</label>
+      <label><input type="radio" name="plays" value="field"> Refuses a field</label>
+      <label><input type="radio" name="plays" value="gone"> The time has gone</label>
+      <label><input type="radio" name="plays" value="breaks"> Breaks</label>
+      <label><input type="radio" name="plays" value="never"> Never answers</label>
+      <label><input type="radio" name="plays" value="cut"> Takes it, and the connection breaks</label>
+      <p class="s-hint">Only with "Your server" does a request leave this page. With "Never answers" the page gives up after 2 seconds here, not 20.</p>
+      <p class="s-hint" data-tally>Nothing received yet.</p>
+    </fieldset>
+  </main>
+  <script type="module">
+    const root = document.querySelector('.s-send'), form = root.querySelector('form'), note = root.querySelector('.s-send-note'),
+      done = root.querySelector('.s-send-done'), said = form.querySelector('[role=status]'), [go, find] = form.querySelectorAll('.s-send-row .s-button'),
+      and = new Intl.ListFormat(document.documentElement.lang || undefined);
+    const LIMIT = 20_000; // how long an answer may take. After that nobody knows what became of it, and the page says so
+    form.noValidate = true; // the page's own words in place of the browser's. Without this script the browser still checks
+
+    /* STAND-IN: how your server is asked what became of a key. This one answers as the POST did, or with 404 when it never came. */
+    const ask = (key) => fetch(`${form.action}?key=${key}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(LIMIT) });
+
+    const all = (name) => { const f = form.elements.namedItem(name); return f instanceof RadioNodeList ? [...f] : f ? [f] : []; }, // a field, or the choices of one
+      box = (name) => all(name)[0].closest('fieldset') || all(name)[0], wrong = (name) => (box(name).closest('fieldset') || box(name).parentElement).querySelector('.s-wrong'),
+      named = (f) => f.labels[0].textContent.trim(), title = (name) => (box(name).querySelector('legend') || all(name)[0].labels[0]).textContent.trim(),
+      copy = () => new URLSearchParams(new FormData(form));
+    let busy = false, out = null; // out: { key, body } of what went out and no answer has settled
+    // kept with this page's place in the history, beside the answers the browser keeps there itself. With a password in the form, keep a hash of the body
+    const keep = (o) => { out = o; try { history.replaceState({ ...history.state, sent: o }, ''); } catch { /* no history here: it lasts as long as the page */ } };
+
+    /* The one place where sending is drawn. now: 'sending', 'asking', 'unsure' (it went out and nobody knows what became of it), or none. */
+    function show(now, text = '') {
+      busy = /ing$/.test(now); find.hidden = !/^(unsure|asking)$/.test(now);
+      for (const b of [go, find]) b.setAttribute('aria-disabled', busy); // not disabled: the keyboard stays where it is
+      said.textContent = text; said.toggleAttribute('data-bad', !busy && !!text);
+    }
+    function clean() {
+      note.hidden = true;
+      for (const f of form.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+      for (const p of form.querySelectorAll('.s-wrong')) p.textContent = '';
+    }
+    /* Each reason goes to its field, and all of them into a list above the form, which takes the keyboard. */
+    function refuse(reasons) {
+      const list = Object.entries(reasons).filter(([name]) => all(name).length);
+      if (!list.length) return false;
+      for (const [name, why] of list) { box(name).setAttribute('aria-invalid', 'true'); wrong(name).textContent = why; }
+      note.querySelector('h2').textContent = list.length === 1 ? '1 answer needs you' : `${list.length} answers need you`;
+      note.querySelector('ul').replaceChildren(...list.map(([name, why]) => {
+        const li = document.createElement('li'), a = document.createElement('a'), to = all(name).find((f) => !f.disabled) || all(name)[0];
+        a.href = `#${to.id}`; a.textContent = why; a.addEventListener('click', (e) => { e.preventDefault(); to.focus(); }); li.append(a);
+        return li;
+      }));
+      note.hidden = false; note.focus();
+      return true;
+    }
+    /* Taken: the confirmation repeats what the server says it took, not what the fields hold by now. It stands in place of the form. */
+    function taken(data) {
+      const rows = [['Reference', data.id], ...Object.keys(data).filter((k) => all(k)[0]?.labels?.length).map((k) => [title(k), all(k).filter((f) => f.type === 'radio' && f.value === data[k]).map(named)[0] ?? data[k]])];
+      done.querySelector('dl').replaceChildren(...rows.filter(([, v]) => v).map(([t, v]) => {
+        const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = t; dd.textContent = v; row.append(dt, dd);
+        return row;
+      }));
+      keep(null); form.reset(); clean(); show(''); form.hidden = true; done.hidden = false; done.querySelector('h2').focus();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (busy) return; // a second press is not a second booking
+      clean();
+      const bad = [...form.elements].filter((f, i, l) => f.willValidate && !f.validity.valid && l.findIndex((x) => x.name === f.name) === i);
+      if (bad.length) { show(''); refuse(Object.fromEntries(bad.map((f) => [f.name, f.dataset.wrong]))); return; }
+      const sent = copy(), body = String(sent); // a copy, taken now: what is typed from here on is not what was sent
+      // one key for one intention: the same answers sent again carry the same key, until the server says yes or a definite no
+      out ||= history.state?.sent; // also when the page was loaded again meanwhile
+      if (!navigator.onLine) return show(find.hidden ? '' : 'unsure', 'There is no connection, so this did not leave. Your answers are still here.');
+      if (out?.body !== body) keep({ key: [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''), body });
+      show('sending', `Sending. This can take up to ${LIMIT / 1000} seconds.`);
+      let r, data;
+      try {
+        r = await fetch(form.action, { method: 'POST', headers: { 'Idempotency-Key': out.key, accept: 'application/json' }, body: sent, signal: AbortSignal.timeout(LIMIT) });
+        data = (await r.json().catch(() => null)) || {}; // an error page is not JSON
+      } catch (err) { // silence is not a refusal, and neither is a line that breaks: it may have broken on the way back. The key is kept
+        return show('unsure', `${err.name === 'TimeoutError' ? `No answer after ${LIMIT / 1000} seconds.` : 'The connection broke on the way.'} It may have arrived all the same. Find out, or send it again: it cannot be booked twice.`);
+      }
+      if (r.ok) return taken(data);
+      if (r.status >= 500) return show('', `Our server could not take this just now (${r.status}). Your answers are still here. Send them again: it cannot be booked twice.`);
+      keep(null); show(''); // a definite no ends this intention: what is sent next is something else
+      const picks = all(data.gone || ''), left = picks.filter((f) => data.left?.includes(f.value)), was = picks.find((f) => f.value === sent.get(data.gone));
+      if (r.status === 409 && picks.length) { // gone meanwhile: the answer says what can still be had
+        for (const f of picks) { f.disabled = !left.includes(f); if (f.disabled) f.checked = false; }
+        refuse({ [data.gone]: `${was ? named(was) : 'That'} has just been taken. ${left.length ? `Still free: ${and.format(left.map(named))}.` : 'Nothing else is free.'}` });
+      } else if (!refuse(data.errors || {})) show('', `This was refused, and the server did not say why (${r.status}). Your answers are still here.`);
+    });
+
+    // the moment an answer passes, its mark and its message go: people wait for that. The list above stays until the next Send
+    form.addEventListener('input', ({ target: f }) => {
+      if (f.name && f.validity.valid && box(f.name).hasAttribute('aria-invalid')) { box(f.name).removeAttribute('aria-invalid'); wrong(f.name).textContent = ''; }
+    });
+
+    find.addEventListener('click', async () => {
+      if (busy) return;
+      show('asking', 'Asking whether it arrived.');
+      try {
+        const r = await ask(out.key);
+        if (r.ok) return taken((await r.json().catch(() => null)) || {});
+        if (r.status !== 404) throw new Error(r.status);
+        show('', 'It did not arrive, so nothing is booked. Send it again.'); go.focus();
+      } catch { show('unsure', 'That could not be found out just now. Try once more, or send it again: it cannot be booked twice.'); }
+    });
+    done.querySelector('button').addEventListener('click', () => { done.hidden = true; form.hidden = false; form.elements[0].focus(); });
+
+    /* Back. From the cache the page is as it was. Loaded again, the browser has put the answers back and told no script:
+       when they are the ones that went out and no answer settled, the page says so, and they go again under the same key. */
+    addEventListener('pageshow', () => {
+      const was = history.state?.sent;
+      if (!out && was?.body === String(copy())) { out = was; show('unsure', 'You sent this before, and no answer was seen. It may have arrived. Find out, or send it again: it cannot be booked twice.'); }
+    });
+
+    /* @page: not part of the snippet */
+    /* STAND-IN for a server, so that each answer can be seen without one. It keeps what it takes by its key, as yours must. */
+    const plays = document.querySelector('.s-plays'), tally = plays.querySelector('[data-tally]'), net = window.fetch, limit = AbortSignal.timeout.bind(AbortSignal),
+      mode = () => plays.querySelector(':checked').value, keys = [];
+    const store = (v) => { try { if (v) sessionStorage.setItem('s-plays', JSON.stringify(v)); return JSON.parse(sessionStorage.getItem('s-plays')) || []; } catch { return v || []; } },
+      held = new Map(store()), answer = (status, data) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
+    plays.querySelector(`[value=${location.protocol === 'file:' ? 'takes' : 'yours'}]`).checked = true;
+    AbortSignal.timeout = (ms) => limit(mode() === 'never' ? ms / 10 : ms); // nobody sits out 20 seconds to see a page give up
+    window.fetch = async (url, init = {}) => {
+      const how = mode(), { method, headers, body, signal } = init; if (how === 'yours') return net(url, init);
+      const key = headers['Idempotency-Key'] || new URL(url).searchParams.get('key'), sent = Object.fromEntries(body || []),
+        wait = (ms) => new Promise((yes, no) => { setTimeout(yes, ms); signal.addEventListener('abort', () => no(signal.reason)); });
+      if (method && /takes|never|cut/.test(how) && !held.has(key)) { held.set(key, { id: `V-${2041 + held.size}`, ...sent, email: sent.email.toLowerCase() }); store([...held]); }
+      if (method) { keys.push(key); tally.textContent = `Requests received: ${keys.length}. Keys: ${new Set(keys).size}. Bookings held: ${held.size}.`; }
+      await wait(method && how === 'never' ? 1e9 : 500); // never: it arrived, and the answer was lost on the way back
+      if (method && how === 'cut') throw new TypeError('Failed to fetch'); // taken, and nobody can say so
+      if (!method) return held.has(key) ? answer(200, held.get(key)) : answer(404, {});
+      if (how === 'breaks') return new Response('<title>Bad gateway</title>', { status: 502 });
+      if (how === 'field') return answer(422, { errors: { email: 'This address already holds a visit this week' } });
+      if (how === 'gone') return answer(409, { gone: 'when', left: all('when').map((f) => f.value).filter((v) => v !== sent.when).slice(-1) });
+      return answer(201, held.get(key));
+    };
+  </script>
+</body>
+</html>

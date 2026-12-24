@@ -15,7 +15,7 @@ const list = (t) => t.split(';').map((x) => x.trim()).filter(Boolean);
 export function parse(text) {
   return text.replace(/\r\n/g, '\n').split(/\n\s*\n/).map((b) => b.split('\n').filter((l) => l && !l.startsWith('#'))).filter((b) => b.length).map((b) => {
     const [name, words] = b[0].split(' | '), get = (k) => { const l = b.find((x) => x.startsWith(`${k}: `)); if (!l) throw new Error(`${name}: no "${k}"`); return l.slice(k.length + 2); }, [ask, other] = get('ask').split(' | else: ');
-    if (!other) throw new Error(`${name}: the question needs an answer to assume`); return { id: name.trim().replace(/ /g, '-'), name: name.trim(), words: words.split(',').map((w) => w.trim()), wants: list(get('wants')), usual: list(get('usual')), true: list(get('true')), ask: ask.trim(), else: other.trim() };
+    if (!other) throw new Error(`${name}: the question needs an answer to assume`); return { id: name.trim().replace(/ /g, '-'), name: name.trim(), words: words.split(',').map((w) => w.trim()), wants: list(get('wants')), usual: list(get('usual')), true: list(get('true')), ask: ask.trim(), else: other.trim(), ...(b.some((x) => x.startsWith('parts: ')) && { parts: get('parts').split(',').map((x) => x.trim()).filter(Boolean) }) };
   });
 }
 const text = `{\n  "about": "Judgement, not measurement: written by the maintainers from looking at many such pages. Change it, or put your own in .second-nature/trades.json. Built from tools/trades.src.txt.",\n  "trades": [\n${parse(readFileSync(src, 'utf8')).map((t) => `    ${JSON.stringify(t)}`).join(',\n')}\n  ]\n}\n`;

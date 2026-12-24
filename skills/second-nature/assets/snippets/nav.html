@@ -1,0 +1,283 @@
+<!doctype html>
+<!--
+  snippet: nav
+  name: Site navigation with sections
+  group: web
+  words: site navigation, main navigation, navigation menu, nav menu, site menu, mega menu, dropdown navigation, navigation dropdown, submenu, responsive navigation, responsive menu, mobile menu, burger menu, menu with sections, current page
+  for: A row of links and sections that open below their names. Where the row does not fit, the same list opens behind a button called Menu, with the section people are in already open.
+  needs: Nothing. The popover is the browser's own; its placing by CSS needs Chrome 129, Safari 26 or Firefox 147, elsewhere the script puts it in place. A browser without popovers (before Chrome 114, Safari 17, Firefox 125) shows the whole list.
+  keys: Tab reaches every link in the order it is read, Enter or Space opens a section, Escape closes it and returns to its button. No arrow keys, because these are links.
+  states: a row · a section open, one at a time · behind a button, where the row does not fit · open over the page, which holds still · the page people are on, and its section · without script, a button and the browser's own popovers
+  change: The links. Where people are is marked twice: aria-current="page" on the link and aria-current="true" on the button of its section. A section with a page of its own has that page as its first link.
+  change: Nothing says at what width it folds. It measures: longer names, larger text or one more section fold it sooner.
+  wrong: role="menu" on links. It promises arrow keys and takes away Tab, and a screen reader stops saying that these are links. It is on 5.7% of the most visited home pages, and on 22% of those it is a barrier (WebAIM Million 2026).
+  wrong: A second copy of the list for phones, and panels that open because a pointer passed by. The copy falls behind the first one, and a panel nobody asked for covers what people were reaching for. A press works the same for a mouse, a finger and a key.
+  instead: Three or four links and no sections: sn snippet header. With sections, take its header and put this in place of its nav. Places in an app, under the thumb: sn snippet bottom-bar. Actions, not pages: sn snippet menu.
+  see: references/components/navigation.md, Top navigation bar, Mobile menu
+  proof: is !$('.s-nav [role]') && new Set($$('.s-nav a').map((a) => a.hash)).size === $$('.s-nav a').length ; go #lost ; is $('[href="#lost"]').matches('[aria-current=page]') && $('[aria-controls=nav-help]').matches('[aria-current=true]') && $$('.s-nav [aria-current]').length === 2
+  proof-desk: is seen('.s-nav-all') && !seen('.s-nav-menu') ; tab 3 ; is at('[aria-controls=nav-crossings]') ; press Enter ; is seen('#nav-crossings') && $('[aria-controls=nav-crossings]').getAttribute('aria-expanded') === 'true' ; tab 12 ; is at('#nav-crossings li:last-child a') ; tab ; is at('[aria-controls=nav-tickets]') && !seen('#nav-crossings') && $('[aria-controls=nav-crossings]').getAttribute('aria-expanded') === 'false' ; press Space ; tab 2 ; is at('[href="#season"]') ; press Escape ; is !seen('#nav-tickets') && at('[aria-controls=nav-tickets]') ; press Enter ; tab ; press Enter ; is location.hash === '#fares' && at('#fares') && !seen('#nav-tickets')
+  proof-desk: click [aria-controls=nav-crossings] ; is seen('#nav-crossings') && (()=>{const b=$('[aria-controls=nav-crossings]').getBoundingClientRect(),p=$('#nav-crossings').getBoundingClientRect();return Math.abs(p.left-b.left)<2||Math.abs(p.right-b.right)<2})() ; click [aria-controls=nav-tickets] ; is seen('#nav-tickets') && (()=>{const b=$('[aria-controls=nav-tickets]').getBoundingClientRect(),p=$('#nav-tickets').getBoundingClientRect();return Math.abs(p.left-b.left)<2||Math.abs(p.right-b.right)<2})() ; click [aria-controls=nav-board] ; is seen('#nav-board') && (()=>{const b=$('[aria-controls=nav-board]').getBoundingClientRect(),p=$('#nav-board').getBoundingClientRect();return Math.abs(p.left-b.left)<2||Math.abs(p.right-b.right)<2})() ; click [aria-controls=nav-help] ; is seen('#nav-help') && (()=>{const b=$('[aria-controls=nav-help]').getBoundingClientRect(),p=$('#nav-help').getBoundingClientRect();return Math.abs(p.left-b.left)<2||Math.abs(p.right-b.right)<2})() ; press Escape ; is !$$('.s-nav :popover-open').length
+  proof-desk: click [aria-controls=nav-board] ; is seen('#nav-board') ; click [aria-controls=nav-help] ; is seen('#nav-help') && $$('.s-nav :popover-open').length === 1 && $('#nav-help').getBoundingClientRect().right <= innerWidth ; press Escape ; is at('[aria-controls=nav-help]') ; click [aria-controls=nav-board] ; is seen('#nav-board') ; click h1 ; is !seen('#nav-board') ; is (document.documentElement.style.fontSize = '200%') ; is seen('.s-nav-menu') && !seen('.s-nav-all') ; is !(document.documentElement.style.fontSize = '') ; is seen('.s-nav-all') ; focus [aria-controls=nav-crossings] ; size 320x640 ; is at('.s-nav-menu') ; press Enter ; is seen('[href="#eastholm"]') ; focus [href="#eastholm"] ; size 1280x800 ; is at('[aria-controls=nav-crossings]') ; press Enter ; is seen('#nav-crossings') ; wait 300
+  proof-phone: is seen('.s-nav-menu') && !seen('.s-nav-all') ; tab 2 ; is at('.s-nav-menu') && text('.s-nav-menu') === 'Menu' ; press Enter ; is seen('[aria-current=page]') && !seen('#nav-tickets') && getComputedStyle(document.documentElement).overflowY === 'hidden' && $('.s-nav-menu').getAttribute('aria-expanded') === 'true' ; tab 3 ; is at('#nav-crossings li:first-child a') ; press Escape ; is !seen('.s-nav-all') && at('.s-nav-menu') ; click .s-nav-menu ; is seen('.s-nav-all') ; click .s-nav-menu ; is !seen('.s-nav-all') && $('.s-nav-menu').getAttribute('aria-expanded') === 'false' ; press Enter ; focus [aria-controls=nav-tickets] ; press Space ; is seen('#nav-tickets') && seen('.s-nav-all') ; tab ; press Enter ; is location.hash === '#fares' && at('#fares') && !seen('.s-nav-all')
+  proof-phone: focus .s-nav-menu ; press Enter ; focus .s-nav-all > li:last-child > button ; press Enter ; tab 3 ; is at('[href="#write"]') ; tab ; is at('main a') && !seen('.s-nav-all') ; focus .s-nav-menu ; press Enter ; is seen('.s-nav-all')
+  pose: focus .s-nav-menu ; press Enter ; is seen('.s-nav-all')
+-->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Site navigation with sections</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-shade: var(--sn-shadow-3, 0 1px 2px rgb(12 20 16 / 0.12), 0 10px 30px rgb(12 20 16 / 0.14)); /* under what floats */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+      --s-quick: var(--sn-dur-fast, 160ms); /* how long a change takes */
+      --s-ease: var(--sn-ease-out, cubic-bezier(0.22, 1, 0.36, 1)); /* and how it slows down */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+
+    /* @own */
+    .s-nav { display: flex; flex: 1 1 0; justify-content: flex-end; min-inline-size: min-content; color: var(--s-ink); }
+    .s-nav ul { inline-size: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; list-style: none; }
+    .s-nav-menu, .s-nav li > :is(a, button) {
+      position: relative; display: flex; align-items: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      margin: 0; padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border: 0; border-radius: var(--s-corner); background: none;
+      color: inherit; font: inherit; line-height: 1.25; text-align: start; text-decoration: none; overflow-wrap: anywhere; cursor: pointer;
+    }
+    .s-nav li > button { justify-content: space-between; inline-size: 100%; }
+    .s-nav :is(a, button):focus-visible { outline-offset: -2px; }
+    .s-nav :is(a, button):active { background: var(--s-tint); }
+    @media (hover: hover) and (pointer: fine) { .s-nav :is(a, button):hover { background: var(--s-tint); } }
+    .s-nav svg { flex: none; inline-size: 0.65em; }
+    .s-nav [aria-expanded='true'] svg { scale: 1 -1; }
+    .s-nav [aria-current] { font-weight: 600; }
+    .s-nav [aria-current]::before { /* not by colour alone */
+      content: ''; position: absolute; inset-block: calc(var(--s-gap) * 0.625); inset-inline-start: 0; border-inline-start: 3px solid var(--s-act);
+    }
+
+    /* behind the button: over the page, from the button down to the edge */
+    .s-nav-all:popover-open {
+      position: fixed; inset: var(--s-hit) 0 0; box-sizing: border-box; block-size: auto; overflow: auto; overscroll-behavior: contain;
+      padding: 0 env(safe-area-inset-right) max(var(--s-gap), env(safe-area-inset-bottom)) env(safe-area-inset-left);
+      border-block-start: 1px solid var(--s-line); background: var(--s-paper); color: var(--s-ink);
+    }
+    :root:has(.s-nav-all:popover-open) { /* the page holds still, and keeps the room its scrollbar had */
+      overflow: hidden; padding-inline-end: var(--scrollbar, 0px);
+    }
+    .s-nav-all > li { border-block-end: 1px solid var(--s-line); }
+    .s-nav-all > li > :is(a, button) { padding-inline: var(--s-gap) calc(var(--s-gap) * 1.75); } /* its arrow stands under the one of Menu */
+    .s-nav-all ul { padding: 0 0 calc(var(--s-gap) * 0.5); padding-inline-start: var(--s-gap); }
+
+    /* in a row */
+    .s-nav[data-row] { min-inline-size: 0; }
+    .s-nav[data-row] .s-nav-menu, .s-nav[data-row] .s-nav-all ul:not(:popover-open) { display: none; }
+    .s-nav[data-row] .s-nav-all { display: flex; flex: none; inline-size: max-content; padding: 0; }
+    .s-nav[data-row] .s-nav-all > li { border: 0; white-space: nowrap; }
+    .s-nav[data-row] .s-nav-all > li > :is(a, button) { padding-inline: calc(var(--s-gap) * 0.75); }
+    .s-nav[data-row] .s-nav-all > li > [aria-current]::before {
+      inset-block: auto 0; inset-inline: calc(var(--s-gap) * 0.75); border-inline-start: 0; border-block-end: 3px solid var(--s-act);
+    }
+    .s-nav-all ul:popover-open { /* a section, below its button */
+      position: fixed; inset: auto; box-sizing: border-box; inline-size: max-content; max-inline-size: min(32rem, 100vi - var(--s-gap) * 2);
+      max-block-size: calc(100dvh - var(--s-hit) - var(--s-gap) * 2); overflow: auto; overscroll-behavior: contain; padding: calc(var(--s-gap) * 0.25);
+      border: 1px solid var(--s-line); border-radius: calc(var(--s-corner) + var(--s-gap) * 0.25); background: var(--s-lift); color: var(--s-ink);
+      box-shadow: var(--s-shade); white-space: normal;
+    }
+    .s-nav-all ul:popover-open:has(> :nth-child(8)) { columns: 2 12rem; column-gap: calc(var(--s-gap) * 0.25); } /* read down, then across, as Tab goes */
+    .s-nav-all ul:popover-open > li { min-inline-size: 11rem; break-inside: avoid; }
+    @supports (position-area: block-end) {
+      .s-nav-all:popover-open { position-anchor: auto; inset-block-start: anchor(end); }
+      .s-nav-all ul:popover-open {
+        position-anchor: auto; position-area: block-end span-inline-end; position-try-fallbacks: flip-inline, --s-nav-across;
+        margin-inline-end: var(--s-gap); /* room to the edge. As an inset it would pull the panel there, away from its button */ margin-block-start: calc(var(--s-gap) * 0.25); max-block-size: calc(100% - var(--s-gap));
+      }
+      @position-try --s-nav-across { position-area: block-end span-all; inset-inline: var(--s-gap); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .s-nav :popover-open { transition: opacity var(--s-quick) var(--s-ease);
+      @starting-style { opacity: 0; } }
+    }
+    @media print { .s-nav { display: none; } }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; scroll-padding-block-start: calc(var(--s-gap) * 6); }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    .bar {
+      position: sticky; inset-block-start: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-gap); padding-inline: var(--s-gap);
+      border-block-end: 1px solid var(--s-line); background: var(--s-paper);
+    }
+    .name { display: inline-flex; align-items: center; min-block-size: var(--s-hit); color: inherit; font-weight: 700; text-decoration: none; }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap) calc(var(--s-gap) * 12); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    main a { color: var(--s-link); }
+    h2 { margin: calc(var(--s-gap) * 2) 0 0; font-size: 1em; }
+    main p { margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="name" href="#brack">Tern Ferries</a>
+    <!-- @html -->
+    <nav class="s-nav" aria-label="Main">
+      <button class="s-nav-menu" type="button" popovertarget="nav-all" aria-expanded="false" aria-controls="nav-all">Menu
+        <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <ul class="s-nav-all" id="nav-all" popover>
+        <li><a href="#times">Times</a></li>
+        <li>
+          <button type="button" popovertarget="nav-crossings" aria-expanded="false" aria-controls="nav-crossings" aria-current="true">Crossings
+            <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          <ul id="nav-crossings" popover>
+            <li><a href="#crossings">All crossings</a></li>
+            <li><a href="#brack" aria-current="page">Brack Point</a></li>
+            <li><a href="#eastholm">Eastholm</a></li>
+            <li><a href="#dunmarrow">Dunmarrow</a></li>
+            <li><a href="#orla">Saint Orla and the northern landings</a></li>
+            <li><a href="#kettle">Kettle Sound</a></li>
+            <li><a href="#inner">Inner Harrow</a></li>
+            <li><a href="#outer">Outer Harrow</a></li>
+            <li><a href="#lowen">Lowen Sands</a></li>
+            <li><a href="#marrick">Port Marrick</a></li>
+            <li><a href="#vell">Vell</a></li>
+            <li><a href="#skerrin">Skerrin Light, in summer</a></li>
+          </ul>
+        </li>
+        <li>
+          <button type="button" popovertarget="nav-tickets" aria-expanded="false" aria-controls="nav-tickets">Tickets
+            <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          <ul id="nav-tickets" popover>
+            <li><a href="#fares">Fares</a></li>
+            <li><a href="#season">Season tickets</a></li>
+            <li><a href="#groups">Groups</a></li>
+            <li><a href="#refunds">Refunds</a></li>
+          </ul>
+        </li>
+        <li>
+          <button type="button" popovertarget="nav-board" aria-expanded="false" aria-controls="nav-board">On board
+            <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          <ul id="nav-board" popover>
+            <li><a href="#decks">Decks and seats</a></li>
+            <li><a href="#step">Step-free travel</a></li>
+            <li><a href="#bicycles">Bicycles</a></li>
+            <li><a href="#dogs">Dogs</a></li>
+          </ul>
+        </li>
+        <li><a href="#freight">Freight</a></li>
+        <li>
+          <button type="button" popovertarget="nav-help" aria-expanded="false" aria-controls="nav-help">Help
+            <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          <ul id="nav-help" popover>
+            <li><a href="#delays">Delays today</a></li>
+            <li><a href="#lost">Lost property</a></li>
+            <li><a href="#write">Write to us</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <!-- @end -->
+  </header>
+  <main>
+    <h1 id="brack" tabindex="-1">Alder Quay to Brack Point</h1>
+    <p>The crossing takes 25 minutes and runs every day of the year except two. A single is 7.40: <a href="#fares">all the fares</a>.</p>
+    <!-- One line for each of the other pages, so that every link here has somewhere to go -->
+    <h2 id="times" tabindex="-1">Times</h2><p>The first boat leaves at 06:40 and the last at 21:15.</p>
+    <h2 id="crossings" tabindex="-1">All crossings</h2><p>Eleven landings from Alder Quay, nine of them all year.</p>
+    <h2 id="eastholm" tabindex="-1">Eastholm</h2><p>40 minutes, six boats a day.</p>
+    <h2 id="dunmarrow" tabindex="-1">Dunmarrow</h2><p>55 minutes, four boats a day.</p>
+    <h2 id="orla" tabindex="-1">Saint Orla and the northern landings</h2><p>An hour and a half, on Tuesdays and Fridays.</p>
+    <h2 id="kettle" tabindex="-1">Kettle Sound</h2><p>20 minutes. Ring the bell on the pier to be fetched.</p>
+    <h2 id="inner" tabindex="-1">Inner Harrow</h2><p>35 minutes, at every high tide by day.</p>
+    <h2 id="outer" tabindex="-1">Outer Harrow</h2><p>50 minutes, on the boat to Inner Harrow.</p>
+    <h2 id="lowen" tabindex="-1">Lowen Sands</h2><p>15 minutes. There is no pier: you will get your feet wet.</p>
+    <h2 id="marrick" tabindex="-1">Port Marrick</h2><p>An hour, with room for lorries.</p>
+    <h2 id="vell" tabindex="-1">Vell</h2><p>45 minutes, on Sundays and market days.</p>
+    <h2 id="skerrin" tabindex="-1">Skerrin Light, in summer</h2><p>Two hours there and back, from May to September.</p>
+    <h2 id="fares" tabindex="-1">Fares</h2><p>A single is 7.40 and a day return 11.80.</p>
+    <h2 id="season" tabindex="-1">Season tickets</h2><p>A month is the price of eleven returns.</p>
+    <h2 id="groups" tabindex="-1">Groups</h2><p>Twelve or more: ring the pier the day before.</p>
+    <h2 id="refunds" tabindex="-1">Refunds</h2><p>If the boat does not sail, the fare goes back by itself.</p>
+    <h2 id="decks" tabindex="-1">Decks and seats</h2><p>The lower deck is warm, the upper one has the view.</p>
+    <h2 id="step" tabindex="-1">Step-free travel</h2><p>The ramp at the stern is level at every state of the tide.</p>
+    <h2 id="bicycles" tabindex="-1">Bicycles</h2><p>They go on first and come off last.</p>
+    <h2 id="dogs" tabindex="-1">Dogs</h2><p>On a lead, and on either deck.</p>
+    <h2 id="freight" tabindex="-1">Freight</h2><p>Up to three tonnes, on the first boat of the day.</p>
+    <h2 id="delays" tabindex="-1">Delays today</h2><p>None. The wind is from the west.</p>
+    <h2 id="lost" tabindex="-1">Lost property</h2><p>Kept for three months at the ticket office on Alder Quay.</p>
+    <h2 id="write" tabindex="-1">Write to us</h2><p>A person reads every letter and answers within a week.</p>
+  </main>
+  <script type="module">
+    // a browser without popovers shows the whole list, and that is navigation too
+    for (const nav of 'popover' in HTMLElement.prototype ? document.querySelectorAll('.s-nav') : []) {
+      const opened = (button) => button.nextElementSibling, menu = nav.querySelector('button'), list = opened(menu), sections = [...list.querySelectorAll('button')],
+        say = (button, open) => button.setAttribute('aria-expanded', String(open)), root = document.documentElement;
+      const fold = (button, open) => { opened(button).hidden = !open; say(button, open); };
+      const arrive = () => { for (const b of sections) fold(b, !!opened(b).querySelector('[aria-current]')); };
+      let row = null;
+
+      /* One list, two forms. In a row every section is a popover. Behind the button the list is the popover, and its sections open in place. */
+      function shape(fits) {
+        if (fits === row) return;
+        const held = nav.contains(document.activeElement) && document.activeElement; row = fits; list.popover = fits ? null : 'auto';
+        for (const b of sections) { opened(b).popover = fits ? 'auto' : null; opened(b).hidden = false; say(b, false); }
+        if (!fits) arrive();
+        // the keyboard stays where it was, or as near to it as can be seen
+        if (held) [held, held.closest('.s-nav-all > li')?.firstElementChild, menu].find((e) => e?.getClientRects().length)?.focus({ preventScroll: true });
+      }
+      function fit() { // laid out as a row for as long as it takes to measure, which nobody sees
+        nav.setAttribute('data-row', ''); const fits = list.getBoundingClientRect().width <= nav.getBoundingClientRect().width + 0.5;
+        nav.toggleAttribute('data-row', fits); shape(fits);
+      }
+      const watch = new ResizeObserver((all) => { if (row || all.some((x) => x.target !== list)) requestAnimationFrame(fit); });
+      for (const e of [nav, menu, list]) watch.observe(e); // the room, the size of the text, and the length of the row
+      fit();
+
+      nav.addEventListener('beforetoggle', (e) => {
+        const open = e.newState === 'open'; say(e.target.previousElementSibling, open);
+        if (open && e.target === list) { root.style.setProperty('--scrollbar', `${innerWidth - root.clientWidth}px`); arrive(); }
+      }, true);
+      nav.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (button && button !== menu && !row) fold(button, opened(button).hidden);
+        // gone to a place on this page, or to a page that an app draws by itself
+        if (e.target.closest('a') && !e.ctrlKey && !e.metaKey && !e.shiftKey) nav.querySelector(':popover-open')?.hidePopover();
+      });
+      nav.addEventListener('keydown', (e) => {
+        const open = e.key === 'Escape' && nav.querySelector(':popover-open'); if (!open) return;
+        e.preventDefault(); open.hidePopover(); open.previousElementSibling.focus();
+      });
+      document.addEventListener('focusin', (e) => { // the keyboard has gone on
+        const open = nav.querySelector(':popover-open'); if (open && !(open === list ? nav : open.parentElement).contains(e.target)) open.hidePopover();
+      });
+
+      if (!CSS.supports('position-area', 'block-end')) nav.addEventListener('toggle', (e) => { // only where the browser cannot do it
+        if (e.newState !== 'open') return;
+        const box = e.target, b = box.previousElementSibling.getBoundingClientRect(), w = box.offsetWidth; box.style.top = `${b.bottom}px`;
+        if (box !== list) box.style.left = `${Math.max(8, Math.min(getComputedStyle(box).direction === 'rtl' ? b.right - w : b.left, innerWidth - w - 8))}px`;
+      }, true);
+    }
+
+    /* @page: not part of the snippet. Each place on this page stands for a page, and a new page brings its own marks */
+    const arrived = () => {
+      const link = location.hash && document.querySelector(`.s-nav a[href="${location.hash}"]`); if (!link) return;
+      for (const e of document.querySelectorAll('.s-nav [aria-current]')) e.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'page'); link.closest('ul').parentElement.querySelector(':scope > button:not(.s-nav-menu)')?.setAttribute('aria-current', 'true');
+    };
+    addEventListener('hashchange', arrived); arrived();
+  </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<!--
+  snippet: slot
+  name: A day and a time
+  group: web, app
+  words: appointment, book an appointment, appointment booking, book a call, schedule a call, time slot, slot, slots, free times, availability, choose a time, choose a day, day and time, reservation, taken meanwhile, double booking
+  for: Choosing an appointment from what is free. The marked day, the heading, the times and the line that says what is chosen never name two days: not after Back, not when an answer comes late, not when the time goes meanwhile.
+  needs: Nothing. Replace free(), marked STAND-IN, and call gone(day, time) when your server answers that the time has just been taken. The choice is two fields, day and time, in whatever form is round them. Without its script a server renders the same radios.
+  keys: Tab reaches the days, then the times. Arrows choose, as radio buttons do, and pass over a full day and a taken time. When the chosen time goes meanwhile, the keyboard is put on the first time that is still free.
+  states: nothing chosen · looking, after 150 ms · times, the taken ones struck · chosen · day changed, time kept · day changed, time dropped, and why · failed, look again · no answer, given up · taken meanwhile · full · after Back
+  change: PATIENCE, LIMIT and the words. data-zone is the time zone of the place, data-minutes how long one lasts. The server writes the days, with how many are free. It may write a day's times into .s-slot-list in the same markup: the script asks again and keeps what is marked.
+  wrong: Drawing the times from what the script remembers. After Back the browser marks the day again and tells no script, so the day and the times come apart and the wrong appointment is sent. Here the form is read when the page is shown.
+  wrong: Dropping the chosen time without a word when the day changes, or keeping it on a day where it is taken. Here it stays when it is free, and the reason is said when it is not.
+  instead: Any day of the year, or a time typed freely: dateField and timeField in assets/calendar.js.
+  see: references/components/dates-times.md, Limits, blocked dates and booking flows · references/components/feedback.md, Live regions
+  proof: focus [name=day] ; press Space ; is $('.s-slot-times').dataset.day === '2026-01-06' && /Tuesday.? 6 January/.test(text('.s-slot-times legend')) && $$('[name=time]').length === 6 && $('[name=time][value="09:45"]').disabled && /09:45 taken/.test(text('.s-slot-list')) ; focus [name=time][value="10:30"] ; press Space ; is /^Tuesday.? 6 January, 10:30 to 11:15/.test(text('.s-slot-now')) && /11:15, \S/.test(text('.s-slot-now')) === (new Date(2026, 0, 6, 10, 30).getTimezoneOffset() !== 0) ; focus [name=day]:checked ; press ArrowDown ; is $('[name=day]:checked').value === '2026-01-08' && $('[name=time]:checked').value === '10:30' && /stays chosen/.test(text('.s-slot-note')) && /^Thursday.? 8 January, 10:30 to 11:15/.test(text('.s-slot-now')) ; press ArrowDown ; is $('[name=day]:checked').value === '2026-01-09' && !$('[name=time]:checked') && /10:30 is taken on Friday/.test(text('.s-slot-note')) && /^Friday.? 9 January\. No time/.test(text('.s-slot-now')) ; press ArrowDown ; is /Monday.? 12 January/.test(text('.s-slot-times legend')) && $$('[name=time]:enabled').length === 6 && text('.s-slot-note') === ''
+  proof: focus [name=day][value="2026-01-08"] ; press Space ; is $$('[name=time]').length === 6 ; focus [name=time][value="14:00"] ; press Space ; is /14:00 to 14:45/.test(text('.s-slot-now')) ; go ?elsewhere ; is !$('[name=day]:checked') ; back ; is $('[name=day]:checked')?.value === '2026-01-08' && $('.s-slot-times').dataset.day === '2026-01-08' && /Thursday.? 8 January/.test(text('.s-slot-times legend')) && $('[name=time]:checked')?.value === '14:00' && /^Thursday.? 8 January, 14:00 to 14:45/.test(text('.s-slot-now')) ; focus [name=time]:checked ; press Enter ; is /day=2026-01-08, time=14:00/.test(text('.s-slot-sent'))
+  proof: focus [name=day] ; press Space ; is $$('[name=time]').length === 6 ; focus [name=time][value="10:30"] ; press Space ; is $('[name=time]:checked').value === '10:30' ; focus [value=gone] ; press Enter ; is at('[name=time][value="09:00"]') && $('[name=time][value="10:30"]').disabled && !$('[name=time]:checked') && /10:30 on Tuesday.? 6 January has just been taken\. 2 times are still free/.test(text('.s-slot-note')) && /2 free/.test(text('.s-slot-days')) && /No time chosen/.test(text('.s-slot-now')) && $$('[role=status], [aria-live], output').length === 1
+  proof: focus [value=fail] ; press Enter ; is /could not be brought/.test(text('.s-slot-note')) && !$$('[name=time]').length && /Tuesday/.test(text('.s-slot-times legend')) ; focus .s-slot-times button ; press Enter ; is $$('[name=time]').length === 6 && at('[name=time][value="09:00"]') && !seen('.s-slot-times button') ; focus [value=slow] ; press Enter ; is /Looking for times on Tuesday/.test(text('.s-slot-note')) && !$$('[name=time]').length ; is $$('[name=time]').length === 6 && /3 of 6 times are free/.test(text('.s-slot-note'))
+  proof: focus [name=day][value="2026-01-12"] ; press Space ; is $$('[name=time]:enabled').length === 6 ; focus [value=slow] ; press Enter ; focus [name=day] ; press Space ; is $('.s-slot-times').dataset.day === '2026-01-06' && $$('[name=time]:enabled').length === 3 ; wait 1500 ; is /Tuesday/.test(text('.s-slot-times legend')) && $$('[name=time]:enabled').length === 3 && $('[name=time][value="09:45"]').disabled && /^Tuesday/.test(text('.s-slot-now'))
+  proof: focus [value=never] ; press Enter ; is /Looking for times on Tuesday/.test(text('.s-slot-note')) ; wait 2000 ; wait 2000 ; wait 2000 ; is /No answer after 8 seconds/.test(text('.s-slot-note')) && seen('.s-slot-times button') ; focus .s-slot-times button ; press Enter ; is $$('[name=time]').length === 6
+  pose: focus [name=day] ; press Space ; is $$('[name=time]').length === 6 ; focus [name=time][value="10:30"] ; press Space
+  pose: focus [name=day] ; press Space ; is $$('[name=time]').length === 6 ; focus [name=time][value="10:30"] ; press Space ; focus [name=day]:checked ; press ArrowDown 2 ; is /taken on Friday/.test(text('.s-slot-note'))
+  pose: focus [name=day] ; press Space ; is $$('[name=time]').length === 6 ; focus [name=time][value="10:30"] ; press Space ; focus [value=gone] ; press Enter ; is /just been taken/.test(text('.s-slot-note'))
+  pose: focus [value=fail] ; press Enter ; is /could not/.test(text('.s-slot-note'))
+-->
+<html lang="en-GB" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a visit</title>
+  <style>
+    /* @vars: point these at yours. Nothing below names a colour, a size or a font */
+    :where(:root) {
+      --s-ink: var(--sn-label, light-dark(#1b2320, #e7ece9)); /* text */
+      --s-soft: var(--sn-label-2, light-dark(#53605b, #a9b4af)); /* text that comes second: 4.5:1 or more on paper and tint */
+      --s-paper: var(--sn-bg, light-dark(#ffffff, #131715)); /* the page */
+      --s-lift: var(--sn-bg-3, light-dark(#ffffff, #1c2220)); /* fields, and what lies above the page */
+      --s-tint: var(--sn-fill-2, light-dark(#eef2f0, #252d2a)); /* a quiet fill: chosen, under the pointer */
+      --s-line: var(--sn-separator, light-dark(#d5dcd8, #353f3b)); /* rules between things */
+      --s-edge: var(--sn-label-3, light-dark(#74827c, #84928c)); /* the edge of a control: 3:1 or more on paper */
+      --s-act: var(--sn-accent, light-dark(#1f5648, #93cfbb)); /* what can be pressed */
+      --s-on-act: var(--sn-on-accent, light-dark(#ffffff, #0e1e19)); /* words on it */
+      --s-link: var(--sn-accent-text, light-dark(#1f5648, #93cfbb)); /* links, and the ring round what has the keyboard */
+      --s-bad: var(--sn-danger-text, light-dark(#a02a1c, #f2a597)); /* what went wrong */
+      --s-small: var(--sn-text-footnote, 0.875rem); /* small text */
+      --s-large: var(--sn-text-title-3, 1.25rem); /* a heading */
+      --s-gap: var(--sn-space-4, 1rem); /* every distance is a part or a multiple of this */
+      --s-corner: var(--sn-radius-xs, 4px); /* corners */
+      --s-hit: var(--sn-hit, 44px); /* the least height of what a finger presses */
+    }
+
+    /* @shared with the other snippets: paste it once, or use your own */
+    /* ring */
+    :where(a, button, input, select, textarea, label, summary) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    :where(h1, h2, h3):focus { outline: none; } /* a heading takes the keyboard only so that it is read out */
+    /* button */
+    .s-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--s-gap) * 0.5); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 1.125); border: 1px solid transparent; border-radius: var(--s-corner); background: var(--s-act); color: var(--s-on-act);
+      font: inherit; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+    }
+    .s-button[data-quiet] { border-color: var(--s-edge); background: transparent; color: var(--s-ink); }
+    .s-button[data-plain] { padding-inline: calc(var(--s-gap) * 0.5); background: transparent; color: var(--s-link); }
+    .s-button:active { translate: 0 1px; }
+    .s-button[aria-disabled='true'] { border-color: transparent; background: var(--s-tint); color: var(--s-soft); cursor: default; translate: none; }
+    @media (hover: hover) and (pointer: fine) { .s-button:is([data-quiet], [data-plain]):not([aria-disabled='true']):hover { background: var(--s-tint); } }
+
+    /* @own */
+    .s-slot { display: grid; gap: var(--s-gap); }
+    .s-slot fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .s-slot legend { padding: 0; margin-block-end: calc(var(--s-gap) * 0.5); font-weight: 600; }
+    .s-slot-days, .s-slot-list { display: grid; grid-auto-rows: 1fr; gap: calc(var(--s-gap) * 0.5); }
+    .s-slot-days { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+    .s-slot-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.5rem), 1fr)); }
+    .s-slot label { position: relative; display: grid; }
+    .s-slot label input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; } /* the radio lies over its whole face: one target, and still a radio */
+    .s-slot label > span {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 calc(var(--s-gap) * 0.75); box-sizing: border-box; min-block-size: var(--s-hit);
+      padding: calc(var(--s-gap) * 0.375) calc(var(--s-gap) * 0.75); border: 1px solid var(--s-edge); border-radius: var(--s-corner); background: var(--s-lift); overflow-wrap: anywhere;
+    }
+    .s-slot-list label > span { justify-content: center; font-variant-numeric: tabular-nums; }
+    .s-slot small { color: var(--s-soft); font-size: var(--s-small); }
+    .s-slot input:checked + span { border-color: var(--s-act); background: var(--s-act); color: var(--s-on-act); }
+    .s-slot input:checked + span small { color: inherit; }
+    .s-slot input:focus-visible + span { outline: 2px solid var(--s-link); outline-offset: 2px; }
+    .s-slot input:disabled { cursor: default; }
+    .s-slot input:disabled + span { border-style: dashed; background: transparent; color: var(--s-soft); } /* full, or taken: the words say it, the broken edge only agrees */
+    @media (hover: hover) and (pointer: fine) { .s-slot input:enabled:not(:checked):hover + span { background: var(--s-tint); } }
+    @media (forced-colors: active) { .s-slot input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; } } /* where the system has taken the colours away, its own say what is chosen */
+    .s-slot-note { margin: 0; color: var(--s-soft); }
+    .s-slot-note:not(:empty) { margin-block-end: calc(var(--s-gap) * 0.5); }
+    .s-slot-note[data-bad] {
+      padding: calc(var(--s-gap) * 0.5) calc(var(--s-gap) * 0.75); border-inline-start: 3px solid var(--s-bad); background: var(--s-tint); color: var(--s-ink);
+    }
+    .s-slot-times .s-button { margin-block-end: calc(var(--s-gap) * 0.5); }
+    .s-slot [hidden] { display: none; }
+    .s-slot-now { margin: 0; padding-block-start: var(--s-gap); border-block-start: 1px solid var(--s-line); font-weight: 600; }
+
+    /* @page: only so that this file can be looked at by itself. Not part of the snippet */
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: var(--s-paper); color: var(--s-ink); font: 1rem/1.5 var(--sn-font, system-ui, sans-serif); }
+    main { max-inline-size: 34rem; margin-inline: auto; padding: calc(var(--s-gap) * 2) var(--s-gap); }
+    h1 { margin: 0 0 calc(var(--s-gap) * 0.75); font-size: var(--s-large); line-height: 1.25; }
+    main > p { margin-block: 0 calc(var(--s-gap) * 1.5); }
+    form { display: grid; gap: var(--s-gap); }
+    form > .s-button { justify-self: start; }
+    form + p { margin-block: var(--s-gap) 0; }
+    .s-slot-try {
+      display: flex; flex-wrap: wrap; gap: calc(var(--s-gap) * 0.5); margin: calc(var(--s-gap) * 3) 0 0; padding: var(--s-gap) 0 0; border: 0;
+      border-block-start: 1px dashed var(--s-edge); color: var(--s-soft);
+    }
+    .s-slot-try legend { padding-inline-end: calc(var(--s-gap) * 0.5); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Book a visit</h1>
+    <p>The seed library opens its drawers by appointment. A visit lasts 45 minutes.</p>
+    <form action="/visits" method="post">
+      <!-- @html -->
+      <div class="s-slot" data-zone="Europe/London" data-minutes="45">
+        <fieldset class="s-slot-days">
+          <legend>Day</legend>
+          <label><input type="radio" name="day" value="2026-01-06" required><span><time datetime="2026-01-06">Tuesday 6 January</time> <small>3 free</small></span></label>
+          <label><input type="radio" name="day" value="2026-01-07" required disabled><span><time datetime="2026-01-07">Wednesday 7 January</time> <small>full</small></span></label>
+          <label><input type="radio" name="day" value="2026-01-08" required><span><time datetime="2026-01-08">Thursday 8 January</time> <small>5 free</small></span></label>
+          <label><input type="radio" name="day" value="2026-01-09" required><span><time datetime="2026-01-09">Friday 9 January</time> <small>1 free</small></span></label>
+          <label><input type="radio" name="day" value="2026-01-12" required><span><time datetime="2026-01-12">Monday 12 January</time> <small>6 free</small></span></label>
+        </fieldset>
+        <fieldset class="s-slot-times">
+          <legend>Time</legend>
+          <p class="s-slot-note" role="status">Choose a day to see its times.</p>
+          <button class="s-button" data-quiet type="button" hidden>Look again</button>
+          <div class="s-slot-list"></div>
+        </fieldset>
+        <p class="s-slot-now">Nothing chosen yet.</p>
+      </div>
+      <!-- @end -->
+      <button class="s-button">Book</button>
+    </form>
+    <p class="s-slot-sent"></p>
+    <fieldset class="s-slot-try"><legend>Bring about the bad day</legend>
+      <button class="s-button" data-quiet type="button" value="slow">Answer slowly</button>
+      <button class="s-button" data-quiet type="button" value="fail">Fail</button>
+      <button class="s-button" data-quiet type="button" value="never">Do not answer</button>
+      <button class="s-button" data-quiet type="button" value="gone">10:30 has just gone</button>
+    </fieldset>
+  </main>
+  <script type="module">
+    const root = document.querySelector('.s-slot'), days = [...root.querySelectorAll('[name=day]')], times = root.querySelector('.s-slot-times'),
+      head = times.querySelector('legend'), note = times.querySelector('[role=status]'), again = times.querySelector('button'),
+      list = times.querySelector('.s-slot-list'), line = root.querySelector('.s-slot-now');
+    const PATIENCE = 150, LIMIT = 8000, LANG = document.documentElement.lang || undefined; // how long nothing is said, and how long an answer is waited for
+
+    /* STAND-IN: ask your server for every time of one day, the taken ones too, and throw when it fails. It answers [['09:00', true], ['09:45', false]]: true is free.
+       const r = await fetch(`/free?day=${day}`, { signal }); if (!r.ok) throw new Error(r.status); return r.json(); */
+    let mood = 'ok';
+    const OPEN = { '2026-01-06': '09:00 09:45x 10:30 11:15x 14:00x 14:45', '2026-01-07': '09:00x 09:45x 10:30x 11:15x 14:00x 14:45x', '2026-01-08': '09:00x 09:45 10:30 11:15 14:00 14:45', '2026-01-09': '09:00x 09:45x 10:30x 11:15x 14:00x 14:45', '2026-01-12': '13:15 14:00 14:45 15:30 16:15 17:00' };
+    async function free(day) {
+      const how = mood; mood = 'ok';
+      await new Promise((yes) => { if (how !== 'never') setTimeout(yes, how === 'slow' ? 1200 : 40); });
+      if (how === 'fail' || !navigator.onLine) throw new Error('failed');
+      return OPEN[day].split(' ').map((t) => [t.slice(0, 5), t.length === 5]);
+    }
+
+    // want: the time that is wanted, also while its day is being asked for. kept: what was chosen when this page was left
+    let want = list.querySelector(':checked')?.value || '', ask = null, slow = 0, late = 0, kept = history.state?.slot;
+    const left = new Map(); // how many times a day has free, once that is known
+    const day = () => days.find((r) => r.checked)?.value || '',
+      at = (d, t = '00:00', plus = 0) => new Date(Date.parse(`${d}T${t}Z`) + plus * 60_000), // the clock of the place, held as if it were UTC, so that nothing shifts it on the way out
+      dayWords = new Intl.DateTimeFormat(LANG, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }),
+      clock = new Intl.DateTimeFormat(LANG, { timeStyle: 'short', timeZone: 'UTC' }),
+      named = (d) => dayWords.format(at(d)), hour = (d, t, plus) => clock.format(at(d, t, plus));
+
+    /* The zone of the place by name, when the visitor's own clock shows another time at that moment. */
+    function zone(d, t) {
+      const here = new Intl.DateTimeFormat('en', { timeZone: root.dataset.zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }),
+        ahead = (ms) => { const p = Object.fromEntries(here.formatToParts(ms).map((x) => [x.type, x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - ms; },
+        wall = at(d, t).getTime(), real = wall - ahead(wall - ahead(wall));
+      if (ahead(real) === -new Date(real).getTimezoneOffset() * 60_000) return '';
+      return new Intl.DateTimeFormat(LANG, { timeZone: root.dataset.zone, timeZoneName: 'longGeneric' }).formatToParts(real).find((p) => p.type === 'timeZoneName').value;
+    }
+    function chip(d, t, ok) {
+      const label = document.createElement('label'), radio = document.createElement('input'), face = document.createElement('span');
+      radio.type = 'radio'; radio.name = 'time'; radio.value = t; radio.required = true; radio.disabled = !ok; radio.checked = ok && t === want;
+      if (ok) face.textContent = hour(d, t); else { const s = document.createElement('s'); s.textContent = hour(d, t); face.append(s, ' taken'); }
+      label.append(radio, face);
+      return label;
+    }
+    function count(d, n) {
+      left.set(d, n); days.find((r) => r.value === d).nextElementSibling.querySelector('small').textContent = n ? `${n} free` : 'full';
+    }
+    function say(text, bad = false) { if (note.textContent !== text) note.textContent = text; note.toggleAttribute('data-bad', bad); } // the one place that speaks, and never the same words twice running
+    /* The line is read from the form and not from memory: it says what would be sent. */
+    function tell() {
+      const d = day(), t = list.querySelector(':checked')?.value, long = Number(root.dataset.minutes), z = t && zone(d, t);
+      line.textContent = !d ? 'Nothing chosen yet.' : !t ? `${named(d)}. No time chosen yet.` : `${named(d)}, ${hour(d, t)}${long ? ` to ${hour(d, t, long)}` : ''}${z ? `, ${z}` : ''}`;
+      try { // for Back: the browser marks the day again, and cannot mark a time that a script made
+        if (String(history.state?.slot || ',') !== `${d},${want}`) history.replaceState({ ...history.state, slot: [d, want] }, '');
+      } catch { /* not allowed here: Back then brings the day without the time */ }
+    }
+
+    /* Asks for the times of the marked day. What was shown goes at once, so that nothing on the page names another day. */
+    async function look() {
+      ask?.abort(); clearTimeout(slow); clearTimeout(late);
+      const me = ask = new AbortController(), d = day(), from = times.dataset.day, had = times.contains(document.activeElement); let looking = false, got, why;
+      for (const r of days) if (left.has(r.value)) r.disabled = !r.checked && !left.get(r.value); // a day that turned out full
+      times.dataset.day = d; head.textContent = d ? `Times on ${named(d)}` : 'Time';
+      times.style.minBlockSize = d ? `${times.offsetHeight}px` : ''; list.replaceChildren(); // its room is kept while the answer is out, so that what lies below does not jump
+      say(d ? '' : 'Choose a day to see its times.'); tell();
+      if (!d) { again.hidden = true; return; }
+      slow = setTimeout(() => { looking = true; say(`Looking for times on ${named(d)}.`); }, PATIENCE);
+      try { got = await Promise.race([free(d, me.signal), new Promise((_, no) => { late = setTimeout(no, LIMIT, 'late'); })]); } catch (e) { why = e; }
+      if (ask !== me) return; // another day was chosen meanwhile: whatever this one answered is thrown away
+      clearTimeout(slow); clearTimeout(late); me.abort(); times.style.minBlockSize = ''; again.hidden = !!got;
+      if (!got) {
+        if (had) again.focus();
+        return say(why === 'late' ? `No answer after ${LIMIT / 1000} seconds, so the times on ${named(d)} are not known.` : `${navigator.onLine ? '' : 'No connection. '}The times on ${named(d)} could not be brought.`, true);
+      }
+      const open = got.filter(([, ok]) => ok).length, was = want, hit = got.find(([t]) => t === was);
+      if (was && !hit?.[1]) want = '';
+      list.replaceChildren(...got.map(([t, ok]) => chip(d, t, ok))); count(d, open);
+      if (had) (list.querySelector(':checked') || list.querySelector('input:enabled') || days.find((r) => r.checked)).focus();
+      if (!open) say(`${named(d)} is full now. Choose another day.`, true);
+      else if (was && !want) say(hit ? `${hour(d, was)} is taken on ${named(d)}, so no time is chosen now.` : `${named(d)} has no ${hour(d, was)}, so no time is chosen now.`, true);
+      else if (was && from !== d) say(`${hour(d, was)} is free on ${named(d)}, so it stays chosen.`);
+      else say(looking ? `${open} of ${got.length} times are free on ${named(d)}.` : '');
+      tell();
+    }
+
+    /* Call it when your server answers that a time has just been taken (409): gone('2026-01-06', '10:30'). */
+    function gone(d, t) {
+      const shown = times.dataset.day === d, old = shown && [...list.querySelectorAll('input')].find((r) => r.value === t), mine = shown && want === t;
+      if (mine) want = '';
+      if (old) { old.closest('label').replaceWith(chip(d, t, false)); count(d, list.querySelectorAll('input:enabled').length); }
+      const open = left.get(d);
+      say(`${hour(d, t)} on ${named(d)} has just been taken.${!old ? '' : open ? ` ${open} ${open === 1 ? 'time is' : 'times are'} still free that day.` : ' Nothing is free that day now: choose another day.'}`, true);
+      if (mine && old) { times.scrollIntoView({ block: 'nearest' }); (list.querySelector('input:enabled') || days.find((r) => r.checked)).focus(); }
+      tell();
+    }
+
+    root.addEventListener('change', (e) => {
+      if (e.target.name === 'day') look();
+      else if (e.target.name === 'time') { want = e.target.value; say(''); tell(); }
+    });
+    again.addEventListener('click', look);
+    /* After Back the browser marks the form again and tells no script, and only once the page has loaded. So the form is read when the page is shown, from the cache or not. */
+    addEventListener('pageshow', (e) => {
+      const d = day(), t = kept?.[0] === d ? kept[1] : times.dataset.day === d ? want : '';
+      kept = null;
+      if (e.persisted || d !== times.dataset.day || t !== want) { want = t; look(); } // from the cache it is asked again too: what was free then may be taken now
+    });
+    for (const r of days) r.nextElementSibling.querySelector('time').textContent = named(r.value);
+    look();
+
+    /* @page: not part of the snippet */
+    root.closest('form').addEventListener('submit', (e) => {
+      e.preventDefault(); document.querySelector('.s-slot-sent').textContent = `This form would send ${[...new FormData(e.target)].map(([k, v]) => `${k}=${v}`).join(', ')}.`;
+    });
+    document.querySelector('.s-slot-try').addEventListener('click', (e) => {
+      const way = e.target.value, d = day() || days[0].value;
+      if (way === 'gone') { OPEN[d] = OPEN[d].replace('10:30 ', '10:30x '); gone(d, '10:30'); } else if (way) { mood = way; if (day()) look(); else days[0].click(); }
+    });
+  </script>
+</body>
+</html>

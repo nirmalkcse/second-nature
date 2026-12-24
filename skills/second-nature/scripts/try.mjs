@@ -62,6 +62,7 @@ export const RULES = {
   'no-mark': { level: 'should', fix: 'Give :focus-visible an outline of 2 px or more with an offset.' },
   behind: { level: 'should', fix: 'Use scroll-padding as tall as the bar (WCAG 2.2, 2.4.11).' },
   'focus-lost': { level: 'should', fix: 'Put the focus on what appeared, or back on what opened it.' },
+  far: { level: 'should', fix: 'Place it at what opened it: position-anchor and position-area. An inset beside position-area pulls it to the edge of the screen.' },
   escape: { level: 'should', fix: 'Close it with Escape. A <dialog> opened with showModal() does.' },
   outside: { level: 'should', fix: 'Move the focus into the dialog when it opens.' },
   'fixed-text': { level: 'should', fix: 'Set type in rem, so that the size somebody chose counts.' },
@@ -135,6 +136,12 @@ function helper() {
     }
     return { wrong: [...f.elements].filter((e) => e.willValidate && !e.checkValidity()).map(S.name) };
   };
+  /** How far what a control opened lies from the control itself: only small things that float, not sheets, dialogs or drawers. */
+  S.gap = (path) => {
+    const e = document.querySelector(path); if (e?.getAttribute('aria-expanded') !== 'true') return null; const b = document.getElementById(e.getAttribute('aria-controls') || '') || e.popoverTargetElement; if (!b || !shown(b) || b.matches('dialog,[role=dialog],[aria-modal=true]')) return null;
+    if (!/absolute|fixed/.test(getComputedStyle(b).position)) return null; const r = e.getBoundingClientRect(), k = b.getBoundingClientRect(); if (k.width > innerWidth * 0.8 || k.height > innerHeight * 0.9) return null;
+    return { x: Math.round(Math.max(0, k.left - r.right, r.left - k.right)), y: Math.round(Math.max(0, k.top - r.bottom, r.top - k.bottom)) };
+  };
   S.typed = (path) => { const f = document.querySelector(path); return f ? [...f.elements].filter((e) => /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(hidden|submit|button|reset|image|file|checkbox|radio|password|range|color)$/.test(e.type)).map((e) => ({ at: S.path(e), name: S.name(e), value: e.value })) : []; };
   /** Tells the page what is marked, as a press would have. */
   S.retell = () => { let n = 0; for (const e of document.querySelectorAll('input[type=radio],input[type=checkbox],select')) if (e.tagName === 'SELECT' ? e.selectedIndex > 0 : e.checked) { n++; for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true })); } return n; };
@@ -172,7 +179,9 @@ export async function attempt(target, { phone = false, presses = 60, quick = fal
 
     /** Does one thing to one control. Returns what the page was before and is after. */
     const act = async (c) => {
-      const spot = await p.run(`__sn.spot(${JSON.stringify(c.face)})`); if (!spot) return null; await p.settle(400); const now = (await p.run(`__sn.spot(${JSON.stringify(c.face)})`)) || spot; await p.hover(now.x, now.y); await p.settle(300);
+      const spot = await p.run(`__sn.spot(${JSON.stringify(c.face)})`); if (!spot) return null; await p.settle(400); let now = (await p.run(`__sn.spot(${JSON.stringify(c.face)})`)) || spot; 
+      if (!now.free && !now.away) { await p.run(`document.querySelector(${JSON.stringify(c.path)})?.focus()`); await p.settle(600); now = (await p.run(`__sn.spot(${JSON.stringify(c.face)})`)) || now; } // some lie under a row that is swiped aside, and come out for the keyboard
+      await p.hover(now.x, now.y); await p.settle(300);
       const before = await p.run('__sn.now()'), log = { r: p.log.requests.length, m: p.log.moved.length, d: p.log.downloads, g: p.log.dialogs.length, e: p.log.errors.length }, clip = { x: 0, y: 0, width: W, height: H }, was = await p.shot(clip); let how = 'press';
       if (c.tag === 'select') { how = 'choose'; await p.run(`(()=>{const e=document.querySelector(${JSON.stringify(c.path)}),i=[...e.options].findIndex((o,k)=>k!==e.selectedIndex&&!o.disabled);if(i<0)return;e.focus();e.selectedIndex=i;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`); } else if (c.tag === 'textarea' || (c.tag === 'input' && !/^(checkbox|radio|submit|button|reset|image|file|color|range)$/.test(c.type)) || c.role === 'textbox') { how = 'type'; await p.press(now.x, now.y); const kind = { email: 'someone@example.org', tel: '5550100', url: 'https://example.org', number: '7', date: '', time: '', month: '', week: '', 'datetime-local': '' }[c.type]; if (kind !== '') await p.type(kind || 'qzxv'); } else if (c.type === 'range') { how = 'move'; await p.press(now.x, now.y); await p.key('ArrowRight'); } else if (c.type === 'file' || c.type === 'color') return { skip: true }; else if (now.away) return { skip: true }; /* a skip link waits outside the picture until Tab brings it in */ else if (!now.free) return { covered: now.over }; else await p.press(now.x, now.y);
       await sleep(30); await p.settle(900); let after = await p.run('__sn.now()').catch(() => null); if (!after) { await p.load(); return { left: true, before }; }
@@ -181,6 +190,8 @@ export async function attempt(target, { phone = false, presses = 60, quick = fal
       if (!changed && !said.errors.length) { if (before.playing > 0 || moves) changed = 'unsure'; else if (how !== 'type') { await sleep(120); const is = await p.shot(clip); if (!is.equals(was) && elsewhere(was, is, now)) changed = true; } }
       return { before, after, changed, how, ...said };
     };
+    /** A handle that is dragged answers to the arrow keys, not to a press. */
+    const byArrows = async (c) => { const b4 = await p.run(`(()=>{document.querySelector(${JSON.stringify(c.path)})?.focus();return __sn.now()})()`); for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) { await p.key(k); await p.settle(350); const n = await p.run('__sn.now()').catch(() => null); if (!n) return false; if (n.exact !== b4.exact || n.store !== b4.store) return true; } return false; };
     const replay = async (way) => { await p.load(); for (const c of way) { const r = await act(c); if (!r || !r.after) return false; } p.log.errors.length = 0; return true; };
 
     // 1. Every control, and every state behind it
@@ -198,10 +209,11 @@ export async function attempt(target, { phone = false, presses = 60, quick = fal
         for (const e of new Set(r.errors)) add('error', where, `${called(c)} makes the page throw: ${e}`); p.log.errors.length = 0;
         for (const to of r.moved) if (to.startsWith('/') && !here) { const file = decodeURIComponent(to.split(/[?#]/)[0]), ok = await fetch(b.base + file).then((x) => x.ok).catch(() => false); if (!ok) add('nowhere', where, `${called(c)} leads to ${file}, which is not there.`); }
         const onlyTop = href === '#' && r.after.exact === r.before.exact && r.after.look === r.before.look && !r.requests.length && !r.moved.length;
-        if ((!r.changed && !r.errors.length) || (onlyTop && !/top/i.test(c.name))) { if (r.how === 'press') dead.push({ c, where }); continue; }
+        if ((!r.changed && !r.errors.length) || (onlyTop && !/top/i.test(c.name))) { if (r.how === 'press') { if (c.tag !== 'a' && await byArrows(c)) dirty = true; else dead.push({ c, where }); } continue; }
         if (r.changed === 'unsure') { unsure.add(called(c)); dirty = true; continue; } dirty = true; for (const d of r.after.declared) declared.add(d); if (r.requests.length) asked.push({ c, way: q.way, requests: r.requests, said: r.after });
         if (r.how === 'type' && (c.type === 'search' || /search|find|filter/i.test(`${c.name} ${c.path}`)) && r.after.words < r.before.words * 0.8 && r.before.words - r.after.words > 60) { const old = new Set(r.before.text.split(' ')), fresh = r.after.text.split(' ').filter((w) => !old.has(w) && w !== 'qzxv'); if (fresh.length < 2) add('no-result', where, `${called(c)}: with a word that matches nothing, the list goes empty and nothing says why.`); }
         const vanished = !(await p.run(`(()=>{const e=document.querySelector(${JSON.stringify(c.path)});return !!e&&__sn.name(e)===${JSON.stringify(c.name)}&&e.getClientRects().length>0})()`)); if (vanished && !r.after.focus && r.how === 'press' && c.native && !r.moved.length) add('focus-lost', where, `After ${called(c)} the focus is nowhere: whoever uses the keyboard starts again at the top.`);
+        const gap = r.how === 'press' && (await p.run(`__sn.gap(${JSON.stringify(c.path)})`)); if (gap && (gap.x > 24 || gap.y > 80)) add('far', where, `${called(c)} opens something ${Math.max(gap.x, gap.y)} px away from itself.`);
         if (r.after.dialog && !r.before.dialog) {
           const name = r.after.dialog.name || called(c); if (!r.after.dialog.holds) add('outside', where, `${called(c)} opens a dialog and the focus stays behind it.`); await p.key('Escape'); await p.settle(700); const gone = await p.run('__sn.now()'); if (gone.dialog) add('escape', where, `Escape does not close "${name}".`);
           if (!(await replay([...q.way, c]))) continue;

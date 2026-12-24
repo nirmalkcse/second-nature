@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeLock } from '../skills/second-nature/scripts/lock.mjs';
 import { load } from '../skills/second-nature/scripts/pack.mjs';
-import { known, meant, route, sizeIn, start, survey, text, trade } from '../skills/second-nature/scripts/start.mjs';
+import { load as snippets } from '../skills/second-nature/scripts/snippet.mjs';
+import { hardParts, known, meant, route, sizeIn, start, survey, text, trade } from '../skills/second-nature/scripts/start.mjs';
 
 let passed = 0; const test = (name, fn) => { fn(); passed++; console.log(`  ok  ${name}`); };
 const run = (...a) => { const r = spawnSync(process.execPath, [fileURLToPath(new URL('../skills/second-nature/scripts/start.mjs', import.meta.url)), ...a], { encoding: 'utf8' }); return { code: r.status, out: (r.stdout + r.stderr).trim() }; };
@@ -59,6 +60,13 @@ try {
     const d = mkdtempSync(join(tmpdir(), 'sn-words-')); try { mkdirSync(join(d, '.second-nature')); writeFileSync(join(d, '.second-nature', 'words.json'), JSON.stringify({ words: [{ id: 'pop', words: ['pop'], means: 'our own meaning', try: ['a'], not: ['b'], check: 'c', because: 'we say so (convention)' }] })); assert.equal(meant('make it pop', { dir: d })[0].means, 'our own meaning'); } finally { rmSync(d, { recursive: true, force: true }); }
   });
   test('every word in the dictionary is whole, says how far its source was read, and stands in one place only', () => { const { words } = JSON.parse(readFileSync(new URL('../skills/second-nature/assets/words.json', import.meta.url), 'utf8')); assert.ok(words.length >= 15); const seen = new Set(); for (const w of words) { assert.ok(w.means && w.try.length >= 2 && w.not.length >= 1 && w.check && w.because, w.id); assert.match(w.because, /read\)|abstract\)|convention|graded [A-D]|through a later paper\)/, `${w.id} says how far its source was read`); for (const x of w.words) { assert.ok(!seen.has(x), `${x} stands under two words`); seen.add(x); assert.equal(x, x.toLowerCase()); } assert.doesNotMatch(JSON.stringify(w), /\u2014|seamless|elevate/); } assert.equal(spawnSync(process.execPath, [fileURLToPath(new URL('../tools/build-words.mjs', import.meta.url)), '--check']).status, 0); });
+  test('the parts a job nearly always needs are named with it, and every one of them is there', () => {
+    const { trades } = JSON.parse(readFileSync(new URL('../skills/second-nature/assets/trades.json', import.meta.url), 'utf8')), all = snippets(); assert.ok(trades.filter((t) => t.parts).length >= 25);
+    for (const t of trades) for (const id of t.parts || []) assert.ok(all.has(id), `${t.id} names the part "${id}", which is not there`);
+    const t = text(start('a website for our physio practice', { dir: join(there, 'bare') })); assert.match(t, /Hard parts that are already worked out[^\n]*\n  sn snippet slot[^\n]*\n  sn snippet send/); assert.ok(t.indexOf('Hard parts') < t.indexOf('Do, in this order'));
+    assert.deepEqual(hardParts('a page to sign in to my account').map((x) => x.id), ['sign-in']); assert.deepEqual(hardParts('something quiet'), []); assert.ok(hardParts('sign in, pay by card, search, a table and a menu', trades.find((x) => x.id === 'work-tool')).length <= 4);
+    assert.doesNotMatch(text(start('a poster for the physio practice', { dir: join(there, 'bare') })), /Hard parts/);
+  });
   test('every trade is whole, and none is written in a way that says nothing', () => { const { trades } = JSON.parse(readFileSync(new URL('../skills/second-nature/assets/trades.json', import.meta.url), 'utf8')); assert.ok(trades.length >= 40); const seen = new Set(); for (const t of trades) { assert.ok(t.wants.length >= 3 && t.usual.length >= 4 && t.true.length >= 3 && t.ask.endsWith('?') && t.else, t.id); for (const w of t.words) { assert.ok(!seen.has(w), `${w} stands under two trades`); seen.add(w); assert.equal(w, w.toLowerCase()); } assert.doesNotMatch(JSON.stringify(t), /\u2014|seamless|elevate/); } assert.equal(spawnSync(process.execPath, [fileURLToPath(new URL('../tools/build-trades.mjs', import.meta.url)), '--check']).status, 0); });
   test('a phone app is not given the size of a picture for a shop', () => { assert.equal(start('an app to track my plants', { dir: join(there, 'bare') }).size, null); assert.ok(start('app store screenshots for our app', { dir: join(there, 'bare') }).size); });
 } finally { rmSync(there, { recursive: true, force: true }); }

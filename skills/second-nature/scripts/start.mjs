@@ -21,7 +21,7 @@
  *
  * What it knows of a trade is judgement (assets/trades.json); a project may put its own in .second-nature/trades.json.
  *
- * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, meant, survey, start, text. Importing runs nothing.
+ * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, meant, hardParts, survey, start, text. Importing runs nothing.
  */
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -31,6 +31,7 @@ import { load as formats, search } from './format.mjs';
 import { lessons, read as trace } from './learn.mjs';
 import { readLock } from './lock.mjs';
 import { card, load } from './pack.mjs';
+import { find as partsFor, load as snippets } from './snippet.mjs';
 
 const plain = (s) => ` ${String(s).toLowerCase().normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[’']s\b/g, '').replace(/[^\p{L}\p{N}.×]+/gu, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim()} `;
 const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' });
@@ -138,6 +139,14 @@ export function trade(task, { dir = '.' } = {}) {
   return best?.t || null;
 }
 
+/** The hard parts this work will need that are already worked out: named by the trade, or asked for in so many words. At most four. */
+export function hardParts(task, of = null) {
+  let all; try { all = snippets(); } catch { return []; } const out = new Map(), add = (id) => { const p = all.get(id); if (p && !out.has(id)) out.set(id, { id, name: p.name }); };
+  try { for (const f of partsFor(task, { all }).fits) add(f.id); } catch { /* nothing fits */ }
+  for (const id of of?.parts || []) add(id);
+  return [...out.values()].slice(0, 4);
+}
+
 let dict = null;
 /** What people usually mean by the vague words in a request ("make it pop", "more premium"): at most two, the longest saying first. */
 export function meant(task, { dir = '.' } = {}) {
@@ -180,7 +189,7 @@ export function start(task, { dir = '.', as = null } = {}) {
     lane = renew && p ? 'renew' : r.lane === 'in' && live && bare && !SMALL.test(line) ? 'out' : r.lane; // where nothing is, there is nothing to fit into
   const old = lane === 'out' && kind ? questions(kind, { redesign: /\bre ?(design|brand|do|fresh)/.test(task.toLowerCase()) }).round1.slice(0, 4).map((q) => ({ id: q.id, ask: q.ask, else: q.ifUnknown })) : [];
   const ask = lane === 'out' && p ? (of && live ? [{ id: 'trade', ask: of.ask, else: of.else }] : old.filter((q) => q.id !== 'truth').slice(0, 1)) : [];
-  return { task, ...r, lane, said: meant(task, { dir }), name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
+  return { task, ...r, lane, said: meant(task, { dir }), hard: live ? hardParts(task, of) : [], name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
 }
 
 const show = (s) => (!s ? null : s.unit === null ? `${s.said}: say the unit` : s.said ? `${s.w} × ${s.h} ${s.unit} (${s.said})` : `${s.sure ? '' : 'probably '}${s.w} × ${s.h} ${s.unit}${s.bleed ? `, bleed ${s.bleed}` : ''} (${s.name}${s.sure || !s.others.length ? '' : `; or ${s.others.slice(0, 2).join(', ')}`})`);
@@ -206,12 +215,14 @@ export function text(s) {
   } else if (s.lane === 'renew') {
     say('Ask nothing. Keep, and change', ['Keep the words, the data, the order of the work, the ids that scripts use, and the brand colour. The look may change as far as it needs.', 'What does not work yet is part of the job: mend it, or say plainly that it still does nothing.']);
     if (t) say(`What people want here (${t.name}), first thing first`, num(t.wants)); say('Decide', num(p.decide.slice(0, 3).map((d) => `${d.ask} ${d.pick}`)));
+    if (s.hard?.length) say('Hard parts that are already worked out, with every state and the bad day. Take them, do not write them again', s.hard.map((x) => `sn snippet ${x.id}   ${x.name}`));
     say('Do, in this order', num([`sn next ${page} --kind ${kind}   what does not work, what cannot be read, what is seen first; and a picture of every state`, 'Write down what must be seen first, second and last: data-stop="1", "2", "3". Then change the order, the sizes and the space before any colour.', `sn next ${page} again after each change. It says the one thing to do now, and when a change made it worse.`, 'Tell them what you kept, what you changed and why, and what still does nothing.']));
   } else {
     if (t) { if (s.live) say(`What people want here (${t.name}), first thing first`, num(t.wants)); say(`What the usual one looks like${s.live ? '' : ` (${t.name})`}. Refuse most of it`, [`${t.usual.join('; ')}.`]); say('Where something true hides, that no rival could use', [`${t.true.join('; ')}.`]); } else if (s.live || SEEN[p.id]) say('Nobody has written this trade down. Do it before you draw, a line each', [s.live ? 'What five things does somebody come for, first thing first?' : 'What must somebody know after one look, and what after the second?', 'What does nearly every one of them look like? Ten things. Refuse most of them.', 'What object, habit or hour belongs to this work and to no rival?']);
     if (s.ask.length) say(s.live ? 'One question, if somebody is there. Do not wait for the answer' : 'Ask once. If nobody can answer, go on with what stands in brackets', [`${s.ask[0].ask} [${s.ask[0].else}]`]);
     say('Take the rest as given, and tell them with the result, so that one word changes it', [...s.given.map((q) => `${q.ask} [${q.else}]`), s.live ? 'Names, prices, hours, addresses that nobody gave: never invented. Mark each data-fill="street" and add assets/fill.js: the page then asks its owner.' : 'Names, dates, prices that nobody gave: never invented. A labelled gap, listed when you hand it over.']);
     say('Decide, in this order', num(p.decide.map((d) => `${d.ask} ${d.pick}`))); say('Write down before drawing', ['What is seen first, second and last, and one word for how it should feel. Mark them in the file: data-stop="1", "2", "3".']);
+    if (s.live && s.hard?.length) say('Hard parts that are already worked out, with every state and the bad day. Take them, do not write them again', s.hard.map((x) => `sn snippet ${x.id}   ${x.name}`));
     if (s.live) say('Do, in this order', num([`sn widen ask concept --subject "…"   five unlikely ideas from the true things above; then sn widen draw ideas.json`, `Three rough first screens with the same real words, each from another idea. sn concept board a.html b.html c.html${phone ? ' --phone' : ''} --png roughs.png, and choose by looking.`, 'Build the chosen one, with every want in its place. No photographs? Draw, or let type and colour carry it; never a grey box.', `sn next index.html --kind ${kind}   after each change. It uses the page, looks at it and says the one thing to do now, until nothing stops it.`, 'Tell them: the idea in a sentence, what you took as given, what only they can fill in.']));
     else say('Do', [...(SEEN[p.id] ? ['sn widen ask concept --subject "…"   five unlikely ideas from what is true here; then three small roughs side by side, and choose by looking'] : []), ...p.do.filter((d) => !SEEN[p.id] || !/^sn (concept deal|fix next)/.test(d.run || '')).map((d) => (SEEN[p.id] && /^sn look /.test(d.run || '') ? `sn next ${/^sn look (\S+)/.exec(d.run)[1]} --kind ${SEEN[p.id]}   after each change: the one thing to do now` : d.run || d.act))]);
   }
