@@ -1,5 +1,6 @@
 {
   "name": "second-nature",
+  "displayName": "Second Nature",
   "description": "A design framework: say the job and get one card to work from, sound parts to build with, a look at the drawn result that names what is wrong, one repair at a time, and a blind judge before anything is shown. For screens, logos and rebrands, print, signs, packaging, decks, e-mail, games, motion and 3D. With a graded library, seven commands and ten reviewers.",
   "version": "3.0.0-alpha.0",
   "author": {
@@ -27,5 +28,8 @@
     "components",
     "ux-research",
     "figma"
-  ]
+  ],
+  "network": {
+    "hosts": []
+  }
 }

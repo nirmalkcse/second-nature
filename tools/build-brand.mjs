@@ -263,6 +263,7 @@ export const KIT = [
   ['favicon/icon-192.png', () => icon(192, { fill: 0.72 }).png()],
   ['favicon/icon-512.png', () => icon(512, { fill: 0.72 }).png()],
   ['favicon/icon-maskable-512.png', () => icon(512, { fill: 0.6 }).png()],
+  ['../.claude-plugin/icon.png', () => icon(1024, { fill: 0.72 }).png()], // what a plugin directory shows: square, 512 to 2048 px
   ['favicon/site.webmanifest', () => `${JSON.stringify({ name: 'Second Nature', short_name: 'Second Nature', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }], theme_color: hex(THEMES.dark.bg), background_color: hex(THEMES.dark.bg), display: 'standalone' }, null, 2)}\n`],
   // GitHub
   ['social/github/social-preview-1280x640.png', () => wide(1280, 640, inset(1280, 640, 80)).png()],
