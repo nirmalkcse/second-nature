@@ -528,6 +528,29 @@ export const measure: {
   sus(rows: number[][]): Record<string, any>;
   need(options: { margin?: number; from?: number; to?: number; split?: number; p?: number }): { people: number; [field: string]: any };
 };
+export interface PlanFinding { rule: string; level: 'must' | 'should'; at: string; say: string; why: string }
+export interface FlowReport { id: string; states: number; places: number; steps: number; findings: PlanFinding[]; allowed: (PlanFinding & { reason: string })[]; cut: boolean }
+export interface FlowStep { event: string; do: string; given: string[]; then: { states: string[]; sees: string[] } }
+/** A flow as data (see 'second-nature-design/machine'): what is wrong with it, the walks that test it, a table, a diagram and a page of its states. */
+export const flows: {
+  check(definition: Record<string, any>, options?: { limit?: number }): FlowReport;
+  paths(definition: Record<string, any>, options?: { sneak?: boolean; longest?: number; limit?: number }): { id: string; arrows: number; steps: number; walks: { start: { states: string[]; sees: string[] }; steps: FlowStep[] }[]; sneak?: { at: { states: string[]; sees: string[] }; by: string[]; send: string[] }[] };
+  gaps(definition: Record<string, any>): { id: string; events: string[]; rows: { state: string; cells: string[] }[]; holes: number };
+  draw(definition: Record<string, any>): string; sheet(definition: Record<string, any>): string;
+  kinds(): { id: string; for: string }[]; kind(id: string): Record<string, any>;
+  rules: Record<string, { level: 'must' | 'should'; why: string }>;
+};
+export interface PlanShape { waves: string[][]; total: number; longest: number; path: string[]; writers: number; time: number; gain: number; best: number; most: number; one: boolean }
+/** A large application in parts: a plan to start from, its faults and its gain, where it stands, and a brief for each part. */
+export const chains: {
+  starter(name: string, tasks: string[]): Record<string, any>;
+  check(plan: Record<string, any>, options?: { dir?: string; known?: Set<string> | null }): { findings: PlanFinding[]; shape: PlanShape | null };
+  shape(plan: Record<string, any>, options?: { writers?: number }): PlanShape | null;
+  status(plan: Record<string, any>, done?: Record<string, any>, options?: { dir?: string }): { id: string; state: 'done' | 'stale' | 'ready' | 'waiting'; can?: boolean; why?: string; blocked?: string[] }[];
+  brief(plan: Record<string, any>, chain: string, options?: { dir?: string; file?: string }): string;
+  decisions(contract: Record<string, any>): { things: number; open: { thing: string; key: string; ask: string; why: string }[] };
+  rules: Record<string, { level: 'must' | 'should'; why: string }>;
+};
 export interface Owned { kind: string; state: 'ok' | 'ask' | 'stop'; licence?: string | null; why?: string; [field: string]: any }
 /** Whose each font, picture and icon is: read from the files and from RIGHTS.md. */
 export const rights: {

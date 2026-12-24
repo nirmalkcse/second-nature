@@ -1,0 +1,136 @@
+{
+  "id": "system",
+  "name": "A whole application",
+  "kind": "medium",
+  "group": "screen",
+  "lane": "in",
+  "for": "Many screens, one product: every flow has an answer to failure, each part has one owner, and the parts were checked together.",
+  "words": [
+    "whole application",
+    "large application",
+    "complex application",
+    "complex app",
+    "large app",
+    "frontend architecture",
+    "app architecture",
+    "many screens",
+    "several agents",
+    "in phases",
+    "split into phases",
+    "workstreams",
+    "state machine",
+    "offline and real time"
+  ],
+  "decide": [
+    {
+      "ask": "One worker or several?",
+      "pick": "One, unless sn chains check shows a real gain and the contracts are settled. Several may read; few may write.",
+      "why": "Two agents together did worse than one alone in a test of 2026 (CooperBench). Splitting buys time and costs work."
+    },
+    {
+      "ask": "What are the tasks?",
+      "pick": "Name them in the words of the people who do them. Cut along tasks, never along layers or steps.",
+      "why": "A part that hides one decision can change without the others (Parnas 1972)."
+    },
+    {
+      "ask": "What is settled before anybody builds?",
+      "pick": "Four small files: the frame, the flows, the data, the look. Each with one owner.",
+      "why": "What is not written down is decided twice, differently."
+    },
+    {
+      "ask": "What does each screen say when the server does not answer?",
+      "pick": "Not \"failed\": \"we do not know yet\", and look it up.",
+      "why": "After a time-out a write may have happened (RFC 9110)."
+    }
+  ],
+  "do": [
+    {
+      "run": "sn chains new \"Field notes\" --tasks \"log a visit, plan a route\" --out chains.json",
+      "gives": "a plan to change"
+    },
+    {
+      "run": "sn chains check",
+      "gives": "clashes, and whether to split at all"
+    },
+    {
+      "run": "sn states new save --out contracts/flows/save.json",
+      "gives": "a flow with its bad days in it"
+    },
+    {
+      "run": "sn states check contracts/flows/save.json",
+      "gives": "where it gets stuck"
+    },
+    {
+      "run": "sn chains next",
+      "gives": "what can start, what is out of date"
+    },
+    {
+      "act": "Finish one real screen before the second is begun. The look comes from there."
+    }
+  ],
+  "read": [
+    {
+      "file": "references/whole-apps.md",
+      "for": "phases with their exits, contracts, what a screen owes to a network, and what goes wrong"
+    },
+    {
+      "file": "references/screens/product.md",
+      "for": "a kind of screen you have not built"
+    }
+  ],
+  "take": [
+    "assets/machine.js",
+    "assets/flows/save.json"
+  ],
+  "stops": [
+    {
+      "fault": "A call has no answer to failure, or waits without end.",
+      "seen": "sn states check"
+    },
+    {
+      "fault": "Two parts write the same file.",
+      "seen": "sn chains check, sn chains mine"
+    },
+    {
+      "fault": "The parts pass and nobody has used them together.",
+      "seen": "two tasks in a row, new data, slow network"
+    },
+    {
+      "fault": "A contract was worked around instead of mended.",
+      "seen": "sn chains next says out of date"
+    }
+  ],
+  "misses": [
+    "Leaving a page while it saves: the answer is lost, the change may not be.",
+    "The date of the data. Offline, everything on the screen is old.",
+    "Two people, one record. Decide who wins before it happens.",
+    "The second task begun from the end of the first.",
+    "When one contract changes twice, the two parts are one part."
+  ],
+  "levels": {
+    "1": "Each screen has its own buttons, words and greys. A slow network shows a spinner for ever.",
+    "2": "Screens agree. Loading, empty and failed exist, but a time-out is called a failure.",
+    "3": "Every state was written down before it was drawn. Offline and conflicts say what is true. A new screen needs no new parts.",
+    "4": "Somebody new adds a task from the contracts alone, and people cannot tell which part came last."
+  },
+  "measures": [
+    {
+      "what": "States drawn, of those in the flows",
+      "how": "Count the cards of sn states sheet against the screens that exist.",
+      "good": "100%: a state nobody drew is drawn by accident.",
+      "grade": "convention"
+    },
+    {
+      "what": "Two tasks in a row, without help",
+      "how": "5 people a round, new data, one of them on a slow network.",
+      "good": "Above 78% finish, the usual rate in published tests (reported), and nobody loses work.",
+      "grade": "B"
+    }
+  ],
+  "with": [
+    "saas",
+    "app",
+    "components",
+    "access"
+  ]
+}

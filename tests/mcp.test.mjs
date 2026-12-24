@@ -76,7 +76,7 @@ await test('modern era: server/discover, resultType on every result, unsupported
   assert.equal(tool.result.isError, false);
 });
 
-const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'look', 'fix', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
+const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'look', 'fix', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
 
 await test('tools/list: the expected tools, in a fixed order, each with an object schema', async () => {
   const r = await c.request('tools/list', {});
@@ -111,6 +111,8 @@ const CALLS = [
   ['card', { card: 'poster', part: 'levels' }, /\S/],
   ['look', { design: 'tests/fixtures/plain.html' }, /first[\s\S]*holds/],
   ['fix', { action: 'for', input: 'nothing stands out', medium: 'poster' }, /rank/],
+  ['states', { action: 'check', input: 'skills/second-nature/assets/flows/save.json' }, /holds together/],
+  ['chains', { action: 'new', input: 'Field notes', tasks: 'log a visit' }, /contracts\/flows/],
   ['measure', { action: 'rate', values: ['16/20'] }, /80%/],
   ['rights', { path: 'tests/fixtures' }, /\S/],
   ['brand_check', { action: 'check', brand: 'skills/second-nature/templates/brand/brand.json' }, /\S/],

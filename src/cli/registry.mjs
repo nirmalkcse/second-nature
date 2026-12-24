@@ -99,6 +99,22 @@ export const COMMANDS = [
     requires: 'scripts/run.mjs',
   },
   {
+    name: 'states', group: 'loop', module: 'studio', summary: 'Prove a flow before it is drawn: where it gets stuck, which failure has no answer, and the walks that test it',
+    usage: 'sn states list | new <flow> [--out flow.json] | check <file …> | paths <file> [--sneak] | gaps <file> | draw <file> | sheet <file> --out page.html', args: 'list | new | check | paths | gaps | draw | sheet',
+    options: [O('sneak', 'boolean', 'paths: also every event sent where it means nothing.'), O('out', 'string', 'Write it to a file.'), O('force', 'boolean', 'Write over that file.')],
+    examples: ['sn states new save --out save.json', 'sn states check contracts/flows/*.json', 'sn states sheet save.json --out states.html'],
+    exits: { 1: 'something in the flow must be fixed' },
+    requires: 'scripts/states.mjs',
+  },
+  {
+    name: 'chains', group: 'loop', module: 'studio', summary: 'Split a large application into parts with contracts, owners and checks, or learn that one worker is better',
+    usage: 'sn chains new "<name>" --tasks "…, …" [--out chains.json] | check | next | brief <chain> | pass <chain> [--yes] [--saw "…"] | mine <chain> [file …] | data <file>', args: 'new | check | next | brief | pass | mine | data',
+    options: [O('tasks', 'string', 'new: what people do with it, with commas between.'), O('plan', 'string', 'Which plan. Default: chains.json here.'), O('yes', 'boolean', 'pass: really run the checks the plan names.'), O('saw', 'string', 'pass: what you saw in the checks done by hand.'), O('out', 'string', 'new: write it to a file.'), O('force', 'boolean', 'Write over that file.')],
+    examples: ['sn chains new "Field notes" --tasks "log a visit, plan a route" --out chains.json', 'sn chains check', 'sn chains brief look'],
+    exits: { 1: 'something must be fixed, a check failed, or a file belongs to another chain' },
+    requires: 'scripts/chains.mjs',
+  },
+  {
     name: 'measure', group: 'loop', module: 'studio', summary: 'Did it work? What to ask, of how many people, and how sure the answer is',
     usage: 'sn measure plan <card> [--out plan.md] | rate 16/20 [--pass 70] | versus 11/20 18/20 | prefer 21/30 | times 34,41,52 [66,71,90] | sus answers.csv | need --margin 10', args: 'plan | rate | versus | prefer | times | sus | need',
     options: [

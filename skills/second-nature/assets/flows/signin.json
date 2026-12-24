@@ -13,9 +13,13 @@
         "onDone": "code",
         "onError": [{ "target": "wait", "guard": "tooMany" }, { "target": "notSent" }]
       },
-      "after": { "15000": "notSent" },
+      "after": { "15000": "code" },
       "on": { "BACK": "address" },
-      "meta": { "sees": "Sending a code to ada@example.org" }
+      "meta": {
+        "sees": "Sending a code to ada@example.org",
+        "writes": "Each code replaces the one before, so two are harmless",
+        "allow": { "dropped": "a code that arrives after all does nothing by itself" }
+      }
     },
     "notSent": {
       "on": { "SUBMIT": "sending", "BACK": "address" },
@@ -28,7 +32,10 @@
     "code": {
       "on": { "SUBMIT": "checking", "AGAIN": "sending", "BACK": "address" },
       "after": { "600000": "expired" },
-      "meta": { "sees": "Where the code went, one field that takes a pasted code, send again", "focus": "#code" }
+      "meta": {
+        "sees": "Where the code goes, one field that takes a pasted code; nothing after a minute? Send again",
+        "focus": "#code"
+      }
     },
     "checking": {
       "invoke": {

@@ -397,6 +397,20 @@ export const SCRIPT_TOOLS = [
     okCodes: { 1: 'No repair matches these words.' },
   },
   {
+    name: 'states', title: 'Prove a flow before it is drawn', script: 'states.mjs',
+    description: 'A user interface flow as a state machine in JSON (a part of what XState 5 reads). check: stuck and unreachable states, calls with no answer to failure, waits without end, states nobody described. paths: walks that use every arrow, as tests. gaps: states against events. draw: Mermaid text. list, new: flows to start from (load, save, pay, edit, remove, upload, signin, sync). Runs scripts/states.mjs.',
+    inputSchema: S.obj({ action: S.str('What to do.', { enum: ['list', 'new', 'check', 'paths', 'gaps', 'draw'] }), input: S.str('new: the name of a flow. The others: the JSON file, relative to the project folder.'), sneak: S.bool('paths: also every event sent where it means nothing.'), json: S.bool('Return data instead of text.') }, ['action']),
+    args: (a) => [need(a, 'action'), ...(a.action === 'list' ? [] : a.action === 'new' ? [noFlag(need(a, 'input'), 'input')] : [confine(process.cwd(), need(a, 'input'), 'input')]), ...(a.sneak && a.action === 'paths' ? ['--sneak'] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Something in the flow must be fixed; it is listed.' },
+  },
+  {
+    name: 'chains', title: 'Split a large application', script: 'chains.mjs',
+    description: 'A plan (chains.json) of parts with contracts, owned files and checks. new: a plan to change, returned and not written. check: cycles, two owners of one file, needs nobody meets, and whether splitting pays at all. next: what can start, what is out of date and why. brief: everything one worker needs. data: what a data contract leaves undecided. Runs no checks and writes nothing. Runs scripts/chains.mjs.',
+    inputSchema: S.obj({ action: S.str('What to do.', { enum: ['new', 'check', 'next', 'brief', 'data'] }), input: S.str('new: the name of the application. brief: the chain. data: the contract file, relative to the project folder.'), tasks: S.str('new: what people do with it, with commas between.'), plan: S.str('The plan, relative to the project folder (default chains.json).'), json: S.bool('Return data instead of text.') }, ['action']),
+    args: (a) => [need(a, 'action'), ...(['new', 'brief'].includes(a.action) ? [noFlag(need(a, 'input'), 'input')] : a.action === 'data' ? [confine(process.cwd(), need(a, 'input'), 'input')] : []), ...(a.action === 'new' ? ['--tasks', noFlag(need(a, 'tasks'), 'tasks')] : []), ...(has(a, 'plan') ? ['--plan', confine(process.cwd(), a.plan, 'plan')] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Something must be fixed or decided; it is listed.' },
+  },
+  {
     name: 'measure', title: 'Did it work?', script: 'measure.mjs',
     description: 'How to ask people, and how sure an answer is. plan: the question, how many people and what counts as yes, for a kind of work; rate 16/20; versus 11/20 18/20; prefer 21/30; times 34,41,52 66,71,90; need: how many people. Runs scripts/measure.mjs.',
     inputSchema: S.obj({ action: S.str('What to do.', { enum: ['plan', 'rate', 'versus', 'prefer', 'times', 'need'] }), values: S.arr('plan: a card id. rate, versus, prefer, times: the figures, one or two.', { type: 'string' }, { maxItems: 2 }), pass: S.int('rate: the pass line in per cent.', { minimum: 1, maximum: 100 }), margin: S.int('need: how many points either way is near enough.', { minimum: 1, maximum: 50 }), json: S.bool('Return data instead of text.') }, ['action']),

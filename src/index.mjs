@@ -50,6 +50,8 @@ import * as repairScript from '../skills/second-nature/scripts/repair.mjs';
 import * as packScript from '../skills/second-nature/scripts/pack.mjs';
 import * as judgeScript from '../skills/second-nature/scripts/judge.mjs';
 import * as measureScript from '../skills/second-nature/scripts/measure.mjs';
+import * as statesScript from '../skills/second-nature/scripts/states.mjs';
+import * as chainsScript from '../skills/second-nature/scripts/chains.mjs';
 import * as rightsScript from '../skills/second-nature/scripts/rights.mjs';
 import { start as startScript } from '../skills/second-nature/scripts/start.mjs';
 /** Where to begin with a request: the kind of work, the lane, the size, what is already decided and the card to work from. */
@@ -64,6 +66,10 @@ export const repairs = Object.freeze({ list: repairScript.list, get: repairScrip
 export const judgement = Object.freeze({ levels: judgeScript.LEVELS, faults: judgeScript.FAULTS, level: judgeScript.level, fit: judgeScript.fit, prepare: judgeScript.prepare, settle: judgeScript.settle, ballot: judgeScript.ballot });
 /** Did it work? Shares, differences, preferences and times with their widths, and how many people to ask. */
 export const measure = Object.freeze({ plan: measureScript.plan, share: measureScript.share, versus: measureScript.versus, prefer: measureScript.prefer, times: measureScript.times, sus: measureScript.sus, need: measureScript.need });
+/** A flow as data: what is wrong with it, the walks that test it, a table, a diagram and a page of its states. Run it with 'second-nature-design/machine'. */
+export const flows = Object.freeze({ check: statesScript.check, paths: statesScript.paths, gaps: statesScript.gaps, draw: statesScript.draw, sheet: statesScript.sheet, kinds: statesScript.kinds, kind: (id) => JSON.parse(statesScript.kind(id)), rules: statesScript.RULES });
+/** A large application in parts: a plan to start from, its faults and its gain, where it stands, and a brief for each part. */
+export const chains = Object.freeze({ starter: chainsScript.starter, check: chainsScript.check, shape: chainsScript.shape, status: chainsScript.status, brief: chainsScript.brief, decisions: chainsScript.decisions, rules: chainsScript.RULES });
 /** Whose each font, picture and icon is: read from the files and from RIGHTS.md. */
 export const rights = Object.freeze({ scan: rightsScript.scan, font: rightsScript.fontFacts, picture: rightsScript.pictureFacts, svg: rightsScript.svgFacts, table: rightsScript.writeTable });
 /* ── work with rules of its own ─────────────────────────────────────────── */

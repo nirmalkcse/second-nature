@@ -79,6 +79,7 @@ What you made and the one idea behind it. What you decided for them. What was me
 | --- | --- |
 | A card for any part of design or kind of work | `sn pack list`, then `sn pack <name>`; `--levels` shows what skill looks like |
 | Interface floor, everyday decisions, numbers, usual faults | `references/interface.md` |
+| A whole app; a flow that can fail | `sn pack system`; `sn states`, `sn chains` |
 | A rebrand | `sn brand`, `references/rebrand.md` |
 | Improving code that exists | `sn improve <paths> --diff`, then `references/improve.md` |
 | Every guide in a line; every tool in a line | `references/INDEX.md`; `references/tools.md` or `sn help` |

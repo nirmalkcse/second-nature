@@ -19,7 +19,7 @@ const EXPECTED = [
   'version', 'SecondNatureError',
   'palette', 'scale', 'contrast', 'apca', 'checkContrast', 'contrastLevel', 'onColor', 'ensureContrast', 'harmony', 'hex', 'SCHEMES', 'parseColour', 'color',
   'concepts', 'widen', 'palettes', 'measurePage', 'distinct', 'gate', 'settle', 'proof', 'film', 'motion', 'mesh', 'logo',
-  'start', 'cards', 'look', 'repairs', 'judgement', 'measure', 'rights', 'checkMany',
+  'start', 'cards', 'look', 'repairs', 'judgement', 'measure', 'rights', 'checkMany', 'flows', 'chains',
   'tokens', 'scaleTokens', 'TOKEN_FORMATS',
   'spring', 'springCSS', 'springCurve', 'rubberBand', 'rubberBandClamp', 'momentum', 'projectedProgress', 'nearest', 'SPRINGS', 'physics',
   'shapes', 'squircles', 'squircle', 'concentric',

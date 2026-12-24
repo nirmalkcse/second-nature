@@ -20,6 +20,8 @@ Paths are relative to the skill folder. Open an asset only to copy from it.
 | `scripts/repair.mjs` · `assets/repairs.json` | Moves that make weak work better, one at a time and in order: `next look.json`, `for "nothing stands out"`. |
 | `scripts/judge.mjs` | A place on a scale of 0 to 100 with its width, from blind pairs by somebody who did not make it: `prepare`, then `score`. What each level looks like for a kind of work: `pack poster --levels`. |
 | `scripts/run.mjs` | Many designs, cheapest check first, side by side, nothing measured twice. |
+| `scripts/states.mjs` · `assets/machine.js` · `assets/flows/` | A flow as one JSON file: `check` proves it before it is drawn (stuck, no answer to failure, waits without end), `paths` walks it, `sheet` lists the pictures to draw; `machine.js` then runs the same file on the page. Eight flows to start from. |
+| `scripts/chains.mjs` | A large application in parts with contracts, owners and checks: `check` says whether to split at all, `next` what can start or is out of date, `brief` what one worker needs. |
 | `scripts/measure.mjs` · `scripts/rights.mjs` | Did it work, of how many people, how sure · whose each font, picture and film is. |
 | `scripts/brand.mjs` | One `brand.json` in; themes for web, Office and code, a kit and a guide out; `scan` finds the old look in pages and code. |
 | `scripts/pdf.mjs` · `scripts/mail.mjs` | Print, check and mend PDFs · what goes wrong with an e-mail in real inboxes. |

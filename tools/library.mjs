@@ -54,7 +54,7 @@ export const PARTS = [
   ['Media: designing anything', ['media/print-production', 'media/stationery-occasions', 'media/editorial', 'media/posters-outdoor', 'media/large-format', 'media/pdf-files', 'media/packaging', 'media/environmental', 'media/presentations', 'media/documents', 'media/social', 'media/advertising-email', 'media/email-files', 'media/photography', 'media/illustration', 'media/patterns', 'media/icon-sets', 'media/game-parts', 'media/motion-graphics', 'media/brand-guidelines', 'media/premium-brands']],
   ['Screens', ['screens/marketing', 'screens/product', 'screens/commerce']],
   ['Platforms', ['platforms/web', 'platforms/apple', 'platforms/cross-platform', 'platforms/games-consoles-os', 'platforms/hosts', 'platforms/emerging']],
-  ['Practice', ['workflows', 'stacks', 'improve', 'briefs-handoff', 'rebrand', 'methods', 'rubrics', 'studio', 'research', 'quantitative-ux', 'critique', 'review', 'systems', 'figma', 'toolkit', 'video', 'leadership']],
+  ['Practice', ['workflows', 'whole-apps', 'stacks', 'improve', 'briefs-handoff', 'rebrand', 'methods', 'rubrics', 'studio', 'research', 'quantitative-ux', 'critique', 'review', 'systems', 'figma', 'toolkit', 'video', 'leadership']],
   ['Disciplines', ['disciplines/service', 'disciplines/systems-thinking', 'disciplines/games', 'disciplines/conversation', 'disciplines/learning', 'disciplines/content-strategy', 'disciplines/collaboration', 'disciplines/ergonomics', 'disciplines/vehicles-wearables', 'disciplines/type-design', 'disciplines/drawing']],
   ['Responsibility', ['responsibility/ethics', 'responsibility/sustainability', 'responsibility/privacy-security', 'responsibility/people-cultures']],
   ['Research canon: the papers', ['canon/interaction-cognition', 'canon/visual-media-brand']],
