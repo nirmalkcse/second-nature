@@ -41,3 +41,20 @@ Three agents used the skill as it stood (commit 711dfe7), each on one line: "mak
 ## What this cannot show
 
 Whether people prefer the pages: judges and testers are models. Whether it helps other models. Whether the briefs are like yours.
+
+## Added while the trial ran: a second question (H5)
+
+*24 December 2026, 14:20 UTC. Written after the makers' ideas were seen, before the new method was built.*
+
+**What was seen.** The skill asks for five ideas "that another good designer would not arrive at", each with its chance, and a script draws one. Two makers who did not know of each other worked on each brief. For the pool both made level water on a sloping hill. For the rota both made the home as a house front, a window for each shift, a dark pane for a gap. For the violin one made seven violins nested by size; the same idea stood in the other's list, with a chance of 0.06. Three pairs of three met on an idea that the model called unlikely.
+
+**What we think.** Chance comes too late. The script draws among ideas that every copy of the model has already had. If chance chooses what an idea must be made *from*, before there is one, two makers should meet less often.
+
+**The change.** The maker writes twelve true things about the subject. The script draws two of them and one way of looking (from a fixed list), three times. Each hand must become one idea.
+
+| | Expected | Measured by | It fails if |
+| --- | --- | --- | --- |
+| H5a | Makers meet less often | Ten fresh agents, five with each method, each on the same three new subjects. One idea chosen for each. A fresh agent who knows of no methods gets all the ideas for a subject, shuffled, and groups those that a passer-by would call the same idea. Counted: pairs of makers with the same idea, of 10 for each method and subject | The new method's makers meet as often |
+| H5b | The ideas are not worse | Another fresh agent gives each idea, unlabelled, 1 to 5 for: would it make a good piece for this subject? | The new method is lower by half a point or more |
+
+**Subjects**, chosen because nobody has worked on them here: a website for a village choir; an app for four families who share one car; a poster for a repair café.
