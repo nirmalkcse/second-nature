@@ -41,6 +41,7 @@ try {
   });
   await test('states that a flow promises and the page never shows are named', async () => { const f = { initial: 'open', states: { open: { on: { SEND: 'sent' } }, sent: { on: { X: 'open' } }, lost: {} } }, r = await attempt(put('flow.html', page('<section id="s" data-state="open"><button id="b">Send</button></section>', '', "b.onclick=()=>{s.dataset.state='sent';b.textContent='Sent, thank you'}")), { quick: true, flow: f }); assert.match(r.findings.find((x) => x.rule === 'unseen').say, /: lost\.$/); });
   await test('it does not press on other people’s sites', async () => { await assert.rejects(attempt('https://example.org/'), /not this machine/); assert.equal(run('try', 'https://example.org/').code, 2); assert.match(run('try', 'no.html').out, /No such file/); });
+  await test('sketches side by side become one picture, by the command itself', () => { put('a.html', page('<h1>One</h1>')); put('b.html', page('<h1>Two</h1>')); const r = run('concept', 'board', 'a.html', 'b.html', '--phone', '--png', 'roughs.png'); assert.equal(r.code, 0, r.out); assert.ok(readFileSync(join(dir, 'roughs.png')).length > 3000); assert.match(readFileSync(join(dir, 'concepts.html'), 'utf8'), /id="phone" checked/); });
   await test('every state on one picture', async () => { const out = join(dir, 'states.png'); await attempt(join(dir, 'sound.html'), { quick: true, sheet: out }); assert.ok(readFileSync(out).length > 5000); });
 
   console.log('A page that asks its owner');

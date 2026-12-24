@@ -240,7 +240,7 @@ export function describe(r) {
 
 async function main(argv) {
   const flag = (n) => argv.includes(`--${n}`);
-  const valued = new Set(['subject', 'reach', 'feel', 'brand', 'keep', 'round', 'history', 'out', 'title', 'names', 'count']);
+  const valued = new Set(['subject', 'reach', 'feel', 'brand', 'keep', 'round', 'history', 'out', 'title', 'names', 'count', 'png']);
   const option = (n, fallback) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback; };
   const words = argv.filter((a, i) => !a.startsWith('--') && !valued.has((argv[i - 1] || '').replace(/^--/, '')));
   const [command, ...rest] = words;
