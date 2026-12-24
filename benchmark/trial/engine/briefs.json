@@ -1,0 +1,9 @@
+{
+  "note": "Written before the changes. One line is all a maker gets. The rivals are for H4: five of one trade, one of them the brief.",
+  "briefs": [
+    { "id": "swim", "ask": "we run a small outdoor swimming pool in the hills, need a website", "kind": "website" },
+    { "id": "rota", "ask": "something to plan who works when at our care home", "kind": "app" },
+    { "id": "violin", "ask": "poster for my violin lessons", "kind": "poster" },
+    { "id": "clinic", "ask": "this looks awful can you fix it", "kind": "existing page", "project": "a plain booking form of a physiotherapy practice" }
+  ]
+}

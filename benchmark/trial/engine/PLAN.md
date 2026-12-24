@@ -1,0 +1,43 @@
+# From one line to a design: the plan of a trial, written before it
+
+*24 December 2026. Written after watching three agents use the skill, and before the changes were built or tried. What is changed later in this plan is listed at its end.*
+
+## The question
+
+People ask for design in one line and do not answer questions. Does the skill do better when it (a) knows the trade and looks into the project before it speaks, (b) tries the running page in all its states instead of looking at one picture, and (c) says one next thing from evidence instead of offering fifty commands?
+
+## What was seen first
+
+Three agents used the skill as it stood (commit 711dfe7), each on one line: "make me a website for my bakery", "an app to track my plants", "make this look better" on a plain orders screen. Each kept a diary. What came back more than once:
+
+1. The first answer was empty where it mattered. "Make this look better" was "not a kind of work", with the project folder in hand. For the bakery, the fallback for the most important question was "read the material supplied"; there was none.
+2. Clichés were those of software pages. The usual bakery had to be written down by the agent, "and it is the one that matters".
+3. Three commands wanted to give the idea and nothing said how they fit together. The one that asked for unlikely ideas helped each time; the one that dealt random directions helped nobody.
+4. The step that changed the orders screen most was a test the agent wrote itself: every control, widths from 320 to 1440, large text, forced colours, no result. The skill names these things and has no command for them.
+5. Two tools were wrong: one advised black text on a dark green bar, one gave a phone app the size of a Mac screenshot.
+
+## What will be changed
+
+- `sn start`: one question at most, assumptions that can be swapped in a word, what the trade needs and what its usual look is, and a look into the folder.
+- `sn try`: presses every control, walks the states it finds, the widths between the usual ones, large text, longer words, the keyboard, and a server that does not answer.
+- `sn next`: one command after each change. It gathers all measurements of this version, says the one thing to do now, and what got better or worse.
+- The two wrong tools are mended.
+
+## Hypotheses
+
+| | Expected | Measured by | It fails if |
+| --- | --- | --- | --- |
+| H1 | Pages made with the new skill have fewer things that do not work | People-like testers: fresh agents who do not know the skill use each page from a list of tasks and write down what breaks. `sn try` is **not** the judge of this: it would mark its own homework | The new pages have as many faults or more |
+| H2 | Blind judges prefer them, or at least do not prefer the old ones | Pairs, both orders, judges who made none of them | Old is chosen more often |
+| H3 | It does not cost more | Tokens and time of the makers | More than a fifth dearer |
+| H4 | The form says whose it is, with every word hidden | A fresh agent sees the page with its words masked and picks which of five descriptions of rivals in the same trade it was made for. Chance is 1 in 5 | Not above the old skill |
+
+## How
+
+- Four briefs, one line each, that were not used in any earlier trial and are named nowhere in the skill: chosen before the changes and kept in a file the maker of the changes does not use while building.
+- Each brief is made twice, by fresh agents of the same model: once with the skill as it was, once as it is after the changes. They do not know there are two.
+- Eight pages are few. A difference that is not large is not a result, and it will be called what it is.
+
+## What this cannot show
+
+Whether people prefer the pages: judges and testers are models. Whether it helps other models. Whether the briefs are like yours.
