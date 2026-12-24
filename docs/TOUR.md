@@ -81,7 +81,7 @@ Each of these is one HTML file that draws itself as you watch, with no video and
 | If you are | It gives you | Try |
 | --- | --- | --- |
 | **Rebranding an organisation** | The brand file and all that is built from it, the scan for the old look, and a plan with dates and owners | `sn brand` [guide](../skills/second-nature/references/rebrand.md) |
-| **Building a product** | 28 hard parts worked out in every state, tokens for 16 formats, checked palettes, an audit that repairs what is safe to repair | `sn snippet` `sn improve` |
+| **Building a product** | 31 hard parts worked out in every state, tokens for 16 formats, checked palettes, an audit that repairs what is safe to repair | `sn snippet` `sn improve` |
 | **Printing** | Exact canvases, PDF checks for press and for screen readers, business cards to booklets | `sn pdf` `sn canvas` |
 | **Making signs and banners** | Letter height from distance and speed, seams, eyelets, wind load, the view from the road | `sn sign` |
 | **Moving things** | Motion chosen by meaning, engines for characters, cloth, water, scroll stories and 3D, a camera that finds the stutter | `sn motion` `sn film` |

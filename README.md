@@ -77,7 +77,7 @@ Measuring finds faults. It cannot find greatness, so the last word goes to a bli
 
 <p align="center">
 <b>240</b> checked palettes &nbsp;·&nbsp; <b>153</b> open typefaces &nbsp;·&nbsp; <b>144</b> ways to move &nbsp;·&nbsp; <b>56</b> logo moves<br>
-<b>312</b> real sizes &nbsp;·&nbsp; <b>28</b> hard interface parts &nbsp;·&nbsp; <b>17</b> plug-in hosts &nbsp;·&nbsp; <b>15</b> writing systems<br>
+<b>312</b> real sizes &nbsp;·&nbsp; <b>31</b> hard interface parts &nbsp;·&nbsp; <b>17</b> plug-in hosts &nbsp;·&nbsp; <b>15</b> writing systems<br>
 <b>44</b> cards, one for each part and kind of design &nbsp;·&nbsp; <b>568</b> principles, each graded by its evidence
 </p>
 

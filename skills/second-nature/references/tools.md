@@ -32,7 +32,7 @@ Paths are relative to the skill folder. Open an asset only to copy from it.
 | `scripts/sign.mjs` · `scripts/host.mjs` | Signs and banners at their real size and distance · panels and windows inside 17 other programs. |
 | `scripts/icons.mjs` · `scripts/game.mjs` | Icons that belong to the typeface and to each other, and every file for an app · nine-slice panels, a screen at its distance, store pictures. |
 | `scripts/frame.mjs` · `scripts/light.mjs` · `scripts/pattern.mjs` | Margins, a grid and three arrangements for any size, or laid over a finished piece · one lamp: shadows that agree, gradients that do not band · repeats woven, block printed, stitched, marbled or made from a mark, and a check for any tile. |
-| `scripts/snippet.mjs` · `assets/snippets/` | 28 hard parts of pages and apps with every state worked out: `find "one-time code"`, then `show`. |
+| `scripts/snippet.mjs` · `assets/snippets/` | 31 hard parts of pages and apps with every state worked out: `find "one-time code"`, then `show`. |
 | `scripts/scripts.mjs` · `assets/writing-systems.json` | What 15 writing systems need from a page, and a check of what the page does to them. |
 | `scripts/concept.mjs` | Questions, the typical version, three concepts that share nothing, recast components, and a board to choose from. |
 | `scripts/widen.mjs` | Five unlikely ideas instead of the likeliest one: prints the wording, throws out the worn, draws. |
