@@ -19,6 +19,7 @@ Paths are relative to the skill folder. Open an asset only to copy from it.
 | `scripts/next.mjs` | After every change: uses the page, measures it, looks at it, says the one thing to do now, and keeps every version so that the best can come back. |
 | `scripts/try.mjs` | Every control pressed, every state found and photographed, widths 320 to 1920, large text, longer words, the keyboard. Every form filled in and sent to a server that takes it, refuses it, is gone, hangs or is slow; then away and Back. |
 | `assets/fill.js` · `assets/trades.json` | A draft that asks its owner for what only they know, and becomes the finished page · what people want from 46 trades, their usual look, and where something true hides. |
+| `assets/words.json` | What people usually mean by 15 vague words for a design (pop, premium, busy, modern …), the first changes to try and what each is mistaken for. `sn start` prints it when a request uses one. Each reason says how far its source was read. |
 | `scripts/eye.mjs` | Steps back from any design (page, picture, SVG, PDF page): what is seen first, what is wrong, one repair to make now. `--kind poster`, `--dark`, `--out shows.png`. |
 | `scripts/repair.mjs` · `assets/repairs.json` | Moves that make weak work better, one at a time and in order: `next look.json`, `for "nothing stands out"`. |
 | `scripts/judge.mjs` | A place on a scale of 0 to 100 with its width, from blind pairs by somebody who did not make it: `prepare`, then `score`. What each level looks like for a kind of work: `pack poster --levels`. |
