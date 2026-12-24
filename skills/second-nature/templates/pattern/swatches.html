@@ -28,11 +28,11 @@
   --bend: 14;                              /* how far the water moves what is under it */
 }
 * { box-sizing: border-box; margin: 0; }
-body { background: #fff; color: var(--ink); font: 700 20px/1.25 var(--face); font-stretch: condensed; }
+body { background: #fff; color: var(--ink); font: 700 1.25rem/1.25 var(--face); font-stretch: condensed; }
 main { max-width: 1800px; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); }
-header { grid-column: 1 / -1; display: flex; align-items: end; justify-content: space-between; gap: 40px; padding: 44px 48px 40px; }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; padding: 44px 48px 40px; }
 header svg { height: 54px; display: block; }
-h1 { font-size: 34px; line-height: 1.05; text-align: right; }
+h1 { font-size: 2.125rem; line-height: 1.05; text-align: right; margin-left: auto; }
 .plate { container-type: inline-size; aspect-ratio: 500 / 640; position: relative; overflow: hidden; }
 .plate > * { --u: calc(100cqw / 500); }
 .thing, .thing > *, .on { position: absolute; }
@@ -80,7 +80,7 @@ figcaption { padding: 14px 24px 34px 48px; } figcaption span { display: block; f
 .fold { position: absolute; left: calc(84 * var(--u)); top: 0; width: calc(332 * var(--u)); height: calc(490 * var(--u)); background: linear-gradient(91.5deg, rgb(8 37 66 / .3), rgb(8 37 66 / 0) 7%, rgb(8 37 66 / 0) 30%, rgb(8 37 66 / .34) 37%, rgb(255 255 255 / .2) 38.5%, rgb(255 255 255 / 0) 50%, rgb(8 37 66 / 0) 64%, rgb(8 37 66 / .2) 72%, rgb(255 255 255 / .16) 75%, rgb(255 255 255 / 0) 84%, rgb(8 37 66 / .22)); }
 .fringe { position: absolute; left: calc(84 * var(--u)); top: calc(489 * var(--u)); width: calc(332 * var(--u)); }
 
-@media (max-width: 900px) { main { grid-template-columns: 1fr; } figcaption { padding-left: 24px; } header { padding: 28px 24px; } h1 { font-size: 24px; } }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } figcaption { padding-left: 24px; } header { padding: 28px 24px; } h1 { font-size: 1.5rem; } }
 
 /* The tiles. Each is one repeat, and joins itself on all four sides. */
 :root {

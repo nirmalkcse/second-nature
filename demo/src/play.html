@@ -369,10 +369,10 @@
         inset-block: 0;
         inset-inline-end: 0;
         display: flex;
-        inline-size: max(144px, var(--swipe, 0px)); /* stretches with the row past its resting width */
+        inline-size: max(9rem, var(--swipe, 0px)); /* stretches with the row past its resting width */
       }
       .swipe-actions button {
-        flex: 0 0 72px;
+        flex: 0 0 4.5rem;
         padding: 0;
         border: 0;
         background: var(--sn-fill-1);
@@ -383,7 +383,7 @@
         transition: opacity var(--sn-dur-fast) var(--sn-ease-out);
       }
       .swipe-actions button[data-primary] {
-        flex: 1 0 72px;
+        flex: 1 0 4.5rem;
         background: var(--sn-accent);
         color: var(--sn-on-accent);
       }
@@ -669,7 +669,7 @@
           <div class="pops" id="pops" aria-label="Bubbles"></div>
           <div class="row">
             <span class="readout" id="popOut" aria-live="polite">0 of 20 popped</span>
-            <button class="sn-button" data-size="small" id="popReset" type="button">Reset</button>
+            <button class="sn-button" data-size="small" id="popReset" type="button" aria-disabled="true">Reset</button>
           </div>
         </div>
       </section>
@@ -768,7 +768,7 @@
           </figure>
           <figure>
             <div class="magnet-field"><button class="sn-button" data-variant="primary" id="magnet" type="button">Continue</button></div>
-            <figcaption>A target that leans toward the cursor.</figcaption>
+            <figcaption id="magnetHint" aria-live="polite">A target that leans toward the cursor.</figcaption>
           </figure>
           <figure>
             <div class="tilt-wrap">
@@ -863,11 +863,16 @@
       /* ── 4 · Pop ────────────────────────────────────────────────────────── */
       {
         const out = $('#popOut');
+        const reset = $('#popReset');
         const grid = Fidget.popGrid($('#pops'), {
           count: 20, columns: 5, feedback: fb,
-          onChange: (popped, total) => { out.textContent = `${popped} of ${total} popped`; },
+          onChange: (popped, total) => {
+            out.textContent = `${popped} of ${total} popped`;
+            // With nothing popped there is nothing to bring back. aria-disabled, not disabled: the focus stays.
+            reset.setAttribute('aria-disabled', String(!popped));
+          },
         });
-        $('#popReset').addEventListener('click', () => grid.reset());
+        reset.addEventListener('click', () => grid.reset());
       }
 
       /* ── 5 · Swipe ──────────────────────────────────────────────────────── */
@@ -886,7 +891,7 @@
           const swipe = Fidget.swipeAction(row, {
             content: $('.swipe-content', row),
             actions: $('.swipe-actions', row),
-            width: 144,
+            width: 9 * parseFloat(getComputedStyle(document.documentElement).fontSize), // 9rem, as in the CSS: the actions grow with the text
             feedback: fb,
             onOpenChange: (open) => more.setAttribute('aria-expanded', String(open)),
           });
@@ -951,6 +956,15 @@
           },
         });
         Tactile.magnetic($('#magnet'), { strength: 0.25, radius: 80 });
+        // A press gets an answer, as on the hold button: a button that says nothing looks broken.
+        const lean = $('#magnetHint');
+        const leans = lean.textContent;
+        let leanTimer = 0;
+        $('#magnet').addEventListener('click', () => {
+          lean.textContent = 'Pressed. It leads nowhere: this is a specimen.';
+          clearTimeout(leanTimer);
+          leanTimer = setTimeout(() => { lean.textContent = leans; }, 1800);
+        });
         Tactile.tilt($('#tiltCard'), { max: 8 });
       }
     </script>

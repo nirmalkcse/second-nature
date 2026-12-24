@@ -62,7 +62,7 @@ h2 { margin-bottom: 4px; font-size: 1.43em; font-weight: 600; line-height: 1.3; 
 .boat { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 4px; border: 0; border-radius: 50%; background: var(--w-page); line-height: 0; color: var(--w-soft); }
 .boat svg { width: 16px; height: 16px; }
 .boat.doubt { color: var(--w-warn); } .boat.stays { color: var(--w-bad); }
-.boat[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--w-ink); }
+.boat[aria-current] { box-shadow: 0 0 0 2px var(--w-ink); }
 .now { position: absolute; font-style: normal; top: 0; bottom: 0; width: 1px; background: var(--w-line); }
 .now span, .mark { position: absolute; white-space: nowrap; font-size: var(--w-small); color: var(--w-soft); }
 .now span { top: -2px; right: 6px; }
@@ -114,6 +114,6 @@ figcaption span { position: absolute; transform: translateX(-50%); } figcaption 
   .below { fill: CanvasText; }
   .place[aria-current], .line.chosen { forced-color-adjust: none; background: Highlight; color: HighlightText; } .place[aria-current] .count, .line.chosen .state svg, .line.chosen > * { color: HighlightText; }
   .line.chosen .pick:focus-visible::after, .place[aria-current]:focus-visible { outline-color: HighlightText; } .place[aria-current]:focus-visible { outline-offset: -4px; }
-  .boat { border: 0; forced-color-adjust: none; } .boat[aria-pressed="true"] { box-shadow: 0 0 0 2px Highlight; }
+  .boat { border: 0; forced-color-adjust: none; } .boat[aria-current] { box-shadow: 0 0 0 2px Highlight; }
   .side { border-right: 1px solid CanvasText; }
 }

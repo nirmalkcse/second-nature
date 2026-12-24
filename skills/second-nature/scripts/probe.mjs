@@ -42,10 +42,30 @@ export function probe(win) {
   //    null when it is a picture. Read from what is stacked under the words, not from the parents,
   //    because a header often sits over a hero it does not belong to.
   const stops = (g) => (g.match(/(?:rgba?|oklch|oklab|hsla?|color|lab|lch)\([^()]*\)|#[0-9a-f]{3,8}\b|\btransparent\b/gi) || []).map(rgba);
-  const paint = (cs, fade) => { // what one box lays down: { picture } | { colours, solid } | null
+  /** The colours of a straight gradient where the words are: a band along one edge of a box is not behind a word in the middle of it. Null when it cannot be told; then every colour counts. */
+  const split = (t) => { const out = []; let deep = 0, at = 0; for (let i = 0; i < t.length; i++) { if (t[i] === '(') deep++; else if (t[i] === ')') deep--; else if (t[i] === ',' && !deep) { out.push(t.slice(at, i).trim()); at = i + 1; } } return [...out, t.slice(at).trim()]; };
+  const here = (cs, whole, words) => {
+    if (!whole || !words || /fixed|local/.test(cs.backgroundAttachment)) return null; const layers = [], clear = [0, 0, 0, 0], nth = (v, i) => { const l = split(v); return l[i % l.length].split(/\s+/); }, len = (v, all) => (/^-?[\d.]+px$/.test(v) ? parseFloat(v) : /^-?[\d.]+%$/.test(v) ? (parseFloat(v) / 100) * all : NaN);
+    for (const [i, g] of split(cs.backgroundImage).entries()) {
+      if (g === 'none') { layers.push([clear]); continue; }
+      const [sx, sy = 'auto'] = nth(cs.backgroundSize, i), w = sx === 'auto' ? whole.width : len(sx, whole.width), h = sy === 'auto' ? whole.height : len(sy, whole.height), [qx, qy = '0px'] = nth(cs.backgroundPosition, i), full = w >= whole.width - 1 && h >= whole.height - 1; if (!(w >= 0 && h >= 0)) return null;
+      if (!full && nth(cs.backgroundRepeat, i).join() !== 'no-repeat') return null; const x = qx.endsWith('%') ? len(qx, whole.width - w) : len(qx), y = qy.endsWith('%') ? len(qy, whole.height - h) : len(qy); if (Number.isNaN(x + y)) return null;
+      const box = { left: whole.left + x, top: whole.top + y, width: w, height: h, right: whole.left + x + w, bottom: whole.top + y + h }; if (words.right <= box.left || words.left >= box.right || words.bottom <= box.top || words.top >= box.bottom) { layers.push([clear]); continue; } // a band somewhere else in the box
+      const part = words.left < box.left - 1 || words.right > box.right + 1 || words.top < box.top - 1 || words.bottom > box.bottom + 1;
+      const m = /^linear-gradient\((.*)\)$/s.exec(g); if (!m) return null; const parts = split(m[1]), way = { '0deg': 'up', 'to top': 'up', '180deg': 'down', 'to bottom': 'down', '90deg': 'right', 'to right': 'right', '270deg': 'left', 'to left': 'left' }[parts[0]]; if (way) parts.shift(); else if (/^(to |in |-?[\d.]+(deg|turn|rad))/.test(parts[0])) return null;
+      const dir = way || 'down', L = /up|down/.test(dir) ? box.height : box.width, list = []; if (!(L > 0)) return null;
+      for (const x of parts) { const q = /^(.*?)((?:\s+-?[\d.]+(?:px|%))*)$/.exec(x), at = q[2].trim().split(/\s+/).filter(Boolean).map((v) => (v.endsWith('%') ? (parseFloat(v) / 100) * L : parseFloat(v))); if (!q[1] || /calc\(/.test(x)) return null; const c = rgba(q[1]); if (at.length) for (const a of at) list.push([a, c]); else list.push([null, c]); }
+      if (list.length < 2) return null; list[0][0] ??= 0; list.at(-1)[0] ??= L; for (let i = 1; i < list.length; i++) { if (list[i][0] === null) { let j = i; while (list[j][0] === null) j++; const a = list[i - 1][0], d = (list[j][0] - a) / (j - i + 1); for (let k = i; k < j; k++) list[k][0] = a + d * (k - i + 1); } list[i][0] = Math.max(list[i][0], list[i - 1][0]); }
+      const lo = { down: words.top - box.top, up: box.bottom - words.bottom, right: words.left - box.left, left: box.right - words.right }[dir], hi = lo + (/up|down/.test(dir) ? words.height : words.width);
+      const colour = (v) => { if (v <= list[0][0]) return list[0][1]; for (let i = 1; i < list.length; i++) if (v < list[i][0]) { const [a, x] = list[i - 1], [b, y] = list[i], k = (v - a) / (b - a), o = x[3] * (1 - k) + y[3] * k; return o < 0.004 ? [0, 0, 0, 0] : [0, 1, 2].map((n) => (x[n] * x[3] * (1 - k) + y[n] * y[3] * k) / o).concat(o); } return list.at(-1)[1]; };
+      layers.push([colour(lo), colour(hi), ...list.filter(([v]) => v > lo && v < hi).map(([, c]) => c), ...(part ? [clear] : [])]);
+    }
+    let set = layers.pop(); while (layers.length) { const t = layers.pop(); set = t.flatMap((a) => set.map((b) => { const o = a[3] + b[3] * (1 - a[3]); return o < 0.004 ? [0, 0, 0, 0] : [0, 1, 2].map((n) => (a[n] * a[3] + b[n] * b[3] * (1 - a[3])) / o).concat(o); })).slice(0, 24); } return set;
+  };
+  const paint = (cs, fade, box = null, words = null) => { // what one box lays down: { picture } | { colours, solid } | null
     if (/url\(|image-set\(/.test(cs.backgroundImage)) return { picture: true };
     const c = rgba(cs.backgroundColor), flat = [c[0], c[1], c[2], c[3] * fade];
-    if (cs.backgroundImage !== 'none' && cs.backgroundClip !== 'text' && cs.webkitBackgroundClip !== 'text') return { colours: stops(cs.backgroundImage).map((k) => (k[3] < 1 && flat[3] > 0 ? over(k, over(flat, [255, 255, 255, 1])) : [k[0], k[1], k[2], k[3] * fade])) };
+    if (cs.backgroundImage !== 'none' && cs.backgroundClip !== 'text' && cs.webkitBackgroundClip !== 'text') return { colours: (here(cs, box, words) || stops(cs.backgroundImage)).map((k) => (k[3] < 1 && flat[3] > 0 ? over(k, over(flat, [255, 255, 255, 1])) : [k[0], k[1], k[2], k[3] * fade])) };
     return flat[3] > 0.004 ? { colours: [flat] } : null;
   };
   const stack = (layers) => { // top first → every colour the eye could meet
@@ -71,9 +91,9 @@ export function probe(win) {
         const q = win.getComputedStyle(e, which); if (q.content === 'none' || q.display === 'none' || q.position !== 'absolute') continue;
         if (px(q.width) < get(e).w * 0.9 || px(q.height) < get(e).h * 0.9 || Number(q.opacity) < 0.05) continue;
         const m = /^matrix\(([^,]+),[^,]+,[^,]+,([^,]+)/.exec(q.transform); if ((m && (Math.abs(m[1]) < 0.9 || Math.abs(m[2]) < 0.9)) || /^inset\([^)]*100%/.test(q.clipPath) || (q.scale && q.scale !== 'none' && q.scale.split(' ').some((n) => Math.abs(parseFloat(n)) < 0.9))) continue; // a layer waiting to grow, by transform or by the scale property
-        const l = paint(q, Number(q.opacity)); if (l?.picture) return null; if (l?.colours.length) layers.push(l);
+        const l = paint(q, Number(q.opacity), e.getBoundingClientRect(), r); if (l?.picture) return null; if (l?.colours.length) layers.push(l);
       }
-      const l = paint(cs, e === root ? 1 : fadeOf(e)); if (!l) continue; if (l.picture) return null; if (!l.colours.length) continue;
+      const l = paint(cs, e === root ? 1 : fadeOf(e), e === root || e === body ? null : e.getBoundingClientRect(), r); if (!l) continue; if (l.picture) return null; if (!l.colours.length) continue;
       layers.push(l); if (l.colours.every((c) => c[3] >= 0.999)) break;
     }
     return stack(layers);
@@ -86,6 +106,8 @@ export function probe(win) {
   for (const i of items) {
     const t = ownText(i.el); if (!t || ['script', 'style', 'noscript', 'option', 'title', 'desc'].includes(i.tag)) continue;
     if (i.el.closest('[role="img"], svg[aria-hidden="true"], [aria-hidden="true"] svg')) continue; // lettering inside a picture
+    if (i.el.closest('[aria-hidden="true"]')?.closest('[role="spinbutton"],[role="slider"]')) continue; // the neighbours of a value on a wheel fade out towards its edges; the value itself is said by the control
+    if (i.cs.clipPath !== 'none' && i.el.closest('[aria-hidden="true"]')) continue; // the second copy of a word that changes colour where it crosses something: only a part of it is drawn
     const n = t.length, k = i.el.ownerSVGElement && i.el.getScreenCTM ? i.el.getScreenCTM()?.a || 1 : 1, size = Math.round(px(i.cs.fontSize) * k * 10) / 10; chars += n;
     sizes[size] = (sizes[size] || 0) + n; weights[i.cs.fontWeight] = (weights[i.cs.fontWeight] || 0) + n;
     const fam = i.cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(); families[fam] = (families[fam] || 0) + n;

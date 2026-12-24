@@ -191,5 +191,16 @@ else {
     writeFileSync(join(dir, 'faces.html'), '<!doctype html><title>x</title><body style="background:#fff"><p style="font-family:\'No Such Face\',\'Nor This\',monospace">Asked for one thing</p><p style="font-family:serif">plain</p>' + ['#c00', '#0a0'].map((c) => `<div style="border-left:4px solid ${c};background:#eee;width:300px;height:80px">a card with a stripe</div>`).join('') + '<blockquote style="border-left:4px solid #c00;width:300px;height:80px">a quote is not a card</blockquote>');
     const f = (await measure(join(dir, 'faces.html'))).views[0].facts; assert.equal(f.drawn['No Such Face'], 'monospace'); assert.equal(f.drawn.serif, 'serif'); assert.equal(f.stripes, 2); assert.ok(marks(f).some((m) => m.id === 'accent-stripe'));
   });
+  await test('a gradient is judged where the words are: a band elsewhere is not behind them, and a bad place under them still is', async () => {
+    const T = (word, css, more = '') => `<p style="margin:0 0 20px;width:300px;height:100px;font:16px/20px sans-serif;box-sizing:border-box;${css}" ${more}>${word}</p>`;
+    writeFileSync(join(dir, 'bands.html'), `<!doctype html><html lang="en"><title>x</title><body style="background:#fff;margin:0">${[
+      // sound: the gold band lies at the top, the words below it
+      T('Fine-band', 'background:linear-gradient(#c8ac8c 0 0) 0 0/100% 20px no-repeat,#261227;color:#c8ac8c;padding-top:50px'), T('Fine-stops', 'background:linear-gradient(#c8ac8c 0 20px,#261227 20px);color:#c8ac8c;padding-top:50px'), T('Fine-side', 'background:linear-gradient(90deg,#261227 0 70%,#c8ac8c 90%);color:#c8ac8c;padding-top:40px'),
+      `<div style="position:relative;width:300px;height:80px;background:#07101d;color:#fff;font:900 40px sans-serif">Fine-cross<span aria-hidden="true" style="position:absolute;inset:0;color:#07101d;clip-path:circle(30px at 90% 50%)">Fine-cross</span></div>`,
+      // not sound: the same colours, and now the words stand on them
+      T('Bad-band', 'background:linear-gradient(#c8ac8c 0 0) 0 0/100% 40px no-repeat,#261227;color:#c8ac8c;padding-top:10px'), T('Bad-stops', 'background:linear-gradient(#c8ac8c 0 40px,#261227 40px);color:#c8ac8c;padding-top:10px'), T('Bad-side', 'background:linear-gradient(270deg,#261227 0 70%,#c8ac8c 90%);color:#c8ac8c;padding-top:40px'), T('Bad-slope', 'background:linear-gradient(45deg,#777,#888);color:#808080;padding-top:40px'),
+    ].join('')}`);
+    const { low } = (await measure(join(dir, 'bands.html'))).views[0].facts; assert.deepEqual(low.map((l) => l.text).sort(), ['Bad-band', 'Bad-side', 'Bad-slope', 'Bad-stops']);
+  });
 }
 console.log(`\n${passed} passed`);

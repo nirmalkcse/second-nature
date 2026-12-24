@@ -15,13 +15,13 @@
 <style>
 :root { color-scheme: light; --wall: #CECECD; --ink: #17161C; --soft: #4A4951; --line: rgb(23 22 28 / .22); --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; --pad: clamp(16px, 2.8vw, 40px); }
 * { box-sizing: border-box }
-body { margin: 0; background: var(--wall); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 400 1.0625rem/1.5 var(--sans); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
 h1, h2, p, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0 }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 
 /* ── The page: posters under the neutral grey they are judged on ───────── */
 main { padding: var(--pad); display: grid; gap: 40px; max-width: 640px; margin: 0 auto }
-h1 { font-size: clamp(2.5rem, 11vw, 3.25rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance }
+h1 { font-size: min(clamp(2.5rem, 11vw, 3.25rem), 18vw); line-height: .98; letter-spacing: -.035em; text-wrap: balance }
 .lede { margin-top: 14px; max-width: 30em; color: var(--soft); text-wrap: pretty }
 .squint { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 10px; cursor: pointer; font-weight: 700; touch-action: manipulation }
 .squint span { font-weight: 400; color: var(--soft) }
@@ -33,29 +33,29 @@ h1 { font-size: clamp(2.5rem, 11vw, 3.25rem); line-height: .98; letter-spacing: 
 
 figure { container-type: inline-size }
 .sheet { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(23 22 28 / .3), 0 14px 26px -18px rgb(23 22 28 / .55) }
-figcaption { margin-top: 10px; font-size: 15px; line-height: 1.3; color: var(--soft) }
+figcaption { margin-top: 10px; font-size: .9375rem; line-height: 1.3; color: var(--soft) }
 /* blurred by 1.6% of the width and without colour: what is left is what is seen first */
 main:has(.squint input:checked) .sheet > use { filter: grayscale(1) blur(16px) }
 .sheet { overflow: hidden } symbol { overflow: visible } /* each ground runs past the trim, so the blur has no pale edge */
 
 .step { display: grid; gap: 20px }
-.note h2 { font-size: 30px; line-height: 1.1; letter-spacing: -.025em }
-.note .rung { margin-bottom: 4px; font-size: 15px; color: var(--soft) }
+.note h2 { font-size: 1.875rem; line-height: 1.1; letter-spacing: -.025em }
+.note .rung { margin-bottom: 4px; font-size: .9375rem; color: var(--soft) }
 .note dl { margin-top: 12px; display: grid; gap: 12px }
-.note dt { font-size: 15px; font-weight: 700 }
+.note dt { font-size: .9375rem; font-weight: 700 }
 .note dd { max-width: 30em; text-wrap: pretty }
 .pair { grid-template-columns: 1fr 1fr; gap: 16px 12px }
 .pair .note { display: none }
 .step:not(.pair) .before { display: none }
 .step.first .before { display: block }
 .step.first .note { order: 1 } .step.first .after { order: 2 }
-.foot { font-size: 15px; color: var(--soft); max-width: 34em; border-top: 1px solid var(--line); padding-top: 16px }
+.foot { font-size: .9375rem; color: var(--soft); max-width: 34em; border-top: 1px solid var(--line); padding-top: 16px }
 .foot code { font: 700 .93em/1 ui-monospace, Consolas, Menlo, monospace; color: var(--ink) }
 
 /* ── Wide: choose a move below, see the sheet before it and after it ───── */
 @media (min-width: 1080px) {
-  main { --w: clamp(320px, min(31.5vw, calc((100svh - 258px) / 1.414)), 640px); max-width: 1760px; grid-template-columns: minmax(16rem, 1fr) var(--w) var(--w); grid-template-rows: auto auto 1fr auto; grid-template-areas: "head before after" "note before after" "note rail rail" "foot rail rail"; gap: 0 clamp(24px, 2.2vw, 40px); padding-block: 32px 24px }
-  header { grid-area: head } .foot { grid-area: foot; align-self: end; margin-top: 24px; font-size: 14px }
+  main { --w: clamp(320px, min(31.5vw, calc((100svh - 258px) / 1.414)), 640px); max-width: 1760px; grid-template-columns: minmax(0, 1fr) var(--w) var(--w); grid-template-rows: auto auto 1fr auto; grid-template-areas: "head before after" "note before after" "note rail rail" "foot rail rail"; gap: 0 clamp(24px, 2.2vw, 40px); padding-block: 32px 24px }
+  header { grid-area: head } .foot { grid-area: foot; align-self: end; margin-top: 24px; font-size: .875rem }
   h1 { font-size: clamp(2.5rem, 3.6vw, 4rem) }
   .pick { display: block; position: fixed; left: 0; bottom: 0; opacity: 0; pointer-events: none }
   .step { display: none }
@@ -63,7 +63,7 @@ main:has(.squint input:checked) .sheet > use { filter: grayscale(1) blur(16px) }
   .step .before, .step:not(.pair) .before { grid-area: before; display: block } .step .after { grid-area: after }
   #r0:checked ~ .s0, #r1:checked ~ .s1, #r2:checked ~ .s2, #r3:checked ~ .s3, #r4:checked ~ .s4, #r5:checked ~ .s5, #r6:checked ~ .s6 { display: contents }
   .rail { grid-area: rail; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 22px }
-  .rail label { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 10px 4px 8px; border-top: 2px solid transparent; font-size: 14px; line-height: 1.2; color: var(--soft); cursor: pointer; touch-action: manipulation }
+  .rail label { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 10px 4px 8px; border-top: 2px solid transparent; font-size: .875rem; line-height: 1.2; color: var(--soft); cursor: pointer; touch-action: manipulation }
   .rail .sheet { width: 72px; box-shadow: 0 1px 2px rgb(23 22 28 / .3) }
   #r0:checked ~ .rail [for=r0], #r1:checked ~ .rail [for=r1], #r2:checked ~ .rail [for=r2], #r3:checked ~ .rail [for=r3], #r4:checked ~ .rail [for=r4], #r5:checked ~ .rail [for=r5], #r6:checked ~ .rail [for=r6] { border-top-color: var(--ink); color: var(--ink); font-weight: 700 }
   #r0:focus-visible ~ .rail [for=r0], #r1:focus-visible ~ .rail [for=r1], #r2:focus-visible ~ .rail [for=r2], #r3:focus-visible ~ .rail [for=r3], #r4:focus-visible ~ .rail [for=r4], #r5:focus-visible ~ .rail [for=r5], #r6:focus-visible ~ .rail [for=r6] { outline: 3px solid var(--ink); outline-offset: 0 }

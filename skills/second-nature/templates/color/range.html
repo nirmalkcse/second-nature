@@ -73,7 +73,7 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .facts { padding-top: var(--sn-space-3); font-size: .875rem; }
 .facts h2 { font-size: 1rem; font-weight: 600; line-height: 1.25; }
 .bar { display: flex; height: 12px; margin: var(--sn-space-2) 0; box-shadow: 0 0 0 1px var(--sn-separator); }
-.facts p { color: var(--sn-label-2); font-variant-numeric: tabular-nums; }
+.facts p { color: var(--sn-label-2); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 .facts .warn { color: light-dark(#9b2c12, #ff9d80); font-weight: 600; }
 .shelf[data-close='true'] .facts { display: none; }
 .grey .palette, .grey .shelf svg, .grey .bar { filter: grayscale(1); }
@@ -92,7 +92,7 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shelf[data-close='true'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .palette li span { display: none; }
-  .palette { height: 56px; }
+  .palette { height: auto; min-height: 56px; flex-wrap: wrap; }
   .tools .gap { display: none; }
 }
 @media print {
@@ -114,7 +114,7 @@ h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 <main class="page">
   <header class="top"><h1 id="title"></h1><p id="intro"></p></header>
   <ul class="palette" id="palette" aria-label="The palette"></ul>
-  <div class="tools">
+  <div class="tools" role="group" aria-label="Shape and view">
     <button type="button" data-shape="pack">Packs</button>
     <button type="button" data-shape="poster">Posters</button>
     <button type="button" data-shape="square">Squares</button>

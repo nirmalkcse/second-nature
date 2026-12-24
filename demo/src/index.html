@@ -343,6 +343,11 @@
         display: grid;
         gap: var(--sn-space-6);
       }
+      .controls .pressed {
+        margin: 0;
+        color: var(--sn-label-2);
+        font-size: 0.8125rem;
+      }
       .controls .buttons {
         display: flex;
         flex-wrap: wrap;
@@ -732,6 +737,7 @@
             <button class="sn-button" data-variant="tinted" data-fb="light">Not now</button>
             <button class="sn-button" data-fb="light">Details</button>
           </div>
+          <p class="pressed" id="pressed" role="status">Three specimens: they answer, and lead nowhere.</p>
           <div class="sn-segmented" style="--count: 3" data-fb-change="selection">
             <label><input type="radio" name="range" checked />Day</label>
             <label><input type="radio" name="range" />Week</label>
@@ -1055,6 +1061,7 @@
       /* ── 6 · Feedback wiring: on the way down, on the causal event ───────── */
       {
         for (const el of $$('[data-fb]')) el.addEventListener('pointerdown', () => fb.play(el.dataset.fb));
+        for (const el of $$('.controls .buttons [data-fb]')) el.addEventListener('click', () => { $('#pressed').textContent = `You pressed “${el.textContent}”. It leads nowhere here.`; });
         for (const el of $$('[data-fb-change]')) el.addEventListener('change', () => fb.play(el.dataset.fbChange));
         $('#sound').addEventListener('change', (e) => {
           fb.configure({ sound: e.target.checked });

@@ -41,7 +41,7 @@
 <div class="pane">
   <header class="top bar drag">
     <button type="button" class="menu" data-side aria-label="Crossings" aria-controls="side" aria-expanded="false"><svg width="16" height="16" aria-hidden="true"><use href="#bars"/></svg></button>
-    <h1 class="title" id="where">Orrin Quay</h1>
+    <h1 class="title" id="where" data-place>Orrin Quay</h1>
   </header>
 
   <main>
@@ -59,7 +59,7 @@
       <figure class="tide">
         <div class="sea" id="sea"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="short"/><path class="need"/><path class="water"/></svg></div>
         <figcaption id="hours"></figcaption>
-        <span class="sr">Tide at Orrin Quay today: lowest at 13:55 with 1.2 metres, highest at 20:08 with 3 metres.</span>
+        <span class="sr">Tide at <span data-place>Orrin Quay</span> today: lowest at 13:55 with 1.2 metres, highest at 20:08 with 3 metres.</span>
       </figure>
 
       <div role="table" class="day" aria-label="Sailings to Orrin Quay today">
@@ -69,10 +69,10 @@
     </section>
 
     <section class="wait" data-for="working" aria-busy="true">
-      <p role="status">Reading the tide gauge at Orrin Quay</p>
+      <p role="status">Reading the tide gauge at <span data-place>Orrin Quay</span></p>
       <i></i><i class="sea-wait"></i><i class="row"></i><i class="row"></i><i class="row"></i><i class="row"></i>
     </section>
-    <section class="say" data-for="empty"><h2>Nothing sails to Orrin Quay today</h2><p>The first tomorrow is at <time>07:05</time>, with 2.8&nbsp;m of water at the slip.</p><button type="button" class="plain" data-go="day">Add a sailing</button></section>
+    <section class="say" data-for="empty"><h2>Nothing sails to <span data-place>Orrin Quay</span> today</h2><p>The first tomorrow is at <time>07:05</time>, with 2.8&nbsp;m of water at the slip.</p><button type="button" class="plain" data-go="day">Add a sailing</button></section>
     <section class="say" data-for="error" role="alert"><h2>The tide gauge did not answer</h2><p>Heights after <time>12:52</time> are missing, so nothing new can be decided from here. The harbour office can read the gauge by eye.</p><button type="button" class="primary" data-go="working">Try again</button></section>
   </main>
 </div>

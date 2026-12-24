@@ -848,6 +848,23 @@
           font-size: 1.75rem;
         }
       }
+      /* Under 360 px (in em, so it follows the reader's text size) the four links, the submenu beside its
+         menu and the date beside its button are wider than the screen: tighter links, a submenu that
+         laps over its menu, and the button on a row of its own. */
+      @media (max-width: 22.4375em) {
+        .nav a {
+          padding-inline: 10px;
+        }
+        .menu .sn-c-submenu {
+          inset-inline-start: calc(100% - 28px);
+          inline-size: 140px;
+        }
+        #back {
+          grid-column: 1 / -1;
+          justify-self: start;
+          margin: 0 0 0 -18px;
+        }
+      }
     </style>
   </head>
   <body>

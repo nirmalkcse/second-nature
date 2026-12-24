@@ -36,16 +36,16 @@ export function browsePage(lib) {
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 .9375rem/1.45 system-ui,sans-serif}
 .top{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:14px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 h1{font-size:1.0625rem;margin:0 auto 0 0;letter-spacing:-.01em}h1 span{color:var(--soft);font-weight:400}
-input,select{font:inherit;font-size:1rem;color:inherit;background:transparent;border:1px solid light-dark(#8a8b83,#74766d);border-radius:8px;padding:8px 10px;min-height:44px}
+input,select{font:inherit;font-size:1rem;color:inherit;background:transparent;border:1px solid light-dark(#8a8b83,#74766d);border-radius:8px;padding:8px 10px;min-height:44px;max-width:100%}
 main{padding:8px clamp(16px,4vw,48px) 80px}section>header{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,38rem);gap:4px 24px;padding:44px 0 16px;align-items:baseline}
 h2{margin:0;font-size:1.75rem;letter-spacing:-.025em;line-height:1.1}header p{margin:0;color:var(--soft)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 18px}.tile svg{display:block;width:100%;border-radius:4px}
-.row{display:grid;grid-template-columns:repeat(5,1fr);margin-top:4px;border-radius:4px;overflow:hidden}.row button{border:0;height:44px;font:500 .6875rem/1 system-ui,sans-serif;cursor:copy;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.125rem,1fr));gap:22px 18px}.tile svg{display:block;width:100%;border-radius:4px}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:4px;border-radius:4px;overflow:hidden}.row button{border:0;height:44px;font:500 .6875rem/1 system-ui,sans-serif;cursor:copy;padding:0}
 .row button:focus-visible,.bars button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}.row button:active{transform:scale(.96)}
 .tile p,.set p{margin:7px 0 0;font-size:.8125rem;color:var(--soft)}b{color:var(--ink);font-weight:600}
-.set{background:var(--g,#fff);}.set p{background:var(--bg);margin:0;padding-top:8px}.bars{height:120px;padding:12px 12px 0;display:flex;gap:4px;align-items:flex-end}.bars button{flex:1;border:0;cursor:copy}
+.set{background:var(--g,#fff);}.set p{background:var(--bg);margin:0;padding-top:8px}.bars{height:120px;padding:12px 12px 0;display:flex;gap:4px;align-items:flex-end}.bars button{flex:1;min-width:0;padding:0;border:0;cursor:copy}
 [hidden]{display:none!important}output{position:fixed;inset:auto 0 24px;margin:auto;width:max-content;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .15s}output.on{opacity:1}
-@media(max-width:640px){section>header{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.row button{color:transparent!important}}
+@media(max-width:640px){section>header{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row button{font-size:0}}
 </style></head><body>
 <div class="top"><h1>${lib.palettes.length} palettes <span>drawn in use. Click a colour to copy it.</span></h1>
 <input type="search" id="q" placeholder="harbour, plum, night…" aria-label="Search palettes"><select id="t" aria-label="Feeling"><option value="">Every feeling</option>${lib.themes.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>
