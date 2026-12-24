@@ -470,7 +470,9 @@ function connect(child) {
 }
 
 async function open(cdp, url, { width, height, phone }) {
-  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', newWindow: true }),
+  // Files on disk all share one storage, and two pages are proved at once: each gets a browser of its own to keep things in
+  const { browserContextId } = await cdp.send('Target.createBrowserContext', {}),
+    { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId }),
     { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => cdp.send(m, p, sessionId), errors = [], asked = []; let loaded = () => {};
   cdp.ears.set(sessionId, (method, p) => {
@@ -512,7 +514,7 @@ async function open(cdp, url, { width, height, phone }) {
   const shot = async (file) => writeFileSync(file, Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   const online = (on = true) => s('Network.emulateNetworkConditions', { offline: !on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   return { s, run, go, press, size, media, online, settled, errors, asked, shot, close: () => {
-    cdp.ears.delete(sessionId); return cdp.send('Target.closeTarget', { targetId }).catch(() => {});
+    cdp.ears.delete(sessionId); return cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
   } };
 }
 

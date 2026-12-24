@@ -211,6 +211,14 @@ else {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
+  await test('two pages proved at the same time keep their storage apart', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sn-snippet-two-')), as = (id, proof) => writeFileSync(join(dir, `${id}.html`), SOUND.replace('snippet: bell', `snippet: ${id}`).replace(/  proof: .*/, `  proof: ${proof}`));
+    try {
+      as('keeps', "is !localStorage.setItem('mine', 'yes') ; wait 1200 ; is localStorage.getItem('mine') === 'yes'"); as('clears', Array(30).fill('clear ; wait 60').join(' ; ') + ' ; is true');
+      const out = await S.check(['keeps', 'clears'], { all: S.load(dir), sizes: S.SIZES.slice(1) }); assert.deepEqual(out.flatMap((r) => r.faults.filter((f) => f.at === 'keys' || f.at === 'page')), []);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
   const [n, of] = (process.argv[2] || '1/1').split('/').map(Number), mine = ids.filter((_, i) => i % of === n - 1), began = Date.now();
   await test(`${mine.length} snippets hold at 320 and 1280 px: keyboard, names, contrast, twice the text, less motion, right to left`, async () => {
     const bad = (await S.check(mine)).filter((r) => r.faults.length); assert.deepEqual(bad.map((r) => ({ id: r.id, faults: r.faults })), []);
