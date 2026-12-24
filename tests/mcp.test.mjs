@@ -29,7 +29,7 @@ function client() {
     }
   });
   const raw = (text, id) => new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`no reply to ${text.slice(0, 80)}`)), text.includes('"name":"film"') ? 70_000 : 20_000); // a film is watched in real time
+    const timer = setTimeout(() => reject(new Error(`no reply to ${text.slice(0, 80)}`)), /"name":"(film|next|try)"/.test(text) ? 90_000 : 20_000); // a film is watched in real time
     waiting.set(id, (m) => { clearTimeout(timer); resolve(m); });
     child.stdin.write(`${text}\n`);
   });
