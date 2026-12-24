@@ -49,7 +49,7 @@ The app's grey line was too faint. The record's small print was lost in its red.
 
 One notice, made four times. Two judges who did not know which was which, both AI models, put them in this order in 24 choices out of 24.
 
-We also hid 208 faults in 26 finished designs. It caught **191**, and stopped **none** of the 26 as they were made.
+We also hid 208 faults in 26 finished designs. It caught **190**, and stopped **none** of the 26 as they were made.
 
 <br>
 
