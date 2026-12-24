@@ -171,14 +171,14 @@ export const COMMANDS = [
   },
   {
     name: 'widen', group: 'studio', module: 'studio', summary: 'Get past the first idea: ask for unlikely ones, drop the worn, draw',
-    usage: 'sn widen ask <what> --subject "…" [--k 5] | draw <ideas.json> [--n 1] [--cap 0.1] [--seed 7] [--save] | truths --subject "…" | hands <truths.json> [--n 3] | worn',
-    args: 'ask | draw | truths | hands | worn',
+    usage: 'sn widen ask <what> --subject "…" [--k 5] | draw <ideas.json> [--n 1] [--cap 0.1] [--seed 7] [--save] | worn',
+    args: 'ask | draw | worn',
     options: [
       O('subject', 'string', 'ask: what it is for, with one true detail.'),
       O('k', 'number', 'ask: how many answers (default 5; more lowers quality).'),
-      O('n', 'number', 'draw: how many to keep (default 1). hands: how many to deal (default 3).'),
+      O('n', 'number', 'draw: how many to keep (default 1).'),
       O('cap', 'number', 'Highest chance an idea may have (default 0.1).'),
-      O('seed', 'number', 'draw, hands: the same seed gives the same again. Without one, chance.'),
+      O('seed', 'number', 'draw: the same seed gives the same draw again. Without one, chance.'),
       O('first', 'boolean', 'draw: let the idea that came first take part.'),
       O('save', 'boolean', 'draw: note it in .second-nature/.'),
     ],

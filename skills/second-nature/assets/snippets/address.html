@@ -166,6 +166,7 @@
     }
 
     country.addEventListener('change', fit);
+    addEventListener('pageshow', fit); // after Back the browser has chosen the country again and told nobody
     form.elements.code.addEventListener('blur', (e) => { e.target.value = e.target.value.trim().toUpperCase(); doubt(); });
     form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid')) say(e.target, ''); });
     form.addEventListener('submit', (e) => {

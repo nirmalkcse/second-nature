@@ -33,7 +33,7 @@ export function probe(win) {
     info.set(el, v); return v;
   };
   const hiddenUp = (el) => { for (let e = el; e && e !== body; e = e.parentElement) { const s = get(e).cs; if (s.display === 'none' || s.visibility === 'hidden' || e.hidden || (e.getAttribute('aria-hidden') === 'true' && s.opacity === '0')) return true; } return false; };
-  const shown = (el) => { const i = get(el); return i.w > 1 && i.h > 1 && i.cs.visibility !== 'hidden' && i.cs.display !== 'none' && i.x < VW && i.x + i.w > 0 && !(i.cs.clipPath === 'inset(50%)' || (i.cs.position === 'absolute' && i.w <= 2)); };
+  const shown = (el) => { const i = get(el); return i.w > 1 && i.h > 1 && i.cs.visibility !== 'hidden' && i.cs.display !== 'none' && i.x < VW && i.x + i.w > 0 && !(i.cs.clipPath === 'inset(50%)' || (i.cs.position === 'absolute' && i.w <= 2)) && (!el.checkVisibility || el.checkVisibility()); }; // what lies in a closed <details> has a size and is not there
   const items = all.filter(shown).map(get);
   const words = (el) => (el.innerText || '').replace(/\s+/g, ' ').trim();
   const ownText = (el) => { let t = ''; for (const n of el.childNodes) if (n.nodeType === 3) t += n.data; return t.replace(/\s+/g, ' ').trim(); };

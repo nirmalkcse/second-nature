@@ -10,7 +10,9 @@
  *   });
  *
  * What a page sends elsewhere while it is worked: reading is let through, anything that could change something (POST, PUT, PATCH, DELETE to
- * another address) is stopped and written down. `offline` makes every request fail.
+ * another address) is stopped and written down. `cut(true)` makes every request fail. `server({ status, wait })` plays the server for whatever
+ * would change something: nothing leaves, and the page gets that answer after so many milliseconds, or with `never` none at all. `others(true)`
+ * leaves every other address without an answer, `leave()` goes to an empty page and comes Back.
  *
  * Exports: browse, contact, KEYS.
  */
@@ -34,13 +36,13 @@ function connect(child) {
 export async function browse(target, use, { inject = '', timeoutMs = 180_000 } = {}) {
   const browser = findBrowser(); if (!browser) throw fail('No Chrome, Edge, Chromium or Brave found. Install one, or point SN_BROWSER at a browser.', 'ENOBROWSER');
   const { base, path, close } = await serve(target), profile = mkdtempSync(join(tmpdir(), 'sn-drive-')); let ended = false;
-  const child = spawn(browser.path, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', '--hide-scrollbars', '--disable-background-networking', '--disable-gpu', `--user-data-dir=${profile}`, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
+  const child = spawn(browser.path, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', '--hide-scrollbars', '--disable-background-networking', '--disable-features=BackForwardCache', '--disable-gpu', `--user-data-dir=${profile}`, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
   const late = setTimeout(() => { ended = true; child.kill(); }, timeoutMs);
   try {
     const cdp = connect(child);
     const tab = async ({ width = 1280, height = 900, phone = false, media = {} } = {}) => {
       const { browserContextId } = await cdp.send('Target.createBrowserContext'), { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId }), { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
-      const s = (m, p) => cdp.send(m, p, sessionId), on = (e, f) => cdp.on(sessionId, e, f), log = { errors: [], requests: [], stopped: [], missing: [], downloads: 0, dialogs: [], moved: [] }; let offline = false, loadedOnce = null, going = false;
+      const s = (m, p) => cdp.send(m, p, sessionId), on = (e, f) => cdp.on(sessionId, e, f), log = { errors: [], requests: [], stopped: [], missing: [], downloads: 0, dialogs: [], moved: [], writes: [], hosts: new Set() }; let offline = false, plays = null, mute = false, loadedOnce = null, going = false;
       const run = async (expression) => { const r = await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
       const size = (w, h = height, touch = phone) => s('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: touch });
       const settings = (features) => s('Emulation.setEmulatedMedia', { features: Object.entries(features).map(([name, value]) => ({ name, value })) });
@@ -48,7 +50,7 @@ export async function browse(target, use, { inject = '', timeoutMs = 180_000 } =
       if (inject) await s('Page.addScriptToEvaluateOnNewDocument', { source: inject });
       on('Runtime.exceptionThrown', (p) => log.errors.push((p.exceptionDetails.exception?.description || p.exceptionDetails.text || '').split('\n')[0].slice(0, 200)));
       on('Page.javascriptDialogOpening', (p) => { log.dialogs.push(p.message); s('Page.handleJavaScriptDialog', { accept: p.type !== 'beforeunload' ? true : true }).catch(() => {}); });
-      on('Page.loadEventFired', () => loadedOnce?.()); on('Network.responseReceived', (p) => { if (p.response.status >= 400 && !/favicon\.ico$/.test(p.response.url)) log.missing.push(p.response.url.replace(base, '')); });
+      on('Page.loadEventFired', () => loadedOnce?.()); on('Network.responseReceived', (p) => { if (!plays && p.response.status >= 400 && !/favicon\.ico$/.test(p.response.url)) log.missing.push(p.response.url.replace(base, '')); });
       on('Page.downloadWillBegin', () => { log.downloads++; });
       await s('Page.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
       await s('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
@@ -56,23 +58,29 @@ export async function browse(target, use, { inject = '', timeoutMs = 180_000 } =
         const own = request.url.startsWith(base) || /^(data|blob|about):/.test(request.url), nav = resourceType === 'Document', answer = (m, p = {}) => s(m, { requestId, ...p }).catch(() => {});
         if (nav && !going) { log.moved.push(request.url.startsWith(base) ? request.url.slice(base.length) : request.url); return answer('Fetch.failRequest', { errorReason: 'Aborted' }); } // a press that leaves the page: written down, not followed
         if (!nav && ['XHR', 'Fetch', 'EventSource', 'Ping'].includes(resourceType)) log.requests.push(`${request.method} ${request.url.replace(base, '')}`);
+        const writes = !nav && !['GET', 'HEAD', 'OPTIONS'].includes(request.method); if (writes) log.writes.push({ to: `${request.method} ${request.url.replace(base, '')}`, key: Object.entries(request.headers).find(([k]) => /^idempotency-key$/i.test(k))?.[1] || null });
+        if (!own && !nav && !writes && /^https?:/.test(request.url)) { log.hosts.add(new URL(request.url).host); if (mute) return undefined; }
         if (offline && !nav) return answer('Fetch.failRequest', { errorReason: 'InternetDisconnected' });
+        if (plays && (writes || (request.method === 'OPTIONS' && !own))) { const { status = 200, wait = 0 } = plays, full = writes ? status : 204; if (plays.never && writes) return undefined; setTimeout(() => answer('Fetch.fulfillRequest', { responseCode: full, responseHeaders: [['content-type', 'application/json'], ['access-control-allow-origin', '*'], ['access-control-allow-headers', '*'], ['access-control-allow-methods', '*']].map(([name, value]) => ({ name, value })), body: Buffer.from(full === 204 ? '' : JSON.stringify({ ok: full < 400, id: '1' })).toString('base64') }), wait); return undefined; }
         if (!own && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) { log.stopped.push(`${request.method} ${request.url}`); return answer('Fetch.failRequest', { errorReason: 'BlockedByClient' }); }
         return answer('Fetch.continueRequest');
       });
       const settle = async (most = 900) => run(`__sn.settle(${most})`).catch(async () => { await sleep(150); });
-      const load = async ({ fresh = true } = {}) => {
+      const load = async ({ fresh = true, patience = 15_000 } = {}) => {
         if (fresh) await s('Storage.clearDataForOrigin', { origin: base, storageTypes: 'all' }).catch(() => {}); going = true; const loaded = new Promise((r) => { loadedOnce = r; }), went = await s('Page.navigate', { url: base + path }); if (went.errorText) throw fail(`Could not open ${target}: ${went.errorText}`, 'ENOTARGET');
-        await Promise.race([loaded, sleep(15_000)]); loadedOnce = null; await run('Promise.race([document.fonts.ready.then(()=>1),new Promise(r=>setTimeout(r,2500))])').catch(() => {}); going = false; await settle(1500);
+        await Promise.race([loaded, sleep(patience)]); loadedOnce = null; await run('Promise.race([document.fonts.ready.then(()=>1),new Promise(r=>setTimeout(r,2500))])').catch(() => {}); going = false; await settle(1500);
+      };
+      const leave = async () => {
+        going = true; const { currentIndex, entries } = await s('Page.getNavigationHistory'), back = entries[currentIndex].id; await s('Page.navigate', { url: 'about:blank' }); await sleep(150); const loaded = new Promise((r) => { loadedOnce = r; }); await s('Page.navigateToHistoryEntry', { entryId: back }); await Promise.race([loaded, sleep(6000)]); loadedOnce = null; await sleep(60); going = false; await settle(1500);
       };
       const mouse = (type, x, y, more) => s('Input.dispatchMouseEvent', { type, x, y, ...more });
       return {
-        s, run, log, size, settings, load, settle, base, path,
+        s, run, log, size, settings, load, leave, settle, base, path, others: async (v) => { mute = v; await s('Network.setCacheDisabled', { cacheDisabled: v }); },
         hover: (x, y) => mouse('mouseMoved', x, y),
         press: async (x, y) => { await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }); await mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 }); },
         key: async (name, modifiers = 0) => { const [code, text] = KEYS[name], what = { key: name === 'Space' ? ' ' : name, code: name, windowsVirtualKeyCode: code, modifiers }; await s('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...what, ...(text ? { text } : {}) }); await s('Input.dispatchKeyEvent', { type: 'keyUp', ...what }); },
         type: (text) => s('Input.insertText', { text }),
-        cut: (v) => { offline = v; },
+        cut: (v) => { offline = v; }, server: (v) => { plays = v; },
         shot: async (clip = null, format = 'png') => Buffer.from((await s('Page.captureScreenshot', { format, ...(format === 'jpeg' ? { quality: 78 } : {}), ...(clip ? { clip: { ...clip, scale: 1 } } : {}) })).data, 'base64'),
         write: async (html) => { const { frameTree } = await s('Page.getFrameTree'); await s('Page.setDocumentContent', { frameId: frameTree.frame.id, html }); await sleep(250); },
         shut: () => cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}),

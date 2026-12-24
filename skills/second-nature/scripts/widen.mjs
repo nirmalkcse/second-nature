@@ -5,8 +5,6 @@
  * Gets ideas past the first one that comes to mind. A model asked for one idea gives the likeliest,
  * so ask for five with the chance of each, throw away the likely ones, and let a script draw.
  *
- *   node widen.mjs truths --subject "…"                    the wording for twelve true things, to be written first
- *   node widen.mjs hands <truths.json> [--n 3] [--seed 7]  deals what each idea must be made from: two of them and a way of looking
  *   node widen.mjs ask <what> --subject "…" [--k 5]        the wording to answer (concept, headline, picture, form …)
  *   node widen.mjs draw <ideas.json> [--n 1] [--cap 0.1] [--seed 7] [--first] [--save]
  *   node widen.mjs worn                                    first and second defaults, by name
@@ -18,15 +16,15 @@
  * own trial two designers working apart reached the same first idea, which one of them had put at 0.03.
  * --first lets it into the draw. Exit 1 when nothing is left: ask again.
  *
- * Which to use: `ask`. In our trial of 24 December 2026 five makers used each way on three subjects. With `ask`, 6 of 30 pairs of makers met
- * on the same idea; with `hands`, 2 of 30. But a blind reader gave the ideas from `ask` 3.9 of 5 and those from `hands` 2.9. Deal hands when a
- * list came out tame, or when it must on no account look like somebody else's, and expect to throw most of them away. The chances written
- * beside ideas are worth little: a poster that one maker had put at 0.06 was the one the other maker made.
+ * We tried to let chance in earlier, before there is an idea: twelve true things, one or two of them dealt by chance (December 2026, seven
+ * subjects, benchmark/trial/engine/ideas). In the second round makers met on the same idea less often, 1 of 40 pairs against 5, but blind
+ * readers rated those ideas lower, 3.4 of 5 against 4.1. So it is not here. The chances written beside ideas are worth little: a poster
+ * that one maker had put at 0.06 was the one the other maker made.
  *
  * Verbalized Sampling (Zhang et al. 2025) measured 1.6 to 2.1 times the variety this way, in writing.
  * Nobody has measured it on visual design; the chances are the model's guesses, useful for order only.
  *
- * Exports: WORN, WAYS, prompt, truths, hands, draw. Importing runs nothing.
+ * Exports: WORN, prompt, draw. Importing runs nothing.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
@@ -64,25 +62,7 @@ export function prompt(what, { subject, k = 5, cap = 0.1 } = {}) {
     'Save as JSON: [{ "idea": "what is seen", "from": "the true thing it comes from", "chance": 0.04 }]', 'Then: node widen.mjs draw ideas.json'].join('\n');
 }
 
-/** Ways of looking. Each says what is done to a thing, and none of them names a style. */
-export const WAYS = Object.freeze(['shown by what is missing', 'at its true size', 'seen from straight above', 'seen from inside it', 'the moment before', 'the moment after, by the traces that are left', 'one whole day, from one edge to the other', 'in the order of how often it happens', 'as the list of what can go wrong', 'by the hand that holds it', 'the same thing repeated until the repeating says something', 'cut in half', 'by its shadow or its reflection', 'as what people really say, word for word', 'by weight: what is heavy lies low', 'from the farthest to the nearest', 'as something that can be folded, torn or turned over', 'as a measure: the thing itself is the scale', 'in the words of somebody who does not like it', 'by its sound, made visible', 'as a way with stops on it', 'as the label, ticket or tag that belongs to it', 'worn by use: what a hundred hands have done to it', 'as its own instructions', 'through a hole, a window or a frame', 'by who has it now, and who had it before']);
-
-/** The wording for the true things, which come before any idea. */
-export function truths({ subject } = {}) {
-  if (!subject) throw new Error('truths needs --subject: what this is for.');
-  return [`Subject: ${subject}`, '', 'Write twelve true things about it, before any idea. Each one a thing somebody could point at or hear: an object, a tool, a part of the place, an hour, a habit, a mark that is left, a word its people use, something that annoys them.', 'Small and exact beats large and fine: "the bucket that catches the drip", not "community". No feelings, no styles, no ideas for a design. Go on past the first six, which everybody writes.', '', 'Save as JSON, a plain list: ["…", "…"]', 'Then: node widen.mjs hands truths.json'].join('\n');
-}
 const dice = (seed) => { let a = (seed * 2654435761) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-/**
- * Deals `n` hands: { from: [a, b], way }. Chance comes in before there is an idea, because a list of ideas is the same list in every head
- * that made it. No thing and no way is dealt twice while there are others. Without a seed every deal is another one.
- */
-export function hands(list, { n = 3, seed = randomInt(1, 2 ** 31) } = {}) {
-  const all = [...new Set((Array.isArray(list) ? list : []).map((t) => String(t?.thing ?? t ?? '').trim()).filter((t) => t.length > 3))]; if (all.length < 6) throw new Error(`Expected a list of at least six true things; ${all.length} can be used. Twelve are better: with few, everybody holds the same hand.`);
-  const roll = dice(seed), mix = (l) => { const out = [...l]; for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; }; let things = [], ways = []; const next = () => { if (!things.length) things = mix(all); return things.pop(); };
-  return { seed, hands: Array.from({ length: n }, () => { const a = next(); let b = next(); while (b === a) b = next(); if (!ways.length) ways = mix(WAYS); return { from: [a, b], way: ways.pop() }; }) };
-}
-
 const tokens = (s) => new Set(String(s).toLowerCase().match(/\p{L}{4,}/gu) || []);
 const alike = (a, b) => { const x = tokens(a), y = tokens(b); if (!x.size || !y.size) return 0; let n = 0; for (const t of x) if (y.has(t)) n++; return n / Math.min(x.size, y.size); };
 
@@ -115,14 +95,10 @@ export function draw(ideas, { n = 1, cap = 0.1, seed = 1, past = [], first = fal
 function main(argv) {
   const take = (name, d) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
   const has = (name) => { const i = argv.indexOf(`--${name}`); if (i < 0) return false; argv.splice(i, 1); return true; };
-  const json = has('json'), save = has('save'), first = has('first'), subject = take('subject'), k = Number(take('k', 5)), many = take('n'), n = Number(many ?? 1), argvN = Number(many ?? 3), cap = Number(take('cap', 0.1)), given = take('seed'), seed = Number(given ?? randomInt(1, 2 ** 31)); // one fixed seed draws the same place in everybody's list
+  const json = has('json'), save = has('save'), first = has('first'), subject = take('subject'), k = Number(take('k', 5)), n = Number(take('n', 1)), cap = Number(take('cap', 0.1)), seed = Number(take('seed') ?? randomInt(1, 2 ** 31)); // one fixed seed draws the same place in everybody's list
   const [command, ...rest] = argv; const print = (d, t) => console.log(json ? JSON.stringify(d, null, 2) : t);
   if (command === 'ask') { const t = prompt(rest.join(' ') || 'concept', { subject, k, cap }); print({ prompt: t }, t); }
-  else if (command === 'truths') { const t = truths({ subject }); print({ prompt: t }, t); }
-  else if (command === 'hands') {
-    if (!rest[0] || !existsSync(rest[0])) throw new Error(`No such file: ${rest[0] || 'truths.json'}`); const h = hands(JSON.parse(readFileSync(rest[0], 'utf8')), { n: argvN, ...(given === undefined ? {} : { seed: Number(given) }) }); if (save) record({ kind: 'deal', seed: h.seed, hands: h.hands }, { create: true });
-    print(h, [...h.hands.map((x, i) => `${'ABCDEFGH'[i] || i + 1}  ${x.from[0]}\n   ${x.from[1]}\n   ${x.way}`), '', 'For each hand one idea that needs all three of its lines; with one of them gone it falls apart. Say what somebody would see, in one sentence.', 'Strange is good, forced is not: look for the place where the two things really touch. Then make one rough of each and choose by looking.', `Dealt with --seed ${h.seed}.`].join('\n'));
-  } else if (command === 'worn') print(WORN.map(({ name, order }) => ({ name, order })), WORN.map((w) => `${w.order === 1 ? 'first default ' : 'second default'}  ${w.name}`).join('\n'));
+  else if (command === 'worn') print(WORN.map(({ name, order }) => ({ name, order })), WORN.map((w) => `${w.order === 1 ? 'first default ' : 'second default'}  ${w.name}`).join('\n'));
   else if (command === 'draw') {
     if (!rest[0] || !existsSync(rest[0])) throw new Error(`No such file: ${rest[0] || 'ideas.json'}`);
     const past = read().filter((e) => e.kind === 'dropped' && e.said).map((e) => e.said);
@@ -131,7 +107,7 @@ function main(argv) {
     print(r, [...r.drawn.map((d) => `make   ${d.idea}\n       from ${d.from}`), ...r.spare.map((d) => `spare  ${d.idea}${d.idea === r.first ? '\n       came first, so others may reach it too' : ''}`), ...r.dropped.map((d) => `drop   ${d.idea}\n       ${d.because}`), ...(r.drawn.length ? ['', `Drawn by chance, with --seed ${seed}. If your eye prefers a spare, take the spare.`] : ['', 'Nothing left. Ask again, and look closer at the subject.'])].join('\n'));
     process.exitCode = r.drawn.length ? 0 : 1;
   } else {
-    console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(7, 13).map((l) => l.replace(/^ \* ?/, '')).join('\n'));
+    console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(7, 11).map((l) => l.replace(/^ \* ?/, '')).join('\n'));
     process.exitCode = command ? 2 : 0;
   }
 }
