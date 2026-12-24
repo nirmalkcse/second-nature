@@ -190,8 +190,8 @@ export async function attempt(target, { phone = false, presses = 60, quick = fal
       if (!changed && !said.errors.length) { if (before.playing > 0 || moves) changed = 'unsure'; else if (how !== 'type') { await sleep(120); const is = await p.shot(clip); if (!is.equals(was) && elsewhere(was, is, now)) changed = true; } }
       return { before, after, changed, how, ...said };
     };
-    /** A handle that is dragged answers to the arrow keys, not to a press. */
-    const byArrows = async (c) => { const b4 = await p.run(`(()=>{document.querySelector(${JSON.stringify(c.path)})?.focus();return __sn.now()})()`); for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) { await p.key(k); await p.settle(350); const n = await p.run('__sn.now()').catch(() => null); if (!n) return false; if (n.exact !== b4.exact || n.store !== b4.store) return true; } return false; };
+    /** A handle that is dragged answers to the arrow keys, not to a press: at once, or after Space has lifted it. */
+    const byArrows = async (c) => { const b4 = await p.run(`(()=>{document.querySelector(${JSON.stringify(c.path)})?.focus();return __sn.now()})()`); for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Space', 'ArrowDown']) { await p.key(k); await p.settle(350); const n = await p.run('__sn.now()').catch(() => null); if (!n) return false; if (n.exact !== b4.exact || n.store !== b4.store) return true; } return false; };
     const replay = async (way) => { await p.load(); for (const c of way) { const r = await act(c); if (!r || !r.after) return false; } p.log.errors.length = 0; return true; };
 
     // 1. Every control, and every state behind it
