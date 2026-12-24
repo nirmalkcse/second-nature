@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as concept from '../skills/second-nature/scripts/concept.mjs';
-import { WORN, prompt, draw } from '../skills/second-nature/scripts/widen.mjs';
+import { WAYS, WORN, draw, hands, prompt, truths } from '../skills/second-nature/scripts/widen.mjs';
 import { QUESTIONS, LIMIT, floor, judge, settle } from '../skills/second-nature/scripts/gate.mjs';
 import { marks, score } from '../skills/second-nature/scripts/distinct.mjs';
 import { rows } from '../skills/second-nature/scripts/proof.mjs';
@@ -49,6 +49,10 @@ await test('every form that names code names a function that ships', () => {
   }
 });
 
+await test('hands are dealt before there is an idea: no thing twice while others are left, and never twice the same without a seed', () => {
+  const list = Array.from({ length: 12 }, (_, i) => `true thing number ${i + 1}`), h = hands(list, { n: 6, seed: 7 }); assert.deepEqual(h, hands(list, { n: 6, seed: 7 })); assert.equal(new Set(h.hands.flatMap((x) => x.from)).size, 12); assert.equal(new Set(h.hands.map((x) => x.way)).size, 6);
+  assert.ok(new Set(Array.from({ length: 6 }, () => JSON.stringify(hands(list).hands))).size > 4); assert.throws(() => hands(['one thing', 'another thing']), /at least six/); assert.throws(() => hands(null), /at least six/); assert.ok(WAYS.length >= 24 && new Set(WAYS).size === WAYS.length); assert.match(truths({ subject: 'a tide mill' }), /twelve true things/); assert.throws(() => truths(), /--subject/); assert.ok(hands(list, { n: 9 }).hands.every((x) => x.from[0] !== x.from[1]));
+});
 await test('widening drops the likely, the worn and the unfounded', () => {
   const r = draw([
     { idea: 'A cream page with a serif and terracotta', from: 'coffee', chance: 0.02 },
