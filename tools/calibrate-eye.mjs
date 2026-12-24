@@ -5,7 +5,7 @@
  * How far can eye.mjs be believed? Every design in the set is looked at as it is, then spoiled in one known way at a time
  * and looked at again. A check is worth having when it stays quiet on the first and speaks on the second.
  *
- *   node tools/calibrate-eye.mjs [--json] [--only poster]
+ *   node tools/calibrate-eye.mjs [--json] [--only poster]          a kind of work, or one design by its name: --only heron
  *   node tools/calibrate-eye.mjs --part 1/4 --json > a.json        one share of the set, so that four can run at once
  *   node tools/calibrate-eye.mjs --merge a.json b.json c.json d.json
  *
@@ -43,7 +43,7 @@ export const SPOIL = {
 
 if (process.argv[1] && fileURLToPath(import.meta.url).toLowerCase() === process.argv[1].toLowerCase()) {
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null, share = process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1].split('/').map(Number) : [1, 1], merge = process.argv.indexOf('--merge');
-  const set = merge > 0 ? [] : SET.filter(([, k]) => !only || k === only).filter((_, i) => i % share[1] === share[0] - 1), rows = [], fault = [];
+  const set = merge > 0 ? [] : SET.filter(([f, k]) => !only || k === only || f.endsWith(`/${only}.html`)).filter((_, i) => i % share[1] === share[0] - 1), rows = [], fault = [];
   if (merge > 0) for (const f of process.argv.slice(merge + 1).filter((x) => !x.startsWith('--'))) { const p = JSON.parse(readFileSync(f, 'utf8')); rows.push(...p.rows); fault.push(...p.fault); }
   const cam = await camera({ timeoutMs: 60_000 }), queue = [...set];
   const work = async () => {

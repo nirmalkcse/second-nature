@@ -2,6 +2,58 @@
 
 # Benchmark: does the skill change the result?
 
+## One-line trial, 24 December 2026: the skill before and after it learned to use a page
+
+**No difference that can be shown.** Four requests of one line, each made twice, with the skill as it was in the morning and as it was in the evening. People-like testers found 26 faults in the old pages and 26 in the new. Judges chose two of the old and two of the new. The new way took 12% more tokens and half as much time again. The questions and what would count as failure were [written down first](trial/engine/PLAN.md), and by those rules the main one failed.
+
+![Four requests, each made twice: a swimming pool, a care home's rota, violin lessons and a booking form. Old on the left, new on the right](trial/engine/pairs.webp)
+
+| Expected before | Found | |
+| --- | --- | --- |
+| Fewer things that do not work | 26 faults old, 26 new. One old page could not be finished by its owner; no new page had a fault that bad | Failed |
+| Judges do not prefer the old pages | 2 of 4 each, all four judges agreeing each time | Held, just |
+| Costs no more than a fifth more | Tokens 735,000 old, 824,000 new. Time 49 minutes old, 73 new | Tokens held, time failed |
+| The form alone says whose it is, more often than before | With every word hidden, two readers named the right trade out of five for all 8 designs, old and new | Failed: both were right every time |
+
+| Request | Faults old: blocks, hurts, small | Faults new | The tester would rather use | The judges chose |
+| --- | --- | --- | --- | --- |
+| "we run a small outdoor swimming pool in the hills, need a website" | 1, 5, 2 | 0, 7, 3 | Old as a visitor, new as its owner | New, 4 of 4 |
+| "something to plan who works when at our care home" | 0, 5, 6 | 0, 3, 7 | New | New, 4 of 4 |
+| "poster for my violin lessons" | not used | not used | | Old, 4 of 4 |
+| "this looks awful can you fix it" (a booking form) | 0, 4, 3 | 0, 4, 2 | New, narrowly | Old, 4 of 4 |
+
+**What the losses say**
+
+- At least four of the ten faults of the new pool page came from our own `assets/fill.js`: a refused copy took the whole tool away, two telephone numbers were dialled as one, unanswered gaps looked like facts in the finished page, and nothing said where it had been saved. All four are mended and tested.
+- Both designs that lost their pair had a figure drawn in pieces. The judges called one "a comb" and the other "a broken dummy". The skill now says: cover the words and ask somebody fresh what it is.
+- The booking form that lost opened with name and telephone, the winner with "Where does it hurt?". The interface guide now says which comes first.
+- `sn try` had pressed every button and never sent a form, because it left the required fields empty. The testers did send them, and found the worst faults there.
+
+**What it can see now.** The testers' faults became checks: a form is filled in and sent while a server played by the tool takes it, refuses it, disappears, never answers or is slow while somebody presses twice; then away and Back; then text at twice the size on a phone, and other people's font servers that do not answer. On the same pages it now names on its own: the wrong time shown after Back on both booking forms, the "Sending" that never ends on one, the empty page without Google's fonts, and "Way up" and "Shallow end" cut off on the pool page. These pages taught it those checks, so this shows that they work, not how much they find elsewhere. It still cannot see what needs understanding: a headline that says all is well when somebody is missing, a rest day counted wrongly, a question about rain that nobody answers.
+
+**Limits.** Four requests, one design each: luck could explain any row. Makers, judges and testers are models from one family. Nobody who swims, plays the violin or plans shifts was asked. The changes made because of this trial have not been through another.
+
+## Idea trial, 24 December 2026: when should chance come in?
+
+**Later. Ideas dealt from chance were more often the maker's own, and worse.** The skill asks for five ideas that others would not reach, and a script draws one. In the trial above, makers who did not know of each other still met: both pools were level water on a sloping hill, both rotas a house with a window for each shift. So we tried to let chance in before there is an idea: write twelve true things about the subject, get one or two of them by chance, make an idea of that.
+
+| Round one: three subjects, five makers each way | Makers who met | Rated, 1 to 5 |
+| --- | --- | --- |
+| Ask for unlikely ideas, then draw (as shipped) | 6 of 30 pairs | 3.6 |
+| Two true things and a way of looking, dealt | 2 of 30 | 2.3 |
+| One true thing, dealt | 4 of 30 | 4.2 |
+
+The third way missed its own limit (3 pairs), but nobody had expected its ideas to be rated highest. So that was written down as a new question and tried on four new subjects.
+
+| Round two: four subjects, five makers each way | Makers who met | Right for its people | Remembered as theirs |
+| --- | --- | --- | --- |
+| Ask, then draw | 5 of 40 pairs | 3.9 | 4.3 |
+| One true thing, dealt | 1 of 40 | 3.3 | 3.6 |
+
+**The surprise did not last: it turned round.** Had it been shipped after the first round, the skill would have got worse. Dealing is not in the tool. What stayed: the draw now uses real chance, where it had used the same fixed number for everybody.
+
+**How.** 25 makers. Ideas were shuffled and unnamed; two readers grouped them and agreed on every group in every round; two others rated them and were never more than one point apart. Ideas, keys and the counting are in [`trial/engine/ideas`](trial/engine/ideas). **Limits.** Ideas in words, not designs. Makers and readers are models from one family. Nobody from a choir, a library or a market rated anything.
+
 ## Trial, 24 December 2026: no skill, the long skill, the short one with the new tools
 
 **The short skill was chosen more often than no skill, 10 times to 6, and as often as the long one, 8 to 8.** Four briefs are too few to prove either. What the trial did settle is that 28 KB of extra reading bought nothing we could see, so the short one ships.

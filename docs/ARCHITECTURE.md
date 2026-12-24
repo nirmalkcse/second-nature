@@ -12,7 +12,7 @@ Every piece of work, on any surface, passes the same ten points. Each is one com
  START      what kind of work, what size, how far to go; hands over ONE card             sn start
  DECLARE    what is seen first, second and last, written into the file                   data-stop="1"
  MAKE       parts that are already right: formats, palettes, faces, templates, snippets  sn format, palettes, snippet …
- USE        every control, state and width, the keyboard, a server that is gone          sn try
+ USE        every control, state and width, the keyboard, every form sent, Back          sn try
  LOOK       step back; the first thing seen, the faults, the next repair                 sn look
  REPAIR     one move, then look again; keeps the best version, not the last              sn next, fix
  CHECK      the rules of the surface: a press, a road, an inbox, a host program          sn pdf, sign, mail, host …
