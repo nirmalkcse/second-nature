@@ -72,3 +72,17 @@ Whether people prefer the pages: judges and testers are models. Whether it helps
 **Test.** Five fresh agents, the same three subjects. Their ideas are shuffled among the ten there are, and all fifteen are grouped by two fresh agents and scored by two fresh agents, who know of no methods. It becomes the usual way if no more than 3 of its 30 pairs meet **and** its ideas are less than half a point below the old method's. Otherwise the old way stays.
 
 **A fault of our own in the first round.** `draw` took a fixed seed unless told otherwise, so every maker with the old method drew the same places from their lists. That may have made some of them meet. Drawing is by real chance from now on, but the old ideas used here were made before.
+
+**Counted, 14:29 UTC.** One true thing: 4 of 30 pairs met, one more than allowed. By the rule it does not become the usual way. But its ideas scored 4.2 of 5 with both scorers, the old method's 3.6. Nobody had predicted that, so it proves nothing yet.
+
+## A test of the surprise (H6)
+
+*24 December 2026, 14:32 UTC. Written before any of its makers started.*
+
+| | Expected | Measured by | It fails if |
+| --- | --- | --- | --- |
+| H6 | Ideas made from one true thing, dealt by chance, are rated higher than ideas drawn from a list of unlikely ones, and their makers do not meet more often | Ten fresh agents, five with each method, four new subjects each. All ideas shuffled. Two fresh agents score each idea twice, 1 to 5: is it clear and right for these people; would it be remembered as theirs and nobody else's. Two others group | The average is not at least 0.3 higher, **or** its makers meet more often than with the old method |
+
+**Subjects.** A website for a library in a van. An app for people who share an allotment. A poster for a night walk to listen to owls. A leaflet for a knife sharpener who comes to the market.
+
+**What was mended first.** Both methods draw by real chance now. The second question is new: the first scorers were asked for "understood at once", which favours whoever is told to be simple.
