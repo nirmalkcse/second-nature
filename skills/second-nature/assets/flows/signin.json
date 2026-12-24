@@ -1,0 +1,76 @@
+{
+  "id": "signin",
+  "description": "Sign in with a code, and come back to the same work after the session ended",
+  "initial": "address",
+  "states": {
+    "address": {
+      "on": { "SUBMIT": "sending" },
+      "meta": { "sees": "One field for the e-mail address, already filled if it is known" }
+    },
+    "sending": {
+      "invoke": {
+        "src": "sendCode",
+        "onDone": "code",
+        "onError": [{ "target": "wait", "guard": "tooMany" }, { "target": "notSent" }]
+      },
+      "after": { "15000": "notSent" },
+      "on": { "BACK": "address" },
+      "meta": { "sees": "Sending a code to ada@example.org" }
+    },
+    "notSent": {
+      "on": { "SUBMIT": "sending", "BACK": "address" },
+      "meta": {
+        "sees": "The code could not be sent; try again, or change the address",
+        "says": "The code could not be sent",
+        "focus": "[data-send=SUBMIT]"
+      }
+    },
+    "code": {
+      "on": { "SUBMIT": "checking", "AGAIN": "sending", "BACK": "address" },
+      "after": { "600000": "expired" },
+      "meta": { "sees": "Where the code went, one field that takes a pasted code, send again", "focus": "#code" }
+    },
+    "checking": {
+      "invoke": {
+        "src": "checkCode",
+        "onDone": "in",
+        "onError": [
+          { "target": "wait", "guard": "tooMany" },
+          { "target": "expired", "guard": "tooOld" },
+          { "target": "wrong" }
+        ]
+      },
+      "after": { "15000": "wrong" },
+      "on": { "BACK": "code" },
+      "meta": { "sees": "The code, held still while it is checked" }
+    },
+    "wrong": {
+      "on": { "SUBMIT": "checking", "AGAIN": "sending", "BACK": "address" },
+      "meta": {
+        "sees": "That code did not work, or could not be checked; the field keeps it, to be corrected",
+        "says": "That code did not work",
+        "focus": "#code"
+      }
+    },
+    "expired": {
+      "on": { "AGAIN": "sending", "BACK": "address" },
+      "meta": {
+        "sees": "The code is older than ten minutes; send a new one",
+        "says": "The code has expired",
+        "focus": "[data-send=AGAIN]"
+      }
+    },
+    "wait": {
+      "after": { "60000": "code" },
+      "on": { "BACK": "address", "SUBMIT": "checking" },
+      "meta": {
+        "sees": "Too many tries. Try again at 14:06, or use the address of a colleague who can let you in",
+        "says": "Too many tries. Wait one minute"
+      }
+    },
+    "in": {
+      "type": "final",
+      "meta": { "sees": "The page the person wanted, with what they had typed before", "says": "Signed in" }
+    }
+  }
+}

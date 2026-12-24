@@ -1,0 +1,53 @@
+{
+  "id": "upload",
+  "description": "Send a large file over a network that comes and goes",
+  "initial": "choosing",
+  "states": {
+    "choosing": {
+      "on": { "CHOOSE": [{ "target": "sending", "guard": "fits", "actions": "keep" }, { "target": "unfit" }] },
+      "meta": { "sees": "Where to drop a file, a button for it, and what is accepted: PDF or JPG, up to 50 MB" }
+    },
+    "unfit": {
+      "on": { "CHOOSE": [{ "target": "sending", "guard": "fits", "actions": "keep" }, { "target": "unfit" }] },
+      "meta": {
+        "sees": "Why this file does not fit, with its own size and the limit; choose another",
+        "says": "This file cannot be used",
+        "focus": "#why"
+      }
+    },
+    "sending": {
+      "invoke": { "src": "send", "onDone": "checking", "onError": "paused" },
+      "after": { "60000": "paused" },
+      "on": { "PAUSE": "paused", "CANCEL": "choosing" },
+      "meta": {
+        "sees": "The file’s name, how much has gone of how much, and the time left; pause, cancel",
+        "writes": "Parts are numbered, so a part that arrives twice is kept once",
+        "allow": {
+          "dropped": "the server throws away parts that nobody finishes",
+          "unknown": "both lead to a pause that asks the server which parts it has before it goes on"
+        }
+      }
+    },
+    "paused": {
+      "on": { "RESUME": "sending", "CANCEL": "choosing", "ONLINE": "sending" },
+      "meta": {
+        "sees": "Paused at 31 of 48 MB; it goes on by itself when the connection is back",
+        "says": "Upload paused. What was sent is kept"
+      }
+    },
+    "checking": {
+      "invoke": { "src": "inspect", "onDone": "done", "onError": "unfit" },
+      "after": { "30000": "later" },
+      "on": { "CANCEL": "choosing" },
+      "meta": { "sees": "All of it has arrived; it is being checked", "says": "Uploaded. Checking the file" }
+    },
+    "later": {
+      "on": { "CHECK": "checking", "CLOSE": "done" },
+      "meta": {
+        "sees": "Received, not checked yet. You can leave; the file shows its state in the list",
+        "says": "Received. The check goes on without you"
+      }
+    },
+    "done": { "type": "final", "meta": { "sees": "The file in the list, with open and remove", "says": "Ready" } }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "load",
+  "description": "Fetch something and show it, with the empty, the slow, the old and the failed",
+  "initial": "loading",
+  "states": {
+    "loading": {
+      "invoke": {
+        "src": "fetch",
+        "onDone": [{ "target": "empty", "guard": "nothingThere" }, { "target": "shown", "actions": "keep" }],
+        "onError": "failed"
+      },
+      "after": { "40000": "failed" },
+      "on": { "LEAVE": "left" },
+      "initial": "soon",
+      "states": {
+        "soon": {
+          "after": { "10000": "slow" },
+          "meta": { "sees": "The page’s own shape in grey, with the title already there" }
+        },
+        "slow": {
+          "on": { "RETRY": "#load.loading" },
+          "meta": {
+            "sees": "Still loading, longer than usual; try again, or go back",
+            "says": "This is taking longer than usual"
+          }
+        }
+      }
+    },
+    "shown": {
+      "tags": ["home"],
+      "on": { "REFRESH": "refreshing", "LEAVE": "left" },
+      "meta": { "sees": "The content, with the time it was fetched" }
+    },
+    "refreshing": {
+      "invoke": {
+        "src": "fetch",
+        "onDone": [{ "target": "empty", "guard": "nothingThere" }, { "target": "shown", "actions": "keep" }],
+        "onError": "old"
+      },
+      "after": { "15000": "old" },
+      "on": { "LEAVE": "left" },
+      "meta": { "sees": "The same content, still usable, with a small sign that it is being updated" }
+    },
+    "old": {
+      "on": { "RETRY": "refreshing", "LEAVE": "left" },
+      "meta": {
+        "sees": "The earlier content, marked with its age: could not update, last from 14:02",
+        "says": "Could not update. You are looking at an earlier version"
+      }
+    },
+    "empty": {
+      "on": { "REFRESH": "loading", "LEAVE": "left" },
+      "meta": { "sees": "What will appear here, and the first step to make it appear" }
+    },
+    "failed": {
+      "on": { "RETRY": "loading", "LEAVE": "left" },
+      "meta": {
+        "sees": "What could not be loaded, why if that is known, and try again",
+        "says": "Could not load",
+        "focus": "[data-send=RETRY]"
+      }
+    },
+    "left": { "type": "final", "meta": { "sees": "The page the person came from, where they were on it" } }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "remove",
+  "description": "Delete without asking first, with time to take it back",
+  "initial": "there",
+  "states": {
+    "there": { "on": { "REMOVE": "leaving" }, "meta": { "sees": "The item in its list" } },
+    "leaving": {
+      "after": { "10000": "removing" },
+      "on": { "UNDO": "there", "CLOSE": "removing" },
+      "meta": {
+        "sees": "The gap closed, and a line at the foot: Invoice 12 removed. Undo",
+        "says": "Invoice 12 removed. Undo is available for ten seconds"
+      }
+    },
+    "removing": {
+      "invoke": { "src": "remove", "onDone": "gone", "onError": "failed" },
+      "after": { "10000": "unsure" },
+      "on": { "UNDO": "restoring" },
+      "meta": {
+        "sees": "The list without the item; Undo is still there",
+        "writes": "Removing what is already removed changes nothing"
+      }
+    },
+    "unsure": {
+      "invoke": {
+        "src": "readBack",
+        "onDone": [{ "target": "gone", "guard": "itIsGone" }, { "target": "failed" }],
+        "onError": "cutOff"
+      },
+      "after": { "15000": "cutOff" },
+      "on": { "UNDO": "restoring" },
+      "meta": {
+        "sees": "The list without the item, and “checking” in the line at the foot",
+        "says": "Checking whether it was removed"
+      }
+    },
+    "cutOff": {
+      "on": { "CHECK": "unsure", "UNDO": "restoring" },
+      "meta": {
+        "sees": "The server cannot be reached, so this list may be out of date; look again",
+        "says": "The server cannot be reached. The list may be out of date"
+      }
+    },
+    "restoring": {
+      "invoke": { "src": "restore", "onDone": "there", "onError": "failed" },
+      "after": { "10000": "failed" },
+      "on": { "CLOSE": "failed" },
+      "meta": { "sees": "The item back in its place, faint until it is certain" }
+    },
+    "failed": {
+      "on": { "REMOVE": "removing", "UNDO": "restoring", "CLOSE": "there" },
+      "meta": {
+        "sees": "The item back in its place, with “could not be removed” beside it and try again",
+        "says": "It could not be removed and is back in the list"
+      }
+    },
+    "gone": { "type": "final", "meta": { "sees": "The list without the item" } }
+  }
+}

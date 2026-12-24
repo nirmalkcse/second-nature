@@ -1,0 +1,71 @@
+{
+  "id": "pay",
+  "description": "Take a payment once, and tell the truth when the answer does not come",
+  "initial": "reviewing",
+  "states": {
+    "reviewing": {
+      "on": { "PAY": "paying", "LEAVE": "left" },
+      "meta": { "sees": "What is bought, the full price with tax, and one button that names the amount" }
+    },
+    "paying": {
+      "invoke": {
+        "src": "pay",
+        "onDone": "paid",
+        "onError": [
+          { "target": "confirming", "guard": "bankAsks" },
+          { "target": "refused", "guard": "bankSaidNo" },
+          { "target": "unsure" }
+        ]
+      },
+      "after": { "20000": "unsure" },
+      "meta": {
+        "sees": "Paying 48.20; the button is busy and cannot be pressed twice",
+        "writes": "One key for each order: the server answers a repeat with the first result",
+        "allow": { "no-cancel": "a payment that has been sent cannot be called back; it can be refunded" }
+      }
+    },
+    "confirming": {
+      "on": { "CONFIRMED": "paying", "LEAVE": "reviewing" },
+      "after": { "600000": "reviewing" },
+      "meta": {
+        "sees": "Confirm in your bank’s app; this page will notice. Pay another way",
+        "says": "Your bank asks you to confirm"
+      }
+    },
+    "unsure": {
+      "invoke": {
+        "src": "askStatus",
+        "onDone": [
+          { "target": "paid", "guard": "itWentThrough" },
+          { "target": "refused", "guard": "itDidNot" },
+          { "target": "pending" }
+        ],
+        "onError": "pending"
+      },
+      "after": { "30000": "pending" },
+      "on": { "LEAVE": "pending" },
+      "meta": {
+        "sees": "We are asking the bank whether this went through. Do not pay again",
+        "says": "Checking with the bank. Do not pay again"
+      }
+    },
+    "pending": {
+      "on": { "CHECK": "unsure", "LEAVE": "left" },
+      "meta": {
+        "sees": "Not known yet. We will e-mail you when it is; the order is kept, number 1043",
+        "says": "We do not know yet whether the payment went through. We will write to you",
+        "focus": "#pending"
+      }
+    },
+    "refused": {
+      "on": { "PAY": "paying", "LEAVE": "left" },
+      "meta": {
+        "sees": "The bank refused; nothing was taken. Another card, or try again; the basket is kept",
+        "says": "The payment was refused. Nothing was taken",
+        "focus": "#refused"
+      }
+    },
+    "paid": { "type": "final", "meta": { "sees": "Paid, the order number, what happens next and when", "says": "Paid" } },
+    "left": { "type": "final", "meta": { "sees": "The basket, with everything still in it" } }
+  }
+}

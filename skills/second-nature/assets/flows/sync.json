@@ -1,0 +1,63 @@
+{
+  "id": "sync",
+  "description": "Work without a connection, and show for the whole app what is on this device only",
+  "type": "parallel",
+  "states": {
+    "link": {
+      "initial": "online",
+      "states": {
+        "online": { "on": { "OFFLINE": "offline" }, "meta": { "sees": "Nothing: being connected is not news" } },
+        "offline": {
+          "on": { "ONLINE": "online" },
+          "meta": {
+            "sees": "A quiet line: offline, last update 14:02. You can go on working",
+            "says": "You are offline. Your work is kept on this device"
+          }
+        }
+      }
+    },
+    "work": {
+      "initial": "level",
+      "states": {
+        "level": { "on": { "CHANGE": "waiting" }, "meta": { "sees": "In sync" } },
+        "waiting": {
+          "on": { "CHANGE": { "actions": "queue" }, "SEND": "sending", "ONLINE": "sending" },
+          "after": { "2000": [{ "target": "sending", "guard": "connected" }, { "target": "waiting", "reenter": true }] },
+          "meta": { "sees": "Each changed item is marked “on this device”; the total is in one place: 3 waiting" }
+        },
+        "sending": {
+          "invoke": {
+            "src": "push",
+            "onDone": [{ "target": "waiting", "guard": "moreCame" }, { "target": "level" }],
+            "onError": [{ "target": "conflict", "guard": "someoneElseChangedIt" }, { "target": "stopped" }]
+          },
+          "after": { "20000": "stopped" },
+          "on": { "CHANGE": { "actions": "queue" }, "OFFLINE": "waiting" },
+          "meta": {
+            "sees": "Syncing 3 changes; everything stays usable",
+            "writes": "Each change has its own number, and the server keeps the first of each",
+            "allow": {
+              "unknown": "each change is numbered, so all of them are sent again and nothing happens twice",
+              "dropped": "the same numbers go out again when the connection is back"
+            }
+          }
+        },
+        "conflict": {
+          "on": { "CHOOSE": "sending", "CHANGE": { "actions": "queue" } },
+          "meta": {
+            "sees": "One item has two versions: both shown, who and when; the one not chosen is kept in the history",
+            "says": "One item was changed in two places. Choose which to keep"
+          }
+        },
+        "stopped": {
+          "on": { "SEND": "sending", "CHANGE": { "target": "waiting", "actions": "queue" } },
+          "after": { "30000": "sending" },
+          "meta": {
+            "sees": "Could not sync, with the reason and when it will be tried again; try now",
+            "says": "Could not sync. It will be tried again"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "save",
+  "description": "Save what somebody wrote, when the network fails or another person was faster",
+  "initial": "clean",
+  "states": {
+    "clean": {
+      "on": { "EDIT": "changed" },
+      "meta": { "sees": "The text, and when it was last saved", "says": "Everything is saved" }
+    },
+    "changed": {
+      "on": { "EDIT": { "actions": "keep" }, "SAVE": "saving", "DISCARD": "clean" },
+      "meta": { "sees": "The text with “not saved yet”; Save is on" }
+    },
+    "saving": {
+      "invoke": {
+        "src": "save",
+        "onDone": [{ "target": "changed", "guard": "moreWasWritten" }, { "target": "clean" }],
+        "onError": [{ "target": "conflict", "guard": "someoneElseChangedIt" }, { "target": "failed" }]
+      },
+      "after": { "10000": "unsure" },
+      "on": { "EDIT": { "actions": "keep" } },
+      "meta": {
+        "sees": "Saving; the text stays editable",
+        "writes": "The whole text is sent with the version it was based on (If-Match), so a second send cannot overwrite anybody",
+        "allow": {
+          "no-cancel": "writing goes on meanwhile. Leaving would lose the new version number, and the next save would look like a conflict"
+        }
+      }
+    },
+    "unsure": {
+      "invoke": {
+        "src": "readBack",
+        "onDone": [{ "target": "clean", "guard": "itWentThrough" }, { "target": "failed" }],
+        "onError": "cutOff"
+      },
+      "after": { "15000": "cutOff" },
+      "on": { "EDIT": { "actions": "keep" } },
+      "meta": {
+        "sees": "We do not know yet whether this was saved. Checking. Your text is safe here",
+        "says": "Checking whether your changes were saved",
+        "allow": { "no-cancel": "writing goes on meanwhile" }
+      }
+    },
+    "failed": {
+      "on": { "EDIT": { "target": "changed", "actions": "keep" }, "SAVE": "saving", "DISCARD": "clean" },
+      "meta": {
+        "sees": "Not saved, with the reason; the text is still here; try again",
+        "says": "Not saved. Your text is still here",
+        "focus": "[data-send=SAVE]"
+      }
+    },
+    "cutOff": {
+      "on": { "EDIT": { "target": "changed", "actions": "keep" }, "CHECK": "unsure", "SAVE": "saving" },
+      "meta": {
+        "sees": "The server cannot be reached, so we do not know. Your text is kept on this device; look again",
+        "says": "The server cannot be reached. Your text is kept on this device",
+        "focus": "[data-send=CHECK]"
+      }
+    },
+    "conflict": {
+      "on": { "KEEP_MINE": "saving", "TAKE_THEIRS": "clean", "EDIT": { "target": "changed", "actions": "keep" } },
+      "meta": {
+        "sees": "Both versions side by side, what differs, and who wrote the other and when",
+        "says": "Somebody else changed this while you were writing",
+        "focus": "#conflict"
+      }
+    }
+  }
+}

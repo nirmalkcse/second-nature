@@ -1,0 +1,53 @@
+{
+  "id": "edit",
+  "description": "Change something at once and take it back in sight if the server refuses",
+  "initial": "resting",
+  "states": {
+    "resting": {
+      "on": { "CHANGE": { "target": "sending", "actions": "apply" } },
+      "meta": { "sees": "The value as it is" }
+    },
+    "sending": {
+      "invoke": { "src": "send", "onDone": "resting", "onError": { "target": "returned", "actions": "takeBack" } },
+      "after": { "8000": "syncing" },
+      "on": { "CHANGE": { "target": "sending", "reenter": true, "actions": "apply" } },
+      "meta": {
+        "sees": "The new value, already in place, with no sign of waiting",
+        "writes": "The value itself is sent, not a step up or down, with a rising number; the server ignores an older one",
+        "allow": { "no-cancel": "a second change replaces the first, and that is the way to cancel" }
+      }
+    },
+    "syncing": {
+      "invoke": {
+        "src": "readBack",
+        "onDone": [{ "target": "resting", "guard": "itWentThrough" }, { "target": "returned", "actions": "takeBack" }],
+        "onError": "offline"
+      },
+      "after": { "15000": "offline" },
+      "on": { "CHANGE": { "target": "sending", "actions": "apply" } },
+      "meta": { "sees": "The new value with “syncing”", "says": "Still syncing" }
+    },
+    "offline": {
+      "on": {
+        "CHANGE": { "target": "sending", "actions": "apply" },
+        "RETRY": "sending",
+        "UNDO": { "target": "resting", "actions": "takeBack" }
+      },
+      "meta": {
+        "sees": "The new value with “only on this device”; try again, or take it back",
+        "says": "Not sent yet. The change is only on this device"
+      }
+    },
+    "returned": {
+      "on": {
+        "RETRY": { "target": "sending", "actions": "apply" },
+        "CHANGE": { "target": "sending", "actions": "apply" },
+        "CLOSE": "resting"
+      },
+      "meta": {
+        "sees": "The old value again, moved back in sight, with the reason beside it and try again",
+        "says": "The change was refused, and the earlier value is back"
+      }
+    }
+  }
+}
