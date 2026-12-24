@@ -5,7 +5,7 @@
   group: app, web
   words: empty state, loading state, skeleton, skeleton screen, spinner, error state, offline, offline state, no data, first use, retry, stale data, loading list, states
   for: One list that is honest while it loads, when it is empty, when it fails and when there is no connection, and that never throws away what it already had.
-  needs: Nothing. Replace fetchList(), marked STAND-IN. show() decides which face is on.
+  needs: Nothing. Replace fetchList() and first(), marked STAND-IN. show() decides which face is on.
   keys: Try again keeps the keyboard, and hands it to the list when that arrives.
   states: loading, after a third of a second · still loading · empty, first time · full · failed · offline, with what was kept · back online, brought up to date
   change: The words of each face, and what a row is. The grey rows have the height of real rows, so nothing jumps when they arrive.
@@ -17,6 +17,7 @@
   see: references/components/feedback.md, Skeleton, Empty state, Error state
   proof: is /Ash Lane/.test(text('.s-list ul')) ; focus [name=face][value=ok] ; press ArrowRight ; is seen('.s-list-face') && $('[value=empty]').checked ; press ArrowRight ; is /could not/i.test(text('.s-list-note')) ; focus .s-list [data-again] ; press Enter ; is /Ash Lane/.test(text('.s-list ul')) && at('.s-list ul') && !seen('.s-list-note')
   proof: is /Ash Lane/.test(text('.s-list ul')) ; focus [name=face][value=ok] ; press ArrowRight 3 ; is $('.s-list').getAttribute('aria-busy') === 'true' ; is $$('.s-list li[aria-hidden]').length === 3 ; is /Bringing/.test(text('.s-list [role=status]'))
+  proof: focus [name=face][value=ok] ; press ArrowRight ; is seen('.s-list-face') ; focus .s-list-face button ; press Enter ; is /Ash Lane/.test(text('.s-list ul')) && !seen('.s-list-face') && at('.s-list ul') && $('[value=ok]').checked
   proof: is /Ash Lane/.test(text('.s-list ul')) ; offline ; is /no connection/i.test(text('.s-list-note')) && /Ash Lane/.test(text('.s-list ul')) ; online ; is !seen('.s-list-note') ; tab ; is at('[name=face]')
 -->
 <html lang="en" dir="ltr">
@@ -171,11 +172,15 @@
       } catch { if (mine === ask) show(navigator.onLine ? 'failed' : 'offline'); } finally { clearTimeout(slow); clearTimeout(long); }
     }
     again.addEventListener('click', load);
+    /* STAND-IN: the first thing to do when there is nothing yet: open your scanner, your form, your picker. Here one packet is lent. */
+    function first() { mood = 'ok'; load(); document.dispatchEvent(new CustomEvent('s-list-first')); }
+    face.querySelector('button').addEventListener('click', first);
     addEventListener('online', load); addEventListener('offline', () => show('offline'));
     load();
 
     /* @page: not part of the snippet */
     document.querySelector('.s-faces').addEventListener('change', (e) => { mood = e.target.value; if (mood === 'slow') kept = null; load(); });
+    document.addEventListener('s-list-first', () => { document.querySelector('.s-faces [value=ok]').checked = true; });
   </script>
 </body>
 </html>
