@@ -47,7 +47,7 @@ export const RULES = {
   shape: { level: 'must', why: 'The plan does not say what it means.' },
   cycle: { level: 'must', why: 'Each waits for the other. Join them, or write down the contract that comes first.' },
   unmade: { level: 'must', why: 'It would be invented on the spot, twice and differently.' },
-  'two-owners': { level: 'must', why: 'Two writers of one file overwrite each other. Of pairs of changes by agents that overlapped in time, 20 to 42 in 100 conflicted (Xu et al. 2026).' },
+  'two-owners': { level: 'must', why: 'Two writers of one file overwrite each other. Even of pull requests by agents that were only open together in one repository, 20 pairs in 100 conflicted, and 42 when the agents were different products (Xu et al. 2026).' },
   outside: { level: 'must', why: 'It makes something it does not own.' },
   'no-end': { level: 'must', why: 'Without a check that can be run, "done" is an opinion.' },
   'no-whole': { level: 'must', why: 'Parts that pass alone fail together. Somebody has to own the whole.' },
@@ -164,20 +164,20 @@ export function brief(plan, id, { dir = '.', file = 'chains.json' } = {}) {
 
 const DECIDE = [
   ['old', 'How old may it be and still be shown as it is? In seconds or words: "60 s", "a day", "never old".', 'Without an age, an hour-old figure looks as fresh as a live one (RFC 9111, 5.1).'],
-  ['whenOld', 'What is shown while it is fetched again, and when that fails?', 'Old data with its age beats an empty page (RFC 5861).'],
+  ['whenOld', 'What is shown while it is fetched again, and when that fails?', 'Old data, marked as old, may stand in when the server fails (RFC 5861, 4).'],
   ['none', 'What is shown when there is none?', 'Never used, cleared and not found are three different things.'],
   ['offline', 'Offline: can it be read, can it be changed, and what does each item say?', 'People trusted sync less when they could not see its state (Marshall and Tang 2012).'],
 ];
 const WRITES = [
-  ['twice', 'What keeps it from happening twice when it is sent twice?', 'After a time-out the answer is unknown, and a repeat is only safe if somebody made it so (RFC 9110, 9.2.2).'],
-  ['both', 'Two people change it at once: who wins, and what does the other one see?', 'Without If-Match the later save wipes out the earlier one in silence (RFC 9110, 13.1.1).'],
+  ['twice', 'What keeps it from happening twice when it is sent twice?', 'After a time-out the answer is unknown. PUT and DELETE are defined as repeatable; a POST is not, unless somebody made it so (RFC 9110, 9.2.2).'],
+  ['both', 'Two people change it at once: who wins, and what does the other one see?', 'Without a check of the version, such as If-Match, the later save can wipe out the earlier one in silence (RFC 9110, 13.1.1).'],
   ['refused', 'The server says no: what is kept, what is said, where?', 'What a person typed is theirs.'],
 ];
 /** A data contract → the decisions nobody has written down yet. */
 export function decisions(contract) {
   const things = contract && typeof contract.things === 'object' && contract.things ? Object.entries(contract.things) : []; if (!things.length) throw usage('A data contract needs "things": { "visit": { "fields": { … }, "old": "60 s", … } }.');
   const open = []; for (const [id, t] of things) {
-    const blank = (v) => v === undefined || v === null || !String(v).trim() || v === '…'; if (!t.fields || !Object.keys(t.fields).length) open.push({ thing: id, key: 'fields', ask: 'Which fields does it have, of what kind, in what unit?', why: 'Two agents who never touched the same line still disagreed about values (CooperBench 2026).' });
+    const blank = (v) => v === undefined || v === null || !String(v).trim() || v === '…'; if (!t.fields || !Object.keys(t.fields).length) open.push({ thing: id, key: 'fields', ask: 'Which fields does it have, of what kind, in what unit?', why: 'Two agents agreed who edits which lines and still differed about a default value (CooperBench 2026).' });
     for (const [f, v] of Object.entries(t.fields || {})) if (/number|integer|decimal|amount|duration/i.test(String(v)) && !/\bin\b|count|%|per cent|\bof\b/i.test(String(v))) open.push({ thing: id, key: `fields.${f}`, ask: `"${v}" in what unit?`, why: 'A number without a unit is read two ways.' });
     for (const [k, ask, why] of [...DECIDE, ...(t.writes === false ? [] : WRITES)]) if (blank(t[k])) open.push({ thing: id, key: k, ask, why });
   } return { things: things.length, open };
@@ -219,7 +219,7 @@ if (isMain()) {
       if (out) { if (existsSync(out) && !force) throw usage(`${out} is already there. Add --force to write over it.`); writeFileSync(out, `${text}\n`); const s = shape(data); data = { wrote: out }; text = `Wrote ${out}: ${plural(Object.keys(JSON.parse(readFileSync(out, 'utf8')).chains).length, 'chain')}. Write the goal and the word, set the sizes, take out what you do not need. Then: sn chains check${s.one ? '\nAs it stands, one worker is the better plan.' : ''}`; }
     } else if (verb === 'check') {
       const known = existsSync(REG) ? new Set((await import(REG.href)).COMMANDS.flatMap((c) => [c.name, ...(c.aliases || [])])) : null, r = data = check(load(), { dir, known }), must = r.findings.filter((f) => f.level === 'must'), should = r.findings.filter((f) => f.level !== 'must'), show = (l) => l.map((f) => `  ${f.at}: ${f.say}\n    ${f.why}`).join('\n'), s = r.shape; bad = must.length > 0;
-      text = [must.length && `Must be fixed\n${show(must)}`, should.length && `Should be, or have a reason\n${show(should)}`, s && `The work\n${s.waves.map((w, i) => `  ${i + 1}. ${w.join(', ')}`).join('\n')}\n  In all ${round(s.total)}; the longest line is ${round(s.longest)}: ${s.path.join(' → ')}.\n  With ${plural(s.writers, 'writer')}: ${round(s.time)}, which is ${s.gain} times as fast. More hands never get past ${s.best}.`, s && (s.one ? `Use one worker, in this order. ${s.most < 2 ? 'Nothing here can be written side by side.' : `A gain of ${s.gain} does not pay for the talking:`} parallel agents cost 2.6 to 3.8 times as much for 1 to 5 points in one study (Lyu et al. 2026). Contracts and checks are worth having all the same.` : `Splitting may pay in time. It costs more in all, and the figures leave out the talking. Freeze the contracts first, then at most ${plural(Math.min(s.writers, s.most), 'writer')} at once.`), !r.findings.length && 'The plan holds together. Next: sn chains next'].filter(Boolean).join('\n\n');
+      text = [must.length && `Must be fixed\n${show(must)}`, should.length && `Should be, or have a reason\n${show(should)}`, s && `The work\n${s.waves.map((w, i) => `  ${i + 1}. ${w.join(', ')}`).join('\n')}\n  In all ${round(s.total)}; the longest line is ${round(s.longest)}: ${s.path.join(' → ')}.\n  With ${plural(s.writers, 'writer')}: ${round(s.time)}, which is ${s.gain} times as fast. More hands never get past ${s.best}.`, s && (s.one ? `Use one worker, in this order. ${s.most < 2 ? 'Nothing here can be written side by side.' : `A gain of ${s.gain} does not pay for the talking:`} in one study parallel agents cost 2.6 to 3.8 times as much for 1 to 5 points on random tasks (Lyu et al. 2026). Contracts and checks are worth having all the same.` : `Splitting may pay in time. It costs more in all, and the figures leave out the talking. Freeze the contracts first, then at most ${plural(Math.min(s.writers, s.most), 'writer')} at once.`), !r.findings.length && 'The plan holds together. Next: sn chains next'].filter(Boolean).join('\n\n');
     } else if (verb === 'next') {
       const plan = load(), r = data = status(plan, done(), { dir }), word = { done: 'done', stale: 'out of date', ready: 'can start', waiting: 'waits' }, w = Math.max(...r.map((c) => c.id.length)); const go = r.filter((c) => c.can && !plan.chains[c.id].reads), most = plan.writers || WRITERS;
       text = `${r.map((c) => `  ${c.id.padEnd(w)}  ${word[c.state].padEnd(11)}  ${[c.why, c.blocked?.length && `${c.state === 'stale' ? 'first' : 'for'} ${and(c.blocked)}`].filter(Boolean).join('; ')}`.trimEnd()).join('\n')}\n\n${r.every((c) => c.state === 'done') ? 'Everything is done and up to date.' : go.length ? `Now: ${and(go.slice(0, most).map((c) => `sn chains brief ${c.id}`))}${go.length > most ? `. ${plural(go.length - most, 'more')} could start; ${most} at once is enough` : ''}.` : `Now: ${and(r.filter((c) => c.can).map((c) => `sn chains brief ${c.id}`)) || 'nothing can start. Look at what is missing above'}.`}`;

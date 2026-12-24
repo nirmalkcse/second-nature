@@ -31,7 +31,7 @@ Start with one. Contracts, proved flows and checks help one worker as much as fi
 
 `sn chains check` adds up the work and the longest line through it. If two writers would be less than one and a half times as fast, it says to use one (our threshold, a judgement). Reading, researching and reviewing can go wide. Writing should not: three at once is where we stop (judgement).
 
-Parallel **options** are another thing. Three rough directions side by side, one chosen, is good practice for a look or a hard screen (Dow et al. 2010, B: 33 participants). That is exploring one part, not dividing the whole.
+Parallel **options** are another thing. Three rough directions side by side, one chosen, is good practice for a look or a hard screen (Dow et al. 2010, B: 33 people, banner ads). That is exploring one part, not dividing the whole.
 
 ## 2. The five phases and how each ends
 
@@ -58,7 +58,7 @@ Small files that everybody reads and one person writes. They hold what would oth
 | `contracts/data.json` | For each thing: fields **with units**, how old it may be, what is shown when it is old, missing, refused, offline or changed by two people | `sn chains data` |
 | `contracts/tokens.json` and one finished screen | The look, as values and as proof | `sn gate`, `sn look` |
 
-Write values, units, states and errors into them, not intentions. In one test, agents that never touched the same line still built parts that disagreed about a value (CooperBench 2026, B).
+Write values, units, states and errors into them, not intentions. In one test two agents agreed who would edit which lines and still differed about a default value (CooperBench 2026, B).
 
 `sn chains` remembers the content each part was built on. When a contract changes, the parts that read it are out of date, and `sn chains next` names them. When a part is done again and comes out the same, nothing after it has to be: the rule is borrowed from build tools (early cutoff; Mokhov, Mitchell and Peyton Jones 2018). A part that needs one piece of a contract can say so, `contracts/data.json#things.visit`, and is left alone when the rest changes.
 
@@ -96,7 +96,7 @@ A finding you disagree with is accepted in the file, with the reason: `"allow": 
 
 ## 6. What can happen between a screen and a server
 
-The left column will happen. The second is yours to decide; the wording on the right is a suggestion, the rule behind it is the source's.
+The left column will happen. The second is yours to decide; the wording on the right is a suggestion. A source stands for the mechanism behind a row; the rest is ours.
 
 | What happens | Decide | What the person sees | Source |
 | --- | --- | --- | --- |
@@ -104,18 +104,18 @@ The left column will happen. The second is yours to decide; the wording on the r
 | A write gets no answer | Is it safe to send again? | "We do not know yet whether this was saved. Checking." Never "failed" | RFC 9110, 9.2.2 |
 | It is sent twice | One key for each intention | One result | Idempotency-Key, still a draft in November 2026 |
 | Accepted, not done (202) | Where its state can be looked up | "Received", not "Done" | RFC 9110, 15.3.3 |
-| Somebody else changed it (409, 412) | Who wins, or who is asked | Both versions, what differs; what was typed is kept | RFC 9110, 13.1.1 and 15.5.10 |
+| Somebody else changed it (409, 412) | Who wins, or who is asked | Both versions, what differs; what was typed is kept | RFC 9110, 13.1.1, 15.5.10 and 15.5.13 |
 | Too many tries (429) | Try again by itself or not | Why, and from when | RFC 6585, 4 |
-| The server is down (503) | How old may old data be? | The old data with its age, or when to come back | RFC 5861 |
+| The server is down (503) | How old may old data be? | The old data with its age, or when to come back | RFC 5861, 4; RFC 9110, 10.2.3 |
 | Data is being refreshed | An age for each kind of thing | The content now, "updated 3 min ago", nothing jumps | RFC 9111, 4.2 and 5.1 |
 | Your own change is missing after a reload | Whether a reader always sees their own writes | The change, marked "syncing" | Terry et al. 1994 |
-| The live connection drops | When silence begins to mislead | "Reconnecting. Last update 14:02" | WHATWG, server-sent events |
+| The live connection drops | When silence begins to mislead | "Reconnecting. Last update 14:02" | WHATWG, server-sent events, for reconnecting; no source gives a limit |
 | Work goes on offline | What may wait and what may not | On each item: on this device, syncing, synced, could not sync | Marshall and Tang 2012 (B) |
 | One field changed in two places | A winner, or a question | The winner, and the other version kept | Kleppmann et al. 2019 |
 | The session ends | Where the draft is kept | A warning, more time, and the same work after signing in | WCAG 2.2: 2.2.1 (A), 2.2.5 (AAA) |
 | A change shown at once is refused | Only for things that are easy to take back | It moves back in sight, with the reason | Judgement: no controlled study found |
 
-Two beliefs to drop. A PUT that is safe to repeat can still wipe out somebody else's work: that takes `If-Match`. And data types that merge by themselves (CRDTs) do not settle two values for one field; somebody has to.
+Two beliefs to drop. A PUT that is safe to repeat can still wipe out somebody else's work: that takes a check of the version, such as `If-Match`. And data types that merge by themselves (CRDTs) settle two values for one field only by a fixed rule; decide whether that will do.
 
 ## 7. When it goes wrong
 
@@ -133,11 +133,11 @@ Two beliefs to drop. A PUT that is safe to repeat can still wipe out somebody el
 | Claim | Evidence | Grade |
 | --- | --- | --- |
 | Agents working together do worse than one | 30% lower success on average; 69, 47 and 30 of 100 with two, three and four agents, on 46 tasks (CooperBench, arXiv 2601.13295) | B |
-| Parallel helpers gain little for their price | 1 to 5 points more for 2.6 to 3.8 times the cost; at equal cost one agent matched or beat them (Lyu et al. 2026, arXiv 2611.33893) | B |
-| A skeleton settled first helps | Mean test error 48% lower than with the best descriptions of behaviour alone (arXiv 2610.38214) | B |
+| Parallel helpers gain little for their price | On tasks drawn at random, 1 to 5 points more for 2.6 to 3.8 times the cost, and at equal cost one agent matched or beat them; more on some hard tasks (Lyu et al. 2026, arXiv 2611.33893) | B |
+| A settled skeleton helps | A code skeleton taken from a correct program cut test error by up to 48% against the best description of behaviour. Whether one drawn up beforehand does as much is not shown (arXiv 2610.38214) | B |
 | Real apps lack answers to a lost connection | 304 cases in 50 Android apps (Escobar-Velásquez et al. 2021, arXiv 2110.08908) | B |
 | Late answers break pages | Harmful races in 12 of 20 pages (Adamsen et al. 2018) | B |
-| Walking every arrow finds faults | 15 of 26 in one industrial system, with a careful check at each step; about the same as random tests in another study (Holt 2012) | B |
+| Walking every arrow finds faults | 15 of 26 in one industrial system, with a careful check at each step (Holt 2012). In another, 12 such tests only matched 54 random ones (Offutt et al. 2003, in Holt) | B |
 
 All the studies of agents are about code, none about interface design, so using them here is our inference. We found no study that measured whether proving a flow *before* drawing it pays, and none on the web that counts missing states. A clean `sn states check` means the file does not contradict itself. It does not mean that people want it.
 

@@ -57,7 +57,7 @@ export const RULES = {
   'no-fallback': { level: 'should', why: 'When no condition holds, the person acts and nothing happens.' },
   'not-again': { level: 'should', why: 'An arrow from a state to itself does not make its call again unless it says "reenter".' },
   unknown: { level: 'should', why: 'After a wait nobody knows whether a write went through. Calling it a failure invites a second one (RFC 9110, 9.2.2).' },
-  dropped: { level: 'should', why: 'The answer is thrown away, but the server may have done it. Late answers broke 12 of 20 pages in one study (Adamsen et al. 2018).' },
+  dropped: { level: 'should', why: 'The answer is thrown away, but the server may have done it.' },
   repeat: { level: 'should', why: 'It may be sent twice. Whether that is safe decides what the screen may say after a wait.' },
   unseen: { level: 'should', why: 'Nobody has said what the person sees here, so nobody will draw it.' },
   silent: { level: 'should', why: 'Whoever does not see the screen is not told (WCAG 2.2, 4.1.3).' },
