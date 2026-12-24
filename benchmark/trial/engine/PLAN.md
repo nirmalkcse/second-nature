@@ -86,3 +86,9 @@ Whether people prefer the pages: judges and testers are models. Whether it helps
 **Subjects.** A website for a library in a van. An app for people who share an allotment. A poster for a night walk to listen to owls. A leaflet for a knife sharpener who comes to the market.
 
 **What was mended first.** Both methods draw by real chance now. The second question is new: the first scorers were asked for "understood at once", which favours whoever is told to be simple.
+
+## How it ended
+
+H1 failed (26 faults and 26). H2 held, just (two pairs each). H3 held for tokens and failed for time. H4 failed: both versions were recognised every time, so the question was too easy. H5a held and H5b failed. H5c failed by one pair. H6 failed, clearly: 3.4 against 4.1, though its makers met less often (1 of 40 pairs against 5). Numbers, pictures and what was done about it: [`RESULTS.md`](../../RESULTS.md).
+
+**What changed on the way.** H2 was judged by four judges in two orders, one of them another model. The version tried here was frozen before its last faults were mended; the mended one has not been tried.

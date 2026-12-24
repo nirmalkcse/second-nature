@@ -405,7 +405,7 @@ export const SCRIPT_TOOLS = [
   },
   {
     name: 'try', title: 'Use the page', script: 'try.mjs',
-    description: 'Presses every control of an HTML file in the project folder and walks the states it finds, at all widths, with large text, longer words, dark, by keyboard, and with the server cut off. Lists what does nothing and what breaks. Nothing that could change something elsewhere leaves this machine. Writes nothing. Runs scripts/try.mjs.',
+    description: 'Presses every control of an HTML file in the project folder and walks the states it finds, at all widths, with large text, longer words, dark, by keyboard. Fills in and sends every form to a server it plays itself (takes it, refuses it, gone, hanging, slow). Lists what does nothing, what breaks and what is untrue. Nothing that could change something elsewhere leaves this machine. Writes nothing. Runs scripts/try.mjs.',
     inputSchema: S.obj({ page: S.str('An HTML file relative to the project folder.'), phone: S.bool('At 390 px, by touch.'), quick: S.bool('Only the first press, fewer widths.'), json: S.bool('Return data instead of text.') }, ['page']),
     args: (a) => [confine(process.cwd(), need(a, 'page'), 'page'), ...['phone', 'quick', 'json'].filter((k) => a[k]).map((k) => `--${k}`)],
     okCodes: { 1: 'Something does not work; it is listed.' }, slow: () => 150_000,

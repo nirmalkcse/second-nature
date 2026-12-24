@@ -21,7 +21,7 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 
 ### Added
 
-- **It looks at the work** (`sn look`): opens a page, a picture, an SVG or a PDF, steps back from it (small, grey, half-closed eyes) and says what is seen first, what is wrong and the one repair to make now. It reads the order you declared with `data-stop`. Of 216 faults planted in 27 finished designs it caught 203, and it stopped none of the 27 as they were made, though its quieter notes spoke on 19 of them. It finds faults; it does not know beauty.
+- **It looks at the work** (`sn look`): opens a page, a picture, an SVG or a PDF, steps back from it (small, grey, half-closed eyes) and says what is seen first, what is wrong and the one repair to make now. It reads the order you declared with `data-stop`. Of 208 faults planted in 26 finished designs it caught 191, and it stopped none of them as they were made, though its quieter notes spoke on more than half. It finds faults; it does not know beauty.
 - **It repairs** (`sn fix`): 18 moves in a fixed order, one at a time, and the point at which to stop repairing and start again.
 - **It judges** (`sn judge`): blind pairs in both orders beside pictures of a known level, a place from 0 to 100 with its width, and a plain "cannot tell".
 - **Cards** (`sn pack`, `sn start`): one card of about 600 tokens for each of 44 parts of design and kinds of work, chosen from the request as it was written. A project can replace any of them.
