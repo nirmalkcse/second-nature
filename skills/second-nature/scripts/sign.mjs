@@ -136,8 +136,10 @@ export function wind({ w, h }, kmh, eyelets = 0) { const n = 0.613 * (kmh / 3.6)
 
 // ------------------------------------------------------------------ languages
 
-/** Height of a plain letter without the signs above and below it, as a share of the type size. Measured in Bahnschrift, Segoe UI, Nirmala UI, Dubai, Leelawadee UI, Yu Gothic and Malgun Gothic; other faces differ by a few hundredths. */
+/** Height of a plain letter without the signs above and below it, as a share of the type size. Measured in Bahnschrift, Segoe UI, Nirmala UI, Dubai, Leelawadee UI, Yu Gothic and Malgun Gothic. Other faces differ, some by a tenth, so this is for planning: on artwork with live words the letters of its own face are measured. */
 export const BODY = Object.freeze({ latin: 0.71, cyrillic: 0.7, greek: 0.7, tamil: 0.59, devanagari: 0.73, kannada: 0.8, bengali: 0.73, telugu: 0.86, malayalam: 0.72, gujarati: 0.72, gurmukhi: 0.73, sinhala: 0.6, oriya: 0.73, arabic: 0.72, hebrew: 0.61, thai: 0.52, han: 0.83, kana: 0.8, hangul: 0.86 });
+/** A letter of each script with nothing above it or below, to be measured in the face that is really used. */
+const PLAIN = { tamil: 'ட', devanagari: 'न', kannada: 'ನ', bengali: 'ন', telugu: 'న', malayalam: 'ന', gujarati: 'ન', gurmukhi: 'ਨ', sinhala: 'න', oriya: 'ନ', arabic: 'ا', hebrew: 'ה', thai: 'น', han: '日', kana: 'あ', hangul: '한' };
 const SCRIPTS = { latin: 'Latin', cyrillic: 'Cyrillic', greek: 'Greek', tamil: 'Tamil', devanagari: 'Devanagari', kannada: 'Kannada', bengali: 'Bengali', telugu: 'Telugu', malayalam: 'Malayalam', gujarati: 'Gujarati', gurmukhi: 'Gurmukhi', sinhala: 'Sinhala', oriya: 'Oriya', arabic: 'Arabic', hebrew: 'Hebrew', thai: 'Thai', han: 'Han', kana: 'Hiragana', hangul: 'Hangul' };
 const TESTS = Object.entries(SCRIPTS).map(([k, v]) => [k, new RegExp(`\\p{Script=${v}}`, 'gu')]);
 const WRITTEN = { hindi: 'devanagari', marathi: 'devanagari', nepali: 'devanagari', sanskrit: 'devanagari', punjabi: 'gurmukhi', odia: 'oriya', urdu: 'arabic', persian: 'arabic', farsi: 'arabic', russian: 'cyrillic', ukrainian: 'cyrillic', chinese: 'han', japanese: 'kana', korean: 'hangul' };
@@ -269,13 +271,14 @@ function inkOf(t, image, bare, k) {
 
 /** The words of the page as lines on the board, in mm from its top left corner. */
 function linesOf(shot, k) {
+  const plain = Object.fromEntries(shot.pictures.flatMap((p) => { const m = /^plain ([\d.]+) (.+)$/.exec(p.alt); return m ? [[m[2], Number(m[1])]] : []; }));
   const { image, bare, texts, scale } = shot, twin = (t, o) => o !== t && o.text === t.text && Math.abs(o.x - t.x) < Math.max(t.w * 0.2, t.size * 0.3) && Math.abs(o.y - t.y) < t.h * 0.3, own = texts.filter((t, i) => /[\p{L}\p{N}]/u.test(t.text) && (!t.off || false) && !texts.some((o, j) => twin(t, o) && !o.off && j < i)), whole = new Map();
   for (const t of own) { const key = `${t.block}|${t.size}|${t.lines}`; if (t.lines > 1) whole.set(key, (whole.get(key) || '') + t.text); }
   const told = new Set(); // a text of several lines comes in slices: its words are counted once, on its first line
   return own.map((t) => {
     const key = `${t.block}|${t.size}|${t.lines}`, full = t.lines > 1 ? (told.has(key) ? '' : whole.get(key)) : t.text; told.add(key);
     const i = inkOf(t, image, bare, scale), script = scriptOf(t.text) || 'latin', px = k / scale, latin = script === 'latin' || script === 'cyrillic' || script === 'greek', tall = /[\p{Lu}\p{N}bdfhkltß]/u.test(t.text) || t.caps, em = t.size * k;
-    const cap = latin && i && i.tall * px < em * 1.1 ? (i.tall * px) / (tall ? 1 : 0.72) : em * BODY[script], under = i ? onGround(t, bare, scale) : null; if (i && i.sunk !== null && under?.uneven) i.contrast.worst = Math.min(i.contrast.worst, i.sunk);
+    const cap = latin && i && i.tall * px < em * 1.1 ? (i.tall * px) / (tall ? 1 : 0.72) : em * (plain[`${script} ${t.weight} ${t.family}`] ?? BODY[script]), under = i ? onGround(t, bare, scale) : null; if (i && i.sunk !== null && under?.uneven) i.contrast.worst = Math.min(i.contrast.worst, i.sunk);
     return { text: t.text, full, words: (full.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’.:&/-]*/gu) || []).length, script, caps: latin && (t.caps || (/\p{Lu}/u.test(t.text) && !/\p{Ll}/u.test(t.text))), cap, em, x: i ? i.x * px : t.x * k, y: i ? i.y * px : t.y * k, w: i ? i.w * px : t.w * k, h: i ? i.h * px : t.h * k, thin: i ? i.thin * px : null, stem: i ? i.stem * px : null, fine: i ? i.stem >= 2 : false, contrast: i ? i.contrast : { worst: 0, usual: 0, best: 0 }, hue: i ? i.hue : 0, glow: !!i?.halo && !under?.uneven, uneven: !!under?.uneven, family: t.family };
   });
 }
@@ -331,7 +334,8 @@ function pixelSize(b) {
 
 /**
  * Runs in the page before the picture is taken. The camera brings back pictures with their labels, so what else must be known travels as
- * empty marks with a label: the real pixels and drawn size of each picture, and the letter height of words drawn as outlines (data-stop with a <title>).
+ * empty marks with a label: the real pixels and drawn size of each picture, the letter height of words drawn as outlines (data-stop with a <title>),
+ * and the height of a plain letter, as a share of the type size, in each face that sets words of another script.
  */
 const COUNT = `(async()=>{const art=document.querySelector(ONLY)||document.body,list=[],place=art.getBoundingClientRect();
 const size=(src)=>new Promise((r)=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r(null);setTimeout(()=>r(null),4000);i.src=src});
@@ -339,6 +343,8 @@ for(const e of art.querySelectorAll('*')){const q=e.getBoundingClientRect();if(q
 if(!src||/\\.svg(\\?|$)|^data:image\\/svg/i.test(src))continue;const n=await size(src);if(n)list.push([n,q,src.startsWith('data:')?'embedded picture':src.split('/').pop()])}
 const mark=(t)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('aria-label',t);s.style.cssText='position:absolute;width:5px;height:5px;left:'+(place.x+scrollX+1)+'px;top:'+(place.y+scrollY+1)+'px';document.documentElement.append(s)};
 for(const e of art.querySelectorAll('[data-stop]')){const h=[...(e.matches('path')?[e]:e.querySelectorAll('path'))].map((p)=>p.getBoundingClientRect().height).filter((v)=>v>3).sort((a,b)=>a-b);if(h.length)mark('outline '+e.dataset.stop+' '+h[h.length>>1].toFixed(2)+' '+(h.length>2&&h[0]>h[h.length-1]*0.88?1:0))}
+const P=${JSON.stringify(Object.entries(PLAIN).map(([k, c]) => [k, SCRIPTS[k], c]))},told=new Set(),pen=document.createElement('canvas').getContext('2d'),walk=document.createTreeWalker(art,NodeFilter.SHOW_TEXT);
+for(let n;(n=walk.nextNode())&&told.size<40;)for(const [k,name,c] of P){if(!new RegExp('\\\\p{Script='+name+'}','u').test(n.data))continue;const cs=getComputedStyle(n.parentElement),key=k+' '+(Number(cs.fontWeight)||400)+' '+cs.fontFamily.split(',')[0].replace(/["']/g,'').trim();if(told.has(key))continue;told.add(key);pen.font=cs.fontStyle+' '+cs.fontWeight+' 1000px '+cs.fontFamily;const m=pen.measureText(c),up=m.actualBoundingBoxAscent+(/^(han|kana|hangul)$/.test(k)?m.actualBoundingBoxDescent:0);if(up>200&&up<1400)mark('plain '+(up/1000).toFixed(3)+' '+key)}
 for(const [n,q,name] of list.slice(0,60))mark('raster '+n.join('x')+' '+q.width.toFixed(1)+'x'+q.height.toFixed(1)+' '+name.slice(0,36))})()`;
 
 /** A thin line that runs along the edge on three sides or more: it will show every millimetre of stretch. Returns its distance from the trim as a share of the short side. */
@@ -391,7 +397,7 @@ export async function measure(file, spec, { cam = null, only = null, set = [], w
     const about = Object.fromEntries(shot.pictures.flatMap((p) => { const m = /^outline (\S+) ([\d.]+) ([01])$/.exec(p.alt); return m ? [[m[1], [Number(m[2]), m[3] === '1']]] : []; })), live = linesOf(shot, k); let lines = [...live, ...outlinesOf(shot, k, live, about)];
     if (!lines.length) lines = rowsOf(shot.image).map((r) => fromPixels(r, k / shot.scale)); // everything is outlines and nothing says what they are
     lines = lines.map((l) => ({ ...l, x: l.x - b, y: l.y - b })); const rasters = shot.pictures.flatMap((p) => { const m = /^raster (\d+)x(\d+) ([\d.]+)x([\d.]+) (.*)$/.exec(p.alt); return m ? [{ name: m[5], w: m[3] * k, h: m[4] * k, ppi: Math.min(m[1] / ((m[3] * k) / 25.4), m[2] / ((m[4] * k) / 25.4)), px: [Number(m[1]), Number(m[2])] }] : []; });
-    return { file: name, kind: kind === '.svg' ? 'svg' : 'html', ratio, bleed, lines, rasters, aside: shot.texts.filter((t) => t.off).length, frame: frameOf(shot.image), look: look({ ...shot, texts: shot.texts.filter((t) => !t.off), pictures: shot.pictures.filter((p) => !/^(raster|outline) /.test(p.alt)) }, { kind: 'banner' }), light: lightGround(shot.image), fonts: [...new Set(live.map((l) => l.family))], image: shot.image };
+    return { file: name, kind: kind === '.svg' ? 'svg' : 'html', ratio, bleed, lines, rasters, aside: shot.texts.filter((t) => t.off).length, frame: frameOf(shot.image), look: look({ ...shot, texts: shot.texts.filter((t) => !t.off), pictures: shot.pictures.filter((p) => !/^(raster|outline|plain) /.test(p.alt)) }, { kind: 'banner' }), light: lightGround(shot.image), fonts: [...new Set(live.map((l) => l.family))], image: shot.image };
   } finally { if (dir) rmSync(dir, { recursive: true, force: true }); if (!cam) await eye.close(); }
 }
 const lightGround = (image) => { const { L } = planes(fit(image, 240)); let n = 0; for (const v of L) if (v > 88) n++; return n / L.length; };

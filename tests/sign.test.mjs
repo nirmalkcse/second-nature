@@ -125,6 +125,10 @@ try {
       await ok('clean: the template banner.html', clean('banner', { size: '6x2m', distance: '40m' })); await ok('clean: the template rollup.html', clean('rollup', { size: '850x2000mm', distance: '8m', near: '2m', finish: 'rollup' }));
       // The board is lettered in Tamil, Hindi and Kannada. A borrowed face is thinner and of another height, and saying so is the checker's work, so it is judged only in a face it names
       const lacking = (await facts(many, { cam })).items.filter((i) => i.face && !i.face.has.length); if (['win32', 'darwin'].includes(process.platform)) assert.equal(lacking.length, 0, 'this system has the faces');
+      if (!lacking.length) await ok('letters are measured in the face that is used: one a fifth smaller breaks the law of Chennai at the same type size', async () => {
+        const at80 = (by) => `<style>@font-face{font-family:Lent;src:local('Nirmala UI'),local('Noto Sans Tamil'),local('Tamil Sangam MN');size-adjust:${by}%}</style>`, o = { size: '3.6x1.5m', distance: '15m', place: 'chennai', finish: 'frame' }, words = [['நங்கூரம்', 200, 600, 470, '#0f2238', 'font-family:Lent'], ['Kestle', 200, 1200, 210]], cap = async (by) => { const r = await read(board(3600, 1500, sea, words, at80(by)), o); return [r.facts.largest.cap, ids(r).includes('law')]; };
+        const [full, broken] = await cap(100), [less, breaks] = await cap(80); near(less / full, 0.8, 0.02); assert.deepEqual([broken, breaks], [false, true]);
+      });
       if (lacking.length) console.log(`  --  no face here for "${lacking[0].text}": the board in several languages was not judged`);
       else { await ok('clean: the template board-multilingual.html', clean('board-multilingual', { size: '3.6x1.5m', distance: '15m', place: 'chennai', finish: 'frame' })); await ok('the other rule of the multilingual board holds too', clean('board-multilingual', { size: '3.6x1.5m', distance: '15m', place: 'bengaluru', finish: 'frame' }, { set: ['rule=60-40'] })); }
     } finally { await cam.close(); }

@@ -60,6 +60,9 @@ Not covered: the wording of human-readable output, the exact colours and numbers
 
 - `sn snippet undo` and `sn snippet code` ran off a 320 px screen at twice the text size in a wide face, such as the one Linux falls back on. The proof of every snippet now uses faces that wide.
 - `sn scripts check`: a page that names good faces is no longer blamed for the thickened bold of the face a computer without them puts in their place. The note that says so stays.
+- `sn sign check` measured Tamil, Hindi and other letters by a fixed share of the type size, right for the faces of Windows only. It now measures a plain letter in the face the board uses, so the legal proportions and the reading distance hold for any face.
+- `sn scripts check` said that Tahoma and some Noto faces lack the vowel and tone marks of Thai. They have them.
+- `sn scripts specimen` never sets its reading text under 14 px.
 - The checks on GitHub: they pass on a computer with no Tamil or Hindi face, and one Linux has those faces, so the boards are judged there too. The Mac runs when asked for.
 - `logo.js` read arc flags packed without spaces (`a.75.75 0 01.53 1.28`) as one number, so many optimised icons came out bent.
 - `sn format` did not know the sizes of banners, signs and plug-in store pictures; they are one search now, 375 formats in all.
