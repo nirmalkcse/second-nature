@@ -582,7 +582,7 @@ const NAMES = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'ch
 async function prove(cdp, p, view, shots) {
   const found = new Set(), no = (at, says) => found.add(`${at}: ${says}`), phone = view.width < 600, host = phone ? await serve(p.file, async (req, res) => {
     if (req.url !== '/favicon.ico') return false; res.writeHead(204).end(); return true;
-  }) : null, page = await open(cdp, host ? host.base + host.path : pathToFileURL(p.file).href, { ...view, phone, keeps: /\blocalStorage\b/.test(readFileSync(p.file, 'utf8')) });
+  }) : null, page = await open(cdp, host ? host.base + host.path : pathToFileURL(p.file).href, { ...view, phone, keeps: /\b(?:local|session)Storage\b|history\.state\b/.test(readFileSync(p.file, 'utf8')) }); // what a page keeps for a reload is lost now and then on its first load, in the tab's own storage as in the shared one
   const look = async (when) => {
     const w = await page.run('__sn.wide()'); if (w > 0) no('sideways', `${w} px too wide ${when}`);
     const f = await page.run('(()=>{const y=scrollY,r=__sn.probe(window);scrollTo({top:y,behavior:"instant"});return{low:r.low.slice(0,3),small:phoneSmall(r),edges:__sn.edges()};function phoneSmall(r){return r.small24}})()');
