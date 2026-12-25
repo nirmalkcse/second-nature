@@ -1,0 +1,19 @@
+request 1 j1 without sure 2: Huge title, date in the tomato and big opening hours read from a distance; B's seed tray is charming but its when and where are blanks.
+request 1 j1 without sure 3: Date and time lead at the top, giant two-colour title, plants growing from it; A's labels cover an almost empty tray and say nothing yet.
+request 1 j2 without sure 3: A gives a real date, time and place under a huge two-colour title; B's when and where are unfilled prompts and the seed tray is quieter.
+request 1 j2 without sure 3: B's title, tomato date badge and big time read from across a room; A is dark, mostly empty squares, with only placeholder words for when and where.
+request 1 j3 without sure 2: B's headline is far bigger and the date sits in a red tomato; A's seed tray charms but its when and where read as blanks.
+request 1 j3 without sure 3: A's huge two-colour PLANT SALE and large date at the top read from across a room; B is dark, small-lettered, labels crooked and unfilled.
+request 1 j4 without sure 2: Huge PLANT SALE readable across a room, date and time large at top, plants growing from the soil line; A's title is small.
+request 1 j4 without sure 3: Massive title, tomato date badge, big time and place; B is dark, mostly empty cells, with tags covering the picture and smaller title.
+request 2 j1 without sure 1: Yellow with the striped 5 stops the eye and gives real date and place, though small; A names the event faster but its details are blanks.
+request 2 j1 without sure 3: Track-lane lettering is striking and still reads; date, time, place and charity are large and real. B's ribbon cuts the R and details are blanks.
+request 2 j2 without sure 2: A's title hits harder, but its details are blank prompts and tiny; B is still striking and states distance, date, time, place and charity clearly.
+request 2 j2 without sure 2: B shouts FUN RUN but says nothing of when or where; A's yellow track stops the eye and gives full details, though small.
+request 2 j3 WITH sure 2: B says FUN RUN at full poster size; A's striped 5 catches the eye but hides what it is, when and where in tiny type.
+request 2 j3 without sure 2: B's track-lane lettering is the idea and the name at once, with a large date and place; A's ribbon covers RUN and leaves dead space.
+request 2 j4 WITH sure 1: B's yellow stripes stop the eye best, but FUN RUN says what it is at once and A's date line is far larger.
+request 2 j4 without sure 2: Track-lane lettering is distinctive and it gives date, time, place and charity at size; B is bolder but its details are tiny dashed boxes.
+
+with the skill chosen: 2 of 16; by request: 1: 0/8  2: 2/8; A chosen 8 of 16
+BY THE RULE: they do not

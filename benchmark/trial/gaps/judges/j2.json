@@ -1,0 +1,6 @@
+[
+  {"id": "request-1-pair-1", "better": "A", "sure": 3, "why": "A gives a real date, time and place under a huge two-colour title; B's when and where are unfilled prompts and the seed tray is quieter."},
+  {"id": "request-1-pair-2", "better": "B", "sure": 3, "why": "B's title, tomato date badge and big time read from across a room; A is dark, mostly empty squares, with only placeholder words for when and where."},
+  {"id": "request-2-pair-1", "better": "B", "sure": 2, "why": "A's title hits harder, but its details are blank prompts and tiny; B is still striking and states distance, date, time, place and charity clearly."},
+  {"id": "request-2-pair-2", "better": "A", "sure": 2, "why": "B shouts FUN RUN but says nothing of when or where; A's yellow track stops the eye and gives full details, though small."}
+]

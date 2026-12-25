@@ -110,3 +110,9 @@ Reported with it: every request, the jumble sale poster above all, and how often
 
 **How it differs from the judges, known beforehand.** One picture of a phone's first screen, no desk and no whole page: a design whose strength is further down loses that here. People who are asked by the owner are not strangers. A person who has seen a dashed gap twice may start choosing by it.
 
+## What a later trial says about the judges' brief
+
+*Added on 25 December 2026.*
+
+The first limit above was tried. With a brief that says nothing about gaps and asks only whether a poster does its job, the skill's posters were chosen 2 times of 16 on two new requests (`../gaps`), where under this trial's brief they were chosen 11 of 16. The brief mattered, at least for posters. The count of this trial is not changed by that, and it should not be quoted without it.
+

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 for good: a charity fun run (poster)</title>
+<style>
+  /* One poster, A-series portrait (1 : 1.414). Every size inside it is in cqw,
+     a hundredth of the poster's width, so it scales as one piece: phone, wall or print. */
+  :root {
+    --ground: #ffc531;
+    --ink: #17152b;
+    --paper: #fff8ea;
+    --lane-1: #f1442c;   /* inside lane */
+    --lane-2: #ff9fbd;
+    --lane-3: #fff8ea;
+    --lane-4: #2a45d8;
+    --lane-5: #17152b;   /* outside lane */
+    --room: #100f1c;
+    --sans: "Segoe UI Black", system-ui, -apple-system, "Helvetica Neue", Inter, Roboto, Arial, sans-serif;
+    --text: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Inter, Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--room);
+    color: var(--ink);
+    font-family: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .poster {
+    position: relative;
+    flex: none;
+    width: min(100vw - 32px, (100vh - 84px) * 0.7072);
+    width: min(100vw - 32px, (100dvh - 84px) * 0.7072);
+    aspect-ratio: 1000 / 1414;
+    container-type: inline-size;
+    background: var(--ground);
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .poster svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* The text measure runs from the left edge of the 5's stem (14) to the right edge of its bowl (90). */
+  .strap, .title, .facts { position: absolute; left: 14cqw; right: 10cqw; }
+
+  .strap {
+    top: 6.3cqw;
+    display: flex;
+    justify-content: space-between;
+    gap: 2cqw;
+    font-size: 1.75cqw;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  /* "for good." sits in the open slot of the 5 (57 to 85 down the poster). */
+  .title {
+    top: 57cqw;
+    height: 28cqw;
+    right: 28cqw;
+    display: flex;
+    align-items: center;
+    font-family: var(--sans);
+    font-size: 11.6cqw;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -.045em;
+    word-spacing: .07em;
+    white-space: nowrap;
+  }
+  .title span.spoken {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+
+  .facts {
+    top: 105.9cqw;
+    bottom: 6cqw;
+    display: flex;
+    flex-direction: column;
+  }
+  .lead {
+    font-size: 4.1cqw;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.025em;
+  }
+  .sub {
+    margin-top: 1cqw;
+    font-size: 2.3cqw;
+    font-weight: 500;
+    line-height: 1.35;
+    max-width: 62cqw;
+    text-wrap: balance;
+  }
+  .cols {
+    margin-top: 2.9cqw;
+    padding-top: 2.2cqw;
+    border-top: .28cqw solid var(--ink);
+    display: grid;
+    grid-template-columns: 1.22fr 1fr 1.12fr;
+    gap: 2.4cqw;
+  }
+  .cols dt {
+    font-size: 1.4cqw;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    margin-bottom: .7cqw;
+  }
+  .cols dd { font-size: 1.75cqw; line-height: 1.35; font-weight: 500; }
+  .cols dd b {
+    display: block;
+    font-size: 2.3cqw;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -.015em;
+    margin-bottom: .35cqw;
+  }
+  .foot {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2cqw;
+    font-size: 1.6cqw;
+    font-weight: 600;
+  }
+  .foot span:last-child { font-weight: 800; }
+
+  [contenteditable] { outline: none; border-radius: .4cqw; }
+  [contenteditable]:focus-visible { box-shadow: 0 0 0 .3cqw var(--ground), 0 0 0 .6cqw var(--ink); }
+
+  .note {
+    max-width: 46rem;
+    color: #b9b6cc;
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .note b { color: #fff; font-weight: 600; }
+
+  /* On screen the lanes are run in from the start line, each at its own pace. */
+  .lane { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+  .late { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lane { animation: run var(--t, 2s) cubic-bezier(.6, .05, .2, 1) both; }
+    .late { animation: arrive .5s ease-out 2.3s both; }
+    @keyframes run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+  }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { height: auto; }
+    body { display: block; padding: 0; background: none; }
+    .poster { width: 210mm; height: 297mm; aspect-ratio: auto; box-shadow: none; }
+    .note { display: none; }
+    .lane, .late { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="poster" aria-label="Poster: 5 for good, a charity fun run">
+
+  <!-- The 5 is a running track: five lanes in from the start line on the right,
+       round the bend, and out over the finish on the left. Drawn in a 1000 x 1414 space. -->
+  <svg viewBox="0 0 1000 1414" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="chequer" x="64" y="850" width="32" height="32" patternUnits="userSpaceOnUse">
+        <rect width="32" height="32" fill="#fff8ea"/>
+        <rect width="16" height="16" fill="#17152b"/>
+        <rect x="16" y="16" width="16" height="16" fill="#17152b"/>
+      </pattern>
+    </defs>
+    <g fill="none" stroke-width="32.6" stroke-linejoin="miter">
+      <path class="lane" pathLength="1" style="--t:2.25s" stroke="var(--lane-5)" d="M1040 284 L284 284 L284 426 L600 426 A284 284 0 0 1 600 994 L-40 994"/>
+      <path class="lane" pathLength="1" style="--t:1.95s" stroke="var(--lane-4)" d="M1040 252 L252 252 L252 458 L600 458 A252 252 0 0 1 600 962 L-40 962"/>
+      <path class="lane" pathLength="1" style="--t:2.1s"  stroke="var(--lane-3)" d="M1040 220 L220 220 L220 490 L600 490 A220 220 0 0 1 600 930 L-40 930"/>
+      <path class="lane" pathLength="1" style="--t:1.7s"  stroke="var(--lane-2)" d="M1040 188 L188 188 L188 522 L600 522 A188 188 0 0 1 600 898 L-40 898"/>
+      <path class="lane" pathLength="1" style="--t:1.5s"  stroke="var(--lane-1)" d="M1040 156 L156 156 L156 554 L600 554 A156 156 0 0 1 600 866 L-40 866"/>
+    </g>
+    <g class="late">
+      <!-- start line and lane numbers -->
+      <rect x="924" y="140" width="6" height="160" fill="#fff8ea"/>
+      <g font-family="system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Inter, Roboto, Arial, sans-serif"
+         font-size="19" font-weight="800" text-anchor="middle" fill="#17152b">
+        <text x="962" y="163">1</text>
+        <text x="962" y="195">2</text>
+        <text x="962" y="227">3</text>
+        <text x="962" y="259" fill="#fff8ea">4</text>
+        <text x="962" y="291" fill="#fff8ea">5</text>
+      </g>
+      <!-- finish line -->
+      <rect x="64" y="850" width="32" height="160" fill="url(#chequer)"/>
+    </g>
+  </svg>
+
+  <p class="strap">
+    <span contenteditable="true" spellcheck="false">A charity fun run</span>
+    <span contenteditable="true" spellcheck="false">5 km &middot; all ages &middot; any pace</span>
+  </p>
+
+  <h1 class="title"><span class="spoken">5 </span><span contenteditable="true" spellcheck="false">for good.</span></h1>
+
+  <section class="facts">
+    <p class="lead" contenteditable="true" spellcheck="false">Run it, jog it, walk it, wheel it.</p>
+    <p class="sub" contenteditable="true" spellcheck="false">Five kilometres round the park at your own pace, all in aid of Riverside Hospice.</p>
+
+    <dl class="cols">
+      <div>
+        <dt>When</dt>
+        <dd contenteditable="true" spellcheck="false"><b>Sunday 9 May 2027</b>Warm-up 9.30 &middot; off at 10.00</dd>
+      </div>
+      <div>
+        <dt>Where</dt>
+        <dd contenteditable="true" spellcheck="false"><b>Riverside Park</b>Meet at the bandstand</dd>
+      </div>
+      <div>
+        <dt>Join in</dt>
+        <dd contenteditable="true" spellcheck="false"><b>fiveforgood.example</b>Entry by donation</dd>
+      </div>
+    </dl>
+
+    <p class="foot">
+      <span contenteditable="true" spellcheck="false">No stopwatch, no podium, nobody left behind.</span>
+      <span contenteditable="true" spellcheck="false">Dogs, prams and wheels welcome</span>
+    </p>
+  </section>
+
+</main>
+
+<p class="note"><b>The details are samples</b> (name, charity, date, place, times, web address). Tap any line on the poster to change it, then print: the page is set up as A4 and scales to A3 or larger without loss.</p>
+
+</body>
+</html>

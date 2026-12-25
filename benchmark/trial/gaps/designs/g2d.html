@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Riverside Fun Run: Sunday 18 April 2027</title>
+<!--
+  A poster for a charity fun run. One file, no network, prints on A-series paper.
+
+  THE DETAILS ARE INVENTED. Change them here before this goes on a wall:
+    the name (The Riverside), the date and time, the place, the charity,
+    the entry terms and the sign-up address (funrun.example is not a real address).
+  Change the date in three places: the <title>, the <time> element and its datetime.
+-->
+<style>
+  :root {
+    --paper: #f4ecdd;
+    --track: #cf4027;
+    --ink:   #17302a;
+    --wall:  #10221d;
+    --pad:   20px;
+  }
+  @media (max-width: 520px) { :root { --pad: 8px; } }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  html { background: var(--wall); }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: var(--pad);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  /* The sheet: A-series proportions. Every size inside is a share of its width,
+     so the poster is the same picture at any size. Never narrower than a phone. */
+  .poster {
+    --w: min(100vw - 2 * var(--pad), max((100vh - 2 * var(--pad)) / 1.4142, 340px));
+    --w: min(100vw - 2 * var(--pad), max((100dvh - 2 * var(--pad)) / 1.4142, 340px));
+    width: var(--w);
+    aspect-ratio: 1000 / 1414.2;
+    container-type: inline-size;
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 24px 60px -12px rgb(0 0 0 / .55);
+    overflow: hidden;
+  }
+
+  .sheet {
+    height: 100%;
+    padding: 6.4cqw 7cqw 6.6cqw;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto 1fr auto auto;
+    column-gap: 3cqw;
+  }
+
+  .kicker, .motto {
+    font-size: 3.1cqw;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: .01em;
+    align-self: end;
+  }
+  .kicker { grid-area: 1 / 1; }
+  .motto  { grid-area: 1 / 2; text-align: right; font-weight: 500; }
+
+  h1 { grid-area: 2 / 1 / 3 / 3; margin-top: 2.6cqw; line-height: 0; }
+  h1 svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  .lanes { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
+  .l0 { stroke: var(--track); stroke-width: 90; }
+  .l1 { stroke: var(--paper); stroke-width: 54; }
+  .l2 { stroke: var(--track); stroke-width: 42; }
+  .l3 { stroke: var(--paper); stroke-width: 6; }
+  .cut { fill: var(--paper); stroke: none; }
+  .five { fill: var(--ink); font-weight: 800; font-size: 124px; letter-spacing: -.03em; }
+
+  .when { grid-area: 3 / 1 / 4 / 3; align-self: center; }
+  .date {
+    font-size: 7.2cqw;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    white-space: nowrap;
+  }
+  .place {
+    margin-top: 1.5cqw;
+    font-size: 4cqw;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -.005em;
+  }
+
+  .rule { grid-area: 4 / 1 / 5 / 3; height: .3cqw; background: var(--ink); border: 0; }
+
+  .notes {
+    grid-area: 5 / 1 / 6 / 3;
+    margin-top: 2.8cqw;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 6cqw;
+  }
+  .notes p { font-size: 3cqw; line-height: 1.3; font-weight: 500; text-wrap: pretty; }
+  .notes strong { font-weight: 800; }
+  .notes .nb { white-space: nowrap; }
+
+  .sr {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { background: none; }
+    body { display: block; min-height: 0; padding: 0; }
+    .poster {
+      --w: 100vw;
+      box-shadow: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="poster">
+  <div class="sheet">
+    <p class="kicker">The Riverside</p>
+
+    <h1>
+      <span class="sr">Fun Run, five kilometres</span>
+      <svg viewBox="0 0 860 780" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="f-stem" d="M266 45H105A60 60 0 0 0 45 105V376"/>
+          <path id="f-bar"  d="M90 195H211"/>
+          <path id="u"      d="M45 -6V240A85 85 0 0 0 215 240V-6"/>
+          <path id="n"      d="M45 376V130A85 85 0 0 1 215 130V376"/>
+          <path id="r-leg"  d="M84 195L226 400"/>
+          <path id="r-bowl" d="M45 376V105A60 60 0 0 1 105 45H140A75 75 0 0 1 140 195H90"/>
+          <!-- One piece of track: a red band, then the lane lines left as paper.
+               Each path runs a little past its open end and a paper patch cuts it clean. -->
+          <g id="F">
+            <use href="#f-stem" class="l0"/><use href="#f-stem" class="l1"/><use href="#f-stem" class="l2"/><use href="#f-stem" class="l3"/>
+            <use href="#f-bar" class="l0"/><use href="#f-bar" class="l1"/><use href="#f-bar" class="l2"/><use href="#f-bar" class="l3"/>
+            <path class="cut" d="M260 -2h12v96h-12zM205 146h12v98h-12zM-2 370h96v12h-96z"/>
+          </g>
+          <g id="U">
+            <use href="#u" class="l0"/><use href="#u" class="l1"/><use href="#u" class="l2"/><use href="#u" class="l3"/>
+            <path class="cut" d="M-2 -12h264v12h-264z"/>
+          </g>
+          <g id="N">
+            <use href="#n" class="l0"/><use href="#n" class="l1"/><use href="#n" class="l2"/><use href="#n" class="l3"/>
+            <path class="cut" d="M-2 370h264v12h-264z"/>
+          </g>
+          <g id="R">
+            <use href="#r-leg" class="l0"/><use href="#r-leg" class="l1"/><use href="#r-leg" class="l2"/><use href="#r-leg" class="l3"/>
+            <use href="#r-bowl" class="l0"/><use href="#r-bowl" class="l1"/><use href="#r-bowl" class="l2"/><use href="#r-bowl" class="l3"/>
+            <path class="cut" d="M-2 370h292v62h-292z"/>
+          </g>
+        </defs>
+        <g class="lanes">
+          <use href="#F"/>
+          <use href="#U" x="300"/>
+          <use href="#N" x="600"/>
+          <use href="#R" y="410"/>
+          <use href="#U" x="300" y="410"/>
+          <use href="#N" x="600" y="410"/>
+        </g>
+        <text class="five" x="104" y="368" textLength="150" lengthAdjust="spacingAndGlyphs">5K</text>
+      </svg>
+    </h1>
+
+    <p class="motto">Run it. Walk it. Wheel it.</p>
+
+    <div class="when">
+      <p class="date"><time datetime="2027-04-18T10:00">Sunday 18 April 2027</time></p>
+      <p class="place">10 am at the bandstand, Riverside Park</p>
+    </div>
+
+    <hr class="rule">
+
+    <div class="notes">
+      <p>Entry is by donation. All of it goes to <strong>Harbour Street Food&nbsp;Bank</strong>.</p>
+      <p>Sign up at <strong class="nb">funrun.example</strong> or at the bandstand from <span class="nb">9 am</span>.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

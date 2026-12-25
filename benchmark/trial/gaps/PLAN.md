@@ -28,3 +28,28 @@ One sentence in the poster card, at its fourth decision ("What is the second gla
 ## Limits, known beforehand
 
 The brief differs from the earlier one, so 3 of 8 then and the figure now are not the same measure: a gain may come from the change or from the brief. A harder brief makes a loss more likely, which is the direction to err in. Two requests, two makers a side, four judges of the makers' own model. The makers without the skill may again invent a date, and a judge cannot know that it is invented.
+
+## How it came out: they do not, and the change is taken back
+
+*Added on 25 December 2026, after the judges. Nothing above was changed.*
+
+Eight posters, four judges, sixteen choices.
+
+| | Chosen: the poster made with the skill |
+| --- | --- |
+| **All** | **2 of 16** |
+| A poster for the allotment plant sale | 0 of 8 |
+| A poster for a charity fun run | 2 of 8 |
+
+**By the rule: they do not.** The first shown was chosen 8 times of 16, so the order did nothing. No poster on either side threw an error or scrolled sideways.
+
+The judges' reasons are nearly one sentence, said fourteen times: this one gives a date, a time and a place that can be read, and the other's when and where are blanks. All four posters made with the skill left those as labelled gaps, as the skill tells them to; all four made without it wrote a sample date and place at full size, and each said somewhere on its page that they were samples. Twice a judge still chose the skill's poster, for a title that says what it is at once.
+
+**The sentence added to the card did nothing that a judge could see**, and it is taken out again. The gaps were still dashed boxes with small words in them.
+
+**What this says about the earlier trial.** In `../versus` the judges were told that a marked gap is no fault, and the skill's posters were chosen 11 times of 16. Here they were told only what a poster is for, and it was 2 of 16. The makers, the model and the kind of request are the same. So that brief carried the posters, and it may have carried other designs with gaps in them too: six of the sixteen made with the skill there had them. The 58 of 64 stands as counted, under that brief. Under a brief that asks only whether the thing does its job, the figure for posters is this one.
+
+**What it leaves open.** The skill's rule is that what only the owner knows is a marked gap and never an invention. For a page that the owner fills in before anybody sees it, that is honest and costs little. For a poster judged as it is handed over, it costs the poster its job. Whether a gap should show a stand-in at full size, plainly marked as one, is a change to that rule and is the owner's to decide: it was not made here.
+
+Kept here: the eight posters (`designs/`), which side each is on (`key.json`), what each judge saw and answered (`judge-key.json`, `judges/`), the count with the reasons (`counted.txt`). The judges' brief is in the text above: which of the two would do its job better pinned up on a noticeboard among other posters, that is, make somebody who is walking past stop, and tell them what it is, when and where.
+

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant sale at the allotment: poster, A3</title>
+<!--
+  A poster for the allotment plant sale. A3 upright (297 x 420 mm); A4 has the same proportion, so "fit to page" keeps it whole.
+
+  Declared before drawing
+    Seen first   the tray that says PLANT SALE      data-stop="1"
+    Seen second  when and where, on the two labels   data-stop="2"
+    Seen last    what is sold and who is selling     data-stop="3"
+    One word     homegrown
+    True only of this subject: the plants arrive in module trays, raised by the people who work the plots, and by the
+    end of the morning the tray is full of holes where plants were. So the sheet is the tray, and some are taken already.
+
+  What nobody told us is a labelled gap, never an invention: press one, or "Fill in", type the answer, save the finished page.
+  To print: Print, paper A3 (or A4, fit to page), margins none, background graphics on.
+-->
+<style>
+:root {
+  --ground: #f47b3a;     /* the clay of a flower pot, most of the sheet */
+  --tray: #17120e;         /* the black plastic of a module tray */
+  --compost: #33261b;
+  --ink: #1a0f08;          /* words on the clay and on the labels */
+  --label: #fff3d6;        /* a plant label, and the letters written in the tray */
+  --leaf: #86dc5e;         /* the only green on the sheet */
+  --font: 'Avenir Next', 'Segoe UI Variable Display', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', 'Liberation Sans', Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #26201b; color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; -webkit-text-size-adjust: 100%; }
+body { --bar: 0rem; margin: 0; min-height: 100vh; min-height: 100dvh; padding-bottom: var(--bar); display: grid; place-items: center; }
+body:has(sn-fill) { --bar: 4.25rem; }   /* room for the draft bar, so that it never covers the sheet */
+h1, h2, p, dl, dd, dt { margin: 0; padding: 0; font: inherit; }
+
+/* The sheet. Inside it 1em is 1 mm of paper, at any size on a screen. */
+.sheet { container-type: inline-size; width: min(100vw, calc((100vh - var(--bar)) * 297 / 420)); width: min(100vw, calc((100dvh - var(--bar)) * 297 / 420)); aspect-ratio: 297 / 420; background: var(--ground); overflow: hidden; }
+.trim { font-size: calc(100cqw / 297); width: 297em; height: 420em; padding: 13em; display: flex; flex-direction: column; color: var(--ink); font-family: var(--font); font-kerning: normal; }
+
+/* 1 · the tray */
+.tray { flex: none; line-height: 0; }
+.tray svg { display: block; width: 271em; height: 271em; }
+.letter { fill: none; stroke: var(--label); stroke-linecap: round; stroke-linejoin: round; }
+
+/* 2 · when and where: two plant labels, written the way the ones in the pots are */
+.facts { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4em; padding: 5em 0; }
+.fact { display: grid; grid-template-columns: 31em 1fr; align-items: center; min-height: 30em; padding: 4em 27em 4.2em 9em; background: var(--label); border-radius: 3em; clip-path: polygon(0 0, calc(100% - 20em) 0, 100% 50%, calc(100% - 20em) 100%, 0 100%); }
+.fact dt { font-size: 6.2em; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+.fact dd { font-size: 12.6em; line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.fact dd span { display: block; text-wrap: balance; }
+
+/* 3 · the rest */
+.foot { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12em; font-size: 7.2em; line-height: 1.22; font-weight: 600; }
+.foot span:first-child { flex: 1 1 0; text-wrap: balance; }
+.foot span:last-child { flex: 0 1 auto; max-width: 42%; text-align: right; text-wrap: balance; }
+
+/* A gap: what only the owner knows. Dotted until it is answered; the mark does not print. */
+[data-fill] { cursor: pointer; text-decoration: underline dotted; text-decoration-thickness: 0.07em; text-underline-offset: 0.16em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@page { size: 297mm 420mm; margin: 0; }
+@media print {
+  html, body { background: none; display: block; min-height: 0; padding: 0; }
+  .sheet { width: 297mm; height: 420mm; aspect-ratio: auto; break-inside: avoid; }
+  [data-fill] { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main class="sheet" data-feel="homegrown">
+  <div class="trim">
+
+    <h1 class="tray" data-stop="1">
+      <span class="sr">Plant sale</span>
+      <svg viewBox="0 0 271 271" aria-hidden="true" focusable="false">
+        <defs>
+          <g id="cell"><rect width="48.64" height="48.64" rx="4.6" fill="#0d0a08"/><rect x="1.7" y="1.7" width="45.24" height="45.24" rx="3.4" fill="var(--compost)"/></g>
+          <g id="sprout" fill="var(--leaf)"><path d="M0 0V-13" fill="none" stroke="var(--leaf)" stroke-width="2.7" stroke-linecap="round"/><path d="M-.4-12.4C-3.6-21.5-14.5-22.6-17.8-19.4-14.6-11.2-5.6-9.2-.4-12.4Z"/><path d="M.4-12.4C3.4-22.4 14.6-24.4 18.6-21.2 15.6-12 6.4-9.2.4-12.4Z"/><ellipse cx="0" cy="1.2" rx="7.5" ry="2.2" fill="#261b13"/></g>
+          <g id="sprout3" fill="var(--leaf)"><use href="#sprout"/><path d="M0-13C-3.4-17.5-3-23.5 .3-27 3.4-23.4 3.6-17.4 0-13Z"/></g>
+          <g id="hole"><ellipse rx="11.5" ry="9.6" fill="#1d150f"/><ellipse cx=".8" cy="1.4" rx="7.4" ry="5.8" fill="#120d09"/><circle cx="-14" cy="-7.5" r="1.3" fill="#4a3829"/><circle cx="13.6" cy="8.6" r="1" fill="#4a3829"/><circle cx="10.5" cy="-11" r=".8" fill="#4a3829"/></g>
+        </defs>
+        <rect width="271" height="271" rx="8.5" fill="var(--tray)"/>
+        <use href="#cell" x="5.5" y="5.5"/><use href="#cell" x="58.34" y="5.5"/><use href="#cell" x="111.18" y="5.5"/><use href="#cell" x="164.02" y="5.5"/><use href="#cell" x="216.86" y="5.5"/><use href="#cell" x="5.5" y="58.34"/><use href="#cell" x="58.34" y="58.34"/><use href="#cell" x="111.18" y="58.34"/><use href="#cell" x="164.02" y="58.34"/><use href="#cell" x="216.86" y="58.34"/><use href="#cell" x="5.5" y="111.18"/><use href="#cell" x="58.34" y="111.18"/><use href="#cell" x="111.18" y="111.18"/><use href="#cell" x="164.02" y="111.18"/><use href="#cell" x="216.86" y="111.18"/><use href="#cell" x="5.5" y="164.02"/><use href="#cell" x="58.34" y="164.02"/><use href="#cell" x="111.18" y="164.02"/><use href="#cell" x="164.02" y="164.02"/><use href="#cell" x="216.86" y="164.02"/><use href="#cell" x="5.5" y="216.86"/><use href="#cell" x="58.34" y="216.86"/><use href="#cell" x="111.18" y="216.86"/><use href="#cell" x="164.02" y="216.86"/><use href="#cell" x="216.86" y="216.86"/>
+        <path class="letter" d="M24 140V14H56a33 33 0 0 1 0 66H24" transform="translate(17.66 12.8) scale(0.24)" stroke-width="34.13"/><path class="letter" d="M24 0V126H88" transform="translate(70.5 12.8) scale(0.24)" stroke-width="34.13"/><path class="letter" d="M10 140L50 4L90 140M27 96H73" transform="translate(123.34 12.8) scale(0.24)" stroke-width="34.13"/><path class="letter" d="M18 140V8L82 132V0" transform="translate(176.18 12.8) scale(0.24)" stroke-width="34.13"/><path class="letter" d="M6 14H94M50 14V140" transform="translate(229.02 12.8) scale(0.24)" stroke-width="34.13"/><path class="letter" d="M82 34C82 2 18 2 18 38C18 72 84 66 84 104C84 140 16 140 16 108" transform="translate(17.66 65.64) scale(0.24)" stroke-width="34.13"/><path class="letter" d="M10 140L50 4L90 140M27 96H73" transform="translate(70.5 65.64) scale(0.24)" stroke-width="34.13"/><path class="letter" d="M24 0V126H88" transform="translate(123.34 65.64) scale(0.24)" stroke-width="34.13"/><path class="letter" d="M86 14H24V126H86M24 70H74" transform="translate(176.18 65.64) scale(0.24)" stroke-width="34.13"/><use href="#sprout" transform="translate(241.18 91.66) rotate(0) scale(1.12)"/><use href="#sprout" transform="translate(29.82 144.5) rotate(-3.37) scale(1.1)"/><use href="#hole" x="81.79" y="136.19"/><use href="#sprout" transform="translate(135.5 144.5) rotate(4.03) scale(0.97)"/><use href="#sprout3" transform="translate(188.34 144.5) rotate(2.95) scale(1.02)"/><use href="#hole" x="241.59" y="136.45"/><use href="#sprout" transform="translate(29.82 197.34) rotate(3.33) scale(0.98)"/><use href="#sprout3" transform="translate(82.66 197.34) rotate(2.94) scale(0.91)"/><use href="#hole" x="135.4" y="189.61"/><use href="#sprout3" transform="translate(188.34 197.34) rotate(0.21) scale(0.93)"/><use href="#sprout3" transform="translate(241.18 197.34) rotate(2.3) scale(1.05)"/><use href="#hole" x="30.05" y="242.42"/><use href="#sprout3" transform="translate(82.66 250.18) rotate(-2.63) scale(0.98)"/><use href="#sprout3" transform="translate(135.5 250.18) rotate(-5.56) scale(0.97)"/><use href="#sprout" transform="translate(188.34 250.18) rotate(-3.28) scale(0.99)"/><use href="#hole" x="242.49" y="241.35"/>
+      </svg>
+    </h1>
+
+    <dl class="facts" data-stop="2">
+      <div class="fact"><dt>When</dt><dd><span data-fill="day" data-ask="Which day? For example: Saturday 15 May">Day and date</span> <span data-fill="hours" data-ask="From when to when? For example: 10 to 1">From when to when</span></dd></div>
+      <div class="fact"><dt>Where</dt><dd><span data-fill="site" data-ask="Which allotments? The name people know them by">Name of the allotments</span> <span data-fill="way" data-ask="How to find it: the street, or which gate" data-kind="street">Street or gate</span></dd></div>
+    </dl>
+
+    <p class="foot" data-stop="3">
+      <span data-fill="what" data-ask="What is on the tables?" data-example>Vegetable, herb and flower plants, raised on the plots</span>
+      <span data-fill="who" data-ask="Who is holding the sale? The society or group" data-kind="name">Who is holding the sale</span>
+    </p>
+
+  </div>
+</main>
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+
+fill();
+</script>
+</body>
+</html>

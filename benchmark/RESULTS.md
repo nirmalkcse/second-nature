@@ -18,6 +18,8 @@ By the rule (41 or more, ahead in six requests or more): with the skill was pref
 
 **The loss:** the jumble sale posters made with the skill left day, time and place as small gaps; those made without invented them and set them large. Five of eight judges chose the legible, invented facts.
 
+**And the brief carried part of it.** A second trial the same day asked four judges only which poster does its job better on a noticeboard, and told them nothing about gaps: the skill's posters were chosen 2 times of 16 (`trial/gaps`), where under the first brief they were chosen 11 of 16. Every reason given was the same: the other poster has a date and a place that can be read. A sentence added to the poster card to make the gaps larger changed nothing and was taken out.
+
 **Read this as a hint about one kind of judge.** The makers, the judges and the skill are of one model, the judges' brief was written by the skill's author and names its values, and the two sides can be told apart at a look. Whether people choose the same has not been asked yet: a page for them is ready, with the same designs.
 
 ## Rounds trial, 25 December 2026: does it get better when the skill is used again and again?

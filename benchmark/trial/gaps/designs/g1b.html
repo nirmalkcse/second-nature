@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The allotment plant sale</title>
+<style>
+  :root {
+    --paper: #f5eedd;
+    --ink: #1c4431;
+    --leaf: #3f7d45;
+    --sprout: #86b85c;
+    --pot: #c5633c;
+    --pot-shade: #a54d2c;
+    --tomato: #d63c27;
+    --cane: #b9995c;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Bitstream Charter", Georgia, "Noto Serif", serif;
+    --sans: "Avenir Next", Avenir, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #d8d2c3;
+    color: var(--ink);
+    font-family: var(--serif);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .5rem 0;
+  }
+
+  .note {
+    font: 400 .8125rem/1.3 var(--sans);
+    color: #4b4a43;
+    text-align: center;
+    padding: 0 1rem;
+    max-width: 34rem;
+    text-wrap: balance;
+  }
+
+  /* The sheet: A4 upright. Every size inside is a share of its width (cqw). */
+  .poster {
+    container-type: inline-size;
+    width: min(100vw, calc((100vh - 4rem) * 0.7071));
+    width: min(100vw, calc((100dvh - 4rem) * 0.7071));
+    aspect-ratio: 210 / 297;
+    flex: none;
+    background: var(--paper);
+    box-shadow: 0 .5rem 2rem rgba(40, 34, 20, .28);
+    overflow: hidden;
+  }
+  .sheet {
+    height: 100%;
+    padding: 7cqw;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1 { font-weight: 400; }
+  .over {
+    display: block;
+    font: italic 400 7.4cqw/1 var(--serif);
+    letter-spacing: -.01em;
+    margin: 0 0 3.2cqw .3cqw;
+  }
+  .head { position: relative; display: block; }
+  .head svg { display: block; width: 100%; height: auto; }
+
+  .date {
+    position: absolute;
+    left: 88.1%;
+    top: 79%;
+    width: 19.5%;
+    transform: translate(-50%, -50%);
+    color: #fff6e6;
+    font-family: var(--sans);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .date span { display: block; white-space: nowrap; }
+  .date .day   { font-size: 2.5cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-right: -.14em; line-height: 1.1; }
+  .date .num   { font-size: 8.8cqw; font-weight: 800; letter-spacing: -.03em; line-height: .96; }
+  .date .month { font-size: 3.1cqw; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-right: -.1em; line-height: 1.1; }
+
+  .stall {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: flex-end;
+    padding-top: 3cqw;
+  }
+  .stall svg { display: block; width: 100%; height: 100%; }
+
+  .details {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4.6cqw 5cqw 4.4cqw;
+  }
+  .time {
+    font: 700 8.6cqw/1 var(--serif);
+    letter-spacing: -.015em;
+  }
+  .place {
+    font: 400 4.5cqw/1.2 var(--serif);
+    margin-top: 1.8cqw;
+  }
+  .small {
+    font: italic 400 2.9cqw/1.3 var(--serif);
+    margin-top: 2.6cqw;
+    padding-top: 2.2cqw;
+    border-top: .25cqw solid rgba(245, 238, 221, .35);
+    color: #dfe6d2;
+  }
+
+  [data-edit] { outline: none; border-radius: .4cqw; }
+  @media screen {
+    [data-edit] { cursor: text; }
+    [data-edit]:hover { box-shadow: 0 0 0 .3cqw rgba(255, 255, 255, .35); }
+    [data-edit]:focus-visible { box-shadow: 0 0 0 .5cqw #f2b632; }
+  }
+
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { height: auto; }
+    body { background: #fff; padding: 0; display: block; }
+    .note { display: none; }
+    .poster {
+      width: 210mm; height: 297mm; aspect-ratio: auto;
+      background: #fff; box-shadow: none;
+      break-inside: avoid;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<p class="note" id="note">The date, time and place are examples. Tap one to change it, then print on A4 or A3.</p>
+
+<main class="poster">
+  <div class="sheet">
+
+    <h1>
+      <span class="over">The allotment</span>
+      <span class="head">
+        <svg viewBox="-2 -2 420 220" role="img" aria-label="Plant sale">
+          <g fill="var(--ink)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+            <!-- PLANT -->
+            <path d="M0 0H44A37 37 0 0 1 44 74H25V100H0ZM25 24V50H42A13 13 0 0 0 42 24Z" fill-rule="evenodd"/>
+            <path d="M88 0H113V76H152V100H88Z"/>
+            <path transform="translate(158 0)" d="M0 100L30 0H58L88 100H62L56.6 80H31.4L26 100ZM37.6 58H50.4L44 34Z" fill-rule="evenodd"/>
+            <path transform="translate(252 0)" d="M0 0H27L56 56V0H80V100H53L24 44V100H0Z"/>
+            <path transform="translate(338 0)" d="M0 0H78V24H51.5V100H26.5V24H0Z"/>
+            <!-- SALE -->
+            <g transform="translate(0 116)">
+              <path d="M62 34A24 20.5 0 0 0 38 12.5A24 18.75 0 0 0 38 50A24 18.75 0 0 1 38 87.5A24 20.5 0 0 1 14 66" fill="none" stroke-width="25" stroke-linejoin="miter"/>
+              <path transform="translate(80 0)" d="M0 100L30 0H58L88 100H62L56.6 80H31.4L26 100ZM37.6 58H50.4L44 34Z" fill-rule="evenodd"/>
+              <path transform="translate(176 0)" d="M0 0H25V76H62V100H0Z"/>
+              <path transform="translate(246 0)" d="M0 0H64V23H25V39H57V61H25V77H64V100H0Z"/>
+            </g>
+          </g>
+          <!-- the tomato that carries the date -->
+          <g>
+            <path fill="var(--tomato)" d="M368 121C396 111 418 136 417 166C416 197 394 216 368 216C342 216 320 197 319 166C318 136 340 111 368 121Z"/>
+            <path fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round" d="M330 150C333 139 340 131 349 127"/>
+            <g fill="var(--leaf)">
+              <path d="M368 122C362 116 350 114 341 119C350 121 358 126 368 126Z"/>
+              <path d="M368 122C374 116 386 114 395 119C386 121 378 126 368 126Z"/>
+              <path d="M366 124C359 125 351 129 347 135C355 133 363 130 370 126Z"/>
+              <path d="M370 124C377 125 385 129 389 135C381 133 373 130 366 126Z"/>
+              <path d="M365 123C366 116 368 110 373 105L378 108C373 112 372 117 371 123Z"/>
+            </g>
+          </g>
+        </svg>
+        <span class="date">
+          <span class="day" data-edit="day" data-max=".6">Sat</span>
+          <span class="num" data-edit="num" data-max=".9">15</span>
+          <span class="month" data-edit="month" data-max=".64">May</span>
+        </span>
+      </span>
+    </h1>
+
+    <div class="stall">
+      <svg viewBox="0 0 860 300" preserveAspectRatio="xMidYMax meet" role="img"
+           aria-label="Six terracotta pots in a row: tomato, courgette, lettuce, marigold, chives and beans.">
+        <defs>
+          <path id="lf" d="M0 0C10 -13 32 -15 46 0C32 15 10 13 0 0Z"/>
+          <path id="ht" d="M0 0C-4 -6 -16 -6 -18 4C-20 16 -8 26 0 36C8 26 20 16 18 4C16 -6 4 -6 0 0Z"/>
+          <g id="tag">
+            <rect x="-12" y="-100" width="24" height="112" rx="4" fill="#fffaf0" stroke="#d6cbb2" stroke-width="1.5"/>
+          </g>
+        </defs>
+
+        <!-- 1 tomato -->
+        <g>
+          <path d="M108 215L112 14" stroke="var(--cane)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M92 215C87 178 98 150 92 110C88 82 96 62 94 40" fill="none" stroke="var(--leaf)" stroke-width="6" stroke-linecap="round"/>
+          <g fill="var(--leaf)">
+            <use href="#lf" transform="translate(91 182) rotate(200) scale(1.25)"/>
+            <use href="#lf" transform="translate(93 132) rotate(206) scale(1.15)"/>
+            <use href="#lf" transform="translate(93 84) rotate(214) scale(.95)"/>
+            <use href="#lf" transform="translate(94 42) rotate(-100) scale(.7)"/>
+          </g>
+          <g fill="var(--sprout)">
+            <use href="#lf" transform="translate(93 158) rotate(-24) scale(1.25)"/>
+            <use href="#lf" transform="translate(92 108) rotate(-30) scale(1.1)"/>
+            <use href="#lf" transform="translate(94 62) rotate(-38) scale(.85)"/>
+          </g>
+          <g transform="translate(58 210) rotate(-7)">
+            <use href="#tag"/>
+            <text transform="rotate(-90)" x="14" y="5.5" textLength="52" lengthAdjust="spacingAndGlyphs">Tomato</text>
+          </g>
+        </g>
+
+        <!-- 2 courgette -->
+        <g>
+          <path d="M228 245V200" stroke="var(--sprout)" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="203" cy="196" rx="29" ry="16" transform="rotate(-18 203 196)" fill="var(--sprout)"/>
+          <ellipse cx="254" cy="196" rx="29" ry="16" transform="rotate(18 254 196)" fill="var(--sprout)"/>
+          <path d="M228 204C208 196 204 172 218 160C222 157 226 158 228 162C230 158 234 157 238 160C252 172 248 196 228 204Z" fill="var(--leaf)"/>
+        </g>
+
+        <!-- 3 lettuce -->
+        <g>
+          <g fill="var(--leaf)">
+            <ellipse cx="316" cy="226" rx="38" ry="22" transform="rotate(-28 316 226)"/>
+            <ellipse cx="428" cy="226" rx="38" ry="22" transform="rotate(28 428 226)"/>
+            <ellipse cx="372" cy="200" rx="30" ry="34"/>
+          </g>
+          <g fill="var(--sprout)">
+            <ellipse cx="340" cy="212" rx="30" ry="24" transform="rotate(-50 340 212)"/>
+            <ellipse cx="404" cy="212" rx="30" ry="24" transform="rotate(50 404 212)"/>
+            <ellipse cx="372" cy="226" rx="34" ry="24"/>
+          </g>
+          <ellipse cx="372" cy="218" rx="15" ry="17" fill="#b4d67c"/>
+          <g transform="translate(432 240) rotate(9)">
+            <use href="#tag"/>
+            <text transform="rotate(-90)" x="24" y="5.5" textLength="56" lengthAdjust="spacingAndGlyphs">Lettuce</text>
+          </g>
+        </g>
+
+        <!-- 4 marigold -->
+        <g>
+          <path d="M528 195C525 160 533 130 528 84" fill="none" stroke="var(--leaf)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M529 150C540 136 552 124 566 114" fill="none" stroke="var(--leaf)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M527 164C516 154 506 146 496 142" fill="none" stroke="var(--leaf)" stroke-width="5" stroke-linecap="round"/>
+          <g fill="var(--leaf)">
+            <use href="#lf" transform="translate(528 180) rotate(196) scale(.9)"/>
+            <use href="#lf" transform="translate(529 176) rotate(-14) scale(.9)"/>
+            <use href="#lf" transform="translate(529 126) rotate(205) scale(.8)"/>
+          </g>
+          <g fill="#f2b632">
+            <g transform="translate(528 76)">
+              <circle r="15"/>
+              <circle cx="20" r="10"/><circle cx="14.1" cy="14.1" r="10"/><circle cy="20" r="10"/><circle cx="-14.1" cy="14.1" r="10"/>
+              <circle cx="-20" r="10"/><circle cx="-14.1" cy="-14.1" r="10"/><circle cy="-20" r="10"/><circle cx="14.1" cy="-14.1" r="10"/>
+            </g>
+            <g transform="translate(570 108) scale(.72)">
+              <circle r="15"/>
+              <circle cx="20" r="10"/><circle cx="14.1" cy="14.1" r="10"/><circle cy="20" r="10"/><circle cx="-14.1" cy="14.1" r="10"/>
+              <circle cx="-20" r="10"/><circle cx="-14.1" cy="-14.1" r="10"/><circle cy="-20" r="10"/><circle cx="14.1" cy="-14.1" r="10"/>
+            </g>
+          </g>
+          <circle cx="528" cy="76" r="9" fill="#d9861b"/>
+          <circle cx="570" cy="108" r="6.5" fill="#d9861b"/>
+          <circle cx="493" cy="140" r="8" fill="var(--sprout)"/>
+        </g>
+
+        <!-- 5 chives -->
+        <g fill="none" stroke-width="4.5" stroke-linecap="round">
+          <g stroke="var(--leaf)">
+            <path d="M648 248C644 200 634 150 618 112"/>
+            <path d="M654 248C652 190 650 130 644 82"/>
+            <path d="M660 248C662 190 668 136 678 96"/>
+            <path d="M666 248C672 205 684 168 700 140"/>
+          </g>
+          <g stroke="var(--sprout)">
+            <path d="M651 248C648 200 642 160 630 128"/>
+            <path d="M657 248C657 195 659 140 660 100"/>
+            <path d="M663 248C668 200 678 160 692 122"/>
+          </g>
+        </g>
+
+        <!-- 6 beans -->
+        <g>
+          <path d="M782 215L786 6" stroke="var(--cane)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M780 215C762 196 804 184 784 164C764 144 806 132 785 112C765 92 806 80 786 60C776 50 782 40 788 34" fill="none" stroke="var(--leaf)" stroke-width="5" stroke-linecap="round"/>
+          <g fill="var(--leaf)">
+            <use href="#ht" transform="translate(772 190) rotate(62) scale(1.15)"/>
+            <use href="#ht" transform="translate(796 138) rotate(-66) scale(1.1)"/>
+            <use href="#ht" transform="translate(775 88) rotate(58) scale(.95)"/>
+          </g>
+          <g fill="var(--sprout)">
+            <use href="#ht" transform="translate(797 186) rotate(-58) scale(1.05)"/>
+            <use href="#ht" transform="translate(773 138) rotate(66) scale(1.05)"/>
+            <use href="#ht" transform="translate(797 86) rotate(-60) scale(.9)"/>
+            <use href="#ht" transform="translate(788 36) rotate(-150) scale(.6)"/>
+          </g>
+          <g transform="translate(816 210) rotate(8)">
+            <use href="#tag"/>
+            <text transform="rotate(-90)" x="24" y="5.5" textLength="44" lengthAdjust="spacingAndGlyphs">Beans</text>
+          </g>
+        </g>
+
+        <!-- the pots, in front of the stems -->
+        <g fill="var(--pot)">
+          <path d="M39 222H141L130 300H50Z"/><rect x="32" y="202" width="116" height="21" rx="3"/>
+          <path d="M191 245H265L257 300H199Z"/><rect x="185" y="230" width="86" height="16" rx="3"/>
+          <path d="M300 249H444L424 300H320Z"/><rect x="292" y="234" width="160" height="16" rx="3"/>
+          <path d="M483 210H573L562 300H494Z"/><rect x="476" y="188" width="104" height="23" rx="3"/>
+          <path d="M621 248H691L684 300H628Z"/><rect x="615" y="234" width="82" height="15" rx="3"/>
+          <path d="M729 222H831L820 300H740Z"/><rect x="722" y="202" width="116" height="21" rx="3"/>
+        </g>
+        <g fill="var(--pot-shade)">
+          <path d="M39 223H141L139.700 232H40.300Z"/>
+          <path d="M191 246H265L264 253H192Z"/>
+          <path d="M300 250H444L441 257H303Z"/>
+          <path d="M483 211H573L571.900 220H484.100Z"/>
+          <path d="M621 249H691L690 256H622Z"/>
+          <path d="M729 223H831L829.700 232H730.300Z"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="details">
+      <p class="time"><span data-edit="time">10am – 1pm</span></p>
+      <p class="place"><span data-edit="place">Your allotment, Street name</span></p>
+      <p class="small"><span data-edit="small">Grown on the plots. Bring a bag.</span></p>
+    </div>
+
+  </div>
+</main>
+
+<style>
+  .stall text { font: 600 15px var(--sans); fill: var(--ink); }
+</style>
+
+<script>
+(function () {
+  var KEY = 'plant-sale-poster:';
+  var fields = document.querySelectorAll('[data-edit]');
+
+  function store(name, value) {
+    try { if (value === null) localStorage.removeItem(KEY + name); else localStorage.setItem(KEY + name, value); } catch (e) {}
+  }
+  function read(name) {
+    try { return localStorage.getItem(KEY + name); } catch (e) { return null; }
+  }
+
+  // Keep the three lines inside the tomato, whatever is typed and whatever typeface the machine has.
+  function fit() {
+    var box = document.querySelector('.date');
+    if (!box) return;
+    var room = box.clientWidth;
+    box.querySelectorAll('span').forEach(function (el) {
+      el.style.transform = '';
+      var limit = room * parseFloat(el.getAttribute('data-max') || '1');
+      var w = el.offsetWidth;
+      if (w > limit && w > 0) el.style.transform = 'scale(' + (limit / w).toFixed(3) + ')';
+    });
+  }
+
+  fields.forEach(function (el) {
+    var name = el.getAttribute('data-edit');
+    var first = el.textContent;
+    var saved = read(name);
+    if (saved !== null && saved !== '') el.textContent = saved;
+
+    try { el.contentEditable = 'plaintext-only'; } catch (e) { el.contentEditable = 'true'; }
+    if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+    el.spellcheck = false;
+    el.setAttribute('role', 'textbox');
+    el.setAttribute('aria-label', name);
+
+    el.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); }
+    });
+    el.addEventListener('input', fit);
+    el.addEventListener('blur', function () {
+      var text = el.textContent.replace(/\s+/g, ' ').trim();
+      if (text === '') { text = first; store(name, null); } else if (text !== first) { store(name, text); } else { store(name, null); }
+      el.textContent = text;
+      fit();
+    });
+  });
+
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('beforeprint', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>
