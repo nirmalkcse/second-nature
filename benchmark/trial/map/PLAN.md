@@ -54,3 +54,39 @@ Four more were left undecided and stay. **Two of every five automatic places wer
 
 **Limits.** The reviewers are models and were told to be strict; nobody checked the 1,049 they let stand, and a strict reader removes some that a generous one would keep (2 of 30 by my reading). A folder of templates was judged from its first four files. 468 places of the weakest kind (a whole part of the library mapped to a card) were not in the review. Whether the map is more useful after this than before is what part 2 asks, and it is not answered yet.
 
+## How the trial came out
+
+*Added on 25 December 2026. Nothing above was changed.*
+
+Two finders of the same model, 24 situations each, each with its own copy of the skill: one copy had the map taken out, with every mention of it.
+
+| | Without the map | With the map |
+| --- | --- | --- |
+| The drawn guide named first | 24 of 24 | 23 of 24 |
+| The drawn guide among the three | 24 of 24 | 24 of 24 |
+| Files opened | 102 | 81 |
+| Tokens | 126,937 | 129,196 |
+
+**By the rule: no difference shown.** And none could have been: without the map the finder was right every time. Both read the index once, picked candidates from its one-line descriptions and searched those guides for the person's own words. The index is enough to find a guide.
+
+**The finder with the map stopped using it after six situations**, and said why: asked in a person's sentence, it was noisy. I then asked the map directly, with no agent: `sn map "<the situation>"` puts the drawn guide among its first three answers for **3 of 24** situations, and has it anywhere in its answer for 9. It matches the words against each guide's name and one line, never against what the guide says.
+
+So the map lost this trial twice: it did not help to find a guide, and its own search by words is poor.
+
+**Limits.** One finder on each side. The situations were written from the guides, so they lead back more plainly than real trouble would, which flatters both sides. The draw took two guides from most parts of the library and only two of the 69 that stand at the top: my quota was skewed, and I left the draw as it fell.
+
+## An amendment, before anything is changed: the map's search by words
+
+The search will be repaired so that it reads what the guides say, not only their one line. The 24 situations are the only data, so they are split by who wrote them. I have read three of the twelve by the second writer and none by the first.
+
+- **To work on:** the twelve by the second writer.
+- **Held back, scored once:** the twelve by the first writer. Today the drawn guide is among the first three for 1 of them.
+
+| If, of the twelve held back, the drawn guide is among the first three | Then |
+| --- | --- |
+| for 8 or more | the search by words finds guides |
+| for 4 to 7 | better, still not to be relied on |
+| for 3 or fewer | not repaired |
+
+Whatever comes out, the finding above stands: an agent with the index did not need it.
+
