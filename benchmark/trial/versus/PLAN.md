@@ -92,3 +92,21 @@ Ahead in 7 requests of 8, behind in 1. **By the rule written beforehand: with th
 
 Kept here: the 32 designs (`designs/`), which side each is on (`key.json`), what each judge saw and answered (`judge-key.json`, `judges/`), the script's counts and the costs.
 
+## The page for people: made, and the rule for it, before anybody has answered
+
+*Added on 25 December 2026.*
+
+A private page shows a person sixteen pairs, two of every request, so that each of the 32 designs is seen once. Both designs of a pair are shown as a phone shows them first, one picture each (the judges above saw three, and a desk). Which stands first is drawn by lot for each person. Nothing is asked about the person and nothing is sent: at the end the page gives a code, which the person sends back, and `people/count.mjs` reads the codes. The page holds no word about how the designs were made; which pictures belong to which side is in `people/key.json` and not in the page.
+
+**The rule, for 12 people or more.** Each person is on one side or the other by whether they chose the skill's design more or less than 8 times of 16; those at exactly 8 are left out.
+
+| If | Then |
+| --- | --- |
+| so many people are on the skill's side that chance would give it less than 1 time in 20 (15 of 20, 10 of 12), and it was chosen in at least 55 of 100 choices | people prefer the designs made with the skill |
+| the same the other way | people prefer the designs made without it |
+| anything else, or fewer than 12 people | not shown |
+
+Reported with it: every request, the jumble sale poster above all, and how often the first shown was chosen.
+
+**How it differs from the judges, known beforehand.** One picture of a phone's first screen, no desk and no whole page: a design whose strength is further down loses that here. People who are asked by the owner are not strangers. A person who has seen a dashed gap twice may start choosing by it.
+

@@ -1,0 +1,98 @@
+[
+ {
+  "request": 1,
+  "firstGroupIs": "with",
+  "with": [
+   "e34ea7d2",
+   "aa5d7e12"
+  ],
+  "without": [
+   "243a3eea",
+   "662223bc"
+  ]
+ },
+ {
+  "request": 2,
+  "firstGroupIs": "with",
+  "with": [
+   "53d940a0",
+   "e7f82301"
+  ],
+  "without": [
+   "2cc2eaa6",
+   "4a6d3d2a"
+  ]
+ },
+ {
+  "request": 3,
+  "firstGroupIs": "with",
+  "with": [
+   "0007e520",
+   "06e373a9"
+  ],
+  "without": [
+   "e8f38106",
+   "8ff025dc"
+  ]
+ },
+ {
+  "request": 4,
+  "firstGroupIs": "with",
+  "with": [
+   "cdf2c7cf",
+   "cdeb81b0"
+  ],
+  "without": [
+   "3366a56d",
+   "5dab3e30"
+  ]
+ },
+ {
+  "request": 5,
+  "firstGroupIs": "without",
+  "with": [
+   "1b523edd",
+   "416938ff"
+  ],
+  "without": [
+   "1b10951a",
+   "15ebce89"
+  ]
+ },
+ {
+  "request": 6,
+  "firstGroupIs": "with",
+  "with": [
+   "662a630e",
+   "01b23319"
+  ],
+  "without": [
+   "298e792b",
+   "76ed1977"
+  ]
+ },
+ {
+  "request": 7,
+  "firstGroupIs": "with",
+  "with": [
+   "12a9a680",
+   "50fc877b"
+  ],
+  "without": [
+   "a4af4d5a",
+   "b38e3600"
+  ]
+ },
+ {
+  "request": 8,
+  "firstGroupIs": "without",
+  "with": [
+   "fe831969",
+   "e374f98c"
+  ],
+  "without": [
+   "3d2cb708",
+   "86bf9f5e"
+  ]
+ }
+]

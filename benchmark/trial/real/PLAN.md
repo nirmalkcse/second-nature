@@ -60,3 +60,13 @@ The two glass set-ups did what their lines say (the outline dark against a brigh
 
 Close to the line and left as they are: orange (ours 950, one study gives 999 to 1046), skin (1050 against 1100). Not in any source read: the mass of a bank card, the thickness of a sheet of paper, the mass of one cork and one tealight (worked out from packs).
 
+## Part 3 as prepared
+
+*Added on 25 December 2026. Not run: no person has seen it.*
+
+Ten photographs and ten renders of the same ten kinds of thing: a mug, a tumbler, an apple, an egg, a lemon, a brick, a coin, a key, a tennis ball, a pencil. The photographs are from Wikimedia Commons, each dedicated to the public domain under CC0 1.0 as its own page says; page, author and licence of each are in `phototest/key.json`. The licence was read from the text of each file's page, since the Commons interface for programs refused the requests that day. Two that had been found were left out because they show a maker's label (a drinks can, a stamped cork). The renders are the sheet's own starting scene from `sn real object`, drawn by `assets/trace.js` at 640 by 480 with 160 samples, after the repairs above.
+
+All twenty were cut to 800 by 600 the same way and saved alike, under names that say nothing. A private page shows them one at a time in an order drawn by lot and asks: a photograph, or made by a computer? It gives a code at the end; `phototest/count.mjs` reads the codes against the key.
+
+**What I expect, as before: they will not pass.** Seen side by side on my own sheet, the photographs are a red mug with a handle against a wall, a cut-glass tumbler, a dented egg; the renders are a white tube, a clear tube and a smooth ball on one brown table. The lamp and the material hold; the thing is a plain solid. The test will say how far that is from a photograph in the eyes of people, which is the number `references/real.md` lacks.
+

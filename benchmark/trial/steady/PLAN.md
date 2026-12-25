@@ -41,7 +41,7 @@ Six runs find a test that fails one time in three almost surely, and one that fa
 | `try` | a page that moves until asked not to was taken for a page at rest | the Mac drew so few frames that the page seemed to pause between them | a page is in motion when it keeps changing, however slowly |
 | `sign` | "this system has the faces" for other scripts | the test asserted the typefaces of one Mac on another | asserted on Windows only, where the run proves it; elsewhere it says which are missing |
 
-None of the three is a fault a visitor would meet: one was the proof, one the tester, one the test. The second run, on the work branch with the repairs, was started the same day and is recorded below when it ends.
+None of the three is a fault a visitor would meet: one was the proof, one the tester, one the test. The second run, on the work branch with the repairs, was started the same day. GitHub gave it no Mac: it waited fifteen minutes and was cancelled ("not acquired by Runner of type hosted even after multiple attempts"), and so was a third. So the three repairs pass here on Linux and are **not confirmed on a Mac**.
 
 **WebKit: it could be installed, and 141 of 153 lines of proof hold.** WebKit 26.6 for the Playwright on this machine was fetched into a folder of its own, with eleven system libraries. The skill's own scripts drive a browser of the Chrome family and cannot drive WebKit, so the 31 snippets' proofs were played by a second player written for this, which holds 153 of 153 lines in Chromium. In WebKit, four snippets differ:
 
