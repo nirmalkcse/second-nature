@@ -1,0 +1,100 @@
+r1a padding                    FOUND
+r1a a paragraph twice          FOUND
+r1a heading said again         missed   (new findings: none)
+r1a a sentence of sixty words  FOUND
+r1a a button of nine words     missed   (new findings: none)
+r1a restyled                   the same
+r1b padding                    FOUND
+r1b a paragraph twice          FOUND
+r1b heading said again         FOUND
+r1b a sentence of sixty words  FOUND
+r1b a button of nine words     missed   (new findings: none)
+r1b restyled                   the same
+r1c padding                    FOUND
+r1c a paragraph twice          FOUND
+r1c heading said again         missed   (new findings: none)
+r1c a sentence of sixty words  FOUND
+r1c a button of nine words     missed   (new findings: none)
+r1c restyled                   the same
+r1d padding                    FOUND
+r1d a paragraph twice          FOUND
+r1d heading said again         FOUND
+r1d a sentence of sixty words  FOUND
+r1d a button of nine words     missed   (new findings: none)
+r1d restyled                   the same
+r2a padding                    FOUND
+r2a a paragraph twice          FOUND
+r2a heading said again         FOUND
+r2a a sentence of sixty words  FOUND
+r2a a button of nine words: could not be planted
+r2a restyled                   the same
+r2b padding                    FOUND
+r2b a paragraph twice          FOUND
+r2b heading said again         FOUND
+r2b a sentence of sixty words  FOUND
+r2b a button of nine words     missed   (new findings: none)
+r2b restyled                   the same
+r2c padding                    FOUND
+r2c a paragraph twice          FOUND
+r2c heading said again         FOUND
+r2c a sentence of sixty words  FOUND
+r2c a button of nine words     missed   (new findings: none)
+r2c restyled                   the same
+r2d padding                    FOUND
+r2d a paragraph twice          FOUND
+r2d heading said again         FOUND
+r2d a sentence of sixty words  FOUND
+r2d a button of nine words: could not be planted
+r2d restyled                   the same
+r3a padding                    FOUND
+r3a a paragraph twice          FOUND
+r3a heading said again: could not be planted
+r3a a sentence of sixty words  FOUND
+r3a a button of nine words     FOUND
+r3a restyled                   the same
+r3b padding                    FOUND
+r3b a paragraph twice: could not be planted
+r3b heading said again: could not be planted
+r3b a sentence of sixty words  FOUND
+r3b a button of nine words     FOUND
+r3b restyled                   the same
+r3c padding                    FOUND
+r3c a paragraph twice          FOUND
+r3c heading said again         FOUND
+r3c a sentence of sixty words  FOUND
+r3c a button of nine words     FOUND
+r3c restyled                   the same
+r3d padding                    FOUND
+r3d a paragraph twice          FOUND
+r3d heading said again: could not be planted
+r3d a sentence of sixty words  FOUND
+r3d a button of nine words     FOUND
+r3d restyled                   the same
+r4a padding                    FOUND
+r4a a paragraph twice          FOUND
+r4a heading said again         FOUND
+r4a a sentence of sixty words  FOUND
+r4a a button of nine words     FOUND
+r4a restyled                   the same
+r4b padding                    FOUND
+r4b a paragraph twice          FOUND
+r4b heading said again         FOUND
+r4b a sentence of sixty words  FOUND
+r4b a button of nine words     FOUND
+r4b restyled                   the same
+r4c padding                    FOUND
+r4c a paragraph twice          missed   (new findings: none)
+r4c heading said again: could not be planted
+r4c a sentence of sixty words  FOUND
+r4c a button of nine words     FOUND
+r4c restyled                   the same
+r4d padding                    FOUND
+r4d a paragraph twice: could not be planted
+r4d heading said again: could not be planted
+r4d a sentence of sixty words  FOUND
+r4d a button of nine words     missed   (new findings: none)
+r4d restyled                   the same
+
+planted faults found as the right kind: 61 of 71
+restyled pages with the same findings: 16 of 16
+findings on the 16 pages as made: 25

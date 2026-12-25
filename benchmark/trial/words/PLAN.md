@@ -43,3 +43,32 @@ Scored once. The pages the check is written on are our own 27 finished designs a
 ## What this will not show
 
 That a page cut by its advice is a better page. That needs makers and judges, and people in the end; it is not part of this. The figures for length are conventions of the guide, not measurements. English only: it counts words by spaces and knows English padding.
+
+## How the first run came out: failed
+
+*Added on 25 December 2026. Nothing above was changed.*
+
+| | Result | Rule | |
+| --- | --- | --- | --- |
+| Planted faults found as the right kind | 61 of 71 (86%) | at least 80% | held |
+| Restyled pages with the same findings | 16 of 16 | all | held |
+| Ten findings on pages as made, read by me | **3 fair** | at least 8 | **failed** |
+
+On five pages a fault could not be planted (no heading with a sentence under it, no paragraph long enough). Of the ten it missed, seven were the nine-word button, on websites whose buttons stand inside a list item or a paragraph.
+
+**Why the third failed.** On the 16 pages as made it spoke 25 times on 9 pages, and most of what it said was not about words to cut:
+
+- **A row that is a button.** "Place 2, Quiz Pro Quo, 30 points" is a line of a scoreboard that can be pressed. It was told it had eight words where four are allowed. Four of the ten were this, and one more was a button that holds its name and a line of explanation.
+- **A fact that recurs.** Two bins that go out on the same Thursday have the same line under them. It called that said twice. Two of the ten.
+- **A tab called "Next".** In a wizard "Next" says nothing; as the name of a place in an app it does.
+
+The three fair ones: a phrase that the opening and the foot of a page both carry, a heading of nine words, a button of six.
+
+So the check catches what is planted and cannot yet tell prose from data. By the rule it failed. The output is in `planted-scored-once.txt`.
+
+## An amendment, before the repair
+
+The 16 pages are now seen, and the check will be repaired on them: a button and a row are measured by their name, the first piece of text in them; a line with a figure in it is a fact and may recur; "Next" and its like are held against buttons and links, not against the names of places.
+
+**The second measure** is on pages no word check has read: the ten websites and app screens kept from the rounds trial (`../rounds/versions`, the library van and the booking screen, five versions each). The same five faults are planted, the same restyle, and ten findings as made are drawn by lot and read. The same three rules. Five versions of two pages are not ten different pages: a finding may repeat across versions, and I will say how many different ones there were.
+
