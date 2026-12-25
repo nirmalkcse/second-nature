@@ -90,3 +90,18 @@ The search will be repaired so that it reads what the guides say, not only their
 
 Whatever comes out, the finding above stands: an agent with the index did not need it.
 
+## How the search came out
+
+*Added on 25 December 2026. Nothing above was changed.*
+
+`sn map "<a request in words>"` now holds the words against what each guide says, and not only against its one line. A word that few guides use counts for more than one that all use, and a long guide gains nothing by being long. A whole sentence is answered with what speaks of it first, and the card it sounds like after.
+
+| The drawn guide among the first three of the printed answer | Before | After |
+| --- | --- | --- |
+| The twelve worked on | 2 | 8 |
+| **The twelve held back, scored once** | **1** | **9** |
+
+**By the rule: the search by words finds guides.** On the held-back twelve it puts the right guide first for 4, among three for 9, among five for 11; for one it does not appear.
+
+**What this does not show.** That an agent does better with it: the finder with the index alone was right 24 times of 24, and no finder has been run with the repaired search. 24 situations written from the guides themselves; three in four is not nine in ten, and real trouble is worded less helpfully. The search reads only the guides: a command or a template is still found by its one line.
+

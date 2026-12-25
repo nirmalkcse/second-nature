@@ -27,6 +27,18 @@ const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' })
 let cache = null;
 /** The map as it was built: { counts, laws, needs, items }. */
 export function load() { if (cache) return cache; try { cache = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/map.json', import.meta.url)), 'utf8')); } catch { throw usage('The map is not part of this copy (assets/map.json). In the repository: node tools/build-map.mjs'); } return cache; }
+const STOP = new Set('that this with from page make need want people their your have what which about into more some they them then than there here when where will would should could been being were does done only just also very much many each every other because while after before over under does have has had are was the and for not but you our can any all how why who its one two out get got use used using'.split(' '));
+/** The words of a text as they are compared: lower case, no plural s, nothing short or empty of meaning. */
+const stems = (text) => String(text).toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => (w.length > 4 && w.endsWith('ies') ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+let shelf = null;
+/** What every thing in the map says: a guide by its whole text, anything else by its line. Read once, when somebody asks in words. */
+function said(m) {
+  if (shelf) return shelf; const root = new URL('../', import.meta.url), docs = new Map(), df = new Map(); let total = 0;
+  for (const [id, it] of Object.entries(m.items)) { let body = ''; if (it.kind === 'reference') { try { body = readFileSync(fileURLToPath(new URL(id, root)), 'utf8'); } catch { /* a copy without this guide */ } }
+    const headText = `${id.replace(/^references\//, '').replace(/\.md$/, '')} ${it.what} ${(body.match(/^#{1,3} .*$/gm) || []).join(' ')}`, all = stems(`${headText} ${body}`), tf = new Map(); for (const w of all) tf.set(w, (tf.get(w) || 0) + 1);
+    for (const w of tf.keys()) df.set(w, (df.get(w) || 0) + 1); docs.set(id, { tf, len: all.length, head: new Set(stems(headText)) }); total += all.length; }
+  return (shelf = { docs, df, mean: total / Math.max(1, docs.size) });
+}
 const HOW = { 4: 'the card names it', 3: 'one link from the card\'s files', 2: 'about the same thing', 1: 'stands near it' };
 
 /** One need by its id or its name: a card or a part of the library. Null when there is none. */
@@ -40,9 +52,14 @@ export async function find(words) {
   const m = load(), direct = need(words); if (direct) return { need: direct, also: [] };
   let lead = null; try { const { route } = await import('./start.mjs'); const r = route(words); if (r.lead && (r.named || !r.unsure)) lead = m.needs.find((x) => x.id === r.lead) || null; } catch { /* no card says so */ }
   const ws = [...new Set(plain(words).trim().split(' ').filter((w) => w.length > 3 && !/^(that|this|with|from|page|make|need|want|people|their|your|have|what|which|about|into|more|some)$/.test(w)))];
-  const also = Object.entries(m.items).map(([id, it]) => { const t = plain(`${id} ${it.what}`), hits = ws.filter((w) => t.includes(` ${w} `) || t.includes(` ${w}s `)).length; return { id, kind: it.kind, what: it.what, hits }; }).filter((x) => x.hits && (ws.length < 2 || x.hits >= Math.min(2, ws.length))).sort((a, b) => b.hits - a.hits || a.id.localeCompare(b.id)).slice(0, 12);
+  // A request in a person's own words is held against what each guide says, not only against its one line: a word that few guides use counts for more than one that all use,
+  // and a long guide gains nothing by being long (the weighing known as BM25). Other things than guides have only their line to be found by.
+  const book = said(m), qs = [...new Set(stems(words))].filter((w) => book.df.has(w)), N = book.docs.size;
+  const also = [...book.docs].map(([id, d]) => { let score = 0, hits = 0; for (const w of qs) { const tf = d.tf.get(w); if (!tf) continue; hits++; const idf = Math.log(1 + (N - book.df.get(w) + 0.5) / (book.df.get(w) + 0.5)); score += idf * (tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * d.len / book.mean)) + (d.head.has(w) ? idf : 0); } return { id, kind: m.items[id].kind, what: m.items[id].what, hits, score: Math.round(score * 100) / 100 }; })
+    .filter((x) => x.hits && (qs.length < 2 || x.hits >= Math.min(2, qs.length))).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, 12);
   const laws = (m.needs.flatMap((n) => n.laws)).filter((l, i, all) => all.findIndex((o) => o.at === l.at) === i).map((l) => ({ ...l, hits: ws.filter((w) => plain(`${l.name} ${l.line}`).includes(` ${w} `)).length })).filter((l) => l.hits).sort((a, b) => b.hits - a.hits).slice(0, 4);
-  return { need: lead, also, laws };
+  // a whole sentence is answered by what speaks of it first: the card is then a guess from one of its words
+  return { need: lead, also, laws, first: also.length && plain(words).trim().split(' ').length >= 8 ? 'words' : 'card' };
 }
 
 /** From the other side: the needs a file, a command or a part serves, surest first: [{ id, name, kind, how }]. */
@@ -89,6 +106,7 @@ if (isMain()) {
     else { const f = await find(words);
       if (asJson) console.log(JSON.stringify(f, null, 2));
       else if (!f.need && !f.also.length) { console.log(`Nothing in the map answers to "${words}". The needs: sn map. Or look down the list of every guide: references/INDEX.md`); }
-      else console.log([...(f.need ? [text(f.need, { all })] : [`No card answers to "${words}".`]), ...(f.also.length ? ['', `${f.need ? 'Also speaks' : 'What speaks'} of "${words}" in its own words`, ...f.also.filter((x) => !f.need || !Object.keys(m.items[x.id].needs).includes(f.need.id)).slice(0, 8).map((x) => `  ${bare(x.id).padEnd(34)}  ${short(x.what, 90)}`)] : []), ...(f.laws?.length ? ['', 'Laws that speak of it', ...f.laws.map((l) => `  ${l.grade || '-'}  ${l.name}: ${short(l.line, 110)}`)] : [])].join('\n')); }
+      else { const card = f.need ? [text(f.need, { all })] : [`No card answers to "${short(words, 60)}".`], own = f.first === 'words' ? f.also : f.also.filter((x) => !f.need || !Object.keys(m.items[x.id].needs).includes(f.need.id)), spoken = own.length ? [`${f.need && f.first !== 'words' ? 'Also speaks' : 'What speaks'} of ${f.first === 'words' ? 'it' : `"${words}"`} in its own words, the nearest first`, ...own.slice(0, 8).map((x) => `  ${bare(x.id).padEnd(34)}  ${short(x.what, 90)}`)] : [], laws = f.laws?.length ? ['', 'Laws that speak of it', ...f.laws.map((l) => `  ${l.grade || '-'}  ${l.name}: ${short(l.line, 110)}`)] : [];
+        console.log((f.first === 'words' ? [...spoken, ...laws, '', ...(f.need ? ['The kind of work it sounds like', ''] : []), ...card] : [...card, ...(spoken.length ? ['', ...spoken] : []), ...laws]).join('\n')); } }
   } catch (e) { if (e.code !== 'EUSAGE') throw e; console.error(e.message); process.exitCode = 2; }
 }
