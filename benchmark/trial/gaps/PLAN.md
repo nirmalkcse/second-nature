@@ -53,3 +53,27 @@ The judges' reasons are nearly one sentence, said fourteen times: this one gives
 
 Kept here: the eight posters (`designs/`), which side each is on (`key.json`), what each judge saw and answered (`judge-key.json`, `judges/`), the count with the reasons (`counted.txt`). The judges' brief is in the text above: which of the two would do its job better pinned up on a noticeboard among other posters, that is, make somebody who is walking past stop, and tell them what it is, when and where.
 
+## The rule is changed, on the owner's word: the plan of the second trial, written before the change
+
+*Added on 25 December 2026, before the skill was touched.*
+
+The owner has decided what the first trial left open: a gap shows an example at the size its answer will have, plainly marked as an example, and the page still asks its owner for the real thing. An example is never passed off as a fact: what nobody answers still reads "to follow" in the finished page.
+
+**The change:** the one sentence in SKILL.md that says "never an invention", and the line of `sn start` that says the same to a maker. Nothing else.
+
+**The trial:** the same two requests and the same brief as above, so that only one thing differs.
+
+- The four posters made without the skill are kept as they are (`designs/g1a`, `g1b`, `g2a`, `g2d`).
+- Four new posters are made with the skill as changed, by four new makers who are told what the first four were told.
+- Four new judges, the same brief, the same packets: 16 choices, every pair both ways round.
+
+| If the poster made with the skill is chosen | Then |
+| --- | --- |
+| 10 times or more of 16, and not behind in either request | with examples in its gaps the skill's posters hold against the others |
+| 6 times or fewer | they still do not |
+| anything between | not shown |
+
+Before, it was 2 of 16.
+
+**Limits, known beforehand.** The same two requests, so the comparison is exact and narrow. New makers may simply make other posters: two a side says little about that. The judges cannot tell an example from a fact on either side, which is now the same for both.
+
