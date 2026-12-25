@@ -77,6 +77,37 @@ const resizeTo = (im, side) => { const k = side / Math.max(im.width, im.height);
 /** Two lengths that are almost the same: near enough to look like a mistake, too far apart to look equal. */
 function nearly(values, low, high) { const s = [...values].sort((a, b) => a - b), out = []; for (let i = 1; i < s.length; i++) { const d = s[i] - s[i - 1]; if (d >= low && d <= high) out.push([s[i - 1], s[i]]); } return out; }
 
+/**
+ * Lines that nearly share an edge, a middle or a right end, and do not. Only lines that have to do with each other are measured: neighbours in a column, with nothing between them.
+ * A line that agrees with another on one of the three keeps that order and is not measured on the others. Large letters set a little outward of small ones are in line to the eye.
+ * Measured on 26 finished designs and the same with their blocks nudged by 3 to 5 px: benchmark/trial/eye.
+ */
+function astray(words, W) {
+  const level = (o, t) => Math.abs(o.y + o.h / 2 - t.y - t.h / 2) < Math.max(o.h, t.h) * 0.5, follows = (t) => words.some((o) => o !== t && level(o, t) && o.x < t.x && t.x - o.x - o.w < t.size * 1.6);
+  // a row is its first word and what follows on its line: the row's middle and right end are what a reader sees
+  const end = (t) => { let e = t.x + t.w; for (let more = true; more;) { more = false; for (const o of words) if (o !== t && level(o, t) && o.x > t.x && o.x + o.w > e + 0.5 && o.x - e < Math.max(t.size, o.size) * 1.6) { e = o.x + o.w; more = true; } } return e; };
+  const rows = words.filter((t) => t.line === 0 && t.role !== 'control' && !follows(t)).map((t) => ({ ...t, w: end(t) - t.x })), AX = { left: (t) => t.x, centre: (t) => t.x + t.w / 2, right: (t) => t.x + t.w }, same = 1.25, low = Math.max(2, W * 0.0015), out = [];
+  const twin = (o, t) => Math.abs(o.x - t.x) < same && Math.abs(o.w - t.w) < same && Math.abs(o.y - t.y) < same;
+  const between = (a, b) => { const [u, v] = a.y < b.y ? [a, b] : [b, a], n = a.w < b.w ? a : b; return words.some((o) => o.block !== a.block && o.block !== b.block && o.y > u.y + u.h * 0.5 && o.y + o.h < v.y + v.h * 0.5 && Math.min(o.x + o.w, n.x + n.w) - Math.max(o.x, n.x) > 0); };
+  const beside = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && !between(a, b);
+  // the left edge is shared with any line; the middle and the right end only with a neighbour, since far lines agree there by chance
+  const shares = (t, f, close) => rows.some((o) => o !== t && !twin(o, t) && Math.abs(f(o) - f(t)) < same && (!close || (Math.abs(o.x - t.x) >= same && beside(o, t))));
+  const own = new Map(rows.map((t) => [t, shares(t, AX.left) ? 'left' : shares(t, AX.centre, true) ? 'centre' : shares(t, AX.right, true) ? 'right' : null]));
+  for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) {
+    const a = rows[i], b = rows[j], [s, g] = a.size <= b.size ? [a, b] : [b, a]; if (twin(a, b) || level(a, b) || !beside(a, b)) continue;
+    const d = { left: Math.abs(a.x - b.x), centre: Math.abs(AX.centre(a) - AX.centre(b)), right: Math.abs(AX.right(a) - AX.right(b)) }; if (Math.min(d.left, d.centre, d.right) < same) continue;
+    // an indent or a box's padding can explain a left edge a little off; nothing explains a middle that is
+    const wide = Math.max(W * 0.006, s.size * 0.7), mid = Math.max(W * 0.012, wide);
+    for (const k of ['left', 'centre', 'right']) {
+      if (d[k] < low || d[k] > (k === 'centre' ? mid : wide) || (own.get(a) && own.get(a) !== k) || (own.get(b) && own.get(b) !== k)) continue;
+      if (k === 'centre' && !(d.left > mid && d.right > mid && (a.x - b.x) * (AX.right(a) - AX.right(b)) < 0)) continue;
+      if (g.size >= s.size * 1.8 && d[k] <= g.size * 0.07 && (k === 'left' ? g.x < s.x : k === 'right' && AX.right(g) > AX.right(s))) continue;
+      out.push({ k, at: [Math.round(AX[k](a)), Math.round(AX[k](b))].sort((p, q) => p - q), a, b }); break;
+    }
+  }
+  return { rows: rows.length, out };
+}
+
 export function look(shot, { kind = 'page', stops = null } = {}) {
   const K = KINDS[kind]; if (!K) throw Object.assign(new Error(`--kind is one of ${Object.keys(KINDS).join(', ')}.`), { code: 'EUSAGE' });
   const { image, bare, width: W, height: H, texts = [], pictures = [], scale = 1 } = shot, short = Math.min(W, H), checks = [], facts = {};
@@ -156,9 +187,8 @@ export function look(shot, { kind = 'page', stops = null } = {}) {
     over.sort((p, q) => q.stop - p.stop || q.share - p.share);
     if (words.length > 1) add('collide', !over.length, over.length ? `${quote(over[0].a.text)} and ${quote(over[0].b.text)} lie on top of each other${over.length > 1 ? `, and so do ${over.length - 1} more` : ''}. Move one of them${over[0].stop ? '' : ', or overlap them so far that nobody can take it for a mistake'}.` : 'No words lie on other words.', { stop: !!over[0]?.stop, value: over.length });
     if (frame) add('crowded-edge', !close.length, close.length ? `${quote(close[0].t.text)} is ${Math.max(0, Math.round(close[0].d))} px from the edge. Keep ${Math.ceil(need)} px, or run it off the edge on purpose.` : 'Words keep clear of the edge.', { value: close.length ? round(close[0].d / short, 3) : undefined });
-    const starts = new Map(); const follows = (t) => words.some((o) => o !== t && Math.abs(o.y + o.h / 2 - t.y - t.h / 2) < Math.max(o.h, t.h) * 0.5 && o.x < t.x && t.x - o.x - o.w < t.size * 1.6); // it starts where the last word let it
-    for (const t of words) if (t.line === 0 && t.role !== 'control' && !follows(t)) { const x = Math.round(t.x); starts.set(x, (starts.get(x) || 0) + 1); }
-    const miss = nearly([...starts.keys()], Math.max(2, W * 0.0015), W * 0.006); if (starts.size > 1) add('near-miss', !miss.length, miss.length ? `Left edges at ${miss[0][0]} and ${miss[0][1]} px: line them up, or move them well apart.` : 'Left edges either agree or clearly differ.', { value: miss.length });
+    const miss = astray(words, W), m0 = miss.out[0], WHAT = { left: 'Left edges', centre: 'The middles of two centred lines', right: 'Right ends' };
+    if (miss.rows > 1) add('near-miss', !m0, m0 ? `${WHAT[m0.k]} at ${m0.at[0]} and ${m0.at[1]} px (${quote(m0.a.text)} and ${quote(m0.b.text)}): line them up, or move them well apart.` : 'Lines that stand together either agree or clearly differ.', { value: miss.out.length });
     const heads = words.filter((t) => /^h[2-6]$/.test(t.role) && t.line === 0), floating = heads.filter((h) => { const mine = words.filter((t) => t.block === h.block), bottom = Math.max(...mine.map((t) => t.y + t.h)), meet = (t) => t.block !== h.block && t.x < h.x + h.w && t.x + t.w > h.x, up = Math.min(...words.filter((t) => meet(t) && t.y + t.h <= h.y + 1).map((t) => h.y - t.y - t.h)), down = Math.min(...words.filter((t) => meet(t) && t.y >= bottom - 1).map((t) => t.y - bottom)); return Number.isFinite(up) && Number.isFinite(down) && down > up * 1.05 + 1; });
     if (heads.length) add('grouping', !floating.length, floating.length ? `${quote(floating[0].text)} sits nearer to what came before than to what it names.` : 'Headings sit with what they name.', { value: floating.length });
   }
