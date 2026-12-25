@@ -621,6 +621,7 @@ What else this repository holds, read from its folders.
 - `engine`: From one line to a design: the plan of a trial, written before it
 - `eye`: The eye and lines slightly out of place: the plan of a trial, written before it
 - `gaps`: A poster whose date is not known: the plan of a trial, written before the change
+- `handover`: The loop hands over the guide for the fault it found: the plan, written before it is built
 - `hidden`: Noticing what a change takes away: the plan of a trial, written before it
 - `map`: The map: a review of its places, and a trial of whether it helps. The plan, written before either
 - `real`: Things that have to look real: the plan, written before the pictures were looked at

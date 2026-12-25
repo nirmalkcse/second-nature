@@ -1,0 +1,38 @@
+# The loop hands over the guide for the fault it found: the plan, written before it is built
+
+*Written on 25 December 2026, before the table exists and before any build.*
+
+In 20 recorded builds agents ran or opened 19 of the 509 things in the library: one guide, no worked-out part (`../map`). They do run what `sn start` and `sn next` print. The owner asked that `sn next` hand over the exact guide or worked-out part at the moment a fault appears, and that the library be easier to find one's way in.
+
+## What is to be built
+
+- **A table of faults** (`assets/faults.json`): for every fault the loop can report, the one section of one guide that says how to mend it, and a worked-out part or a command where there is one. A fault with nothing in the library for it is listed as such.
+- **`sn next` prints it** under the one thing to do now, as a command to run, not a file to go and find.
+- **`sn map --open <guide> [<section>]`**: the headings of a guide with their length, or one section and nothing else. A guide is 150 to 400 lines; a section is about 20.
+
+## What is measured, and the rules
+
+**1. Is the table whole?** A test, not a trial: every fault the loop's own scripts can name has an entry, and every section, part and command an entry names exists.
+
+**2. Does each entry point at the right place?** A reader who did not write the table (an agent, given only the fault as the loop words it and the section it is sent to) says for each whether the section tells how to mend that fault: yes, partly, or no.
+
+| | |
+| --- | --- |
+| Passes | at least 9 in 10 are "yes", and none is "no" after one repair of what the reader named |
+| Fails | anything else. The entries judged "no" are taken out, so that the loop sends nobody to the wrong place |
+
+**3. Is it used?** Four builds from one line each, by makers told what every maker was told and nothing about this: "a website for a dog groomer", "an app to split the bill", "a poster for the bee keepers' open day", "a logo for a stonemason". From the makers' records: did they run the command the loop handed over, and how many things of the library did each open.
+
+| | |
+| --- | --- |
+| Used | in 3 of the 4 builds the maker ran a handed-over command at least once |
+| Not used | in 1 or none |
+| Between | not shown |
+
+Before: one guide opened, in 6 of 20 builds; 19 of 509 things in all.
+
+**4. Does it mend more?** In the 24 pages of the earlier builds the loop reported 106 faults (each kind counted once a page) and 77 were gone by the last version. The same count on the four new builds. Shown better only at 85 in 100 or more with at least 20 faults; otherwise the two numbers are given and nothing is claimed.
+
+## Limits, known beforehand
+
+Four builds. Two kinds of fault that were never mended before (the largest type on a poster too small, 0 of 7; unreadable when small, 1 of 6) are mostly drawn titles that the loop cannot see: no guide mends those. Opening a section is not the same as using it. The reader of part 2 is an agent of the makers' own model.
