@@ -42,3 +42,11 @@ What was changed: words that name a kind of work only in company (a banner for a
 
 **Not comparable:** the labeller of the new set was told in more words what each kind covers (a badge is a logo, a paper form is a document) than the labeller of the third set. Before and after on the new set are measured against the same labels; the totals of the two sets are not to be compared with each other.
 
+## How the third measure came out
+
+*Added on 25 December 2026. Nothing above was changed.*
+
+Of the 16 makers who worked with the skill in the trial `../versus`, **2 ran `sn start` with `--meant`**; 14 did not. Counted from the commands in their own records. By the rule: **they do not use it.**
+
+What this says is narrower than it sounds. The eight requests of that trial were plain: "a website for a piano tuner" leaves no word over, and `sn start` offers `--meant` only when words are left that it could not read. The two makers who used it were the first two, on the first request. So the measure shows that agents do not reach for `--meant` when nothing prompts them to, and it does not show what they do with a request that is vague. That has still not been tried: it needs makers given the freely written requests of sets three and four.
+
