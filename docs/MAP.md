@@ -7,7 +7,7 @@
 | --- | --- | --- | --- | --- |
 | references | 193 | 71 | 179 | 14 |
 | commands | 69 | 44 | 47 | 22 |
-| code and tables to take | 56 | 20 | 51 | 5 |
+| code and tables to take | 57 | 20 | 51 | 6 |
 | templates | 142 | 39 | 140 | 2 |
 | worked-out parts | 31 | 0 | 31 | 0 |
 | reviewers | 11 | 0 | 9 | 2 |
@@ -582,13 +582,13 @@ Words fixed to a building, found and believed by people who are driving past, lo
 
 ### Tools that serve every job · `sn map tools`
 
-1 references. 22 commands. 5 things to take. 1 to ask.
+1 references. 22 commands. 6 things to take. 1 to ask.
 
 `INDEX.md`
 
 ## What agents reached for
 
-In 20 recorded builds with the skill (4 app, 4 website, 8 poster, 4 logo), 19 of 509 things were run or opened at least once. The cards are read through `sn start` in every build and are not counted here. What nobody reached for is not thereby useless: these were one-line jobs of four kinds. It is where to look before adding more. `sn map --used` gives the same.
+In 20 recorded builds with the skill (4 app, 4 website, 8 poster, 4 logo), 19 of 510 things were run or opened at least once. The cards are read through `sn start` in every build and are not counted here. What nobody reached for is not thereby useless: these were one-line jobs of four kinds. It is where to look before adding more. `sn map --used` gives the same.
 
 | Thing | Builds |
 | --- | --- |

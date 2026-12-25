@@ -38,3 +38,28 @@ Before: one guide opened, in 6 of 20 builds; 19 of 509 things in all.
 Four builds. Two kinds of fault that were never mended before (the largest type on a poster too small, 0 of 7; unreadable when small, 1 of 6) are mostly drawn titles that the loop cannot see: no guide mends those. Opening a section is not the same as using it. The reader of part 2 is an agent of the makers' own model.
 
 *Changed the same hour, before anything was made: the second request was "an app to split the bill", and words close to it stand in a test of the router. It is now "an app for a walking group", which stands nowhere in the repository.*
+
+## How parts 1 and 2 came out
+
+*Added on 25 December 2026, before any build of part 3.*
+
+**1. The table is whole.** The loop's checkers can name 65 faults. Two readers opened the guides and chose, for each, the one section that mends it: 61 got a section, 4 got none (a page whose script throws; a control that does nothing; two lines of words lying on each other; one name that two different faults share). A test holds every entry against the library: the heading is there word for word, what is to be copied exists, the command exists.
+
+**2. Does each entry point at the right place? Failed.** Two other readers, given only the fault as the checker words it and the section, judged the 61:
+
+| | |
+| --- | --- |
+| Yes: the section mends exactly this fault | 38 |
+| Partly: it helps, and the answer is one bullet or one row of a broader section, or the principle without what to do | 22 |
+| No: it is about something else | 1 (a control that keeps the Tab key: the section speaks only of traps that are wanted) |
+
+38 of 61 is 62 in 100, and the rule asked for 90. **The library does not hold a section for about a third of the faults its own loop reports**: the mend is there, as one line among unrelated ones. That is a finding about the library more than about the table.
+
+What was done with it, as the plan said and a little more:
+
+- The one judged "no" is out of the table; the loop hands nothing over for it.
+- The 22 judged "partly" stay, and the loop words them differently: "Near it, in the library", not "How, from the library". What each lacks is kept in the table (`lacks`).
+- The verdicts are here: `judged-1.json`, `judged-2.json`.
+
+Not done: writing the missing mends. Whether makers use what is handed over comes first (part 3): if they do not, a better section changes nothing.
+

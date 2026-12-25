@@ -13,19 +13,46 @@
  *   node map.mjs --unused                what no card leads to, and where it is found instead
  *   node map.mjs --used                  what agents ran or opened in recorded builds, and how much of each kind nobody reached for
  *   node map.mjs --law "hick"             one law in full: where it comes from, how solid it is, what to use it for, how it is misused
+ *   node map.mjs --open layout           one guide by its headings, each with its length: the way in, without reading 300 lines
+ *   node map.mjs --open layout 5         one section of it and nothing else, by its number or by words of its heading ("composition")
  *   --json   data
  *
  * How sure each place is: "the card names it" · "one link from the card's files" · "about the same thing, by its own words" · "stands near it".
  * The first is a person's choice; the others were worked out by tools/build-map.mjs from links and words, and can be wrong: read the line
  * before you open the file. Laws are found the same way; their grade says how solid the finding is, not how well it fits your case.
  *
- * Exits: 0 ok, 2 not usable as asked. Exports: load, need, find, where, unused, law, text. Importing runs nothing.
+ * Exits: 0 ok, 2 not usable as asked. Exports: load, need, find, where, unused, law, open, text. Importing runs nothing.
  */
-import { readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' }), plain = (s) => ` ${String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 let cache = null;
+const REFS = fileURLToPath(new URL('../references', import.meta.url));
+const guides = (dir = REFS) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? guides(join(dir, e.name)) : e.name.endsWith('.md') ? [relative(REFS, join(dir, e.name)).split(sep).join('/')] : []));
+/**
+ * One guide by its headings, or one section of it and nothing else.
+ * { file, title, sections: [{ n, level, heading, lines }] } and, when a part was asked for, section: { heading, text, lines, more }.
+ * A part is a number ("5" is the heading that begins with 5), or words of a heading. At most `most` lines are given; more says how many were left out.
+ */
+export function open(guide, part = '', { most = 90 } = {}) {
+  const want = String(guide || '').trim().replace(/\\/g, '/').replace(/^(\.\/)?references\//, '').replace(/\.md$/, '').toLowerCase(); if (!want) throw usage('Name a guide: sn map --open layout   or one section of it: sn map --open layout 5');
+  const all = guides(), rel = all.find((f) => f.toLowerCase() === `${want}.md`) || (() => { const by = all.filter((f) => f.toLowerCase().endsWith(`/${want}.md`)); return by.length === 1 ? by[0] : null; })();
+  if (!rel) { const near = all.filter((f) => f.toLowerCase().includes(want.split('/').pop())).slice(0, 6); throw usage(`No guide is called "${guide}".${near.length ? ` Near it: ${near.map((f) => f.replace(/\.md$/, '')).join(', ')}.` : ''} All of them: references/INDEX.md`); }
+  const lines = readFileSync(join(REFS, rel), 'utf8').replace(/\r\n/g, '\n').split('\n'), heads = []; let fence = false;
+  lines.forEach((l, i) => { if (/^(```|~~~)/.test(l)) fence = !fence; const m = !fence && /^(#{1,4}) +(.+?)\s*#*$/.exec(l); if (m) heads.push({ at: i, level: m[1].length, heading: m[2].trim() }); });
+  const title = heads.find((h) => h.level === 1)?.heading || rel, body = heads.filter((h) => h.level > 1 && !/^contents$/i.test(h.heading));
+  const sections = body.map((h, n) => { const end = heads.find((x) => x.at > h.at && x.level <= h.level)?.at ?? lines.length; return { n: n + 1, level: h.level, heading: h.heading, at: h.at, end, lines: end - h.at - 1 }; });
+  const out = { file: `references/${rel}`, title, sections: sections.map(({ n, level, heading, lines: k }) => ({ n, level, heading, lines: k })) }; if (!String(part).trim()) return out;
+  const p = String(part).trim().toLowerCase(), words = p.split(/[^a-z0-9]+/).filter(Boolean), plainOf = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const hit = sections.find((s) => s.heading.toLowerCase() === p) || (/^\d+(\.\d+)*$/.test(p) ? sections.find((s) => new RegExp(`^${p.replace(/\./g, '\\.')}(?![\\d])`).test(s.heading)) : null) || sections.find((s) => plainOf(s.heading) === words.join(' ')) || sections.find((s) => words.length && words.every((w) => ` ${plainOf(s.heading)} `.includes(` ${w}`)));
+  if (!hit) throw usage(`"${part}" is no section of ${out.file}. Its sections:\n${sections.map((s) => `  ${'  '.repeat(s.level - 2)}${s.heading}`).join('\n')}`);
+  const text = lines.slice(hit.at, hit.end); while (text.length && !text.at(-1).trim()) text.pop(); const more = Math.max(0, text.length - most);
+  return { ...out, section: { n: hit.n, heading: hit.heading, text: text.slice(0, most).join('\n'), lines: text.length, more } };
+}
+/** A guide or a section as it is printed. */
+const opened = (o) => (o.section ? [`${o.file} · ${o.section.heading}   (${o.section.lines} lines${o.section.more ? `, the first ${o.section.lines - o.section.more} shown` : ''})`, '', o.section.text, ...(o.section.more ? ['', `${o.section.more} more lines: open ${o.file}`] : []), '', `The other sections of this guide: sn map --open ${o.file.replace(/^references\//, '').replace(/\.md$/, '')}`] : [`${o.file} · ${o.title}`, '', ...o.sections.map((s) => `  ${'  '.repeat(Math.max(0, s.level - 2))}${s.heading.padEnd(Math.max(8, 58 - 2 * Math.max(0, s.level - 2)))} ${String(s.lines).padStart(4)} lines`), '', `One section and nothing else: sn map --open ${o.file.replace(/^references\//, '').replace(/\.md$/, '')} "<its number, or words of its heading>"`]).join('\n');
 /** The map as it was built: { counts, laws, needs, items }. */
 export function load() { if (cache) return cache; try { cache = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/map.json', import.meta.url)), 'utf8')); } catch { throw usage('The map is not part of this copy (assets/map.json). In the repository: node tools/build-map.mjs'); } return cache; }
 const STOP = new Set('that this with from page make need want people their your have what which about into more some they them then than there here when where will would should could been being were does done only just also very much many each every other because while after before over under does have has had are was the and for not but you our can any all how why who its one two out get got use used using'.split(' '));
@@ -94,11 +121,12 @@ export function text(n, { all = false } = {}) {
 
 const isMain = () => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; } };
 if (isMain()) {
-  const argv = process.argv.slice(2), asJson = argv.includes('--json'), all = argv.includes('--all'), at = argv.indexOf('--where'), rule = argv.indexOf('--law'), words = argv.filter((a, i) => !a.startsWith('--') && !['--where', '--law'].includes(argv[i - 1])).join(' ');
+  const argv = process.argv.slice(2), asJson = argv.includes('--json'), all = argv.includes('--all'), at = argv.indexOf('--where'), rule = argv.indexOf('--law'), book = argv.indexOf('--open'), words = argv.filter((a, i) => !a.startsWith('--') && !['--where', '--law', '--open'].includes(argv[i - 1])).join(' ');
   try {
-    const odd = argv.find((a) => a.startsWith('--') && !['--json', '--all', '--where', '--law', '--unused', '--used', '--help'].includes(a)); if (odd) throw usage(`${odd} is not an option of this command.`);
+    const odd = argv.find((a) => a.startsWith('--') && !['--json', '--all', '--where', '--law', '--open', '--unused', '--used', '--help'].includes(a)); if (odd) throw usage(`${odd} is not an option of this command.`);
     const m = load();
     if (argv.includes('--help')) console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim());
+    else if (book >= 0) { const o = open(argv[book + 1]?.startsWith('--') ? '' : argv[book + 1] || '', words); console.log(asJson ? JSON.stringify(o, null, 2) : opened(o)); }
     else if (at >= 0) { const w = where(argv[at + 1] || ''); console.log(asJson ? JSON.stringify(w, null, 2) : [`${w.id}: ${w.what}`, '', 'It serves', ...w.needs.map((n) => `  ${`sn map ${n.id}`.padEnd(28)} ${n.kind === 'card' ? HOW[n.how] : 'a part of the library'}`)].join('\n')); }
     else if (rule >= 0) { const l = law(argv[rule + 1] || ''); if (!l) throw usage(`No law is called "${argv[rule + 1] || ''}". All of them: references/principles/INDEX.md`); console.log(asJson ? JSON.stringify(l, null, 2) : `${l.name}   (${l.at})\n\n${l.text}`); }
     else if (argv.includes('--used')) { const u = m.used || { builds: 0, work: {}, things: 0 }, hit = Object.entries(m.items).filter(([, it]) => it.used).sort((a, b) => b[1].used - a[1].used || a[0].localeCompare(b[0])), kinds = [...new Set(Object.values(m.items).map((it) => it.kind))];

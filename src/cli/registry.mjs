@@ -47,9 +47,9 @@ export const COMMANDS = [
   },
   {
     name: 'map', group: 'loop', module: 'studio', summary: 'Everything the library holds for one need, best first: what to run, read and take, which laws apply, whom to ask',
-    usage: 'sn map list | <need> [--all] | "<a request in plain words>" | --where <file or command> | --law <name> | --unused', args: 'list | <need> | "<request>"',
-    options: [O('all', 'boolean', 'Also what only stands near the need.'), O('where', 'string', 'From the other side: the needs that a file, a command or a part serves.'), O('law', 'string', 'One law in full: its origin, how solid it is, what to use it for, how it is misused.'), O('unused', 'boolean', 'What no card leads to, and where it is found instead.')],
-    examples: ['sn map list', 'sn map colour', 'sn map "a pricing page that people trust"', 'sn map --where references/principles/deciding.md', 'sn map --unused'],
+    usage: 'sn map list | <need> [--all] | "<a request in plain words>" | --open <guide> [<section>] | --where <file or command> | --law <name> | --unused | --used', args: 'list | <need> | "<request>" | <section>',
+    options: [O('all', 'boolean', 'Also what only stands near the need.'), O('where', 'string', 'From the other side: the needs that a file, a command or a part serves.'), O('law', 'string', 'One law in full: its origin, how solid it is, what to use it for, how it is misused.'), O('unused', 'boolean', 'What no card leads to, and where it is found instead.'), O('used', 'boolean', 'What agents ran or opened in recorded builds.'), O('open', 'string', 'One guide by its headings; with a number or words of a heading after it, that section and nothing else.')],
+    examples: ['sn map list', 'sn map colour', 'sn map "a pricing page that people trust"', 'sn map --open layout', 'sn map --open layout 5', 'sn map --where references/principles/deciding.md', 'sn map --unused'],
     requires: 'scripts/map.mjs',
   },
   {

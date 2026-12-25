@@ -65,6 +65,16 @@ export async function gather(target, { kind = 'page', quick = false, flow = null
 }
 
 /** What was found, worst first: [{ group, id, say, fix, where }]. */
+let table = null;
+/** What the library holds for one fault (assets/faults.json): { open, gives, take, run } as commands to run, or null when it holds nothing for it. */
+export function helpFor(id, page = 'index.html') {
+  if (!table) { try { table = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/faults.json', import.meta.url)), 'utf8')).faults || {}; } catch { table = {}; } }
+  const f = table[id]; if (!f || (!f.open && !f.take && !f.run)) return null;
+  return { ...(f.open ? { open: `sn map --open ${f.open[0]} "${f.open[1]}"`, gives: f.gives || '', whole: f.right !== 'partly' } : {}), ...(f.take ? { take: /^assets\//.test(f.take) ? f.take : `sn snippet ${f.take}` } : {}), ...(f.run ? { run: f.run.replace(/\bindex\.html\b/g, page) } : {}) };
+}
+/** The lines that hand it over, under the fault. */
+const handed = (x, pad = '  ', page = 'index.html') => { const h = helpFor(x.id, page); return h ? [...(h.open ? [`${pad}${h.whole ? 'How, from the library' : 'Near it, in the library'}: ${h.open}${h.gives ? `   (${h.gives})` : ''}`] : []), ...(h.take ? [`${pad}To copy: ${h.take}`] : []), ...(h.run ? [`${pad}To see it: ${h.run}`] : [])] : []; };
+
 export function rank(e) {
   const out = [], add = (group, id, say, fix = '', where = '') => { if (!out.some((x) => x.say === say)) out.push({ group, id, say, fix, where }); }, limit = LIMIT[LIVE[e.kind] || 'poster']?.ours ?? 45;
   const WORKS = new Set(['error', 'dead', 'nowhere', 'unreachable', 'trap', 'silence', 'untrue', 'lost', 'twice']), READ = new Set(['wide', 'state-contrast', 'state-name', 'dark-contrast']); const tried = e.tried?.findings || [];
@@ -112,12 +122,12 @@ export function since(past, now) {
 }
 
 export function report(r, { all = false } = {}) {
-  const { e, list, verdict, change, version } = r, next = list.find((x) => GROUPS.find((g) => g.id === x.group).stops) || list[0], rest = list.filter((x) => x !== next), wide = 12, out = [];
+  const { e, list, verdict, change, version } = r, page = isAddress(e.target) ? e.target : relative('.', e.target).split(sep).join('/'), next = list.find((x) => GROUPS.find((g) => g.id === x.group).stops) || list[0], rest = list.filter((x) => x !== next), wide = 12, out = [];
   out.push(`${verdict}   ${isAddress(e.target) ? e.target : basename(e.target)}   ${KINDS[e.kind].name}, version ${version}`, ...card(e, list).map(([a, b, n]) => `  ${a.padEnd(wide)}${n === null ? 'open  ' : n ? `${String(n).padStart(3)}   ` : ' yes  '}${b}`));
   if (change) { const m = change.mended.length, f = change.fresh.length; out.push('', change.way < 0 ? `Better than version ${change.last}: ${m} mended${f ? `, ${f} new` : ''}.` : change.way > 0 ? `Worse than version ${change.last}. New: ${change.fresh.slice(0, 2).map((x) => x.say).join(' ') || 'the balance of small things.'}` : `No gain over version ${change.last}${m || f ? ` (${m} mended, ${f} new)` : ''}.`); if (change.worse && change.best !== change.last) out.push(`Version ${change.best} was the best so far.`); if (change.worse) out.push(`To go back to version ${change.best}: sn next ${e.target} --back`); if (change.idle >= 3) out.push(`${plural(change.idle, 'change')} without a gain. Stop repairing: show the best version with its faults named, or go back to the idea.`); }
   if (r.taken) out.push('', ...told(r.taken, { since: r.taken.since }));
-  if (next && (all || GROUPS.find((g) => g.id === next.group).stops || verdict !== 'SHOW')) out.push('', 'Now', `  ${next.say}`, ...(next.fix ? [`  ${next.fix}`] : [])); else if (next) out.push('', 'Nothing stops it. If there is time', `  ${next.say}`, ...(next.fix ? [`  ${next.fix}`] : []));
-  if (rest.length) { if (all) for (const g of GROUPS) { const l = rest.filter((x) => x.group === g.id); if (l.length) out.push('', g.name, ...l.flatMap((x) => [`  ${x.say}`, ...(x.fix ? [`    ${x.fix}`] : [])])); } else out.push('', 'Then', ...rest.slice(0, 3).map((x) => `  ${x.say.length > 150 ? `${x.say.slice(0, 147)}…` : x.say}`), ...(rest.length > 3 ? [`  and ${rest.length - 3} more: --all`] : [])); }
+  if (next && (all || GROUPS.find((g) => g.id === next.group).stops || verdict !== 'SHOW')) out.push('', 'Now', `  ${next.say}`, ...(next.fix ? [`  ${next.fix}`] : []), ...handed(next, '  ', page)); else if (next) out.push('', 'Nothing stops it. If there is time', `  ${next.say}`, ...(next.fix ? [`  ${next.fix}`] : []), ...handed(next, '  ', page));
+  if (rest.length) { if (all) for (const g of GROUPS) { const l = rest.filter((x) => x.group === g.id); if (l.length) out.push('', g.name, ...l.flatMap((x) => [`  ${x.say}`, ...(x.fix ? [`    ${x.fix}`] : []), ...handed(x, '    ', page)])); } else out.push('', 'Then', ...rest.slice(0, 3).map((x) => `  ${x.say.length > 150 ? `${x.say.slice(0, 147)}…` : x.say}`), ...(rest.length > 3 ? [`  and ${rest.length - 3} more: --all`] : [])); }
   const shots = [...e.looks.map((l) => l.sheet).filter((x) => typeof x === 'string'), e.states].filter(Boolean); if (shots.length) out.push('', `Look yourself before you believe this: ${shots.map((x) => relative('.', x).split(sep).join('/')).join(', ')}`);
   if (verdict === 'SHOW') out.push('', 'Nothing it can see stops this. Let somebody judge it who did not make it (sn judge prepare), then tell them:', '  the idea in one sentence; what you took as given, each with its other choice;', ...(r.asks.length ? [`  what only they can fill in: ${r.asks.join(', ')};`] : []), '  what nobody has tried: a real phone, Safari, a screen reader, the people it is for.');
   if (r.kept) out.push('', r.kept.own ? `The record holds ${plural(r.kept.own, 'decision')} of yours${r.kept.word ? `, ${r.kept.word} on your word alone` : ''}. People read and check them with: sn job why · sn job verify` : 'No decision of yours is in the record yet. People will ask why it looks as it does. Write each down with its reason and what you dropped:', ...(r.kept.own ? [] : ['  sn job decide directions "<the idea you chose>" --why "<the reason>" --not "<an idea you dropped>" --not "<another>" --proof <the sheet of roughs>']));
@@ -153,7 +163,7 @@ if (isMain()) {
     if (!argv.length || help) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim()); if (!help) process.exitCode = 2; } else {
       if (argv.length > 1) throw usage('One piece at a time. For many: sn run.'); if (!isAddress(argv[0]) && !existsSync(argv[0])) throw usage(`No such file: ${argv[0]}`); let flow = null; if (flowFile) { try { flow = JSON.parse(readFileSync(flowFile, 'utf8')); } catch (x) { throw usage(`${flowFile} cannot be read: ${x.message}`); } }
       if (undo) { const b = back(argv[0]); console.log(json ? JSON.stringify(b) : b.already ? `This is version ${b.n}, the best so far. Nothing was changed.` : `Version ${b.n} is back in place: ${b.files.join(', ')}. The other one is kept in ${HOME.split(sep).join('/')}.`); } else {
-        const r = await next(argv[0], { kind, quick, flow }); console.log(json ? JSON.stringify({ target: argv[0], kind, version: r.version, verdict: r.verdict, tally: { ...tally(r.list), ...(r.taken ? { lost: r.taken.count } : {}) }, found: r.list, change: r.change, taken: r.taken, asks: r.asks, pictures: [...r.e.looks.map((l) => l.sheet), r.e.states].filter((x) => typeof x === 'string') }, null, 2) : report(r, { all })); if (r.verdict !== 'SHOW') process.exitCode = 1;
+        const r = await next(argv[0], { kind, quick, flow }); console.log(json ? JSON.stringify({ target: argv[0], kind, version: r.version, verdict: r.verdict, tally: { ...tally(r.list), ...(r.taken ? { lost: r.taken.count } : {}) }, found: r.list.map((x) => ({ ...x, help: helpFor(x.id, argv[0]) })), change: r.change, taken: r.taken, asks: r.asks, pictures: [...r.e.looks.map((l) => l.sheet), r.e.states].filter((x) => typeof x === 'string') }, null, 2) : report(r, { all })); if (r.verdict !== 'SHOW') process.exitCode = 1;
       }
     }
   } catch (x) { console.error(x.message); process.exitCode = x.code === 'ENOBROWSER' ? 3 : 2; if (!x.code) throw x; }

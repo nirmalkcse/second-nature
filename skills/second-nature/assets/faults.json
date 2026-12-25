@@ -1,0 +1,633 @@
+{
+ "about": "What the library holds for each fault that sn next can report: the one section of one guide that says how to mend it (open: guide and heading, read with sn map --open), a worked-out part or a file to copy (take), and a command that shows the cause (run). Chosen by readers who opened each section, and judged by another (benchmark/trial/handover): right \"yes\" means the section mends exactly this fault, \"partly\" that it helps and something is missing (lacks says what). none: the library holds nothing for it, and why. A test holds every entry against the library.",
+ "faults": {
+  "first-read": {
+   "open": [
+    "foundations/composition",
+    "6. Focal point and hierarchy"
+   ],
+   "gives": "rank one thing first; the levers that set the order, strongest first; how to test",
+   "right": "yes",
+   "lines": 9,
+   "run": "sn fix show rival"
+  },
+  "stop-order": {
+   "open": [
+    "foundations/composition",
+    "6. Focal point and hierarchy"
+   ],
+   "gives": "if the first stop is not seen first: raise its isolation or contrast before its size",
+   "right": "yes",
+   "lines": 9,
+   "run": "sn fix show rank"
+  },
+  "grey-first": {
+   "open": [
+    "foundations/form",
+    "8. Value and contrast"
+   ],
+   "gives": "the first thing gets the largest step in lightness; check in grey before sign-off",
+   "right": "yes",
+   "lines": 11,
+   "run": "sn fix show ground"
+  },
+  "contrast": {
+   "open": [
+    "color",
+    "7. Contrast, measured two ways"
+   ],
+   "gives": "the ratio text must reach at each size, and how to measure a pair",
+   "right": "yes",
+   "lines": 17,
+   "run": "sn contrast <text> <background>"
+  },
+  "text-on-picture": {
+   "open": [
+    "imagery",
+    "9. Composition, crops and text over images"
+   ],
+   "gives": "a calm area or a scrim under the words, with the CSS and the ratios",
+   "right": "yes",
+   "lines": 20,
+   "run": "sn fix show ground"
+  },
+  "faint-lettering": {
+   "open": [
+    "color",
+    "3. Lightness first"
+   ],
+   "gives": "words and edges are parted from their ground by lightness, never by hue alone",
+   "right": "partly",
+   "lacks": "States the principle that text is separated by lightness, but gives no 3:1 figure, no measure and no amount.",
+   "lines": 8,
+   "run": "sn fix show ground"
+  },
+  "size-steps": {
+   "open": [
+    "repair",
+    "6. The numbers that differ by medium"
+   ],
+   "gives": "how many times the usual text the largest type should be, for each medium",
+   "right": "yes",
+   "lines": 13,
+   "run": "sn fix show rank"
+  },
+  "levels": {
+   "open": [
+    "typography",
+    "5. Scales"
+   ],
+   "gives": "steps that cannot look like accidents: a ratio by kind of work, 4 to 6 sizes",
+   "right": "yes",
+   "lines": 24,
+   "run": "sn page scale 16 --double"
+  },
+  "faces": {
+   "open": [
+    "typography",
+    "3. Pairing"
+   ],
+   "gives": "one family for many roles; when a second face has a job; tests for a pair",
+   "right": "yes",
+   "lines": 16,
+   "run": "sn fix show voice"
+  },
+  "leading": {
+   "open": [
+    "type/setting",
+    "3. Space by size"
+   ],
+   "gives": "line height for each size of type, as a table, with the letter space",
+   "right": "yes",
+   "lines": 22,
+   "run": "sn fix show read"
+  },
+  "measure": {
+   "open": [
+    "type/setting",
+    "1. The line"
+   ],
+   "gives": "60 to 70 characters a line, set as max-inline-size: 30em and not 65ch",
+   "right": "yes",
+   "lines": 15,
+   "run": "sn fix show read"
+  },
+  "collide": {
+   "none": "No guide says what to do when two lines of words lie on each other: move one, or overlap them so far that it is clearly meant; the \"room\" rung of sn fix lists this check but gives no move for it."
+  },
+  "crowded-edge": {
+   "open": [
+    "repair",
+    "6. The numbers that differ by medium"
+   ],
+   "gives": "the margin to keep from the edge for each medium, in numbers",
+   "right": "yes",
+   "lines": 13,
+   "run": "sn fix show room"
+  },
+  "near-miss": {
+   "open": [
+    "foundations/composition",
+    "9. Alignment and optical adjustment"
+   ],
+   "gives": "every element shares a line with another; fewer left edges; align by eye",
+   "right": "partly",
+   "lacks": "One bullet says share an edge and count left edges; the rest is optical adjustment, and near misses are never named.",
+   "lines": 7,
+   "run": "sn frame over index.html --out over.png"
+  },
+  "grouping": {
+   "open": [
+    "layout",
+    "2. The proximity rule"
+   ],
+   "gives": "a heading sits nearer what it names: more space above than below, with the gaps",
+   "right": "yes",
+   "lines": 16,
+   "run": "sn fix show group"
+  },
+  "flat-values": {
+   "open": [
+    "foundations/form",
+    "8. Value and contrast"
+   ],
+   "gives": "roles parted by unmistakable steps of lightness, five or six between paper and black",
+   "right": "yes",
+   "lines": 11,
+   "run": "sn fix show ground"
+  },
+  "loud-colours": {
+   "open": [
+    "color/combining",
+    "5. When two colours fight"
+   ],
+   "gives": "keep one vivid colour and cut the chroma of the others by half or more",
+   "right": "yes",
+   "lines": 10,
+   "run": "sn fix show accent"
+  },
+  "small-first": {
+   "open": [
+    "media/social",
+    "3. Hierarchy at thumbnail size, and text in images"
+   ],
+   "gives": "judge at the size it is met: few words, large, with a least letter height",
+   "right": "yes",
+   "lines": 11,
+   "run": "sn fix show rank"
+  },
+  "error": {
+   "none": "No guide deals with a page whose script throws or whose file is missing: it is a fault in the code, and only the message itself says where."
+  },
+  "nowhere": {
+   "open": [
+    "components/actions",
+    "Link"
+   ],
+   "gives": "a link goes to a real address; an action in place is a button; never href=\"#\"",
+   "right": "partly",
+   "lacks": "Names href=\"#\" and javascript: as mistakes, but says nothing on a missing anchor target or an empty tel or mail address.",
+   "lines": 10
+  },
+  "dead": {
+   "none": "No guide says what to do with a control that is drawn but does nothing (give it its job, make it plain words, or take it out), nor with one that something lies over; only the form that sends nothing is covered, by \"Submission states\" in references/components/forms.md and the snippet send."
+  },
+  "no-result": {
+   "open": [
+    "components/feedback",
+    "Empty state"
+   ],
+   "gives": "what a list says when nothing matches: the query in force, and a way out",
+   "right": "yes",
+   "lines": 16,
+   "take": "filters"
+  },
+  "focus-lost": {
+   "open": [
+    "microinteractions",
+    "9. Details noticed only when missing"
+   ],
+   "gives": "when a row or a layer goes, focus moves to the trigger or the nearest neighbour",
+   "right": "partly",
+   "lacks": "The 'Focus return' row gives the exact rule, but it is one row of ten among unrelated small details.",
+   "lines": 14,
+   "take": "undo"
+  },
+  "far": {
+   "open": [
+    "effort",
+    "9. Less to remember, less eye travel"
+   ],
+   "gives": "results appear beside their trigger; a change far from the eye may go unseen",
+   "right": "partly",
+   "lacks": "One bullet of eight, 'Results beside triggers', gives the reason; no distance and no way to place the result there.",
+   "lines": 10
+  },
+  "outside": {
+   "open": [
+    "accessibility",
+    "7. Keyboard and focus"
+   ],
+   "gives": "where focus goes when a dialog opens and closes; showModal() does it for you",
+   "right": "yes",
+   "lines": 41,
+   "take": "dialog"
+  },
+  "escape": {
+   "open": [
+    "components/overlays",
+    "3. Rules every overlay shares"
+   ],
+   "gives": "Escape closes the top layer, one per press; the code for a hand-built layer",
+   "right": "partly",
+   "lacks": "showModal and the keydown fallback do mend it, but they are a small part of a very long section on overlays.",
+   "lines": 75,
+   "take": "dialog"
+  },
+  "state-contrast": {
+   "open": [
+    "accessibility",
+    "9. Visual: contrast, spacing, zoom, modes"
+   ],
+   "gives": "the ratios for text and for the states of controls, and what is exempt",
+   "right": "yes",
+   "lines": 22,
+   "run": "sn contrast <text> <background>"
+  },
+  "state-name": {
+   "open": [
+    "accessibility",
+    "6. Robust: semantics and ARIA"
+   ],
+   "gives": "where a control gets its name from, and the label an icon button needs",
+   "right": "yes",
+   "lines": 29
+  },
+  "wide": {
+   "open": [
+    "layout",
+    "7. Responsive behaviour"
+   ],
+   "gives": "reflow at 320 px with no sideways scroll; never 100vw; change the component, not its size",
+   "right": "partly",
+   "lacks": "States no sideways scrolling at 320 px and bans 100vw, but not how to find or fix what pushes the page out.",
+   "lines": 19
+  },
+  "twice": {
+   "open": [
+    "components/forms",
+    "Submission states"
+   ],
+   "gives": "the button shows progress in place and ignores a second press; a retry is safe",
+   "right": "yes",
+   "lines": 7,
+   "take": "send"
+  },
+  "silence": {
+   "open": [
+    "components/forms",
+    "Submission states"
+   ],
+   "gives": "what the page does when it is taken, refused or cut off; every value kept",
+   "right": "yes",
+   "lines": 7,
+   "take": "send"
+  },
+  "endless": {
+   "open": [
+    "whole-apps",
+    "6. What can happen between a screen and a server"
+   ],
+   "gives": "what to say when a write gets no answer: not known yet, never \"failed\"",
+   "right": "partly",
+   "lacks": "Two rows of fourteen give the words for an unanswered write, but no rule to stop waiting after a limit.",
+   "lines": 22,
+   "take": "send"
+  },
+  "untrue": {
+   "open": [
+    "components/feedback",
+    "Optimistic update with rollback"
+   ],
+   "gives": "nothing is called done until the server agrees; a failure rolls back and says why",
+   "right": "partly",
+   "lacks": "Says nothing is called done until the server agrees, but it is about optimistic updates, not checking a form's answer.",
+   "lines": 8,
+   "take": "send"
+  },
+  "lost": {
+   "open": [
+    "components/forms",
+    "Submission states"
+   ],
+   "gives": "on a server failure keep every value, say what happened, offer the retry",
+   "right": "yes",
+   "lines": 7,
+   "take": "send"
+  },
+  "back": {
+   "open": [
+    "interface",
+    "Decisions"
+   ],
+   "gives": "one sentence only: after Back, draw the page from the form again",
+   "right": "partly",
+   "lacks": "One sentence, 'After Back, draw the page from the form again', buried in eleven unrelated decisions; no recipe for how.",
+   "lines": 23,
+   "take": "address"
+  },
+  "cut": {
+   "open": [
+    "internationalization",
+    "2. Layout that survives"
+   ],
+   "gives": "wrap before cutting; where an ellipsis may go; how to break long words",
+   "right": "yes",
+   "lines": 21
+  },
+  "squeezed": {
+   "open": [
+    "layout",
+    "3. Grids"
+   ],
+   "gives": "a grid that stacks by itself below 16rem a column; container queries",
+   "right": "partly",
+   "lacks": "The minmax(min(100%,16rem),1fr) recipe keeps columns wide enough, but narrow one-word columns are never named; most is grid types.",
+   "lines": 23
+  },
+  "fixed-text": {
+   "open": [
+    "typography-color",
+    "5. Text that scales"
+   ],
+   "gives": "relative units, never fixed sizes; the layout grows with the chosen text size",
+   "right": "yes",
+   "lines": 11,
+   "take": "assets/tokens.css",
+   "run": "sn improve index.html --only px-font-size"
+  },
+  "large-text": {
+   "open": [
+    "accessibility",
+    "9. Visual: contrast, spacing, zoom, modes"
+   ],
+   "gives": "no fixed heights on text boxes, min-block-size so buttons grow, 200% and reflow rules",
+   "right": "partly",
+   "lacks": "Two paragraphs help (rem, fluid layout, no fixed heights, no overflow hidden on labels) inside a section mostly about contrast and modes.",
+   "lines": 22
+  },
+  "longer": {
+   "open": [
+    "internationalization",
+    "2. Layout that survives"
+   ],
+   "gives": "widths that come from the content, so longer words wrap or grow, not overflow",
+   "right": "yes",
+   "lines": 21
+  },
+  "dark-contrast": {
+   "open": [
+    "color",
+    "9. Dark is a second design"
+   ],
+   "gives": "dark colours chosen anew: lightness figures for text and ground, every pair measured again",
+   "right": "partly",
+   "lacks": "Says re-check every pair and gives text and ground lightness, but no ratio to reach and no way to mend faint text.",
+   "lines": 8,
+   "run": "sn contrast \"#9aa0a6\" \"#16181d\""
+  },
+  "blank": {
+   "open": [
+    "typography",
+    "14. Loading, fallbacks and multiple scripts"
+   ],
+   "gives": "fonts served from your own origin, font-display values, a matched local fallback",
+   "right": "partly",
+   "lacks": "Self-hosting and font-display mend it only when the silent host serves fonts; nothing on blocking scripts or styles from other hosts.",
+   "lines": 45
+  },
+  "trap": {
+   "none": "A section was tried and a second reader found it wrong for this fault (references/accessibility.md, \"7. Keyboard and focus\"): Speaks of traps only as wanted (dialogs, inert); never says how to let Tab out of a control that holds it."
+  },
+  "no-mark": {
+   "open": [
+    "accessibility",
+    "7. Keyboard and focus"
+   ],
+   "gives": "a focus ring in CSS: 2 px outline, offset, halo, forced colours",
+   "right": "yes",
+   "lines": 41,
+   "take": "assets/base.css"
+  },
+  "behind": {
+   "open": [
+    "components/navigation",
+    "2. Rules and sizes every navigation component shares"
+   ],
+   "gives": "scroll-padding as tall as the sticky bar, so focus never lands under it",
+   "right": "partly",
+   "lacks": "One bullet gives the exact mend (scroll-padding-block-start at the bar's height) among navigation rules and sizes about other things.",
+   "lines": 18,
+   "take": "header"
+  },
+  "unreachable": {
+   "open": [
+    "improve",
+    "7. Fixing the suggestions by hand"
+   ],
+   "gives": "link or button for a box that listens, with CSS that keeps its look",
+   "right": "partly",
+   "lacks": "The clickable-div row and button reset are the mend, but one row of eight, and the keyboard is never mentioned.",
+   "lines": 44,
+   "run": "sn improve index.html --only clickable-div"
+  },
+  "unseen": {
+   "none": "Two different faults carry this name (a state of a flow that is never reached, and words on a picture whose contrast cannot be measured): one section cannot answer both."
+  },
+  "phone": {
+   "open": [
+    "layout",
+    "7. Responsive behaviour"
+   ],
+   "gives": "reflow at 320 px: tables scroll in their own box, never 100vw, change the component",
+   "right": "partly",
+   "lacks": "States no sideways scroll at 320 px and bans 100vw, but not how to make the child that will not shrink shrink.",
+   "lines": 19,
+   "run": "sn try index.html --phone"
+  },
+  "names": {
+   "open": [
+    "accessibility",
+    "6. Robust: semantics and ARIA"
+   ],
+   "gives": "where a control's name comes from, in order; icon buttons need aria-label",
+   "right": "yes",
+   "lines": 29
+  },
+  "targets": {
+   "open": [
+    "accessibility",
+    "11. Touch and pointer"
+   ],
+   "gives": "24 px least, 44 on touch, with exceptions; the pressable area counts, not the icon",
+   "right": "yes",
+   "lines": 15,
+   "run": "sn improve index.html --only tap-target-min"
+  },
+  "pictures": {
+   "open": [
+    "imagery",
+    "15. Alt text and descriptions"
+   ],
+   "gives": "what alt says for each kind of picture; nothing on a broken address",
+   "right": "yes",
+   "lines": 19,
+   "run": "sn improve index.html --only img-alt"
+  },
+  "document": {
+   "open": [
+    "accessibility",
+    "6. Robust: semantics and ARIA"
+   ],
+   "gives": "one h1 and real heading levels; language and title are only in its checklist",
+   "right": "partly",
+   "lacks": "Says one h1 per page; nothing about the title or the lang attribute on html.",
+   "lines": 29,
+   "take": "frame",
+   "run": "sn improve index.html --only missing-lang,heading-skip"
+  },
+  "smallest": {
+   "open": [
+    "typography-color",
+    "2. Sizes"
+   ],
+   "gives": "default and smallest text size for each platform; 12 px least on the web",
+   "right": "yes",
+   "lines": 32,
+   "run": "sn improve index.html --only small-text"
+  },
+  "steady": {
+   "open": [
+    "performance-recipes",
+    "2.3 CLS"
+   ],
+   "gives": "each cause of a jumping layout with its fix: sizes, reserved room, matched fonts",
+   "right": "yes",
+   "lines": 19
+  },
+  "light": {
+   "open": [
+    "performance",
+    "6. Loading"
+   ],
+   "gives": "ship less script, defer what is not seen, smaller pictures in modern formats",
+   "right": "yes",
+   "lines": 8
+  },
+  "declare": {
+   "open": [
+    "repair",
+    "1. Before you touch anything"
+   ],
+   "gives": "how to choose the three stops and test them; not how to mark them",
+   "right": "partly",
+   "lacks": "Tells how to choose the three stops, but not to mark them in the file with data-stop; says last, not third.",
+   "lines": 8,
+   "run": "sn look index.html"
+  },
+  "sameness": {
+   "open": [
+    "contrasts",
+    "7. Defaults to refuse"
+   ],
+   "gives": "each usual choice, the usual escape from it, and the question to ask instead",
+   "right": "yes",
+   "lines": 16,
+   "run": "sn distinct index.html"
+  },
+  "words-nothing": {
+   "open": [
+    "writing",
+    "19. Thirty weak phrases"
+   ],
+   "gives": "thirty empty phrases, why each says nothing, and a stronger one in its place",
+   "right": "partly",
+   "lacks": "A table of weak interface labels; few rows are padding ('in order to'), praise is absent, no rule to cut the sentence.",
+   "lines": 34,
+   "run": "sn words index.html"
+  },
+  "words-twice": {
+   "open": [
+    "writing",
+    "18. A method"
+   ],
+   "gives": "cut by half, in order: what is said twice first, then what says nothing",
+   "right": "partly",
+   "lacks": "One clause in step 3 says cut what is said twice; the rest is a general writing method.",
+   "lines": 11,
+   "run": "sn words index.html"
+  },
+  "thumb": {
+   "open": [
+    "components/actions",
+    "2. Sizes used throughout"
+   ],
+   "gives": "control heights, 44 to 48 px for touch; a larger hit area round a small shape",
+   "right": "yes",
+   "lines": 14,
+   "take": "assets/base.css",
+   "run": "sn improve index.html --only tap-target"
+  },
+  "still": {
+   "open": [
+    "motion/smoothness",
+    "11. Rest"
+   ],
+   "gives": "end the loop when things arrive; over five seconds needs a way to stop",
+   "right": "yes",
+   "lines": 6,
+   "run": "sn film index.html"
+  },
+  "scale": {
+   "open": [
+    "typography",
+    "5. Scales"
+   ],
+   "gives": "four to six sizes named by role, ratios by kind of work, fluid sizes",
+   "right": "yes",
+   "lines": 24,
+   "take": "assets/tokens.css",
+   "run": "sn page scale 16"
+  },
+  "corners": {
+   "open": [
+    "geometry",
+    "6. The radius scale"
+   ],
+   "gives": "seven corner sizes chosen by the size of the thing; few on one screen",
+   "right": "yes",
+   "lines": 15,
+   "take": "assets/tokens.css",
+   "run": "sn improve index.html --only scatter"
+  },
+  "focus": {
+   "open": [
+    "simplicity",
+    "2. One screen, one job"
+   ],
+   "gives": "one main action; the others quieter, the rare ones in a menu",
+   "right": "yes",
+   "lines": 6
+  },
+  "choices": {
+   "open": [
+    "simplicity",
+    "1. The subtraction ladder"
+   ],
+   "gives": "for each control: remove, decide for them, defer, merge, or keep; in that order",
+   "right": "partly",
+   "lacks": "Remove, decide, defer, merge would cut the count, but it is general: nothing on the first screen or message before choices.",
+   "lines": 11
+  }
+ }
+}
