@@ -40,6 +40,7 @@ import { see } from './eye.mjs';
 import { LIMIT, floor } from './gate.mjs';
 import { lost, offer, told } from './offer.mjs';
 import { attempt } from './try.mjs';
+import { read as readWords, weigh as weighWords } from './words.mjs';
 
 const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' }), plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`, HOME = join('.second-nature', 'next');
 /** In the order of repair. `stops` keeps the work from being shown. */
@@ -56,8 +57,10 @@ export async function gather(target, { kind = 'page', quick = false, flow = null
   if (!KINDS[kind]) throw usage(`--kind is one of ${Object.keys(KINDS).join(', ')}.`); const live = LIVE[kind], drawn = /\.(png|jpe?g|webp|avif|gif|svg|pdf)$/i.test(target), out = { target, kind, floor: [], same: null, looks: [], tried: null };
   if (!drawn) { const m = await measure(target), desk = m.views[0].facts, phone = m.views.at(-1).facts, main = kind === 'app' ? phone : desk; out.floor = floor(main, phone, live || 'poster'); out.found = marks(main, phone); out.same = score(out.found); out.title = desk.title || ''; } // alone, because other browsers at work change what it measures
   const states = pictures && live ? join(pictures, 'states.png') : null, views = kind === 'page' ? [['at a desk', null], ['on a phone', [390, 844]]] : [[kind === 'app' ? 'on a phone' : '', null]];
+  // the words, read while the page is used and looked at: only what says nothing and what is said twice speaks here (benchmark/trial/words says why the rest does not)
+  const wordy = drawn ? null : readWords(target, { phone: kind === 'app' }).then(weighWords).catch(() => null);
   const [tried, looks] = await Promise.all([live ? attempt(target, { phone: kind === 'app', quick, sheet: states, flow }) : null, (async () => { const l = []; for (const [where, size] of views) { const [r] = await see([target], { kind: where === 'on a phone' && kind === 'page' ? 'app' : kind, ...(size ? { size } : {}), sheets: !!pictures }); if (r.sheet && pictures) { const file = join(pictures, `seen${l.length ? `-${l.length + 1}` : ''}.png`); writeFileSync(file, encodePNG(r.sheet)); r.sheet = file; } l.push({ where, ...r }); } return l; })()]);
-  Object.assign(out, { tried, looks, states }); return out;
+  Object.assign(out, { tried, looks, states, words: await wordy }); return out;
 }
 
 /** What was found, worst first: [{ group, id, say, fix, where }]. */
@@ -70,6 +73,7 @@ export function rank(e) {
     const at = l.where ? ` (${l.where})` : ''; if (!l.facts?.stops?.length && !l.checks.some((c) => c.id === 'stop-order')) { if (l === e.looks[0]) add('order', 'declare', `Nobody has said what should be seen first. Now it is ${l.facts?.first || 'nothing'}${l.facts?.second ? `, then ${l.facts.second}` : ''}.`, 'If that is right, mark it: data-stop="1", "2", "3". If not, change it.'); }
     for (const c of l.checks.filter((x) => !x.ok)) { const [group, fix] = EYE[c.id] || ['finish', '']; if (c.id === 'contrast' && out.some((x) => x.id === 'contrast')) continue; add(group === 'read' && !c.stop ? 'finish' : group === 'order' && !c.stop && c.id !== 'first-read' ? 'finish' : group, c.id, `${c.said}${at}`, fix); }
   }
+  for (const f of (e.words?.findings || []).filter((x) => x.kind === 'nothing' || x.kind === 'twice').slice(0, 2)) add('finish', `words-${f.kind}`, `${f.kind === 'twice' ? 'Said twice' : 'Says nothing'}: "${f.text}". ${f.say}`, f.kind === 'twice' ? 'Say it once, where it is needed first.' : 'Cut it, or put the fact in its place.');
   if (e.same !== null && e.same > limit) add('own', 'sameness', `${e.same} of 100 for usual choices: ${(e.found || []).slice().sort((a, b) => b.weight - a.weight).slice(0, 3).map((m) => m.what.toLowerCase()).join('; ')}.`, 'Only a fault if it was to have a face of its own. Then change the largest of these, not all.');
   const order = GROUPS.map((g) => g.id); return out.map((x, i) => ({ ...x, i })).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.i - b.i).map(({ i, ...x }) => x);
 }

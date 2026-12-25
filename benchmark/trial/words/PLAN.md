@@ -114,3 +114,30 @@ Within "over its length" the parts are counted apart (a heading, a button, a lab
 
 Whatever goes in is a note in the last group of the loop, at most two in one run, and never something that stops a design from being shown. These pages are posters and presentations of a mark: a kind that passes here has passed on little running text, and that is said with the result.
 
+## How the third measure came out, and what went into the loop
+
+*Added on 25 December 2026. Nothing above was changed.*
+
+On the 24 pages the check spoke ten times, on seven pages.
+
+| Kind | Findings | Fair, as I read them |
+| --- | --- | --- |
+| Over its length: a label | 3 | 3 (a sentence of instruction set as a field's name) |
+| Over its length: a heading | 3 | 2 or 3 (headings of ten and fifteen words) |
+| Over its length: a button | 2 | 1 ("Save a picture (PNG, 1024 px)" counts its bracket as words) |
+| Over its length: a sentence | 1 | 1 (forty-nine words) |
+| Said twice | 1 | 0 (the label of an unfilled gap, shown in two places) |
+| Says nothing; too many at once; the first view | 0 | |
+
+**By the rule: no kind has four findings, so none is shown to be fair enough, and by the rule all stay out of the loop.** These pages carry little running text, which the plan said beforehand; the measure could not decide.
+
+**What was done all the same, and on whose word.** The owner asked that trivial and redundant words be cut while a design is built. Two kinds of finding are exactly that: what says nothing and what is said twice. They went into `sn next`, against the rule above, for these reasons, which are not proof:
+
+- When they were planted, padding was found 26 times of 26 and a repeat 27 times of 35.
+- On real pages they speak seldom: across the 50 pages of the three runs, after the repairs, twice.
+- Where they speak they are a note in the last group, at most two in a run. They never stop a design from being shown, and they weigh like any small thing left to do.
+
+What it costs when they are wrong is one small note that a maker reads and passes over. The lengths (a heading, a button, a label, a sentence, the first view) and the count of choices stay in `sn words` only: they speak more often and were fair about half the time.
+
+**Not shown:** that designs built with these notes carry fewer empty words, or are judged cleaner. Nobody has built one with them yet.
+

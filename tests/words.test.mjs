@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { read, told, weigh } from '../skills/second-nature/scripts/words.mjs';
+import { rank, tally } from '../skills/second-nature/scripts/next.mjs';
 
 let passed = 0; const test = async (name, fn) => { await fn(); passed++; console.log(`  ok  ${name}`); };
 const dir = mkdtempSync(join(tmpdir(), 'sn-words-')), page = (name, body) => { const f = join(dir, name); writeFileSync(f, `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Baths</title><style>body{font:18px/1.5 system-ui;margin:24px;max-width:40rem}</style>${body}</html>`); return f; };
@@ -38,6 +39,14 @@ await test('says nothing: padding and praise in a sentence, and a label that nam
 });
 await test('too many at once: nine choices in a row with nothing grouping them, and seven are let be', () => {
   assert.deepEqual(kinds(weigh(P([], [{ n: 9, groups: 0, top: 0, names: ['Home', 'About'] }]))), ['many:choices']); assert.deepEqual(weigh(P([], [{ n: 7, groups: 0, top: 0, names: [] }, { n: 12, groups: 3, top: 0, names: [] }])).findings, []);
+});
+
+await test('inside the loop only what says nothing and what is said twice speaks, at most twice, as a small thing left to do', () => {
+  const para = 'We lend you the boat, the paddle and the buoyancy aid for your first three sessions.', long = Array.from({ length: 34 }, (_, i) => `word${i}`).join(' ');
+  const words = weigh(P([block('heading', 'Everything you could ever want to know about our pool'), block('text', `${long}.`), block('text', 'We leverage cutting-edge tools in order to help you.'), block('button', 'Learn more'), block('text', para), block('text', 'Other things stand here too.'), block('text', para, 900)]));
+  assert.ok(words.findings.length >= 5); const list = rank({ kind: 'page', tried: null, floor: [], looks: [], same: null, words }), mine = list.filter((x) => x.id.startsWith('words-'));
+  assert.equal(mine.length, 2); assert.ok(mine.every((x) => x.group === 'finish' && /^(Says nothing|Said twice): "/.test(x.say) && x.fix)); assert.deepEqual([...new Set(mine.map((x) => x.id))].sort(), ['words-nothing', 'words-twice'].filter((id) => mine.some((x) => x.id === id))); assert.equal(tally(list).finish, 2); assert.equal(tally(list).works + tally(list).read + tally(list).order, 0);
+  assert.deepEqual(rank({ kind: 'page', tried: null, floor: [], looks: [], same: null, words: null }).filter((x) => x.id.startsWith('words-')), [], 'a page whose words could not be read says nothing about them');
 });
 
 console.log('Read from a page');
