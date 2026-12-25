@@ -269,7 +269,7 @@ export function text(s) {
   // the layer over the card: the laws that apply here, and everything else the library holds for this need
   let wide = null; try { wide = mapped(p.id); } catch { /* a copy without the map */ }
   if (wide) { const sure = (l) => l.filter(([, how]) => how >= 2).length, laws = s.lane === 'in' ? [] : wide.laws.slice(0, 3);
-    out.push('', `More than the card names: sn map ${p.id} (${sure(wide.read)} to read, ${sure(wide.take)} to take, ${wide.ask.length} to ask).${laws.length ? ` Laws that apply: ${laws.map((l) => `${l.name} (${l.grade || '-'})`).join(' · ')}: sn principle "<name>".` : ''}`); }
+    out.push('', `More than the card names: sn map ${p.id} (${sure(wide.read)} to read, ${sure(wide.take)} to take, ${wide.ask.length} to ask).${laws.length ? ` Laws that apply: ${laws.map((l) => `${l.name} (${l.grade || '-'})`).join(' · ')}: sn map --law "<name>".` : ''}`); }
   return out.join('\n');
 }
 

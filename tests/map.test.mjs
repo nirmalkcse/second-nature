@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { find, load, need, text, unused, where } from '../skills/second-nature/scripts/map.mjs';
+import { find, law, load, need, text, unused, where } from '../skills/second-nature/scripts/map.mjs';
 import { start, text as answer } from '../skills/second-nature/scripts/start.mjs';
 
 let passed = 0; const test = async (name, fn) => { await fn(); passed++; console.log(`  ok  ${name}`); };
@@ -44,6 +44,13 @@ await test('from the other side: which needs a file serves, and how surely', () 
   const w = where('assets/trace.js'); assert.deepEqual([w.needs[0].id, w.needs[0].how], ['3d', 4]); assert.ok(where('principles/deciding.md').needs.some((n) => n.id === 'shop' && n.how === 2)); assert.equal(where('palette').id, 'sn palette'); assert.throws(() => where('xyzzy.md'), /is not in the map/);
 });
 
+await test('every law the map names opens in full, from the skill folder alone', () => {
+  for (const n of m.needs) for (const l of n.laws) { const x = law(l.name); assert.equal(x?.name, l.name); assert.match(x.text, /\*\*Evidence\.\*\*/, l.name); assert.ok(l.at.startsWith(x.at)); }
+  assert.equal(law('xyzzy'), null); assert.equal(law(''), null); assert.match(run('--law', 'design fixation').out, /^Design fixation {3}\(references\/principles\/creating\.md\)\n\n\*\*In one line\.\*\*/); assert.equal(run('--law', 'xyzzy').code, 2);
+  // a project may hold nothing but this folder: no answer of it may send people to a command that lives outside
+  for (const f of ['map.mjs', 'start.mjs']) assert.doesNotMatch(readFileSync(join(SK, 'scripts', f), 'utf8').replace(/\/\*\*[\s\S]*?\*\//g, ''), /sn (principle|library)\b/, f); assert.match(readFileSync(join(SK, 'SKILL.md'), 'utf8'), /`sn map <need>`/);
+});
+
 console.log('The command, and the first answer');
 await test('it prints its usage, the whole map, and data when asked', () => {
   assert.equal(run('--help').code, 0); assert.equal(run('colour', '--loud').code, 2); assert.equal(run('--where', 'xyzzy').code, 2);
@@ -52,7 +59,7 @@ await test('it prints its usage, the whole map, and data when asked', () => {
   const d = JSON.parse(run('logo', '--json').out); assert.equal(d.need.id, 'logo'); assert.ok(d.need.laws.length);
 });
 await test('the first answer points to it in one line, with the laws that apply', () => {
-  const t = answer(start('a logo for a dosa counter')); assert.match(t, /\nMore than the card names: sn map logo \(\d+ to read, \d+ to take, \d+ to ask\)\. Laws that apply: [^\n]+ \([ABC]\) · [^\n]+: sn principle "<name>"\.$/);
+  const t = answer(start('a logo for a dosa counter')); assert.match(t, /\nMore than the card names: sn map logo \(\d+ to read, \d+ to take, \d+ to ask\)\. Laws that apply: [^\n]+ \([ABC]\) · [^\n]+: sn map --law "<name>"\.$/);
 });
 
 console.log(`\n${passed} passed`);
