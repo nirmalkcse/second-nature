@@ -18,7 +18,7 @@ The first "make it better" helps. The third and fourth do little, and may cost s
 
 ## How
 
-- Three requests of one line, used in no earlier trial and named nowhere in the skill: a website for a village repair café; a screen to book a badminton court, on a phone; a poster for a spring plant swap.
+- Three requests of one line, used in no earlier trial and named nowhere in the skill: a website for a mobile library van; a screen to book a badminton court, on a phone; a poster for a spring plant swap.
 - One maker for each, an agent of the same model, with the skill. It is not told that more rounds will follow. When it has finished, its folder is copied (version 0) by somebody else.
 - Then the same maker is told, four times, only this: the person looked at it and wrote "make it better"; use the skill again. After each time the folder is copied (versions 1 to 4). The maker is never told that versions are compared.
 - **Judges, blind (the measure that counts).** Two agents who made nothing see pairs of pictures of one request, at a desk width and a phone width: version 0 against 2, 0 against 4, 2 against 4. They are not told that these are rounds, nor which is later; each judge sees every pair in the opposite order from the other. They choose the better one for the person who asked, and say whether the other has something of use that the chosen one lost. 18 choices in all.
