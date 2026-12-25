@@ -70,3 +70,34 @@ All twenty were cut to 800 by 600 the same way and saved alike, under names that
 
 **What I expect, as before: they will not pass.** Seen side by side on my own sheet, the photographs are a red mug with a handle against a wall, a cut-glass tumbler, a dented egg; the renders are a white tube, a clear tube and a smooth ball on one brown table. The lamp and the material hold; the thing is a plain solid. The test will say how far that is from a photograph in the eyes of people, which is the number `references/real.md` lacks.
 
+## Part 3 as people answered it so far, and a second set of renders: the plan, written before they are made
+
+*Added on 25 December 2026.*
+
+**So far:** two people have done the page. Renders called photographs: 0 of 20. Photographs called photographs: 19 of 20. By the rule above that is "they do not pass", on two people where the rule asks for fifteen. It is what was expected and it is fair: the ten renders are plain solids on one table.
+
+The owner then named what a picture needs to pass. Held against what the renderer (`assets/trace.js`) and the starting scene of `sn real object` do today:
+
+| What the owner named | In the renderer | In the starting scene today |
+| --- | --- | --- |
+| Shadow softness from the size of the lamp; light that falls off with distance | yes: lamps are surfaces with a size, and the tracer follows the light | yes |
+| Colour of light in kelvin | no: a lamp is three numbers | no |
+| A rim or back light; a little haze behind | a second lamp can be set; haze only inside clear solids | no |
+| Roughness that wanders, glints, worn edges, dirt in hollows | a material can carry its own colour change and its own relief | **no: one colour, one roughness** |
+| Metal against non-metal | yes | yes |
+| Real scale; edges a little round | yes: every solid can be rounded, and `sn real` gives the radius for each material | partly: the radius is used, the shape is a plain solid (a mug without a handle, a key that is a slab) |
+| Focal length, depth of field | yes | yes, from the lens line |
+| Bloom, grain, darker corners | glare, grain and darker corners, each a number | left at their defaults |
+| Colour fringes at the edges of the frame | no | no |
+| Nothing repeated, nothing dead centre, small faults | nothing stops it | **no: every thing stands upright in the middle, alone** |
+
+So the lamp and the lens are there, and what is missing is the thing itself: its shape, its surface, how it lies.
+
+**What is to be made:** the same ten things again, each with its real shape (the mug has a handle, the pencil has six sides and a point and lies down, the coin has a rim and a face, the key has a bow and cuts), a surface that carries the wear its material is known for, a pose that is not upright and centred, a ground that is not one flat colour, a lamp given in kelvin, and the lens faults a camera leaves. Whatever is learned goes into `sn real object`, so that its starting scene carries it: a second set made by hand that the engine cannot make again would prove nothing about the engine.
+
+**The measure and the rule are the ones above**, on a new page with the same ten photographs and the ten new renders: at least 40 in 100 of the renders called photographs, with fifteen or more people, passes; 15 or fewer does not; between is unclear. Until fifteen people have done it, the figures are given with the number of people and nothing is claimed.
+
+**Before any person sees them** I look at each new render beside its photograph and say what still gives it away. That is my eye and proves nothing; it decides only whether the set is worth people's time.
+
+**Known beforehand:** the renderer runs here without a graphics card, so each picture takes minutes and the set cannot be large. Its scattering is an approximation. Fur, felt and cloth are beyond it: the tennis ball will be the weakest.
+
