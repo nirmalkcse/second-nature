@@ -266,6 +266,14 @@ export const COMMANDS = [
     requires: 'scripts/type.mjs',
   },
   {
+    name: 'swatches', group: 'colour', module: 'studio', summary: 'A palette as the file a drawing tool opens: Illustrator, Photoshop, InDesign, Affinity, Procreate, CorelDRAW, GIMP, Inkscape, Krita',
+    usage: 'sn swatches <name=#hex | #hex …> | --palette <id> --for <tool | all> [--name "…"] [--out <file or folder>] | read <file>',
+    args: 'colours | read <file>',
+    options: [O('for', 'string', 'illustrator, photoshop, indesign, affinity, procreate, coreldraw, gimp, inkscape, krita, or all.'), O('palette', 'string', 'One of the library\'s own palettes, by its name (sn palettes).'), O('name', 'string', 'The name of the palette in the tool.'), O('out', 'string', 'Where to write: a file for one tool, a folder for all.')],
+    examples: ['sn swatches ink=#1a2931 ground=#ecf3f5 accent=#bc6f4c --for procreate --out harbour.swatches', 'sn swatches --palette slow-harbour --for all --out handover/', 'sn swatches read harbour.ase'],
+    requires: 'scripts/swatches.mjs',
+  },
+  {
     name: 'job', group: 'loop', module: 'studio', summary: 'The record of one job, step by step: what each step decided, why, who agreed; any step can be opened again',
     usage: 'sn job | note <step> "<decision and reason>" | close <step> --why "<how its gate was met>" [--by <who>] [--proof <file…>] [--skip "<reason>"] | back <step> --why "<what changed>" | log',
     args: 'note | close | back | log',

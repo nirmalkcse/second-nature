@@ -125,6 +125,21 @@ Deliver what the next person needs to use the work without asking. `templates/do
 - **Fonts:** list every family, weight and licence; include font files only where the licence allows passing them on, otherwise give the purchase link ([media/brand-guidelines.md](media/brand-guidelines.md) section 6). Outline type only in logos and fixed artwork, never in editable files.
 - **A read-me** in the root of every delivery: what each folder holds, which file to use for what, the date and the contact.
 
+### Into another person's drawing tool
+
+What each tool takes, as its maker's pages say (read December 2026, unless marked). `sn swatches` writes the palette files.
+
+| Tool | Colours | Artwork | A program can reach it by |
+| --- | --- | --- | --- |
+| Illustrator, Photoshop, InDesign | `.ase` (layout read from published write-ups and three open readers; no Adobe page could be opened) | SVG, PDF. In SVG use plain hex or `rgb()` colours and real `<text>`: `hsl()` and `rgba()` were reported not to work, `foreignObject` does not show, and Adobe has said no authoring tool reads CSS variables (user reports and one Adobe comment, not Adobe's help) | Scripts inside the application: not looked into here |
+| Affinity | `.ase`, also `.afpalette` | SVG opens; its help lists nothing as unsupported, so keep to plain SVG | JavaScript scripting, in beta since version 3.3 and off by default; its help says it is not a plug-in system |
+| CorelDRAW | `.xml`, its own palette file (element names from a real file and a public generator; Corel's own article could not be opened) | SVG: most is kept, clipped and masked objects become PowerClips, embedded pictures stay, what it does not support is kept in the file and not shown | Not looked into here |
+| Procreate | `.swatches`, thirty to a palette; it also takes `.ase` | **No SVG, `.ai` or `.eps`.** PSD for layers; PNG, TIFF, JPEG or PDF for flat art, and PDF vectors arrive as pixels | Nothing: it has no interface for programs |
+| GIMP, Inkscape, Krita | `.gpl` | SVG in Inkscape; pixels in the other two | Each has scripting; not looked into here |
+| Figma | Variables, as DTCG tokens (`sn tokens --format dtcg --srgb`) | Layers are written through the Plugin API or the remote MCP server, not through the REST API, which reads files and writes comments | REST API; Plugin API; Variables API (Enterprise only); MCP server ([figma.md](figma.md)) |
+
+None of the palette files was opened in its application from here: they are written to the layout that was read and read back by the script (not confirmed in the tools).
+
 ## 6. Naming, versioning and folders
 
 **Names sort, search and survive email (convention):**

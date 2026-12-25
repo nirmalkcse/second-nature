@@ -79,7 +79,7 @@ await test('modern era: server/discover, resultType on every result, unsupported
   assert.equal(tool.result.isError, false);
 });
 
-const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'map', 'look', 'fix', 'next', 'try', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'real', 'distinct', 'palettes', 'type', 'job', 'words', 'typecheck', 'page'];
+const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'map', 'look', 'fix', 'next', 'try', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'real', 'distinct', 'palettes', 'type', 'swatches', 'job', 'words', 'typecheck', 'page'];
 
 await test('tools/list: the expected tools, in a fixed order, each with an object schema', async () => {
   const r = await c.request('tools/list', {});
@@ -138,6 +138,7 @@ const CALLS = [
   ['distinct', { page: 'tests/fixtures/plain.html' }, /\d/],
   ['palettes', { action: 'find', input: 'harbour fog', count: 2 }, /#[0-9a-f]{6}/i],
   ['type', { action: 'pair', input: 'a tide mill' }, /\S/],
+  ['swatches', { colours: ['ink=#1a2931', '#ecf3f5'], tool: 'procreate' }, /opens in procreate/],
   ['job', { action: 'status' }, /Its gate|every step of it is closed|steps closed/],
   ['words', { page: 'tests/fixtures/plain.html' }, /words on the page/],
   ['typecheck', { paths: ['tests/fixtures/plain.html'] }, /\S/],
@@ -242,7 +243,7 @@ await test('the protocol of 2026-07-28: what may be kept and for how long, what 
 await test('every tool says whether it only reads and whether it reaches beyond this machine', async () => {
   const { tools } = (await c.request('tools/list')).result, by = Object.fromEntries(tools.map((t) => [t.name, t.annotations]));
   for (const t of tools) { assert.equal(typeof t.annotations?.readOnlyHint, 'boolean', t.name); assert.equal(typeof t.annotations.openWorldHint, 'boolean', t.name); }
-  assert.deepEqual(tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name), ['next'], 'one tool keeps versions; the rest only read');
+  assert.deepEqual(tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name).sort(), ['job', 'next', 'swatches'], 'three tools write into the project: versions, the record of a job, palette files; the rest only read');
   assert.deepEqual(by.next, { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false });
   assert.deepEqual(tools.filter((t) => t.annotations.openWorldHint).map((t) => t.name).sort(), ['distinct', 'film', 'gate', 'look', 'writing_system'], 'those that take an address');
   // the claim is held against the tools themselves: none hands a script a flag that writes

@@ -11,7 +11,7 @@
  *     Lists, discovery and resources say how long they may be kept (ttlMs, cacheScope); ping and logging/setLevel are gone;
  *     a resource that is not there is -32602 (it was -32002).
  *
- * Every tool says what it is (annotations): all but one only read, and only those that take an address reach beyond this
+ * Every tool says what it is (annotations): all but three only read (next keeps versions, job keeps a record, swatches writes palette files), and only those that take an address reach beyond this
  * machine. A tool asked for JSON also returns it as structuredContent. A request that is cancelled stops its script.
  *
  * Tools: skill_instructions, library_index, library_read, library_search, and one tool per script
@@ -617,7 +617,13 @@ export const SCRIPT_TOOLS = [
     args: (a) => [need(a, 'action'), ...(has(a, 'input') ? [noFlag(a.input, 'input')] : []), ...(has(a, 'count') ? ['--count', String(a.count)] : []), ...(a.css ? ['--css'] : []), ...(a.json ? ['--json'] : [])],
   },
   {
-    name: 'job', title: 'The record of one job, step by step', script: 'job.mjs',
+    name: 'swatches', writes: true, title: 'A palette as a drawing tool\'s own file', script: 'swatches.mjs',
+    description: 'Write a palette as the file a drawing tool opens, into the project folder: .ase for Illustrator, Photoshop, InDesign and Affinity, .swatches for Procreate (30 colours at most), .xml for CorelDRAW, .gpl for GIMP, Inkscape and Krita. Colours as "name=#hex" or "#hex", or one of the library\'s own palettes by name. Each file is read back after it is written; none was opened in its application. Or read such a file. Runs scripts/swatches.mjs.',
+    inputSchema: S.obj({ colours: S.arr('Colours as "name=#hex" or "#hex".', { type: 'string' }), palette: S.str('One of the library\'s own palettes, by name.'), tool: S.str('illustrator, photoshop, indesign, affinity, procreate, coreldraw, gimp, inkscape, krita, or all.'), name: S.str('The name of the palette in the tool.'), out: S.str('Where to write, relative to the project folder: a file for one tool, a folder for all.'), read: S.str('Instead: a palette file to read, relative to the project folder.'), json: S.bool('Return data instead of text.') }),
+    args: (a) => (a.read ? ['read', confine(process.cwd(), a.read, 'read'), ...(a.json ? ['--json'] : [])] : [...(Array.isArray(a.colours) ? a.colours.map(String) : []), ...(a.palette ? ['--palette', String(a.palette)] : []), '--for', String(a.tool || 'all'), ...(a.name ? ['--name', String(a.name)] : []), ...(a.out ? ['--out', confine(process.cwd(), a.out, 'out')] : []), ...(a.json ? ['--json'] : [])]),
+  },
+  {
+    name: 'job', writes: true, title: 'The record of one job, step by step', script: 'job.mjs',
     description: 'Keeps the record of one piece of design work in the project folder (.second-nature/job.json): eight steps (brief, context, directions, base, build, review, test, handover), each with what it decides, the gate that closes it and what serves it. status: where the job stands and what the open step needs. note: a decision and its reason. close: a step whose gate is met, with why, who agreed and files as proof. back: open a step again; later steps are marked to be looked at again and nothing is deleted. log: every entry in order. Runs scripts/job.mjs.',
     inputSchema: S.obj({ action: S.str('status, note, close, back or log.', { enum: ['status', 'note', 'close', 'back', 'log'] }), step: S.str('brief, context, directions, base, build, review, test or handover.'), why: S.str('note: the decision and its reason. close: how the gate was met. back: what changed.'), by: S.str('Who agreed or asked.'), proof: S.arr('close: files relative to the project folder that show it.', { type: 'string' }), skip: S.str('close: why a step before this one stays open.'), json: S.bool('Return data instead of text.') }, ['action']),
     args: (a) => { const act = need(a, 'action'); if (act === 'status') return a.json ? ['--json'] : []; if (act === 'log') return ['log', ...(a.json ? ['--json'] : [])]; const step = need(a, 'step'), why = need(a, 'why'); return [act, step, ...(act === 'note' ? [why] : ['--why', why]), ...(a.by ? ['--by', String(a.by)] : []), ...(a.skip ? ['--skip', String(a.skip)] : []), ...(Array.isArray(a.proof) && a.proof.length ? ['--proof', ...a.proof.map((p) => confine(process.cwd(), p, 'proof'))] : []), ...(a.json ? ['--json'] : [])]; },

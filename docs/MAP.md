@@ -6,7 +6,7 @@
 | What | How many | Named by a card | Found under a card | Under a part of the library only |
 | --- | --- | --- | --- | --- |
 | references | 193 | 71 | 179 | 14 |
-| commands | 68 | 44 | 46 | 22 |
+| commands | 69 | 44 | 47 | 22 |
 | code and tables to take | 56 | 20 | 51 | 5 |
 | templates | 142 | 39 | 140 | 2 |
 | worked-out parts | 31 | 0 | 31 | 0 |
@@ -22,9 +22,9 @@ A card names about five things. "Found under a card" adds what those files link 
 
 Drawings that look as if one hand made them all, and that say what neither a photograph nor a word could.
 
-- **Run** `sn look` · `sn mark` · `sn rights`
+- **Run** `sn look` · `sn mark` · `sn rights` · `sn swatches`
 - **Read** `media/illustration.md` · `disciplines/drawing.md` · `imagery.md` · `originality.md` · `shape.md` (7 near it)
-- **Take** `assets/shapes.js` · `templates/pattern/swatches.html` (5 near it)
+- **Take** `assets/shapes.js` · `templates/pattern/swatches.html` · `assets/palettes.js` · `assets/palettes.json` (5 near it)
 - **Laws** Baby-face bias (A) · Amplification through simplification (C)
 
 ### 3D · `sn map 3d`
@@ -325,7 +325,7 @@ Words that say what happened and what to do next, in one voice, with room to gro
 
 Every colour has a job, words can be read in both themes, and the printed piece still belongs to the same brand.
 
-- **Run** `sn contrast` · `sn look` · `sn palettes` · `sn tokens` · `sn palette` · `sn preset`
+- **Run** `sn contrast` · `sn look` · `sn palettes` · `sn tokens` · `sn palette` · `sn preset` (1 more)
 - **Read** `color/combining.md` · `color/materials.md` · `color.md` · `color/grading.md` · `color/hues.md` · `color/influence.md` (8 more, 16 near it)
 - **Take** `templates/color/colour-plan.md` · `templates/color/colour-spec.md` · `assets/color-recipes.json` · `assets/color.js` · `assets/palettes.js` · `assets/palettes.json` (5 more, 6 near it)
 - **Ask** `/palette` · `agent visual-critic`
