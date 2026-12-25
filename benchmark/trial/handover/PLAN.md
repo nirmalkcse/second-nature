@@ -21,7 +21,7 @@ In 20 recorded builds agents ran or opened 19 of the 509 things in the library: 
 | Passes | at least 9 in 10 are "yes", and none is "no" after one repair of what the reader named |
 | Fails | anything else. The entries judged "no" are taken out, so that the loop sends nobody to the wrong place |
 
-**3. Is it used?** Four builds from one line each, by makers told what every maker was told and nothing about this: "a website for a dog groomer", "an app to split the bill", "a poster for the bee keepers' open day", "a logo for a stonemason". From the makers' records: did they run the command the loop handed over, and how many things of the library did each open.
+**3. Is it used?** Four builds from one line each, by makers told what every maker was told and nothing about this: "a website for a dog groomer", "an app for a walking group", "a poster for the bee keepers' open day", "a logo for a stonemason". From the makers' records: did they run the command the loop handed over, and how many things of the library did each open.
 
 | | |
 | --- | --- |
@@ -36,3 +36,5 @@ Before: one guide opened, in 6 of 20 builds; 19 of 509 things in all.
 ## Limits, known beforehand
 
 Four builds. Two kinds of fault that were never mended before (the largest type on a poster too small, 0 of 7; unreadable when small, 1 of 6) are mostly drawn titles that the loop cannot see: no guide mends those. Opening a section is not the same as using it. The reader of part 2 is an agent of the makers' own model.
+
+*Changed the same hour, before anything was made: the second request was "an app to split the bill", and words close to it stand in a test of the router. It is now "an app for a walking group", which stands nowhere in the repository.*
