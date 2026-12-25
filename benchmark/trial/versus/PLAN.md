@@ -42,3 +42,10 @@ The same 32 pairs go on a private page where a person chooses on a phone: 16 pai
 ## Limits, known beforehand
 
 Judges that are models, of the same family as the makers. Pictures only: nobody uses the pages, so a design that looks better and works worse wins here. One model, one sitting, eight requests. A maker without the skill works in the same machine and could find the library if it disobeyed; each folder will be searched for traces of it afterwards. Whatever comes out is a hint until people have chosen.
+
+## Changed before any judging
+
+*25 December 2026, after the first four designs were made and before any picture was taken or anybody judged. Nothing above was changed.*
+
+A design made with the skill can carry a small bar, "Draft. Things only you know. Fill in", through which the owner gives the facts nobody told the maker. It is a tool for the owner and not part of the design, and it prints as nothing. Left in the pictures it would tell a judge which side a design came from, and would cover part of the page. So **every picture, of both sides alike, is taken with that bar switched off** (the element `sn-fill` hidden by the script that takes the pictures). The gaps it marks stay in the page as they are: a design that says "name of the tuner" where another invents one is a true difference between the two sides, and the judges see it.
+
