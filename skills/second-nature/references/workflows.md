@@ -42,6 +42,21 @@ Shares are this library's working figures (estimate); they move with the job.
 - **Write down each decision and its reason** as you go. The rationale is a deliverable, and it is what lets someone else extend the work.
 - **Put taste decisions to the person.** When two directions are equally sound, show both and let the owner choose ([studio.md](studio.md) section 5).
 
+- **Keep the record where the work is.** `sn job` holds it in the project: these phases as eight steps (the base and its rules stand apart from the build, review apart from test), each closed with the reason its gate was met, who agreed and the files that show it. Any step can be opened again; the later ones are then marked to be looked at again and no entry is ever taken out.
+
+Where that follows published practice, and how far each was read:
+
+| Practice | What it says | Read |
+| --- | --- | --- |
+| ISO 9241-210:2019, human-centred design | Four activities: understanding and specifying the context of use, specifying the user requirements, producing design solutions, evaluating the design | Clause titles, from ISO's catalogue and a national body's contents list; the text is sold |
+| ISO 9001, clause 8.3 | Design work is planned, its inputs are set, it is controlled by review, verification and validation, its outputs are defined, and its changes are recorded with the result of their review, who authorised them and what was done about their effects | Sub-clause titles and ISO's own guidance (N1286), for the 2015 edition. The 2026 edition keeps the same numbers; its wording was not read |
+| Stage-Gate (Cooper) | A gate is an explicit decision with deliverables, criteria and an outcome: go, kill, hold or recycle | The originator's own overview |
+| WCAG-EM 2.0 (W3C, 2026) | Five steps, each documented; evaluators "may return to any preceding step" | The W3C note |
+| GOV.UK Service Manual | Discovery, alpha, beta, live: each phase ends in a decision to go on, stop or repeat, explained by the measures set beforehand | The manual's pages |
+| Design critique (Nielsen Norman Group, 2016) | A critique needs a clear scope and objectives agreed beforehand; without them "any feedback is subjective and baseless" | The article |
+
+The record is what makes a decision answerable later. It does not make the decision good: a gate closed with a weak reason is closed all the same.
+
 ## 2. The brief and the gates
 
 A brief that cannot be written in one page is not understood yet. Write this before any design work, from the request and whatever the person can tell you.

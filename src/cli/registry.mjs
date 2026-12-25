@@ -266,6 +266,15 @@ export const COMMANDS = [
     requires: 'scripts/type.mjs',
   },
   {
+    name: 'job', group: 'loop', module: 'studio', summary: 'The record of one job, step by step: what each step decided, why, who agreed; any step can be opened again',
+    usage: 'sn job | note <step> "<decision and reason>" | close <step> --why "<how its gate was met>" [--by <who>] [--proof <file…>] [--skip "<reason>"] | back <step> --why "<what changed>" | log',
+    args: 'note | close | back | log',
+    options: [O('why', 'string', 'close: how the gate was met. back: what changed.'), O('by', 'string', 'Who agreed or asked.'), O('proof', 'string', 'close: files that show it, kept by name and a mark of their contents.'), O('skip', 'string', 'close: why a step before this one stays open.'), O('dir', 'string', 'The project.')],
+    examples: ['sn job', 'sn job note brief "For newcomers, on a phone"', 'sn job close brief --why "One page, agreed" --by "the owner" --proof brief.md', 'sn job back base --why "The brand colour changed"', 'sn job log'],
+    exits: { 1: 'a step before this one is still open' },
+    requires: 'scripts/job.mjs',
+  },
+  {
     name: 'words', group: 'review', module: 'studio', summary: 'The words of a page, weighed: how many, what runs over its length, what is said twice, what says nothing',
     usage: 'sn words <page.html> [--phone] [--all]',
     args: 'page',

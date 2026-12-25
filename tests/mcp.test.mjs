@@ -79,7 +79,7 @@ await test('modern era: server/discover, resultType on every result, unsupported
   assert.equal(tool.result.isError, false);
 });
 
-const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'map', 'look', 'fix', 'next', 'try', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'real', 'distinct', 'palettes', 'type', 'words', 'typecheck', 'page'];
+const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'map', 'look', 'fix', 'next', 'try', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'real', 'distinct', 'palettes', 'type', 'job', 'words', 'typecheck', 'page'];
 
 await test('tools/list: the expected tools, in a fixed order, each with an object schema', async () => {
   const r = await c.request('tools/list', {});
@@ -138,6 +138,7 @@ const CALLS = [
   ['distinct', { page: 'tests/fixtures/plain.html' }, /\d/],
   ['palettes', { action: 'find', input: 'harbour fog', count: 2 }, /#[0-9a-f]{6}/i],
   ['type', { action: 'pair', input: 'a tide mill' }, /\S/],
+  ['job', { action: 'status' }, /Its gate|every step of it is closed|steps closed/],
   ['words', { page: 'tests/fixtures/plain.html' }, /words on the page/],
   ['typecheck', { paths: ['tests/fixtures/plain.html'] }, /\S/],
   ['page', { format: 'a5' }, /mm/],

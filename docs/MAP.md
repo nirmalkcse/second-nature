@@ -6,7 +6,7 @@
 | What | How many | Named by a card | Found under a card | Under a part of the library only |
 | --- | --- | --- | --- | --- |
 | references | 193 | 71 | 179 | 14 |
-| commands | 67 | 44 | 46 | 21 |
+| commands | 68 | 44 | 46 | 22 |
 | code and tables to take | 56 | 20 | 51 | 5 |
 | templates | 142 | 39 | 140 | 2 |
 | worked-out parts | 31 | 0 | 31 | 0 |
@@ -582,6 +582,6 @@ Words fixed to a building, found and believed by people who are driving past, lo
 
 ### Tools that serve every job · `sn map tools`
 
-1 references. 21 commands. 5 things to take. 1 to ask.
+1 references. 22 commands. 5 things to take. 1 to ask.
 
 `INDEX.md`

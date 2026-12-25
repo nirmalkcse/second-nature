@@ -30,6 +30,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'n
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { questions } from './concept.mjs';
+import { STEPS, load as jobEntries, state as jobState } from './job.mjs';
 import { load as formats, search } from './format.mjs';
 import { lessons, read as trace } from './learn.mjs';
 import { readLock } from './lock.mjs';
@@ -229,7 +230,9 @@ export function start(asked, { dir = '.', as = null, meant: byName = '' } = {}) 
   const read = understand(asked, { dir, meant: byName, also: [...(r.because || []), of?.called, of?.name, p?.name, p?.id].filter(Boolean) });
   Object.defineProperty(read, 'dir', { value: dir, enumerable: false });
   const tired = lane === 'renew' ? worn(dir) : null;
-  return { task: asked, ...r, lane, read, worn: tired, said: meant(task, { dir }), hard: live ? hardParts(task, of) : [], name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
+  // a job that keeps a record says where it stands, so that the work goes on at that step and not from the top
+  let job = null; try { const e = jobEntries(dir); if (e.length) { const st = jobState(e), at = STEPS.find((x) => st[x.id].is !== 'closed'); job = at ? { step: at.name, again: st[at.id].is === 'again' } : { step: null }; } } catch { /* a record that cannot be read says nothing here */ }
+  return { task: asked, ...r, lane, read, job, worn: tired, said: meant(task, { dir }), hard: live ? hardParts(task, of) : [], name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
 }
 
 const show = (s) => (!s ? null : s.unit === null ? `${s.said}: say the unit` : s.said ? `${s.w} × ${s.h} ${s.unit} (${s.said})` : `${s.sure ? '' : 'probably '}${s.w} × ${s.h} ${s.unit}${s.bleed ? `, bleed ${s.bleed}` : ''} (${s.name}${s.sure || !s.others.length ? '' : `; or ${s.others.slice(0, 2).join(', ')}`})`);
@@ -270,6 +273,7 @@ export function text(s) {
   say('Not finished while', p.stops.slice(0, s.live && s.lane === 'out' ? 3 : 4).map((x) => `${x.fault} [${x.seen}]`));
   const more = [...s.others, ...p.with].filter((x, i, a) => a.indexOf(x) === i && x !== p.id).slice(0, 4);
   out.push('', `Open a file only for a stated trouble: sn pack ${p.id} lists them.${more.length ? ` Other cards, when you reach them: ${more.join(', ')}.` : ''}`);
+  if (s.job) out.push(s.job.step ? `This job keeps a record and stands at "${s.job.step}"${s.job.again ? ', to be looked at again' : ''}: sn job` : 'This job keeps a record, and every step of it is closed: sn job log');
   // the layer over the card: the laws that apply here, and everything else the library holds for this need
   let wide = null; try { wide = mapped(p.id); } catch { /* a copy without the map */ }
   if (wide) { const sure = (l) => l.filter(([, how]) => how >= 2).length, laws = s.lane === 'in' ? [] : wide.laws.slice(0, 3);
