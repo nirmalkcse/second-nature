@@ -14,6 +14,8 @@
  * the principles (their volume, their grade, what each points to), the command registry, the inventory's one-line descriptions, the snippets,
  * the reviewers and the commands for agents. The few things that cannot be read from the files are the tables at the top of this file.
  * tools/map-review.json: places and laws that a reviewer read and judged wrong for a card. They are left out.
+ * tools/map-used.json: in how many recorded builds each thing was run or opened. Shown, so that what is never reached for can be seen.
+ * Beyond the skill: the trials, the documents and the packages for other hosts are listed from their folders.
  * Exports: build, render. Importing runs nothing.
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -21,7 +23,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { principles } from '../src/library.mjs';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url)), SK = join(ROOT, 'skills', 'second-nature'), OUT = join(SK, 'assets', 'map.json'), DOC = join(ROOT, 'docs', 'MAP.md'), REVIEW = join(ROOT, 'tools', 'map-review.json');
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), SK = join(ROOT, 'skills', 'second-nature'), OUT = join(SK, 'assets', 'map.json'), DOC = join(ROOT, 'docs', 'MAP.md'), REVIEW = join(ROOT, 'tools', 'map-review.json'), USED = join(ROOT, 'tools', 'map-used.json');
 const read = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), rel = (p) => relative(SK, p).split(sep).join('/'), walk = (d) => readdirSync(d).sort().flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), plain = (s) => ` ${String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 
@@ -139,15 +141,19 @@ export function build() {
       apply = laws.map((l) => { const said = ws.filter((w) => l.text.includes(` ${w} `)).length, home = (VOLUME[l.volume] || []).includes(n.id), points = l.see.some((f) => files.has(f)), beside = !points && l.see.some((f) => next.has(f)); return { l, ok: points || said >= 2 || ((said >= 1 || beside) && home), score: (points ? 3 : beside ? 1.5 : 0) + Math.min(4, 2 * said) + (home ? 1 : 0) + ({ A: 1.5, B: 0.5, C: 0, D: -5 }[l.grade] ?? 0) }; }).filter((x) => x.ok && x.score >= 2.5).sort((a, b) => b.score - a.score || a.l.name.localeCompare(b.l.name)).slice(0, 8).filter((x) => !(review.laws?.[n.id] || []).includes(x.l.name)).map(({ l }) => ({ name: l.name, grade: l.grade, line: l.line, at: l.at })); }
     return { ...n, run: of('command'), read: of('reference'), take: of('asset', 'template', 'snippet'), ask: of('agent', 'skill'), laws: apply };
   });
-  const flat = Object.fromEntries([...items].map(([id, it]) => [id, { kind: it.kind, what: it.what, needs: Object.fromEntries([...it.needs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) }]));
+  const seen = existsSync(USED) ? JSON.parse(read(USED)) : { builds: 0, work: {}, used: {} };
+  const flat = Object.fromEntries([...items].map(([id, it]) => [id, { kind: it.kind, what: it.what, needs: Object.fromEntries([...it.needs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))), ...(seen.used[id] ? { used: seen.used[id] } : {}) }]));
+  // beyond the skill: what else the repository holds, read from its folders so that it cannot go stale
+  const head = (f) => (/^# (.+)$/m.exec(read(f)) || [])[1] || '', dirs = (d) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : []);
+  const beyond = { trials: dirs(join(ROOT, 'benchmark', 'trial')).filter((d) => existsSync(join(ROOT, 'benchmark', 'trial', d, 'PLAN.md'))).map((d) => [d, head(join(ROOT, 'benchmark', 'trial', d, 'PLAN.md'))]), docs: (existsSync(join(ROOT, 'docs')) ? readdirSync(join(ROOT, 'docs')).filter((f) => f.endsWith('.md') && f !== 'MAP.md').sort() : []).map((f) => [f, head(join(ROOT, 'docs', f))]), hosts: dirs(join(ROOT, 'dist')) };
   const byCard = (id) => [...items.get(id).needs].some(([n, how]) => needs.get(n).kind === 'card' && how >= 2), count = (kind) => { const all = [...items].filter(([, it]) => it.kind === kind); return { all: all.length, named: all.filter(([, it]) => [...it.needs.values()].some((h) => h === 4 && true) && [...it.needs].some(([n, h]) => h === 4 && needs.get(n).kind === 'card')).length, card: all.filter(([id]) => byCard(id)).length }; };
-  return { needs: out, items: flat, laws: laws.length, counts: Object.fromEntries(['reference', 'command', 'asset', 'template', 'snippet', 'agent', 'skill'].map((k) => [k, count(k)])), lost };
+  return { needs: out, items: flat, laws: laws.length, used: { builds: seen.builds, work: seen.work, things: Object.keys(flat).filter((id) => flat[id].used).length }, beyond, counts: Object.fromEntries(['reference', 'command', 'asset', 'template', 'snippet', 'agent', 'skill'].map((k) => [k, count(k)])), lost };
 }
 
 /** The two files as text: { json, doc }. */
 export function render(m = build()) {
   const about = 'Everything this library holds, under the need it serves. needs: every kind of work and part of design (kind "card") and every part of the library (kind "theme"), each with what to run, read, take and whom to ask, as [id, how sure]: 4 the card names it, 3 a file the card names links to it, 2 it is about the same thing by its own words, 1 it stands in a part of the library that serves this need. laws: the principles that apply, the most solid first (grade A measured and replicated, B measured but narrow, C a maxim of practice). items: the same from the other side. Built by tools/build-map.mjs from the cards, the index and the files themselves: do not edit.';
-  const json = `${JSON.stringify({ about, counts: m.counts, laws: m.laws, needs: m.needs, items: m.items })}\n`;
+  const json = `${JSON.stringify({ about, counts: m.counts, laws: m.laws, used: m.used, beyond: m.beyond, needs: m.needs, items: m.items })}\n`;
   const kinds = { reference: 'references', command: 'commands', asset: 'code and tables to take', template: 'templates', snippet: 'worked-out parts', agent: 'reviewers', skill: 'commands for agents' }, cards = m.needs.filter((n) => n.kind === 'card'), themes = m.needs.filter((n) => n.kind === 'theme'), groups = [...new Set(cards.map((c) => c.group))];
   const top = (list, n) => list.filter(([, how]) => how >= 2).slice(0, n).map(([id]) => `\`${id.replace(/^references\//, '')}\``).join(' · '), more = (list, n) => { const k = list.filter(([, how]) => how >= 2).length - n, low = list.filter(([, how]) => how < 2).length; return [k > 0 ? `${k} more` : '', low ? `${low} near it` : ''].filter(Boolean).join(', '); };
   const doc = ['<!-- Generated by tools/build-map.mjs. Do not edit: change a card, the index or the tables in that file, then run it. -->', '# The map', '',
@@ -157,6 +163,9 @@ export function render(m = build()) {
     ...groups.flatMap((g) => [`## ${g[0].toUpperCase()}${g.slice(1)}`, '', ...cards.filter((c) => c.group === g).flatMap((c) => [`### ${c.name} · \`sn map ${c.id}\``, '', c.for, '',
       `- **Run** ${top(c.run, 6)}${more(c.run, 6) ? ` (${more(c.run, 6)})` : ''}`, `- **Read** ${top(c.read, 6)}${more(c.read, 6) ? ` (${more(c.read, 6)})` : ''}`, ...(c.take.length ? [`- **Take** ${top(c.take, 6)}${more(c.take, 6) ? ` (${more(c.take, 6)})` : ''}`] : []), ...(c.ask.length ? [`- **Ask** ${c.ask.map(([id]) => `\`${id}\``).join(' · ')}`] : []), ...(c.laws.length ? [`- **Laws** ${c.laws.map((l) => `${l.name} (${l.grade})`).join(' · ')}`] : []), ''])]),
     '## The parts of the library', '', ...themes.flatMap((t) => [`### ${t.name} · \`sn map ${t.id}\``, '', `${t.read.length ? `${t.read.length} references. ` : ''}${t.run.length ? `${t.run.length} commands. ` : ''}${t.take.length ? `${t.take.length} things to take. ` : ''}${t.ask.length ? `${t.ask.length} to ask. ` : ''}`.trim(), '', ...(t.read.length ? [t.read.slice(0, 40).map(([id]) => `\`${id.replace(/^references\//, '')}\``).join(' · '), ''] : []), ...(!t.read.length && (t.run.length || t.take.length || t.ask.length) ? [[...t.run, ...t.ask, ...t.take].slice(0, 40).map(([id]) => `\`${id}\``).join(' · '), ''] : [])]),
+    '## What agents reached for', '', `In ${m.used.builds} recorded builds with the skill (${Object.entries(m.used.work).map(([k, n]) => `${n} ${k}`).join(', ')}), ${m.used.things} of ${Object.keys(m.items).length} things were run or opened at least once. The cards are read through \`sn start\` in every build and are not counted here. What nobody reached for is not thereby useless: these were one-line jobs of four kinds. It is where to look before adding more. \`sn map --used\` gives the same.`, '',
+    '| Thing | Builds |', '| --- | --- |', ...Object.entries(m.items).filter(([, it]) => it.used).sort((a, b) => b[1].used - a[1].used || a[0].localeCompare(b[0])).map(([id, it]) => `| \`${id.replace(/^references\//, '')}\` | ${it.used} of ${m.used.builds} |`), '',
+    '## Beyond the skill', '', 'What else this repository holds, read from its folders.', '', '### Trials, each with its plan, its rule and how it came out (`benchmark/trial`)', '', ...m.beyond.trials.map(([d, t]) => `- \`${d}\`: ${t}`), '', '### Documents (`docs`)', '', ...m.beyond.docs.map(([f, t]) => `- \`${f}\`: ${t}`), '', `### Packages for other hosts (\`dist\`)`, '', m.beyond.hosts.map((h) => `\`${h}\``).join(' · '), '', 'Every file of the repository by its part: [INVENTORY.md](../INVENTORY.md).',
   ].join('\n').replace(/\n{3,}/g, '\n\n');
   return { json, doc: `${doc.trimEnd()}\n` };
 }

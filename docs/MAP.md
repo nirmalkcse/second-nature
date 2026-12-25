@@ -585,3 +585,63 @@ Words fixed to a building, found and believed by people who are driving past, lo
 1 references. 22 commands. 5 things to take. 1 to ask.
 
 `INDEX.md`
+
+## What agents reached for
+
+In 20 recorded builds with the skill (4 app, 4 website, 8 poster, 4 logo), 19 of 509 things were run or opened at least once. The cards are read through `sn start` in every build and are not counted here. What nobody reached for is not thereby useless: these were one-line jobs of four kinds. It is where to look before adding more. `sn map --used` gives the same.
+
+| Thing | Builds |
+| --- | --- |
+| `sn next` | 20 of 20 |
+| `sn start` | 20 of 20 |
+| `assets/fill.js` | 18 of 20 |
+| `sn concept` | 16 of 20 |
+| `sn judge` | 14 of 20 |
+| `sn lock` | 8 of 20 |
+| `sn widen` | 8 of 20 |
+| `interface.md` | 6 of 20 |
+| `sn type` | 4 of 20 |
+| `sn logo` | 3 of 20 |
+| `sn pack` | 3 of 20 |
+| `sn palettes` | 3 of 20 |
+| `assets/logo.js` | 2 of 20 |
+| `sn motion` | 2 of 20 |
+| `templates/print/poster.html` | 2 of 20 |
+| `sn look` | 1 of 20 |
+| `sn snippet` | 1 of 20 |
+| `sn try` | 1 of 20 |
+| `templates/logo/presentation.html` | 1 of 20 |
+
+## Beyond the skill
+
+What else this repository holds, read from its folders.
+
+### Trials, each with its plan, its rule and how it came out (`benchmark/trial`)
+
+- `engine`: From one line to a design: the plan of a trial, written before it
+- `eye`: The eye and lines slightly out of place: the plan of a trial, written before it
+- `gaps`: A poster whose date is not known: the plan of a trial, written before the change
+- `hidden`: Noticing what a change takes away: the plan of a trial, written before it
+- `map`: The map: a review of its places, and a trial of whether it helps. The plan, written before either
+- `real`: Things that have to look real: the plan, written before the pictures were looked at
+- `rounds`: Does it get better when the skill is used again and again? The plan of a trial, written before it
+- `speed`: Where the time of a first build goes: the plan, written before measuring
+- `steady`: Tests that fail now and then: the plan, written before the runs
+- `vague`: Requests written freely: the plan of a trial, written before it
+- `versus`: With the skill and without it: the plan of a trial, written before it
+- `words`: The words of a page, weighed: the plan, written before the check exists
+
+### Documents (`docs`)
+
+- `ARCHITECTURE.md`: How quality is produced
+- `BY-HAND.md`: What only a person can check
+- `SOURCES.md`: Where it comes from
+- `STANDARD.md`: A standard for finished design work
+- `TOUR.md`: The whole tour
+- `VERIFIED.md`: What is verified, and what is not
+
+### Packages for other hosts (`dist`)
+
+`agent-plugin` · `codex` · `copilot` · `cursor` · `gemini` · `opencode` · `skills`
+
+Every file of the repository by its part: [INVENTORY.md](../INVENTORY.md).

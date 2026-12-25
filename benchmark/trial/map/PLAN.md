@@ -105,3 +105,27 @@ Whatever comes out, the finding above stands: an agent with the index did not ne
 
 **What this does not show.** That an agent does better with it: the finder with the index alone was right 24 times of 24, and no finder has been run with the repaired search. 24 situations written from the guides themselves; three in four is not nine in ten, and real trouble is worded less helpfully. The search reads only the guides: a command or a template is still found by its one line.
 
+## What agents reached for, counted afterwards
+
+*Added on 25 December 2026. Not a trial: a count, from the records of the 20 builds made with the skill in `../versus` and `../gaps`.*
+
+Each maker was told to read SKILL.md and work the way it says. Counted: every command they ran and every file of the library they opened, by name.
+
+| Kind | In the map | Run or opened at least once |
+| --- | --- | --- |
+| Commands | 69 | 14 |
+| References | 193 | 1 |
+| Code and tables to take | 56 | 2 |
+| Templates | 142 | 2 |
+| Worked-out parts | 31 | 0 |
+| Reviewers and commands for agents | 18 | 0 |
+| **All** | **509** | **19** |
+
+Every build ran `sn start` and `sn next`; 18 used the draft bar, 16 `sn concept`, 14 `sn judge`. One reference was opened, in six builds. No build ran `sn map`.
+
+**What this says.** For a one-line job of these four kinds, the skill that the judges preferred is two commands, the cards they print, and a handful of others. The other 490 things were not what made those designs. They are held back by design ("open a file only for a stated trouble"), and a job with a stated trouble (a table of data, a form that pays, a brand to keep to) would reach further: that was not tried.
+
+**What it does not say.** That the rest is useless. It says the rest is unproven by these builds, and that anything added from now on is reached only if `sn start` or `sn next` leads to it.
+
+The count is kept in `tools/map-used.json` and shown by `sn map --used` and at the end of `docs/MAP.md`.
+

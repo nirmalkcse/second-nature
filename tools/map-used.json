@@ -1,0 +1,31 @@
+{
+ "about": "What agents ran or opened when they built with the skill, counted from the records of two trials (benchmark/trial/versus and benchmark/trial/gaps, 25 December 2026): for each thing in the map, in how many of the builds it was run or opened at least once. A snapshot, taken by hand from those records; tools/build-map.mjs shows it in the map. It says what was reached for in one-line jobs of four kinds, not what is worth having.",
+ "builds": 20,
+ "work": {
+  "app": 4,
+  "website": 4,
+  "poster": 8,
+  "logo": 4
+ },
+ "used": {
+  "sn next": 20,
+  "sn start": 20,
+  "assets/fill.js": 18,
+  "sn concept": 16,
+  "sn judge": 14,
+  "sn lock": 8,
+  "sn widen": 8,
+  "references/interface.md": 6,
+  "sn type": 4,
+  "sn logo": 3,
+  "sn pack": 3,
+  "sn palettes": 3,
+  "assets/logo.js": 2,
+  "sn motion": 2,
+  "templates/print/poster.html": 2,
+  "sn look": 1,
+  "sn snippet": 1,
+  "sn try": 1,
+  "templates/logo/presentation.html": 1
+ }
+}

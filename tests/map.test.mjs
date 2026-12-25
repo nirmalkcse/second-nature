@@ -62,4 +62,10 @@ await test('the first answer points to it in one line, with the laws that apply'
   const t = answer(start('a logo for a dosa counter')); assert.match(t, /\nMore than the card names: sn map logo \(\d+ to read, \d+ to take, \d+ to ask\)\. Laws that apply: [^\n]+ \([ABC]\) · [^\n]+: sn map --law "<name>"\.$/);
 });
 
+await test('what agents reached for is kept beside the map and shown, and the trials, documents and host packages are listed from their folders', () => {
+  const m = load(), used = JSON.parse(readFileSync(new URL('../tools/map-used.json', import.meta.url), 'utf8')); assert.equal(m.used.builds, used.builds); assert.equal(m.used.things, Object.keys(used.used).length); for (const [id, n] of Object.entries(used.used)) { assert.equal(m.items[id]?.used, n, id); assert.ok(n >= 1 && n <= used.builds, id); }
+  assert.equal(m.items['sn start'].used, used.builds, 'every recorded build began with sn start'); const out = run('--used').out; assert.match(out, new RegExp(`In ${used.builds} recorded builds`)); assert.match(out, /reference +\d+ of \d+/); assert.equal(JSON.parse(run('--used', '--json').out).builds, used.builds);
+  assert.ok(m.beyond.trials.some(([d]) => d === 'versus') && m.beyond.trials.every(([, t]) => t), 'every trial has a plan with a title'); assert.ok(m.beyond.docs.some(([f]) => f === 'VERIFIED.md')); assert.ok(m.beyond.hosts.includes('codex'));
+  const doc = readFileSync(new URL('../docs/MAP.md', import.meta.url), 'utf8'); assert.match(doc, /## What agents reached for/); assert.match(doc, /## Beyond the skill/);
+});
 console.log(`\n${passed} passed`);
