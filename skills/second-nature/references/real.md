@@ -58,6 +58,8 @@ An agent that writes code can do the first two rows itself. For the others it pr
 - **Units.** Metres, y up, real sizes. A glTF in millimetres is a house in AR.
 - **Materials.** `sn real material porcelain --as trace | three | gltf | openpbr`. The glTF form uses the ratified extensions for index, clear coat, transmission with volume, sheen and dispersion. The OpenPBR names are those of version 1.1 and were not run in any renderer here.
 - **Glass and liquid** are solids with walls. A liquid is its own solid that overlaps the wall by a hair. A surface with "transmission" and no thickness does not bend light.
+- **The thing itself.** `sn real object` draws ten everyday things in their own shape (a mug with its handle, a pencil with six sides and a cut point, a key with its bow and cuts, an egg that lies on its side) and gives every thing a surface that carries what its class of material carries: speckle and pores, grain, glaze that is not evenly shiny, scratches that run one way. It stands on a board with its grain before a wall, turned a little, not in the middle. That is a starting scene still: the marks are ours, set by eye.
+- **Light in kelvin.** `sn real light 3200` gives a lamp's colour. A warm key with a cooler fill reads as a place; two lamps of one colour read as a studio.
 - **Light.** One key. An environment for the reflections: a glossy thing shows its room, so give it one. Shadows soft in proportion to the lamp's size as seen from the thing.
 - **Tone.** Render in linear light, then one curve that rolls the highlights off. Only small highlights may burn.
 - **Samples.** A path tracer is noisy before it is right. `sn real check render.png` measures the grainiest tenth.

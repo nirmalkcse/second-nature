@@ -404,10 +404,10 @@ export const COMMANDS = [
   },
   {
     name: 'real', group: 'motion', module: 'studio', summary: 'A thing that has to look as if it were there: true size, mass, materials in numbers, lamp, lens; and what in a model or a render cannot be',
-    usage: 'sn real object "<thing>" [--size WxHxD --of <material> --wall <mm>] | material <name> [--as trace|three|gltf|openpbr] | list [materials|objects] | check <model.glb|materials.json|render.png> [--is <thing>]',
-    args: 'object | material | list | check',
+    usage: 'sn real object "<thing>" [--size WxHxD --of <material> --wall <mm>] | material <name> [--as trace|three|gltf|openpbr] | list [materials|objects] | light <kelvin> | check <model.glb|materials.json|render.png> [--is <thing>]',
+    args: 'object | material | list | light | check',
     options: [O('size', 'string', 'object: width x height x depth in mm, for a thing of your own.'), O('of', 'string', 'object: what it is made of, by the names of sn real list materials.'), O('wall', 'string', 'object: how thick the wall is, in mm, when it is hollow.'), O('solid', 'boolean', 'object: it is not hollow.'), O('shape', 'string', 'object: cylinder, box or sphere.'), O('as', 'string', 'material: the code of one tool: trace, three, gltf or openpbr.'), O('is', 'string', 'check: the thing a model is meant to be, to hold its size against.'), O('dir', 'string', 'The project, whose own materials and objects join in.')],
-    examples: ['sn real object "mug"', 'sn real object "vase" --size 120x260x120 --of porcelain --wall 5 --shape cylinder', 'sn real material brass --as gltf', 'sn real check kettle.glb --is mug', 'sn real check render.png'],
+    examples: ['sn real object "mug"', 'sn real object "vase" --size 120x260x120 --of porcelain --wall 5 --shape cylinder', 'sn real material brass --as gltf', 'sn real light 3200', 'sn real check kettle.glb --is mug', 'sn real check render.png'],
     exits: { 1: 'something in it cannot be' },
     requires: 'scripts/real.mjs',
   },

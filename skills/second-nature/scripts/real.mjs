@@ -10,6 +10,7 @@
  *   node real.mjs object "vase" --size 120x260x120 --of porcelain --wall 5 --shape cylinder     a thing of your own, in mm
  *   node real.mjs material porcelain [--as trace|three|gltf|openpbr]   one material in numbers, and as the code of one tool
  *   node real.mjs list [materials|objects]
+ *   node real.mjs light 3200                                     a lamp's colour from its temperature in kelvin, as the three numbers a softbox takes
  *   node real.mjs check model.glb [--is mug]                      materials that cannot be, and a size that is not this thing's
  *   node real.mjs check materials.json                            a list of your own: [{ name, color, metal, rough, ior, transmission, thickness }]
  *   node real.mjs check render.png                                burnt whites, drowned blacks, grain, a picture with no dark and no light
@@ -88,6 +89,55 @@ const RIGS = {
   Food: [[135, 30, 5, 4, 5, 1]],
   Fabric: [[85, 15, 1, 1, 8, 1]],
 };
+/** The colour of a lamp from its temperature in kelvin, as linear light with its largest part 1 (the fit of Kim and others to the black body locus, 1667 to 25000 K). */
+export function kelvin(T) {
+  const t = Math.min(25000, Math.max(1667, Number(T) || 5500)), x = t <= 4000 ? -0.2661239e9 / t ** 3 - 0.2343589e6 / t ** 2 + 0.8776956e3 / t + 0.17991 : -3.0258469e9 / t ** 3 + 2.1070379e6 / t ** 2 + 0.2226347e3 / t + 0.24039;
+  const y = t <= 2222 ? -1.1063814 * x ** 3 - 1.3481102 * x ** 2 + 2.18555832 * x - 0.20219683 : t <= 4000 ? -0.9549476 * x ** 3 - 1.37418593 * x ** 2 + 2.09137015 * x - 0.16748867 : 3.081758 * x ** 3 - 5.8733867 * x ** 2 + 3.75112997 * x - 0.37001483;
+  const X = x / y, Z = (1 - x - y) / y, rgb = [3.2406 * X - 1.5372 - 0.4986 * Z, -0.9689 * X + 1.8758 + 0.0415 * Z, 0.0557 * X - 0.204 + 1.057 * Z].map((v) => Math.max(0, v)), top = Math.max(...rgb); return rgb.map((v) => r3(v / top));
+}
+
+/**
+ * What a surface of each class carries that a made one lacks: [paint, bump] for trace.js. Paint changes the colour and the shine from place to
+ * place; bump is a height in metres. Sizes are those of the real marks (pores, grain, scratches), so they hold for a small thing and a large one.
+ * Ours, set by eye against photographs, and not measured.
+ */
+const SURFACE = {
+  organic: ['float s=fbm(p*700.+3.);m.base*=mix(1.,.62,smoothstep(.6,.7,s));m.base*=.9+.2*fbm(p*70.);m.rough=clamp(m.rough-.1+.25*fbm(p*260.),.05,1.);', '.000012*fbm(p*2600.)+.00004*fbm(p*150.)'],
+  ceramic: ['m.base*=.94+.1*fbm(p*40.);m.coatRough=clamp(m.coatRough+.3*smoothstep(.5,.8,fbm(p*55.+9.)),.03,1.);', '.00003*fbm(p*420.)'],
+  metal: ['float s=fbm(vec3(p.x*40.,p.y*900.,p.z*40.));m.rough=clamp(m.rough+.16*s+.22*smoothstep(.55,.8,fbm(p*60.)),.03,1.);m.base*=.88+.14*fbm(p*90.);', '.000004*noise(vec3(p.x*300.,p.y*6000.,p.z*300.))'],
+  mineral: ['float g=fbm(p*45.);m.base*=.72+.5*g;m.base=mix(m.base,m.base*vec3(.72,.68,.66),smoothstep(.6,.75,fbm(p*300.)));m.rough=clamp(m.rough+.15*g,.05,1.);', '.0006*fbm(p*90.)+.00015*fbm(p*700.)'],
+  wood: ['float g=fbm(vec3(p.x*5.,p.y*30.,p.z*120.));m.base*=.7+.6*g;m.rough=clamp(m.rough-.1+.3*g,.05,1.);', '.00025*fbm(vec3(p.x*6.,p.y*20.,p.z*190.))'],
+  rubber: ['m.base*=.86+.24*fbm(p*500.);', '.00012*fbm(p*1800.)+.00005*noise(p*5000.)'],
+  plastic: ['m.base*=.95+.08*fbm(p*30.);m.rough=clamp(m.rough+.15*smoothstep(.5,.8,fbm(p*70.)),.03,1.);', '.00001*fbm(p*900.)'],
+  paper: ['m.base*=.93+.12*fbm(p*200.);', '.00003*fbm(p*1200.)'],
+  fabric: ['m.base*=.85+.25*fbm(p*400.);', '.0002*fbm(p*1500.)'],
+};
+/** A material's code with its surface in it. Clear things (glass, liquid, gems) are left as they are: their marks are in the shape. */
+const worn = (code, cls, more = ['', '']) => { const [paint, bump] = SURFACE[cls] || ['', ''], pt = `${paint}${more[0] || ''}`, bp = [bump, more[1]].filter(Boolean).join('+'); if (/^glass\(/.test(code) || (!pt && !bp)) return code; const o = `${pt ? `paint: '${pt}'` : ''}${pt && bp ? ', ' : ''}${bp ? `bump: '${bp}'` : ''}`; return /\}\)$/.test(code) ? code.replace(/ ?\}\)$/, `, ${o} })`) : code.replace(/\)$/, `, { ${o} })`); };
+const P = (pts) => `[${pts.map(([a, b]) => `[${r3(a)}, ${r3(b)}]`).join(', ')}]`;
+/**
+ * The real shape of the things that are asked for most, where a plain solid gives the picture away: a mug has a handle, a pencil six sides and a point,
+ * and an egg, a pencil and a key lie down. Each returns the lines of `objects` for the scene; `mat` is the material's code, `cls` its class. Sizes in metres.
+ * Ours, drawn from the sizes in the table and from looking at the thing: not measured from one.
+ */
+const SHAPES = {
+  egg: ({ R, H, mat, cls }) => { const pts = []; for (let i = 0; i <= 26; i++) { const t = Math.PI * i / 26; pts.push([R * Math.sin(t) * (1 - 0.17 * Math.cos(t)), H / 2 * (1 - Math.cos(t))]); } return [`{ name: 'egg', shape: revolve(${P(pts)}).at(0, ${r3(-H / 2)}, 0).turn('z', 86).turn('y', 24).at(${r3(R * 0.5)}, ${r3(R * 0.985)}, 0), material: ${worn(mat, cls)} }`]; },
+  apple: ({ R, H, mat, cls }) => [`{ name: 'apple', shape: revolve(${P([[0, 0.1], [0.12, 0.06], [0.3, 0.01], [0.5, 0], [0.75, 0.06], [0.93, 0.22], [1, 0.42], [0.98, 0.6], [0.88, 0.8], [0.68, 0.94], [0.45, 1], [0.25, 0.98], [0.1, 0.92], [0, 0.88]].map(([a, b]) => [a * R, b * H]))}, { smooth: true }).turn('z', 7).turn('y', 40).at(${r3(R * 0.3)}, 0, 0), material: ${worn(mat, cls, [`float a=atan(p.z,p.x);m.base=mix(m.base,vec3(.72,.6,.18),.5*smoothstep(.45,.8,fbm(vec3(a*5.,p.y*25.,1.)))*smoothstep(.1,1.,p.y/${r3(H)}));`, ''])} }`,
+    `{ name: 'stem', shape: cylinder(0.0012, ${r3(H * 0.2)}).turn('z', 14).at(${r3(R * 0.3)}, ${r3(H * 0.84)}, 0), material: matte([0.22, 0.14, 0.08], { rough: 0.8 }) }`],
+  'lemon-fruit': ({ R, H, D, mat, cls }) => { const L = Math.max(H, D * 2, R * 2.6); return [`{ name: 'lemon', shape: revolve(${P([[0, 0], [0.1, 0.015], [0.2, 0.05], [0.45, 0.12], [0.8, 0.27], [1, 0.5], [0.85, 0.74], [0.5, 0.9], [0.25, 0.955], [0.14, 0.985], [0, 1]].map(([a, b]) => [a * R, b * L]))}, { smooth: true }).at(0, ${r3(-L / 2)}, 0).turn('z', 88).turn('y', 28).at(${r3(R * 0.4)}, ${r3(R * 0.98)}, 0), material: ${worn(mat, cls, ['', '-.00022*smoothstep(.5,.72,noise(p*1100.))'])} }`]; },
+  mug: ({ R, H, T, mat, cls }) => { const t = T || 0.004; return [`{ name: 'mug', shape: revolve(${P([[0, 0], [R, 0], [R, H], [R - t, H], [R - t, t * 1.5], [0, t * 1.5]])}).round(0.0012).union(torus(${r3(H * 0.26)}, ${r3(H * 0.055)}).turn('x', 90).scale(1).at(${r3(R + H * 0.13)}, ${r3(H * 0.52)}, 0).cut(cylinder(${r3(R - t / 2)}, ${r3(H * 1.2)})), 0.004).turn('y', -38).at(${r3(R * 0.2)}, 0.0012, 0), material: ${worn(mat, cls)} }`]; },
+  tumbler: ({ R, H, T, mat }) => { const t = T || 0.002; return [`{ name: 'tumbler', shape: revolve(${P([[0, 0], [R * 0.86, 0], [R, H], [R - t, H], [R * 0.86 - t, t * 5], [0, t * 5]])}).round(0.0006).at(${r3(R * 0.2)}, 0.0006, 0), material: ${mat} }`]; },
+  'house-brick': ({ W, H, D, mat, cls }) => [`{ name: 'brick', shape: box(${r3(W)}, ${r3(H)}, ${r3(D)}, 0.003).turn('y', 28).at(${r3(W * 0.08)}, ${r3(H / 2)}, 0), material: ${worn(mat, cls, ['m.base*=.8+.35*fbm(p*14.);', '.0012*fbm(p*30.)'])} }`],
+  'one-euro-coin': ({ R, H, mat, cls }) => [`{ name: 'coin', shape: revolve(${P([[0, 0], [R, 0], [R, H], [R - 0.0012, H], [R - 0.0016, H - 0.0002], [0, H - 0.0002]])}).turn('y', 40).at(${r3(R * 0.4)}, 0, 0), material: ${worn(mat, cls, [`if(length(p.xz)<${r3(R * 0.72)})m.base=vec3(.83,.69,.34);`, `.00007*smoothstep(.47,.53,fbm(vec3(p.x*640.,2.,p.z*640.)))*step(length(p.xz),${r3(R - 0.002)})+.0001*(1.-smoothstep(0.,.0005,abs(length(p.xz)-${r3(R * 0.72)})))+.00005*sin(atan(p.z,p.x)*170.)*step(${r3(R - 0.0006)},length(p.xz))`])} }`],
+  'house-key': ({ mat, cls }) => { const bow = []; for (let a = 40; a <= 320; a += 20) bow.push([0.011 * Math.cos(a * Math.PI / 180), 0.011 * Math.sin(a * Math.PI / 180)]); const pts = [[0.01, -0.0036], [0.05, -0.0036], [0.054, -0.0005], [0.052, 0.0036], [0.047, 0.0036], [0.045, 0.0015], [0.042, 0.0036], [0.039, 0.001], [0.036, 0.0036], [0.033, 0.002], [0.03, 0.0036], [0.027, 0.0012], [0.024, 0.0036], [0.01, 0.0036], ...bow];
+    return [`{ name: 'key', shape: extrude(${P(pts)}, 0.002).round(0.0003).turn('x', 90).cut(cylinder(0.0028, 0.02).at(-0.004, -0.01, 0)).turn('y', 32).at(-0.012, 0.0013, 0), material: ${worn(mat, cls)} }`]; },
+  'tennis-ball': ({ R, mat, cls }) => [`{ name: 'ball', shape: sphere(${r3(R)}).turn('z', 20).turn('y', 30).at(${r3(R * 0.2)}, ${r3(R)}, 0), material: ${worn(`matte([0.62, 0.72, 0.16], { rough: 1 })`, cls, [`float sm=abs(p.y/${r3(R)}-.62*sin(2.*atan(p.z,p.x)));m.base=mix(m.base,vec3(.82,.83,.78),1.-smoothstep(.035,.07,sm));`, `.0005*fbm(p*800.)-.0007*(1.-smoothstep(.03,.08,abs(p.y/${r3(R)}-.62*sin(2.*atan(p.z,p.x)))))`])} }`],
+  pencil: ({ R, H }) => { const hex = []; for (let a = 0; a < 360; a += 60) hex.push([R * Math.cos(a * Math.PI / 180), R * Math.sin(a * Math.PI / 180)]); const y = r3(R * 0.87), tip = 0.016;
+    return [`{ name: 'pencil', shape: extrude(${P(hex)}, ${r3(H - tip)}).round(0.0002).at(0, ${y}, ${r3(-tip / 2)}).turn('y', 62), material: glaze([0.78, 0.52, 0.05], 0.18, { paint: 'm.base*=.92+.12*fbm(p*60.);m.coatRough=clamp(m.coatRough+.3*smoothstep(.55,.8,fbm(p*90.)),.03,1.);', bump: '.00002*fbm(p*500.)' }) }`,
+      `{ name: 'wood', shape: cone(${r3(R * 0.93)}, 0.0011, ${r3(tip * 0.8)}).turn('x', 90).at(0, ${y}, ${r3((H - tip) / 2 - tip / 2)}).turn('y', 62), material: matte([0.74, 0.56, 0.36], { rough: 0.8, paint: 'm.base*=.8+.4*fbm(vec3(p.x*400.,p.y*60.,p.z*400.));' }) }`,
+      `{ name: 'lead', shape: cone(0.0011, 0.0002, ${r3(tip * 0.2)}).turn('x', 90).at(0, ${y}, ${r3((H - tip) / 2 - tip / 2 + tip * 0.8)}).turn('y', 62), material: matte([0.09, 0.09, 0.1], { rough: 0.45 }) }`]; },
+};
+
 /**
  * The lamps of a set-up as `softboxes` for trace.js: rectangles that face the thing. `big` is the size of the thing in metres, `from` where the
  * camera stands. Each is as bright as the lamp of the demo scene at its distance, so that exposure 0.5 holds: a larger or nearer lamp is dimmer per area.
@@ -121,17 +171,22 @@ export function sheet(what, { dir = '.', size = null, of = null, wall, shape = n
   const px = edge ? edge.map((e) => r3(e * 0.6 * 1000 / tall)) : null, com = v.comHeight, tip = foot && com ? r3(Math.atan(foot / com) * 180 / Math.PI) : null;
   const R = w / 2000, H = h / 1000, T = (t || 0) / 1000, er = edge ? r3(edge[0] / 1000) : 0, mcode = as(first, 'trace');
   const solid = form === 'cylinder' ? (t ? `revolve([[0, 0], [${r3(R)}, 0], [${r3(R)}, ${r3(H)}], [${r3(R - T)}, ${r3(H)}], [${r3(R - T)}, ${r3(T)}], [0, ${r3(T)}]])` : `cylinder(${r3(R)}, ${r3(H)}, ${er})`) : form === 'sphere' ? `ellipsoid(${r3(R)}, ${r3(H / 2)}, ${r3(d / 2000)}).at(0, ${r3(H / 2)}, 0)` : `box(${r3(w / 1000)}, ${r3(H)}, ${r3(d / 1000)}, ${er}).at(0, ${r3(H / 2)}, 0)`;
-  const D = far / 1000, big = tall / 1000, scene = [
-    `import { tracer, box, cylinder, ellipsoid, revolve, matte, glaze, metal, glass } from './trace.js'; // metres, y up`,
+  // the thing as it is met: its own shape where one is drawn, a surface that carries what its class of material carries, and not square to the camera
+  const D = far / 1000, big = tall / 1000, own = known && SHAPES[known.id], lowLong = form === 'cylinder' && !t && h > 4 * w;
+  const things = own ? own({ R, H, T, W: w / 1000, D: (d || w) / 1000, mat: mcode, cls: first.class }) : [`{ name: '${plain(known?.name || what).replace(/ /g, '-')}', shape: ${solid}${lowLong ? `.at(0, ${r3(-H / 2)}, 0).turn('z', 90).turn('y', 33).at(0, ${r3(R)}, 0)` : form === 'box' ? `.turn('y', 24)` : ''}, material: ${worn(mcode, first.class)} }`];
+  const seen = lowLong || (own && ['pencil', 'house-key', 'one-euro-coin'].includes(known.id)) ? Math.max(0.012, Math.min(w, h) / 1000) : H, near = lowLong || known?.id === 'pencil' ? 0.62 : 1, wide = Math.max(big, 0.05), scene = [
+    `import { tracer, box, cylinder, cone, sphere, torus, ellipsoid, revolve, extrude, matte, glaze, metal, glass } from './trace.js'; // metres, y up`,
     `const scene = {`,
-    `  camera: { from: [${r3(D * 0.42)}, ${r3(H * 0.5 + D * 0.3)}, ${r3(D * 0.86)}], at: [0, ${r3(H * 0.5)}, 0], focal: ${focal}, fstop: 11, exposure: 0.5 },`,
+    `  camera: { from: [${r3(D * near * 0.42)}, ${r3(seen * 0.5 + D * near * (seen < H ? 0.42 : 0.3))}, ${r3(D * near * 0.86)}], at: [${r3(big * 0.04)}, ${r3(seen * 0.45)}, 0], focal: ${focal}, fstop: 8, exposure: 0.6 },`,
     `  objects: [`,
-    `    { name: 'table', shape: box(${r3(big * 14)}, 0.04, ${r3(big * 14)}).at(0, -0.02, 0), material: matte([0.46, 0.28, 0.125], { rough: 0.6 }) },`,
-    `    { name: '${plain(known?.name || what).replace(/ /g, '-')}', shape: ${solid}, material: ${mcode} },`,
+    `    { name: 'board', shape: box(${r3(wide * 14)}, 0.04, ${r3(wide * 10)}, 0.002).at(0, -0.02, ${r3(-wide)}), material: matte([0.42, 0.27, 0.15], { rough: 0.55, paint: 'float g=fbm(vec3(p.x*9.,p.y*30.,p.z*170.));float k=fbm(vec3(p.x*2.,7.,p.z*22.));m.base=mix(vec3(.36,.23,.12),vec3(.5,.34,.2),g)*(.9+.16*k);m.rough=.45+.25*g;', bump: '.00012*fbm(vec3(p.x*8.,p.y*20.,p.z*220.))+.00004*noise(p*900.)' }) }, // a board with its grain: a ground of one flat colour is the first thing that reads as made`,
+    `    { name: 'wall', shape: box(${r3(wide * 40)}, ${r3(wide * 20)}, 0.05).at(0, ${r3(wide * 8)}, ${r3(-wide * 7)}), material: matte([0.63, 0.61, 0.57], { rough: 0.9, paint: 'm.base*=.9+.18*fbm(P*3.);' }) },`,
+    ...things.map((l) => `    ${l},`),
     `  ],`,
     `  softboxes: ${JSON.stringify(rig(cls.lamp, big)).replace(/"/g, '').replace(/,/g, ', ').replace(/:/g, ': ')}, // ${cls.lamp || 'Product, matt'}: each faces the thing`,
-    `  sky: { zenith: [0.25, 0.27, 0.3], horizon: [0.3, 0.3, 0.3], ground: [0.1, 0.1, 0.1] },`,
+    `  sky: { zenith: [0.2, 0.21, 0.23], horizon: [0.24, 0.24, 0.24], ground: [0.08, 0.08, 0.08] },`,
     `};`,
+    `const film = { glare: 0.06, vignette: 0.3 }; // what a lens leaves: tracer(canvas, scene, film). Then grain, last, over the whole picture.`,
   ];
   return {
     name: known?.name || what, known: known ? { id: known.id, source: known.source, note: known.note || '' } : null, shape: form, size: dims, wall: t, materials: mats.map((m) => ({ id: m.id, name: m.name, class: m.class, color: m.color, metal: m.metal, ior: m.ior, rough: m.rough, density: m.density, coat: m.coat || null, scatter: m.scatter || null, optics: m.optics, note: m.note || '' })),
@@ -218,6 +273,8 @@ if (isMain()) {
     const [verb, ...rest] = words, name = rest.join(' ');
     if (!verb || argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim()); process.exitCode = argv.includes('--help') ? 0 : 2; }
     else if (verb === 'list') { const all = load({ dir }), show = { materials: () => Object.keys(all.classes).map((c) => `${c.padEnd(9)} ${all.materials.filter((m) => m.class === c).map((m) => m.name).join(', ')}`).join('\n'), objects: () => all.objects.map((o) => `${o.name.padEnd(16)} ${o.size.join(' × ')} mm${o.mass ? `, ${o.mass[0] === o.mass[1] ? grams(o.mass[0]) : `${grams(o.mass[0])} to ${grams(o.mass[1])}`}` : ''} (${o.source})`).join('\n') }; if (name && !show[name]) throw usage('list takes materials or objects.'); console.log(asJson ? JSON.stringify(name ? all[name] : { materials: all.materials, objects: all.objects }, null, 2) : name ? show[name]() : `Materials\n${show.materials()}\n\nObjects\n${show.objects()}`); }
+    else if (verb === 'light') { const K = Number(String(rest[0] || '').replace(/k$/i, '')); if (!(K >= 1000 && K <= 40000)) throw usage('Say the temperature in kelvin: sn real light 3200   (a candle 1900, a bulb 2700, a studio lamp 3200, daylight 5500, shade 7500).'); const c = kelvin(K), names = [[2200, 'a candle or a fire'], [3000, 'a household bulb'], [3600, 'a studio lamp'], [4600, 'early or late sun'], [6000, 'daylight'], [8000, 'an overcast sky'], [Infinity, 'open shade, blue sky']], like = names.find(([top]) => K <= top)[1];
+      console.log(asJson ? JSON.stringify({ kelvin: K, light: c, like }, null, 2) : [`${K} K, like ${like}: ${c.join(' ')} as linear light, the largest part 1, as a camera set for daylight sees it.`, `  In a scene: light: [${c.map((v) => r3(v * 9)).join(', ')}]   (the lamp of the starting scene is 9 at its brightest part; scale all three alike)`, '  A warm key with a cooler fill, or the other way round, reads as a place. Two lamps of one colour read as a studio.', '  Worked out from the fit of Kim and others to the black body locus (1667 to 25000 K): a formula, not a measurement of any lamp.'].join('\n')); }
     else if (verb === 'material') { const m = material(name, { dir }); if (!m) throw usage(`"${name}" is not among the materials written down (sn real list materials).`); const tool = take('--as'); console.log(asJson ? JSON.stringify(m, null, 2) : tool ? as(m, tool) : [`${m.name} (${m.class}${m.optics === 'estimate' ? '; optics are our estimate' : ''})`, `  ${m.metal ? `metal, reflecting ${m.color.join(' ')}` : m.color ? `colour ${m.color.join(' ')}, ${hex(m.color)} on a screen` : 'clear, or coloured by pigment'}${m.ior ? ` · index ${m.ior}` : ''} · roughness ${m.rough.join(' to ')}${m.density ? ` · ${m.density} kg per cubic metre` : ''}`, ...(m.note ? [`  ${m.note[0].toUpperCase()}${m.note.slice(1)}.`] : []), `  Wear: ${(load({ dir }).classes[m.class]?.marks || []).join('; ')}.`, '', `  trace.js   ${as(m, 'trace')}`, `  three.js   ${as(m, 'three')}`, '  glTF, OpenPBR: --as gltf, --as openpbr'].join('\n')); }
     else if (verb === 'object') { if (!name) throw usage('Say which thing: sn real object "mug".'); const size = take('--size') ? take('--size').replace(/mm$/i, '').split(/[x×]/i).map(Number) : null; if (size && (size.length < 2 || size.some((v) => !(v > 0)))) throw usage('--size is width x height x depth in mm: 120x260x120.'); const s = sheet(name, { dir, size, of: take('--of') ? take('--of').split(',') : null, wall: argv.includes('--solid') ? null : take('--wall') ? Number(take('--wall')) : undefined, shape: take('--shape') }); console.log(asJson ? JSON.stringify(s, null, 2) : text(s)); }
     else if (verb === 'check') { const file = rest[0]; if (!file || !existsSync(file)) throw usage(`No such file: ${file || ''}`); const kind = extname(file).toLowerCase(); let r;

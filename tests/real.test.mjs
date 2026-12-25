@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { as, checkMaterials, checkModel, checkPicture, load, material, object, rig, sheet, text, volume } from '../skills/second-nature/scripts/real.mjs';
+import { as, checkMaterials, checkModel, checkPicture, kelvin, load, material, object, rig, sheet, text, volume } from '../skills/second-nature/scripts/real.mjs';
 import { encodePNG } from '../skills/second-nature/scripts/eye/raster.mjs';
 import { route } from '../skills/second-nature/scripts/start.mjs';
 
@@ -53,7 +53,8 @@ await test('a known thing: size, mass both ways, tipping, edges in pixels, wear,
   assert.equal(s.lens.far, 561); assert.ok(near(s.lens.sharp[8], 20.9, 0.01) && near(s.lens.sharp[16], 41.8, 0.01)); // 2 N c d² / f², c 0.03 mm
   assert.match(t, /Size {6}82 × 95 × 82 mm[^\n]*Model it in metres: 0\.082 × 0\.095 × 0\.082/); assert.match(t, /Mass {6}300 g to 380 g; from this shape in porcelain: 265 g\. Its weight sits 40\.4 mm up; it tips over when leaned more than 45\.4°/);
   assert.match(t, /Edges {5}No edge is sharp: 1 to 2 mm here, which is 6\.32 to 12\.6 px in a picture 1,000 px high\. Wide enough to catch a line of light: model it/); assert.match(t, /Wear {6}glaze pools in hollows/); assert.match(t, /More blur makes a miniature, none makes a drawing/);
-  assert.match(t, /shape: revolve\(\[\[0, 0\], \[0\.041, 0\], \[0\.041, 0\.095\], \[0\.037, 0\.095\], \[0\.037, 0\.004\], \[0, 0\.004\]\]\), material: glaze\(\[0\.75, 0\.75, 0\.72\], 0\.05, \{ rough: 0\.55 \}\)/); assert.match(t, /softboxes: \[\{rect: [^\n]*\}\], \/\/ Product, glossy: each faces the thing/); assert.match(t, /Not sure:\n {2}The size is a common one, remembered and not measured/); assert.match(t, /Nothing here can say that it looks real/);
+  assert.match(t, /name: 'mug', shape: revolve\(\[\[0, 0\], \[0\.041, 0\], \[0\.041, 0\.095\], \[0\.037, 0\.095\], \[0\.037, 0\.006\], \[0, 0\.006\]\]\)\.round\(0\.0012\)\.union\(torus\(/, 'a mug has a handle'); assert.match(t, /material: glaze\(\[0\.75, 0\.75, 0\.72\], 0\.05, \{ rough: 0\.55, paint: '[^']+coatRough[^']+', bump: '[^']+' \}\)/, 'and a glaze that is not evenly shiny');
+  assert.match(t, /name: 'board', [^\n]*paint: '[^']*fbm[^\n]*\n[^\n]*name: 'wall'/, 'it stands on a board with its grain, before a wall'); assert.match(t, /fstop: 8, exposure: 0\.6/); assert.match(t, /const film = \{ glare: 0\.06, vignette: 0\.3 \};/); assert.match(t, /softboxes: \[\{rect: [^\n]*\}\], \/\/ Product, glossy: each faces the thing/); assert.match(t, /Not sure:\n {2}The size is a common one, remembered and not measured/); assert.match(t, /Nothing here can say that it looks real/);
 });
 await test('a thing of your own, a sphere that rolls, a fine edge, and what is not sure', () => {
   const vase = sheet('vase', { size: [120, 260, 120], of: ['porcelain'], wall: 5, shape: 'cylinder' }); assert.equal(vase.known, null); assert.ok(near(vase.mass.worked, 1240, 0.01)); assert.ok(vase.tips < 30); // tall and narrow: it tips sooner than the mug
@@ -114,4 +115,14 @@ await test('it prints its usage, refuses what it does not know, and exits 1 when
 });
 
 rmSync(dir, { recursive: true, force: true });
+await test('a thing is met as it is: its own shape, a surface with what its material carries, lying where it would lie, and light given in kelvin', () => {
+  const scene = (what) => sheet(what).scene.join('\n');
+  assert.match(scene('egg'), /name: 'egg', shape: revolve\(\[\[0, 0\][^\n]*\.turn\('z', 86\)\.turn\('y', 24\)/, 'an egg lies on its side'); assert.match(scene('egg'), /smoothstep\(\.6,\.7,s\)/, 'and is speckled');
+  assert.match(scene('pencil'), /name: 'pencil', shape: extrude\(\[\[[^\n]*\n[^\n]*name: 'wood', shape: cone\([^\n]*\n[^\n]*name: 'lead'/, 'a pencil has six sides, a cut point and a lead, and lies down'); assert.equal((scene('pencil').match(/extrude\(\[(.*?)\]\]/)[1].match(/\[/g) || []).length, 6);
+  assert.match(scene('house key'), /extrude\([^\n]*\.cut\(cylinder\(0\.0028/, 'a key has a bow with a hole'); assert.match(scene('one euro coin'), /if\(length\(p\.xz\)<[\d.]+\)m\.base=vec3/, 'a euro has two metals'); assert.match(scene('tennis ball'), /sin\(2\.\*atan\(p\.z,p\.x\)\)/, 'a tennis ball has its seam');
+  assert.match(scene('tumbler'), /name: 'tumbler', shape: revolve\([^\n]*material: glass\(/, 'glass is left clear'); assert.ok(!/material: glass\([^\n]*paint:/.test(scene('tumbler')));
+  const plainThing = scene('house brick'); assert.match(plainThing, /box\([^)]*\)\.turn\('y', 28\)/, 'nothing stands square to the camera'); for (const what of ['mug', 'apple', 'lemon fruit', 'house brick', 'egg']) assert.match(scene(what), /bump: '/, `${what} has relief`);
+  const unknown = sheet('a block', { shape: 'box', size: [100, 50, 60], of: ['oak'] }).scene.join('\n'); assert.match(unknown, /box\(0\.1, 0\.05, 0\.06[^\n]*\.turn\('y', 24\), material: [^\n]*paint: '[^']*fbm/, 'a thing not in the table still gets a turned pose and the surface of its class');
+  const warm = kelvin(2700), day = kelvin(6500), cold = kelvin(10000); assert.ok(warm[0] === 1 && warm[1] < 0.8 && warm[2] < 0.45, `2700 K is warm: ${warm}`); assert.ok(day.every((v) => v > 0.9), `6500 K is near white: ${day}`); assert.ok(cold[2] === 1 && cold[0] < 0.85, `10000 K is cold: ${cold}`); assert.deepEqual(kelvin(100), kelvin(1667), 'below the fit it holds its end');
+});
 console.log(`\n${passed} passed`);
