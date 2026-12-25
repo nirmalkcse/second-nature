@@ -77,3 +77,27 @@ Before, it was 2 of 16.
 
 **Limits, known beforehand.** The same two requests, so the comparison is exact and narrow. New makers may simply make other posters: two a side says little about that. The judges cannot tell an example from a fact on either side, which is now the same for both.
 
+## How the second trial came out: better, and not shown
+
+*Added on 25 December 2026, after the judges. Nothing above was changed.*
+
+| | First trial: gaps left as blanks | Second trial: an example in each gap |
+| --- | --- | --- |
+| **All 16 choices** | **2** | **7** |
+| A poster for the allotment plant sale | 0 of 8 | 2 of 8 |
+| A poster for a charity fun run | 2 of 8 | 5 of 8 |
+
+**By the rule: not shown.** Seven of sixteen is neither the ten that would say the skill's posters hold, nor the six that would say they still do not. It is ahead in one request and behind in the other. The first shown was chosen 7 times of 16.
+
+**What changed is what the judges said.** In the first trial fourteen of sixteen reasons were that the skill's poster had blanks where the day and the place should be. In the second, no reason says so. The four new posters carry a day, a time and a place at reading size, each with a dotted line under it, and all four makers reported them as examples that the page asks its owner to replace.
+
+**What the judges said this time** is about something else. Six of the nine choices against the skill say that its title is slow to read: letters made of seed trays, a word with its last letter running in late, a headline that is a figure before it is a word. The posters made without the skill say PLANT SALE and FUN RUN in plain large letters. Where the skill's poster was chosen, it was for the same thing turned round: an idea that stops the eye.
+
+So the change did what it was meant to do, and uncovered the next fault: on a poster the skill reaches for an idea in the title, and on a noticeboard the plain word wins about as often.
+
+**The change is kept.** It was the owner's decision, the count moved from 2 to 7, and the objection it was made for is gone from the judges' reasons. It is not shown to be enough.
+
+**Limits.** Two requests, two makers a side, four judges of the makers' own model. The four posters without the skill are the same in both trials; the four with it are other posters by other makers, so not all of the difference is the rule. Three of the six plant sale posters made with the skill, across both trials, are a seed tray seen from above: makers with the skill arrive at the same idea more often than chance would have it.
+
+Kept here: the four new posters (`designs/g1e`, `g1f`, `g2e`, `g2f`), `key-second.json`, `judge-key-second.json`, `judges2/`, and the count with the reasons (`counted-second.txt`).
+

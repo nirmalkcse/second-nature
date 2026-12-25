@@ -1,0 +1,19 @@
+request 1 j1 WITH sure 1: Letters growing roots into dark soil is the more arresting idea; date still bold. A is clearer on time and place but looks ordinary.
+request 1 j1 without sure 2: PLANT SALE reads instantly, with date and time prominent. A's seed-tray letters take effort to decode, though its pink and date are strong.
+request 1 j2 without sure 1: Solid title reads from across a room, date in the tomato, time large. A's pink stops you more, but seedling letters read slowly.
+request 1 j2 without sure 2: Growing plants say what it is at once; date and time are set large. B's roots idea is striking but time and place are small.
+request 1 j3 WITH sure 1: Green letters rooting into dark soil stop the eye harder; date is large. B is friendlier and gives time bigger, but looks more ordinary.
+request 1 j3 without sure 2: PLANT SALE reads instantly at huge size with date and time on top; B's seed-tray letters are slow to read despite the loud pink.
+request 1 j4 without sure 2: Plants growing from the title say what it is at once; date and time are large. A's roots idea is strong but its details are small.
+request 1 j4 without sure 2: Title reads instantly, date in the tomato, time and place large. B's seed-tray letters are slow to read, though its pink and date are bold.
+request 2 j1 WITH sure 2: FUN RUN fills the sheet, the lagging pink N adds wit, date is readable. B is vivid but hides what it is in tiny type.
+request 2 j1 without sure 1: Track-lane FUN RUN plus large date and place read from a distance. B's orange 5K grabs harder but when and where are tiny.
+request 2 j2 WITH sure 2: '5K Charity fun run' is said large, with runners on the course. A's '5 for good.' leaves the event in tiny capitals.
+request 2 j2 without sure 1: Complete title, date, time and place all large, charity named. A's lagging N is wittier and bolder, but title reads broken and details small.
+request 2 j3 WITH sure 2: FUN RUN and the date read from across a room, and the straggling N is witty; A's striped 5 hides what, when and where in tiny type.
+request 2 j3 without sure 1: Both stop you; B's date and place are far larger and readable from a distance, while A's when and where sit in small print.
+request 2 j4 WITH sure 1: The lagging pink N is a joke that stops you and says fun; date is big. A is clearer on place and charity, less arresting.
+request 2 j4 WITH sure 2: Says 'Charity fun run' in large type beside the 5K course. B is more colourful but '5 for good' leaves the event to tiny text.
+
+with the skill chosen: 7 of 16; by request: 1: 2/8  2: 5/8; A chosen 7 of 16
+BY THE RULE: not shown

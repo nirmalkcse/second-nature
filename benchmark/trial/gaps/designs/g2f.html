@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5K charity fun run: poster, A2</title>
+<meta name="description" content="A2 poster for a five-kilometre charity fun run. The route is drawn as the figure 5.">
+<!--
+  DECLARED BEFORE DRAWING
+  Seen first:  the 5K. The five is the course itself, start to finish, with the field strung out along it by pace.  data-stop="1"
+  Seen second: when, where, how to get in, as one block.                                                             data-stop="2"
+  Seen last:   whom it is for.                                                                                       data-stop="3"
+  One word:    easygoing.
+  True only of this subject: on one road, at one time, the keen are nearly home while the last pair has barely left
+  the start, and both count. So the road is the figure, and the dots are the people.
+
+  TAKEN AS GIVEN (one word changes each)
+  Distance 5 km, the usual fun run. Another distance means another figure drawn the same way.
+  Size A2 portrait, 420 × 594 mm, 3 mm bleed. Read from across a room; details at arm's length.
+  Every underlined line is an example nobody gave: the charity, the date, the time, the place, the price, the address.
+  Press one on screen to put the real one in; "Save the finished page" writes the poster without marks.
+
+  PRINT  Chrome or Edge: Print, Save as PDF, margins None, background graphics on. The page is 426 × 600 mm:
+  the sheet plus 3 mm bleed on every side. Browsers write RGB; this orange dulls in CMYK, so ask for a proof.
+-->
+<style>
+:root {
+  --ground: #ff8432;   /* orange-crush: moulded plastic chairs, and the cones along the course */
+  --ink: #1b0604;      /* the road. 8:1 on the ground */
+  --cream: #ffe4b4;    /* people, and the paint on the road. Only ever on the ink */
+  --wall: #e9e4dc;     /* screen only */
+  --w: min(100vw - 32px, (100vh - 32px) * 0.70707);
+  --leash: .7;
+  --mm: calc(var(--w) / 420);
+  --face: "Inter Display", Inter, "Helvetica Neue", Helvetica, "Segoe UI", "Nimbus Sans", "Liberation Sans", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--wall); }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; color: var(--ink); font-family: var(--face); }
+/* while the draft bar is there, the sheet stands clear of it */
+@media screen {
+  :root:has(sn-fill) { --w: min(100vw - 32px, (100vh - 100px) * 0.70707); }
+  :root:has(sn-fill) body { padding-bottom: 84px; }
+}
+.sheet {
+  position: relative; width: calc(var(--mm) * 420); height: calc(var(--mm) * 594); flex: none;
+  background: var(--ground); overflow: hidden;
+  box-shadow: 0 1px 2px rgb(27 6 4 / .10), 0 12px 40px rgb(27 6 4 / .18);
+}
+.sheet > * { position: absolute; margin: 0; }
+
+/* 3: whom it is for */
+.for { left: calc(var(--mm) * 28); top: calc(var(--mm) * 24); font-size: calc(var(--mm) * 8); line-height: 1.2; font-weight: 500; }
+
+/* 1: the figure and its name */
+.lockup { inset: calc(var(--mm) * 44) calc(var(--mm) * 28) auto; font-size: 0; }
+.route { display: block; width: 100%; height: auto; overflow: visible; }
+.road { fill: none; stroke: var(--ink); stroke-width: 58; stroke-linejoin: round; }
+.k { fill: var(--ink); }
+.people circle { fill: var(--cream); }
+.people line { stroke: var(--cream); stroke-width: var(--leash); stroke-linecap: round; }
+.paint { fill: var(--cream); }
+.route text { fill: var(--cream); font: 700 5px var(--face); letter-spacing: .14em; text-transform: uppercase; }
+.title { display: block; margin-top: calc(var(--mm) * 12); font-size: calc(var(--mm) * 44 * var(--fit, 1)); line-height: .8; font-weight: 900; letter-spacing: -.035em; white-space: nowrap; }
+
+.say { left: calc(var(--mm) * 28); top: calc(var(--mm) * 502); font-size: calc(var(--mm) * 11); line-height: 1.2; font-weight: 500; letter-spacing: -.012em; }
+
+/* 2: when, where, how to get in */
+.facts { inset: auto calc(var(--mm) * 28) calc(var(--mm) * 27); display: grid; grid-template-columns: calc(var(--mm) * 124) calc(var(--mm) * 94) 1fr; column-gap: calc(var(--mm) * 10);
+  border-top: calc(var(--mm) * 1.2) solid var(--ink); padding-top: calc(var(--mm) * 6); }
+.facts div { min-width: 0; }
+.facts dt { font-size: calc(var(--mm) * 5); line-height: 1; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: calc(var(--mm) * 3.5); }
+.facts dd { margin: 0; font-size: calc(var(--mm) * 11); line-height: 1.22; font-weight: 700; letter-spacing: -.012em; }
+.facts dd + dd { font-weight: 500; }
+
+/* what nobody gave: an example, marked until the real one is in */
+[data-fill] { text-decoration: underline dotted; text-decoration-thickness: .07em; text-underline-offset: .2em; cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@page { size: 426mm 600mm; margin: 0; }
+@media print {
+  :root { --mm: 1mm; }
+  html, body { background: var(--ground); }
+  body { display: block; padding: 3mm; min-height: 0; height: 600mm; overflow: hidden; }
+  .sheet { box-shadow: none; overflow: visible; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (prefers-color-scheme: dark) { :root { --wall: #1c1917; } }
+</style>
+</head>
+<body>
+<main class="sheet" aria-label="Poster">
+  <p class="for" data-stop="3">In aid of <span data-fill="charity" data-ask="The charity's name" data-kind="name">your charity's name</span></p>
+
+  <h1 class="lockup" data-stop="1">
+    <svg class="route" viewBox="28 54 364 388" role="img" aria-label="5K">
+      <path class="road" id="road" d="M290 83H57V196H170A108 108 0 0 1 170 412H28"/>
+      <polygon class="k" points="318,441 318,329 345,329 345,371 361,329 392,329 369.6,387.9 392,441 360,441 345,405.4 345,441"/>
+      <g class="paint"><rect x="35" y="383" width="7.25" height="7.25"/><rect x="35" y="397.5" width="7.25" height="7.25"/><rect x="35" y="412" width="7.25" height="7.25"/><rect x="35" y="426.5" width="7.25" height="7.25"/><rect x="42.3" y="390.3" width="7.25" height="7.25"/><rect x="42.3" y="404.8" width="7.25" height="7.25"/><rect x="42.3" y="419.3" width="7.25" height="7.25"/><rect x="42.3" y="433.8" width="7.25" height="7.25"/></g>
+      <text x="266" y="84.8">Start</text>
+      <g class="people"><line x1="235.5" y1="88.5" x2="223.2" y2="95"/><circle cx="88.6" cy="410.8" r="3.3"/><circle cx="79.6" cy="405.9" r="3.3"/><circle cx="189.1" cy="423.2" r="3.3"/><circle cx="198.2" cy="411.9" r="3.3"/><circle cx="165" cy="415.6" r="3.3"/><circle cx="155.3" cy="414.2" r="3.3"/><circle cx="133.2" cy="401.7" r="3.3"/><circle cx="288.2" cy="282.7" r="3.3"/><circle cx="264.4" cy="320.5" r="3.3"/><circle cx="281.9" cy="309.6" r="3.3"/><circle cx="284.8" cy="341.5" r="3.3"/><circle cx="274.5" cy="295.2" r="3.3"/><circle cx="223.6" cy="388" r="3.3"/><circle cx="284" cy="318.8" r="3.3"/><circle cx="276.8" cy="286.1" r="3.3"/><circle cx="263" cy="374.8" r="3.3"/><circle cx="228.5" cy="378.6" r="3.3"/><circle cx="259.4" cy="331.4" r="3.3"/><circle cx="239.1" cy="395.5" r="3.3"/><circle cx="262.5" cy="341.9" r="3.3"/><circle cx="234" cy="233.1" r="3.3"/><circle cx="168.5" cy="190.2" r="3.3"/><circle cx="142.7" cy="177.8" r="3.3"/><circle cx="124.6" cy="192.2" r="3.3"/><circle cx="158.3" cy="179.9" r="3.3"/><circle cx="144.7" cy="191.4" r="3.3"/><circle cx="156.4" cy="210.6" r="3.3"/><circle cx="252.9" cy="263.3" r="3.3"/><circle cx="225.6" cy="227.2" r="3.3"/><circle cx="129.6" cy="203.8" r="3.3"/><circle cx="227.4" cy="197.6" r="3.3"/><circle cx="255.6" cy="212" r="3.3"/><circle cx="259.3" cy="244.7" r="3.3"/><circle cx="219" cy="216.2" r="3.3"/><circle cx="257.6" cy="233" r="3.3"/><circle cx="209.5" cy="201" r="3.3"/><circle cx="203.4" cy="183.5" r="3.3"/><circle cx="249.2" cy="225.2" r="3.3"/><circle cx="204.7" cy="211.2" r="3.3"/><circle cx="113" cy="183.1" r="3.3"/><circle cx="155.1" cy="192.2" r="3.3"/><circle cx="134.6" cy="194.3" r="3.3"/><circle cx="191" cy="212.1" r="3.3"/><circle cx="270.2" cy="241.1" r="3.3"/><circle cx="246.2" cy="206.5" r="3.3"/><circle cx="163.4" cy="201.9" r="3.3"/><circle cx="73.2" cy="95.3" r="3.3"/><circle cx="82.6" cy="209.3" r="3.3"/><circle cx="62.9" cy="210.7" r="3.3"/><circle cx="41.7" cy="118.6" r="3.3"/><circle cx="72" cy="197.6" r="3.3"/><circle cx="51.8" cy="107.9" r="3.3"/><circle cx="102.8" cy="200.6" r="3.3"/><circle cx="45.7" cy="144.5" r="3.3"/><circle cx="58" cy="92.3" r="3.3"/><circle cx="60.3" cy="177.3" r="3.3"/><circle cx="39.5" cy="135.7" r="3.3"/><circle cx="102.4" cy="186.2" r="3.3"/><circle cx="88.8" cy="78.1" r="3.3"/><circle cx="96.5" cy="85.9" r="3.3"/><circle cx="168.6" cy="88.1" r="3.3"/><circle cx="108.7" cy="76.3" r="3.3"/><circle cx="117.5" cy="83.6" r="3.3"/><circle cx="235.5" cy="88.5" r="3.3"/><circle cx="235.5" cy="78" r="3.3"/><circle cx="223.2" cy="95" r="1.9"/></g>
+    </svg>
+    <span class="title" id="title">Charity fun run</span>
+  </h1>
+
+  <p class="say">Run it, jog it, walk it.</p>
+
+  <dl class="facts" data-stop="2">
+    <div><dt>When</dt>
+      <dd><span data-fill="date" data-ask="The date" data-example>Sunday 6 June 2027</span></dd>
+      <dd><span data-fill="time" data-ask="The start time" data-example>Starts 9:00 am</span></dd></div>
+    <div><dt>Where</dt>
+      <dd><span data-fill="place" data-ask="The place" data-kind="street" data-example>Riverside Park</span></dd>
+      <dd><span data-fill="meet" data-ask="Where to meet" data-example>Main gate</span></dd></div>
+    <div><dt>Join</dt>
+      <dd><span data-fill="signup" data-ask="Where to sign up (web address)" data-example>funrun.example</span></dd>
+      <dd><span data-fill="price" data-ask="What it costs" data-example>£10, under-16s free</span></dd></div>
+  </dl>
+</main>
+
+<script>
+/* The title fills the measure in whatever face this machine has. */
+(function () {
+  var t = document.getElementById('title');
+  function fit() { t.style.setProperty('--fit', 1); var r = document.createRange(); r.selectNodeContents(t); var w = t.parentElement.clientWidth, n = r.getBoundingClientRect().width; if (w && n) t.style.setProperty('--fit', Math.max(.6, Math.min(1.4, w / n)).toFixed(4)); }
+  fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+fill();
+</script>
+</body>
+</html>

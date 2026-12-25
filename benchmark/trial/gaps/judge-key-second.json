@@ -1,0 +1,146 @@
+[
+ {
+  "judge": "j1",
+  "id": "request-1-pair-1",
+  "request": 1,
+  "A": "g1b",
+  "B": "g1e",
+  "skill": "B",
+  "pair": "eb"
+ },
+ {
+  "judge": "j1",
+  "id": "request-1-pair-2",
+  "request": 1,
+  "A": "g1f",
+  "B": "g1a",
+  "skill": "A",
+  "pair": "fa"
+ },
+ {
+  "judge": "j1",
+  "id": "request-2-pair-1",
+  "request": 2,
+  "A": "g2e",
+  "B": "g2a",
+  "skill": "A",
+  "pair": "ea"
+ },
+ {
+  "judge": "j1",
+  "id": "request-2-pair-2",
+  "request": 2,
+  "A": "g2d",
+  "B": "g2f",
+  "skill": "B",
+  "pair": "fd"
+ },
+ {
+  "judge": "j2",
+  "id": "request-1-pair-1",
+  "request": 1,
+  "A": "g1a",
+  "B": "g1e",
+  "skill": "B",
+  "pair": "ea"
+ },
+ {
+  "judge": "j2",
+  "id": "request-1-pair-2",
+  "request": 1,
+  "A": "g1f",
+  "B": "g1b",
+  "skill": "A",
+  "pair": "fb"
+ },
+ {
+  "judge": "j2",
+  "id": "request-2-pair-1",
+  "request": 2,
+  "A": "g2e",
+  "B": "g2d",
+  "skill": "A",
+  "pair": "ed"
+ },
+ {
+  "judge": "j2",
+  "id": "request-2-pair-2",
+  "request": 2,
+  "A": "g2a",
+  "B": "g2f",
+  "skill": "B",
+  "pair": "fa"
+ },
+ {
+  "judge": "j3",
+  "id": "request-1-pair-1",
+  "request": 1,
+  "A": "g1e",
+  "B": "g1b",
+  "skill": "A",
+  "pair": "eb"
+ },
+ {
+  "judge": "j3",
+  "id": "request-1-pair-2",
+  "request": 1,
+  "A": "g1a",
+  "B": "g1f",
+  "skill": "B",
+  "pair": "fa"
+ },
+ {
+  "judge": "j3",
+  "id": "request-2-pair-1",
+  "request": 2,
+  "A": "g2a",
+  "B": "g2e",
+  "skill": "B",
+  "pair": "ea"
+ },
+ {
+  "judge": "j3",
+  "id": "request-2-pair-2",
+  "request": 2,
+  "A": "g2f",
+  "B": "g2d",
+  "skill": "A",
+  "pair": "fd"
+ },
+ {
+  "judge": "j4",
+  "id": "request-1-pair-1",
+  "request": 1,
+  "A": "g1e",
+  "B": "g1a",
+  "skill": "A",
+  "pair": "ea"
+ },
+ {
+  "judge": "j4",
+  "id": "request-1-pair-2",
+  "request": 1,
+  "A": "g1b",
+  "B": "g1f",
+  "skill": "B",
+  "pair": "fb"
+ },
+ {
+  "judge": "j4",
+  "id": "request-2-pair-1",
+  "request": 2,
+  "A": "g2d",
+  "B": "g2e",
+  "skill": "B",
+  "pair": "ed"
+ },
+ {
+  "judge": "j4",
+  "id": "request-2-pair-2",
+  "request": 2,
+  "A": "g2f",
+  "B": "g2a",
+  "skill": "A",
+  "pair": "fa"
+ }
+]
