@@ -21,7 +21,7 @@ It reads the folder, names the kind of work and the lane, and says what people w
 **Renew**: "make this better". Words, data and what works stay. Ask nothing: show it.
 **Stand out**: a piece with a face of its own. Good means nobody takes it for somebody else's.
 
-One line is enough to begin. Ask at most one question and do not wait for the answer. Say what you took as given, each with its other choice, so that one word changes it. What only they know is a marked gap that the page itself asks for (`assets/fill.js`), never an invention.
+One line is enough to begin. Ask at most one question and do not wait for the answer. Say what you took as given, each with its other choice, so that one word changes it. What only they know is a gap the page asks for (`assets/fill.js`): an example at full size, marked so, never a fact.
 
 ## 2. Declare before you draw
 
