@@ -102,16 +102,30 @@ export function kelvin(T) {
  * Ours, set by eye against photographs, and not measured.
  */
 const SURFACE = {
-  organic: ['float s=fbm(p*700.+3.);m.base*=mix(1.,.62,smoothstep(.6,.7,s));m.base*=.9+.2*fbm(p*70.);m.rough=clamp(m.rough-.1+.25*fbm(p*260.),.05,1.);', '.000012*fbm(p*2600.)+.00004*fbm(p*150.)'],
-  ceramic: ['m.base*=.94+.1*fbm(p*40.);m.coatRough=clamp(m.coatRough+.3*smoothstep(.5,.8,fbm(p*55.+9.)),.03,1.);', '.00003*fbm(p*420.)'],
-  metal: ['float s=fbm(vec3(p.x*40.,p.y*900.,p.z*40.));m.rough=clamp(m.rough+.16*s+.22*smoothstep(.55,.8,fbm(p*60.)),.03,1.);m.base*=.88+.14*fbm(p*90.);', '.000004*noise(vec3(p.x*300.,p.y*6000.,p.z*300.))'],
-  mineral: ['float g=fbm(p*45.);m.base*=.72+.5*g;m.base=mix(m.base,m.base*vec3(.72,.68,.66),smoothstep(.6,.75,fbm(p*300.)));m.rough=clamp(m.rough+.15*g,.05,1.);', '.0006*fbm(p*90.)+.00015*fbm(p*700.)'],
+  organic: ['float s=fbm(p*700.+3.);m.base*=mix(1.,.62,smoothstep(.6,.7,s));m.base*=.88+.24*fbm(p*70.);m.rough=clamp(m.rough+.05+.3*fbm(p*260.),.35,1.);m.coat*=.45;m.coatRough=clamp(m.coatRough+.25,.03,1.);', '.00003*fbm(p*2600.)+.00006*fbm(p*150.)'],
+  ceramic: ['m.base*=.92+.14*fbm(p*40.);m.coatRough=clamp(m.coatRough+.08+.3*smoothstep(.5,.8,fbm(p*55.+9.)),.03,1.);m.coat*=.8;', '.00005*fbm(p*420.)+.00001*noise(p*3000.)'],
+  metal: ['float s=fbm(vec3(p.x*40.,p.y*900.,p.z*40.));m.rough=clamp(m.rough+.05+.2*s+.25*smoothstep(.5,.8,fbm(p*60.)),.12,1.);m.base*=.72+.2*fbm(p*90.);m.base=mix(m.base,m.base*vec3(.55,.5,.42),smoothstep(.6,.78,fbm(p*240.+4.)));', '.00001*noise(vec3(p.x*300.,p.y*6000.,p.z*300.))+.00002*fbm(p*900.)'],
+  mineral: ['float g=fbm(p*45.);m.base*=.7+.55*g;m.base=mix(m.base,m.base*vec3(.6,.57,.55),smoothstep(.56,.7,fbm(p*420.)));m.rough=clamp(m.rough+.2*g,.5,1.);', '.0008*fbm(p*90.)+.0004*fbm(p*700.)+.00012*noise(p*2600.)'],
   wood: ['float g=fbm(vec3(p.x*5.,p.y*30.,p.z*120.));m.base*=.7+.6*g;m.rough=clamp(m.rough-.1+.3*g,.05,1.);', '.00025*fbm(vec3(p.x*6.,p.y*20.,p.z*190.))'],
   rubber: ['m.base*=.86+.24*fbm(p*500.);', '.00012*fbm(p*1800.)+.00005*noise(p*5000.)'],
   plastic: ['m.base*=.95+.08*fbm(p*30.);m.rough=clamp(m.rough+.15*smoothstep(.5,.8,fbm(p*70.)),.03,1.);', '.00001*fbm(p*900.)'],
   paper: ['m.base*=.93+.12*fbm(p*200.);', '.00003*fbm(p*1200.)'],
   fabric: ['m.base*=.85+.25*fbm(p*400.);', '.0002*fbm(p*1500.)'],
 };
+/**
+ * Five grounds a photograph of a small thing is taken on, and three lamps. Which one a thing gets follows from its name and from how light it is,
+ * so that the same thing always gets the same one and a set of things does not stand in one place. [name, ground, wall, how bright the picture is set]
+ */
+const GROUNDS = [
+  ['white paper', `matte([0.8, 0.8, 0.78], { rough: 0.85, paint: 'm.base*=.95+.07*fbm(p*18.);', bump: '.00004*fbm(p*900.)' })`, `matte([0.8, 0.8, 0.78], { rough: 0.9 })`, 0.8],
+  ['linen', `matte([0.72, 0.69, 0.62], { rough: 0.95, paint: 'm.base*=.82+.3*fbm(vec3(p.x*900.,3.,p.z*40.))*fbm(vec3(p.x*40.,3.,p.z*900.));', bump: '.00025*sin(p.x*4200.)*sin(p.z*4200.)+.0002*fbm(p*300.)' })`, `matte([0.74, 0.73, 0.7], { rough: 0.9 })`, 0.88],
+  ['pale wood', `matte([0.62, 0.5, 0.36], { rough: 0.6, paint: 'float g=fbm(vec3(p.x*9.,p.y*30.,p.z*170.));float k=fbm(vec3(p.x*2.,7.,p.z*22.));m.base=mix(vec3(.5,.39,.26),vec3(.7,.58,.42),g)*(.9+.16*k);m.rough=.5+.25*g;', bump: '.00012*fbm(vec3(p.x*8.,p.y*20.,p.z*220.))+.00004*noise(p*900.)' })`, `matte([0.66, 0.65, 0.62], { rough: 0.9, paint: 'm.base*=.9+.18*fbm(P*3.);' })`, 0.95],
+  ['concrete', `matte([0.5, 0.5, 0.48], { rough: 0.9, paint: 'float g=fbm(p*30.);m.base*=.75+.45*g;m.base=mix(m.base,m.base*.6,smoothstep(.6,.72,fbm(p*500.)));', bump: '.0004*fbm(p*120.)+.0002*noise(p*1500.)' })`, `matte([0.6, 0.6, 0.6], { rough: 0.9, paint: 'm.base*=.85+.25*fbm(P*4.);' })`, 1.05],
+  ['slate', `matte([0.2, 0.21, 0.23], { rough: 0.7, paint: 'float g=fbm(vec3(p.x*30.,2.,p.z*8.));m.base*=.7+.6*g;m.rough=.55+.3*g;', bump: '.0005*fbm(vec3(p.x*60.,2.,p.z*14.))+.0001*noise(p*1200.)' })`, `matte([0.42, 0.43, 0.45], { rough: 0.9, paint: 'm.base*=.85+.25*fbm(P*4.);' })`, 1.3],
+];
+const LAMPS_TINT = [[1, 1, 1], [1, 0.95, 0.87], [0.92, 0.96, 1]];
+const pick = (name, light) => { let h = 7; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const of = light > 0.5 ? [2, 3, 4, 3] : [0, 1, 2, 0]; return { ground: GROUNDS[of[h % of.length]], tint: LAMPS_TINT[(h >>> 3) % 3] }; };
+
 /** A material's code with its surface in it. Clear things (glass, liquid, gems) are left as they are: their marks are in the shape. */
 const worn = (code, cls, more = ['', '']) => { const [paint, bump] = SURFACE[cls] || ['', ''], pt = `${paint}${more[0] || ''}`, bp = [bump, more[1]].filter(Boolean).join('+'); if (/^glass\(/.test(code) || (!pt && !bp)) return code; const o = `${pt ? `paint: '${pt}'` : ''}${pt && bp ? ', ' : ''}${bp ? `bump: '${bp}'` : ''}`; return /\}\)$/.test(code) ? code.replace(/ ?\}\)$/, `, ${o} })`) : code.replace(/\)$/, `, { ${o} })`); };
 const P = (pts) => `[${pts.map(([a, b]) => `[${r3(a)}, ${r3(b)}]`).join(', ')}]`;
@@ -174,17 +188,18 @@ export function sheet(what, { dir = '.', size = null, of = null, wall, shape = n
   // the thing as it is met: its own shape where one is drawn, a surface that carries what its class of material carries, and not square to the camera
   const D = far / 1000, big = tall / 1000, own = known && SHAPES[known.id], lowLong = form === 'cylinder' && !t && h > 4 * w;
   const things = own ? own({ R, H, T, W: w / 1000, D: (d || w) / 1000, mat: mcode, cls: first.class }) : [`{ name: '${plain(known?.name || what).replace(/ /g, '-')}', shape: ${solid}${lowLong ? `.at(0, ${r3(-H / 2)}, 0).turn('z', 90).turn('y', 33).at(0, ${r3(R)}, 0)` : form === 'box' ? `.turn('y', 24)` : ''}, material: ${worn(mcode, first.class)} }`];
-  const seen = lowLong || (own && ['pencil', 'house-key', 'one-euro-coin'].includes(known.id)) ? Math.max(0.012, Math.min(w, h) / 1000) : H, near = lowLong || known?.id === 'pencil' ? 0.62 : 1, wide = Math.max(big, 0.05), scene = [
+  const seen = lowLong || (own && ['pencil', 'house-key', 'one-euro-coin'].includes(known.id)) ? Math.max(0.012, Math.min(w, h) / 1000) : H, near = lowLong || known?.id === 'pencil' ? 0.62 : 1, wide = Math.max(big, 0.05), col = first.color || [0.5, 0.5, 0.5], set = pick(known?.id || what, first.metal || !first.color ? 0.7 : 0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]);
+  const lamps = rig(cls.lamp, big).map((l) => ({ rect: l.rect, light: l.light.map((v, i) => r3(v / [1, 0.956, 0.889][i] * set.tint[i])) })), scene = [
     `import { tracer, box, cylinder, cone, sphere, torus, ellipsoid, revolve, extrude, matte, glaze, metal, glass } from './trace.js'; // metres, y up`,
     `const scene = {`,
-    `  camera: { from: [${r3(D * near * 0.42)}, ${r3(seen * 0.5 + D * near * (seen < H ? 0.42 : 0.3))}, ${r3(D * near * 0.86)}], at: [${r3(big * 0.04)}, ${r3(seen * 0.45)}, 0], focal: ${focal}, fstop: 8, exposure: 0.6 },`,
+    `  camera: { from: [${r3(D * near * 0.42)}, ${r3(seen * 0.5 + D * near * (seen < H ? 0.42 : 0.3))}, ${r3(D * near * 0.86)}], at: [${r3(big * 0.04)}, ${r3(seen * 0.45)}, 0], focal: ${focal}, fstop: 8, exposure: ${set.ground[3]} },`,
     `  objects: [`,
-    `    { name: 'board', shape: box(${r3(wide * 14)}, 0.04, ${r3(wide * 10)}, 0.002).at(0, -0.02, ${r3(-wide)}), material: matte([0.42, 0.27, 0.15], { rough: 0.55, paint: 'float g=fbm(vec3(p.x*9.,p.y*30.,p.z*170.));float k=fbm(vec3(p.x*2.,7.,p.z*22.));m.base=mix(vec3(.36,.23,.12),vec3(.5,.34,.2),g)*(.9+.16*k);m.rough=.45+.25*g;', bump: '.00012*fbm(vec3(p.x*8.,p.y*20.,p.z*220.))+.00004*noise(p*900.)' }) }, // a board with its grain: a ground of one flat colour is the first thing that reads as made`,
-    `    { name: 'wall', shape: box(${r3(wide * 40)}, ${r3(wide * 20)}, 0.05).at(0, ${r3(wide * 8)}, ${r3(-wide * 7)}), material: matte([0.63, 0.61, 0.57], { rough: 0.9, paint: 'm.base*=.9+.18*fbm(P*3.);' }) },`,
+    `    { name: 'ground', shape: box(${r3(wide * 14)}, 0.04, ${r3(wide * 10)}, 0.002).at(0, -0.02, ${r3(-wide)}), material: ${set.ground[1]} }, // ${set.ground[0]}: a ground of one flat colour is the first thing that reads as made`,
+    `    { name: 'wall', shape: box(${r3(wide * 40)}, ${r3(wide * 20)}, 0.05).at(0, ${r3(wide * 8)}, ${r3(-wide * 7)}), material: ${set.ground[2]} },`,
     ...things.map((l) => `    ${l},`),
     `  ],`,
-    `  softboxes: ${JSON.stringify(rig(cls.lamp, big)).replace(/"/g, '').replace(/,/g, ', ').replace(/:/g, ': ')}, // ${cls.lamp || 'Product, matt'}: each faces the thing`,
-    `  sky: { zenith: [0.2, 0.21, 0.23], horizon: [0.24, 0.24, 0.24], ground: [0.08, 0.08, 0.08] },`,
+    `  softboxes: ${JSON.stringify(lamps).replace(/"/g, '').replace(/,/g, ', ').replace(/:/g, ': ')}, // ${cls.lamp || 'Product, matt'}: each faces the thing`,
+    `  sky: { zenith: [0.2, 0.21, 0.23], horizon: [0.26, 0.26, 0.26], ground: [0.08, 0.08, 0.08] },`,
     `};`,
     `const film = { glare: 0.06, vignette: 0.3 }; // what a lens leaves: tracer(canvas, scene, film). Then grain, last, over the whole picture.`,
   ];
