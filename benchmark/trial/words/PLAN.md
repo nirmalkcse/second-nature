@@ -96,3 +96,21 @@ As made, the ten pages gave nine findings, and only three different ones, since 
 
 What it still gets wrong, known: a button inside a list item or a paragraph is read as part of that text; a list of facts written as paragraphs counts against the first view; it knows English only.
 
+## A third measure, before the check goes into the loop
+
+*Added on 25 December 2026, before it was run. Nothing above was changed.*
+
+The owner wants words cut while a design is built, not after: the check is to speak inside `sn next`. Its record so far says it would be wrong there about half the time, so what goes into the loop is decided by one more reading, on pages it has not read: the 16 posters and logo pages of `../versus` (requests 5 to 8) and the 8 posters of `../gaps`. No word check has been run on any of them.
+
+The check as it stands after the second run is run on each page as made. Every finding is read by me and called fair or not: fair means that a careful editor would cut or shorten what it names.
+
+| For each kind of finding (over its length; said twice; says nothing; too many at once) | Then |
+| --- | --- |
+| at least 4 findings, and at least 3 in 4 of them fair | that kind goes into `sn next`, as a small thing left to do |
+| fewer than 4 findings | not enough to say: it stays out of the loop, in `sn words` only |
+| anything else | it stays out of the loop |
+
+Within "over its length" the parts are counted apart (a heading, a button, a label, a sentence, the first view), since they failed apart before.
+
+Whatever goes in is a note in the last group of the loop, at most two in one run, and never something that stops a design from being shown. These pages are posters and presentations of a mark: a kind that passes here has passed on little running text, and that is said with the result.
+
