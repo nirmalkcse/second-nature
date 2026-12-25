@@ -5,7 +5,7 @@
   "group": "document",
   "lane": "out",
   "for": "A file that answers on its first page and can be searched, read aloud, filed and printed in grey.",
-  "words": ["pdf", "pdf report", "report", "proposal", "business proposal", "project proposal", "quotation", "price quote", "invoice", "invoice template", "fillable form", "pdf form", "printable form", "case study", "case study pdf", "white paper", "whitepaper", "cv", "resume", "résumé", "curriculum vitae", "one-pager", "one pager", "datasheet", "data sheet", "tender document", "statement of work", "accessible pdf", "tagged pdf", "fact sheet", "user manual", "contract layout"],
+  "words": ["pdf", "pdf report", "report", "proposal", "business proposal", "project proposal", "quotation", "price quote", "invoice", "invoice template", "fillable form", "pdf form", "printable form", "case study", "case study pdf", "white paper", "whitepaper", "cv", "resume", "résumé", "curriculum vitae", "one-pager", "one pager", "datasheet", "data sheet", "tender document", "statement of work", "accessible pdf", "tagged pdf", "fact sheet", "user manual", "contract layout", "handover sheet", "worksheet", "checklist", "handout", "paper form"],
   "decide": [
     { "ask": "Read on a screen, printed, filled in or kept?", "pick": "Choose one. For the public, a web page first and the PDF second. To fill in, an HTML form.", "why": "Browsers flatten form fields when they print to PDF." },
     { "ask": "What does page one answer?", "pick": "Report: the finding and its figure. Proposal: price, dates, what is not included. Invoice: total, due date, how to pay.", "why": "Many readers never see page two." },

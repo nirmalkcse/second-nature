@@ -5,7 +5,7 @@
   "group": "identity",
   "lane": "out",
   "for": "A mark somebody can draw from memory a week later, that a stamp, a stitch and a 16 px tab can all carry.",
-  "words": ["logo", "wordmark", "word mark", "lettermark", "monogram", "brand mark", "emblem", "crest", "symbol for", "logotype", "redraw the mark"],
+  "words": ["logo", "wordmark", "word mark", "lettermark", "monogram", "brand mark", "emblem", "crest", "symbol for", "logotype", "redraw the mark", "badge", "club badge", "patch", "mascot"],
   "decide": [
     { "ask": "What must it survive?", "pick": "List every condition in the brief (smallest size, one colour, stitch, stencil, a second script). Each one applies to every file.", "why": "Most rejected marks fail a condition that was written down on the first day." },
     { "ask": "What happens here and nowhere else?", "pick": "Ten one-sentence ideas from the client's own work; keep the one where two facts become one shape.", "why": "A shape taken from the trade in general belongs to every rival." },

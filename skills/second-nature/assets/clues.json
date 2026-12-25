@@ -1,21 +1,21 @@
 {
-  "about": "Words that hint at a kind of work without naming it, read by scripts/start.mjs when a request does not say 'poster' or 'deck'. One hint is a guess and is called one; three agree. `thin` are names with a second everyday meaning (to book, to sign up, my shop): alone they are only a hint. `not` are phrases in which such a word means something else. A project can add its own in .second-nature/clues.json.",
-  "thin": "shop book sign label print photo photograph tabs menu undo reel form drawing report journal border balance contrast gap margin input button column grid video notice tracking leading resume legend graph statistics hierarchy arrangement texture bumper stripes toggle layering surface components captions cart basket basic photos crop card column drawing merger symbol for contract tiktok instagram",
+  "about": "Words that hint at a kind of work without naming it, read by scripts/start.mjs when a request does not say 'poster' or 'deck'. One hint is a guess and is called one; three agree. `thin` are names with a second everyday meaning (to book, to sign up, my shop): alone they are only a hint. `not` are phrases in which such a word means something else. A project can add its own in .second-nature/clues.json. `when` are words that name a kind of work only in company: [the word, the words that must stand somewhere in the request with it, the card, how strongly]. \"A banner for my channel\" is not the banner that hangs across a road; a form that has pages is paper. In company the word counts for that card and only as a hint for every other.",
+  "thin": "shop book sign label print photo photograph tabs menu undo reel form drawing report journal border balance contrast gap margin input button column grid video notice tracking leading resume legend graph statistics hierarchy arrangement texture bumper stripes toggle layering surface components captions cart basket basic photos crop card column drawing merger symbol for contract",
   "not": ["sign up", "signs up", "signed up", "sign in", "signs in", "to sign", "to book", "book slots", "book a slot", "book a table", "book a room", "book an appointment", "book online", "book now", "book tickets", "book classes", "in shops", "shop owner", "saree shop", "my shop", "our shop", "coffee shop", "repair shop", "barber shop", "block print", "block prints", "to print", "print on demand", "printed out", "receipt book", "top menu", "in game menu", "in game menus", "browser tab", "browser tabs", "tabs open", "blow up", "graphic novel in", "video call", "reports to", "taking a photo", "tap a photo", "stops working", "our app store page"],
   "clues": {
     "ads": "clicks click cpc cpm paid campaign meta creatives creative google instagram facebook budget offer conversion audience impressions sponsored boosted promote promoting diwali sale news sites 300x250 728x90 1080x1080",
     "app": "phone phones mobile offline signal swipe thumb notification notifications push tap install download downloaded store ios android tablet log track bookings slots gps camera widget cowshed commuters",
     "assistant": "ai bot gpt llm model answers answer prompt prompts chat ask asks conversation hallucinate hallucinates confident confidently sources citations tutor agent agents suggestions replies draft drafts",
     "banner": "hang hangs hanging hung across gate arch road roadside highway feet ft metres stall booth backdrop trade fair expo procession rally march marcha protest stage wall fence scaffold vinyl flex eyelets grommets pole rope lona pancarta cloth finish line van truck lorry bus scooters far away distance cars roof",
-    "book": "recipes pages chapters spine shelf novel novels memoir poems poetry essays plates typesetting typeset author isbn bound binding volume stories grandmother anthology hardback epigraph index read history",
+    "book": "recipes pages chapters spine shelf novel novels memoir poems poetry essays plates typesetting typeset author isbn bound binding volume stories grandmother anthology hardback epigraph index read history written wrote memoirs grandchildren",
     "deck": "investor investors board profs professor thesis defence defense viva projector bullet points talk minutes presenting present speech audience pitch sponsors room screen speaker quarterly convince fund conference lecture meeting",
     "desktop": "mac windows linux electron shortcuts shortcut keyboard window windowed program installer install tray titlebar menus menu bar dock taskbar workstation lab computers computer close",
     "email": "inbox outlook gmail spam mail mails mailing subscribers subscriber unsubscribe alumni donors opens monthly send sending announcement confirmation campaign message messages digest reply",
     "film": "shoot shot clip footage teaser trailer seconds sec muted sound voiceover filming filmed cut edit scene scenes camera youtube cinema festival drone",
-    "game": "player players level levels enemy enemies score lives couch controller telly tv console puzzle racing rpg multiplayer steam quest boss characters character loot unity godot unreal gamers gamepad platformer prototype",
+    "game": "player players level levels enemy enemies score lives couch controller telly tv console puzzle racing rpg multiplayer quest boss characters character loot unity godot unreal gamers gamepad platformer prototype steam-page",
     "packaging": "jar bottle box pack packet shelf supermarket unbox unboxing scissors ingredients nutrition fssai barcode lid cap tin tube bag pickle oil soap spice tea coffee ml grams net weight product earbuds sacks wrapper sleeve",
     "pdf": "download downloadable print searchable pages tagged screen readers client guide attach attached file send emailed tender tables annual quarterly handbook",
-    "plugin": "inside figma sheets sketch chrome slack teams wordpress vscode word excel outlook photoshop notion sidebar panel extension marketplace host add tool",
+    "plugin": "inside figma sheets sketch chrome slack teams wordpress vscode excel outlook photoshop notion sidebar panel extension marketplace",
     "poster": "wall walls pasted stick lamp posts bus stop station stations metro noticeboard notice board college campus gig play concert festival fair donation camp event tonight friday saturday sunday glance passers a2 a3 a1",
     "print": "card cards paper cotton envelope rsvp letterhead receipt receipts stamp loyalty menus cafe restaurant wedding invites invite printed handwritten carbon copy programme bib fold folded thick foil emboss",
     "rebrand": "merger merged renamed rename name identity old new vans uniforms letterheads clinics branches rollout roll back everywhere guidelines brand director retire switch consistent inconsistent",
@@ -42,5 +42,20 @@
     "layout": "columns grid phone tablet arrange arranged narrow wide order sections",
     "composition": "eye busy focus attention messy cluttered noticed first look",
     "components": "forms fields dropdowns buttons consistent library design system widgets"
-  }
+  },
+  "when": [
+    ["banner", "channel youtube twitch stream streaming pfp profile discord linkedin facebook twitter header", "social", 1.1],
+    ["cover", "podcast album single playlist episode spotify", "social", 1.1],
+    ["cover", "book novel memoir chapters author manuscript written", "book", 1.1],
+    ["form", "pages paper printed print pen clipboard photocopy handwriting", "pdf", 1.1],
+    ["sheet", "handover ward rota shift checklist printed clipboard", "pdf", 1.1],
+    ["screen", "operators operator staff shift ward warehouse factory machine machines nurses drivers kitchen reception", "saas", 1.1],
+    ["display", "operators operator staff shift ward warehouse factory machine machines nurses drivers kitchen reception", "saas", 1.1],
+    ["board", "price prices chalk stall specials", "sign", 1.1],
+    ["pictures", "instagram tiktok facebook socials insta", "social", 1.1],
+    ["photos", "instagram tiktok facebook socials insta", "social", 1.1],
+    ["badge", "scout scouts club camp team anniversary school", "logo", 1.1],
+    ["menu", "restaurant cafe pub takeaway dishes drinks starters mains", "print", 1.1],
+    ["everything", "logo sign letterhead letterheads cards van vans uniform uniforms signage stationery", "rebrand", 1.3]
+  ]
 }

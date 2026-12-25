@@ -12,7 +12,7 @@
 | worked-out parts | 31 | 0 | 31 | 0 |
 | reviewers | 11 | 0 | 10 | 1 |
 | commands for agents | 7 | 0 | 6 | 1 |
-| principles, laws and effects | 568 | | 198 are among the eight shown with a card | the rest by `sn principle` |
+| principles, laws and effects | 568 | | 199 are among the eight shown with a card | the rest by `sn principle` |
 
 A card names about five things. "Found under a card" adds what those files link to and what is about the same thing by its own words. What stands under a part of the library only is reached by asking for that part: `sn map people`, `sn map practice`.
 
@@ -437,7 +437,7 @@ A mark somebody can draw from memory a week later, that a stamp, a stitch and a 
 - **Read** `logo/drawing.md` · `logo/ideas.md` · `logo/lettering.md` · `disciplines/type-design.md` · `geometry.md` · `logo/process.md` (10 more)
 - **Take** `templates/logo/brief.md` · `templates/logo/presentation.html` · `assets/color.js` · `assets/logo.js` · `assets/logos.json` · `assets/squircle.js` (18 more)
 - **Ask** `/direction` · `agent originality-critic`
-- **Laws** Past experience (familiar form) (A) · Serial-order effect (A) · Design fixation (B) · Icon, index and symbol (C)
+- **Laws** Icon, index and symbol (C) · Context size illusions (Ebbinghaus, Delboeuf, Müller-Lyer) (A) · Past experience (familiar form) (A) · Serial-order effect (A) · Visual search asymmetry (A) · Design fixation (B) · Saliency maps (B)
 
 ### Rebrand · `sn map rebrand`
 

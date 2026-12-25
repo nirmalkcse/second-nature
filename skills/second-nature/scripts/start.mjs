@@ -57,9 +57,9 @@ const ASK = { website: 'page', saas: 'dashboard', app: 'screen', desktop: 'scree
 /** Hints: words that go with a kind of work without naming it. A project may add its own. */
 let hints = null;
 function clues(dir = '.') {
-  const read = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return {}; } }, pull = (c) => ({ thin: new Set(String(c.thin || '').split(' ').filter(Boolean)), not: (c.not || []).map((x) => plain(x)), clues: Object.entries(c.clues || {}).map(([id, w]) => [id, new Set(plain(w).trim().split(' ').filter((x) => x.length > 1))]) });
+  const read = (f) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return {}; } }, pull = (c) => ({ thin: new Set(String(c.thin || '').split(' ').filter(Boolean)), not: (c.not || []).map((x) => plain(x)), when: (c.when || []).map(([w, ctx, card, k]) => [plain(w).trim(), new Set(String(ctx).split(' ').filter(Boolean)), card, k || 1.1]), clues: Object.entries(c.clues || {}).map(([id, w]) => [id, new Set(plain(w).trim().split(' ').filter((x) => x.length > 1))]) });
   hints ||= pull(read(fileURLToPath(new URL('../assets/clues.json', import.meta.url)))); const own = join(resolve(dir), '.second-nature', 'clues.json'); if (!existsSync(own)) return hints;
-  const mine = pull(read(own)); return { thin: new Set([...hints.thin, ...mine.thin]), not: [...hints.not, ...mine.not], clues: [...hints.clues, ...mine.clues] };
+  const mine = pull(read(own)); return { thin: new Set([...hints.thin, ...mine.thin]), not: [...hints.not, ...mine.not], when: [...mine.when, ...hints.when], clues: [...hints.clues, ...mine.clues] };
 }
 
 /** Which cards the request is about: { lead, others, parts, lane, because, unsure }. */
@@ -78,6 +78,10 @@ export function route(task, { dir = '.', as = null } = {}) {
     const near = new Set(hint.clues.filter(([id]) => id === p.id).flatMap(([, set]) => [...set].filter((w) => line.includes(` ${w} `)))); // each hint counts once
     if (found.length || near.size) hits.push({ id: p.id, kind: p.kind, found, near: [...near] });
   }
+  // A word that names a kind of work only in company: "a banner for my channel", "a form of four pages". There it counts for that card, and for every other only as a hint.
+  for (const [w, ctx, id, k] of hint.when) { const i = [w, `${w}s`].map((f) => line.indexOf(` ${f} `)).find((x) => x >= 0); if (i === undefined || !packs.has(id)) continue; const by = [...ctx].find((c) => line.includes(` ${c} `)); if (!by) continue;
+    for (const h of hits) if (h.id !== id) for (const f of h.found) if (f.w === w) { f.thin = true; f.k = Math.min(f.k, 0.55); }
+    let h = hits.find((x) => x.id === id); if (!h) hits.push((h = { id, kind: packs.get(id).kind, found: [], near: [] })); if (!h.found.some((f) => f.k >= k)) h.found.push({ w: `${w}, ${by}`, i, thin: false, to: i + w.length + 1, long: 1, k }); }
   // Nothing was named before the "on": then "on my app" is the work itself. "Make the three lines bigger on my app" is an app; "a poster for our app" is still a poster.
   if (!hits.some((h) => h.found.some((f) => !(hint.thin.has(f.w) && count > f.long + 2) && weigh(f.i) === 1))) for (const h of hits) if (h.kind === 'medium') for (const f of h.found) if (/ (?:on|in|of|to) (?:my|our) $/.test(line.slice(0, f.i + 1))) f.k /= weigh(f.i);
   // A longer phrase owns its words: "app icon" is not an app.

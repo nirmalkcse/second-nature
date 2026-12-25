@@ -13,6 +13,7 @@
  * What it reads: the cards (assets/packs), references/INDEX.md (the sections and the one line for each file), the links inside the references,
  * the principles (their volume, their grade, what each points to), the command registry, the inventory's one-line descriptions, the snippets,
  * the reviewers and the commands for agents. The few things that cannot be read from the files are the tables at the top of this file.
+ * tools/map-review.json: places and laws that a reviewer read and judged wrong for a card. They are left out.
  * Exports: build, render. Importing runs nothing.
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { principles } from '../src/library.mjs';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url)), SK = join(ROOT, 'skills', 'second-nature'), OUT = join(SK, 'assets', 'map.json'), DOC = join(ROOT, 'docs', 'MAP.md');
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), SK = join(ROOT, 'skills', 'second-nature'), OUT = join(SK, 'assets', 'map.json'), DOC = join(ROOT, 'docs', 'MAP.md'), REVIEW = join(ROOT, 'tools', 'map-review.json');
 const read = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), rel = (p) => relative(SK, p).split(sep).join('/'), walk = (d) => readdirSync(d).sort().flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), plain = (s) => ` ${String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 
@@ -118,6 +119,9 @@ export function build() {
     for (const s of uses.get(id) || []) for (const [cid, c] of items) if (c.kind === 'command' && c.script === s) for (const [n, how] of c.needs) put(id, n, Math.min(how, 3));
     for (const [rid, r] of items) if (r.kind === 'reference' && !/INDEX\.md$|tools\.md$|toolkit\.md$/.test(rid) && read(join(SK, rid)).includes(id)) for (const [n, how] of r.needs) if (needs.get(n).kind === 'card') put(id, n, Math.min(how, 2));
   }
+  // what a reviewer read and found to be in the wrong place is taken out again: tools/map-review.json keeps each judgement, so that it can be undone
+  const review = existsSync(REVIEW) ? JSON.parse(read(REVIEW)) : { places: {}, laws: {} };
+  for (const [card, list] of Object.entries(review.places || {})) for (const entry of list) for (const [id, it] of items) if ((id === entry || (entry.endsWith('/*') && id.startsWith(entry.slice(0, -1)))) && (it.needs.get(card) || 0) < 4) it.needs.delete(card);
   // what is still nowhere goes under the tools of the library, if anything at all names it; else it is lost
   needs.set('tools', { id: 'tools', name: 'Tools that serve every job', kind: 'theme', group: 'library', for: '', with: [] });
   const everything = [...walk(join(SK, 'scripts')), ...walk(join(SK, 'references')), ...walk(join(SK, 'assets', 'packs')), ...walk(join(SK, 'assets', 'snippets')), join(SK, 'SKILL.md'), ...walk(join(ROOT, 'src', 'cli'))].filter((p) => /\.(mjs|md|json|html)$/.test(p)).map((p) => [p, read(p)]);
@@ -130,7 +134,7 @@ export function build() {
     let apply = [];
     if (n.kind === 'card') { const card = cards.find((c) => c.id === n.id), files = new Set((card.read || []).map((r) => r.file)), next = new Set(mine.filter((x) => x.kind === 'reference' && x.how === 3).map((x) => x.id)), ws = words(card);
       // a law applies when it points at one of the card's own files, or speaks of the thing in two of its words, or in one and stands in a volume that is about it. Its volume and its grade only put the solid ones first
-      apply = laws.map((l) => { const said = ws.filter((w) => l.text.includes(` ${w} `)).length, home = (VOLUME[l.volume] || []).includes(n.id), points = l.see.some((f) => files.has(f)), beside = !points && l.see.some((f) => next.has(f)); return { l, ok: points || said >= 2 || ((said >= 1 || beside) && home), score: (points ? 3 : beside ? 1.5 : 0) + Math.min(4, 2 * said) + (home ? 1 : 0) + ({ A: 1.5, B: 0.5, C: 0, D: -5 }[l.grade] ?? 0) }; }).filter((x) => x.ok && x.score >= 2.5).sort((a, b) => b.score - a.score || a.l.name.localeCompare(b.l.name)).slice(0, 8).map(({ l }) => ({ name: l.name, grade: l.grade, line: l.line, at: l.at })); }
+      apply = laws.map((l) => { const said = ws.filter((w) => l.text.includes(` ${w} `)).length, home = (VOLUME[l.volume] || []).includes(n.id), points = l.see.some((f) => files.has(f)), beside = !points && l.see.some((f) => next.has(f)); return { l, ok: points || said >= 2 || ((said >= 1 || beside) && home), score: (points ? 3 : beside ? 1.5 : 0) + Math.min(4, 2 * said) + (home ? 1 : 0) + ({ A: 1.5, B: 0.5, C: 0, D: -5 }[l.grade] ?? 0) }; }).filter((x) => x.ok && x.score >= 2.5 && !(review.laws?.[n.id] || []).includes(x.l.name)).sort((a, b) => b.score - a.score || a.l.name.localeCompare(b.l.name)).slice(0, 8).map(({ l }) => ({ name: l.name, grade: l.grade, line: l.line, at: l.at })); }
     return { ...n, run: of('command'), read: of('reference'), take: of('asset', 'template', 'snippet'), ask: of('agent', 'skill'), laws: apply };
   });
   const flat = Object.fromEntries([...items].map(([id, it]) => [id, { kind: it.kind, what: it.what, needs: Object.fromEntries([...it.needs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) }]));
