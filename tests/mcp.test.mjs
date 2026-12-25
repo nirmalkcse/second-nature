@@ -79,7 +79,7 @@ await test('modern era: server/discover, resultType on every result, unsupported
   assert.equal(tool.result.isError, false);
 });
 
-const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'look', 'fix', 'next', 'try', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'real', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
+const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'map', 'look', 'fix', 'next', 'try', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'real', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
 
 await test('tools/list: the expected tools, in a fixed order, each with an object schema', async () => {
   const r = await c.request('tools/list', {});
@@ -112,6 +112,7 @@ const CALLS = [
   ['widen', { action: 'ask', what: 'headline', subject: 'a tide mill' }, /tide mill/],
   ['start', { request: 'a flex banner, 10 by 4 feet' }, /Large banner[\s\S]*3048 × 1219/],
   ['card', { card: 'poster', part: 'levels' }, /\S/],
+  ['map', { need: 'colour' }, /Read, one at a time[\s\S]*color\.md[\s\S]*Laws that apply/],
   ['look', { design: 'tests/fixtures/plain.html' }, /first[\s\S]*holds/],
   ['fix', { action: 'for', input: 'nothing stands out', medium: 'poster' }, /rank/],
   ['next', { page: 'tests/fixtures/plain.html', quick: true }, /Works[\s\S]*Can be read/],

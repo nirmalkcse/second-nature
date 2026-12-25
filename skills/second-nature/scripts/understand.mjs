@@ -245,7 +245,8 @@ export function tell(r, { ask = false, dir = '.' } = {}) {
   if (r.own.length && (out.length || shown.length)) out.push(`Theirs alone, where the idea should come from: ${r.own.join(' · ')}.`); // alone it says nothing that the request did not
   const head = out.length || shown.length ? ['Understood, each from their own words. One word from them changes it', ...out.map((l) => `  ${l}`)] : [];
   for (const w of shown) head.push('', w.named ? `${w.id}${strength(w)}, as you read it, ${w.kind === 'part' ? `is ${w.word.means}` : `means: ${w.word.means}`}` : w.kind === 'part' ? `"${w.called}" is ${w.word.means}` : `"${w.called}"${strength(w)} usually means: ${w.word.means}`, ...(HOW[w.strength] && w.kind !== 'part' ? [`  How much: ${HOW[w.strength]}.`] : []), `  Try first: ${(w.strength === 1 && w.kind !== 'part' ? w.word.try.slice(0, 1) : w.word.try).join('; ')}.`, `  It is not: ${w.word.not.join('; ')}.`, `  It worked when: ${w.word.check}.`);
-  return ask && !r.named ? [...head, ...(head.length ? [''] : []), ...offer({ dir })] : head;
+  // the names are offered when words are left over that could mean more than they say. "An online shop" leaves none
+  return ask && !r.named && (head.length || r.own.length) ? [...head, ...(head.length ? [''] : []), ...offer({ dir })] : head;
 }
 
 const isMain = () => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; } };

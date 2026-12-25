@@ -286,6 +286,7 @@ Everything below is generated. Never edit it by hand; change the generator and r
 - \`skills/<command>/SKILL.md\` and \`skills/<command>/agents/openai.yaml\`
 - \`agents/*.md\` (the Claude Code reviewers; keep them in \`agents/\`, the default folder Claude Code scans)
 - \`mcp.json\`, this \`AGENTS.md\`, and the \`version\` in \`.claude-plugin/plugin.json\` (from \`package.json\`)
+- \`skills/second-nature/assets/map.json\` and \`docs/MAP.md\` (the map of everything under the need it serves: \`node tools/build-map.mjs\`, after any change to a card, a reference, a template or the inventory)
 - everything under \`dist/\`
 
 ## Commands

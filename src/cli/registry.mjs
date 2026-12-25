@@ -46,6 +46,13 @@ export const COMMANDS = [
     requires: 'scripts/start.mjs',
   },
   {
+    name: 'map', group: 'loop', module: 'studio', summary: 'Everything the library holds for one need, best first: what to run, read and take, which laws apply, whom to ask',
+    usage: 'sn map list | <need> [--all] | "<a request in plain words>" | --where <file or command> | --unused', args: 'list | <need> | "<request>"',
+    options: [O('all', 'boolean', 'Also what only stands near the need.'), O('where', 'string', 'From the other side: the needs that a file, a command or a part serves.'), O('unused', 'boolean', 'What no card leads to, and where it is found instead.')],
+    examples: ['sn map list', 'sn map colour', 'sn map "a pricing page that people trust"', 'sn map --where references/principles/deciding.md', 'sn map --unused'],
+    requires: 'scripts/map.mjs',
+  },
+  {
     name: 'pack', aliases: ['packs', 'card'], group: 'loop', module: 'studio', summary: 'One card for each part of design and each kind of work: what to decide, run, check and measure',
     usage: 'sn pack list [--kind element|medium] | <card> [--levels] [--measure] [--all] | new <card> [--kind medium] | lint [file.json …]', args: 'list | <card> | new | lint',
     options: [

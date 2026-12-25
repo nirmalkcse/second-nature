@@ -230,6 +230,8 @@
     "formats:build": "node tools/build-formats.mjs",
     "templates:build": "node tools/templates-print/build.mjs",
     "inventory": "node tools/inventory.mjs",
-    "inventory:check": "node tools/inventory.mjs --check"
+    "inventory:check": "node tools/inventory.mjs --check",
+    "map": "node tools/build-map.mjs",
+    "map:check": "node tools/build-map.mjs --check"
   }
 }

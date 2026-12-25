@@ -385,6 +385,12 @@ export const SCRIPT_TOOLS = [
     args: (a) => [has(a, 'card') ? noFlag(a.card, 'card') : 'list', ...(has(a, 'card') && has(a, 'part') ? [`--${a.part}`] : []), ...(a.json ? ['--json'] : [])],
   },
   {
+    name: 'map', title: 'Everything the library holds for one need', script: 'map.mjs',
+    description: 'The layer over the cards. Give a need (a card such as colour, logo, app, 3d, or a part of the library such as people, practice, principles) or a request in plain words, and get what to run, what to read (the card\'s own files first, then what they link to, then what is about the same thing), which laws apply and how solid each is, what to take, and whom to ask. Leave `need` out for the whole map. `where`: the needs a file or a command serves. `unused`: what no card leads to. Use it after start, when the card is not enough. Runs scripts/map.mjs.',
+    inputSchema: S.obj({ need: S.str('A need by name, or a request in plain words. Leave out for the whole map.'), all: S.bool('Also what only stands near the need.'), where: S.str('A file or a command, such as references/color.md or sn palette: which needs it serves.'), unused: S.bool('What no card leads to.'), json: S.bool('Return data instead of text.') }),
+    args: (a) => [...(has(a, 'where') ? ['--where', noFlag(a.where, 'where')] : a.unused ? ['--unused'] : [has(a, 'need') ? noFlag(a.need, 'need') : 'list']), ...(a.all ? ['--all'] : []), ...(a.json ? ['--json'] : [])],
+  },
+  {
     name: 'look', world: true, title: 'What is seen first, and what to repair', script: 'eye.mjs',
     description: 'Look at a finished design as if from across the room: what pulls the eye first, what is faint, crowded, flat or level, and the one repair to make now. Any medium: HTML, SVG or a picture in the project folder, or a page served from this machine. Make the repair, then look again with it in `done`. Runs scripts/eye.mjs.',
     inputSchema: S.obj({

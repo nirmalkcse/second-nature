@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+/**
+ * second-nature · map.mjs
+ *
+ * Everything the library holds for one need, best first. A card names about five things; the library has some 500 files and 568 laws.
+ * This is the layer over the cards: what to run, what to read, which laws apply and how solid each is, what to take, whom to ask.
+ *
+ *   node map.mjs list                    the whole map: every kind of work, every part of design, every part of the library
+ *   node map.mjs colour                  one need by its name: a card (colour, logo, app, 3d …) or a part of the library (people, practice …)
+ *   node map.mjs "a pricing page that people trust"     or a request in plain words: the card it leads to, and what else speaks of it
+ *   node map.mjs colour --all            also what only stands near it
+ *   node map.mjs --where references/principles/deciding.md      from the other side: which needs a file serves
+ *   node map.mjs --unused                what no card leads to, and where it is found instead
+ *   --json   data
+ *
+ * How sure each place is: "the card names it" · "one link from the card's files" · "about the same thing, by its own words" · "stands near it".
+ * The first is a person's choice; the others were worked out by tools/build-map.mjs from links and words, and can be wrong: read the line
+ * before you open the file. Laws are found the same way; their grade says how solid the finding is, not how well it fits your case.
+ *
+ * Exits: 0 ok, 2 not usable as asked. Exports: load, need, find, where, unused, text. Importing runs nothing.
+ */
+import { readFileSync, realpathSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' }), plain = (s) => ` ${String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+let cache = null;
+/** The map as it was built: { counts, laws, needs, items }. */
+export function load() { if (cache) return cache; try { cache = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/map.json', import.meta.url)), 'utf8')); } catch { throw usage('The map is not part of this copy (assets/map.json). In the repository: node tools/build-map.mjs'); } return cache; }
+const HOW = { 4: 'the card names it', 3: 'one link from the card\'s files', 2: 'about the same thing', 1: 'stands near it' };
+
+/** One need by its id or its name: a card or a part of the library. Null when there is none. */
+export function need(name) { const m = load(), n = plain(name).trim(); return m.needs.find((x) => x.id === n.replace(/ /g, '-') || plain(x.name).trim() === n || plain(x.name.split(':')[0]).trim() === n) || null; }
+
+/**
+ * What a request in plain words leads to: { need, also } where `need` is the card the first command would choose (or null) and `also` are
+ * things that speak of the request in their own words, whatever need they stand under: [{ id, kind, what, hits }].
+ */
+export async function find(words) {
+  const m = load(), direct = need(words); if (direct) return { need: direct, also: [] };
+  let lead = null; try { const { route } = await import('./start.mjs'); const r = route(words); if (r.lead && (r.named || !r.unsure)) lead = m.needs.find((x) => x.id === r.lead) || null; } catch { /* no card says so */ }
+  const ws = [...new Set(plain(words).trim().split(' ').filter((w) => w.length > 3 && !/^(that|this|with|from|page|make|need|want|people|their|your|have|what|which|about|into|more|some)$/.test(w)))];
+  const also = Object.entries(m.items).map(([id, it]) => { const t = plain(`${id} ${it.what}`), hits = ws.filter((w) => t.includes(` ${w} `) || t.includes(` ${w}s `)).length; return { id, kind: it.kind, what: it.what, hits }; }).filter((x) => x.hits && (ws.length < 2 || x.hits >= Math.min(2, ws.length))).sort((a, b) => b.hits - a.hits || a.id.localeCompare(b.id)).slice(0, 12);
+  const laws = (m.needs.flatMap((n) => n.laws)).filter((l, i, all) => all.findIndex((o) => o.at === l.at) === i).map((l) => ({ ...l, hits: ws.filter((w) => plain(`${l.name} ${l.line}`).includes(` ${w} `)).length })).filter((l) => l.hits).sort((a, b) => b.hits - a.hits).slice(0, 4);
+  return { need: lead, also, laws };
+}
+
+/** From the other side: the needs a file, a command or a part serves, surest first: [{ id, name, kind, how }]. */
+export function where(item) { const m = load(), key = Object.keys(m.items).find((k) => k === item || k === `references/${item}` || k === `sn ${item}` || k.endsWith(`/${item}`)); if (!key) throw usage(`"${item}" is not in the map. Paths are as in the skill folder: references/color.md, assets/trace.js, sn palette.`); return { id: key, ...m.items[key], needs: Object.entries(m.items[key].needs).map(([id, how]) => ({ id, name: m.needs.find((n) => n.id === id)?.name || id, kind: m.needs.find((n) => n.id === id)?.kind, how })) }; }
+
+/** What no card leads to: found only under a part of the library, or only near a card. [{ id, kind, what, under }]. */
+export function unused() { const m = load(), card = new Set(m.needs.filter((n) => n.kind === 'card').map((n) => n.id)); return Object.entries(m.items).filter(([, it]) => !Object.entries(it.needs).some(([n, how]) => card.has(n) && how >= 2)).map(([id, it]) => ({ id, kind: it.kind, what: it.what, under: Object.keys(it.needs) })); }
+
+const short = (s, n = 110) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s), bare = (id) => id.replace(/^references\//, '');
+/** One need as lines for a person: the surest things first, a few of each, and how many more there are. */
+export function text(n, { all = false } = {}) {
+  const m = load(), what = (id) => m.items[id]?.what || '', out = [`${n.name}${n.for ? `: ${n.for}` : ''}`], show = (title, list, most, line) => { const sure = list.filter(([, how]) => all || how >= 2), shown = all ? sure : sure.slice(0, most), rest = sure.length - shown.length, low = all ? 0 : list.length - sure.length; if (!shown.length && !low) return; out.push('', title, ...shown.map(([id, how]) => line(id, how))); if (rest || low) out.push(`  ${[rest ? `${rest} more` : '', low ? `${low} that stand near it` : ''].filter(Boolean).join(', ')}: --all`); };
+  const wide = Math.min(34, Math.max(12, ...[...n.run, ...n.read, ...n.take].filter(([, how]) => all || how >= 2).slice(0, 30).map(([id]) => bare(id).length)));
+  const row = (id, how) => `  ${bare(id).padEnd(wide)}  ${short(what(id), 96)}${how < 4 && n.kind === 'card' ? `  (${HOW[how]})` : ''}`;
+  show('Run', n.run, 6, row); show('Read, one at a time, for a question you can state', n.read, 7, row);
+  if (n.laws?.length) out.push('', 'Laws that apply, the most solid first (A measured and replicated · B measured but narrow · C a maxim of practice)', ...n.laws.slice(0, all ? 8 : 5).map((l) => `  ${l.grade || '-'}  ${l.name}: ${short(l.line, 120)}`), '  One in full, with its origin and how it is misused: sn principle "<name>"');
+  show('Take', n.take, 6, row); if (n.ask.length) out.push('', 'Ask', `  ${n.ask.map(([id]) => id).join(' · ')}`);
+  if (n.with?.length) out.push('', `Goes with: ${n.with.map((w) => `sn map ${w}`).join(' · ')}`);
+  return out.join('\n');
+}
+
+const isMain = () => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; } };
+if (isMain()) {
+  const argv = process.argv.slice(2), asJson = argv.includes('--json'), all = argv.includes('--all'), at = argv.indexOf('--where'), words = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--where').join(' ');
+  try {
+    const odd = argv.find((a) => a.startsWith('--') && !['--json', '--all', '--where', '--unused', '--help'].includes(a)); if (odd) throw usage(`${odd} is not an option of this command.`);
+    const m = load();
+    if (argv.includes('--help')) console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim());
+    else if (at >= 0) { const w = where(argv[at + 1] || ''); console.log(asJson ? JSON.stringify(w, null, 2) : [`${w.id}: ${w.what}`, '', 'It serves', ...w.needs.map((n) => `  ${`sn map ${n.id}`.padEnd(28)} ${n.kind === 'card' ? HOW[n.how] : 'a part of the library'}`)].join('\n')); }
+    else if (argv.includes('--unused')) { const u = unused(); console.log(asJson ? JSON.stringify(u, null, 2) : [`${u.length} of ${Object.keys(m.items).length} things are named by no card and found under none. Each has a place all the same, under a part of the library:`, ...Object.entries(u.reduce((by, x) => { (by[x.under[0] || 'nowhere'] ||= []).push(x.id); return by; }, {})).map(([part, list]) => `\n${part} (sn map ${part})\n  ${list.map(bare).join(' · ')}`)].join('\n')); }
+    else if (!words || words === 'list') { const cards = m.needs.filter((n) => n.kind === 'card'), groups = [...new Set(cards.map((c) => c.group))], sure = (n) => [...n.run, ...n.read, ...n.take].filter(([, how]) => how >= 2).length;
+      console.log(asJson ? JSON.stringify({ counts: m.counts, laws: m.laws, needs: m.needs.map((n) => ({ id: n.id, name: n.name, kind: n.kind, group: n.group, things: sure(n), laws: n.laws.length })) }, null, 2) : [`The map: ${Object.keys(m.items).length} things and ${m.laws} laws under ${m.needs.length} needs. Ask for one: sn map <name>, or say what you need in plain words.`, '', 'Kinds of work and parts of design', ...groups.map((g) => `  ${g.padEnd(15)} ${cards.filter((c) => c.group === g).map((c) => `${c.id} ${sure(c)}`).join(' · ')}`), '', 'Parts of the library', ...m.needs.filter((n) => n.kind === 'theme').map((n) => `  ${n.id.padEnd(20)} ${n.name}${n.read.length ? ` · ${n.read.length} to read` : ''}${n.run.length ? ` · ${n.run.length} to run` : ''}${n.take.length ? ` · ${n.take.length} to take` : ''}`), '', 'The number after a name is how many things are found for it. What no card leads to: sn map --unused'].join('\n')); }
+    else { const f = await find(words);
+      if (asJson) console.log(JSON.stringify(f, null, 2));
+      else if (!f.need && !f.also.length) { console.log(`Nothing in the map answers to "${words}". The needs: sn map. Or search the references by their words: sn library ${words}`); }
+      else console.log([...(f.need ? [text(f.need, { all })] : [`No card answers to "${words}".`]), ...(f.also.length ? ['', `${f.need ? 'Also speaks' : 'What speaks'} of "${words}" in its own words`, ...f.also.filter((x) => !f.need || !Object.keys(m.items[x.id].needs).includes(f.need.id)).slice(0, 8).map((x) => `  ${bare(x.id).padEnd(34)}  ${short(x.what, 90)}`)] : []), ...(f.laws?.length ? ['', 'Laws that speak of it', ...f.laws.map((l) => `  ${l.grade || '-'}  ${l.name}: ${short(l.line, 110)}`)] : [])].join('\n')); }
+  } catch (e) { if (e.code !== 'EUSAGE') throw e; console.error(e.message); process.exitCode = 2; }
+}

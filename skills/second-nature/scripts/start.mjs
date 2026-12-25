@@ -169,6 +169,10 @@ export function hardParts(task, of = null) {
   return [...out.values()].slice(0, 4);
 }
 
+let atlas = null;
+/** One need of the map (assets/map.json), read here and not through map.mjs, which asks this file where a request leads. Null in a copy without the map. */
+const mapped = (id) => { try { atlas ||= JSON.parse(readFileSync(fileURLToPath(new URL('../assets/map.json', import.meta.url)), 'utf8')); return atlas.needs.find((n) => n.id === id) || null; } catch { return null; } };
+
 /**
  * Has this already been made better, again and again, without a gain? Reads what `sn next` kept (.second-nature/next): { versions, best, idle }
  * when the last three versions or more are no better than an earlier one, else null. In a trial, blind judges chose the fifth version over the
@@ -262,6 +266,10 @@ export function text(s) {
   say('Not finished while', p.stops.slice(0, s.live && s.lane === 'out' ? 3 : 4).map((x) => `${x.fault} [${x.seen}]`));
   const more = [...s.others, ...p.with].filter((x, i, a) => a.indexOf(x) === i && x !== p.id).slice(0, 4);
   out.push('', `Open a file only for a stated trouble: sn pack ${p.id} lists them.${more.length ? ` Other cards, when you reach them: ${more.join(', ')}.` : ''}`);
+  // the layer over the card: the laws that apply here, and everything else the library holds for this need
+  let wide = null; try { wide = mapped(p.id); } catch { /* a copy without the map */ }
+  if (wide) { const sure = (l) => l.filter(([, how]) => how >= 2).length, laws = s.lane === 'in' ? [] : wide.laws.slice(0, 3);
+    out.push('', `More than the card names: sn map ${p.id} (${sure(wide.read)} to read, ${sure(wide.take)} to take, ${wide.ask.length} to ask).${laws.length ? ` Laws that apply: ${laws.map((l) => `${l.name} (${l.grade || '-'})`).join(' · ')}: sn principle "<name>".` : ''}`); }
   return out.join('\n');
 }
 
