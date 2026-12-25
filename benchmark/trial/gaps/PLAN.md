@@ -14,7 +14,7 @@ One sentence in the poster card, at its fourth decision ("What is the second gla
 
 ## The trial
 
-- **Two new requests**, named nowhere in the skill, the tests or earlier trials: "a poster for the school summer fair" and "a poster for a charity fun run".
+- **Two new requests**, named nowhere in the skill, the tests or earlier trials: "a poster for the allotment plant sale" and "a poster for a charity fun run". (The first was to be the school summer fair; that request is in the router's test set, so it was swapped before anything was made.)
 - **Four makers each**, agents of one model, two told to use the skill and two not told it exists, in the words of `../versus`.
 - **Four judges** that made nothing. Each sees two pairs of each request, so that every design is seen once by each judge and every pair is judged twice, once each way round: 16 choices.
 - **The judges' brief is changed, and that is deliberate.** In `../versus` it was written in the skill's own terms, and it told the judges that a gap is no fault. This one asks only: which poster would do its job better on a noticeboard, that is, make somebody stop and tell them what, when and where. It says nothing about gaps or about invented facts.
