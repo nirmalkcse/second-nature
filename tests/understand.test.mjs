@@ -127,7 +127,7 @@ test('a project may write its own words, and they come first', () => {
 console.log('Requests written by others');
 const every = JSON.parse(readFileSync(new URL('./fixtures/vague.json', import.meta.url), 'utf8'));
 test('on 90 requests written without sight of this library, but with its names in hand, most of what was meant is found from the words alone', () => {
-  const all = every.filter((x) => x.set !== 'three'), T = {}, add = (slot, ok, of) => { T[slot] ||= [0, 0]; T[slot][0] += ok; T[slot][1] += of; };
+  const all = every.filter((x) => x.set === 'one' || x.set === 'two'), T = {}, add = (slot, ok, of) => { T[slot] ||= [0, 0]; T[slot][0] += ok; T[slot][1] += of; };
   const MEDIA = 'website app saas shop poster banner sign social ads logo rebrand deck pdf print email packaging game film book'.split(' '), toks = (t) => String(t).toLowerCase().split(/[^a-z0-9+&]+/).filter((w) => w.length >= 3);
   const hit = (want, list) => toks(want).some((w) => list.some((g) => toks(g).some((x) => x === w || (w.length > 4 && (x.startsWith(w.slice(0, -1)) || w.startsWith(x.slice(0, -1)))))));
   let slips = 0, slipsRead = 0, slipsWrong = 0;
