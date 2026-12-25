@@ -2,6 +2,24 @@
 
 # Benchmark: does the skill change the result?
 
+## Rounds trial, 25 December 2026: does it get better when the skill is used again and again?
+
+Somebody uses the skill, looks at the result and says "make it better", four times. Three one-line requests (a website for a mobile library van, a phone screen to book a badminton court, a poster for a plant swap), one maker each, every version kept by somebody else. Six blind judges, who were not told that these were rounds, each chose between two versions of every request; half saw each pair the other way round. The plan and its rules were written and pushed before any page was made: [`trial/rounds/PLAN.md`](trial/rounds/PLAN.md).
+
+| The later version was chosen | of 6 |
+| --- | --- |
+| Third version against the first (two repeats) | **5** |
+| Fifth version against the first (four repeats) | **3** |
+| Fifth version against the third | **1** |
+
+**Two repeats helped. The third and fourth took back what the first two had gained.** By the rule written beforehand, "using it again helped" is not shown, and "what was gained was gained by the second round" is. It went differently by request: the library van kept its gains (the fifth version beat the first in both choices), the booking screen lost all four comparisons of its fifth version, the poster split.
+
+**Why the late rounds lost.** With nothing left that the instruments could measure, the makers changed things by eye, and twice took away something a visitor used: the six courts went behind a picker, the poster's date became a blank label. The skill's own loop had said "stop repairing" from the second round on, in all three projects. On the booking screen the instruments pointed the wrong way: their last note was "too many things to press", and the version that removed them was the one the judges rejected.
+
+**What changed in the skill.** `sn start` now says when a page has been made better three times or more without a gain, and asks for one sentence from the person or a judge instead of another pass.
+
+**Limits.** Three requests, one model, judges that are models, two choices in each cell. One maker in one long sitting is not four separate sittings. Nothing was made without the skill, so this does not say whether the skill or the repeating did the work in the first two rounds. Published work on models revising their own output found the same shape (most of the gain in the first round, little or loss after), read by us as summaries only; the sources are in the plan.
+
 ## Understanding trial, 24 December 2026: how much of a vague request do words give?
 
 `sn start` learned to read vague requests. Before any of it was written, two writers who could not see the library each wrote 45 messy requests with what was meant; one set was used while building, the other was kept back and run once at the end. Because both writers had the table's names in hand for labelling, a third writer, who knew no names, wrote 40 more "as people really write", and a fourth labelled them.

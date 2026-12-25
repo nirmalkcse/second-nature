@@ -1,0 +1,23 @@
+[
+  {
+    "task": "van",
+    "better": "A",
+    "sure": 4,
+    "why": "A puts the date stamp for my stop and the whole timetable with each stop's next date side by side on the first screen, names the days the van stays in (and skips them, so the Friday stop reads 8 Jan) and offers a printable timetable, while B's tilted slip is more striking but shows the van due on 25 December and 1 January and leaves the stop list without dates below the fold.",
+    "lost": "A plainly visible drop-down on the slip for choosing your stop; in A it is not obvious how you change the stop."
+  },
+  {
+    "task": "court",
+    "better": "A",
+    "sure": 3,
+    "why": "A shows on one phone screen how busy every hour of the day is, the six courts as tappable tiles marked free, the three lengths as one-tap choices and a plain summary of what is being booked, where B is calmer and handsomer but hides court and hours behind small menus and shows availability only as dot sizes.",
+    "lost": "A large slider thumb on a full-width track that is easier to grab for choosing the time than A's thin bars and small arrows, and a quieter screen with less to read."
+  },
+  {
+    "task": "swap",
+    "better": "B",
+    "sure": 4,
+    "why": "B's title fills the width of the sheet so it reads from across a room and leaves no empty pink band, and the tag on the pot with 'mine' struck out for 'yours' plus the reused tub labelled 'vanilla' tell the idea of a swap, where A's smaller title leaves an awkward gap above SWAP and bare pots.",
+    "lost": ""
+  }
+]

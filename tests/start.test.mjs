@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { writeLock } from '../skills/second-nature/scripts/lock.mjs';
 import { load } from '../skills/second-nature/scripts/pack.mjs';
 import { load as snippets } from '../skills/second-nature/scripts/snippet.mjs';
-import { hardParts, known, meant, route, sizeIn, start, survey, text, trade } from '../skills/second-nature/scripts/start.mjs';
+import { hardParts, known, meant, route, sizeIn, start, survey, text, trade, worn } from '../skills/second-nature/scripts/start.mjs';
 
 let passed = 0; const test = (name, fn) => { fn(); passed++; console.log(`  ok  ${name}`); };
 const run = (...a) => { const r = spawnSync(process.execPath, [fileURLToPath(new URL('../skills/second-nature/scripts/start.mjs', import.meta.url)), ...a], { encoding: 'utf8' }); return { code: r.status, out: (r.stdout + r.stderr).trim() }; };
@@ -58,6 +58,17 @@ try {
     assert.deepEqual(meant('make the landing page pop').map((w) => w.id), ['pop']); assert.deepEqual(meant('more premium and less busy please').map((w) => w.id), ['premium', 'clean']); assert.deepEqual(meant('something clean and fresh').map((w) => w.id), ['fresh']); assert.deepEqual(meant('fix the spacing on the settings page'), []); assert.equal(meant('cleaner, bolder, friendlier and more fun').length, 2);
     const t = text(start('make the landing page pop')); assert.match(t, /"pop" usually means: the main thing does not win the first glance/); assert.match(t, /It is not: colour everywhere/); assert.match(text(start('can you make this more premium', { dir: join(there, 'bare') })), /"more premium" usually means/); assert.doesNotMatch(text(start('a menu for a dosa counter')), /usually means/);
     const d = mkdtempSync(join(tmpdir(), 'sn-words-')); try { mkdirSync(join(d, '.second-nature')); writeFileSync(join(d, '.second-nature', 'words.json'), JSON.stringify({ words: [{ id: 'pop', words: ['pop'], means: 'our own meaning', try: ['a'], not: ['b'], check: 'c', because: 'we say so (convention)' }] })); assert.equal(meant('make it pop', { dir: d })[0].means, 'our own meaning'); } finally { rmSync(d, { recursive: true, force: true }); }
+  });
+  test('a page made better again and again without a gain: the answer says so, and what to do instead', () => {
+    const d = mkdtempSync(join(tmpdir(), 'sn-worn-')), log = (list) => { mkdirSync(join(d, '.second-nature', 'next', 'index-html'), { recursive: true }); writeFileSync(join(d, '.second-nature', 'next', 'index-html', 'log.json'), JSON.stringify(list.map((finish, i) => ({ n: i + 1, tally: { works: 0, read: 0, order: 0, holds: 0, finish, own: 0 }, found: [] })))); };
+    try {
+      writeFileSync(join(d, 'index.html'), '<!doctype html><title>The library van</title><h1>The day the van is due at your stop</h1><h2>Stops</h2><p>Five of them.</p><h2>On board</h2><p>Books.</p><h2>Ask for a book</h2><form><input><input><input><input></form>');
+      assert.equal(worn(d), null); assert.equal(start('make it better', { dir: d }).lead, 'website'); // several chapters and one form: a site, not a tool
+      log([3, 2, 1]); assert.equal(worn(d), null); log([3, 1, 2, 1, 1]); assert.deepEqual(worn(d), { versions: 5, best: 2, idle: 3 }); log([3, 2, 2, 2, 1]); assert.equal(worn(d), null); // the last one gained
+      log([3, 1, 2, 1, 1]); const s = start('make it better', { dir: d }), t = text(s); assert.deepEqual(s.worn, { versions: 5, best: 2, idle: 3 });
+      assert.match(t, /Made better before, without a gain\n {2}The last 3 versions are no better, by anything that can be measured, than version 2\./); assert.match(t, /So do not polish it again\. Ask the person, in one sentence, what bothers them\. Or let somebody who did not make it choose between this and version 2 \(sn judge prepare; sn next index\.html --back brings it back\)/);
+      assert.equal(start('add a page about the summer route', { dir: d }).worn, null); // something new was asked for: that is not polishing
+    } finally { rmSync(d, { recursive: true, force: true }); }
   });
   test('every word in the dictionary is whole, says how far its source was read, and stands in one place only, unless it is a complaint here and a wish there', () => { const { words } = JSON.parse(readFileSync(new URL('../skills/second-nature/assets/words.json', import.meta.url), 'utf8')); assert.ok(words.length >= 15); const seen = new Set(); for (const w of words) { assert.ok(w.means && w.try.length >= 2 && w.not.length >= 1 && w.check && w.because, w.id); assert.match(w.because, /read\)|abstract\)|convention|graded|standard\)|not confirmed|through a later paper\)/, `${w.id} says how far its source was read`); for (const x of w.words) { const k = `${x}|${w.against.includes(x)}`; assert.ok(!seen.has(k), `${x} stands under two words`); seen.add(k); assert.equal(x, x.toLowerCase()); } assert.ok(w.against.every((x) => w.words.includes(x)), w.id); assert.match(w.kind, /^(feel|reader|like|colour|part|style)$/); assert.doesNotMatch(JSON.stringify({ ...w, words: 0, against: 0 }), /\u2014|seamless|elevate/); } assert.equal(spawnSync(process.execPath, [fileURLToPath(new URL('../tools/build-words.mjs', import.meta.url)), '--check']).status, 0); });
   test('the parts a job nearly always needs are named with it, and every one of them is there', () => {

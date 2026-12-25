@@ -1,0 +1,23 @@
+[
+  {
+    "task": "van",
+    "better": "B",
+    "sure": 4,
+    "why": "B puts the whole timetable with each stop's next date beside the stamped slip on the first screen, names the holiday days the van stays in (A stamps a visit on 25 December as 'today'), and offers a printable timetable, where A spends its first screen on one stop and repeats the list lower down without dates.",
+    "lost": "A's plain drop-down on the slip makes it obvious how to change to your own stop; in B nothing on the slip shows how the stop is chosen."
+  },
+  {
+    "task": "court",
+    "better": "B",
+    "sure": 4,
+    "why": "B shows all six courts as tappable tiles marked free or chosen, the three lengths as one-tap choices, how busy each hour is, and a plain summary of court, day and time above the button, where A hides court and hours behind two small drop-downs and gives a row of unexplained dots for the time.",
+    "lost": "A's time control is one large thumb-sized handle on a full-width line, easier to grab than B's narrow bars and small arrows."
+  },
+  {
+    "task": "swap",
+    "better": "A",
+    "sure": 3,
+    "why": "A's title fills the width of the sheet and reads from further off, and the 'mine' struck out for 'yours' tag and the reused vanilla tub tell the swap idea at a glance, where B leaves a large empty corner beside a smaller title and its pots say nothing.",
+    "lost": ""
+  }
+]

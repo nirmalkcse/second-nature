@@ -582,9 +582,12 @@ async function play(page, line, seen) {
 const NAMES = new Set(['button', 'link', 'textbox', 'searchbox', 'combobox', 'checkbox', 'radio', 'slider', 'spinbutton', 'switch', 'tab', 'menuitem', 'menuitemradio', 'menuitemcheckbox', 'listbox', 'menu', 'dialog', 'image', 'progressbar', 'radiogroup']);
 
 async function prove(cdp, p, view, shots) {
-  const found = new Set(), no = (at, says) => found.add(`${at}: ${says}`), phone = view.width < 600, host = phone ? await serve(p.file, async (req, res) => {
+  // A page that keeps things for a reload or for Back is proved from a local server at every width. Opened as a file, Chrome on a busy machine now and then
+  // loses what a tab stored just before it left the page, and the proof then fails for a reason that is not the page's (seen about one run in three under load).
+  const text0 = readFileSync(p.file, 'utf8'), keeps = /\b(?:local|session)Storage\b|history\.state\b/.test(text0);
+  const found = new Set(), no = (at, says) => found.add(`${at}: ${says}`), phone = view.width < 600, host = phone || keeps ? await serve(p.file, async (req, res) => {
     if (req.url !== '/favicon.ico') return false; res.writeHead(204).end(); return true;
-  }) : null, page = await open(cdp, host ? host.base + host.path : pathToFileURL(p.file).href, { ...view, phone, keeps: /\b(?:local|session)Storage\b|history\.state\b/.test(readFileSync(p.file, 'utf8')), again: /\blocalStorage\b/.test(readFileSync(p.file, 'utf8')) }); // what a page keeps for a reload is lost now and then on its first load, in the tab's own storage as in the shared one
+  }) : null, page = await open(cdp, host ? host.base + host.path : pathToFileURL(p.file).href, { ...view, phone, keeps, again: /\blocalStorage\b/.test(text0) });
   const look = async (when) => {
     const w = await page.run('__sn.wide()'); if (w > 0) no('sideways', `${w} px too wide ${when}`);
     const f = await page.run('(()=>{const y=scrollY,r=__sn.probe(window);scrollTo({top:y,behavior:"instant"});return{low:r.low.slice(0,3),small:phoneSmall(r),edges:__sn.edges()};function phoneSmall(r){return r.small24}})()');

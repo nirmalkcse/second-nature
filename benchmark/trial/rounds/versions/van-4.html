@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e9b949" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17132b" media="(prefers-color-scheme: dark)">
+<title>The library van: the day it is due at your stop</title>
+<meta name="description" content="A lending library on four wheels. Choose your stop and see the day and the time the van is due there.">
+<meta property="og:title" content="The library is due at your stop">
+<meta property="og:description" content="Choose your stop and see the day and the time the library van is due there.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23e9b949'/%3E%3Crect x='5' y='8' width='22' height='16' rx='2' fill='none' stroke='%235b2fb0' stroke-width='3' transform='rotate(-6 16 16)'/%3E%3Cpath d='M10 16h12' stroke='%235b2fb0' stroke-width='3' transform='rotate(-6 16 16)'/%3E%3C/svg%3E">
+<!--
+  Declared before drawing
+  Seen first:  the date stamped on the slip (data-stop="1")
+  Seen second: what this is, in seven words (data-stop="2")
+  Seen last:   the one action up here, the list of stops, where a row is pressed to choose yours (data-stop="3")
+  One word:    punctual
+  True only of this subject: every library book carries a slip with a date stamped on it, the day the book is due.
+  Here the library itself is due, at a stop, and the stamp says when.
+-->
+<style>
+:root {
+  --ground: #e9b949; --ink: #2a2350; --muted: #4a3f6e; --line: rgba(42, 35, 80, .4);
+  --paper: #fbf3dc; --paper-ink: #2a2350; --paper-muted: #4a3f6e; --paper-line: rgba(42, 35, 80, .32);
+  --stamp: #5327ad; --stamp-2: #62499f; --flag: #b3261e; --row-stamp: #4c22a3;
+  --band: #2a2350; --on-band: #fbf3dc; --band-muted: #d3cbea; --band-line: rgba(251, 243, 220, .34);
+  --field: #fbf3dc; --field-ink: #2a2350; --field-edge: #8a80ad;
+  --act: #e9b949; --on-act: #231d45; --bad: #ffc9c2;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", "P052", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: 6rem;
+  --r1: 2px; --r2: 6px;
+  --quick: 140ms; --out: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #17132b; --ink: #f3e7c4; --muted: #c3b9de; --line: rgba(243, 231, 196, .32);
+    --paper: #eadfbe; --band: #241e47; --row-stamp: #f3e7c4;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --row-stamp: var(--ink); --muted: var(--ink); --paper-muted: var(--paper-ink); --stamp-2: #3d2a78; --stamp: #43208c; --line: currentColor; --paper-line: #2a2350; --band-muted: #fbf3dc; --band-line: #fbf3dc; --field-edge: #fbf3dc; }
+  .stamp, .then b, .flag { filter: none !important; }
+  body, .slip { background-image: none; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+a, button, input, select { touch-action: manipulation; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.5 var(--serif); }
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .08em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: var(--r1); }
+.band :focus-visible { outline-color: var(--act); }
+.slip :focus-visible { outline-color: var(--paper-ink); }
+.wrap { width: min(100% - 2.5rem, 66rem); margin-inline: auto; }
+.label { font: 700 .8125rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-fill] { text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: .08em; text-underline-offset: .22em; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* top */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4); padding-top: max(var(--s2), env(safe-area-inset-top)); }
+.top .name { margin-block: var(--s3); }
+.name-stamp { display: inline-block; border: 2px solid currentColor; border-radius: 1.3em; outline: 1px solid currentColor; outline-offset: 2px; padding: .5rem .7rem .42rem; margin-left: calc(-.7rem - 2px); transform: rotate(-2deg); }
+.top .name-stamp { color: var(--row-stamp); }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 var(--s2); margin-inline: calc(-1 * var(--s2)); }
+.top nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--s2); touch-action: manipulation; }
+
+/* first screen */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding-block: var(--s4) var(--s8); }
+.hero h1 { font: 400 clamp(2.5rem, 1.5rem + 5vw, 5rem)/1 var(--serif); letter-spacing: -.015em; overflow-wrap: break-word; text-wrap: balance; }
+.hero .lede { margin-top: var(--s3); max-width: 26em; color: var(--muted); }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 31rem); gap: clamp(2rem, 5vw, 4rem); align-items: center; padding-block: var(--s7) var(--s9); }
+  .hero .lede { font-size: 1.25rem; line-height: 1.45; margin-top: var(--s5); }
+  .slip.due { padding: var(--s5) var(--s5) var(--s6); }
+  .slip.due .stamp { margin-left: var(--s4); }
+}
+
+/* the slip */
+.slip { background: var(--paper); color: var(--paper-ink); padding: var(--s4) var(--s4) var(--s5); border-radius: 3px; box-shadow: 0 1px 0 rgba(0, 0, 0, .14), 0 1.2rem 2rem -1.2rem rgba(60, 35, 0, .55); transform: rotate(-1.1deg); max-width: 31rem; width: 100%; }
+.slip-head { display: block; text-align: center; padding-bottom: var(--s2); border-bottom: 2px solid var(--paper-ink); }
+.pick { position: relative; margin-top: var(--s3); }
+.pick select, .field select { appearance: none; -webkit-appearance: none; width: 100%; min-height: 3rem; padding: var(--s2) 2.75rem var(--s2) var(--s3); font: 400 1.0625rem/1.3 var(--serif); color: var(--paper-ink); background: transparent; border: 1.5px solid var(--paper-ink); border-radius: var(--r1); touch-action: manipulation; cursor: pointer; text-overflow: ellipsis; }
+.pick::after, .field.sel::after { content: ""; position: absolute; right: 1rem; top: 50%; width: .6rem; height: .6rem; margin-top: -.45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); pointer-events: none; }
+.rule { border-top: 1px solid var(--paper-line); }
+.stampbox { position: relative; min-height: 9.5rem; padding: var(--s5) 0 var(--s4); margin-top: var(--s4); border-top: 1px solid var(--paper-line); }
+.stamp { display: inline-block; position: relative; color: var(--stamp); border: .32rem solid currentColor; text-transform: uppercase; border-radius: .5rem; padding: .55rem .7rem .5rem; transform: rotate(-4deg); transform-origin: 30% 60%; font-family: var(--mono); filter: url(#ink); max-width: 100%; }
+.stamp .st-day { display: block; font: 800 1.25rem/1 var(--mono); letter-spacing: .14em; }
+.stamp .st-date { display: block; font: 900 min(16vw, 6.25rem)/.92 var(--mono); letter-spacing: -.04em; margin: .15rem 0 .3rem; white-space: nowrap; }
+.stamp .st-time { display: block; font: 700 1.25rem/1.15 var(--mono); letter-spacing: 0; text-transform: none; }
+.stamp.words .st-date { font-size: min(8vw, 2.5rem); white-space: normal; letter-spacing: -.02em; line-height: 1; }
+.flag { position: absolute; right: 0; top: .55rem; color: var(--flag); border: .2rem solid currentColor; border-radius: .3rem; padding: .3rem .5rem .22rem; font: 900 1.0625rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; transform: rotate(7deg); background: var(--paper); filter: url(#ink); }
+.rel { margin-top: var(--s3); font-style: italic; }
+.then { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s5); padding-block: .6rem; border-block: 1px solid var(--paper-line); }
+.then span { color: var(--paper-muted); }
+.then b { font: 800 1.0625rem/1 var(--mono); letter-spacing: .04em; color: var(--stamp-2); transform: rotate(-1.5deg); filter: url(#ink); }
+.then b + b { transform: rotate(1deg); }
+.small { font-size: .875rem; line-height: 1.45; }
+.slip .small { margin-top: var(--s3); color: var(--paper-muted); }
+.slip .small a { display: inline-block; padding-block: .3rem; margin-block: -.3rem; }
+@keyframes thump { from { opacity: 0; transform: rotate(-4deg) scale(1.08); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.stamp.thump { animation: thump 160ms var(--out); }
+.stamp.land { animation: thump 200ms var(--out) 200ms backwards; }
+@media (prefers-reduced-motion: reduce) { .stamp.thump, .stamp.land { animation: fade 160ms linear; } }
+
+/* sections */
+section { scroll-margin-top: var(--s4); }
+.sec { padding-block: var(--s7) var(--s8); border-top: 2px solid var(--ink); }
+.sec h2, .band h2 { font: 400 clamp(2.4rem, 1.7rem + 2.2vw, 3.25rem)/1.05 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.sec .intro, .band .intro { margin-top: var(--s3); max-width: 30em; color: var(--muted); }
+@media (min-width: 60rem) {
+  .cols { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: var(--s8); align-items: start; }
+}
+
+/* the stops */
+.stops-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); margin-top: var(--s5); padding-bottom: var(--s2); color: var(--muted); }
+.stops-head .mid { display: none; }
+.stops { border-top: 2px solid var(--ink); }
+.stop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s4); align-items: baseline; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.stop .place { font-weight: 700; line-height: 1.3; }
+.stop .when { grid-column: 1; font: 500 1.0625rem/1.4 var(--mono); letter-spacing: -.02em; }
+.stop .mark { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; font: 800 1.25rem/1 var(--mono); letter-spacing: .01em; text-transform: uppercase; white-space: nowrap; color: var(--row-stamp); }
+.stop .mark.now { font-size: .8125rem; letter-spacing: .1em; border: 2px solid currentColor; border-radius: 4px; padding: .4rem .45rem .3rem; transform: rotate(-3deg); }
+.stop.is-yours .place::after { content: " (your stop)"; font: 400 italic 1.0625rem var(--serif); color: var(--muted); }
+@media (min-width: 60rem) {
+  .cols .stops-head { margin-top: 0; }
+  .stops-head, .stop { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 6.5rem); }
+  .stops-head .mid { display: block; } .stops-head .nx { justify-self: end; }
+  .stop { padding: var(--s4) 0; }
+  .stop .when { grid-column: 2; }
+  .stop .mark { grid-column: 3; grid-row: 1; justify-self: end; }
+}
+.note { margin-top: var(--s5); max-width: 30em; }
+.note + .note { margin-top: var(--s3); }
+.textbtn { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: var(--s3); padding: 0; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: .08em; cursor: pointer; touch-action: manipulation; }
+.tel { font-weight: 700; padding-block: .6rem; }
+
+/* on board */
+.board { margin-top: var(--s5); border-top: 2px solid var(--ink); }
+.board > div { display: grid; gap: var(--s1) var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.board dt { color: var(--muted); padding-top: .25em; }
+.board dd { max-width: 28em; }
+@media (min-width: 40rem) { .board > div { grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; padding: var(--s4) 0; } }
+@media (min-width: 60rem) { .cols .board { margin-top: 0; } }
+
+/* ask for a book */
+.band { background: var(--band); color: var(--on-band); padding-block: var(--s7) var(--s6); padding-bottom: max(var(--s7), calc(env(safe-area-inset-bottom) + var(--s5))); }
+.band .intro { color: var(--band-muted); }
+.ask { max-width: 30rem; margin-top: var(--s5); }
+@media (min-width: 60rem) { .cols .ask { margin-top: 0; } }
+.field { position: relative; margin-bottom: var(--s5); }
+.field label { display: block; font-weight: 700; margin-bottom: var(--s1); }
+.field .hint { color: var(--band-muted); font-size: .875rem; margin-bottom: var(--s2); }
+.field input, .field select { width: 100%; min-height: 3rem; padding: var(--s2) var(--s3); font: 400 1.0625rem/1.3 var(--serif); color: var(--field-ink); background: var(--field); border: 2px solid var(--field-edge); border-radius: var(--r1); }
+.field select { font-weight: 400; padding-right: 2.75rem; }
+.field.sel::after { color: var(--field-ink); top: auto; bottom: 1.35rem; margin-top: 0; }
+.field [aria-invalid="true"] { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad); }
+.err { margin-top: var(--s2); color: var(--bad); font-weight: 700; }
+.err::before { content: "! "; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: var(--s2) var(--s5); font: 700 1.0625rem/1.2 var(--serif); color: var(--on-act); background: var(--act); border: 2px solid var(--act); border-radius: var(--r1); cursor: pointer; text-decoration: none; touch-action: manipulation; transition: transform var(--quick) var(--out), background-color var(--quick) var(--out); }
+.btn.quiet { background: transparent; color: var(--on-band); border-color: var(--band-line); }
+.btn:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: #f3cb6a; border-color: #f3cb6a; } .btn.quiet:hover { background: rgba(251, 243, 220, .12); border-color: var(--on-band); } .top nav a:hover, .foot a:hover { text-decoration-thickness: .14em; } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
+.form-slip { transform: none; max-width: none; padding: var(--s4) var(--s4) var(--s1); margin-bottom: var(--s5); }
+.form-slip .slip-head { margin-bottom: var(--s4); }
+.form-slip .field .hint { color: var(--paper-muted); }
+.form-slip .field input, .form-slip .field select { background: transparent; color: var(--paper-ink); border: 0; border-bottom: 2px solid var(--paper-ink); border-radius: 0; padding-inline: 0; font-size: 1.25rem; font-weight: 700; }
+.form-slip .field select { padding-right: 2rem; }
+.form-slip .field.sel::after { right: .3rem; color: var(--paper-ink); }
+.form-slip .field [aria-invalid="true"] { border-color: var(--flag); box-shadow: 0 2px 0 var(--flag); }
+.form-slip .err { color: var(--flag); }
+.flag.inline { position: static; display: inline-block; margin-top: var(--s4); transform: rotate(-3deg); }
+.ask .btn[type="submit"] { width: 100%; }
+.ask .small { margin-top: var(--s3); color: var(--band-muted); }
+.made { max-width: 30rem; margin-top: var(--s5); }
+@media (min-width: 60rem) { .cols .made { margin-top: 0; } }
+.made:focus { outline: none; }
+.made .slip { transform: rotate(.8deg); }
+.made dl { margin-top: var(--s3); }
+.made dt { margin-top: var(--s3); color: var(--paper-muted); }
+.made dd { font-size: 1.25rem; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; border-bottom: 1px solid var(--paper-line); padding-bottom: var(--s2); }
+.made .say { margin-top: var(--s5); }
+.made .acts { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+.made textarea { width: 100%; margin-top: var(--s3); font: 1.0625rem/1.4 var(--mono); padding: var(--s3); background: var(--field); color: var(--field-ink); border: 2px solid var(--field-edge); border-radius: var(--r1); }
+.made [role="status"] { margin-top: var(--s3); min-height: 1.5em; font-weight: 700; }
+
+.foot { margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--band-line); display: grid; gap: var(--s3); color: var(--band-muted); }
+.foot .who { color: var(--on-band); justify-self: start; margin-bottom: var(--s2); }
+.foot a { display: inline-block; padding-block: .6rem; margin-block: -.6rem; color: var(--on-band); }
+.foot ul { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+
+.no-js { display: none; }
+/* On paper: the timetable for the fridge door. Nothing that is worked out from today's date is printed. */
+@media print {
+  :root { --ground: #fff; --ink: #000; --muted: #000; --line: #000; --row-stamp: #000; --band: #fff; --on-band: #000; --band-muted: #000; --band-line: #000; }
+  body { font-size: 12pt; }
+  .top nav, .hero, .band .cols, .stop .mark, .stops-head, .textbtn { display: none !important; }
+  .stop.is-yours .place::after { content: none; }
+  .sec { border-top: 0; padding-block: 0 1.5rem; } .sec h2 { font-size: 22pt; } .cols { display: block; } .stops { margin-top: 1rem; }
+  .band { padding: 0; } .foot { margin-top: 0; padding-top: 1rem; } .board { margin-top: 1rem; }
+  [data-fill] { text-decoration: none !important; border: 0 !important; padding-left: 0 !important; }
+  .stop, .board > div { break-inside: avoid; }
+}
+
+/* Round four: the page is the slip. One sheet carries the heading, the stamp and every stop; a stop is chosen by pressing its row. */
+.hero { display: block; padding-block: var(--s2) var(--s8); }
+.slip.sheet { --pad: var(--s4); transform: none; max-width: none; width: auto; margin-inline: -.5rem; padding: var(--s5) var(--pad) var(--s6); }
+.sheet .lede { color: var(--paper-muted); }
+.sheet .due { margin-top: var(--s5); padding-top: var(--s4); border-top: 2px solid var(--paper-ink); }
+.sheet .due > .label { color: var(--paper-muted); }
+.sheet .at { margin-top: var(--s1); font: 700 1.25rem/1.25 var(--serif); overflow-wrap: anywhere; }
+.sheet .stampbox { margin-top: 0; padding-top: var(--s4); border-top: 0; }
+.sheet .st-date { font-size: min(18vw, 6.25rem); }
+.sheet .stamp.words .st-date { font-size: min(8vw, 2.5rem); }
+.sheet .then { border: 0; padding-block: 0; margin-top: var(--s2); }
+.sheet .list { margin-top: var(--s5); }
+.sheet .stops-head { display: grid; grid-template-columns: minmax(0, 1fr) 4.75rem; align-items: baseline; gap: var(--s3); margin-top: 0; padding-bottom: var(--s2); color: var(--paper-muted); }
+.sheet .stops-head h2 { margin: 0; }
+.sheet .stops-head .nx { justify-self: start; }
+.sheet .stops { border-top-color: var(--paper-ink); }
+.sheet .stop { position: relative; isolation: isolate; column-gap: var(--s3); grid-template-columns: minmax(0, 1fr) 4.75rem; padding: var(--s3) 0; border-bottom-color: var(--paper-line); }
+.sheet .stop .when { grid-column: 1; font-size: 1rem; }
+.sheet .stop .mark { grid-column: 2; grid-row: 1 / span 2; justify-self: start; white-space: pre; color: var(--stamp-2); font-size: 1.0625rem; font-weight: 700; }
+.sheet .stop .mark.now { font-size: .8125rem; font-weight: 800; letter-spacing: .04em; padding-inline: .3rem; color: var(--flag); }
+.sheet .stop::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--s2)); z-index: -1; border-radius: var(--r1); }
+.sheet .stop.is-yours::before { background: rgba(83, 39, 173, .07); }
+.sheet .stop.is-yours .place::after { color: var(--paper-muted); white-space: nowrap; }
+.sheet .src { display: none; margin: 0; padding: var(--s3) 0; border-block: 1px solid var(--paper-line); white-space: pre-line; line-height: 1.9; text-decoration: none; }
+.sheet .stops.none + .src { display: block; }
+.stops.guess .place, .stops.guess .when { text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: .08em; text-underline-offset: .22em; }
+.choose { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; background: transparent; border: 0; border-radius: var(--r1); cursor: pointer; touch-action: manipulation; }
+.choose:focus-visible { outline: 3px solid var(--paper-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .sheet .stop:not(.is-yours):hover::before { background: rgba(83, 39, 173, .05); } }
+.sheet .note { color: var(--paper-ink); }
+@media (min-width: 60rem) {
+  .hero { padding-block: var(--s4) var(--s9); }
+  .slip.sheet { --pad: var(--s7); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s8); margin-inline: 0; padding: var(--s7); }
+  .sheet .lead { position: sticky; top: var(--s5); align-self: start; }
+  .sheet h1 { font-size: clamp(3rem, 1rem + 3.6vw, 4.25rem); }
+  .sheet .list { margin-top: 0; }
+  .sheet .stop { padding: var(--s4) 0; }
+}
+@media (prefers-contrast: more) { .sheet .stop.is-yours::before { background: none; outline: 2px solid var(--paper-ink); } }
+@media print {
+  :root { --paper: #fff; --paper-ink: #000; --paper-muted: #000; --paper-line: #000; --stamp: #000; }
+  .hero { display: block !important; padding: 0; } .lead, .nx, .choose { display: none !important; }
+  body, .slip { background-image: none !important; }
+  .slip.sheet { display: block; background: #fff; box-shadow: none; margin: 0; padding: 0; } .sheet .stop::before { display: none; }
+  .sheet .stops-head { display: block !important; } .sheet .stops-head h2 { font: 400 22pt/1.2 var(--serif); letter-spacing: 0; text-transform: none; }
+  .sheet .list { margin: 1rem 0 1.5rem; }
+}
+</style>
+<!-- Without script nothing that is worked out from today's date may be shown: a saved copy of this page would keep an old date. -->
+<noscript><style>.js-only, #stoplist { display: none !important; } .sheet .src { display: block; } .no-js { display: block; } .stamp.no-js { display: inline-block; }</style></noscript>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <filter id="ink" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.25" result="worn"/>
+    <feComposite in="SourceGraphic" in2="worn" operator="in"/>
+  </filter>
+</svg>
+
+<header class="wrap top">
+  <p class="label name name-stamp"><span data-fill="name" data-kind="name" data-ask="What the van is called" data-example>The Library Van</span></p>
+  <nav aria-label="On this page">
+    <a href="#stops">Stops</a>
+    <a href="#board">On board</a>
+    <a href="#ask">Ask for a book</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap hero" aria-labelledby="h">
+    <div class="slip sheet" id="slip">
+      <div class="lead">
+        <h1 id="h" data-stop="2">The library is due at your stop.</h1>
+        <p class="lede">A lending library on four wheels. It parks, opens its door and drives on. Choose your stop and the slip shows the day it comes.</p>
+        <div class="due">
+          <p class="label">The van is due at</p>
+          <p class="at js-only" id="at"></p>
+          <div class="stampbox">
+            <div class="stamp js-only" id="stamp" data-stop="1">
+              <span class="st-day" id="stDay"></span>
+              <strong class="st-date" id="stDate"></strong>
+              <span class="st-time" id="stTime"></span>
+            </div>
+            <div class="stamp words no-js">
+              <span class="st-day">Due</span>
+              <strong class="st-date">at your stop</strong>
+              <span class="st-time">every stop and its time is listed below</span>
+            </div>
+            <span class="flag" id="flag" hidden></span>
+            <p class="rel js-only" id="rel"></p>
+          </div>
+          <div class="then js-only" id="then"><span class="label">Then</span><b id="then1"></b><b id="then2"></b></div>
+          <p class="sr js-only" id="said" role="status"></p>
+        </div>
+      </div>
+
+      <div class="list" id="stops">
+        <div class="stops-head"><h2 class="label" id="h-stops" data-stop="3">Where it stops</h2><span class="label nx js-only" aria-hidden="true">Next due</span></div>
+        <ol class="stops" id="stoplist"></ol>
+        <p class="src" id="stopsrc" data-fill="stops" data-long data-example data-ask="Stops, one on each line, as: place; day and times">Village hall car park; Mondays, 9:30 to 10:15
+The green, by the bus shelter; Tuesdays, 1:30 to 2:15
+Primary school gate; Wednesdays, 10:00 to 10:45
+Sheltered housing, main door; Thursdays, 2:00 to 3:00
+Farm shop car park; Fridays, 11:00 to 11:45</p>
+        <p class="note">The same place, the same day, the same time. Come at any minute while it is parked.</p>
+        <p class="note">The van stays in on <span id="off" data-fill="off" data-ask="Days the van stays in, such as 25 December, 1 January" data-example>25 December, 26 December and 1 January</span>.</p>
+        <p class="note">Snow or a breakdown can keep it in too. Ring before you set out: <a class="tel lib-phone" data-fill="phone" data-kind="tel" data-to="tel:{}" data-ask="Phone number to ring about the van">the library's phone number</a>.</p>
+        <button class="textbtn js-only" type="button" id="print">Print this timetable</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="board" aria-labelledby="h-board">
+    <div class="wrap cols">
+      <div>
+        <h2 id="h-board">On board</h2>
+        <p class="intro">Shelves down both sides, and somebody who knows what is on them.</p>
+      </div>
+      <dl class="board">
+        <div><dt class="label">Joining</dt><dd data-fill="join" data-ask="Joining: what it costs and what to bring" data-example>Free. Give your name and address at the door and take books home the same day.</dd></div>
+        <div><dt class="label">Borrowing</dt><dd data-fill="loan" data-ask="Borrowing: how many books and for how long" data-example>Up to twelve books for three weeks, until the van is next at your stop.</dd></div>
+        <div><dt class="label">Bringing back</dt><dd data-fill="return" data-ask="Bringing books back: where" data-example>At any stop, not only your own, or at any branch library.</dd></div>
+        <div><dt class="label">Getting in</dt><dd data-fill="access" data-ask="Getting in: steps, lift, wheelchairs and pushchairs" data-example>A lift at the side door for wheelchairs and pushchairs. Ask the driver.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band" id="ask" aria-labelledby="h-ask">
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <h2 id="h-ask">Ask us to bring a book</h2>
+          <p class="intro">The shelves hold only so much. Write a request slip. If the library has it, it comes with the van to your stop.</p>
+        </div>
+        <div>
+          <p class="no-js ask">Tell us the title on the phone, or at the door of the van.</p>
+          <form class="ask js-only" id="req" novalidate>
+           <div class="slip form-slip">
+            <p class="label slip-head" aria-hidden="true">Request slip</p>
+            <div class="field">
+              <label for="book">Which book?</label>
+              <p class="hint" id="book-h">A title, an author, or only a subject.</p>
+              <input id="book" name="book" type="text" autocomplete="off" required aria-describedby="book-h book-e">
+              <p class="err" id="book-e" hidden></p>
+            </div>
+            <div class="field sel">
+              <label for="to">Bring it to</label>
+              <select id="to" name="stop"></select>
+            </div>
+            <div class="field">
+              <label for="who">Your name or card number</label>
+              <input id="who" name="who" type="text" autocomplete="name" required aria-describedby="who-e">
+              <p class="err" id="who-e" hidden></p>
+            </div>
+           </div>
+            <button class="btn" type="submit">Write my request slip</button>
+            <p class="small">Nothing is sent from this page. It writes the slip; you hand it over.</p>
+          </form>
+          <div class="made" id="made" hidden tabindex="-1" role="group" aria-labelledby="made-h">
+            <div class="slip">
+              <h3 class="label slip-head" id="made-h">Request slip</h3>
+              <dl>
+                <dt class="label">Book</dt><dd id="m-book"></dd>
+                <dt class="label">For</dt><dd id="m-who"></dd>
+                <dt class="label">Bring it to</dt><dd id="m-stop"></dd>
+              </dl>
+              <p class="flag inline">Not sent yet</p>
+            </div>
+            <p class="say"><strong>Nothing has been sent.</strong> This slip is on your screen only. Show it at the door of the van<span id="or-mail" hidden>, email it</span> or read it out on the phone.</p>
+            <div class="acts">
+              <a class="btn" id="mailit" hidden>Email it to the library</a>
+              <button class="btn" type="button" id="copyit">Copy the words</button>
+              <button class="btn quiet" type="button" id="again">Change it</button>
+            </div>
+            <p role="status" id="copied"></p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <p class="who label name-stamp"><span data-fill="name" data-kind="name" data-ask="What the van is called" data-example>The Library Van</span></p>
+        <ul>
+          <li><a class="lib-phone" data-fill="phone" data-kind="tel" data-to="tel:{}" data-ask="Phone number to ring about the van">the library's phone number</a></li>
+          <li><a class="lib-mail" data-fill="email" data-kind="mail" data-to="mailto:{}" data-ask="Email address for book requests">the library's email address</a></li>
+        </ul>
+        <p class="small">Your stop is kept on this device and nowhere else. This page sends nothing and follows nobody.</p>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DAY_RE = [/\bsun(day)?s?\b/, /\bmon(day)?s?\b/, /\btue(s|sday)?s?\b/, /\bwed(s|nesday)?s?\b/, /\bthu(r|rs|rsday)?s?\b/, /\bfri(day)?s?\b/, /\bsat(urday)?s?\b/];
+  // Anything but "every week on this day" is shown in the owner's own words: no date is worked out from it.
+  const ODD = /second|other|fortnight|altern|month|first|third|fourth|last|\b\d+(st|nd|rd|th)\b|weeks|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/;
+  const KEY = 'library-van:stop';
+
+  function parse(when) {
+    const low = when.toLowerCase(), days = DAY_RE.map((r, i) => (r.test(low) ? i : -1)).filter((i) => i >= 0), cut = when.search(/\d/);
+    const timeText = cut < 0 ? '' : when.slice(cut).trim();
+    const t = [...timeText.toLowerCase().matchAll(/(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/g)].slice(0, 2).map((m) => ({ h: +m[1], m: +(m[2] || 0), ap: m[3] ? m[3][0] : '' }));
+    // No am or pm given: a van is not out before eight, so 1:30 is after lunch.
+    const mins = (x) => (x.h > 23 || x.m > 59 ? null : ((x.ap === 'p' && x.h < 12 ? x.h + 12 : x.ap === 'a' && x.h === 12 ? 0 : !x.ap && x.h < 8 ? x.h + 12 : x.h) * 60 + x.m));
+    let start = t[0] ? mins(t[0]) : null, end = t[1] ? mins(t[1]) : null;
+    if (start != null && end != null && start >= end && !t[0].ap && start >= 720) start -= 720;
+    if (start != null && end != null && end <= start) end = null;
+    return { days, odd: ODD.test(low), timeText, start, end };
+  }
+  // Days the van stays in, as the owner wrote them: "25 December, 26 Dec and 1 January", "24 to 31 December". Every year alike.
+  let off = new Set();
+  function daysOff(text) {
+    const out = new Set(), M = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*', D = '(\\d{1,2})(?:st|nd|rd|th)?';
+    const mon = (w) => MONTHS.findIndex((m) => m.toLowerCase().startsWith(w.slice(0, 3).toLowerCase()));
+    const re = new RegExp(`${D}(?:\\s+${M})?\\s*(?:to|until|through|–|-)\\s*${D}\\s+${M}|${D}\\s+${M}`, 'gi');
+    for (const m of text.matchAll(re)) {
+      if (m[5]) { out.add(`${mon(m[6])}-${+m[5]}`); continue; }
+      const m2 = mon(m[4]), m1 = m[2] ? mon(m[2]) : m2, a = new Date(2024, m1, +m[1]), b = new Date(m2 < m1 || (m2 === m1 && +m[3] < +m[1]) ? 2025 : 2024, m2, +m[3]);
+      for (let i = 0; i < 100 && a <= b; i++) { out.add(`${a.getMonth()}-${a.getDate()}`); a.setDate(a.getDate() + 1); }
+    }
+    return out;
+  }
+  const isOff = (d) => off.has(`${d.getMonth()}-${d.getDate()}`);
+  // The next days the van comes to a stop, with the days it stays in left out, and the first one it misses.
+  function due(s, now) {
+    if (s.days.length !== 1 || s.odd) return { kind: 'words' };
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), d = new Date(today), m = now.getHours() * 60 + now.getMinutes();
+    let add = (s.days[0] - now.getDay() + 7) % 7, kind = 'date', missed = null;
+    if (add === 0 && !isOff(d)) { if (s.start == null || m < s.start) kind = 'today'; else if (s.end != null && m < s.end) kind = 'here'; else add = 7; }
+    d.setDate(d.getDate() + add);
+    const dates = [];
+    for (let i = 0; i < 60 && dates.length < 3; i++) { if (!isOff(d)) dates.push(new Date(d)); else if (!dates.length && !missed) missed = new Date(d); d.setDate(d.getDate() + 7); }
+    if (!dates.length) return { kind: 'words' };
+    const date = dates[0]; add = Math.round((date - today) / 864e5);
+    return { kind: add === 0 ? kind : 'date', add, date, then: dates.slice(1), missed, at: date.getTime() + (s.start || 0) * 60000 };
+  }
+  const later = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const short = (d) => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toUpperCase()}`;
+  const long = (d) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+
+  const list = $('stoplist'), to = $('to'), stamp = $('stamp');
+  let stops = [], chosen = -1, shown = '', toTouched = false;
+
+  function read() {
+    off = daysOff($('off') ? $('off').textContent : '');
+    // The stops are lines the owner wrote, "place; day and times". Each becomes a row, pressed to make it "my stop": one radio button laid over the whole row.
+    const src = $('stopsrc'); stops = [];
+    for (const raw of src.textContent.split('\n')) {
+      const line = raw.trim(); if (!line) continue;
+      let at = line.indexOf(';'), skip = 1;
+      if (at < 0) { const low = line.toLowerCase(); at = Math.min(...[/\bevery\b/, ...DAY_RE].map((r) => { const i = low.search(r); return i < 1 ? Infinity : i; })); skip = 0; }
+      if (!isFinite(at) || at < 1) continue;
+      const place = line.slice(0, at).replace(/[\s,;:–-]+$/, ''), when = line.slice(at + skip).trim(); if (!place || !when) continue;
+      const row = document.createElement('li'), r = document.createElement('input'); row.className = 'stop';
+      r.type = 'radio'; r.name = 'my-stop'; r.className = 'choose'; r.value = String(stops.length); r.setAttribute('aria-label', `My stop: ${place}`); row.append(r);
+      for (const [c, t] of [['place', place], ['when', when], ['mark', '']]) { const e = document.createElement('span'); e.className = c; e.textContent = t; row.append(e); }
+      stops.push({ row, place, when, ...parse(when) });
+    }
+    list.replaceChildren(...stops.map((x) => x.row)); list.classList.toggle('none', !stops.length); list.classList.toggle('guess', src.hasAttribute('data-fill'));
+    { const was = to.value; to.replaceChildren(...stops.map((x, i) => new Option(x.place, String(i)))); if (was && stops[+was]) to.value = was; }
+  }
+  function first() {
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch { /* private window: it only forgets */ }
+    const kept = stops.findIndex((s) => s.place === saved); if (kept >= 0) return kept;
+    const now = new Date(); let best = 0, at = Infinity;
+    stops.forEach((s, i) => { const d = due(s, now); if (d.kind !== 'words' && d.at < at) { at = d.at; best = i; } });
+    return best;
+  }
+  function show(press) {
+    const s = stops[chosen];
+    if (!s) { $('at').textContent = ''; $('stDay').textContent = 'Due'; $('stDate').textContent = 'at your stop'; $('stTime').textContent = 'the stops are to follow'; stamp.classList.add('words'); $('then').hidden = $('flag').hidden = true; $('rel').textContent = ''; return; }
+    const now = new Date(), d = due(s, now), flag = $('flag'); $('at').textContent = s.place;
+    let said, rel = '';
+    if (d.kind === 'words') {
+      const cut = s.when.indexOf(','), head = cut < 0 ? s.when : s.when.slice(0, cut), tail = cut < 0 ? '' : s.when.slice(cut + 1).trim();
+      $('stDay').textContent = 'Due'; $('stDate').textContent = head; $('stTime').textContent = tail;
+      $('then').hidden = true; flag.hidden = true; said = `The van is due at ${s.place}: ${s.when}.`;
+    } else {
+      $('stDay').textContent = DAYS[d.date.getDay()].slice(0, 3); $('stDate').textContent = short(d.date); $('stTime').textContent = s.timeText || 'ask for the time';
+      $('then').hidden = d.then.length < 2; if (d.then.length > 1) { $('then1').textContent = short(d.then[0]); $('then2').textContent = short(d.then[1]); }
+      flag.hidden = d.kind === 'date'; flag.textContent = d.kind === 'here' ? 'Here now' : 'Today';
+      rel = d.kind === 'here' ? 'The van is there now.' : d.kind === 'today' ? 'That is today.' : d.add === 1 ? 'That is tomorrow.' : d.add === 7 ? 'That is a week today.' : `That is in ${d.add} days.`;
+      if (d.missed) rel = `Not on ${long(d.missed)}: the van stays in. ${rel.replace('That is', 'It comes')}`;
+      said = `The van is due at ${s.place} on ${long(d.date)}${s.timeText ? `, ${s.timeText}` : ''}. ${rel}`;
+    }
+    stamp.classList.toggle('words', d.kind === 'words'); $('rel').textContent = rel;
+    for (const x of stops) {
+      const dx = due(x, now), mark = x.row.querySelector('.mark'), text = dx.kind === 'here' ? 'Here now' : dx.kind === 'today' ? 'Today' : dx.kind === 'date' ? short(dx.date).padStart(6, '\u2007') : '';
+      x.row.classList.toggle('is-yours', x === s); const r = x.row.querySelector('.choose'); if (r) r.checked = x === s; mark.classList.toggle('now', dx.kind === 'here' || dx.kind === 'today');
+      if (mark.dataset.text !== text) { mark.dataset.text = text; mark.textContent = text; if (dx.kind === 'date') { const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = `Next due ${DAYS[dx.date.getDay()]} `; mark.prepend(sr); } }
+    }
+    if (said !== shown) { shown = said; $('said').textContent = said; if (press) { stamp.classList.remove('thump'); void stamp.offsetWidth; stamp.classList.add('thump'); } }
+  }
+  function choose(i, press) {
+    chosen = i; if (!toTouched) to.value = String(i);
+    try { localStorage.setItem(KEY, stops[i].place); } catch { /* not kept, still shown */ }
+    show(press);
+  }
+
+  read();
+  if (!stops.length) show(false);
+  if (stops.length) { chosen = first(); to.value = String(chosen); show(false); stamp.classList.add('land'); stamp.addEventListener('animationend', () => stamp.classList.remove('land'), { once: true }); }
+  list.addEventListener('change', (ev) => { if (ev.target.classList.contains('choose') && stops[+ev.target.value]) choose(+ev.target.value, true); });
+  to.addEventListener('change', () => { toTouched = true; });
+  setInterval(() => show(false), 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) show(false); });
+  // When the owner fills in the real stops, the slip follows.
+  let wait = 0; const again = new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(() => { const name = stops[chosen] && stops[chosen].place; read(); chosen = stops.length ? Math.max(0, stops.findIndex((s) => s.place === name)) : -1; if (!toTouched) to.value = String(chosen); show(false); }, 60); });
+  for (const e of document.querySelectorAll('#stopsrc, #off')) again.observe(e, { childList: true, characterData: true, subtree: true });
+  $('print').addEventListener('click', () => window.print());
+
+  /* The request slip. Nothing leaves the page: it writes the slip, and says so. */
+  const form = $('req'), made = $('made'), fields = [['book', 'Say which book, author or subject you would like.'], ['who', 'Add your name or your card number, so the book finds you.']];
+  let words = '';
+  const mark = (id, msg) => { const f = $(id), e = $(`${id}-e`); e.textContent = msg || ''; e.hidden = !msg; if (msg) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid'); };
+  for (const [id] of fields) $(id).addEventListener('input', () => { if ($(id).value.trim()) mark(id, ''); });
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    let bad = null; for (const [id, msg] of fields) { const empty = !$(id).value.trim(); mark(id, empty ? msg : ''); if (empty && !bad) bad = $(id); }
+    if (bad) { bad.focus(); return; }
+    const s = stops[+to.value] || stops[chosen], d = s ? due(s, new Date()) : { kind: 'words' }; if (d.kind === 'today' || d.kind === 'here') { d.date = d.then[0] || later(d.date, 7); d.kind = 'date'; }
+    const book = $('book').value.trim(), who = $('who').value.trim();
+    const where = s ? `${s.place} (${d.kind === 'words' ? s.when : `${long(d.date)}${s.timeText ? `, ${s.timeText}` : ''}`})` : '';
+    $('m-book').textContent = book; $('m-who').textContent = who; $('m-stop').textContent = where;
+    words = `Request slip for the library van\nBook: ${book}\nFor: ${who}\nBring it to: ${where}`;
+    const link = document.querySelector('a.lib-mail'), addr = link && !link.hidden ? (link.getAttribute('href') || '').replace(/^mailto:/, '') : '';
+    $('mailit').hidden = $('or-mail').hidden = !addr; $('copyit').classList.toggle('quiet', !!addr);
+    if (addr) $('mailit').href = `mailto:${addr}?subject=${encodeURIComponent('A book for the van, please')}&body=${encodeURIComponent(words)}`;
+    $('copied').textContent = ''; made.querySelector('textarea')?.remove();
+    form.hidden = true; made.hidden = false; made.focus();
+  });
+  $('again').addEventListener('click', () => { made.hidden = true; form.hidden = false; $('book').focus(); });
+  $('copyit').addEventListener('click', async () => {
+    const said = $('copied'); made.querySelector('textarea')?.remove();
+    try { await navigator.clipboard.writeText(words); said.textContent = 'Copied. Paste it into a message to the library.'; }
+    catch { const t = document.createElement('textarea'); t.readOnly = true; t.rows = 5; t.value = words; t.setAttribute('aria-label', 'The words of the slip'); said.textContent = 'This browser would not copy it. The words are marked below: copy them yourself.'; said.after(t); t.focus(); t.select(); }
+  });
+})();
+</script>
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+
+// On a phone the draft bar would lie over the dates in the bottom corner. There it stands above the page instead, and covers nothing.
+{ const tool = fill(); if (tool) { const st = document.createElement('style'); st.textContent = '@media(max-width:30rem){.bar{position:static;justify-content:space-between;max-width:none;padding:.375rem .375rem .375rem 1rem;border:0;border-bottom:2px solid #1a1a1a}.bar span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}.bar b{display:none}}'; tool.host.shadowRoot.append(st); document.body.prepend(tool.host); } }
+</script>
+</body>
+</html>

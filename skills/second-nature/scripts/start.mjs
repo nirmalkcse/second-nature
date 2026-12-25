@@ -24,7 +24,7 @@
  *
  * What it knows of a trade is judgement (assets/trades.json); a project may put its own in .second-nature/trades.json.
  *
- * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, meant, hardParts, survey, start, text. Importing runs nothing.
+ * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, meant, hardParts, worn, survey, start, text. Importing runs nothing.
  */
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -169,6 +169,17 @@ export function hardParts(task, of = null) {
   return [...out.values()].slice(0, 4);
 }
 
+/**
+ * Has this already been made better, again and again, without a gain? Reads what `sn next` kept (.second-nature/next): { versions, best, idle }
+ * when the last three versions or more are no better than an earlier one, else null. In a trial, blind judges chose the fifth version over the
+ * third in 1 of 6 choices (benchmark/RESULTS.md): after that many rounds, a word from the person or a judge does more than another pass.
+ */
+export function worn(dir = '.') {
+  const home = join(resolve(dir), '.second-nature', 'next'), weigh = (t) => [t.works, t.read, t.order, t.holds, t.finish + t.own], less = (a, b) => { const x = weigh(a), y = weigh(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+  let out = null; try { for (const f of readdirSync(home)) { let log; try { log = JSON.parse(readFileSync(join(home, f, 'log.json'), 'utf8')); } catch { continue; } const seen = (Array.isArray(log) ? log : []).filter((v) => v.tally); if (seen.length < 4) continue; let best = 0; for (let i = 1; i < seen.length; i++) if (less(seen[i].tally, seen[best].tally)) best = i; const idle = seen.length - 1 - best; if (idle >= 3 && (!out || idle > out.idle)) out = { versions: seen.at(-1).n, best: seen[best].n, idle }; } } catch { /* nothing was kept */ }
+  return out;
+}
+
 /** What people usually mean by the vague words in a request ("make it pop", "more premium"): the feelings they want, at most two, in the order said. The whole reading is understand.mjs. */
 export function meant(task, { dir = '.' } = {}) { return sense(task, { dir }).filter((f) => f.kind === 'feel' && f.way === 'want').slice(0, 2).map((f) => ({ ...f.word, called: f.called })); }
 
@@ -182,9 +193,10 @@ export function survey(dir = '.') {
   pages.sort((a, b) => /(^|\/)index\./.test(b.file) - /(^|\/)index\./.test(a.file) || a.file.split('/').length - b.file.split('/').length || b.weight - a.weight); return { pages, stack };
 }
 function kindOf(t) {
+  // a page in several chapters with one form on it is a site, not a tool
   const n = (re) => (t.match(re) || []).length, title = (/<title[^>]*>([^<]{1,80})/i.exec(t)?.[1] || /<h1[^>]*>([^<]{1,80})/i.exec(t)?.[1] || '').trim(), rows = n(/<(table|thead)\b/gi) * 4 + n(/<tr\b/gi), fields = n(/<(input|select|textarea)\b/gi), prices = n(/[$€£₹]\s?\d/g), text = t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
   const says = `${title} ${/<h1[^>]*>([\s\S]{0,120}?)<\/h1>/i.exec(t)?.[1] || ''}`.toLowerCase(), work = /\b(dashboard|admin|orders|users|settings|inventory|stock|tickets|reports|customers|console|analytics)\b/.test(says) || /\b(sidebar|dashboard|admin)\b/i.test(t.slice(0, 6000));
-  const card = rows >= 4 || (work && fields + rows > 1) || work ? 'saas' : /add to (cart|basket|bag)|checkout/i.test(t) ? 'shop' : fields >= 4 && text < 3000 ? 'saas' : 'website'; return { title, card, form: fields >= 4 && rows < 4, weight: t.length };
+  const card = rows >= 4 || (work && fields + rows > 1) || work ? 'saas' : /add to (cart|basket|bag)|checkout/i.test(t) ? 'shop' : fields >= 4 && text < 3000 && n(/<h2\b/gi) < 3 ? 'saas' : 'website'; return { title, card, form: fields >= 4 && rows < 4, weight: t.length };
 }
 
 /** Work that is only looked at, as next.mjs calls it. */
@@ -208,7 +220,8 @@ export function start(asked, { dir = '.', as = null, meant: byName = '' } = {}) 
   const ask = lane === 'out' && p ? (of && live ? [{ id: 'trade', ask: of.ask, else: of.else }] : old.filter((q) => q.id !== 'truth').slice(0, 1)) : [];
   const read = understand(asked, { dir, meant: byName, also: [...(r.because || []), of?.called, of?.name, p?.name, p?.id].filter(Boolean) });
   Object.defineProperty(read, 'dir', { value: dir, enumerable: false });
-  return { task: asked, ...r, lane, read, said: meant(task, { dir }), hard: live ? hardParts(task, of) : [], name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
+  const tired = lane === 'renew' ? worn(dir) : null;
+  return { task: asked, ...r, lane, read, worn: tired, said: meant(task, { dir }), hard: live ? hardParts(task, of) : [], name: p?.name || null, for: p?.for || null, size, known: has, ask, given: lane === 'out' ? old.filter((q) => !ask.some((a) => a.ask === q.ask) && q.id !== 'truth' && !(ask[0]?.id === 'trade' && q.id === 'next')).slice(0, 3) : [], trade: of, live: live || null, there: { pages: there.pages.slice(0, 6), stack: there.stack }, pack: p, packs };
 }
 
 const show = (s) => (!s ? null : s.unit === null ? `${s.said}: say the unit` : s.said ? `${s.w} × ${s.h} ${s.unit} (${s.said})` : `${s.sure ? '' : 'probably '}${s.w} × ${s.h} ${s.unit}${s.bleed ? `, bleed ${s.bleed}` : ''} (${s.name}${s.sure || !s.others.length ? '' : `; or ${s.others.slice(0, 2).join(', ')}`})`);
@@ -232,6 +245,7 @@ export function text(s) {
     say('Keep it small', ['Change what was asked for and nothing else. The tokens and components in the project outrank this card.']);
     say('Decide', num(p.decide.slice(0, 3).map((d) => `${d.ask} ${d.pick}`))); say('Do', p.do.map((d) => d.run || d.act));
   } else if (s.lane === 'renew') {
+    if (s.worn) say('Made better before, without a gain', [`The last ${s.worn.idle} versions are no better, by anything that can be measured, than version ${s.worn.best}. In one small trial of this skill, blind judges chose a fifth version over a third in 1 of 6 choices: what had gone was something a visitor used.`, `So do not polish it again. Ask the person, in one sentence, what bothers them. Or let somebody who did not make it choose between this and version ${s.worn.best} (sn judge prepare; sn next ${page} --back brings it back). With neither, change nothing, and say why.`]);
     say('Ask nothing. Keep, and change', ['Keep the words, the data, the order of the work, the ids that scripts use, and the brand colour. The look may change as far as it needs.', 'What does not work yet is part of the job: mend it, or say plainly that it still does nothing.']);
     if (t) say(`What people want here (${t.name}), first thing first`, num(t.wants)); say('Decide', num(p.decide.slice(0, 3).map((d) => `${d.ask} ${d.pick}`)));
     if (s.hard?.length) say('Hard parts that are already worked out, with every state and the bad day. Take them, do not write them again', s.hard.map((x) => `sn snippet ${x.id}   ${x.name}`));

@@ -1,0 +1,15 @@
+van v0 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":2,"own":0} near-miss,grey-first
+van v1 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":1,"own":0} grey-first
+van v2 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":2,"own":0} unseen,grey-first
+van v3 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":2,"own":0} unseen,grey-first
+van v4 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":1,"own":0} grey-first
+court v0 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":2,"own":0} choices,small-first
+court v1 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":1,"own":0} choices
+court v2 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":1,"own":0} choices
+court v3 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":0,"own":0} 
+court v4 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":0,"own":0} 
+swap v0 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":1,"own":0} near-miss
+swap v1 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":0,"own":0} 
+swap v2 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":0,"own":0} 
+swap v3 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":0,"own":0} 
+swap v4 SHOW {"works":0,"read":0,"order":0,"holds":0,"finish":0,"own":0} 

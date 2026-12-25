@@ -1,0 +1,23 @@
+[
+  {
+    "task": "van",
+    "better": "B",
+    "sure": 3,
+    "why": "On a desk B's first screen holds both the stamped next date and the whole timetable of five stops with their next dates on a cream sheet that reads more easily than A's grey-purple text on mustard, where the timetable waits below a large headline and a lot of empty yellow.",
+    "lost": "A's slip has a plain drop-down to choose your stop, and a note on the slip that holidays and snow can change the date; B says 'choose your stop' but shows no evident control for it."
+  },
+  {
+    "task": "court",
+    "better": "A",
+    "sure": 3,
+    "why": "A labels the time 'From' with worded Earlier and Later steps, ends in a solid yellow Book button and states the opening hours, while B's Book button is dark and looks switched off, its arrows are bare, and its foot reads 'No hall connected' like a fault.",
+    "lost": "B's small strip under the clock shows how many courts are free at each hour from 07:00 to 22:00, so a player can see the quiet times at once without stepping through them."
+  },
+  {
+    "task": "swap",
+    "better": "B",
+    "sure": 2,
+    "why": "B sets the day and date in heavy headline type on one tag with time and place in large plain lines beneath, so the facts read from across a street, where A gives them three wide cream strips with small capitals that look like a form to fill.",
+    "lost": "A's 'mine' struck out for 'yours' tag on the pot explains the swap at a glance, its tub is labelled as a reused container, and its 'Spring plant' title is larger and fills the sheet."
+  }
+]

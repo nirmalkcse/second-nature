@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c2e1f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#06180f" media="(prefers-color-scheme: dark)">
+<title>Book a court</title>
+<!--
+  Declared before drawing
+  Seen first:  the hour, painted on the court (data-stop="1"). Second: the bead on the net, the one loud thing, which is the hour's place
+               in the day (data-stop="2"). Last: the Book button (data-stop="3"). That is also the order of use.
+  One word:    lit.
+  True only of this subject: a doubles court is 13.4 m by 6.1 m, the shape of a phone held upright.
+               So the screen is the court. Its far side says when; the net is the day, and a bead on its cord is the hour;
+               your side of the net says which court and for how long, and books it.
+  Fourth round. Three rounds of repairs had stopped gaining, so this one went back to the idea and took things away:
+               the six court tiles, the three length pills, the lamp chart and the two arrows became one bead and two large values.
+               What is rarely changed (which court, how long) is one press away in the phone's own picker; the hour is under the thumb.
+  Taken as given: six courts, booked by the hour from the full hour, 1, 1½ or 2 hours, a 24-hour clock. Which courts are taken is sample data.
+-->
+<style>
+  :root {
+    color-scheme: light dark;
+    /* colour, named for its job */
+    --surround: #0c2e1f;  /* the hall, in shade */
+    --mat: #166139;       /* the court, at its edge */
+    --pool: #1f7a4c;      /* the court, under the lamp */
+    --line: #ffffff;      /* court lines, and the hour painted with them */
+    --ink: #ffffff;
+    --soft: #e3f2e8;      /* quieter words */
+    --act: #ffd84a;       /* the one colour that means: act here. The bead and the button. */
+    --on-act: #1d2608;
+    --deep: #07281a;      /* the button: dark, with its words and its edge in the act colour, so the bead is the one loud thing and the hour the one large thing */
+    --panel: #ffffff; --on-panel: #0d3b26;
+    /* space, base 4 */
+    --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s6: 1.5rem;
+    /* type: three sizes and the hour */
+    --t-note: .875rem; --t-body: 1rem; --t-strong: 1.0625rem; --t-value: 3.5rem;
+    --clock: calc(46.9cqw - 9px);   /* the height of the hour: its drawing is 308 by 170 and as wide as the two service boxes less their padding */
+    /* corner, height, movement */
+    --r: .375rem; --round: 62rem; --press: 2.75rem; --quick: 120ms;
+    --w: 2px;             /* a court line */
+    --alley: 7.54%;       /* 0.46 m of 6.1 m */
+    --foot: max(10px, env(safe-area-inset-bottom));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --surround: #06180f; --mat: #0c3221; --pool: #12482f; --line: #eef6f0; --deep: #041a11; }
+  }
+  @media (prefers-contrast: more) {
+    :root { --surround: #020d08; --mat: #0a2c1d; --pool: #0a2c1d; --soft: #ffffff; --w: 3px; }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100svh; align-items: center; background: var(--surround); color: var(--ink);
+    font: var(--t-body)/1.35 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) var(--foot) max(10px, env(safe-area-inset-left));
+    display: flex; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, p { margin: 0; }
+  button, select, input { font: inherit; color: inherit; touch-action: manipulation; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :focus-visible { outline: 3px solid var(--line); outline-offset: 3px; }
+  [data-fill] { text-decoration: underline dotted; text-underline-offset: .2em; cursor: pointer; }
+
+  /* The court. Six bands in the proportions of the real one: back 0.76 m, service 3.96 m, forecourt 1.98 m, the net, and the same again.
+     Each takes its share of the screen, or what its content needs when that is more (large text, a small phone). One lamp hangs over the net, where the hand works. */
+  .mat {
+    container-type: inline-size; position: relative; isolation: isolate; width: 100%; max-width: 26rem;
+    display: flex; flex-direction: column; border: var(--w) solid var(--line);
+    background: radial-gradient(95% 40% at 50% 50%, var(--pool), var(--mat) 82%) var(--mat);
+  }
+  .mat::before { /* the two singles side lines, from back line to back line */
+    content: ""; position: absolute; inset: 0 var(--alley); border-inline: var(--w) solid var(--line); pointer-events: none; z-index: 1;
+  }
+  .mat > * { --court: min(100svh - max(10px, env(safe-area-inset-top)) - var(--foot) - 2 * var(--w), 222cqw); }
+  .z { position: relative; flex: none; min-width: 0; min-height: calc(var(--court) * var(--share)); border-bottom: var(--w) solid var(--line); }
+  .band { --share: .06; } .when, .take { --share: .2922; } .fore { --share: .1478; }   /* true: .0567, .2955, .1478; the back bands get a hair more, for a 44 px control */
+  .z:last-child { border-bottom: 0; }
+  .half::after { /* the centre line */
+    content: ""; position: absolute; left: calc(50% - var(--w) / 2); top: 0; bottom: 0; width: var(--w); background: var(--line); pointer-events: none;
+  }
+
+  /* Back bands */
+  .band { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; padding-inline: var(--alley); font-size: var(--t-note); min-height: max(var(--press) + var(--w), calc(var(--court) * var(--share))); }
+  .band > * { display: flex; align-items: center; min-width: 0; padding-inline: var(--s3); }
+  .hallname { display: block; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-body); font-weight: 600; }
+  .day { position: relative; padding: 0; }
+  .day select {
+    appearance: none; -webkit-appearance: none; width: 100%; height: 100%; min-height: var(--press); border: 0; border-radius: 0; background: transparent;
+    font-size: var(--t-body); font-weight: 600; text-align: right; text-align-last: right; padding: 0 2rem 0 var(--s2); cursor: pointer;
+  }
+  .day select:focus-visible { outline-offset: -5px; }
+  option, optgroup { color: #10231a; background: #fff; font: 400 1rem system-ui, sans-serif; }
+  .day::after, .cap::after { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+  .day::after { position: absolute; right: .9rem; top: 50%; margin-top: -.42rem; }
+
+  /* Far service boxes: the hour, painted on the floor in the lines' own white. Its colon sits on the centre line. */
+  .when { display: grid; align-items: center; padding: var(--s4) calc(var(--alley) + var(--s2)); min-height: max(calc(var(--clock) + 2rem), calc(var(--court) * var(--share))); }
+  .clock { display: block; color: var(--line); }
+  .clock svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .clock path { fill: none; stroke: currentColor; stroke-width: 24; stroke-linejoin: round; stroke-linecap: square; }
+  .clock circle { fill: var(--act); }
+
+  /* Forecourts: a line of words on each side of the net, and air */
+  .fore { display: flex; flex-direction: column; padding: 1.75rem calc(var(--alley) + var(--s3)); font-size: var(--t-note); color: var(--soft); }
+  .fore.far { justify-content: flex-end; }
+  .words { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s3); }
+  .words b { font-weight: 600; color: var(--ink); }
+
+  /* The net is the day. Its cord runs from post to post; each hour is a knot on it, larger the more courts are free; the bead is the hour. */
+  .net { position: relative; z-index: 2; }
+  .net::before { content: ""; position: absolute; left: -9px; right: -9px; top: calc(var(--w) / -2 - 1px); height: var(--w); background: var(--line); }
+  .dayline { position: absolute; inset: -1.5rem 0 auto; height: 3rem; margin-top: -1px; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .dayline input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+  .dayline:has(input:focus-visible) { outline: 3px solid var(--line); outline-offset: -3px; border-radius: var(--round); }
+  .knots { position: absolute; inset: 0 calc(var(--alley) + var(--s3)); pointer-events: none; }
+  .knots i, .bead { position: absolute; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
+  .knots i { width: calc(3px + var(--n, 0) * 1px); height: calc(3px + var(--n, 0) * 1px); background: var(--line); }
+  .knots i.full { width: 5px; height: 5px; background: var(--mat); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .knots i.gone { width: 4px; height: 4px; background: var(--mat); box-shadow: inset 0 0 0 1px var(--line); opacity: .7; }
+  .knots i.mine { width: 9px; height: 9px; background: var(--act); }
+  .bead { width: 1.75rem; height: 1.75rem; background: var(--act); box-shadow: 0 0 0 3px var(--mat), 0 0 0 5px var(--act), 0 6px 10px 2px rgb(0 0 0 / .28); }
+  [data-phase="sending"] .bead, [data-phase="done"] .bead, [data-phase="sample"] .bead { box-shadow: 0 0 0 3px var(--mat), 0 0 0 5px var(--act); }
+
+  /* Near service boxes: which court, how long, and the button */
+  .take { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto; padding: 0 var(--alley) var(--s4); transition: color 260ms ease-out; }
+  .take::before { content: ""; position: absolute; inset: 0; background: var(--act); clip-path: circle(0 at 50% 82%); transition: clip-path 420ms cubic-bezier(.22, .9, .3, 1); pointer-events: none; }
+  .take > * { position: relative; z-index: 1; min-width: 0; }
+  .box { padding: var(--s3); }
+  .box label { display: block; }
+  .cap { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--t-note); color: var(--soft); }
+  .cap::after { width: .4rem; height: .4rem; transform: translateY(-.2rem) rotate(45deg); }
+  .box select {
+    appearance: none; -webkit-appearance: none; display: block; width: 100%; min-height: var(--t-value); margin: 0; padding: 0; border: 0; border-radius: var(--r); background: transparent;
+    font-size: var(--t-value); line-height: 1; font-weight: 800; letter-spacing: -.03em; cursor: pointer;
+  }
+  .box select:disabled { opacity: 1; cursor: default; }
+  .sub { display: block; font-size: var(--t-note); color: var(--soft); }
+  .sub + .sub { margin-top: var(--s1); }
+  .told { grid-column: 1 / -1; padding: var(--s3); }
+  .told h2 { font-size: 1.875rem; line-height: 1.05; letter-spacing: -.02em; font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
+  .told p { margin-top: var(--s1); }
+  .told p span { display: block; }
+  .say { grid-column: 1 / -1; margin: 0 var(--s3) var(--s3); padding: var(--s3); border-radius: var(--r); background: var(--panel); color: var(--on-panel); font-weight: 500; }
+  .say:empty { display: none; }
+  .say .link { display: block; min-height: var(--press); margin-top: var(--s1); font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: .2em; }
+  .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s2); margin-inline: var(--s3); }
+  .btn {
+    flex: 1 1 8.25rem; min-height: 3.25rem; padding: var(--s2) var(--s4); border-radius: var(--round); background: var(--deep); color: var(--act); box-shadow: inset 0 0 0 var(--w) var(--act);
+    font-size: var(--t-strong); font-weight: 700; text-align: center; transition: transform var(--quick) ease-out, background-color var(--quick) ease-out;
+  }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 var(--w) var(--line); }
+  .btn:disabled { cursor: default; }
+  .btn[aria-busy="true"] { background: var(--panel); color: var(--on-panel); box-shadow: none; }
+  [hidden] { display: none !important; }
+  @container (max-width: 17rem) { /* very large text: the two boxes of a band become one */
+    .take, .band { grid-template-columns: 1fr; } .take.half::after, .band.half::after { content: none; }
+    .day select { text-align: left; text-align-last: left; padding-left: var(--s3); }
+  }
+
+  /* Booked: your side of the net becomes the ticket, spreading from the button. A sample only has the ticket's outline. */
+  [data-phase="done"] .take { color: var(--on-act); }
+  [data-phase="done"] .take::before { clip-path: circle(125% at 50% 82%); }
+  [data-phase="done"] .take.half::after, [data-phase="sample"] .take.half::after { content: none; }
+  [data-phase="done"] .take .btn { padding-inline: var(--s3); font-size: .9375rem; background: var(--on-act); color: var(--act); box-shadow: none; }
+  [data-phase="done"] .take .btn.quiet { background: transparent; color: var(--on-act); box-shadow: inset 0 0 0 var(--w) var(--on-act); }
+  [data-phase="done"] .take :focus-visible { outline-color: var(--on-act); }
+  [data-phase="sample"] .take { outline: 3px dashed var(--act); outline-offset: -9px; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .box select:hover:not(:disabled) { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
+    .btn:hover:not(:disabled) { filter: brightness(1.25); }
+  }
+  @media (prefers-reduced-motion: reduce) { .take::before { transition: none; } .btn { transition: background-color var(--quick) ease-out; } .btn:active:not(:disabled) { transform: none; } }
+  @media (forced-colors: active) { .btn, .say, .bead { border: 2px solid CanvasText; } .knots i { background: CanvasText; } }
+  body:has(sn-fill) { --foot: calc(3.25rem + env(safe-area-inset-bottom)); }   /* a draft keeps room below the court for the bar that asks its owner */
+  @media print { body { background: none; } }
+</style>
+</head>
+<body>
+<form class="mat" id="book" method="post" action="book" novalidate>
+  <div class="z band half">
+    <h1 class="hallname" data-fill="hall" data-kind="name" data-ask="The name of your hall">Your hall</h1>
+    <label class="day"><span class="vh">Day</span><select id="day" name="day"></select></label>
+  </div>
+
+  <div class="z when half">
+    <output class="clock" id="hour" data-stop="1"></output>
+  </div>
+
+  <div class="z fore far">
+    <p class="words"><span data-fill="opens" data-ask="Opens at" data-example>07:00</span><span>Sample times</span><span data-fill="closes" data-ask="Closes at" data-example>22:00</span></p>
+  </div>
+
+  <div class="net">
+    <div class="dayline" id="dayline" data-stop="2"><div class="knots" id="knots"></div><input type="range" id="at" name="start" step="1" aria-label="Start hour"></div>
+  </div>
+
+  <div class="z fore">
+    <p class="words"><b id="daytext"></b><b id="span"></b></p>
+  </div>
+
+  <div class="z take half">
+    <div class="box pick">
+      <label><span class="cap">Court</span><select id="court" name="court"></select></label>
+      <span class="sub" id="free"></span>
+    </div>
+    <div class="box pick">
+      <label><span class="cap">Hours</span><select id="len" name="hours"><option value="1">1</option><option value="1.5">1½</option><option value="2">2</option></select></label>
+      <span class="sub" id="until"></span>
+      <span class="sub"><span data-fill="price" data-ask="Price for one hour, with its currency">hourly price</span><span id="anhour" hidden> an hour</span></span>
+    </div>
+    <div class="told" id="told" hidden>
+      <h2 id="what"></h2>
+      <p id="lines"></p>
+    </div>
+    <p class="say" id="say" role="status"></p>
+    <div class="acts">
+      <button type="submit" class="btn" id="go" data-stop="3">Book</button>
+      <button type="button" class="btn" id="ics" hidden>Add to calendar</button>
+      <button type="button" class="btn quiet" id="more" hidden>Book another</button>
+    </div>
+  </div>
+
+  <div class="z band half">
+    <p>No hall connected</p>
+    <p></p>
+  </div>
+</form>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (q) => document.querySelector(q);
+  const form = $('#book'), daySel = $('#day'), hourOut = $('#hour'), at = $('#at'), dayline = $('#dayline'), knotsBox = $('#knots'), dayText = $('#daytext'), spanText = $('#span'),
+    courtSel = $('#court'), freeOut = $('#free'), lenSel = $('#len'), until = $('#until'), anHour = $('#anhour'), told = $('#told'), what = $('#what'), lines = $('#lines'),
+    say = $('#say'), go = $('#go'), ics = $('#ics'), more = $('#more'), picks = document.querySelectorAll('.pick');
+
+  /* The hour is drawn, not set: tall numerals of one stroke, the way a number is painted on a floor. Each sits in 64 by 170; the 1 in 34. */
+  const DIGIT = ['M12 12H52V158H12Z', 'M12 12H22V158', 'M12 12H52V85H12V158H52', 'M12 12H52V158H12M20 85H52', 'M12 12V85H52M52 12V158', 'M52 12H12V85H52V158H12', 'M52 12H12V158H52V85H12', 'M12 12H52V158', 'M12 12H52V158H12ZM12 85H52', 'M52 85H12V12H52V158H12'];
+
+  /* The sample hall. A real one answers these from its own system. */
+  const COURTS = 6, DAYS = 14;
+  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const pad = (n) => String(n).padStart(2, '0');
+  const clock = (h) => `${pad(Math.floor(h))}:${h % 1 ? '30' : '00'}`;
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const dateOf = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const today = () => iso(new Date());
+  const dayShort = (s) => { const d = dateOf(s); return `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`; };
+  const dayName = (s) => (s === today() ? `Today, ${dayShort(s)}` : s === iso(plus(new Date(), 1)) ? `Tomorrow, ${dayShort(s)}` : dayShort(s));
+  const lenName = (l) => (l === 1 ? '1 hour' : l === 1.5 ? '1½ hours' : `${l} hours`);
+  const read = (store, key, or) => { try { return JSON.parse(store.getItem(key)) ?? or; } catch { return or; } };
+  const write = (store, key, v) => { try { store.setItem(key, JSON.stringify(v)); } catch { /* a private window: it works, it is only not kept */ } };
+
+  /* What only the owner knows stands on the page as a gap; this reads it from there. */
+  const gap = (name) => document.querySelector(`[data-fill="${name}"]`)?.textContent.trim() || '';
+  const hourIn = (text, or) => { const m = text.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/i); if (!m) return or; let h = +m[1]; if (/pm/i.test(m[3] || '') && h < 12) h += 12; if (/am/i.test(m[3] || '') && h === 12) h = 0; return h >= 0 && h <= 24 ? h : or; };
+  const hall = () => { let opens = hourIn(gap('opens'), 7), closes = hourIn(gap('closes'), 22); if (closes <= opens) closes = Math.min(24, opens + 1); return { opens, closes }; };
+  /* "£12", "12,50 €" or "Rs 400", times the hours, written back the way it came. */
+  const priceFor = (hours) => {
+    const text = gap('price'), m = text.match(/\d[\d.,]*\d|\d/); if (!m) return '';
+    let raw = m[0], dec = 0, sep = '.';
+    const tail = raw.match(/[.,](\d{1,2})$/); if (tail) { dec = tail[1].length; sep = raw[raw.length - dec - 1]; raw = raw.slice(0, -dec - 1) + '.' + tail[1]; }
+    const n = parseFloat(raw.replace(/[.,](?=\d{3})/g, '')) * hours; if (!isFinite(n)) return '';
+    if (!dec && n % 1) dec = 2;
+    return text.replace(m[0], n.toFixed(dec).replace('.', sep));
+  };
+
+  /* Sample: which courts are taken. The same day and hour always give the same answer. */
+  const chance = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+  const crowd = (date, h) => { const d = dateOf(date).getDay(), weekend = d === 0 || d === 6; return h >= 18 && h <= 20 ? 0.6 : weekend && h >= 9 && h <= 16 ? 0.5 : h >= 17 || h <= 8 ? 0.34 : 0.2; };
+  let mine = read(localStorage, 'court.mine', []).filter((b) => b && b.date >= today());
+  const gone = new Set();
+  const isMine = (date, h, c) => mine.some((b) => b.date === date && b.court === c && b.start <= h && h < b.start + b.len);
+  const isTaken = (date, h, c) => gone.has(`${date}/${h}/${c}`) || chance(`${date}/${c}/${h}`) < crowd(date, h);
+  const freeFor = (date, h, len, c) => { if (h + len > hall().closes) return false; for (let k = h; k < h + len; k++) if (isTaken(date, k, c) || isMine(date, k, c)) return false; return true; };
+  const freeFrom = (date, h, c) => { let k = h; const end = hall().closes; while (k < end && (isTaken(date, k, c) || isMine(date, k, c))) k++; return k; };
+
+  const first = (date) => (date === today() ? Math.max(hall().opens, new Date().getHours() + 1) : hall().opens);
+  const last = (len) => Math.floor(hall().closes - len);
+  const days = () => { const out = []; for (let i = 0; i < DAYS; i++) { const d = iso(plus(new Date(), i)); if (first(d) <= last(1)) out.push(d); } return out; };
+
+  /* The choice. It is kept, so a call or a closed tab loses nothing. */
+  const S = Object.assign({ date: '', hour: 19, len: 1, court: 0, phase: 'idle', note: '', offer: false, took: null, sample: false }, read(sessionStorage, 'court.choice', {}));
+  let key = '', stop = null, late = 0;
+  const keep = () => write(sessionStorage, 'court.choice', { date: S.date, hour: S.hour, len: S.len, court: S.court, phase: S.phase === 'done' && !S.sample ? 'done' : 'idle', took: S.phase === 'done' && !S.sample ? S.took : null });
+
+  function settle() {
+    const list = days();
+    if (!list.includes(S.date)) S.date = list[0];
+    if (![1, 1.5, 2].includes(S.len)) S.len = 1;
+    if (S.len > hall().closes - first(S.date)) S.len = 1;
+    S.hour = Math.min(Math.max(Math.round(S.hour) || 0, first(S.date)), Math.max(first(S.date), last(S.len)));
+    if (!S.court || !freeFor(S.date, S.hour, S.len, S.court)) { S.court = 0; for (let c = 1; c <= COURTS; c++) if (freeFor(S.date, S.hour, S.len, c)) { S.court = c; break; } }
+  }
+  const nextFree = () => { for (const d of days()) { if (d < S.date) continue; for (let h = d === S.date ? S.hour + 1 : first(d); h <= last(S.len); h++) for (let c = 1; c <= COURTS; c++) if (freeFor(d, h, S.len, c)) return { date: d, hour: h }; } return null; };
+
+  function draw() {
+    const held = S.phase === 'sending' || S.phase === 'done', b = S.phase === 'done' ? S.took : null;
+    const date = b ? b.date : S.date, hour = b ? b.start : S.hour, len = b ? b.len : S.len, court = b ? b.court : S.court;
+    form.dataset.phase = S.phase === 'done' ? (S.sample ? 'sample' : 'done') : S.phase;
+
+    const list = days();
+    if (!list.includes(date)) list.unshift(date);
+    const opts = list.map((d) => `<option value="${d}">${d === today() ? 'Today' : d === iso(plus(new Date(), 1)) ? 'Tomorrow' : dayShort(d)}</option>`).join('');
+    if (daySel.dataset.for !== opts) { daySel.innerHTML = opts; daySel.dataset.for = opts; }
+    daySel.value = date; daySel.disabled = held;
+
+    const [hh, mm] = clock(hour).split(':');
+    if (hourOut.dataset.at !== clock(hour)) { hourOut.dataset.at = clock(hour); let x = 136, marks = ''; const wide = (d) => (d === '1' ? 34 : 64), put = (d, to) => `<path transform="translate(${to})" d="${DIGIT[d]}"/>`;
+      for (const d of [...hh].reverse()) { x -= wide(d); marks += put(d, x); x -= 8; }   // the hours end at the colon
+      x = 172; for (const d of mm) { marks += put(d, x); x += wide(d) + 8; }           // the minutes start from it
+      hourOut.innerHTML = `<span class="vh">${hh}:${mm}</span><svg viewBox="0 0 308 170" aria-hidden="true">${marks}<circle cx="154" cy="58" r="12"/><circle cx="154" cy="112" r="12"/></svg>`; }
+
+    /* the net: a knot for each hour, larger the more courts are free then; hollow when none is; the bead where the hour is */
+    const open = hall().opens, cols = hall().closes - open, freeAt = (h) => { let n = 0; for (let c = 1; c <= COURTS; c++) if (freeFor(date, h, len, c)) n++; return n; }, free = freeAt(hour); let knots = '';
+    for (let i = 0; i < cols; i++) { const h = open + i, x = (((i + 0.5) / cols) * 100).toFixed(2), n = freeAt(h); let own = false; for (let c = 1; c <= COURTS; c++) own = own || isMine(date, h, c);
+      knots += h === hour ? `<b class="bead" style="left:${x}%"></b>` : `<i class="${h < first(date) ? 'gone' : own ? 'mine' : n ? '' : 'full'}" style="left:${x}%;--n:${n}"></i>`; }
+    if (knotsBox.dataset.for !== knots) { knotsBox.innerHTML = knots; knotsBox.dataset.for = knots; }
+    at.min = first(date); at.max = Math.max(first(date), last(len)); at.value = hour; at.disabled = held;
+    at.setAttribute('aria-valuetext', `${clock(hour)}, ${free ? `${free} of ${COURTS} courts free` : 'no court free'}`);
+    dayText.textContent = dayName(date); spanText.textContent = `${clock(hour)} to ${clock(hour + len)}`;
+
+    /* which court: the free ones by their number, the others with the reason, in the phone's own picker */
+    let can = '', cannot = '';
+    for (let c = 1; c <= COURTS; c++) { const yours = isMine(date, hour, c), ok = !yours && freeFor(date, hour, len, c), from = freeFrom(date, hour, c);
+      if (ok) can += `<option value="${c}">${c}</option>`;
+      else cannot += `<option value="${c}" disabled>${c} · ${yours ? 'yours' : from > hour && from < hall().closes ? `till ${clock(from)}` : from > hour ? 'taken' : `not free for ${lenName(len)}`}</option>`; }
+    const courts = (can ? `<optgroup label="Free at ${clock(hour)}">${can}</optgroup>` : '<option value="0">–</option>') + (cannot ? `<optgroup label="Not free">${cannot}</optgroup>` : '');
+    if (courtSel.dataset.for !== courts) { courtSel.innerHTML = courts; courtSel.dataset.for = courts; }
+    courtSel.value = can && court ? court : 0; courtSel.disabled = held || !can;
+    freeOut.textContent = free ? `${free} of ${COURTS} free` : 'none free';
+    for (const o of lenSel.options) o.disabled = +o.value !== len && hour + +o.value > hall().closes;
+    lenSel.value = len; lenSel.disabled = held;
+    until.textContent = `until ${clock(hour + len)}`;
+    anHour.hidden = !priceFor(1);
+
+    const cost = priceFor(len), when = `<span>${dayName(date)}</span><span>${clock(hour)} to ${clock(hour + len)}${cost ? `, ${cost}` : ''}</span>`;
+    told.hidden = S.phase !== 'done'; for (const e of picks) e.hidden = S.phase === 'done';
+    go.hidden = S.phase === 'done'; ics.hidden = !(S.phase === 'done' && !S.sample); more.hidden = S.phase !== 'done';
+    go.removeAttribute('aria-busy'); go.disabled = false;
+    if (S.phase === 'done') {
+      what.textContent = S.sample ? `Sample: court ${court}` : `Court ${court} is yours`;
+      lines.innerHTML = when;
+      say.textContent = S.sample ? 'This is what a booking looks like. Nothing was booked: no hall is connected to this page.' : '';
+      more.textContent = S.sample ? 'Back to booking' : 'Book another';
+    } else {
+      say.textContent = S.note; if (S.note && S.offer && S.phase === 'idle' && court) say.append(' ', sampleButton());
+      if (S.phase === 'sending') { go.textContent = late ? 'Stop waiting' : `Booking court ${court}…`; go.setAttribute('aria-busy', late ? 'false' : 'true'); }
+      else if (court) go.textContent = S.note && key ? `Try again: court ${court}` : `Book court ${court}${cost ? ` · ${cost}` : ''}`;   // what it costs stands on the button
+      else { const n = nextFree(); go.textContent = n ? `None free. See ${n.date === date ? '' : dayShort(n.date) + ', '}${clock(n.hour)}` : 'Nothing free'; go.disabled = !n; }
+    }
+    if (say.textContent && S.phase !== 'sending') (S.phase === 'done' ? more : go).scrollIntoView({ block: 'nearest' });
+  }
+
+  /* A change of mind is a new booking: the old message goes, and so does the key that names the attempt. */
+  const change = (f) => { if (S.phase !== 'idle') return; f(); S.note = ''; S.offer = false; key = ''; settle(); keep(); draw(); };
+  /* Along the net: where the finger is, is the hour. The hidden slider is the same thing for a keyboard or a screen reader. */
+  const reach = (h) => { h = Math.min(Math.max(h, first(S.date)), Math.max(first(S.date), last(S.len))); if (h !== S.hour) change(() => { S.hour = h; }); };
+  const under = (e) => { const r = knotsBox.getBoundingClientRect(), open = hall().opens, cols = hall().closes - open; reach(open + Math.min(cols - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * cols)))); };
+  let dragging = false;
+  dayline.addEventListener('pointerdown', (e) => { if (S.phase !== 'idle' || (e.pointerType === 'mouse' && e.button)) return; dragging = true; try { dayline.setPointerCapture(e.pointerId); } catch { /* an old browser: a press still works */ } under(e); });
+  dayline.addEventListener('pointermove', (e) => { if (dragging) under(e); });
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) dayline.addEventListener(end, () => { dragging = false; });
+  at.addEventListener('input', () => reach(+at.value));
+  daySel.addEventListener('change', () => change(() => { S.date = daySel.value; }));
+  courtSel.addEventListener('change', () => change(() => { S.court = +courtSel.value; }));
+  lenSel.addEventListener('change', () => change(() => { S.len = +lenSel.value; }));
+
+  const finish = (took, sample) => { S.phase = 'done'; S.took = took; S.sample = !!sample; S.note = ''; S.offer = false; key = '';
+    if (!sample) { mine.push(took); write(localStorage, 'court.mine', mine); try { navigator.vibrate?.(12); } catch { /* no motor, or not allowed */ } }
+    try { history.pushState({ done: true }, ''); } catch { /* opened as a file in a browser that will not: Book another still goes back */ }
+    keep(); draw(); what.setAttribute('tabindex', '-1'); what.focus({ preventScroll: true }); };
+  const fail = (note, sampleToo) => { S.phase = 'idle'; S.note = note; S.offer = !!sampleToo; settle(); keep(); draw(); };
+  const sampleButton = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'See a sample confirmation';
+    b.addEventListener('click', () => finish({ date: S.date, start: S.hour, len: S.len, court: S.court }, true)); return b; };
+  const back = () => { S.phase = 'idle'; S.took = null; S.sample = false; S.note = ''; S.offer = false; settle(); keep(); draw(); go.focus({ preventScroll: true }); };   // the button that was pressed is gone: the focus goes to the one in its place
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (S.phase === 'done') return;
+    if (S.phase === 'sending') { if (late && stop) stop.abort(); return; }   // a second press sends nothing; after 20 s it stops the wait
+    if (!S.court) { const n = nextFree(); if (n) change(() => { S.date = n.date; S.hour = n.hour; }); return; }
+    const took = { date: S.date, start: S.hour, len: S.len, court: S.court }, c = S.court, at = clock(S.hour);
+    key = key || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    S.phase = 'sending'; S.note = ''; S.offer = false; late = 0; stop = new AbortController(); draw();
+    const timer = setTimeout(() => { late = 1; S.note = `No answer after 20 seconds. Court ${c} may already be booked: ask the hall before you book ${at} again.`; draw(); }, 20000);
+    try {
+      const r = await fetch(form.action, { method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+        body: JSON.stringify({ date: took.date, start: clock(took.start), end: clock(took.start + took.len), hours: took.len, court: took.court }) });
+      clearTimeout(timer);
+      if (r.ok) { // the confirmation repeats what the hall took, not what the screen says by now
+        try { const j = await r.json(); if (j && Number.isInteger(j.court) && j.court > 0) took.court = j.court; if (j && /^\d{4}-\d\d-\d\d$/.test(j.date || '')) took.date = j.date; if (j && /^\d\d:\d\d$/.test(j.start || '')) took.start = hourIn(j.start, took.start); } catch { /* an answer without details */ }
+        finish(took);
+      } else if (r.status === 409) {
+        for (let k = took.start; k < took.start + took.len; k++) gone.add(`${took.date}/${k}/${c}`);
+        key = ''; S.phase = 'idle'; settle();
+        fail(S.court ? `Court ${c} was taken a moment ago. Court ${S.court} is free at ${at}.` : `Court ${c} was taken a moment ago, and nothing else is free at ${at}.`); key = '';
+      } else fail(`Not booked. The hall's system answered with an error (${r.status}). Court ${c} at ${at} is still chosen.`, [404, 405, 501].includes(r.status));   // no booking address here at all: offer the sample
+    } catch (err) {
+      clearTimeout(timer);
+      if (late) fail(`You stopped waiting. Court ${c} may already be booked: ask the hall before you book ${at} again.`);
+      else if (navigator.onLine === false) fail(`Not booked. This phone is offline. Court ${c} at ${at} is still chosen.`);
+      else fail(`Not booked. This page could not reach a hall. Court ${c} at ${at} is still chosen.`, true);
+    } finally { late = 0; stop = null; }
+  });
+
+  more.addEventListener('click', () => { const pushed = history.state?.done; back(); if (pushed) history.back(); });
+  addEventListener('popstate', () => { if (S.phase === 'done') back(); });
+  ics.addEventListener('click', () => {
+    const b = S.took; if (!b) return; const d = b.date.replace(/-/g, ''), t = (h) => `${d}T${clock(h).replace(':', '')}00`, name = gap('hall');
+    const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//court//EN', 'BEGIN:VEVENT', `UID:${d}-${b.start}-${b.court}@court`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
+      `DTSTART:${t(b.start)}`, `DTEND:${t(b.start + b.len)}`, `SUMMARY:Badminton, court ${b.court}`, ...(name && name !== 'Your hall' ? [`LOCATION:${name.replace(/([,;\\])/g, '\\$1')}`] : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' })); a.href = url; a.download = `court-${b.court}-${b.date}.ics`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    say.textContent = `Calendar file: ${a.download}. Open it from your downloads to add the hour.`;
+  });
+
+  /* The owner's answers arrive as text in the gaps: read them again when they change. */
+  const seen = new MutationObserver(() => { if (S.phase === 'idle') settle(); draw(); });
+  for (const g of document.querySelectorAll('[data-fill]')) seen.observe(g, { childList: true, characterData: true, subtree: true });
+  /* Back from another page, or a minute later: draw from the choice again, never from what the browser remembers of the form. */
+  addEventListener('pageshow', (e) => { if (e.persisted) { if (S.phase === 'sending') S.phase = 'idle'; settle(); draw(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.phase === 'idle') { settle(); draw(); } });
+
+  if (S.phase === 'done' && !(S.took && S.took.date >= today())) { S.phase = 'idle'; S.took = null; }
+  if (S.phase !== 'done') { S.phase = 'idle'; if (!S.date) { S.date = days()[0]; S.hour = S.date === today() ? first(S.date) : 18; } settle(); }
+  draw();
+})();
+</script>
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+
+fill();
+</script>
+</body>
+</html>

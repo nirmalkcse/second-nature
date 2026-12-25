@@ -1,0 +1,23 @@
+[
+  {
+    "task": "van",
+    "better": "B",
+    "sure": 4,
+    "why": "Both share the yellow page and stamped due-date slip, but B's timetable gives every stop its next actual date, names the days the van stays in over the holidays and offers a printable timetable, while A tells people the van is due on 25 December with only a vague warning that holidays can change it.",
+    "lost": "A marks the stop that is due today with a red TODAY stamp on the slip and a TODAY tag in the timetable row, which is quicker to catch than B's date column; A's request form also has plainly boxed fields that read as places to type more clearly than B's ruled lines."
+  },
+  {
+    "task": "court",
+    "better": "B",
+    "sure": 4,
+    "why": "B puts all six courts on the screen as tappable tiles marked free or chosen, the length as three plain options, a written summary of court, day and time, and a solid yellow Book button, where A hides court and hours behind small drop-downs and gives the middle of the screen to a row of unlabelled dots and a dark, outlined button.",
+    "lost": "A's line of dots spans the whole day from 07:00 to 22:00, so a person can jump to an evening hour in one move and see the day's shape, where B only steps Earlier or Later one slot at a time."
+  },
+  {
+    "task": "swap",
+    "better": "A",
+    "sure": 2,
+    "why": "The two posters are the same above the shelf; below it A sets the day and date in large heavy type on a single plant label so it can be read from across a room, with time and place stepping down under it, while B's three pale tags hold small capitals and read more like an empty form.",
+    "lost": "B gives the time and the place their own light tags, so they stand out from the dark green band more than A's thin underlined lines do, and the three labels carry the plant-label idea through the whole block."
+  }
+]

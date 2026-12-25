@@ -36,3 +36,24 @@ The first "make it better" helps. The third and fourth do little, and may cost s
 ## Limits, known beforehand
 
 Three requests, one maker each, one model, judges that are models. One maker in one long session is not four separate sittings. Nothing here was made without the skill, so this cannot say whether the skill or the repeating does the work. Whatever comes out is a hint.
+
+## How it ended
+
+*Added on 25 December 2026, after the judges. Nothing above was changed, except that the first request was swapped before any page was made, as the history of this file shows.*
+
+| Blind choices, later version chosen | Library van | Booking screen | Poster | All |
+| --- | --- | --- | --- | --- |
+| Third version against the first | 2 of 2 | 1 of 2 | 2 of 2 | **5 of 6** |
+| Fifth version against the first | 2 of 2 | 0 of 2 | 1 of 2 | **3 of 6** |
+| Fifth version against the third | 1 of 2 | 0 of 2 | 0 of 2 | **1 of 6** |
+
+By the rules written above: that using it again helped is **not shown** (3 of 6 for the fifth version against the first), and **what was gained was gained by the second round** (1 of 6 for the fifth against the third).
+
+What the judges saw. The library van gained real things in the first two rounds (every stop with its next date, the days the van stays in, a timetable to print) and kept them. The booking screen's fourth round took the six courts off the screen and put them behind a picker: all four judges who compared it with an earlier version chose the earlier one, because what a player came to see was gone. The poster's title grew and its pots began to say "swap" in round two, which both judges preferred; in round four the day, time and place became three blank labels, and the judges who saw that read it as a form.
+
+What the instruments saw. Nothing. Every one of the fifteen versions passes (`instruments.txt`): one or two small notes on a first version, none or one on a second, no change after. The loop said "stop repairing" from the second round on, in all three projects, and it was right. The makers went on because they were told to, and each wrote in its last report that another round needed a word from the person or a judge. On the booking screen the instruments were worse than silent: the one note they still had was "too many things to press", the fourth round removed the things, the note went away, and the judges preferred the screen with the things on it.
+
+What was changed because of it. `sn start`, asked to make better a page whose last three versions or more gained nothing, now says so first, and says what to do instead: one sentence from the person, or a judge between this and the best version. The page of the library van was also being read as a work tool, because it has a form on it; a page in several chapters with one form is now a site.
+
+Limits, as they turned out. Three requests, one maker each, one model, six judges that are models, two choices per cell of the table: a cell of 1 of 2 says nothing. One maker in one long sitting. Nothing was made without the skill. The makers used roughly 330,000 to 470,000 tokens each; the first build took a little over half of that. The fifteen pages are in `versions/`, the judges' answers and the key in `judges/`.
+
