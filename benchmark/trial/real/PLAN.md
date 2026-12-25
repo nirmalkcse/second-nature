@@ -101,3 +101,27 @@ So the lamp and the lens are there, and what is missing is the thing itself: its
 
 **Known beforehand:** the renderer runs here without a graphics card, so each picture takes minutes and the set cannot be large. Its scattering is an approximation. Fur, felt and cloth are beyond it: the tennis ball will be the weakest.
 
+## The second set, as made: what my eye says, before any person has seen it
+
+*Added on 25 December 2026.*
+
+The ten were drawn again from the same one line each (`sn real object "<thing>"`), by the engine's own starting scene after it was changed, at 640 by 480 with 72 samples and the lens faults the scene names. Nothing was mended by hand in any picture.
+
+What changed in the engine: the real shape of these ten things; for every class of material a surface that varies in colour, in shine and in relief; the thing lying where it would lie, turned, off centre; a board with its grain and a wall behind in place of one flat colour; a wider lens opening; a lamp's colour from kelvin (`sn real light`).
+
+Held beside the photographs, by me:
+
+| Thing | What still gives it away |
+| --- | --- |
+| Apple, egg, lemon, tennis ball | least: at a glance they could be taken for photographs. The ball has no fuzz at its edge |
+| Mug, tumbler | a white mug with nothing on it; the glass stands before a band of plain white |
+| Brick | its edges are clean and its faces even: no chipped arris, no frog, no mortar |
+| Coin | the face is a texture, not a figure and a number |
+| Key | pale and even, like a toy: no stamped maker's name, no worn plating |
+| Pencil | plain: no printed grade, no ferrule, no bite marks |
+| All ten | the same board, the same wall, the same lamp from the same side, and no grain in the picture: seen one after another they read as one set made in one place, which ten photographs by ten people do not |
+
+So the surface and the shape are no longer what gives them away first; what is printed, stamped and written on real things is, and the sameness of the set.
+
+**The page for people is made** (the same ten photographs, these ten renders, an order drawn by lot, codes that begin `P2-`). Its key and its counter are in `phototest2/`. The rule is the one above. No person has done it yet.
+
