@@ -6,7 +6,7 @@
 | What | How many | Named by a card | Found under a card | Under a part of the library only |
 | --- | --- | --- | --- | --- |
 | references | 193 | 71 | 179 | 14 |
-| commands | 66 | 43 | 45 | 21 |
+| commands | 67 | 44 | 46 | 21 |
 | code and tables to take | 56 | 20 | 51 | 5 |
 | templates | 142 | 39 | 140 | 2 |
 | worked-out parts | 31 | 0 | 31 | 0 |
@@ -314,7 +314,7 @@ A figure that answers one question at a glance, and stands up to a hostile reade
 
 Words that say what happened and what to do next, in one voice, with room to grow in another language.
 
-- **Run** `sn typecheck`
+- **Run** `sn typecheck` · `sn words`
 - **Read** `internationalization.md` · `writing.md` · `accessibility.md` · `components/feedback.md` · `components/forms.md` · `consistency.md` (13 more, 10 near it)
 - **Take** `templates/email/ferry-in-doubt.txt` (1 near it)
 - **Laws** Priming (A) · Politeness and face (B) · Pratfall effect (B) · Stroop interference (A) · Vocabulary problem (A) · Affect heuristic (A) · Curse of knowledge (A) · Mnemonic devices (A)

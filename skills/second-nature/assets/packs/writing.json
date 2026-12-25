@@ -16,6 +16,7 @@
   "do": [
     { "act": "Paste every string into one list and sort it. Two names for one thing end up side by side." },
     { "act": "Read the buttons alone, without their page. Each must still make sense." },
+    { "run": "sn words page.html", "gives": "what runs long, is said twice or says nothing" },
     { "run": "sn typecheck src/", "gives": "straight quotes, wrong dashes" },
     { "act": "Make every label twice as long, with accents. Look for cuts." }
   ],

@@ -72,3 +72,27 @@ The 16 pages are now seen, and the check will be repaired on them: a button and 
 
 **The second measure** is on pages no word check has read: the ten websites and app screens kept from the rounds trial (`../rounds/versions`, the library van and the booking screen, five versions each). The same five faults are planted, the same restyle, and ten findings as made are drawn by lot and read. The same three rules. Five versions of two pages are not ten different pages: a finding may repeat across versions, and I will say how many different ones there were.
 
+## How the second run came out: the third rule failed again
+
+*Added on 25 December 2026. Nothing above was changed.*
+
+| | Result | Rule | |
+| --- | --- | --- | --- |
+| Planted faults found as the right kind | 35 of 40 (88%) | at least 80% | held |
+| Restyled pages with the same findings | 10 of 10 | all | held |
+| Findings on pages as made, read by me | **4 fair of 9** | at least 8 of 10 | **failed** |
+
+On the booking screen two of the five faults could not be planted: it has no paragraph and no heading with a sentence under it. The five it missed were the heading said again, on the van's five versions.
+
+As made, the ten pages gave nine findings, and only three different ones, since five versions of a page share their words. Four times it said that the van's first view holds 159 or 185 words: fair, it is three paragraphs before the timetable. Five times it said that "Ask for a book", the one action in the van's menu, has four words where the guide allows two: by the guide's figure yes, by any reader no.
+
+**So, after two runs:** the check finds what is planted (96 of 111 over both runs) and does not move when a page is restyled. What it says about real pages was fair 3 times of 10 and then 4 of 9. It cannot be relied on to be right about a real page more than about half the time.
+
+**What was done with that.**
+
+- `sn words` is kept as a command that a writer can run and read, and its answer says that it warns and the writer decides.
+- It is **not** put into `sn next`. There every finding costs a maker a round of work, and half of these would be wasted rounds.
+- After the second run the length of a menu's label was taken out of it, since that was the unfair half. That change has not been tried on pages it has not seen: there are none left here.
+
+What it still gets wrong, known: a button inside a list item or a paragraph is read as part of that text; a list of facts written as paragraphs counts against the first view; it knows English only.
+

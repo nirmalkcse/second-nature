@@ -617,6 +617,12 @@ export const SCRIPT_TOOLS = [
     args: (a) => [need(a, 'action'), ...(has(a, 'input') ? [noFlag(a.input, 'input')] : []), ...(has(a, 'count') ? ['--count', String(a.count)] : []), ...(a.css ? ['--css'] : []), ...(a.json ? ['--json'] : [])],
   },
   {
+    name: 'words', title: 'The words of a page, weighed', script: 'words.mjs',
+    description: 'Open a page in the project folder as a visitor gets it and say how many words it gives them, what runs over its length (a heading, a button, a label, a sentence), what is said twice, what says nothing, and where too many choices stand in one row. It names what to cut and never rewrites. Needs a browser of the Chrome family. Runs scripts/words.mjs.',
+    inputSchema: S.obj({ page: S.str('The page, relative to the project folder.'), phone: S.bool('Read it as a phone shows it.'), all: S.bool('Every finding, not the eight heaviest.'), json: S.bool('Return data instead of text.') }, ['page']),
+    args: (a) => [confine(process.cwd(), need(a, 'page'), 'page'), ...(a.phone ? ['--phone'] : []), ...(a.all ? ['--all'] : []), ...(a.json ? ['--json'] : [])],
+  },
+  {
     name: 'typecheck', title: 'Typesetting faults', script: 'typecheck.mjs',
     description: 'Find wrong quotes and dashes, stretched or fake type, justified text without hyphenation and other typesetting faults in HTML, CSS and Markdown. Runs scripts/typecheck.mjs.',
     inputSchema: S.obj({ paths: S.arr('Files or folders relative to the project folder.', { type: 'string' }, { minItems: 1 }), json: S.bool('Return data instead of text.') }, ['paths']),

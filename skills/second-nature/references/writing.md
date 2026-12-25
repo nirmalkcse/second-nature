@@ -297,7 +297,7 @@ Test: if the person understood exactly why the line was written, would they stil
 
 1. **Write the conversation first.** Before any wording, write what the person is trying to do and what the product would say if it were a helpful person speaking aloud. Then write the strings.
 2. **Draft with the design,** not after it. A heading that cannot be written points to a screen that has no clear purpose (Metts and Welfle).
-3. **Cut by half.** Remove every word that does not change the meaning. Then check that nothing true was lost.
+3. **Cut by half.** Remove every word that does not change the meaning. Then check that nothing true was lost. In order: what is said twice, what says nothing (section 19), what runs over its length (section 11). What cannot go and is not for everybody goes behind a name: a group for a long list, a table for facts that are looked up, "More" for the rare. `sn words page.html` reads the finished page and names candidates for each; on real pages about half of what it names is right, so it is a list to read, not to obey.
 4. **Read it aloud.** Stumbles mark awkward phrasing. If you would not say it to a colleague, rewrite it.
 5. **Check it in place.** Put the words into the real layout, at the real size, on a phone, with long names and a translation.
 6. **Test with five people** and ask them to say what each button will do before pressing it. The wrong guesses are the edits ([research.md](research.md)).
@@ -346,6 +346,7 @@ Checked this session: NN/g, "Concise, scannable, and objective" (Morkes and Niel
 
 ## 21. Checks
 
+- [ ] The page was cut once after it was finished: nothing said twice, no sentence that says nothing, the first view short enough to take in (`sn words`)
 - [ ] Every button names its outcome in a verb plus object, and makes sense read alone
 - [ ] No link text reads "click here" or "learn more" without an object
 - [ ] Every error says what happened and what to do, and none blames the person or shows a bare code

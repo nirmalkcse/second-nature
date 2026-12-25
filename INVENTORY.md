@@ -61,6 +61,7 @@ Install once and use from any terminal (`npx second-nature-design <command>` or 
 | `sn office` | PowerPoint and Word files on a brand's theme, and a check of files that are not |
 | `sn render` | HTML to PDF or PNG with the Chrome, Edge or Chromium on this machine |
 | `sn rights` | May we use this? Whose each font, picture, icon and film is, and where the proof is |
+| `sn words` | The words of a page, weighed: how many, what runs over its length, what is said twice, what says nothing |
 | `sn audit` | Scan code for the tells of an unfinished or generic interface |
 | `sn improve` | Find what makes existing UI feel unfinished, and fix what is safe to fix |
 | `sn review` | The acceptance rubric for a piece of work, by medium |
@@ -229,6 +230,7 @@ Each runs with plain Node (`node <path> --help`) or through `sn`.
 | `skills/second-nature/scripts/typecheck.mjs` | Typecheck.mjs. |
 | `skills/second-nature/scripts/understand.mjs` | Reads a request as it was said, however vague or badly spelt, and says what was understood, each thing with the words it was read from, so that one word from the person changes it. |
 | `skills/second-nature/scripts/widen.mjs` | Gets ideas past the first one that comes to mind. |
+| `skills/second-nature/scripts/words.mjs` | The words of a page, weighed as a visitor gets them. |
 
 ## Data
 
@@ -336,7 +338,7 @@ In Claude Code `/second-nature:<name>`; elsewhere the same skills by name.
 
 Start with `sn mcp` or `node mcp/server.mjs` (stdio, no dependencies). Tools:
 
-`palette` (Palette from one colour) · `contrast` (Contrast of one pair) · `tokens` (Design tokens) · `audit` (Audit code for design tells) · `improve` (Improve existing UI code) · `direction` (Aesthetic directions) · `effort` (Effort of a task) · `spring` (Spring for every platform) · `mark` (Logo and icon tools) · `concept` (Questions, concepts and recast components) · `widen` (Ask past the first idea) · `start` (Where to begin) · `card` (One card for a part of design) · `map` (Everything the library holds for one need) · `fix` (Which repair answers this?) · `try` (Use the page) · `states` (Prove a flow before it is drawn) · `chains` (Split a large application) · `measure` (Did it work?) · `rights` (May we use this?) · `brand_check` (Does this follow the brand?) · `host` (Panels inside other programs) · `sign` (Large signs and banners) · `pdf_check` (Is this PDF fit for its use?) · `snippet` (A hard part, worked out) · `mail_check` (Will this e-mail arrive whole?) · `icons` (Icons that fit the typeface) · `logo` (Design and test a logo) · `motion` (Choose how it moves) · `mesh` (Is this model ready to ship?) · `real` (A thing that has to look real) · `palettes` (The palette library) · `type` (Typefaces and pairings) · `typecheck` (Typesetting faults) · `page` (Margins and lines for a format) · `skill_instructions` (Second Nature: how to work) · `library_index` (Library index) · `library_read` (Read a library file) · `library_search` (Search the library)
+`palette` (Palette from one colour) · `contrast` (Contrast of one pair) · `tokens` (Design tokens) · `audit` (Audit code for design tells) · `improve` (Improve existing UI code) · `direction` (Aesthetic directions) · `effort` (Effort of a task) · `spring` (Spring for every platform) · `mark` (Logo and icon tools) · `concept` (Questions, concepts and recast components) · `widen` (Ask past the first idea) · `start` (Where to begin) · `card` (One card for a part of design) · `map` (Everything the library holds for one need) · `fix` (Which repair answers this?) · `try` (Use the page) · `states` (Prove a flow before it is drawn) · `chains` (Split a large application) · `measure` (Did it work?) · `rights` (May we use this?) · `brand_check` (Does this follow the brand?) · `host` (Panels inside other programs) · `sign` (Large signs and banners) · `pdf_check` (Is this PDF fit for its use?) · `snippet` (A hard part, worked out) · `mail_check` (Will this e-mail arrive whole?) · `icons` (Icons that fit the typeface) · `logo` (Design and test a logo) · `motion` (Choose how it moves) · `mesh` (Is this model ready to ship?) · `real` (A thing that has to look real) · `palettes` (The palette library) · `type` (Typefaces and pairings) · `words` (The words of a page, weighed) · `typecheck` (Typesetting faults) · `page` (Margins and lines for a format) · `skill_instructions` (Second Nature: how to work) · `library_index` (Library index) · `library_read` (Read a library file) · `library_search` (Search the library)
 
 ## Integrations
 

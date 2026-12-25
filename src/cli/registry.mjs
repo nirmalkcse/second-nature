@@ -266,6 +266,15 @@ export const COMMANDS = [
     requires: 'scripts/type.mjs',
   },
   {
+    name: 'words', group: 'review', module: 'studio', summary: 'The words of a page, weighed: how many, what runs over its length, what is said twice, what says nothing',
+    usage: 'sn words <page.html> [--phone] [--all]',
+    args: 'page',
+    options: [O('phone', 'boolean', 'Read it as a phone shows it.'), O('all', 'boolean', 'Every finding, not the eight heaviest.')],
+    examples: ['sn words index.html', 'sn words index.html --phone --all'],
+    exits: { 1: 'something could be cut' },
+    requires: 'scripts/words.mjs',
+  },
+  {
     name: 'typecheck', group: 'type', module: 'studio', summary: 'Typesetting faults in files: quotes, dashes, stretched or fake type',
     usage: 'sn typecheck <file or folder…> [--quotes]', args: '<paths…>',
     options: [O('quotes', 'boolean', 'Also report straight quotes in Markdown.')],

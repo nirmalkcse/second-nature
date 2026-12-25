@@ -1,0 +1,64 @@
+court-0.html padding                    FOUND
+court-0.html a paragraph twice: could not be planted
+court-0.html heading said again: could not be planted
+court-0.html a sentence of sixty words  FOUND
+court-0.html a button of nine words     FOUND
+court-0.html restyled                   the same
+court-1.html padding                    FOUND
+court-1.html a paragraph twice: could not be planted
+court-1.html heading said again: could not be planted
+court-1.html a sentence of sixty words  FOUND
+court-1.html a button of nine words     FOUND
+court-1.html restyled                   the same
+court-2.html padding                    FOUND
+court-2.html a paragraph twice: could not be planted
+court-2.html heading said again: could not be planted
+court-2.html a sentence of sixty words  FOUND
+court-2.html a button of nine words     FOUND
+court-2.html restyled                   the same
+court-3.html padding                    FOUND
+court-3.html a paragraph twice: could not be planted
+court-3.html heading said again: could not be planted
+court-3.html a sentence of sixty words  FOUND
+court-3.html a button of nine words     FOUND
+court-3.html restyled                   the same
+court-4.html padding                    FOUND
+court-4.html a paragraph twice: could not be planted
+court-4.html heading said again: could not be planted
+court-4.html a sentence of sixty words  FOUND
+court-4.html a button of nine words     FOUND
+court-4.html restyled                   the same
+van-0.html padding                    FOUND
+van-0.html a paragraph twice          FOUND
+van-0.html heading said again         missed   (new findings: long)
+van-0.html a sentence of sixty words  FOUND
+van-0.html a button of nine words     FOUND
+van-0.html restyled                   the same
+van-1.html padding                    FOUND
+van-1.html a paragraph twice          FOUND
+van-1.html heading said again         missed   (new findings: long)
+van-1.html a sentence of sixty words  FOUND
+van-1.html a button of nine words     FOUND
+van-1.html restyled                   the same
+van-2.html padding                    FOUND
+van-2.html a paragraph twice          FOUND
+van-2.html heading said again         missed   (new findings: long)
+van-2.html a sentence of sixty words  FOUND
+van-2.html a button of nine words     FOUND
+van-2.html restyled                   the same
+van-3.html padding                    FOUND
+van-3.html a paragraph twice          FOUND
+van-3.html heading said again         missed   (new findings: long)
+van-3.html a sentence of sixty words  FOUND
+van-3.html a button of nine words     FOUND
+van-3.html restyled                   the same
+van-4.html padding                    FOUND
+van-4.html a paragraph twice          FOUND
+van-4.html heading said again         missed   (new findings: long)
+van-4.html a sentence of sixty words  FOUND
+van-4.html a button of nine words     FOUND
+van-4.html restyled                   the same
+
+planted faults found as the right kind: 35 of 40
+restyled pages with the same findings: 10 of 10
+findings on the 10 pages as made: 9
