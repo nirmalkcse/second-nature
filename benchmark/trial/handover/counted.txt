@@ -1,0 +1,33 @@
+
+h1 (website): handed over 11 different commands, ran 0 of them; opened 0 sections; 0 guides and 0 parts touched; 6 things of the library in all; faults 7, gone by the end 5
+         sn map --open foundations/composition "6. Focal point and hierarchy"
+         sn fix show rival
+         sn fix show rank
+         sn map --open layout "3. Grids"
+         sn map --open accessibility "9. Visual: contrast, spacing, zoom, modes"
+         sn map --open foundations/form "8. Value and contrast"
+         sn fix show ground
+         sn map --open typography "5. Scales"
+         sn page scale 16 --double
+         sn map --open repair "6. The numbers that differ by medium"
+         sn fix show room
+
+h2 (app): handed over 6 different commands, ran 2 of them; opened 0 sections; 0 guides and 0 parts touched; 9 things of the library in all; faults 5, gone by the end 5
+         sn map --open components/actions "Link"
+         sn map --open imagery "9. Composition, crops and text over images"
+   RAN   sn fix show ground
+         sn map --open simplicity "2. One screen, one job"
+         sn map --open foundations/composition "6. Focal point and hierarchy"
+   RAN   sn fix show rank
+
+h3 (poster): handed over 4 different commands, ran 1 of them; opened 0 sections; 0 guides and 0 parts touched; 9 things of the library in all; faults 6, gone by the end 4
+         sn map --open imagery "9. Composition, crops and text over images"
+         sn fix show ground
+         sn map --open foundations/composition "9. Alignment and optical adjustment"
+   RAN   sn frame over index.html --out over.png
+
+h4 (logo): handed over 2 different commands, ran 0 of them; opened 0 sections; 0 guides and 0 parts touched; 2 things of the library in all; faults 2, gone by the end 2
+         sn map --open layout "3. Grids"
+         sn map --open accessibility "9. Visual: contrast, spacing, zoom, modes"
+
+4 builds. A handed-over command was run in 2 of them. Faults: 20, gone by the last version: 16 (80 in 100; before: 77 of 106, 73 in 100).

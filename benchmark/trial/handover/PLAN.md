@@ -71,3 +71,25 @@ The four makers were shown the owner's last messages above their task, among the
 
 What part 3 can still show: if makers who know that the owner wants this do not run what is handed over, it is not used. If they do run it, that shows only that it can be used by a maker who knows it is wanted. "Used" by the rule above is therefore reported as **used by makers who had read the request**, and nothing more is claimed.
 
+## How parts 3 and 4 came out
+
+*Added on 25 December 2026, after the four builds. Their makers had read the owner's request (see above).*
+
+| Build | Commands the loop handed over | Run by the maker | Sections of a guide among them | Opened |
+| --- | --- | --- | --- | --- |
+| A website for a dog groomer | 11 | 0 | 6 | 0 |
+| An app for a walking group | 6 | 2 (`sn fix show ground`, `sn fix show rank`) | 4 | 0 |
+| A poster for the bee keepers' open day | 4 | 1 (`sn frame over`, which draws the edges that nearly line up) | 2 | 0 |
+| A logo for a stonemason | 2 | 0 | 2 | 0 |
+| **All** | **23** | **3** | **14** | **0** |
+
+**3. Is it used? Not shown by the rule** (a handed-over command was run in 2 of 4 builds; the rule asked for 3). What the table says more plainly than the rule: **no maker opened a section of a guide, 0 of 14, although each had read that the owner wants exactly this.** The three commands that were run are all commands that show or measure something. None is a command that gives reading.
+
+**4. Does it mend more? Not shown.** 16 of 20 faults were gone by the last version, 80 in 100, against 77 of 106 (73 in 100) before. The rule asked for 85 with at least 20.
+
+**What follows from it.** Makers act on what the loop itself says and on commands that do something; they do not go and read, even one section, even when it is handed to them as a command. So a mend that is to reach a maker has to stand in the loop's own answer, in the two or three lines under the fault, and not behind a command. The table of faults already says where each mend lies in the library and what 22 of them lack; writing those lines into the loop is the next piece, and it is not done.
+
+`sn map --open` stays: it is the way for a person, or an agent that does want to read, to get twenty lines instead of three hundred. It is not what will make the library used.
+
+The count with every command is in `counted.txt`.
+
