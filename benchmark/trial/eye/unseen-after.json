@@ -1,0 +1,466 @@
+[
+ {
+  "name": "r1a",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 160 and 164 px (\"Piano tuner · Bristol & Bath\" and \"Your pia\"): line them up, or move them well apart.",
+   "n": 4
+  },
+  "texts": 33,
+  "moved": 16
+ },
+ {
+  "name": "r1b",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 200 and 204 px (\"Piano tuner · Bristol and Bath\" and \"Your pia\"): line them up, or move them well apart.",
+   "n": 4
+  },
+  "texts": 31,
+  "moved": 15
+ },
+ {
+  "name": "r1c",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 72 and 76 px (\"Your name\" and \"Your piano,\"): line them up, or move them well apart.",
+   "n": 5
+  },
+  "texts": 18,
+  "moved": 13
+ },
+ {
+  "name": "r1d",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 23,
+  "moved": 10
+ },
+ {
+  "name": "r2a",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 14,
+  "moved": 6
+ },
+ {
+  "name": "r2b",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 157 and 165 px (\"Quiet water,\" and \"We are a friendly club that padd…\"): line them up, or move them well apart.",
+   "n": 3
+  },
+  "texts": 17,
+  "moved": 9
+ },
+ {
+  "name": "r2c",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 137 and 144 px (\"Get o\" and \"We are a friendly, volunteer-run…\"): line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 29,
+  "moved": 15
+ },
+ {
+  "name": "r2d",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "The middles of two centred lines at 717 and 725 px (\"Never pad\" and \"Come for a first paddle in a kay…\"): line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 18,
+  "moved": 16
+ },
+ {
+  "name": "r3a",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 10,
+  "moved": 4
+ },
+ {
+  "name": "r3b",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 260 and 264 px (\"goes out tonight\" and \"Blue lid. Collected Saturday 26…\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 14,
+  "moved": 3
+ },
+ {
+  "name": "r3c",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 796 and 800 px (\"After that\" and \"Thu 7 Jan\"): line them up, or move them well apart.",
+   "n": 15
+  },
+  "texts": 47,
+  "moved": 24
+ },
+ {
+  "name": "r3d",
+  "made": {
+   "ok": false,
+   "said": "Right ends at 1236 and 1242 px (\"Next\" and \"in 6 days\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 193 and 201 px (\"No bins tonight.\" and \"Next: Recycling and Food wast\"): line them up, or move them well apart.",
+   "n": 10
+  },
+  "texts": 56,
+  "moved": 35
+ },
+ {
+  "name": "r4a",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 173 and 180 px (\"Friday, December 25\" and \"Who is playing tonight?\"): line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 19,
+  "moved": 4
+ },
+ {
+  "name": "r4b",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 135 and 143 px (\"Who's playi\" and \"Add each team as they sit down.…\"): line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 10,
+  "moved": 6
+ },
+ {
+  "name": "r4c",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 618 and 622 px (\"No scores yet\" and \"The table fills in as you mark.…\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 15,
+  "moved": 3
+ },
+ {
+  "name": "r4d",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 432 and 436 px (\"Thursday quiz · after round\" and \"These are sample teams.\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 33,
+  "moved": 7
+ },
+ {
+  "name": "r5a",
+  "made": {
+   "ok": false,
+   "said": "The middles of two centred lines at 573 and 581 px (\"Which\" and \"Doors open\"): line them up, or move them well apart.",
+   "n": 3
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Right ends at 973 and 981 px (\"How much?\" and \"In aid of\"): line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 15,
+  "moved": 10
+ },
+ {
+  "name": "r5b",
+  "made": {
+   "ok": false,
+   "said": "The middles of two centred lines at 853 and 856 px (\"Opening time\" and \"Village Hall\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 9,
+  "moved": 9
+ },
+ {
+  "name": "r5c",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 895 and 911 px (\"5p\" and \"50p\"): line them up, or move them well apart.",
+   "n": 3
+  },
+  "texts": 13,
+  "moved": 10
+ },
+ {
+  "name": "r5d",
+  "made": {
+   "ok": false,
+   "said": "Right ends at 952 and 958 px (\"5p\" and \"50p\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 467 and 477 px (\"Saturday 6 March\" and \"10 am to 1 pm\"): line them up, or move them well apart.",
+   "n": 4
+  },
+  "texts": 19,
+  "moved": 11
+ },
+ {
+  "name": "r6a",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 460 and 467 px (\"Every first Thursday night\" and \"Doors\"): line them up, or move them well apart.",
+   "n": 9
+  },
+  "texts": 20,
+  "moved": 16
+ },
+ {
+  "name": "r6b",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 800 and 808 px (\"Thursday\" and \"14 January\"): line them up, or move them well apart.",
+   "n": 5
+  },
+  "texts": 17,
+  "moved": 17
+ },
+ {
+  "name": "r6c",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 457 and 464 px (\"A night of five-minute turns. So…\" and \"Day and date\"): line them up, or move them well apart.",
+   "n": 3
+  },
+  "texts": 30,
+  "moved": 6
+ },
+ {
+  "name": "r6d",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 467 and 471 px (\"6\" and \"When\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 22,
+  "moved": 11
+ },
+ {
+  "name": "r7a",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 630 and 637 px (\"Leather go\" and \"The spine first, then the two ou…\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 9,
+  "moved": 8
+ },
+ {
+  "name": "r7b",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 3,
+  "moved": 0
+ },
+ {
+  "name": "r7c",
+  "made": null,
+  "nudged": null,
+  "texts": 2,
+  "moved": 2
+ },
+ {
+  "name": "r7d",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 63 and 67 px (\"A mark for a bookbinder\" and \"One thread holds every page.\"): line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 4,
+  "moved": 3
+ },
+ {
+  "name": "r8a",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 760 and 763 px (\"Logo for a mobile coffee cart\" and \"A mug riding on one wheel. The h…\"): line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 3,
+  "moved": 1
+ },
+ {
+  "name": "r8b",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 72 and 76 px (\"A logo for your mobile coffee cart\" and \"The mug that rolls on its own ha…\"): line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 5,
+  "moved": 3
+ },
+ {
+  "name": "r8c",
+  "made": null,
+  "nudged": null,
+  "texts": 2,
+  "moved": 2
+ },
+ {
+  "name": "r8d",
+  "made": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Lines that stand together either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 14,
+  "moved": 4
+ }
+]

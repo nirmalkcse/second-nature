@@ -1,0 +1,454 @@
+[
+ {
+  "name": "r1a",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 157 and 160 px: line them up, or move them well apart.",
+   "n": 4
+  },
+  "texts": 33,
+  "moved": 16
+ },
+ {
+  "name": "r1b",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 197 and 200 px: line them up, or move them well apart.",
+   "n": 4
+  },
+  "texts": 31,
+  "moved": 15
+ },
+ {
+  "name": "r1c",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 69 and 72 px: line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 18,
+  "moved": 13
+ },
+ {
+  "name": "r1d",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 23,
+  "moved": 10
+ },
+ {
+  "name": "r2a",
+  "made": null,
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 72 and 76 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 14,
+  "moved": 6
+ },
+ {
+  "name": "r2b",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 157 and 165 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 17,
+  "moved": 9
+ },
+ {
+  "name": "r2c",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 137 and 144 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 29,
+  "moved": 15
+ },
+ {
+  "name": "r2d",
+  "made": {
+   "ok": false,
+   "said": "Left edges at 599 and 602 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 599 and 602 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 18,
+  "moved": 16
+ },
+ {
+  "name": "r3a",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 427 and 431 px: line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 10,
+  "moved": 4
+ },
+ {
+  "name": "r3b",
+  "made": {
+   "ok": false,
+   "said": "Left edges at 256 and 260 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 260 and 264 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 14,
+  "moved": 3
+ },
+ {
+  "name": "r3c",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 185 and 188 px: line them up, or move them well apart.",
+   "n": 7
+  },
+  "texts": 47,
+  "moved": 24
+ },
+ {
+  "name": "r3d",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 193 and 198 px: line them up, or move them well apart.",
+   "n": 5
+  },
+  "texts": 56,
+  "moved": 35
+ },
+ {
+  "name": "r4a",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 173 and 176 px: line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 19,
+  "moved": 4
+ },
+ {
+  "name": "r4b",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 135 and 143 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 10,
+  "moved": 6
+ },
+ {
+  "name": "r4c",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 151 and 154 px: line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 15,
+  "moved": 3
+ },
+ {
+  "name": "r4d",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 432 and 436 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 33,
+  "moved": 7
+ },
+ {
+  "name": "r5a",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 889 and 893 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 15,
+  "moved": 10
+ },
+ {
+  "name": "r5b",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 9,
+  "moved": 9
+ },
+ {
+  "name": "r5c",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 463 and 471 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 13,
+  "moved": 10
+ },
+ {
+  "name": "r5d",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 467 and 472 px: line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 19,
+  "moved": 11
+ },
+ {
+  "name": "r6a",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 460 and 463 px: line them up, or move them well apart.",
+   "n": 3
+  },
+  "texts": 20,
+  "moved": 16
+ },
+ {
+  "name": "r6b",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 800 and 806 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 17,
+  "moved": 17
+ },
+ {
+  "name": "r6c",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 457 and 464 px: line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 30,
+  "moved": 6
+ },
+ {
+  "name": "r6d",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 467 and 471 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 22,
+  "moved": 11
+ },
+ {
+  "name": "r7a",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 630 and 637 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 9,
+  "moved": 8
+ },
+ {
+  "name": "r7b",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 3,
+  "moved": 0
+ },
+ {
+  "name": "r7c",
+  "made": null,
+  "nudged": null,
+  "texts": 2,
+  "moved": 2
+ },
+ {
+  "name": "r7d",
+  "made": null,
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 60 and 63 px: line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 4,
+  "moved": 3
+ },
+ {
+  "name": "r8a",
+  "made": null,
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 760 and 763 px: line them up, or move them well apart.",
+   "n": 1
+  },
+  "texts": 3,
+  "moved": 1
+ },
+ {
+  "name": "r8b",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": false,
+   "said": "Left edges at 69 and 72 px: line them up, or move them well apart.",
+   "n": 2
+  },
+  "texts": 5,
+  "moved": 3
+ },
+ {
+  "name": "r8c",
+  "made": null,
+  "nudged": null,
+  "texts": 2,
+  "moved": 2
+ },
+ {
+  "name": "r8d",
+  "made": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "nudged": {
+   "ok": true,
+   "said": "Left edges either agree or clearly differ.",
+   "n": 0
+  },
+  "texts": 14,
+  "moved": 4
+ }
+]
