@@ -24,3 +24,21 @@ On 40 requests written by somebody who knew none of the library's words, `sn sta
 ## Limits, known beforehand
 
 Writers and labellers are models. A label is one reading of a request, and another reader may be as right. Forty requests: a difference of two or three is nothing. Makers who call `--meant` may still name the wrong things; this counts the call, not whether it helped.
+
+## How the first two measures came out
+
+*Added on 25 December 2026. Nothing above was changed. The third measure, whether makers use `--meant`, waits for the trial `../versus`.*
+
+| Kind of work | On `main` before (`fd6a263`) | After (`c942d43`) |
+| --- | --- | --- |
+| Third set, 40 requests, which the work was done on: no test | 26 right | 37 right |
+| **New set, 40 requests, not seen, scored once** | **24 right**, 27 right or offered, 0 sure and wrong | **29 right**, 30 right or offered, 0 sure and wrong |
+
+**By the rule: improved**, and only just: five more are right, which is the least the rule asks, and it is never sure and wrong, before or after. On the set it was built on it gained eleven; on the set it had not seen, five. That gap is what tuning to a set looks like.
+
+What was changed: words that name a kind of work only in company (a banner for a channel is not the banner across a road; a form that has pages is paper; a screen that operators stand at is a tool for work), four hints removed that were everyday words (a program called Word made any request about a Word file a plug-in), and a few names added to four cards.
+
+**From the words alone, on the new set:** 8 of 48 wishes, 4 of 17 readers, 3 of 13 parts, before and after alike. The words were not the aim, and this is the same as on the third set (6 of 41): what people mean is not in their words. The full output is in `set-four-scored-once.txt`.
+
+**Not comparable:** the labeller of the new set was told in more words what each kind covers (a badge is a logo, a paper form is a document) than the labeller of the third set. Before and after on the new set are measured against the same labels; the totals of the two sets are not to be compared with each other.
+

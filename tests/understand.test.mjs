@@ -151,6 +151,11 @@ test('on 40 requests written freely, words alone find little, and with what a re
   for (const x of all) assert.deepEqual(mend(x.say).read.filter(([a, b]) => !x.typos.some(([w]) => w.toLowerCase() === a.toLowerCase())), [], x.say.slice(0, 40)); // no word changed that was no slip
 });
 
+test('the kind of work in requests written freely: 37 of 40 in the set it was built on, 29 of 40 in the set it had not seen', () => {
+  const MEDIA = 'website app saas shop poster banner sign social ads logo rebrand deck pdf print email packaging game film book'.split(' '), right = (set) => every.filter((x) => x.set === set).filter((x) => { const s = start(x.say, { dir: bare }); return (MEDIA.includes(s.lead) ? s.lead : null) === x.kind; }).length;
+  assert.ok(right('three') >= 35, `set three: ${right('three')} of 40`); assert.ok(right('four') >= 27, `set four: ${right('four')} of 40`); // floors a little under what was measured (benchmark/trial/vague)
+});
+
 console.log('The command');
 test('it prints its usage, refuses what it does not know, and gives data when asked', () => {
   assert.equal(run('--help').code, 0); assert.match(run('--help').out, /understand\.mjs/); assert.equal(run().code, 2); assert.equal(run('make it pop', '--loud').code, 2); assert.equal(run('make it pop', '--dir', join(bare, 'nowhere')).code, 2);

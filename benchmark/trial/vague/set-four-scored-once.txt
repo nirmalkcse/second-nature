@@ -1,0 +1,28 @@
+The new set of 40 requests, scored once, 25 December 2026
+
+Kind of work, router as on main (fd6a263):
+right 24 of 40; right or offered 27; sure and wrong 0
+Kind of work, router after the work (c942d43):
+right 29 of 40; right or offered 30; sure and wrong 0
+
+From the words alone, before:
+wants    found   8 of  48 (17%)   not asked for: 8
+avoids   found   0 of   2 (0%)   not asked for: 1
+readers  found   4 of  17 (24%)   not asked for: 5
+parts    found   3 of  13 (23%)   not asked for: 3
+like     found   1 of   1 (100%)   not asked for: 5
+colour   found   0 of   0   not asked for: 3
+not      found   4 of  20 (20%)   not asked for: 5
+keep     found   3 of   7 (43%)   not asked for: 2
+degree   found  35 of  40 (88%)   not asked for: 0
+
+From the words alone, after:
+wants    found   8 of  48 (17%)   not asked for: 8
+avoids   found   0 of   2 (0%)   not asked for: 1
+readers  found   4 of  17 (24%)   not asked for: 5
+parts    found   3 of  13 (23%)   not asked for: 3
+like     found   1 of   1 (100%)   not asked for: 5
+colour   found   0 of   0   not asked for: 3
+not      found   4 of  20 (20%)   not asked for: 5
+keep     found   3 of   7 (43%)   not asked for: 2
+degree   found  35 of  40 (88%)   not asked for: 0
