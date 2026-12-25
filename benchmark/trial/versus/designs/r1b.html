@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marlowe Piano Tuning · Bristol and Bath</title>
+<meta name="description" content="Ruth Marlowe tunes and repairs upright and grand pianos in homes, schools and halls across Bristol and Bath. Standard tuning £85, about ninety minutes.">
+<meta name="theme-color" content="#15120e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315120e'/%3E%3Cpath d='M12 5v10a4 4 0 0 0 8 0V5M16 19v8' fill='none' stroke='%23d2ab63' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --lacquer: #15120e;
+    --lacquer-2: #1f1b15;
+    --ivory: #f6f1e7;
+    --paper: #ece4d3;
+    --ink: #1b1712;
+    --muted: #5c5448;
+    --rule: #d6ccb8;
+    --brass: #d2ab63;
+    --brass-deep: #8a6a2b;
+    --felt: #a8261d;
+    --felt-dark: #861c15;
+    --on-dark: #f3ecdf;
+    --on-dark-muted: #b9ae9c;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, "Bitstream Charter", "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --wrap: 70rem;
+    --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--ivory);
+  }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; border-radius: 2px; }
+  .light :focus-visible { outline-color: var(--felt); }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--gutter); }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--ivory); color: var(--ink); padding: .6rem 1rem; z-index: 10; }
+  .skip:focus { left: 0; }
+  .eyebrow {
+    font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 600;
+  }
+
+  /* ---------- top: lacquer black ---------- */
+  .top { background: var(--lacquer); color: var(--on-dark); position: relative; overflow: hidden; }
+  .strings {
+    position: absolute; inset: -20% -10% -20% 38%;
+    background: repeating-linear-gradient(90deg, transparent 0 21px, rgba(210,171,99,.34) 21px 22px);
+    transform: rotate(14deg);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 80%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 45%, #000 80%, transparent);
+    opacity: .55; pointer-events: none;
+  }
+  header.bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+  .mark { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font-family: var(--serif); font-size: 1.1875rem; font-weight: 600; white-space: nowrap; }
+  .mark svg { flex: none; }
+  nav.main { display: flex; align-items: center; gap: clamp(.9rem, 2.2vw, 1.9rem); font-size: .9375rem; }
+  nav.main a { text-decoration: none; color: var(--on-dark-muted); padding: .5rem 0; }
+  nav.main a:hover { color: var(--on-dark); }
+  nav.main a.tel { color: var(--on-dark); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 47.99rem) { nav.main a:not(.tel) { display: none; } }
+  @media (max-width: 26rem) { .mark { font-size: 1.0625rem; gap: .5rem; } .mark svg { width: 16px; height: 22px; } }
+  @media (max-width: 22rem) { nav.main a.tel { font-size: .875rem; } .mark { font-size: 1rem; } }
+
+  .hero { position: relative; display: grid; gap: clamp(2.5rem, 5vw, 4rem); padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(3rem, 8vw, 6rem); align-items: center; }
+  @media (min-width: 60rem) { .hero { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); } }
+  .hero .eyebrow { color: var(--brass); }
+  .hero h1 { font-size: clamp(2.75rem, 7.4vw, 5.25rem); margin-top: 1.1rem; letter-spacing: -0.022em; line-height: 1.02; }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--brass); }
+  .lede { margin-top: 1.5rem; font-size: clamp(1.0625rem, 1.5vw, 1.1875rem); color: var(--on-dark-muted); max-width: 34rem; }
+  .lede strong { color: var(--on-dark); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 2.1rem; }
+  @media (max-width: 30rem) { .actions .btn { flex: 1 1 100%; } }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 3.125rem; padding: .7rem 1.5rem; border-radius: 3px;
+    font: 600 1rem/1.2 var(--sans); text-decoration: none; cursor: pointer; border: 1.5px solid transparent;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .btn.primary { background: var(--felt); color: #fff7ee; }
+  .btn.primary:hover { background: var(--felt-dark); }
+  .btn.ghost { border-color: rgba(243,236,223,.38); color: var(--on-dark); font-variant-numeric: tabular-nums; }
+  .btn.ghost:hover { border-color: var(--on-dark); }
+  .facts { list-style: none; margin: 2.4rem 0 0; padding: 1.3rem 0 0; border-top: 1px solid rgba(243,236,223,.16); display: flex; flex-wrap: wrap; gap: .5rem 1.9rem; font-size: .9375rem; color: var(--on-dark-muted); }
+  .facts li::before { content: ""; display: inline-block; width: .4rem; height: .4rem; border-radius: 50%; background: var(--brass); margin-right: .6rem; vertical-align: .12em; }
+
+  /* ---------- the tuning demo ---------- */
+  .demo {
+    position: relative; background: var(--lacquer-2); border: 1px solid rgba(210,171,99,.3); border-radius: 6px;
+    padding: clamp(1.25rem, 3vw, 1.9rem);
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,.8);
+  }
+  .demo h2 { font-size: 1.4375rem; }
+  .demo p.how { margin-top: .6rem; font-size: .9375rem; color: var(--on-dark-muted); }
+  .scope { display: block; width: 100%; height: 132px; margin-top: 1.2rem; background: #100e0a; border-radius: 4px; border: 1px solid rgba(243,236,223,.08); }
+  .readout { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; margin-top: .8rem; font-size: .9375rem; min-height: 1.6em; }
+  .readout .beats { font-variant-numeric: tabular-nums; color: var(--on-dark-muted); white-space: nowrap; }
+  .readout .state { font-weight: 600; color: var(--brass); text-align: right; }
+  .readout .state.ok { color: #fff7ee; }
+  .lever { margin-top: 1.1rem; }
+  .lever label { display: flex; justify-content: space-between; font-size: .8125rem; letter-spacing: .1em; text-transform: uppercase; color: var(--on-dark-muted); font-weight: 600; }
+  .lever label span:last-child { letter-spacing: 0; text-transform: none; font-weight: 400; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 2.75rem; margin: .1rem 0 0; background: transparent; cursor: ew-resize; touch-action: pan-y; }
+  input[type=range]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--brass-deep), var(--brass), var(--brass-deep)); }
+  input[type=range]::-moz-range-track { height: 2px; background: linear-gradient(90deg, var(--brass-deep), var(--brass), var(--brass-deep)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.75rem; height: 1.75rem; margin-top: calc(-.875rem + 1px); border-radius: 50%; background: var(--on-dark); border: 6px solid var(--felt); box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  input[type=range]::-moz-range-thumb { width: 1rem; height: 1rem; border-radius: 50%; background: var(--on-dark); border: 6px solid var(--felt); box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  input[type=range]:focus-visible { outline: none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--brass); outline-offset: 3px; }
+  input[type=range]:focus-visible::-moz-range-thumb { outline: 3px solid var(--brass); outline-offset: 3px; }
+  .demo-foot { display: flex; align-items: center; gap: 1rem; margin-top: .9rem; flex-wrap: wrap; }
+  .play { background: transparent; color: var(--on-dark); border-color: rgba(243,236,223,.38); min-height: 2.75rem; padding: .5rem 1.1rem; font-size: .9375rem; }
+  .play:hover { border-color: var(--on-dark); }
+  .play[aria-pressed=true] { background: var(--on-dark); color: var(--lacquer); border-color: var(--on-dark); }
+  .play svg { flex: none; }
+  .demo-foot small { font-size: .8125rem; color: var(--on-dark-muted); flex: 1 1 10rem; }
+
+  /* ---------- light sections ---------- */
+  section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .light .eyebrow { color: var(--felt); }
+  .sec-head { max-width: 40rem; }
+  .sec-head h2 { font-size: clamp(2rem, 4.4vw, 3.125rem); margin-top: .8rem; }
+  .sec-head p { margin-top: 1rem; color: var(--muted); font-size: 1.125rem; }
+
+  .steps { list-style: none; margin: clamp(2.2rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; gap: 0; counter-reset: step; border-top: 1px solid var(--rule); }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 3.2rem 1fr; gap: .2rem 1rem; padding: 1.6rem 0; border-bottom: 1px solid var(--rule); }
+  .steps li::before { content: counter(step); font: 500 2.25rem/1 var(--serif); color: var(--felt); grid-row: span 2; }
+  .steps h3 { font-size: 1.375rem; }
+  .steps p { color: var(--muted); max-width: 36rem; }
+  @media (min-width: 56rem) {
+    .steps { grid-template-columns: repeat(4, 1fr); border-top: 0; gap: 0 2rem; }
+    .steps li { display: block; border-bottom: 0; border-top: 2px solid var(--ink); padding: 1.4rem 0 0; }
+    .steps li::before { display: block; margin-bottom: 1.1rem; }
+    .steps p { margin-top: .6rem; font-size: 1rem; }
+  }
+
+  .prices { background: var(--paper); }
+  .price-grid { display: grid; gap: clamp(2rem, 5vw, 4.5rem); }
+  @media (min-width: 60rem) { .price-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; } .price-grid .sec-head { position: sticky; top: 2rem; } }
+  .list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .list li { padding: 1.35rem 0; border-bottom: 1px solid #cdbfa4; }
+  .list .row { display: flex; align-items: baseline; gap: .75rem; }
+  .list h3 { font-size: 1.375rem; }
+  .list .dots { flex: 1; border-bottom: 2px dotted #b3a384; transform: translateY(-.3em); min-width: 1rem; }
+  .list .amt { font: 600 1.375rem/1.1 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .list .amt small { font: 400 .875rem var(--sans); color: var(--muted); }
+  .list p { color: var(--muted); margin-top: .35rem; max-width: 34rem; font-size: 1rem; }
+  .terms { margin-top: 1.5rem; font-size: .9375rem; color: var(--muted); max-width: 36rem; }
+  .terms strong { color: var(--ink); }
+
+  .when { display: grid; gap: 2rem; margin-top: clamp(2.2rem, 5vw, 3.5rem); }
+  @media (min-width: 48rem) { .when { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+  .when div { border-left: 2px solid var(--felt); padding-left: 1.2rem; }
+  .when .big { font: 600 clamp(1.625rem, 2.6vw, 2rem)/1.15 var(--serif); color: var(--ink); margin: 0; }
+  .when p:not(.big) { color: var(--muted); margin-top: .5rem; font-size: 1rem; }
+
+  .about { border-top: 1px solid var(--rule); }
+  .about-grid { display: grid; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  @media (min-width: 56rem) { .about-grid { grid-template-columns: 17rem minmax(0, 1fr); } }
+  .fork { width: min(11rem, 50%); margin-inline: auto; display: block; }
+  @media (max-width: 55.99rem) { .fork { width: 6.5rem; margin-inline: 0; } }
+  .about h2 { font-size: clamp(2rem, 4.4vw, 3.125rem); margin-top: .8rem; }
+  .about p { margin-top: 1.1rem; max-width: 38rem; color: #3b352c; font-size: 1.125rem; }
+  .about p.sig { font: italic 500 1.375rem var(--serif); color: var(--ink); }
+
+  .faq { background: var(--paper); }
+  .faq-grid { display: grid; gap: clamp(1.5rem, 5vw, 4.5rem); }
+  @media (min-width: 60rem) { .faq-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; } }
+  .qa { border-top: 2px solid var(--ink); }
+  details { border-bottom: 1px solid #cdbfa4; }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.15rem 0; font: 600 1.25rem/1.25 var(--serif); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; flex: none; width: .7rem; height: .7rem; border-right: 2px solid var(--felt); border-bottom: 2px solid var(--felt); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+  details[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  details p { padding: 0 2.5rem 1.3rem 0; color: #3b352c; max-width: 38rem; }
+
+  /* ---------- booking ---------- */
+  .book { background: var(--lacquer); color: var(--on-dark); position: relative; overflow: hidden; }
+  .book .strings { inset: -20% 45% -20% -15%; transform: rotate(-14deg); opacity: .35; }
+  .book .eyebrow { color: var(--brass); }
+  .book-grid { position: relative; display: grid; gap: clamp(2.2rem, 6vw, 5rem); }
+  @media (min-width: 60rem) { .book-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); } }
+  .book h2 { font-size: clamp(2.125rem, 5vw, 3.5rem); margin-top: .8rem; }
+  .book .sub { margin-top: 1rem; color: var(--on-dark-muted); font-size: 1.125rem; max-width: 26rem; }
+  .contact { margin: 2.2rem 0 0; display: grid; gap: 1.3rem; }
+  .contact dt { font-size: .8125rem; letter-spacing: .12em; text-transform: uppercase; color: var(--on-dark-muted); font-weight: 600; }
+  .contact dd { margin: .2rem 0 0; font: 500 clamp(1.1875rem, 5.2vw, 1.4375rem)/1.3 var(--serif); overflow-wrap: anywhere; }
+  .contact dd.small { font: 400 1.0625rem/1.5 var(--sans); }
+  .contact a { text-decoration-color: rgba(210,171,99,.6); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  .contact a:hover { text-decoration-color: var(--brass); }
+
+  form { background: var(--ivory); color: var(--ink); border-radius: 6px; padding: clamp(1.25rem, 3.5vw, 2.25rem); display: grid; gap: 1.1rem; }
+  .two { display: grid; gap: 1.1rem; }
+  @media (min-width: 36rem) { .two { grid-template-columns: 1fr 1fr; } }
+  .field label { display: block; font-size: .9375rem; font-weight: 600; margin-bottom: .35rem; }
+  .field label span { font-weight: 400; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: #fffdf8; border: 1.5px solid #a99c86; border-radius: 3px; padding: .7rem .8rem; min-height: 3rem;
+  }
+  .field textarea { min-height: 6.5rem; resize: vertical; }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--felt); outline-offset: 1px; border-color: var(--felt); }
+  .field .err { display: none; color: var(--felt); font-size: .875rem; margin-top: .3rem; font-weight: 600; }
+  .field.bad .err { display: block; }
+  .field.bad input { border-color: var(--felt); }
+  form .btn { width: 100%; }
+  form .note { font-size: .875rem; color: var(--muted); }
+  form .sent { display: none; background: var(--paper); border-left: 3px solid var(--felt); padding: .9rem 1rem; font-size: .9375rem; }
+  form .sent.show { display: block; }
+
+  footer { background: #0e0c09; color: var(--on-dark-muted); font-size: .9375rem; padding-block: 2rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; }
+  footer a { text-underline-offset: .2em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="top">
+  <div class="strings" aria-hidden="true"></div>
+  <header class="bar wrap">
+    <a class="mark" href="#top" aria-label="Marlowe Piano Tuning, home">
+      <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M5 2v11a6 6 0 0 0 12 0V2M11 19v9" fill="none" stroke="#d2ab63" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Marlowe Piano Tuning
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="#visit">The visit</a>
+      <a href="#prices">Prices</a>
+      <a href="#questions">Questions</a>
+      <a href="#book">Book</a>
+      <a class="tel" href="tel:+441174960123">0117 496 0123</a>
+    </nav>
+  </header>
+
+  <main id="main">
+  <div class="hero wrap" id="top">
+    <div>
+      <p class="eyebrow">Piano tuner · Bristol and Bath</p>
+      <h1>Your piano, back <em>in tune.</em></h1>
+      <p class="lede">I’m Ruth Marlowe. I tune and repair uprights and grands in homes, schools and halls. <strong>A standard tuning is £85</strong> and takes about ninety minutes.</p>
+      <div class="actions">
+        <a class="btn primary" href="#book">Book a tuning</a>
+        <a class="btn ghost" href="tel:+441174960123">Call 0117 496 0123</a>
+      </div>
+      <ul class="facts">
+        <li>Tuning by ear since 2009</li>
+        <li>Evenings and Saturdays</li>
+        <li>No call-out charge within 15 miles</li>
+      </ul>
+    </div>
+
+    <section class="demo" aria-labelledby="demo-h" style="padding-block: clamp(1.25rem, 3vw, 1.9rem)">
+      <h2 id="demo-h">Hear what a tuner listens for</h2>
+      <p class="how">Most notes on a piano have three strings. When two drift apart, the note wobbles. Turn the sound on, then move the lever until the wobble stops.</p>
+      <canvas class="scope" id="scope" role="img" aria-label="The loudness of two strings sounding together. It pulses when they are out of tune and holds steady when they agree."></canvas>
+      <div class="readout">
+        <span class="beats" id="beats">3.6 wobbles a second</span>
+        <span class="state" id="state" role="status">Out of tune</span>
+      </div>
+      <div class="lever">
+        <label for="lever"><span>Tuning lever</span><span>looser ← → tighter</span></label>
+        <input type="range" id="lever" min="-32" max="18" step="0.5" value="-14">
+      </div>
+      <div class="demo-foot">
+        <button class="btn play" id="play" type="button" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path id="play-icon" d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>
+          <span id="play-label">Play the note</span>
+        </button>
+        <small>The note is the A above middle C. You can also do it by eye.</small>
+      </div>
+    </section>
+  </div>
+  </main>
+</div>
+
+<div class="light">
+<section id="visit">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">The visit</p>
+      <h2>Ninety minutes, about 230 strings, one at a time.</h2>
+      <p>All I need is the piano, a reasonably quiet house and somewhere to put the lid.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Listen first</h3><p>I play through the whole instrument, check its pitch against a fork and look inside for anything loose, worn or sticking.</p></li>
+      <li><h3>Set the pitch</h3><p>The middle of the piano goes to concert pitch, A at 440 Hz, or as near as an older instrument can safely hold.</p></li>
+      <li><h3>Tune every string</h3><p>Working outwards from the middle, by ear, until each note is clean on its own and right against the others.</p></li>
+      <li><h3>Fix the small things</h3><p>Sticky keys, squeaking pedals and clicking hammers are often sorted there and then. Before I go I tell you what the piano needs next, and what it doesn’t.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="prices" id="prices">
+  <div class="wrap price-grid">
+    <div class="sec-head">
+      <p class="eyebrow">Prices</p>
+      <h2>What it costs.</h2>
+      <p>Fixed prices for tuning. Anything else is quoted before I pick up a tool.</p>
+    </div>
+    <div>
+      <ul class="list">
+        <li>
+          <div class="row"><h3>Standard tuning</h3><span class="dots" aria-hidden="true"></span><span class="amt">£85</span></div>
+          <p>For a piano tuned within the last two years. Includes small adjustments while I’m there.</p>
+        </li>
+        <li>
+          <div class="row"><h3>Pitch raise and tuning</h3><span class="dots" aria-hidden="true"></span><span class="amt">£125</span></div>
+          <p>For a piano that has sunk well below pitch. Two passes in one visit, so the second one holds.</p>
+        </li>
+        <li>
+          <div class="row"><h3>Repairs and regulation</h3><span class="dots" aria-hidden="true"></span><span class="amt">£48 <small>an hour</small></span></div>
+          <p>Broken strings, sticking or uneven keys, pedals, worn felts. Parts at cost.</p>
+        </li>
+        <li>
+          <div class="row"><h3>A look before you buy</h3><span class="dots" aria-hidden="true"></span><span class="amt">£55</span></div>
+          <p>I inspect a second-hand piano and tell you plainly whether it is worth the price, and the removal van.</p>
+        </li>
+        <li>
+          <div class="row"><h3>Schools, churches and venues</h3><span class="dots" aria-hidden="true"></span><span class="amt"><small>from</small> £75</span></div>
+          <p>Per piano on a regular contract. Tuning before concerts and recordings by arrangement.</p>
+        </li>
+      </ul>
+      <p class="terms"><strong>No surprises.</strong> If I open the piano and find it can’t be tuned, you pay £30 for the visit, not the full fee. Payment by card or bank transfer on the day.</p>
+    </div>
+  </div>
+</section>
+
+<section id="when">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">When to tune</p>
+      <h2>Pianos drift whether or not anyone plays them.</h2>
+    </div>
+    <div class="when">
+      <div><p class="big">Twice a year</p><p>What most makers advise for a piano in a home. Once a year is the least that keeps it at pitch.</p></div>
+      <div><p class="big">A month after a move</p><p>A new room means new air. Let the piano settle for three or four weeks, then have it tuned.</p></div>
+      <div><p class="big">When the heating changes</p><p>Wood swells and shrinks with the seasons. Keep the piano off radiators and out of direct sun, and it will hold far longer.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <svg class="fork" viewBox="-14 0 148 300" role="img" aria-label="A tuning fork">
+      <path d="M38 12v104a22 22 0 0 0 44 0V12" fill="none" stroke="#1b1712" stroke-width="13" stroke-linecap="round"/>
+      <path d="M60 138v112" stroke="#1b1712" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="60" cy="268" r="14" fill="#a8261d"/>
+      <path d="M14 30q-8 22 0 44M106 30q8 22 0 44" fill="none" stroke="#a8261d" stroke-width="3" stroke-linecap="round"/>
+      <path d="M2 22q-12 30 0 60M118 22q12 30 0 60" fill="none" stroke="#a8261d" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+    </svg>
+    <div>
+      <p class="eyebrow">About</p>
+      <h2>A fork, a lever and a good pair of ears.</h2>
+      <p>I have tuned pianos full time since 2009. Before that I taught piano, which is how I learned what a neglected instrument does to someone trying to learn on it.</p>
+      <p>I work by ear and check against an electronic tuner where it helps. I look after family uprights, practice-room workhorses and a few concert grands, and they all get the same care.</p>
+      <p class="sig">Ruth Marlowe</p>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="questions">
+  <div class="wrap faq-grid">
+    <div class="sec-head">
+      <p class="eyebrow">Questions</p>
+      <h2>Things people ask on the phone.</h2>
+    </div>
+    <div class="qa">
+      <details open>
+        <summary>It hasn’t been tuned for years. Is it too late?</summary>
+        <p>Rarely. Most long-neglected pianos need a pitch raise rather than a standard tuning, and a second tuning a few weeks later once the strings have settled. If there is a deeper problem I will show you before doing any work.</p>
+      </details>
+      <details>
+        <summary>How long does it take? Do I need to be there?</summary>
+        <p>About ninety minutes, up to two hours for a pitch raise. Someone needs to let me in, but you don’t have to stay in the room. I do need quiet: no television, vacuum cleaner or washing machine nearby.</p>
+      </details>
+      <details>
+        <summary>How do I know it needs tuning?</summary>
+        <p>Single notes that sound sour or seem to shimmer, chords that sound muddy, or a piano that is flat against a recording. If it has been more than a year, it needs tuning even if you can’t hear it yet.</p>
+      </details>
+      <details>
+        <summary>Do you tune by ear or with a machine?</summary>
+        <p>By ear, with a fork for the first note. An electronic tuner is a useful second opinion, especially on a piano I am meeting for the first time.</p>
+      </details>
+      <details>
+        <summary>Do you work on digital pianos or move pianos?</summary>
+        <p>No to both. Digital pianos never go out of tune, and moving needs a specialist firm with the right kit. I am happy to recommend one.</p>
+      </details>
+      <details>
+        <summary>How far do you travel?</summary>
+        <p>Bristol, Bath and the villages between and around them. Beyond 15 miles from central Bristol I add a small travel charge and tell you what it is when you book.</p>
+      </details>
+    </div>
+  </div>
+</section>
+</div>
+
+<section class="book" id="book">
+  <div class="strings" aria-hidden="true"></div>
+  <div class="wrap book-grid">
+    <div>
+      <p class="eyebrow">Book</p>
+      <h2>Book a tuning.</h2>
+      <p class="sub">Tell me a little about the piano and I’ll reply within a working day with some dates.</p>
+      <dl class="contact">
+        <div><dt>Phone or text</dt><dd><a href="tel:+441174960123">0117 496 0123</a></dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:ruth@marlowepianotuning.example">ruth@marlowepianotuning.example</a></dd></div>
+        <div><dt>Hours</dt><dd class="small">Monday to Friday, 9 to 7 · Saturday, 9 to 1<br>If I’m inside a piano, leave a message and I’ll ring back.</dd></div>
+      </dl>
+    </div>
+
+    <form id="booking" class="light" novalidate>
+      <div class="two">
+        <div class="field" id="f-name">
+          <label for="name">Your name</label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="e-name">
+          <p class="err" id="e-name">Please add your name.</p>
+        </div>
+        <div class="field" id="f-contact">
+          <label for="contact">Phone or email</label>
+          <input id="contact" name="contact" autocomplete="tel" required aria-describedby="e-contact">
+          <p class="err" id="e-contact">Add a number or address so I can reply.</p>
+        </div>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="postcode">Postcode <span>(for travel)</span></label>
+          <input id="postcode" name="postcode" autocomplete="postal-code" autocapitalize="characters">
+        </div>
+        <div class="field">
+          <label for="kind">The piano</label>
+          <select id="kind" name="kind">
+            <option>Upright</option>
+            <option>Grand</option>
+            <option>Not sure</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="last">Last tuned</label>
+        <select id="last" name="last">
+          <option>Within the last year</option>
+          <option>One to two years ago</option>
+          <option>Two to five years ago</option>
+          <option>Longer ago, or I don’t know</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="msg">Anything else? <span>(optional)</span></label>
+        <textarea id="msg" name="msg" placeholder="Days that suit you, sticking keys, stairs, a concert date…"></textarea>
+      </div>
+      <button class="btn primary" type="submit">Send booking request</button>
+      <p class="note">This opens your email app with the details filled in, ready to send.</p>
+      <p class="sent" id="sent" role="status" tabindex="-1">Your email app should now be open with the request written out. If nothing happened, ring or text 0117 496 0123 instead.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Marlowe Piano Tuning, Bristol</span>
+    <span><a href="tel:+441174960123">0117 496 0123</a> · <a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ----- the tuning demo ----- */
+  var BASE = 440;                 // the string that is already right
+  var SNAP = 1;                   // cents: inside this the two strings agree
+  var lever = document.getElementById('lever');
+  var canvas = document.getElementById('scope');
+  var beatsEl = document.getElementById('beats');
+  var stateEl = document.getElementById('state');
+  var playBtn = document.getElementById('play');
+  var playLabel = document.getElementById('play-label');
+  var playIcon = document.getElementById('play-icon');
+  var ctx2d = canvas.getContext('2d');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cents = 0, diff = 0, inTune = false, wasInTune = false;
+  var visible = true, raf = 0, w = 0, h = 0;
+
+  function read() {
+    cents = parseFloat(lever.value);
+    inTune = Math.abs(cents) <= SNAP;
+    var f2 = inTune ? BASE : BASE * Math.pow(2, cents / 1200);
+    diff = f2 - BASE;
+    var rate = Math.abs(diff);
+    var text;
+    if (inTune) {
+      beatsEl.textContent = 'No wobble';
+      stateEl.textContent = 'In tune. 229 strings to go.';
+      text = 'In tune';
+    } else {
+      beatsEl.textContent = rate.toFixed(1) + ' wobbles a second';
+      stateEl.textContent = cents < 0 ? 'Flat: tighten it' : 'Sharp: ease it off';
+      text = rate.toFixed(1) + ' wobbles a second, ' + (cents < 0 ? 'flat' : 'sharp');
+    }
+    stateEl.classList.toggle('ok', inTune);
+    lever.setAttribute('aria-valuetext', text);
+    if (osc2) osc2.frequency.setTargetAtTime(f2, audio.currentTime, 0.02);
+    wasInTune = inTune;
+  }
+
+  function size() {
+    var r = canvas.getBoundingClientRect();
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
+    canvas.width = w * d; canvas.height = h * d;
+    ctx2d.setTransform(d, 0, 0, d, 0, 0);
+  }
+
+  function draw(now) {
+    var t0 = still.matches ? 0 : now / 1000;
+    var span = 2.4;               // seconds shown across the canvas
+    var mid = h / 2, pitch = 4, bar = 2;
+    ctx2d.clearRect(0, 0, w, h);
+    ctx2d.fillStyle = 'rgba(243,236,223,.10)';
+    ctx2d.fillRect(0, mid - 0.5, w, 1);
+    ctx2d.fillStyle = inTune ? '#f3ecdf' : '#d2ab63';
+    for (var x = 2; x < w - 2; x += pitch) {
+      var t = t0 - (1 - x / w) * span;
+      var env = Math.abs(Math.cos(Math.PI * diff * t));
+      // a little grain so it reads as sound and not as a diagram
+      var grain = 0.86 + 0.14 * Math.sin(x * 12.9898 + Math.floor(t * 30) * 0.7);
+      var a = Math.max(1, env * grain * (h / 2 - 12));
+      ctx2d.fillRect(x, mid - a, bar, a * 2);
+    }
+  }
+
+  function frame(now) {
+    draw(now);
+    raf = (visible && !still.matches && !document.hidden) ? requestAnimationFrame(frame) : 0;
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+
+  /* ----- sound: two strings, one fixed, one on the lever ----- */
+  var audio = null, master = null, osc1 = null, osc2 = null, playing = false;
+
+  function startSound() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { playLabel.textContent = 'No sound in this browser'; playBtn.disabled = true; return; }
+    if (!audio) {
+      audio = new AC();
+      master = audio.createGain();
+      master.gain.value = 0;
+      master.connect(audio.destination);
+      var n = 9, re = new Float32Array(n), im = new Float32Array(n);
+      for (var i = 1; i < n; i++) im[i] = 1 / Math.pow(i, 1.7);   // a plain string-like tone
+      var wave = audio.createPeriodicWave(re, im);
+      osc1 = audio.createOscillator(); osc2 = audio.createOscillator();
+      osc1.setPeriodicWave(wave); osc2.setPeriodicWave(wave);
+      osc1.frequency.value = BASE;
+      osc2.frequency.value = BASE + diff;
+      osc1.connect(master); osc2.connect(master);
+      osc1.start(); osc2.start();
+    }
+    audio.resume();
+    master.gain.cancelScheduledValues(audio.currentTime);
+    master.gain.setTargetAtTime(0.16, audio.currentTime, 0.05);
+    playing = true; paint();
+  }
+  function stopSound() {
+    if (audio) {
+      master.gain.cancelScheduledValues(audio.currentTime);
+      master.gain.setTargetAtTime(0, audio.currentTime, 0.05);
+    }
+    playing = false; paint();
+  }
+  function paint() {
+    playBtn.setAttribute('aria-pressed', String(playing));
+    playLabel.textContent = playing ? 'Stop the note' : 'Play the note';
+    playIcon.setAttribute('d', playing ? 'M2.5 2h9v10h-9z' : 'M3 1.5v11l9-5.5z');
+  }
+
+  playBtn.addEventListener('click', function () { playing ? stopSound() : startSound(); });
+  lever.addEventListener('input', function () { read(); if (!raf) draw(performance.now()); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (playing) stopSound(); } else kick(); });
+  window.addEventListener('resize', function () { size(); draw(performance.now()); });
+  if (still.addEventListener) still.addEventListener('change', function () { kick(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (visible) kick(); else if (playing) stopSound();
+    }).observe(canvas);
+  }
+  read(); size(); draw(performance.now()); kick();
+
+  /* ----- booking form: writes the email for the visitor ----- */
+  var form = document.getElementById('booking');
+  var sent = document.getElementById('sent');
+  function check(id, fieldId) {
+    var el = document.getElementById(id), ok = el.value.trim().length > 1;
+    document.getElementById(fieldId).classList.toggle('bad', !ok);
+    el.setAttribute('aria-invalid', String(!ok));
+    return ok;
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = check('name', 'f-name'), b = check('contact', 'f-contact');
+    if (!a) { document.getElementById('name').focus(); return; }
+    if (!b) { document.getElementById('contact').focus(); return; }
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var lines = [
+      'Name: ' + v('name'),
+      'Phone or email: ' + v('contact'),
+      'Postcode: ' + (v('postcode') || 'not given'),
+      'Piano: ' + v('kind'),
+      'Last tuned: ' + v('last'),
+      '',
+      v('msg')
+    ];
+    var url = 'mailto:ruth@marlowepianotuning.example'
+      + '?subject=' + encodeURIComponent('Tuning request from ' + v('name'))
+      + '&body=' + encodeURIComponent(lines.join('\n'));
+    sent.classList.add('show');
+    sent.focus();
+    window.location.href = url;
+  });
+  ['name', 'contact'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+      var f = document.getElementById('f-' + id);
+      if (f.classList.contains('bad')) check(id, 'f-' + id);
+    });
+  });
+})();
+</script>
+</body>
+</html>

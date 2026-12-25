@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ebe7dc" media="(prefers-color-scheme: light)">
+<meta name="description" content="Which bin goes out, and when: one round for the whole street.">
+<title>Bin night</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='5' ry='8' fill='%231c5dab'/%3E%3Crect x='9' y='6' width='14' height='3' rx='1.5' fill='%23154885'/%3E%3Crect x='11' y='21' width='10' height='4' rx='2' fill='none' stroke='%23154885' stroke-width='2'/%3E%3C/svg%3E">
+<!--
+  Bin night. Declared before drawing:
+  Seen first: the lid, with the bin's name on it (data-stop="1"). Second: when it goes out (data-stop="2").
+  Last: what comes after it (data-stop="3").
+  One word for the feel: sure.
+  True only of this subject: nobody remembers the round; the lid's colour is the answer, and the lid is what you
+  see from across the road. So the screen is the lid, seen from above, and it lifts to show what goes in.
+  The weeks stand along a kerb. Dark, because bins go out in the dark.
+-->
+<style>
+:root{
+  color-scheme:dark;
+  --ground:#16181a; --raised:#212427; --line:#474c52; --ink:#f4f1e8; --mute:#bcb8ab;
+  --pave:#bdb7a6; --pave-ink:#1a1c1e; --kerb:#e9e5d8; --road:#232629; --road-ink:#f4f1e8; --road-mute:#c4c0b3;
+  --yellow:#f2c230; --yellow-ink:#1a1c1e; --bad:#ff9d8f;
+  --r:1.15rem; --out:.75rem; --in:1.25rem;
+}
+@media (prefers-color-scheme: light){
+  :root{ color-scheme:light; --ground:#ebe7dc; --raised:#f8f5ee; --line:#8d897c; --ink:#1a1c1e; --mute:#4f5249; --bad:#a3231c; }
+}
+@media (prefers-contrast: more){ :root{ --mute:var(--ink); --line:var(--ink); --road-mute:var(--road-ink); } }
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:1.0625rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button,a,label,input,summary{touch-action:manipulation}
+a{color:inherit}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus{outline:0}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 7px #101112}
+[tabindex="-1"]:focus-visible{outline:0;box-shadow:none}
+.skip{position:absolute;left:.5rem;top:-5rem;z-index:9;background:var(--yellow);color:var(--yellow-ink);padding:.75rem 1rem;border-radius:.6rem;font-weight:700}
+.skip:focus{top:.5rem}
+
+/* The frame: top line, the place, the bar. */
+.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);max-width:34rem;margin:0 auto;padding-top:env(safe-area-inset-top)}
+.top{grid-row:1}.sample{grid-row:2}main{grid-row:3}.bar{grid-row:4}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 1rem;padding:.25rem calc(var(--out) + var(--in)) 0;min-height:3rem;color:var(--mute);font-size:.9375rem}
+.top a{display:inline-flex;align-items:center;min-height:3rem;text-decoration:none;font-weight:650;color:var(--ink);min-width:0;overflow-wrap:break-word}
+.top a[data-fill]{text-decoration:underline dashed;text-underline-offset:.3em;text-decoration-thickness:2px}
+.top time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sample{margin:0 var(--out) .5rem;padding:0 var(--in);background:linear-gradient(90deg,var(--yellow) 0 3px,#0000 3px 7px,var(--yellow) 7px 10px,#0000 10px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:.75rem;font-size:.9375rem;line-height:1.25;color:var(--mute)}
+.sample a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:700;color:var(--ink)}
+main{min-height:0;position:relative}
+main>section{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+.bar{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:var(--ground);padding-bottom:env(safe-area-inset-bottom)}
+.bar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:3.75rem;padding:.4rem .25rem;text-decoration:none;color:var(--mute);font-size:.8125rem;font-weight:600}
+.bar svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bar a[aria-current]{color:var(--ink);font-weight:750}
+.bar a[aria-current]::before{content:"";position:absolute;top:-1px;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--ink)}
+.bar a:focus-visible{outline-offset:-5px;box-shadow:none}
+@media (hover:hover) and (pointer:fine){ .bar a:hover{color:var(--ink)} }
+
+/* Next: the lid. */
+#p-next{display:flex;flex-direction:column;gap:.7rem;padding:.25rem var(--out) .75rem}
+.lids{flex:1 0 auto;display:grid;grid-auto-rows:minmax(0,1fr);gap:.6rem;min-height:min(21rem,62dvh)}
+.lids.n2{min-height:min(26rem,70dvh)}
+.bin{container:bin / inline-size;position:relative;display:flex;overflow:hidden;min-height:9.5rem;background:#0b0c0d;color:#f4f1e8;border-radius:1.3rem 1.3rem 2.4rem 2.4rem;border:3px solid var(--lid-d)}
+.lid{position:relative;flex:1;min-width:0;margin:-3px;display:flex;flex-direction:column;background:var(--lid);color:var(--lid-ink);border-radius:inherit;border:3px solid var(--lid-d);box-shadow:inset 0 -.8rem 0 var(--lid-d),inset 0 3px 0 var(--lid-l);padding:2.6rem calc(var(--in) - 3px) 1.7rem;transition:transform .52s cubic-bezier(.3,1.25,.4,1)}
+.lid::before{content:"";position:absolute;top:.85rem;left:27%;right:27%;height:.55rem;border-radius:.3rem;background:var(--lid-d)}
+.face{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:1rem;container-type:inline-size}
+.name{--max:5.6rem;font-size:min(var(--max),100cqi / (var(--ch,9) * .56));line-height:.94;font-weight:800;letter-spacing:-.04em;text-wrap:balance;margin-left:-.04em}
+.when{margin-top:.9rem;font-size:1.9rem;line-height:1.12;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+.what{margin-top:.55rem;font-size:1.0625rem;line-height:1.35;max-width:22rem}
+.grip{align-self:center;flex:none;min-height:3rem;min-width:13rem;padding:.5rem 1.4rem;border:3px solid var(--lid-d);border-radius:2rem;background:var(--lid);color:var(--lid-ink);font-weight:700;cursor:pointer;box-shadow:inset 0 3px 0 var(--lid-l)}
+.grip:active{transform:translateY(1px);box-shadow:none}
+.grip:focus-visible{outline-color:var(--lid-ink);box-shadow:0 0 0 7px var(--lid-d)}
+.bin.up .lid{transform:translateY(calc(-100% + 5.9rem))}
+.inside{position:absolute;inset:0;overflow-y:auto;padding:6.6rem calc(var(--in) - 3px) 1.5rem;visibility:hidden;transition:visibility 0s .5s}
+.bin.up .inside{visibility:visible;transition-delay:0s}
+.inside h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;margin-bottom:.8rem}
+.inside li{padding:.6rem 0;border-top:1px solid #3a3e43;font-size:1.125rem}
+.inside p{color:#c9c5b8;margin-top:.8rem;font-size:.9375rem}
+.inside a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:700;color:#f4f1e8}
+.lids.lifted .bin:not(.up){display:none}
+/* More lids than one on the same night: each a little smaller. */
+.lids:is(.n2,.n3,.n4) .lid{padding-top:2.1rem;padding-bottom:1.5rem}
+.lids:is(.n2,.n3,.n4) .name{--max:3.4rem}
+.lids:is(.n2,.n3,.n4) .when{font-size:1.25rem;margin-top:.45rem}
+.lids:is(.n2,.n3,.n4) .what{display:none}
+.lids:is(.n2,.n3,.n4) .grip{align-self:flex-start;min-width:0}
+.lids.n2 .bin{min-height:12.5rem}
+.lids:is(.n3,.n4){min-height:0;grid-auto-rows:auto}
+.lids:is(.n3,.n4) .bin{min-height:6.75rem}
+/* Three or more, or a short screen: the lid lies as a row, grip to the right, so that all are seen at once.
+   Only where the lid is wide enough for both; with very large text it stays stacked. */
+  @container bin (min-width:17rem){
+    .lids:is(.n3,.n4) .lid{flex-direction:row;align-items:flex-end;gap:.75rem;padding-top:1.9rem;padding-bottom:1.55rem}
+    .lids:is(.n3,.n4) .face{justify-content:flex-end;padding-bottom:.1rem}
+    .lids:is(.n3,.n4) .name{--max:2.3rem;line-height:1}
+    .lids:is(.n3,.n4) .when{font-size:1.125rem;margin-top:.3rem}
+    .lids:is(.n3,.n4) .grip{align-self:flex-end;min-height:2.75rem;padding:.3rem 1rem;font-size:.9375rem}
+    .lids:is(.n3,.n4) .bin.up .face{visibility:hidden}
+  }
+@media (max-height:40rem){
+  .lids.n2{min-height:0} .lids.n2 .bin{min-height:6.75rem}
+  @container bin (min-width:17rem){
+    .lids.n2 .lid{flex-direction:row;align-items:flex-end;gap:.75rem;padding-top:1.9rem;padding-bottom:1.55rem}
+    .lids.n2 .face{justify-content:flex-end;padding-bottom:.1rem}
+    .lids.n2 .name{--max:2.3rem;line-height:1}
+    .lids.n2 .when{font-size:1.125rem;margin-top:.3rem}
+    .lids.n2 .grip{align-self:flex-end;min-height:2.75rem;padding:.3rem 1rem;font-size:.9375rem}
+    .lids.n2 .bin.up .face{visibility:hidden}
+  }
+}
+@media (max-height:30rem){
+  .lids.n1{min-height:0} .lids.n1 .bin{min-height:6.75rem} .lids.n1 .grip{min-width:0}
+  @container bin (min-width:17rem){
+    .lids.n1 .lid{flex-direction:row;align-items:flex-end;gap:.75rem;padding-top:1.9rem;padding-bottom:1.55rem}
+    .lids.n1 .face{justify-content:flex-end;padding-bottom:.1rem}
+    .lids.n1 .name{--max:3rem;line-height:1}
+    .lids.n1 .when{font-size:1.125rem;margin-top:.3rem}
+    .lids.n1 .grip{align-self:flex-end;min-height:2.75rem;padding:.3rem 1rem;font-size:.9375rem}
+    .lids.n1 .bin.up .face{visibility:hidden}
+  }
+}
+.lids.lifted .bin.up{min-height:21rem}
+
+.back-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .75rem;padding:.4rem .4rem .4rem var(--in);border:1px solid var(--line);border-radius:var(--r);font-size:.9375rem}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.acts.one{grid-template-columns:1fr}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.25rem;padding:.55rem 1.1rem;border-radius:2rem;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--ink);color:var(--ground)}
+.btn.small{min-height:2.75rem;padding:.3rem 1rem;font-size:.9375rem;border-width:1.5px}
+.btn.plain{border-color:transparent;text-decoration:underline;text-underline-offset:.25em}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn[aria-pressed="true"]{background:transparent;color:var(--ink);border-style:dashed}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:1.2rem;height:1.2rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover) and (pointer:fine){ .btn:hover{background:var(--ink);color:var(--ground)} .btn.main:hover{opacity:.88} .btn.danger:hover{background:var(--bad);color:var(--ground)} }
+.then{padding:.55rem var(--in) .1rem;border-top:1px solid var(--line);color:var(--mute);font-size:.9375rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;width:1.5rem;height:1.5rem;border-radius:.3rem .3rem .5rem .5rem;background:var(--lid);border:2px solid var(--lid-l);position:relative;vertical-align:middle}
+.chip::before{content:"";position:absolute;top:2px;left:25%;right:25%;height:2px;border-radius:1px;background:var(--lid-d)}
+.empty{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1rem;padding:1.5rem calc(var(--in) - 3px);border:3px dashed var(--line);border-radius:1.3rem 1.3rem 2.4rem 2.4rem}
+.empty h1{font-size:2.6rem;line-height:1;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+.empty p{color:var(--mute);max-width:24rem}
+.empty .btn{align-self:flex-start}
+
+/* Weeks: the kerb, seen from above. */
+#p-weeks,#p-street{padding:.25rem var(--out) 1.5rem}
+.h{font-size:2rem;line-height:1.05;letter-spacing:-.03em;font-weight:800;margin:.35rem var(--in) .2rem;text-wrap:balance}
+.lead{color:var(--mute);margin:0 var(--in) 1rem;max-width:30rem}
+.kerbside{border-radius:var(--r);overflow:hidden;background:linear-gradient(90deg,var(--pave) 0 7.9rem,var(--kerb) 7.9rem 8.6rem,var(--road) 8.6rem)}
+.kerbside a{display:grid;grid-template-columns:7.9rem .7rem minmax(0,1fr);min-height:5.2rem;text-decoration:none;color:var(--road-ink)}
+.kerbside li+li a{border-top:2px solid #0000}
+.kerbside .date{padding:.8rem .4rem .8rem var(--in);color:var(--pave-ink);font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums;border-top:1px solid #8f8a7b}
+.kerbside li:first-child .date{border-top-color:#0000}
+.kerbside .date small{display:block;font-size:.8125rem;font-weight:600;margin-top:.2rem}
+.kerbside .stone{border-top:2px solid #8f8a7b}
+.kerbside li:first-child .stone{border-top-color:#0000}
+.kerbside .on{display:flex;flex-direction:column;justify-content:center;gap:.5rem;padding:.8rem .8rem .8rem 1rem}
+.kerbside .one{display:flex;align-items:center;gap:.75rem;font-weight:650;overflow-wrap:anywhere;line-height:1.2}
+.kerbside .chip{flex:none;width:2.6rem;height:2.6rem;border-radius:.5rem .5rem .85rem .85rem}
+.kerbside .chip::before{top:4px;height:3px}
+.kerbside li:first-child .chip{width:3.4rem;height:3.4rem}
+.kerbside li:first-child .one{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.kerbside small.moved{display:block;color:var(--road-mute);font-size:.8125rem;font-weight:500}
+.kerbside a:focus-visible{outline-offset:-4px;box-shadow:none}
+@media (hover:hover) and (pointer:fine){ .kerbside a:hover .on{background:#2e3236} }
+.note{color:var(--mute);font-size:.9375rem;margin:.9rem var(--in) 0;max-width:30rem}
+
+/* Street: the round, and passing it on. */
+.block{margin-top:1.6rem}
+.block>h2{font-size:1.25rem;letter-spacing:-.01em;margin:0 var(--in) .35rem}
+.block>p{color:var(--mute);margin:0 var(--in) .7rem;max-width:30rem}
+.field{display:block;margin:.9rem 0 0}
+.field>span,.legend{display:block;font-weight:700;margin:0 var(--in) .35rem;padding:0}
+.field small,.hint{display:block;color:var(--mute);font-size:.9375rem;font-weight:400;margin:.35rem var(--in) 0}
+input[type=text],input[type=date],textarea{display:block;width:100%;min-height:3.25rem;padding:.7rem calc(var(--in) - 1.5px);border:1.5px solid var(--line);border-radius:.8rem;background:var(--ground);color:var(--ink);font-size:1.0625rem}
+textarea{min-height:7.5rem;resize:vertical;line-height:1.45}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
+input:focus-visible,textarea:focus-visible{outline-offset:1px;box-shadow:none}
+fieldset{border:0;margin:.9rem 0 0;padding:0;min-width:0}
+.rows{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.rows>li+li{border-top:1px solid var(--line)}
+.rows a{display:flex;align-items:center;gap:.8rem;min-height:4rem;padding:.6rem calc(var(--in) - 1px);text-decoration:none}
+.rows a b{display:block;overflow-wrap:anywhere}
+.rows a small{display:block;color:var(--mute);font-size:.9375rem}
+.rows a::after{content:"";flex:none;margin-left:auto;width:.55rem;height:.55rem;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.rows .chip{flex:none;width:2.2rem;height:2.2rem}
+.rows a:focus-visible{outline-offset:-4px;box-shadow:none}
+@media (hover:hover) and (pointer:fine){ .rows a:hover{background:var(--raised)} }
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.4rem}
+.seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr))}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:3.25rem;padding:.4rem .5rem;border:1.5px solid var(--line);border-radius:.8rem;text-align:center;line-height:1.15;cursor:pointer;font-weight:600}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--yellow);outline-offset:2px}
+.seg.lidpick label{flex-direction:column;gap:.3rem;padding:.55rem .25rem;font-size:.875rem}
+.seg.lidpick .chip{width:1.9rem;height:1.9rem}
+.stack{display:grid;gap:.6rem;margin-top:.8rem}
+.said-in{margin:.6rem var(--in) 0;font-weight:650;min-height:1.4em}
+.said-in.bad{color:var(--bad)}
+.callout{margin:.6rem 0 0;padding:.9rem calc(var(--in) - 2px);border:2px solid var(--yellow);border-radius:var(--r)}
+.callout p{margin-bottom:.7rem}
+.foot{margin:2rem var(--in) 0;color:var(--mute);font-size:.9375rem;max-width:30rem}
+
+/* Sheets. */
+dialog{width:min(100vw,34rem);max-width:100vw;max-height:calc(100dvh - 2.5rem);margin:auto auto 0;border:0;border-top:1px solid var(--line);border-radius:1.5rem 1.5rem 0 0;background:var(--raised);color:var(--ink);padding:1.4rem var(--out) calc(1rem + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#000000b8}
+dialog h2{font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;margin:0 var(--in) .2rem;text-wrap:balance}
+dialog h2+p{color:var(--mute);margin:0 var(--in)}
+dialog .end{display:grid;gap:.6rem;margin-top:1.4rem}
+dialog .big{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;margin:.9rem var(--in) .1rem;font-variant-numeric:tabular-nums}
+dialog .pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem}
+dialog .list{margin:.8rem var(--in) 0;display:grid;gap:.5rem}
+dialog .list li{display:flex;align-items:center;gap:.7rem;font-weight:650}
+@media (min-width:40rem){ dialog{margin:auto;border-radius:1.5rem;border:1px solid var(--line)} }
+@media (prefers-reduced-motion:no-preference){
+  dialog[open]{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{transform:translateY(2.5rem);opacity:0}}
+}
+
+#said{position:fixed;left:50%;bottom:calc(4.6rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(calc(100vw - 1.5rem),32rem);z-index:5;display:flex;align-items:center;gap:.75rem;padding:.7rem 1rem;border-radius:1rem;background:var(--ink);color:var(--ground);font-weight:650;line-height:1.3;box-shadow:0 .4rem 1.4rem #0008}
+#said:empty{display:none}
+#said button{flex:none;min-height:2.75rem;padding:0 .9rem;border:2px solid currentColor;border-radius:2rem;background:transparent;color:inherit;font-weight:750;cursor:pointer}
+dialog #said{position:static;transform:none;margin-top:.8rem;width:auto;max-width:none}
+
+/* A wide window: the bar becomes a rail, the place stays readable. */
+@media (min-width:60rem){
+  .app{max-width:none;grid-template-columns:13rem minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  .top,.sample,main{grid-column:2}
+  .top{padding:.75rem calc(2rem + var(--in)) 0;max-width:42rem}.sample{margin:0 2rem .5rem;max-width:38rem}
+  .bar{grid-column:1;grid-row:1/4;grid-template-columns:1fr;align-content:start;gap:.25rem;border-top:0;border-right:1px solid var(--line);padding:1.5rem .75rem}
+  .bar a{flex-direction:row;justify-content:flex-start;gap:.8rem;padding:.4rem 1rem;font-size:1.0625rem;min-height:3.25rem;border-radius:.8rem}
+  .bar a[aria-current]{background:var(--raised)}
+  .bar a[aria-current]::before{display:none}
+  #p-next,#p-weeks,#p-street{padding:.5rem 2rem 2rem}
+  #p-next>*,#p-weeks>*,#p-street>*{max-width:38rem}
+  .lids{min-height:min(30rem,60dvh)}
+  #said{left:calc(50% + 6.5rem);bottom:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important} }
+@media (forced-colors:active){ .lid,.bin,.chip,.btn,.grip{border-color:CanvasText} .sample{border:2px solid CanvasText} }
+@media print{ .bar,.acts,.sample,#said,.grip{display:none} body{overflow:visible} .app{height:auto} }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the bins</a>
+<div class="app">
+  <header class="top">
+    <a id="street-name" href="#street">Your street</a>
+    <time id="today"></time>
+  </header>
+  <p class="sample" id="sample" hidden><span>A sample round, not your street’s.</span> <a href="#street">Set yours</a></p>
+
+  <main id="main" tabindex="-1">
+    <section id="p-next" aria-label="Next out"></section>
+
+    <section id="p-weeks" aria-labelledby="h-weeks" hidden>
+      <h1 class="h" id="h-weeks" tabindex="-1">The weeks ahead</h1>
+      <p class="lead">Along the kerb, nearest first. Press a week to move it for a holiday.</p>
+      <ol class="kerbside" id="weeks"></ol>
+      <p class="note" id="weeks-note"></p>
+    </section>
+
+    <section id="p-street" aria-labelledby="h-street" hidden>
+      <h1 class="h" id="h-street" tabindex="-1">The street’s round</h1>
+      <p class="lead">One of you sets it. Everybody else opens it.</p>
+      <div class="callout" id="sample-box" hidden>
+        <p>These bins are a sample, so you can see how it works. Change them into your street’s, or clear them and start empty.</p>
+        <button class="btn small" type="button" data-act="clear">Clear the sample</button>
+      </div>
+
+      <label class="field"><span>Name of the street</span>
+        <input type="text" id="f-street" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Nobody has said yet">
+        <small>It goes at the top and in the message to the neighbours.</small>
+      </label>
+
+      <div class="block">
+        <h2 id="h-bins">Bins</h2>
+        <ul class="rows" id="bins" aria-labelledby="h-bins"></ul>
+        <div class="stack"><button class="btn" type="button" data-act="add">Add a bin</button></div>
+      </div>
+
+      <fieldset class="block">
+        <legend class="legend">We put them out</legend>
+        <div class="seg">
+          <label><input type="radio" name="put" value="eve">The evening before</label>
+          <label><input type="radio" name="put" value="morn">That morning</label>
+        </div>
+      </fieldset>
+
+      <div class="block">
+        <h2>Give it to the street</h2>
+        <p id="send-how"></p>
+        <div class="stack">
+          <button class="btn main" type="button" data-act="send">Send the round</button>
+          <button class="btn" type="button" data-act="ics">Put it in my calendar</button>
+        </div>
+        <p class="hint">This page cannot ring by itself when it is closed. Your calendar can: the file carries every bin, repeating, with a reminder.</p>
+        <p class="said-in" id="street-said" role="status"></p>
+      </div>
+
+      <div class="block">
+        <h2>Got a round from a neighbour?</h2>
+        <label class="field"><span>Paste their message or code</span>
+          <input type="text" id="f-code" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="code-said">
+        </label>
+        <div class="stack"><button class="btn" type="button" data-act="use">Use their round</button></div>
+        <p class="said-in" id="code-said" role="status"></p>
+      </div>
+
+      <p class="foot">The round is kept in this browser on this phone. Nothing is sent anywhere unless you send it.</p>
+    </section>
+  </main>
+
+  <nav class="bar" aria-label="Places">
+    <a href="#next" data-tab="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a2 2 0 0 1 2 2v10a5 5 0 0 1-5 5h-5a5 5 0 0 1-5-5v-10a2 2 0 0 1 2-2z"/><path d="M9 7h6M10 16.5h4"/></svg>Next out</a>
+    <a href="#weeks" data-tab="weeks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18"/><rect x="11" y="4" width="5" height="4.5" rx="1.2"/><rect x="11" y="10" width="5" height="4.5" rx="1.2"/><rect x="11" y="16" width="5" height="4.5" rx="1.2"/></svg>Weeks</a>
+    <a href="#street" data-tab="street"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20.5h19M4 20.5V9.5l4-3 4 3v11M12 12.5l4-3 4 3v8"/><path d="M7 20.5v-5h2v5M15.5 20.5v-4h1.5v4"/></svg>Street</a>
+  </nav>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-h"></dialog>
+<p id="said" role="status" aria-live="polite"></p>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'binnight.v1';
+const LIDS = {
+  black:  { name: 'Black',  c: '#3d4247', d: '#272a2e', l: '#5a6068', ink: '#ffffff' },
+  grey:   { name: 'Grey',   c: '#646a71', d: '#484d53', l: '#80868e', ink: '#ffffff' },
+  blue:   { name: 'Blue',   c: '#1c5dab', d: '#134380', l: '#3a7bc9', ink: '#ffffff' },
+  green:  { name: 'Green',  c: '#1c743a', d: '#12562a', l: '#31924f', ink: '#ffffff' },
+  brown:  { name: 'Brown',  c: '#7b4a26', d: '#5a3418', l: '#98643c', ink: '#ffffff' },
+  purple: { name: 'Purple', c: '#693c9d', d: '#4d2a78', l: '#8557b9', ink: '#ffffff' },
+  red:    { name: 'Red',    c: '#a3242b', d: '#79181e', l: '#c1424a', ink: '#ffffff' },
+  yellow: { name: 'Yellow', c: '#f0bf2c', d: '#b98a08', l: '#f8d868', ink: '#1a1c1e' },
+};
+const EVERY = { 1: 'every week', 2: 'every 2 weeks', 3: 'every 3 weeks', 4: 'every 4 weeks' };
+
+const $ = (q, r = document) => r.querySelector(q);
+const $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pad = (n) => String(n).padStart(2, '0');
+
+/* Days are plain "2026-12-31" strings; sums go through whole day numbers, so summer time cannot shift them. */
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const num = (s) => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const fromNum = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+const add = (s, n) => fromNum(num(s) + n);
+const fmt = (s, o) => { const [y, m, d] = s.split('-').map(Number); return new Intl.DateTimeFormat('en-GB', o).format(new Date(y, m - 1, d, 12)).replace(/,/g, ''); };
+const short = (s) => fmt(s, { weekday: 'short', day: 'numeric', month: 'short' });
+const long = (s) => fmt(s, { weekday: 'long', day: 'numeric', month: 'long' });
+const weekday = (s) => fmt(s, { weekday: 'long' });
+function now() { const q = new URLSearchParams(location.search).get('at'); const d = q ? new Date(q) : new Date(); return isNaN(d) ? new Date() : d; }
+const today = () => { const d = now(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+/* The round. */
+function sample() {
+  const first = add(today(), 1);
+  return { v: 1, name: '', put: 'eve', sample: true, moves: {}, out: {}, bins: [
+    { id: 'b1', name: 'Recycling', lid: 'blue', start: first, every: 2, goes: 'Paper and card\nTins and cans\nPlastic bottles and tubs\nGlass bottles and jars' },
+    { id: 'b2', name: 'Rubbish', lid: 'black', start: add(first, 7), every: 2, goes: 'Whatever cannot be recycled, in tied bags' },
+    { id: 'b3', name: 'Garden waste', lid: 'brown', start: add(first, 7), every: 4, goes: 'Grass and hedge cuttings\nLeaves and weeds\nSmall branches' },
+  ] };
+}
+/* Whatever arrives from a link or from storage is checked field by field; anything odd is dropped. */
+function clean(r) {
+  if (!r || typeof r !== 'object' || !Array.isArray(r.bins)) return null;
+  const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  const bins = [];
+  for (const b of r.bins.slice(0, 12)) {
+    if (!b || typeof b !== 'object' || !ISO.test(b.start) || isNaN(num(b.start))) continue;
+    const every = Number(b.every);
+    bins.push({ id: /^[a-z0-9]{1,12}$/.test(b.id) ? b.id : 'b' + Math.random().toString(36).slice(2, 8), name: str(b.name, 40), lid: LIDS[b.lid] ? b.lid : 'black', start: b.start, every: [1, 2, 3, 4].includes(every) ? every : 2, goes: str(b.goes, 600) });
+  }
+  const moves = {}, out = {};
+  if (r.moves && typeof r.moves === 'object') for (const [k, v] of Object.entries(r.moves).slice(0, 60)) if (ISO.test(k) && ISO.test(v) && k !== v) moves[k] = v;
+  if (r.out && typeof r.out === 'object') for (const k of Object.keys(r.out).slice(0, 20)) if (ISO.test(k)) out[k] = 1;
+  return { v: 1, name: str(r.name, 40).trim(), put: r.put === 'morn' ? 'morn' : 'eve', sample: !!r.sample, moves, out, bins };
+}
+let kept = true;
+function load() { try { const r = clean(JSON.parse(localStorage.getItem(KEY))); if (r) return r; } catch { /* nothing kept, or a private window */ } return sample(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); kept = true; } catch { kept = false; } }
+let S = load();
+/* Old ticks are of no use to anybody. */
+for (const k of Object.keys(S.out)) if (num(k) < num(today()) - 3) delete S.out[k];
+
+const carried = (r = S) => ({ v: 1, name: r.name, put: r.put, bins: r.bins, moves: r.moves });
+const pack = (r = S) => 'bins1.' + btoa(unescape(encodeURIComponent(JSON.stringify(carried(r))))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function unpack(text) {
+  const m = /bins1\.([A-Za-z0-9_-]{8,})/.exec(String(text)); if (!m) return null;
+  try { const r = clean(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))))); if (r) { r.sample = false; r.out = {}; } return r; } catch { return null; }
+}
+const online = /^https?:$/.test(location.protocol);
+const link = () => location.href.split('#')[0].split('?')[0] + '#' + pack();
+
+/* What is coming, nearest first, bins on the same day together. A day is over at noon. */
+function coming(n = 12) {
+  if (!S.bins.length) return [];
+  const t = today(), first = now().getHours() >= 12 ? add(t, 1) : t, items = [];
+  for (const b of S.bins) {
+    const step = 7 * b.every, k = Math.floor((num(first) - 21 - num(b.start)) / step);
+    for (let i = 0; i < n + 8; i++) { const usual = fromNum(num(b.start) + (k + i) * step), date = S.moves[usual] || usual; if (date >= first) items.push({ bin: b, usual, date }); }
+  }
+  items.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : S.bins.indexOf(a.bin) - S.bins.indexOf(b.bin)));
+  const groups = [];
+  for (const it of items) { const g = groups[groups.length - 1]; if (g && g.date === it.date) g.items.push(it); else groups.push({ date: it.date, items: [it] }); }
+  return groups.slice(0, n);
+}
+/* "goes out tonight": the whole point, in the words somebody would shout up the stairs. */
+function when(date, many = false) {
+  const n = num(date) - num(today()), go = many ? 'go' : 'goes', be = many ? 'are' : 'is';
+  if (S.put === 'morn') {
+    if (n <= 0) return `${go} out this morning`;
+    if (n === 1) return `${go} out tomorrow morning`;
+    if (n < 7) return `${go} out on ${weekday(date)} morning`;
+    return `${go} out on the morning of ${short(date)}`;
+  }
+  if (n <= 0) return `${be} collected this morning`;
+  if (n === 1) return `${go} out tonight`;
+  if (n === 2) return `${go} out tomorrow evening`;
+  if (n < 8) return `${go} out on ${weekday(add(date, -1))} evening`;
+  return `${go} out on the evening of ${short(add(date, -1))}`;
+}
+const soon = (date) => { const n = num(date) - num(today()); return n <= 0 ? 'today' : n === 1 ? (S.put === 'morn' ? 'tomorrow' : 'out tonight') : n < 15 ? `in ${n} days` : ''; };
+const lidOf = (b) => LIDS[b.lid] || LIDS.black;
+const lidStyle = (b) => { const l = lidOf(b); return `--lid:${l.c};--lid-d:${l.d};--lid-l:${l.l};--lid-ink:${l.ink}`; };
+const nameOf = (b) => b.name.trim() || 'Unnamed bin';
+const andList = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+const rhythm = (b) => `${EVERY[b.every][0].toUpperCase()}${EVERY[b.every].slice(1)}, ${weekday(b.start)}s`;
+
+/* Drawing. */
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+function drawTop() {
+  const a = $('#street-name');
+  if (S.name) { a.textContent = S.name; a.removeAttribute('data-fill'); a.removeAttribute('data-ask'); a.setAttribute('href', '#street'); a.removeAttribute('aria-label'); }
+  else { a.textContent = 'Your street'; a.dataset.fill = 'street'; a.dataset.ask = 'Name of the street'; a.setAttribute('href', '#street/name'); a.setAttribute('aria-label', 'Your street: nobody has named it yet. Name it'); }
+  const t = today(); $('#today').textContent = short(t); $('#today').setAttribute('datetime', t);
+  $('#sample').hidden = !S.sample; $('#sample-box').hidden = !S.sample;
+  document.title = S.name ? `Bin night · ${S.name}` : 'Bin night';
+}
+function drawNext() {
+  const box = $('#p-next'), groups = coming(2);
+  if (!groups.length) {
+    box.innerHTML = `<div class="empty"><h1 data-stop="1" tabindex="-1">No bins on the round yet</h1><p data-stop="2">Add the street’s first bin: its name, the colour of its lid and a day it is collected.</p><button class="btn main" type="button" data-act="add" data-stop="3">Add a bin</button></div>`;
+    return;
+  }
+  const [g, after] = groups, n = Math.min(g.items.length, 4), many = g.items.length > 1, away = num(g.date) - num(today()), isOut = !!S.out[g.date];
+  const lids = g.items.map((it, i) => {
+    const b = it.bin, l = lidOf(b), lines = b.goes.split('\n').map((x) => x.trim()).filter(Boolean), H = i ? 'h2' : 'h1';
+    return `<article class="bin" data-bin="${b.id}" style="${lidStyle(b)}" aria-label="${esc(nameOf(b))}">
+      <div class="inside" id="in-${b.id}">
+        <h2 tabindex="-1">${esc(nameOf(b))} takes</h2>
+        ${lines.length ? `<ul>${lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${S.sample ? '<p>A sample list. Councils differ: write what yours takes.</p>' : ''}` : '<p>Nobody has written down what goes in this bin yet.</p>'}
+        <p><a href="#street/bin/${b.id}">${lines.length ? 'Change this list' : 'Write it down'}</a></p>
+      </div>
+      <div class="lid">
+        <div class="face">
+          <${H} class="name" style="--ch:${Math.max(4, ...nameOf(b).split(/\s+/).map((w) => w.length))}" ${i ? '' : 'data-stop="1" tabindex="-1"'}>${esc(nameOf(b))}</${H}>
+          <p class="when" ${i ? '' : 'data-stop="2"'}>${isOut ? 'is out at the kerb' : when(g.date)}</p>
+          <p class="what">${l.name} lid. Collected ${long(g.date)}${it.usual !== it.date ? `, not ${weekday(it.usual)}` : ''}.</p>
+        </div>
+        <button class="grip" type="button" data-act="lift" data-id="${b.id}" aria-expanded="false" aria-controls="in-${b.id}">What goes in</button>
+      </div>
+    </article>`;
+  }).join('');
+  const late = Object.keys(S.out).filter((d) => d < g.date).sort().pop();
+  const due = away <= 1;
+  box.innerHTML = `
+    <div class="lids n${n}">${lids}</div>
+    ${late ? `<p class="back-in"><span>${weekday(late)}’s ${late === today() ? 'lorry has been' : 'bins are emptied'}. Bring yours back in.</span><button class="btn small" type="button" data-act="in" data-date="${late}">It’s in</button></p>` : ''}
+    <div class="acts ${due ? '' : 'one'}">
+      ${due ? `<button class="btn main" type="button" data-act="out" data-date="${g.date}" aria-pressed="${isOut}">${isOut ? TICK + (many ? 'Ours are out' : 'Ours is out') : many ? 'Ours are out' : 'Ours is out'}</button>` : ''}
+      <button class="btn" type="button" data-act="tell">Tell the street</button>
+    </div>
+    ${after ? `<p class="then" data-stop="3">Then ${esc(andList(after.items.map((it) => nameOf(it.bin))))}, ${short(after.date)}.</p>` : ''}`;
+  lift(lifted, true);
+  fit();
+}
+/* The name is as large as the lid lets it be: the longest word decides. */
+function fit() {
+  if ($('#p-next').hidden) return;
+  for (const h of $$('.lid .name')) {
+    h.style.fontSize = '';
+    let s = parseFloat(getComputedStyle(h).fontSize);
+    while (s > 26 && h.scrollWidth > h.clientWidth + 1) { s -= 2; h.style.fontSize = s + 'px'; }
+  }
+}
+function drawWeeks() {
+  const groups = coming(12);
+  $('#weeks').innerHTML = groups.map((g) => `<li><a href="#weeks/${g.date}">
+      <span class="date">${short(g.date)}<small>${soon(g.date)}</small></span><span class="stone"></span>
+      <span class="on">${g.items.map((it) => `<span class="one"><i class="chip" style="${lidStyle(it.bin)}" aria-hidden="true"></i><span>${esc(nameOf(it.bin))}${it.usual !== it.date ? `<small class="moved">moved from ${short(it.usual)}</small>` : ''}</span></span>`).join('')}</span>
+    </a></li>`).join('');
+  $('#weeks').hidden = !groups.length;
+  $('#weeks-note').innerHTML = groups.length ? 'A moved week travels with the round: send it again and the street has it.' : 'Nothing along the kerb yet. <a href="#street">Add the street’s bins</a> and the weeks fill in.';
+}
+function drawStreet() {
+  if (document.activeElement !== $('#f-street')) $('#f-street').value = S.name;
+  $('#bins').innerHTML = S.bins.map((b) => `<li><a href="#street/bin/${b.id}"><i class="chip" style="${lidStyle(b)}" aria-hidden="true"></i><span><b>${esc(nameOf(b))}</b><small>${lidOf(b).name} lid · ${rhythm(b)}</small></span></a></li>`).join('');
+  $('#bins').hidden = !S.bins.length;
+  for (const r of $$('input[name=put]')) r.checked = r.value === S.put;
+  $('#send-how').textContent = online ? 'The round travels as a link. Whoever opens it has the same bins on the same days, on their own phone.' : 'This page was opened from a file, so it has no address to send. The round travels as a code instead: neighbours paste it below, in their copy of this page.';
+}
+function draw() { drawTop(); drawNext(); drawWeeks(); drawStreet(); }
+function changed(mine = true) { if (mine && S.sample) S.sample = false; save(); draw(); if (!kept) say('This browser will not keep the round once the page is closed.'); }
+
+/* Saying things: only what happened. */
+let sayT = 0;
+function say(text, undo) {
+  const p = $('#said'); clearTimeout(sayT);
+  const sheet = $('#sheet'); if (sheet.open) sheet.append(p); else document.body.append(p);
+  p.textContent = text;
+  if (undo) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.addEventListener('click', () => { undo(); p.textContent = ''; }); p.append(b); }
+  sayT = setTimeout(() => { p.textContent = ''; }, undo ? 9000 : 5500);
+}
+async function hand(text, title, where) {
+  /* The phone's own share sheet first; then the clipboard; then the words themselves, to copy by hand. */
+  if (navigator.share) { try { await navigator.share({ title, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); where ? (where.textContent = 'Copied. Paste it in the street’s chat.', where.classList.remove('bad')) : say('Copied. Paste it in the street’s chat.'); }
+  catch { open(`<h2 id="sheet-h" tabindex="-1">Copy this to the street</h2><p>This browser would not copy it for you.</p><label class="field"><span class="vh">The message</span><textarea id="f-text" readonly rows="6">${esc(text)}</textarea></label><div class="end"><button class="btn main" type="button" data-act="done">Done</button></div>`, false); const t = $('#f-text'); t.focus(); t.select(); }
+}
+
+/* Places and Back. Every place is a hash, so Back, a reload and a closed tab all return to it. */
+const TABS = ['next', 'weeks', 'street'];
+let tab = '', lifted = '', routed = false, opener = null, first = true;
+const scrolls = {};
+function go(hash, replace = false) { if (replace) history.replaceState({ app: 1 }, '', hash); else history.pushState({ app: 1 }, '', hash); route(); }
+function back(parent) { if (history.state && history.state.app && history.length > 1) history.back(); else go(parent, true); }
+function open(html, byRoute) {
+  const d = $('#sheet'); d.innerHTML = html; routed = byRoute;
+  if (!d.open) { opener = document.activeElement; d.showModal(); }
+  d.scrollTop = 0; const h = $('h2', d); if (h) h.focus();
+}
+function shut() { const d = $('#sheet'); if (d.open) d.close(); d.innerHTML = ''; routed = false; if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; }
+function lift(id, quiet) {
+  lifted = id || '';
+  const wrap = $('.lids'); if (!wrap) return;
+  let found = false;
+  for (const b of $$('.bin', wrap)) { const up = b.dataset.bin === lifted; found = found || up; b.classList.toggle('up', up); const g = $('.grip', b); g.setAttribute('aria-expanded', up); g.textContent = up ? 'Close the lid' : 'What goes in'; $('.face', b).toggleAttribute('inert', up); }
+  wrap.classList.toggle('lifted', found);
+  if (!quiet) fit();
+}
+function route() {
+  let h = location.hash.slice(1);
+  if (h.startsWith('bins1.')) { const r = unpack(h); history.replaceState({ app: 1 }, '', '#next'); h = 'next'; if (r) arrive(r); else say('That link carried no round. Ask for it again.'); }
+  const [t, a, b] = h.split('/'), was = tab;
+  tab = TABS.includes(t) ? t : 'next';
+  if (was && was !== tab) scrolls[was] = $('#p-' + was).scrollTop;
+  for (const x of TABS) { $('#p-' + x).hidden = x !== tab; const l = $(`.bar [data-tab=${x}]`); x === tab ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'); }
+  if (was !== tab) { $('#p-' + tab).scrollTop = scrolls[tab] || 0; if (tab === 'next') fit(); }
+  /* Inside a place. */
+  let sheet = '';
+  if (tab === 'next') lift(a === 'in' && S.bins.some((x) => x.id === b) ? b : '');
+  else if (lifted) lift('');
+  if (tab === 'street' && a === 'bin') { const bin = S.bins.find((x) => x.id === b); if (bin) sheet = editor(bin); else history.replaceState({ app: 1 }, '', '#street'); }
+  if (tab === 'weeks' && a && ISO.test(a)) { const g = coming(40).find((x) => x.date === a); if (g) sheet = mover(g); else history.replaceState({ app: 1 }, '', '#weeks'); }
+  if (sheet) { open(sheet, true); if (tab === 'street' && history.state && history.state.fresh) { const f = $('#f-name'); f.focus(); f.select(); } }
+  else if ($('#sheet').open && routed) shut();
+  if (tab === 'street' && a === 'name') { history.replaceState(history.state, '', '#street'); $('#f-street').focus(); }
+  else if (!first && was !== tab && !sheet) { const hd = $('#p-' + tab + ' h1'); if (hd) hd.focus({ preventScroll: true }); }
+  if (!first && tab === 'next' && lifted && !sheet) { const hd = $(`#in-${lifted} h2`); if (hd) hd.focus({ preventScroll: true }); }
+  first = false;
+}
+/* A round that came in by link or by code. */
+function arrive(r) {
+  const same = JSON.stringify(carried(r)) === JSON.stringify(carried());
+  const take = () => { const old = S; S = { ...r, out: old.out, sample: false }; save(); draw(); say(`${r.name ? r.name + '’s' : 'The street’s'} round is on this phone now.`, same ? null : () => { S = old; save(); draw(); }); };
+  if (same) { say('You already have this round.'); return; }
+  if (S.sample || !S.bins.length) { take(); return; }
+  open(`<h2 id="sheet-h" tabindex="-1">Swap your round for this one?</h2><p>It carries ${r.bins.length === 1 ? 'one bin' : r.bins.length + ' bins'}${r.name ? ` for ${esc(r.name)}` : ''}: ${esc(andList(r.bins.map(nameOf))) || 'none yet'}. Yours has ${S.bins.length === 1 ? 'one' : S.bins.length}.</p><div class="end"><button class="btn main" type="button" data-act="take">Use the new round</button><button class="btn" type="button" data-act="done">Keep mine</button></div>`, false);
+  $('#sheet').querySelector('[data-act=take]').addEventListener('click', () => { shut(); take(); }, { once: true });
+}
+
+/* The two sheets. */
+function editor(b) {
+  return `<h2 id="sheet-h" tabindex="-1">${b.name.trim() ? 'This bin' : 'A new bin'}</h2><p>Kept as you type.</p>
+  <label class="field"><span>What the street calls it</span><input type="text" id="f-name" data-bin="${b.id}" data-k="name" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(b.name)}" placeholder="Recycling, rubbish, garden, food…"></label>
+  <fieldset><legend class="legend">Lid</legend><div class="seg wrap lidpick">${Object.entries(LIDS).map(([k, l]) => `<label><input type="radio" name="lid" data-bin="${b.id}" data-k="lid" value="${k}" ${b.lid === k ? 'checked' : ''}><i class="chip" style="--lid:${l.c};--lid-d:${l.d};--lid-l:${l.l}" aria-hidden="true"></i>${l.name}</label>`).join('')}</div></fieldset>
+  <label class="field"><span>A day it is collected</span><input type="date" id="f-start" data-bin="${b.id}" data-k="start" value="${b.start}"><small id="f-rhythm">${rhythm(b)}.</small></label>
+  <fieldset><legend class="legend">And then</legend><div class="seg wrap">${[1, 2, 3, 4].map((n) => `<label><input type="radio" name="every" data-bin="${b.id}" data-k="every" value="${n}" ${b.every === n ? 'checked' : ''}>${n === 1 ? 'Every week' : `Every ${n} weeks`}</label>`).join('')}</div></fieldset>
+  <label class="field"><span>What goes in</span><textarea id="f-goes" data-bin="${b.id}" data-k="goes" maxlength="600" placeholder="One thing on each line">${esc(b.goes)}</textarea><small>Shown under the lid.</small></label>
+  <div class="end"><button class="btn main" type="button" data-act="done">Done</button><button class="btn danger" type="button" data-act="remove" data-id="${b.id}">Take this bin off the round</button></div>`;
+}
+function mover(g) {
+  const usual = g.items[0].usual, isMoved = g.items.some((it) => it.usual !== it.date), canEarlier = add(g.date, -1) >= today();
+  return `<h2 id="sheet-h" tabindex="-1">Move this collection</h2><p>For a bank holiday or a late lorry. Only this one moves.</p>
+  <ul class="list">${g.items.map((it) => `<li><i class="chip" style="${lidStyle(it.bin)}" aria-hidden="true"></i>${esc(nameOf(it.bin))}</li>`).join('')}</ul>
+  <p class="big" id="move-date" aria-live="polite">${long(g.date)}</p>
+  <p class="hint">${isMoved ? `Usually ${long(usual)}.` : 'Its usual day.'}</p>
+  <div class="pair"><button class="btn" type="button" data-act="move" data-by="-1" data-date="${g.date}" ${canEarlier ? '' : 'disabled'}>A day earlier</button><button class="btn" type="button" data-act="move" data-by="1" data-date="${g.date}">A day later</button></div>
+  <div class="end">${isMoved ? `<button class="btn" type="button" data-act="unmove" data-date="${g.date}">Back to its usual day</button>` : ''}<button class="btn main" type="button" data-act="done">Done</button></div>`;
+}
+
+/* The calendar file: every bin, repeating, with a reminder when it goes out. */
+function ics() {
+  const d8 = (s) => s.replace(/-/g, ''), t = (s) => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), alarm = S.put === 'morn' ? 'PT6H30M' : '-PT5H';
+  const fold = (l) => { const o = []; while (l.length > 73) { o.push(l.slice(0, 73)); l = ' ' + l.slice(73); } o.push(l); return o.join('\r\n'); };
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bin night//EN', 'CALSCALE:GREGORIAN'];
+  const ev = (b, date, extra, uid) => {
+    const what = `${nameOf(b)} bin (${lidOf(b).name.toLowerCase()} lid)`;
+    L.push('BEGIN:VEVENT', `UID:${uid}@bin-night`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d8(date)}`, `DTEND;VALUE=DATE:${d8(add(date, 1))}`, ...extra, `SUMMARY:${t(what)}`, `DESCRIPTION:${t(S.put === 'morn' ? 'Goes out this morning.' : 'Goes out the evening before.')}${b.goes.trim() ? t('\nTakes: ' + b.goes.trim().split('\n').join(', ')) : ''}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t(`${nameOf(b)} (${lidOf(b).name.toLowerCase()} lid) ${S.put === 'morn' ? 'goes out this morning' : 'goes out tonight'}`)}`, `TRIGGER:${alarm}`, 'END:VALARM', 'END:VEVENT');
+  };
+  for (const b of S.bins) {
+    const step = 7 * b.every, start = fromNum(num(b.start) + Math.ceil((num(today()) - num(b.start)) / step) * step);
+    const mine = Object.entries(S.moves).filter(([u]) => u >= start && (num(u) - num(b.start)) % step === 0);
+    ev(b, start, [`RRULE:FREQ=WEEKLY;INTERVAL=${b.every}`, ...mine.map(([u]) => `EXDATE;VALUE=DATE:${d8(u)}`)], b.id);
+    for (const [u, to] of mine) ev(b, to, [], `${b.id}-${d8(u)}-moved`);
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+
+/* Hands. */
+const ACT = {
+  lift(el) { const id = el.dataset.id; if (lifted === id) back('#next'); else go('#next/in/' + id, !!lifted); },
+  out(el) { const d = el.dataset.date; if (S.out[d]) delete S.out[d]; else S.out[d] = 1; save(); draw(); const b = $('[data-act=out]'); if (b) b.focus(); },
+  in(el) { delete S.out[el.dataset.date]; save(); draw(); say('Good. Until next time.'); },
+  tell() {
+    const g = coming(1)[0]; if (!g) return;
+    const names = andList(g.items.map((it) => `${nameOf(it.bin)} (${lidOf(it.bin).name.toLowerCase()} lid)`));
+    hand(`Bin night${S.name ? ', ' + S.name : ''}: ${names} ${when(g.date, g.items.length > 1)}. Collected ${long(g.date)}.${online && !S.sample ? '\n' + link() : ''}`, 'Bin night');
+  },
+  add() { const id = 'b' + Math.random().toString(36).slice(2, 8), last = S.bins[S.bins.length - 1]; S.bins.push({ id, name: '', lid: Object.keys(LIDS).find((k) => !S.bins.some((b) => b.lid === k)) || 'black', start: last ? last.start : add(today(), 1), every: last ? last.every : 2, goes: '' }); changed(); history.pushState({ app: 1, fresh: 1 }, '', '#street/bin/' + id); route(); },
+  remove(el) { const i = S.bins.findIndex((b) => b.id === el.dataset.id); if (i < 0) return; const [b] = S.bins.splice(i, 1); changed(); back('#street'); setTimeout(() => say(`${nameOf(b)} is off the round.`, () => { S.bins.splice(i, 0, b); changed(); }), 60); },
+  clear() { const old = S; S = { ...S, bins: [], moves: {}, out: {}, sample: false }; save(); draw(); say('Sample cleared. Add your first bin.', () => { S = old; save(); draw(); }); $('#h-street').focus(); },
+  done() { if (routed) back('#' + tab); else shut(); },
+  move(el) { shift(el.dataset.date, Number(el.dataset.by)); },
+  unmove(el) { shift(el.dataset.date, 0); },
+  send() {
+    if (!S.bins.length) { tellStreet('Add a bin first: there is nothing to send yet.', true); return; }
+    if (S.sample) { tellStreet('This is still the sample. Change it into your street’s round first.', true); return; }
+    tellStreet('');
+    hand(online ? `Our bin round${S.name ? ' for ' + S.name : ''}. Open it once and your phone knows which bin goes out when:\n${link()}` : `Our bin round${S.name ? ' for ' + S.name : ''}. In Bin night, under Street, paste this code:\n${pack()}`, 'Bin night', $('#street-said'));
+  },
+  ics() {
+    if (!S.bins.length) { tellStreet('Add a bin first: there is nothing for the calendar yet.', true); return; }
+    if (S.sample) { tellStreet('This is still the sample. Change it into your street’s round first.', true); return; }
+    try { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([ics()], { type: 'text/calendar' })); a.href = url; a.download = 'bin-night.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000); tellStreet('Made bin-night.ics. Open it and your calendar takes every bin, with a reminder.'); }
+    catch { tellStreet('This browser would not make the file.', true); }
+  },
+  use() {
+    const f = $('#f-code'), p = $('#code-said'), v = f.value.trim();
+    if (!v) { p.textContent = 'Paste the message or the code first.'; p.classList.add('bad'); f.focus(); return; }
+    const r = unpack(v);
+    if (!r) { p.textContent = 'There is no round in that. Copy the whole message and paste it again.'; p.classList.add('bad'); f.focus(); return; }
+    p.textContent = ''; p.classList.remove('bad'); f.value = ''; arrive(r);
+  },
+};
+function tellStreet(text, bad) { const p = $('#street-said'); p.textContent = text; p.classList.toggle('bad', !!bad); }
+function shift(date, by) {
+  const g = coming(40).find((x) => x.date === date); if (!g) return;
+  const to = by ? add(date, by) : null; if (to && to < today()) return;
+  for (const it of g.items) { const target = to || it.usual; if (target === it.usual) delete S.moves[it.usual]; else S.moves[it.usual] = target; }
+  changed();
+  const landed = to || g.items[0].usual; history.replaceState(history.state, '', '#weeks/' + landed); route();
+  const again = $(`#sheet [data-act=${by ? 'move' : 'done'}]${by ? `[data-by="${by}"]` : ''}`); if (again && !again.disabled) again.focus(); else { const d = $('#sheet [data-act=done]'); if (d) d.focus(); }
+}
+
+document.addEventListener('click', (e) => {
+  const act = e.target.closest('[data-act]');
+  if (act) { e.preventDefault(); ACT[act.dataset.act]?.(act); return; }
+  const a = e.target.closest('a[href^="#"]');
+  if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); const h = a.getAttribute('href'); if (h === '#main') { $('#main').focus(); return; } if ($('#sheet').open && !routed) shut(); if (h !== location.hash) go(h, $('#sheet').open); else route(); }
+});
+/* Fields keep what is typed, as it is typed. */
+document.addEventListener('input', (e) => {
+  const f = e.target;
+  if (f.id === 'f-street') { S.name = f.value.slice(0, 40).trim(); S.sample = false; save(); drawTop(); drawStreet(); return; }
+  if (f.name === 'put') { S.put = f.value === 'morn' ? 'morn' : 'eve'; changed(); return; }
+  if (f.id === 'f-code') { $('#code-said').textContent = ''; return; }
+  const b = f.dataset.bin && S.bins.find((x) => x.id === f.dataset.bin); if (!b) return;
+  const k = f.dataset.k;
+  if (k === 'name') b.name = f.value.slice(0, 40);
+  else if (k === 'lid' && LIDS[f.value]) b.lid = f.value;
+  else if (k === 'start') { if (!ISO.test(f.value) || isNaN(num(f.value))) return; b.start = f.value; }
+  else if (k === 'every') b.every = Number(f.value) || 2;
+  else if (k === 'goes') b.goes = f.value.slice(0, 600);
+  changed();
+  const r = $('#f-rhythm'); if (r) r.textContent = rhythm(b) + '.';
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'f-code') { e.preventDefault(); ACT.use(); } else if (e.key === 'Enter' && (e.target.id === 'f-street' || e.target.id === 'f-name')) e.target.blur(); else if (e.key === 'Escape' && lifted && !$('#sheet').open) back('#next'); });
+$('#sheet').addEventListener('cancel', (e) => { e.preventDefault(); ACT.done(); });
+$('#sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget) ACT.done(); });
+window.addEventListener('popstate', route);
+window.addEventListener('hashchange', () => { if (!(history.state && history.state.app)) route(); });
+window.addEventListener('resize', fit);
+if ('ResizeObserver' in window) new ResizeObserver(fit).observe($('#p-next'));
+/* The day turns over while the page lies open on the hall table. */
+let seen = today() + (now().getHours() >= 12);
+const turn = () => { const n = today() + (now().getHours() >= 12); if (n !== seen) { seen = n; draw(); route(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) turn(); });
+setInterval(turn, 60000);
+
+save(); draw(); route();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A logo for a bookbinder</title>
+<meta name="description" content="A logo for a bookbinder: two bound books, stacked, that read as a B.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22sn-cap%22%3E%3Crect%20x%3D%22-40%22%20y%3D%220%22%20width%3D%22240%22%20height%3D%22100%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2218%22%20fill%3D%22%23EFE8DA%22%2F%3E%3Cg%20transform%3D%22translate(24.2%2012)%20scale(0.76)%22%3E%3Cg%20class%3D%22sn-top%22%3E%3Cpath%20fill%3D%22%237B2D26%22%20d%3D%22M0%200h34a24%2024%200%200%201%200%2048h-34v-10h34a14%2014%200%200%200%200%20-28h-34z%22%2F%3E%3Cpath%20fill%3D%22%231C1A17%22%20d%3D%22M0%2019h34a5%205%200%200%201%200%2010h-34z%22%2F%3E%3C%2Fg%3E%3Cg%20class%3D%22sn-bot%22%3E%3Cpath%20fill%3D%22%237B2D26%22%20d%3D%22M0%2052h44a24%2024%200%200%201%200%2048h-44v-10h44a14%2014%200%200%200%200%20-28h-44z%22%2F%3E%3Cpath%20fill%3D%22%231C1A17%22%20d%3D%22M0%2071h44a5%205%200%200%201%200%2010h-44z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+:root{--paper:#EFE8DA;--ink:#1C1A17;--ox:#7B2D26;--cloth:#2E4A3F;--soft:rgba(28,26,23,.72);--rule:rgba(28,26,23,.16);--tile:#E5DDCC;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+svg{display:block;max-width:100%;height:auto}
+.head svg,.top svg,.logo svg{overflow:visible}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+p{margin:0;max-width:34em}
+.soft{color:var(--soft)}
+
+.wrap.top{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px}
+.hero{min-height:min(88vh,860px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 72px;text-align:center}
+.hero .logo svg{width:auto;height:min(58vh,520px);max-width:86vw;overflow:visible}
+.hero p{margin-top:44px;font-size:clamp(17px,2.1vw,21px);line-height:1.45;max-width:26em}
+@media (prefers-reduced-motion:no-preference){
+  .hero:not(.still) .sn-top{animation:lay 1000ms cubic-bezier(.2,.7,.15,1) 300ms both}
+  @keyframes lay{from{transform:translateY(-16px);opacity:0}}
+}
+
+section{padding:56px 0 8px}
+.head{margin:0 0 28px;padding-top:18px;border-top:1px solid var(--rule)}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.steps svg{height:150px;width:auto;overflow:visible;margin:22px 0}
+.steps b{display:block;font-weight:600}
+.steps span{color:var(--soft);font-size:15px}
+
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.tile{margin:0;border-radius:6px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;padding:9% 13%}
+.tile .logo{width:100%;max-width:420px}
+.tile.stack .logo{width:auto}.tile.stack svg{height:clamp(140px,22vw,230px);width:auto}
+.tile figcaption{position:absolute;left:16px;bottom:12px;font-size:13px;opacity:.72}
+.t-paper{background:#F6F1E6;box-shadow:inset 0 0 0 1px var(--rule)}
+.t-ink{background:var(--ink);color:var(--paper)}
+.t-ox{background:var(--ox);color:var(--paper)}
+
+.swatches{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:20px 44px;font-size:13px;line-height:1.45;color:var(--soft)}
+.swatches li{display:flex;gap:12px;align-items:flex-start}
+.swatches b{color:var(--ink);font-weight:600}
+.chip{flex:none;width:40px;height:40px;border-radius:50%}
+.chip-line{box-shadow:inset 0 0 0 1px var(--rule)}
+
+.sizes{display:flex;align-items:flex-end;flex-wrap:wrap;gap:20px 48px}
+.size{margin:0;text-align:center}
+.size-box{display:flex;align-items:flex-end;justify-content:center;min-width:28px}
+.size figcaption{margin-top:12px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.small{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 64px}
+.note{font-size:15px;color:var(--soft);max-width:24em;padding-bottom:2px}
+
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scene{margin:0}
+.scene>div{background:var(--tile);border-radius:6px;overflow:hidden}
+.scene svg{width:100%}
+.scene figcaption{margin-top:10px;font-size:14px;color:var(--soft)}
+
+.name{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
+.name label{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}
+.name input{width:100%;font:inherit;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;padding:10px 0;outline-offset:6px}
+.name input:focus-visible{outline:2px solid var(--ox)}
+.save{display:flex;flex-wrap:wrap;gap:12px}
+.save button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.save button:first-child{background:var(--ink);color:var(--paper)}
+.save button:hover{background:var(--ox);border-color:var(--ox);color:var(--paper)}
+.save button:focus-visible{outline:2px solid var(--ox);outline-offset:3px}
+#said{min-height:1.5em;margin-top:14px;font-size:14px;color:var(--soft)}
+
+footer{margin-top:64px;font-size:14px;color:var(--soft)}
+footer .wrap>p{border-top:1px solid var(--rule);padding:22px 0 56px;max-width:none}
+
+@media (max-width:760px){
+  .wrap{padding:0 20px}
+  section{padding-top:44px}
+  .hero{min-height:82vh;padding-bottom:48px}
+  .hero .logo svg{height:min(50vh,400px)}
+  .steps{grid-template-columns:1fr;gap:26px}
+  .steps li{display:grid;grid-template-columns:76px 1fr;gap:22px;align-items:center}
+  .steps svg{height:104px;margin:14px auto 0}
+  .tiles,.scenes{grid-template-columns:1fr}
+  .tile{aspect-ratio:16/11}
+  .name{grid-template-columns:1fr;gap:26px}
+  .sizes{gap:18px 14px}
+  .size-box{min-width:0}
+  footer{margin-top:28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 217.8 10" width="217.8" height="10" aria-hidden="true" ><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(0.1)" fill="none" stroke="currentColor" stroke-width="14" stroke-miterlimit="12"><path d="M3.3 110L44 0L84.7 110M18 68H70" clip-path="url(#sn-cap)"/><path d="M6 0V94H54" transform="translate(161 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(231 0)"/><path d="M82.4 19.9A45 45 0 1 0 94 53H58" transform="translate(359 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(488 0)"/><path d="M56 6H6V100M6 50H48" transform="translate(668 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(745 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(877 0)" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(1018 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(1179 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(1276 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(1404 0)"/><path d="M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106" transform="translate(1536 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(1640 0)"/><path d="M6 0V100" transform="translate(1741 0)"/><path d="M7 110V0L75 100V-10" transform="translate(1787 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(1903 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(2017 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(2106 0)" clip-path="url(#sn-cap)"/></g></svg></div>
+
+<header class="hero">
+  <h1 class="vh">A logo for a bookbinder</h1>
+  <div class="logo" data-sn="stacked" data-c1="#7B2D26" data-c2="#1C1A17"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 153.92 179.5"  role="img" aria-label="Marlow, bookbinder: logo"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(42.96 0) scale(1)"><g class="sn-top"><path fill="#7B2D26" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#7B2D26" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g><g transform="translate(0 132) scale(0.26)" fill="none" stroke="#1C1A17" stroke-width="12.5" stroke-miterlimit="12"><path d="M7 110V0L52 100L97 0V110" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(115 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(214 0)" clip-path="url(#sn-cap)"/><path d="M6 0V94H54" transform="translate(302 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(358 0)"/><path d="M3.7 -10L34.25 100L62 0L89.75 100L120.3 -10" transform="translate(468 0)" clip-path="url(#sn-cap)"/></g><g transform="translate(0 171) scale(0.085)" fill="none" stroke="#1C1A17" stroke-width="15" stroke-miterlimit="12"><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(187.2 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(405.41 0)"/><path d="M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106" transform="translate(627.61 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(821.81 0)"/><path d="M6 0V100" transform="translate(1013.01 0)"/><path d="M7 110V0L75 100V-10" transform="translate(1149.22 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(1355.42 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(1559.62 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(1738.82 0)" clip-path="url(#sn-cap)"/></g></svg></div>
+  <p>Two bound books, one laid on the other, spines out. Together they make a&nbsp;B.</p>
+</header>
+
+<main class="wrap">
+<section aria-labelledby="idea">
+  <h2 class="head" id="idea"><span class="vh">The idea</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 73.48 11" width="73.48" height="11" aria-hidden="true" ><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(0.11)" fill="none" stroke="currentColor" stroke-width="14" stroke-miterlimit="12"><path d="M0 6H68M34 6V100"/><path d="M6 0V100M70 0V100M6 50H70" transform="translate(93 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(203 0)"/><path d="M6 0V100" transform="translate(340 0)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(386 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(500 0)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(580 0)" clip-path="url(#sn-cap)"/></g></svg></h2>
+  <ol class="steps">
+    <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 100"  aria-hidden="true"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-bot"><path fill="#7B2D26" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g></svg><div><b>A bound book, seen from its head.</b><span>In red, the case: two boards and a round spine. In black, the sections sewn inside.</span></div></li>
+    <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 100"  aria-hidden="true"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#7B2D26" d="M0 -12h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 3h37.71a3 3 0 0 1 0 6h-37.71zM0 15h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#7B2D26" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g></svg><div><b>A second book, laid on the first.</b><span>The way finished work waits on the bench.</span></div></li>
+    <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 100"  aria-hidden="true"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#7B2D26" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#7B2D26" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g></svg><div><b>A B, for bookbinder.</b><span>It stands for the trade, so it holds whatever the binder is called.</span></div></li>
+  </ol>
+</section>
+
+<section aria-labelledby="logo">
+  <h2 class="head" id="logo"><span class="vh">The logo</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84.59 11" width="84.59" height="11" aria-hidden="true" ><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(0.11)" fill="none" stroke="currentColor" stroke-width="14" stroke-miterlimit="12"><path d="M0 6H68M34 6V100"/><path d="M6 0V100M70 0V100M6 50H70" transform="translate(93 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(203 0)"/><path d="M6 0V94H54" transform="translate(340 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(410 0)"/><path d="M82.4 19.9A45 45 0 1 0 94 53H58" transform="translate(538 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(667 0)"/></g></svg></h2>
+  <div class="tiles">
+    <figure class="tile t-paper"><div class="logo" data-sn="across" data-c1="#7B2D26" data-c2="#1C1A17"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 382.16 100"  role="img" aria-label="Marlow, bookbinder: logo"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#7B2D26" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#7B2D26" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g><g transform="translate(98 0) scale(0.48)" fill="none" stroke="#1C1A17" stroke-width="12.5" stroke-miterlimit="12"><path d="M7 110V0L52 100L97 0V110" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(115 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(214 0)" clip-path="url(#sn-cap)"/><path d="M6 0V94H54" transform="translate(302 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(358 0)"/><path d="M3.7 -10L34.25 100L62 0L89.75 100L120.3 -10" transform="translate(468 0)" clip-path="url(#sn-cap)"/></g><g transform="translate(98 86) scale(0.14)" fill="none" stroke="#1C1A17" stroke-width="14" stroke-miterlimit="12"><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(211.52 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(454.05 0)"/><path d="M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106" transform="translate(700.57 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(919.1 0)"/><path d="M6 0V100" transform="translate(1134.62 0)"/><path d="M7 110V0L75 100V-10" transform="translate(1295.14 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(1525.67 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(1754.19 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(1957.71 0)" clip-path="url(#sn-cap)"/></g></svg></div><figcaption>Two colours</figcaption></figure>
+    <figure class="tile t-paper"><div class="logo" data-sn="across" data-c1="#1C1A17" data-c2="#1C1A17"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 382.16 100"  role="img" aria-label="Marlow, bookbinder: logo"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#1C1A17" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#1C1A17" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g><g transform="translate(98 0) scale(0.48)" fill="none" stroke="#1C1A17" stroke-width="12.5" stroke-miterlimit="12"><path d="M7 110V0L52 100L97 0V110" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(115 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(214 0)" clip-path="url(#sn-cap)"/><path d="M6 0V94H54" transform="translate(302 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(358 0)"/><path d="M3.7 -10L34.25 100L62 0L89.75 100L120.3 -10" transform="translate(468 0)" clip-path="url(#sn-cap)"/></g><g transform="translate(98 86) scale(0.14)" fill="none" stroke="#1C1A17" stroke-width="14" stroke-miterlimit="12"><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(211.52 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(454.05 0)"/><path d="M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106" transform="translate(700.57 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(919.1 0)"/><path d="M6 0V100" transform="translate(1134.62 0)"/><path d="M7 110V0L75 100V-10" transform="translate(1295.14 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(1525.67 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(1754.19 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(1957.71 0)" clip-path="url(#sn-cap)"/></g></svg></div><figcaption>One colour</figcaption></figure>
+    <figure class="tile t-ink"><div class="logo" data-sn="across" data-c1="#EFE8DA" data-c2="#EFE8DA"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 382.16 100"  role="img" aria-label="Marlow, bookbinder: logo"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#EFE8DA" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#EFE8DA" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#EFE8DA" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#EFE8DA" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g><g transform="translate(98 0) scale(0.48)" fill="none" stroke="#EFE8DA" stroke-width="12.5" stroke-miterlimit="12"><path d="M7 110V0L52 100L97 0V110" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(115 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(214 0)" clip-path="url(#sn-cap)"/><path d="M6 0V94H54" transform="translate(302 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(358 0)"/><path d="M3.7 -10L34.25 100L62 0L89.75 100L120.3 -10" transform="translate(468 0)" clip-path="url(#sn-cap)"/></g><g transform="translate(98 86) scale(0.14)" fill="none" stroke="#EFE8DA" stroke-width="14" stroke-miterlimit="12"><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(211.52 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(454.05 0)"/><path d="M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106" transform="translate(700.57 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(919.1 0)"/><path d="M6 0V100" transform="translate(1134.62 0)"/><path d="M7 110V0L75 100V-10" transform="translate(1295.14 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(1525.67 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(1754.19 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(1957.71 0)" clip-path="url(#sn-cap)"/></g></svg></div><figcaption>Reversed</figcaption></figure>
+    <figure class="tile t-ox stack"><div class="logo" data-sn="stacked" data-c1="#EFE8DA" data-c2="#EFE8DA"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 153.92 179.5"  role="img" aria-label="Marlow, bookbinder: logo"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(42.96 0) scale(1)"><g class="sn-top"><path fill="#EFE8DA" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#EFE8DA" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#EFE8DA" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#EFE8DA" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g><g transform="translate(0 132) scale(0.26)" fill="none" stroke="#EFE8DA" stroke-width="12.5" stroke-miterlimit="12"><path d="M7 110V0L52 100L97 0V110" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(115 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(214 0)" clip-path="url(#sn-cap)"/><path d="M6 0V94H54" transform="translate(302 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(358 0)"/><path d="M3.7 -10L34.25 100L62 0L89.75 100L120.3 -10" transform="translate(468 0)" clip-path="url(#sn-cap)"/></g><g transform="translate(0 171) scale(0.085)" fill="none" stroke="#EFE8DA" stroke-width="15" stroke-miterlimit="12"><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(187.2 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(405.41 0)"/><path d="M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106" transform="translate(627.61 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(821.81 0)"/><path d="M6 0V100" transform="translate(1013.01 0)"/><path d="M7 110V0L75 100V-10" transform="translate(1149.22 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(1355.42 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(1559.62 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(1738.82 0)" clip-path="url(#sn-cap)"/></g></svg></div><figcaption>Stacked, on oxblood</figcaption></figure>
+  </div>
+  <ul class="swatches">
+    <li><span class="chip" style="background:#7B2D26"></span><span><b>Oxblood</b><br>#7B2D26<br>the cases</span></li><li><span class="chip" style="background:#1C1A17"></span><span><b>Ink</b><br>#1C1A17<br>sections and letters</span></li><li><span class="chip chip-line" style="background:#EFE8DA"></span><span><b>Paper</b><br>#EFE8DA<br>the ground</span></li><li><span class="chip" style="background:#C8A45A"></span><span><b>Gold foil</b><br>#C8A45A<br>tooling only</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="small">
+  <h2 class="head" id="small"><span class="vh">Small</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50.82 11" width="50.82" height="11" aria-hidden="true" ><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(0.11)" fill="none" stroke="currentColor" stroke-width="14" stroke-miterlimit="12"><path d="M47 18.4A21.5 21.5 0 1 0 27.5 49H29.5A22.5 22.5 0 1 1 9.1 81"/><path d="M7 110V0L52 100L97 0V110" transform="translate(89 0)" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(218 0)" clip-path="url(#sn-cap)"/><path d="M6 0V94H54" transform="translate(331 0)"/><path d="M6 0V94H54" transform="translate(408 0)"/></g></svg></h2>
+  <div class="small"><div class="sizes"><figure class="size"><div class="size-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 100" height="128" width="87.04" role="img" aria-label="The mark"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#1C1A17" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#1C1A17" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g></svg></div><figcaption>128 px</figcaption></figure><figure class="size"><div class="size-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 100" height="64" width="43.52" role="img" aria-label="The mark"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#1C1A17" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#1C1A17" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g></svg></div><figcaption>64 px</figcaption></figure><figure class="size"><div class="size-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 100" height="32" width="21.76" role="img" aria-label="The mark"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#1C1A17" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#1C1A17" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g></svg></div><figcaption>32 px</figcaption></figure><figure class="size"><div class="size-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 100" height="24" width="16.32" role="img" aria-label="The mark"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#1C1A17" d="M0 0h34a24 24 0 0 1 0 48h-34v-10h34a14 14 0 0 0 0 -28h-34z"/><path fill="#1C1A17" d="M0 19h34a5 5 0 0 1 0 10h-34z"/></g><g class="sn-bot"><path fill="#1C1A17" d="M0 52h44a24 24 0 0 1 0 48h-44v-10h44a14 14 0 0 0 0 -28h-44z"/><path fill="#1C1A17" d="M0 71h44a5 5 0 0 1 0 10h-44z"/></g></g></svg></div><figcaption>24 px</figcaption></figure><figure class="size"><div class="size-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 100" height="16" width="10.88" role="img" aria-label="The mark"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(1)"><g class="sn-top"><path fill="#1C1A17" d="M0 0h34a24 24 0 0 1 0 48h-34v-10h34a14 14 0 0 0 0 -28h-34z"/><path fill="#1C1A17" d="M0 19h34a5 5 0 0 1 0 10h-34z"/></g><g class="sn-bot"><path fill="#1C1A17" d="M0 52h44a24 24 0 0 1 0 48h-44v-10h44a14 14 0 0 0 0 -28h-44z"/><path fill="#1C1A17" d="M0 71h44a5 5 0 0 1 0 10h-44z"/></g></g></svg></div><figcaption>16 px</figcaption></figure></div>
+  <p class="note">At 24 pixels and under, the two sections in each book become one, so the stripes stay open.</p></div>
+</section>
+
+<section aria-labelledby="work">
+  <h2 class="head" id="work"><span class="vh">On the work</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 118.25 11" width="118.25" height="11" aria-hidden="true" ><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(0.11)" fill="none" stroke="currentColor" stroke-width="14" stroke-miterlimit="12"><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z"/><path d="M7 110V0L75 100V-10" transform="translate(132 0)" clip-path="url(#sn-cap)"/><path d="M0 6H68M34 6V100" transform="translate(287 0)"/><path d="M6 0V100M70 0V100M6 50H70" transform="translate(380 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(490 0)"/><path d="M3.7 -10L34.25 100L62 0L89.75 100L120.3 -10" transform="translate(619 0)" clip-path="url(#sn-cap)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(765 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(897 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106" transform="translate(999 0)" clip-path="url(#sn-cap)"/></g></svg></h2>
+  <div class="scenes">
+    <figure class="scene"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" role="img" aria-label="A cloth-bound book with the mark pressed into the front board"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath><pattern id="sn-weave" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H3" stroke="#fff" stroke-opacity=".06" stroke-width=".6"/><path d="M.5 0V3" stroke="#000" stroke-opacity=".12" stroke-width=".6"/></pattern><filter id="sn-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="sn-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs><rect x="64" y="46" width="192" height="270" fill="#1C1A17" opacity=".3" filter="url(#sn-soft)"/><rect x="58" y="34" width="194" height="272" rx="1.5" fill="#E9E1CF"/><path d="M252 38V304M60 306H250" stroke="#1C1A17" stroke-opacity=".18" stroke-width="1"/><rect x="50" y="28" width="196" height="274" rx="2.5" fill="#2E4A3F"/><rect x="50" y="28" width="196" height="274" rx="2.5" fill="url(#sn-weave)"/><rect x="50" y="28" width="196" height="274" rx="2.5" fill="url(#sn-light)"/><rect x="63" y="28" width="3.2" height="274" fill="#000" opacity=".24"/><rect x="66.2" y="28" width="1" height="274" fill="#fff" opacity=".08"/><g opacity=".2" transform="translate(135 112.9) scale(0.64)"><g class="sn-top"><path fill="#fff" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#fff" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#fff" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#fff" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g><g transform="translate(134.2 112) scale(0.64)"><g class="sn-top"><path fill="#1B2E27" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1B2E27" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#1B2E27" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1B2E27" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g></svg></div><figcaption>Pressed blind into cloth</figcaption></figure>
+    <figure class="scene"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" role="img" aria-label="A leather spine among other books, the mark tooled in gold in its lowest panel"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath><linearGradient id="sn-round" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".22" stop-color="#000" stop-opacity=".06"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset=".75" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".46"/></linearGradient><linearGradient id="sn-foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6CB86"/><stop offset=".5" stop-color="#B8913F"/><stop offset="1" stop-color="#DDBE73"/></linearGradient><filter id="sn-soft2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect x="30" y="300" width="240" height="12" fill="#1C1A17" opacity=".35" filter="url(#sn-soft2)"/><rect x="38" y="62" width="58" height="244" rx="2" fill="#27394B"/><rect x="38" y="62" width="58" height="244" rx="2" fill="url(#sn-round)"/><rect x="98" y="44" width="30" height="262" rx="2" fill="#B8A27A"/><rect x="98" y="44" width="30" height="262" rx="2" fill="url(#sn-round)"/><rect x="210" y="70" width="52" height="236" rx="2" fill="#2E4A3F"/><rect x="210" y="70" width="52" height="236" rx="2" fill="url(#sn-round)"/><rect x="130" y="28" width="78" height="278" rx="2" fill="#7B2D26"/><rect x="130" y="28" width="78" height="278" rx="2" fill="url(#sn-round)"/><rect x="130" y="74" width="78" height="7" fill="#8E3B31"/><rect x="130" y="74" width="78" height="7" fill="url(#sn-round)"/><path d="M130 73.5h78" stroke="#fff" stroke-opacity=".16" stroke-width="1"/><path d="M130 81.6h78" stroke="#000" stroke-opacity=".34" stroke-width="1.2"/><path d="M133 69.5h72M133 85.5h72" stroke="url(#sn-foil)" stroke-width=".9"/><rect x="130" y="124" width="78" height="7" fill="#8E3B31"/><rect x="130" y="124" width="78" height="7" fill="url(#sn-round)"/><path d="M130 123.5h78" stroke="#fff" stroke-opacity=".16" stroke-width="1"/><path d="M130 131.6h78" stroke="#000" stroke-opacity=".34" stroke-width="1.2"/><path d="M133 119.5h72M133 135.5h72" stroke="url(#sn-foil)" stroke-width=".9"/><rect x="130" y="174" width="78" height="7" fill="#8E3B31"/><rect x="130" y="174" width="78" height="7" fill="url(#sn-round)"/><path d="M130 173.5h78" stroke="#fff" stroke-opacity=".16" stroke-width="1"/><path d="M130 181.6h78" stroke="#000" stroke-opacity=".34" stroke-width="1.2"/><path d="M133 169.5h72M133 185.5h72" stroke="url(#sn-foil)" stroke-width=".9"/><rect x="130" y="224" width="78" height="7" fill="#8E3B31"/><rect x="130" y="224" width="78" height="7" fill="url(#sn-round)"/><path d="M130 223.5h78" stroke="#fff" stroke-opacity=".16" stroke-width="1"/><path d="M130 231.6h78" stroke="#000" stroke-opacity=".34" stroke-width="1.2"/><path d="M133 219.5h72M133 235.5h72" stroke="url(#sn-foil)" stroke-width=".9"/><path d="M133 35h72M133 299h72" stroke="url(#sn-foil)" stroke-width="1.6"/><g transform="translate(148.88 99) scale(0.08)" fill="none" stroke="url(#sn-foil)" stroke-width="13" stroke-miterlimit="12"><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(89 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(221 0)"/><path d="M7 110V0L52 100L97 0V110" transform="translate(310 0)" clip-path="url(#sn-cap)"/><path d="M47 18.4A21.5 21.5 0 1 0 27.5 49H29.5A22.5 22.5 0 1 1 9.1 81" transform="translate(445 0)"/></g><g transform="translate(155.4 246) scale(0.4)"><g class="sn-top"><path fill="url(#sn-foil)" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="url(#sn-foil)" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="url(#sn-foil)" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="url(#sn-foil)" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g><path d="M24 306.5h252" stroke="#1C1A17" stroke-opacity=".5" stroke-width="1"/></svg></div><figcaption>Tooled in gold at the foot of a spine</figcaption></figure>
+    <figure class="scene"><div data-sn="ticket"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" role="img" aria-label="A paper ticket pasted inside a cover: bound by MARLOW, bookbinder"><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath><pattern id="sn-weave" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H3" stroke="#fff" stroke-opacity=".06" stroke-width=".6"/><path d="M.5 0V3" stroke="#000" stroke-opacity=".12" stroke-width=".6"/></pattern><filter id="sn-soft3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><rect width="300" height="340" fill="#2E4A3F"/><rect width="300" height="340" fill="url(#sn-weave)"/><path d="M0 340L30 312" stroke="#000" stroke-opacity=".35" stroke-width="1"/><rect x="29" y="-4" width="280" height="318" fill="#000" opacity=".3" filter="url(#sn-soft3)"/><rect x="30" y="-4" width="280" height="316" fill="#DDD2BA"/><rect x="49" y="213" width="202" height="86" fill="#000" opacity=".22" filter="url(#sn-soft3)"/><rect x="48" y="210" width="202" height="86" fill="#F6F0E3"/><rect x="53.5" y="215.5" width="191" height="75" fill="none" stroke="#1C1A17" stroke-width=".7"/><g transform="translate(66 231) scale(0.44)"><g class="sn-top"><path fill="#7B2D26" d="M0 0h34a24 24 0 0 1 0 48h-34v-9h34a15 15 0 0 0 0 -30h-34z"/><path fill="#1C1A17" d="M0 15h37.71a3 3 0 0 1 0 6h-37.71zM0 27h37.71a3 3 0 0 1 0 6h-37.71z"/></g><g class="sn-bot"><path fill="#7B2D26" d="M0 52h44a24 24 0 0 1 0 48h-44v-9h44a15 15 0 0 0 0 -30h-44z"/><path fill="#1C1A17" d="M0 67h47.71a3 3 0 0 1 0 6h-47.71zM0 79h47.71a3 3 0 0 1 0 6h-47.71z"/></g></g><g transform="translate(110 231) scale(0.056)" fill="none" stroke="#1C1A17" stroke-width="15" stroke-miterlimit="12"><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(113 0)"/><path d="M6 0V62A32 32 0 0 0 70 62V0" transform="translate(261 0)"/><path d="M7 110V0L75 100V-10" transform="translate(387 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(519 0)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(713 0)"/><path d="M-0.2 -10.4L40 52L80.2 -10.4M40 52V110" transform="translate(821 0)" clip-path="url(#sn-cap)"/></g><g transform="translate(110 247) scale(0.18)" fill="none" stroke="#1C1A17" stroke-width="12.5" stroke-miterlimit="12"><path d="M7 110V0L52 100L97 0V110" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(115 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(214 0)" clip-path="url(#sn-cap)"/><path d="M6 0V94H54" transform="translate(302 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(358 0)"/><path d="M3.7 -10L34.25 100L62 0L89.75 100L120.3 -10" transform="translate(468 0)" clip-path="url(#sn-cap)"/></g><g transform="translate(110 269.4) scale(0.056)" fill="none" stroke="#1C1A17" stroke-width="15" stroke-miterlimit="12"><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(197.43 0)"/><path d="M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z" transform="translate(425.86 0)"/><path d="M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106" transform="translate(658.29 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6" transform="translate(862.71 0)"/><path d="M6 0V100" transform="translate(1064.14 0)"/><path d="M7 110V0L75 100V-10" transform="translate(1210.57 0)" clip-path="url(#sn-cap)"/><path d="M6 0V100M6 6H34A44 44 0 0 1 34 94H6" transform="translate(1427 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(1641.43 0)"/><path d="M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106" transform="translate(1830.86 0)" clip-path="url(#sn-cap)"/></g></svg></div><figcaption>The binder's ticket, inside the cover</figcaption></figure>
+  </div>
+</section>
+
+<section aria-labelledby="name">
+  <h2 class="head" id="name"><span class="vh">The name</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 83.38 11" width="83.38" height="11" aria-hidden="true" ><defs><clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath></defs><g transform="translate(0 0) scale(0.11)" fill="none" stroke="currentColor" stroke-width="14" stroke-miterlimit="12"><path d="M0 6H68M34 6V100"/><path d="M6 0V100M70 0V100M6 50H70" transform="translate(93 0)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(203 0)"/><path d="M7 110V0L75 100V-10" transform="translate(340 0)" clip-path="url(#sn-cap)"/><path d="M3.3 110L44 0L84.7 110M18 68H70" transform="translate(447 0)" clip-path="url(#sn-cap)"/><path d="M7 110V0L52 100L97 0V110" transform="translate(560 0)" clip-path="url(#sn-cap)"/><path d="M60 6H6V94H60M6 50H52" transform="translate(698 0)"/></g></svg></h2>
+  <div class="name">
+    <div>
+      <label for="who">Marlow is a stand-in. Type the binder's name and every logo on this page changes.</label>
+      <input id="who" type="text" value="MARLOW" maxlength="26" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    </div>
+    <div>
+      <div class="save"><button type="button" data-save="logo">Save the logo (SVG)</button><button type="button" data-save="mark">Save the mark (SVG)</button></div>
+      <p id="said" role="status"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p>The letters are drawn in this file as single strokes, the weight of a section, and are not set in a font: the logo looks the same on every machine. A name in another script, or with numerals, is set in the device's serif instead.</p></div></footer>
+
+<script>
+// A bookbinder's logo: the mark, the lettering and the lockups, as functions that return SVG text.
+var SN = (function () {
+  var INK = '#1C1A17', PAPER = '#EFE8DA', OX = '#7B2D26', GOLD = '#C8A45A', CLOTH = '#2E4A3F';
+  var STAND_IN = 'MARLOW', TRADE = 'BOOKBINDER';
+  var f = function (n) { return (Math.round(n * 100) / 100).toString(); };
+  var f5 = function (n) { return (Math.round(n * 100000) / 100000).toString(); };
+  var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+
+  // ---- The mark. Two bound books seen from the head, stacked, spines to the right.
+  // One book is a case (board, round spine, board), open at the fore-edge, with sewn sections inside.
+  function book(x, y, w, h, t, bars, bh) {
+    var r = h / 2, ri = r - t, pages = '';
+    var cases = 'M' + f(x) + ' ' + f(y) + 'h' + f(w - r) + 'a' + f(r) + ' ' + f(r) + ' 0 0 1 0 ' + f(h) +
+      'h' + f(-(w - r)) + 'v' + f(-t) + 'h' + f(w - r) + 'a' + f(ri) + ' ' + f(ri) + ' 0 0 0 0 ' + f(-(h - 2 * t)) +
+      'h' + f(-(w - r)) + 'z';
+    var inner = h - 2 * t, g = (inner - bars * bh) / (bars + 1);
+    for (var i = 0; i < bars; i++) {
+      var yy = y + t + g + i * (bh + g), yc = yy + bh / 2 - (y + r);
+      var L = (w - r) + Math.sqrt(Math.max(0, (ri - g) * (ri - g) - yc * yc)) - bh / 2;
+      pages += 'M' + f(x) + ' ' + f(yy) + 'h' + f(L) + 'a' + f(bh / 2) + ' ' + f(bh / 2) + ' 0 0 1 0 ' + f(bh) + 'h' + f(-L) + 'z';
+    }
+    return { cases: cases, pages: pages };
+  }
+  var MARK_W = 68, MARK_H = 100;
+  // The mark sits in a box 68 wide and 100 high. small: one section in each book, for 24 px and under.
+  // o: x, y, h, fill (the cases), fill2 (the sections), small, lift (raises the upper book), only ('top' | 'bot')
+  function mark(o) {
+    o = o || {};
+    var k = (o.h || 100) / MARK_H, c1 = o.fill || 'currentColor', c2 = o.fill2 || c1, lift = o.lift || 0;
+    var a = o.small ? book(0, -lift, 58, 48, 10, 1, 10) : book(0, -lift, 58, 48, 9, 2, 6);
+    var b = o.small ? book(0, 52, 68, 48, 10, 1, 10) : book(0, 52, 68, 48, 9, 2, 6);
+    var one = function (cls, p) { return '<g class="' + cls + '"><path fill="' + c1 + '" d="' + p.cases + '"/><path fill="' + c2 + '" d="' + p.pages + '"/></g>'; };
+    return '<g transform="translate(' + f(o.x || 0) + ' ' + f(o.y || 0) + ') scale(' + f5(k) + ')">' +
+      (o.only === 'bot' ? '' : one('sn-top', a)) + (o.only === 'top' ? '' : one('sn-bot', b)) + '</g>';
+  }
+
+  // ---- The lettering. Capitals drawn as single strokes on a cap height of 100.
+  // w: width. d: the strokes. c: cut flat at the cap height and the base line. l, r: how far a neighbour may come in.
+  var G = {
+    A: { w: 88, c: 1, l: -9, r: -9, d: 'M3.3 110L44 0L84.7 110M18 68H70' },
+    B: { w: 70, l: 0, r: -3, d: 'M6 0V100M6 6H38A21 21 0 0 1 38 48H6M38 48H41A23 23 0 0 1 41 94H6' },
+    C: { w: 90, l: -4, r: -7, d: 'M82.4 19.9A45 45 0 1 0 82.4 80.1' },
+    D: { w: 84, l: 0, r: -4, d: 'M6 0V100M6 6H34A44 44 0 0 1 34 94H6' },
+    E: { w: 60, l: 0, r: -5, d: 'M60 6H6V94H60M6 50H52' },
+    F: { w: 56, l: 0, r: -9, d: 'M56 6H6V100M6 50H48' },
+    G: { w: 100, l: -4, r: -1, d: 'M82.4 19.9A45 45 0 1 0 94 53H58' },
+    H: { w: 76, l: 0, r: 0, d: 'M6 0V100M70 0V100M6 50H70' },
+    I: { w: 12, l: 0, r: 0, d: 'M6 0V100' },
+    J: { w: 48, l: -6, r: 0, d: 'M42 0V76A18 18 0 0 1 6 76' },
+    K: { w: 76, c: 1, l: 0, r: -6, d: 'M6 0V100M3 66.4L69.6 -6M27 40.4L72.3 106' },
+    L: { w: 54, l: 0, r: -11, d: 'M6 0V94H54' },
+    M: { w: 104, c: 1, l: 0, r: 0, d: 'M7 110V0L52 100L97 0V110' },
+    N: { w: 82, c: 1, l: 0, r: 0, d: 'M7 110V0L75 100V-10' },
+    O: { w: 102, l: -4, r: -4, d: 'M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5Z' },
+    P: { w: 66, l: 0, r: -7, d: 'M6 0V100M6 6H36A24 24 0 0 1 36 54H6' },
+    Q: { w: 102, l: -4, r: -4, d: 'M51 5A45 45 0 1 0 51 95A45 45 0 1 0 51 5ZM62 66L92 102' },
+    R: { w: 72, c: 1, l: 0, r: -4, d: 'M6 0V100M6 6H36A24 24 0 0 1 36 54H6M33 54L67.6 106' },
+    S: { w: 58, l: -3, r: -3, d: 'M47 18.4A21.5 21.5 0 1 0 27.5 49H29.5A22.5 22.5 0 1 1 9.1 81' },
+    T: { w: 68, l: -9, r: -9, d: 'M0 6H68M34 6V100' },
+    U: { w: 76, l: 0, r: 0, d: 'M6 0V62A32 32 0 0 0 70 62V0' },
+    V: { w: 86, c: 1, l: -9, r: -9, d: 'M2.85 -10L43 100L83.15 -10' },
+    W: { w: 124, c: 1, l: -8, r: -8, d: 'M3.7 -10L34.25 100L62 0L89.75 100L120.3 -10' },
+    X: { w: 78, c: 1, l: -5, r: -5, d: 'M0 -10L78 110M78 -10L0 110' },
+    Y: { w: 80, c: 1, l: -9, r: -9, d: 'M-0.2 -10.4L40 52L80.2 -10.4M40 52V110' },
+    Z: { w: 72, l: -1, r: -1, d: 'M5 6H61L11 94H69' },
+    '&': { w: 56, l: 0, r: 0, d: 'M28 22V78M0 50H56' },
+    '+': { w: 56, l: 0, r: 0, d: 'M28 22V78M0 50H56' },
+    '-': { w: 36, l: -2, r: -2, d: 'M0 54H36' },
+    '.': { w: 13, l: 0, r: 0, d: 'M6.5 87V100' },
+    ',': { w: 15, l: 0, r: 0, d: 'M9 87V100L3 112' },
+    "'": { w: 12, l: 0, r: 0, d: 'M6 0V22' },
+    ' ': { w: 14, l: 0, r: 0, d: '' }
+  };
+  var KERN = { AV: -12, VA: -12, AW: -9, WA: -9, AY: -12, YA: -12, AT: -10, TA: -10, LT: -10, LV: -10, LY: -10, LW: -8, PA: -8, FA: -8, TO: -3, OT: -3, RO: -2, KO: -4, LO: -3 };
+
+  // A name as the lettering can set it: capitals, accents taken off.
+  function tidy(name) {
+    var s = String(name == null ? '' : name).replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return (s || STAND_IN).toUpperCase();
+  }
+  function canSet(text) { for (var i = 0; i < text.length; i++) if (!G[text.charAt(i)]) return false; return true; }
+  // Width of a line of ordinary type, for names the lettering cannot set. The page replaces this with a real measure.
+  var api = { measure: function (text, px, gap) { return text.length * (px * 0.62 + gap); } };
+
+  // One line. o: capH, track (share of the cap height), weight (stroke on the 100 grid), x, y (top of the capitals), fill, anchor
+  function line(text, o) {
+    o = o || {}; var cap = o.capH || 100, k = cap / 100, tr = (o.track == null ? 0.2 : o.track) * 100, wt = o.weight || 12, col = o.fill || 'currentColor';
+    text = String(text); var W, body;
+    if (canSet(text)) {
+      var x = 0, out = '', prev = null;
+      for (var i = 0; i < text.length; i++) {
+        var ch = text.charAt(i), g = G[ch];
+        if (prev) x += tr + prev.g.r + g.l + (KERN[prev.ch + ch] || 0);
+        if (g.d) out += '<path d="' + g.d + '"' + (x ? ' transform="translate(' + f(x) + ' 0)"' : '') + (g.c ? ' clip-path="url(#sn-cap)"' : '') + '/>';
+        x += g.w; prev = { g: g, ch: ch };
+      }
+      W = x * k;
+      body = function (ox) {
+        return '<g transform="translate(' + f(ox) + ' ' + f(o.y || 0) + ') scale(' + f5(k) + ')" fill="none" stroke="' + col +
+          '" stroke-width="' + f(wt) + '" stroke-miterlimit="12">' + out + '</g>';
+      };
+    } else {
+      var latin = /^[\u0000-\u024F]*$/.test(text), px = cap * (latin ? 1.4 : 1.05), gap = cap * (o.track == null ? 0.2 : o.track) * 0.6, drop = cap * (latin ? 1 : 0.84);
+      W = api.measure(text, px, gap) - gap;
+      body = function (ox) {
+        return '<text x="' + f(ox) + '" y="' + f((o.y || 0) + drop) + '" font-family="Georgia, \'Times New Roman\', serif" font-size="' + f(px) +
+          '" letter-spacing="' + f(gap) + '" fill="' + col + '">' + esc(text) + '</text>';
+      };
+    }
+    return { w: W, svg: body((o.x || 0) - (o.anchor === 'middle' ? W / 2 : o.anchor === 'end' ? W : 0)) };
+  }
+  // The tracking that makes a line as wide as `target`, or the fallback when that would be too tight or too loose.
+  function fitTrack(text, capH, weight, target, lo, hi, fallback) {
+    var w0 = line(text, { capH: capH, weight: weight, track: 0 }).w, t = (target - w0) / ((text.length - 1) * capH);
+    return (t >= lo && t <= hi) ? t : fallback;
+  }
+  // A name set no wider than maxW: the capitals shrink, never below minCap.
+  function fitName(name, capH, maxW, minCap) {
+    var w = line(name, { capH: capH, track: 0.2 }).w;
+    return w > maxW ? Math.max(minCap, capH * maxW / w) : capH;
+  }
+
+  var DEFS = '<clipPath id="sn-cap"><rect x="-40" y="0" width="240" height="100"/></clipPath>';
+  function svg(w, h, body, attrs, defs) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + f(w) + ' ' + f(h) + '"' + (attrs ? ' ' + attrs : '') + '><defs>' + DEFS + (defs || '') + '</defs>' + body + '</svg>';
+  }
+  function label(name) { return 'role="img" aria-label="' + esc(name.charAt(0) + name.slice(1).toLowerCase()) + ', bookbinder: logo"'; }
+
+  // ---- Lockups. c1: the cases; c2: the sections and the lettering.
+  // Across: the name hangs from the top of the mark, the trade stands on its base, both the same width.
+  function across(name, c1, c2, attrs) {
+    name = tidy(name); c2 = c2 || c1;
+    var x = MARK_W + 30, cap = fitName(name, 48, 330, 26), wt = 12.5 + (48 - cap) * 0.12;
+    var n = line(name, { capH: cap, weight: wt, track: 0.2, x: x, y: 0, fill: c2 });
+    var t = fitTrack(TRADE, 14, 14, n.w, 0.3, 1.9, 0.42);
+    var d = line(TRADE, { capH: 14, weight: 14, track: t, x: x, y: 86, fill: c2 });
+    return svg(x + Math.max(n.w, d.w), 100, mark({ fill: c1, fill2: c2 }) + n.svg + d.svg, (attrs || '') + ' ' + label(name));
+  }
+  // Stacked: the mark over the name.
+  function stacked(name, c1, c2, attrs) {
+    name = tidy(name); c2 = c2 || c1;
+    var cap = fitName(name, 26, 250, 14), wt = 12.5 + (26 - cap) * 0.25;
+    var n = line(name, { capH: cap, weight: wt, track: 0.2 }), W = Math.max(n.w, MARK_W + 40, 150);
+    n = line(name, { capH: cap, weight: wt, track: 0.2, x: W / 2, y: 132, anchor: 'middle', fill: c2 });
+    var t = fitTrack(TRADE, 8.5, 15, n.w, 0.3, 1.6, 0.45);
+    var d = line(TRADE, { capH: 8.5, weight: 15, track: t, x: W / 2, y: 132 + cap + 13, anchor: 'middle', fill: c2 });
+    return svg(W, 132 + cap + 13 + 8.5, mark({ x: W / 2 - MARK_W / 2, fill: c1, fill2: c2 }) + n.svg + d.svg, (attrs || '') + ' ' + label(name));
+  }
+  function markOnly(c1, c2, small, attrs) {
+    return svg(MARK_W, MARK_H, mark({ fill: c1, fill2: c2 || c1, small: small }), (attrs || '') + ' role="img" aria-label="The mark"');
+  }
+  // A heading or small label in the lettering.
+  function caps(text, capH, track, weight, attrs) {
+    var l = line(text, { capH: capH, track: track, weight: weight });
+    return svg(l.w, capH, l.svg, 'width="' + f(l.w) + '" height="' + f(capH) + '" aria-hidden="true" ' + (attrs || ''));
+  }
+
+  // ---- The logo on the work.
+  var WEAVE = '<pattern id="sn-weave" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H3" stroke="#fff" stroke-opacity=".06" stroke-width=".6"/><path d="M.5 0V3" stroke="#000" stroke-opacity=".12" stroke-width=".6"/></pattern>';
+  // Pressed into bookcloth with no foil.
+  function sceneCloth() {
+    var defs = WEAVE + '<filter id="sn-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>' +
+      '<linearGradient id="sn-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>';
+    var mx = 156 - 21.8, my = 112, mh = 64;
+    var b = '<rect x="64" y="46" width="192" height="270" fill="#1C1A17" opacity=".3" filter="url(#sn-soft)"/>' +
+      '<rect x="58" y="34" width="194" height="272" rx="1.5" fill="#E9E1CF"/><path d="M252 38V304M60 306H250" stroke="#1C1A17" stroke-opacity=".18" stroke-width="1"/>' +
+      '<rect x="50" y="28" width="196" height="274" rx="2.5" fill="' + CLOTH + '"/>' +
+      '<rect x="50" y="28" width="196" height="274" rx="2.5" fill="url(#sn-weave)"/>' +
+      '<rect x="50" y="28" width="196" height="274" rx="2.5" fill="url(#sn-light)"/>' +
+      '<rect x="63" y="28" width="3.2" height="274" fill="#000" opacity=".24"/><rect x="66.2" y="28" width="1" height="274" fill="#fff" opacity=".08"/>' +
+      mark({ x: mx + 0.8, y: my + 0.9, h: mh, fill: '#fff' }).replace('<g ', '<g opacity=".2" ') +
+      mark({ x: mx, y: my, h: mh, fill: '#1B2E27' });
+    return svg(300, 340, b, 'role="img" aria-label="A cloth-bound book with the mark pressed into the front board"', defs);
+  }
+  // Tooled in gold at the foot of a leather spine.
+  function sceneSpine() {
+    var defs = '<linearGradient id="sn-round" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".22" stop-color="#000" stop-opacity=".06"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset=".75" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".46"/></linearGradient>' +
+      '<linearGradient id="sn-foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6CB86"/><stop offset=".5" stop-color="#B8913F"/><stop offset="1" stop-color="#DDBE73"/></linearGradient>' +
+      '<filter id="sn-soft2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>';
+    var sp = function (x, y, w, col) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (306 - y) + '" rx="2" fill="' + col + '"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (306 - y) + '" rx="2" fill="url(#sn-round)"/>'; };
+    var b = '<rect x="30" y="300" width="240" height="12" fill="#1C1A17" opacity=".35" filter="url(#sn-soft2)"/>' +
+      sp(38, 62, 58, '#27394B') + sp(98, 44, 30, '#B8A27A') + sp(210, 70, 52, CLOTH) + sp(130, 28, 78, OX);
+    var bands = [74, 124, 174, 224];
+    for (var i = 0; i < bands.length; i++) {
+      var y = bands[i];
+      b += '<rect x="130" y="' + y + '" width="78" height="7" fill="#8E3B31"/><rect x="130" y="' + y + '" width="78" height="7" fill="url(#sn-round)"/>' +
+        '<path d="M130 ' + (y - 0.5) + 'h78" stroke="#fff" stroke-opacity=".16" stroke-width="1"/><path d="M130 ' + (y + 7.6) + 'h78" stroke="#000" stroke-opacity=".34" stroke-width="1.2"/>' +
+        '<path d="M133 ' + (y - 4.5) + 'h72M133 ' + (y + 11.5) + 'h72" stroke="url(#sn-foil)" stroke-width=".9"/>';
+    }
+    b += '<path d="M133 35h72M133 299h72" stroke="url(#sn-foil)" stroke-width="1.6"/>';
+    b += line('POEMS', { capH: 8, track: 0.34, weight: 13, x: 169, y: 99, anchor: 'middle', fill: 'url(#sn-foil)' }).svg;
+    b += mark({ x: 169 - 13.6, y: 246, h: 40, fill: 'url(#sn-foil)' });
+    b += '<path d="M24 306.5h252" stroke="#1C1A17" stroke-opacity=".5" stroke-width="1"/>';
+    return svg(300, 340, b, 'role="img" aria-label="A leather spine among other books, the mark tooled in gold in its lowest panel"', defs);
+  }
+  // The binder's ticket: a small paper label pasted inside the cover.
+  function sceneTicket(name) {
+    name = tidy(name);
+    var defs = WEAVE + '<filter id="sn-soft3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>';
+    var cap = fitName(name, 18, 118, 8);
+    var n = line(name, { capH: cap, track: 0.2, weight: 12.5 + (18 - cap) * 0.4, x: 110, y: 247 + (18 - cap) / 2, fill: INK });
+    var b = '<rect width="300" height="340" fill="' + CLOTH + '"/><rect width="300" height="340" fill="url(#sn-weave)"/>' +
+      '<path d="M0 340L30 312" stroke="#000" stroke-opacity=".35" stroke-width="1"/>' +
+      '<rect x="29" y="-4" width="280" height="318" fill="#000" opacity=".3" filter="url(#sn-soft3)"/>' +
+      '<rect x="30" y="-4" width="280" height="316" fill="#DDD2BA"/>' +
+      '<rect x="49" y="213" width="202" height="86" fill="#000" opacity=".22" filter="url(#sn-soft3)"/>' +
+      '<rect x="48" y="210" width="202" height="86" fill="#F6F0E3"/>' +
+      '<rect x="53.5" y="215.5" width="191" height="75" fill="none" stroke="' + INK + '" stroke-width=".7"/>' +
+      mark({ x: 66, y: 231, h: 44, fill: OX, fill2: INK }) +
+      line('BOUND BY', { capH: 5.6, track: 0.5, weight: 15, x: 110, y: 231, fill: INK }).svg + n.svg +
+      line(TRADE, { capH: 5.6, track: fitTrack(TRADE, 5.6, 15, Math.min(n.w, 118), 0.3, 1.7, 0.5), weight: 15, x: 110, y: 269.4, fill: INK }).svg;
+    return svg(300, 340, b, 'role="img" aria-label="A paper ticket pasted inside a cover: bound by ' + esc(name) + ', bookbinder"', defs);
+  }
+
+  api.INK = INK; api.PAPER = PAPER; api.OX = OX; api.GOLD = GOLD; api.CLOTH = CLOTH; api.STAND_IN = STAND_IN;
+  api.mark = mark; api.line = line; api.svg = svg; api.caps = caps; api.tidy = tidy; api.canSet = canSet;
+  api.across = across; api.stacked = stacked; api.markOnly = markOnly;
+  api.sceneCloth = sceneCloth; api.sceneSpine = sceneSpine; api.sceneTicket = sceneTicket; api.MARK_W = MARK_W; api.MARK_H = MARK_H;
+  // What the page redraws when the name changes: data-sn="<kind>" with data-c1 and data-c2.
+  api.draw = {
+    across: function (name, d) { return across(name, d.c1, d.c2); },
+    stacked: function (name, d) { return stacked(name, d.c1, d.c2); },
+    ticket: function (name) { return sceneTicket(name); }
+  };
+  return api;
+})();
+
+(function () {
+  var who = document.getElementById('who'), said = document.getElementById('said'), hero = document.querySelector('.hero');
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext && canvas.getContext('2d');
+  if (ctx) SN.measure = function (text, px, gap) { ctx.font = px + "px Georgia, 'Times New Roman', serif"; return ctx.measureText(text).width + gap * text.length; };
+  function redraw() {
+    var nodes = document.querySelectorAll('[data-sn]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].innerHTML = SN.draw[nodes[i].getAttribute('data-sn')](who.value, { c1: nodes[i].getAttribute('data-c1'), c2: nodes[i].getAttribute('data-c2') });
+  }
+  who.addEventListener('input', function () { hero.className = 'hero still'; redraw(); said.textContent = ''; });
+  if (who.value.toUpperCase() !== SN.STAND_IN) { hero.className = 'hero still'; redraw(); }
+  function save(what) {
+    var text = what === 'mark' ? SN.markOnly(SN.OX, SN.INK, false, 'width="340" height="500"') : SN.across(who.value, SN.OX, SN.INK, 'width="800"');
+    var file = 'bookbinder-' + what + '.svg';
+    try {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' })); a.download = file;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      said.textContent = 'Saved as ' + file + '.';
+    } catch (e) { said.textContent = 'This browser would not save the file.'; }
+  }
+  var buttons = document.querySelectorAll('[data-save]');
+  for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener('click', function () { save(this.getAttribute('data-save')); });
+})();
+</script>
+</body>
+</html>

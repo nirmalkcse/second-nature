@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo for a mobile coffee cart</title>
+<style>
+:root{
+  color-scheme: light;
+  --ink:#241B16; --paper:#F5EEE1; --accent:#E4502A; --accent-d:#F26A3D;
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+  --soft: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  --tint: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--ui)}
+main{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 72px}
+svg{display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* the logo first */
+.hero{min-height:min(78vh,640px);display:grid;place-items:center;padding:48px 0 24px}
+.hero svg{width:100%;height:auto;max-height:56vh}
+#heroSide{display:none;width:min(100%,820px)}
+#heroStack{width:min(84%,400px)}
+@media (min-width:760px){ #heroSide{display:block} #heroStack{display:none} }
+
+/* the two things to type */
+.type{display:grid;gap:20px 32px;grid-template-columns:1fr;border-top:1px solid var(--line);padding:24px 0 8px}
+@media (min-width:760px){ .type{grid-template-columns:1.1fr 1fr auto;align-items:end} }
+label,.label{display:block;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+input[type=text]{width:100%;font:500 20px/1.3 var(--ui);color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 0 9px;min-height:46px}
+input[type=text]::placeholder{color:var(--soft);opacity:.7}
+input[type=text]:focus-visible{outline:0;border-bottom-color:var(--accent);box-shadow:0 2px 0 var(--accent)}
+.note{margin:14px 0 0;color:var(--soft);font-size:14px;max-width:62ch}
+.note b{color:var(--ink);font-weight:600}
+
+/* choices: real radio buttons, drawn as chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0;min-width:0}
+.chips legend{padding:0}
+.chips label{position:relative;margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap}
+.chips input:checked + span{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.chips input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.chips i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--paper)}
+
+section{margin-top:64px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
+h2{margin:0;font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+h2 svg{height:13px;width:auto}
+
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:760px){
+  .grid{grid-template-columns:repeat(6,1fr)}
+  .w4{grid-column:span 4}.w3{grid-column:span 3}.w2{grid-column:span 2}.w6{grid-column:span 6}
+}
+figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--paper)}
+.stage{flex:1;display:grid;place-items:center;padding:28px;height:270px}
+.stage > svg{max-width:100%;max-height:214px;width:auto;height:100%}
+.stage.wide > svg{width:100%;height:auto;max-width:520px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px 6px 16px;border-top:1px solid var(--line);font-size:14px;min-height:56px}
+.get{display:flex;gap:6px}
+button{font:600 13px/1 var(--ui);letter-spacing:.04em;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;min-width:56px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.use .stage{background:var(--tint);height:auto;padding:20px}
+.use .stage > svg{width:100%;height:auto;max-height:340px}
+.sizes{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:22px clamp(12px,3vw,30px);padding:30px 16px;background:var(--tint)}
+.sizes div{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+
+.notes{display:grid;gap:28px 40px;grid-template-columns:1fr}
+@media (min-width:760px){ .notes{grid-template-columns:repeat(3,1fr)} }
+.notes h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.notes p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.sw{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.sw li{display:flex;align-items:center;gap:10px}
+.sw i{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);flex:none}
+.sw code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;user-select:all}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="vh">Logo for a mobile coffee cart</h1>
+
+  <div class="hero" id="hero" role="img" aria-label="The logo: a coffee cup riding on one wheel, steam trailing behind it, with the cart's name beside it">
+    <div id="heroSide"></div>
+    <div id="heroStack"></div>
+  </div>
+
+  <form class="type" id="form" onsubmit="return false">
+    <div>
+      <label for="name">Your cart's name</label>
+      <input type="text" id="name" maxlength="40" placeholder="Coffee Cart" autocomplete="off" autocapitalize="words" spellcheck="false">
+    </div>
+    <div>
+      <label for="tag">Small line (leave empty for none)</label>
+      <input type="text" id="tag" maxlength="44" autocomplete="off" spellcheck="false">
+    </div>
+    <fieldset class="chips" id="pals">
+      <legend class="label">Wheel colour</legend>
+    </fieldset>
+  </form>
+  <p class="note" id="note" aria-live="polite"></p>
+
+  <section aria-labelledby="h-set">
+    <div class="head">
+      <h2 id="h-set" data-h>The set</h2>
+      <fieldset class="chips" id="modes">
+        <legend class="vh">Colour version to show and download</legend>
+      </fieldset>
+    </div>
+    <div class="grid">
+      <figure class="w4"><div class="stage wide" data-v="side"></div><figcaption><span>Name beside the mark</span><span class="get"><button type="button" data-get="side.svg" aria-label="Download name beside the mark as SVG">SVG</button><button type="button" data-get="side.png" aria-label="Download name beside the mark as PNG">PNG</button></span></figcaption></figure>
+      <figure class="w2"><div class="stage" data-v="mark"></div><figcaption><span>Mark</span><span class="get"><button type="button" data-get="mark.svg" aria-label="Download the mark as SVG">SVG</button><button type="button" data-get="mark.png" aria-label="Download the mark as PNG">PNG</button></span></figcaption></figure>
+      <figure class="w3"><div class="stage" data-v="stack"></div><figcaption><span>Name under the mark</span><span class="get"><button type="button" data-get="stack.svg" aria-label="Download name under the mark as SVG">SVG</button><button type="button" data-get="stack.png" aria-label="Download name under the mark as PNG">PNG</button></span></figcaption></figure>
+      <figure class="w3"><div class="stage" data-v="round"></div><figcaption><span>Round, for stickers and stamps</span><span class="get"><button type="button" data-get="round.svg" aria-label="Download the round version as SVG">SVG</button><button type="button" data-get="round.png" aria-label="Download the round version as PNG">PNG</button></span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="use" aria-labelledby="h-use">
+    <div class="head"><h2 id="h-use" data-h>In use</h2></div>
+    <div class="grid">
+      <figure class="w4"><div class="stage" id="cart" role="img" aria-label="Drawing of a coffee cart with the logo on its side panel"></div><figcaption><span>On the cart</span></figcaption></figure>
+      <figure class="w2"><div class="stage" id="cup" role="img" aria-label="Drawing of a paper cup stamped with the round logo"></div><figcaption><span>Stamped on a cup</span></figcaption></figure>
+      <figure class="w6"><div class="sizes" id="sizes" role="img" aria-label="The mark at 96, 48, 32, 24 and 16 pixels, and the round version as a profile picture"></div><figcaption><span>Small: 96, 48, 32, 24 and 16 pixels, and a profile picture</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-notes">
+    <div class="head"><h2 id="h-notes" data-h>Notes</h2></div>
+    <div class="notes">
+      <div>
+        <h3>The idea</h3>
+        <p>From the side, a two-wheeled cart shows one wheel. So the cup rides on one wheel, its handle is the bar you push, and the steam trails behind because it is moving.</p>
+        <p>The wheel is the only colour. Everything else is one dark and one light.</p>
+      </div>
+      <div>
+        <h3>Colours</h3>
+        <ul class="sw" id="sw"></ul>
+      </div>
+      <div>
+        <h3>Letters and files</h3>
+        <p>The letters are drawn for this logo with the same round stroke as the steam, so the files need no font. They cover A to Z, numbers, accents and &amp; ' . , - + / : ! ?</p>
+        <p>SVG is for print, signs and vinyl; PNG has a clear background. Not checked here: how it prints, or how a rubber stamp takes the thin inner ring.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- The letters: one round stroke, drawn on a 100-unit cap height ---------- */
+const O_ = 'M0 30a30 30 0 0 1 60 0V70a30 30 0 0 1-60 0Z';
+const GLYPHS = {
+  A: [60, 'M0 100L30 0L60 100M9.6 68H50.4'],
+  B: [58, 'M0 0V100M0 0H30A24 24 0 0 1 30 48H0M30 48H32A26 26 0 0 1 32 100H0'],
+  C: [56, 'M56 15A30 30 0 0 0 0 30V70A30 30 0 0 0 56 85'],
+  D: [60, 'M0 0V100M0 0H28A32 32 0 0 1 60 32V68A32 32 0 0 1 28 100H0'],
+  E: [50, 'M50 0H0V100H50M0 50H42'],
+  F: [50, 'M50 0H0V100M0 50H42'],
+  G: [60, 'M56 15A30 30 0 0 0 0 30V70A30 30 0 0 0 60 70V56H34'],
+  H: [60, 'M0 0V100M60 0V100M0 50H60'],
+  I: [0, 'M0 0V100'],
+  J: [42, 'M42 0V79A21 21 0 0 1 0 79'],
+  K: [56, 'M0 0V100M54 0L0 62M19 40.2L56 100'],
+  L: [46, 'M0 0V100H46'],
+  M: [72, 'M0 100V0L36 62L72 0V100'],
+  N: [60, 'M0 100V0L60 100V0'],
+  O: [60, O_],
+  P: [57, 'M0 100V0H30A27 27 0 0 1 30 54H0'],
+  Q: [60, O_ + 'M36 74L62 106'],
+  R: [57, 'M0 100V0H30A27 27 0 0 1 30 54H0M26 54L56 100'],
+  S: [50, 'M48 15A25 25 0 1 0 25 50A25 25 0 1 1 2 85'],
+  T: [56, 'M0 0H56M28 0V100'],
+  U: [60, 'M0 0V70A30 30 0 0 0 60 70V0'],
+  V: [60, 'M0 0L30 100L60 0'],
+  W: [84, 'M0 0L21 100L42 20L63 100L84 0'],
+  X: [56, 'M0 0L56 100M56 0L0 100'],
+  Y: [58, 'M0 0L29 52L58 0M29 52V100'],
+  Z: [54, 'M0 0H54L0 100H54'],
+  'Ø': [60, O_ + 'M-4 104L64 -4'],
+  0: [56, 'M0 28a28 28 0 0 1 56 0V72a28 28 0 0 1-56 0Z'],
+  1: [22, 'M0 20L22 0V100'],
+  2: [54, 'M0 28A27 27 0 1 1 47.7 45.4L0 100H54'],
+  3: [50, 'M4 12A25 25 0 1 1 25 50A25 25 0 1 1 4 88'],
+  4: [56, 'M42 100V0L0 70H56'],
+  5: [54, 'M48 0H6V40H24A30 30 0 0 1 24 100H2'],
+  6: [56, 'M46 0L6 54M0 70a28 28 0 1 0 56 0a28 28 0 1 0-56 0'],
+  7: [52, 'M0 0H52L16 100'],
+  8: [52, 'M26 48a24 24 0 1 1 0-48a24 24 0 1 1 0 48a26 26 0 1 1 0 52a26 26 0 1 1 0-52'],
+  9: [56, 'M10 100L50 46M0 30a28 28 0 1 0 56 0a28 28 0 1 0-56 0'],
+  '&': [64, 'M64 100L17 37A21 21 0 1 1 47 37L24.6 44.2A29 29 0 1 0 60 60'],
+  '.': [0, 'M0 100h.01'],
+  ',': [4, 'M4 100L0 116'],
+  "'": [0, 'M0 0V16'],
+  '-': [30, 'M0 54H30'],
+  '+': [44, 'M0 54H44M22 32V76'],
+  '/': [38, 'M0 100L38 0'],
+  ':': [0, 'M0 40h.01M0 100h.01'],
+  '!': [0, 'M0 0V64M0 100h.01'],
+  '?': [50, 'M0 25A25 25 0 1 1 25 50V66M25 100h.01'],
+  '\u00B7': [0, 'M0 50h.01']
+};
+/* accents, drawn around x = 0 and placed over the middle of the letter */
+const MARKS = {
+  '\u0301': 'M-7 -20L9 -34', '\u0300': 'M7 -20L-9 -34',
+  '\u0302': 'M-13 -20L0 -34L13 -20', '\u030C': 'M-13 -34L0 -20L13 -34',
+  '\u0308': 'M-12 -27h.01M12 -27h.01', '\u0307': 'M0 -27h.01',
+  '\u0303': 'M-15 -23Q-8 -33 0 -27T15 -31', '\u0304': 'M-13 -27H13',
+  '\u030A': 'M-8 -30a8 8 0 1 0 16 0a8 8 0 1 0-16 0',
+  '\u0327': 'M0 108q9 5-3 14'
+};
+const SWAP = { 'Æ': 'AE', 'Œ': 'OE', 'Ł': 'L', 'Đ': 'D', 'Þ': 'TH', 'ẞ': 'SS',
+  '\u2018': "'", '\u2019': "'", '\u02BC': "'", '`': "'", '\u2013': '-', '\u2014': '-', '\u2022': '\u00B7', '\u00A0': ' ' };
+const GAP = 34;        /* distance between two upright strokes, centre to centre */
+const SPACE = 72;      /* a word space */
+const TIGHTEN = 15;    /* the most a pair may close up */
+const ZONES = 10;
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const profiles = {};
+function profile(ch) {
+  if (profiles[ch]) return profiles[ch];
+  const [w, d] = GLYPHS[ch];
+  const L = new Array(ZONES).fill(Infinity), R = new Array(ZONES).fill(-Infinity);
+  const p = document.createElementNS(SVGNS, 'path');
+  p.setAttribute('d', d);
+  const n = p.getTotalLength();
+  for (let s = 0; s <= n; s += 1.5) {
+    const q = p.getPointAtLength(s);
+    if (q.y < -1 || q.y > 101) continue;
+    const z = Math.min(ZONES - 1, Math.max(0, Math.floor(q.y / (100 / ZONES))));
+    if (q.x < L[z]) L[z] = q.x;
+    if (q.x > R[z]) R[z] = q.x;
+  }
+  /* a stroke has thickness: let each zone see its neighbours */
+  const Ls = L.map((v, i) => Math.min(v, L[i - 1] ?? Infinity, L[i + 1] ?? Infinity));
+  const Rs = R.map((v, i) => Math.max(v, R[i - 1] ?? -Infinity, R[i + 1] ?? -Infinity));
+  return (profiles[ch] = { w, L: Ls, R: Rs });
+}
+function pairGap(a, b) {
+  const A = profile(a), B = profile(b);
+  let need = -Infinity;
+  for (let z = 0; z < ZONES; z++) {
+    if (A.R[z] === -Infinity || B.L[z] === Infinity) continue;
+    need = Math.max(need, GAP - (A.w - A.R[z]) - B.L[z]);
+  }
+  if (need === -Infinity) need = GAP - TIGHTEN;
+  return Math.max(need, GAP - TIGHTEN);
+}
+
+/* Turn typed text into what the letters can draw. Returns null when a character has no drawing. */
+function prepare(str) {
+  let s = String(str).trim().replace(/\s+/g, ' ');
+  s = s.replace(/ß/g, 'SS').toUpperCase();
+  s = Array.from(s, c => SWAP[c] ?? c).join('');
+  const out = [];
+  for (const c of Array.from(s)) {
+    if (c === ' ') { out.push({ sp: true }); continue; }
+    if (GLYPHS[c]) { out.push({ ch: c, marks: [] }); continue; }
+    const parts = Array.from(c.normalize('NFD'));
+    if (!GLYPHS[parts[0]] || !parts.slice(1).every(m => MARKS[m])) return null;
+    out.push({ ch: parts[0], marks: parts.slice(1) });
+  }
+  return out;
+}
+
+/* Lay one line out. Units are glyph units (cap height 100). */
+function setLine(str, track = 0) {
+  const items = prepare(str);
+  if (!items) return null;
+  const placed = []; let x = 0, prev = null, top = 0, bottom = 100, count = 0;
+  for (const it of items) {
+    if (it.sp) { x += SPACE + track; prev = null; continue; }
+    const [w] = GLYPHS[it.ch];
+    const half = it.marks.length ? Math.max(0, 15 - w / 2) : 0;   /* room for an accent over a narrow letter */
+    if (prev) x += pairGap(prev.ch, it.ch) + track + prev.half + half;
+    else if (placed.length) x += GAP * 0 + half; else x += half;
+    let d = GLYPHS[it.ch][1];
+    for (const m of it.marks) {
+      d += `M${w / 2} 0`; /* keeps sub-paths apart */
+      placed.push({ x: x + w / 2, d: MARKS[m], w: 0 });
+      if (m === '\u0327') bottom = 122; else top = -36;
+    }
+    if (it.ch === 'Q' || it.ch === ',') bottom = Math.max(bottom, 116);
+    placed.push({ x, d: GLYPHS[it.ch][1], w });
+    x += w; prev = { ch: it.ch, half }; count++;
+  }
+  if (prev) x += prev.half;
+  return { placed, w: x, top, bottom, count };
+}
+
+const n2 = v => +v.toFixed(2);
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const OWN_FACE = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif';
+const OWN_SIZE = 100 / 0.72;                         /* type size whose capitals are about 100 units tall */
+let measurer = null, uid = 0;
+
+/* A line ready to draw: the drawn letters, or the device's own type when a character has no drawing. */
+function mkLine(str, track = 0) {
+  const drawn = setLine(str, track);
+  if (drawn) return drawn;
+  const text = String(str).trim().replace(/\s+/g, ' ').toUpperCase();
+  measurer = measurer || document.createElement('canvas').getContext('2d');
+  measurer.font = `800 ${OWN_SIZE}px ${OWN_FACE}`;
+  const count = Array.from(text).length;
+  return { own: true, text, track, count, top: -8, bottom: 122, w: measurer.measureText(text).width + track * Math.max(0, count - 1) };
+}
+/* the same line, spread to a width (in units) when that takes no more than `most` per gap; otherwise evenly tracked */
+function spread(str, width, most = 64, rest = 28) {
+  const a = mkLine(str, 0);
+  if (a.count < 2) return a;
+  const per = mkLine(str, 1).w - a.w, need = per > 0 ? (width - a.w) / per : 0;
+  return mkLine(str, need >= 8 && need <= most ? need : need > most ? rest : 8);
+}
+/* the small line under a name: spread to the name's width, and shrunk a little when it is longer */
+function smallLine(tag, cap, width) {
+  let g = spread(tag, width / (cap / 100));
+  const over = g.w * cap / 100 / width;
+  if (over > 1) { cap = Math.max(cap * 0.74, cap / over); g = spread(tag, width / (cap / 100)); }
+  return { g, cap, w: g.w * cap / 100 };
+}
+/* a line of letters as SVG: cap height `cap`, starting at x, sitting on the baseline y */
+function lineSVG(line, x, y, cap, color, weight = 15) {
+  const k = cap / 100;
+  if (line.own) return `<text x="${n2(x)}" y="${n2(y)}" font-family='${OWN_FACE}' font-weight="800" font-size="${n2(OWN_SIZE * k)}" letter-spacing="${n2(line.track * k)}" fill="${color}">${esc(line.text)}</text>`;
+  const d = line.placed.map(g => `<path d="${g.d}" transform="translate(${n2(g.x)} 0)"/>`).join('');
+  return `<g transform="translate(${n2(x)} ${n2(y - cap)}) scale(${n2(k)})" fill="none" stroke="${color}" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+}
+/* letters round a circle. 'top' reads clockwise over the top; 'bottom' reads left to right underneath. */
+function arcSVG(line, cx, cy, rMid, cap, color, where, weight = 16) {
+  const k = cap / 100, total = line.w * k;
+  if (line.own) {
+    const id = 'arc' + (++uid), r = where === 'top' ? rMid - cap / 2 : rMid + cap / 2;
+    const d = where === 'top'
+      ? `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}`
+      : `M${cx - r} ${cy}A${r} ${r} 0 0 0 ${cx + r} ${cy}`;
+    return `<path id="${id}" d="${d}" fill="none"/><text font-family='${OWN_FACE}' font-weight="800" font-size="${n2(OWN_SIZE * k)}" letter-spacing="${n2(line.track * k)}" fill="${color}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${esc(line.text)}</textPath></text>`;
+  }
+  const out = line.placed.map(g => {
+    const deg = (((g.x + g.w / 2) * k - total / 2) / rMid) * 180 / Math.PI;
+    const dy = where === 'top' ? cy - rMid - cap / 2 : cy + rMid - cap / 2;
+    return `<path d="${g.d}" transform="rotate(${n2(where === 'top' ? deg : -deg)} ${cx} ${cy}) translate(${n2(cx - g.w / 2 * k)} ${n2(dy)}) scale(${n2(k)})"/>`;
+  });
+  return `<g fill="none" stroke="${color}" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">${out.join('')}</g>`;
+}
+
+/* ---------- The mark: a cup on its wheel, in a 120-unit square ---------- */
+const MARK = {
+  cup: 'M18 38H86V70A22 22 0 0 1 72.92 90.11A21 21 0 0 0 31.08 90.11A22 22 0 0 1 18 70Z',
+  handle: 'M86 46h3a11 11 0 0 1 0 22h-3',
+  steam: 'M62 28a8.5 8.5 0 0 0-8.5-8.5a8.5 8.5 0 0 1-8.5-8.5M42 28a8.5 8.5 0 0 0-8.5-8.5a8.5 8.5 0 0 1-8.5-8.5',
+  wheel: 'M36 92a16 16 0 1 0 32 0a16 16 0 1 0-32 0ZM47.5 92a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0Z',
+  left: 18, right: 103.5, top: 8, rim: 38, base: 92, bottom: 108, midX: 60.75, midY: 58
+};
+function markSVG(t) {
+  return `<path d="${MARK.cup}" fill="${t.main}"/>` +
+    `<path d="${MARK.handle}" fill="none" stroke="${t.main}" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="${MARK.steam}" fill="none" stroke="${t.main}" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="${MARK.wheel}" fill="${t.wheel}" fill-rule="evenodd"/>`;
+}
+
+/* ---------- The versions. Each returns { body, box:[x,y,w,h] } ---------- */
+const PAD = 14;
+function vMark(t) { return { body: markSVG(t), box: [0, 0, 120, 120] }; }
+
+function vSide(name, tag, t) {
+  const x0 = 130, hasTag = !!tag.trim(), parts = splitName(name || ' ');
+  const two = parts.length > 1;
+  const cap = two ? (hasTag ? 21 : 27) : (hasTag ? 40 : 48), k = cap / 100;
+  const bases = two ? (hasTag ? [60, 89] : [66, 105.6]) : [hasTag ? 80 : 89];
+  let body = markSVG(t), wide = 0, top = MARK.top;
+  parts.forEach((part, i) => {
+    const n = mkLine(part, 4);
+    body += lineSVG(n, x0, bases[i], cap, t.main, 18);
+    wide = Math.max(wide, n.w * k);
+    top = Math.min(top, bases[i] - cap + n.top * k - 4);
+  });
+  let right = x0 + wide;
+  if (hasTag) {
+    const s = smallLine(tag, two ? 10 : 13, wide);
+    body += lineSVG(s.g, x0, two ? 107 : 106.6, s.cap, t.main, 19);
+    right = Math.max(right, x0 + s.w);
+  }
+  return { body, box: [MARK.left - PAD, top - PAD, right + 4 - MARK.left + 2 * PAD, MARK.bottom - top + 2 * PAD] };
+}
+
+function splitName(name) {
+  const s = name.trim().replace(/\s+/g, ' ');
+  if (Array.from(s).length < 15 || !s.includes(' ')) return [s];
+  let best = -1, mid = s.length / 2;
+  for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+  return [s.slice(0, best), s.slice(best + 1)];
+}
+function vStack(name, tag, t) {
+  const s = 1.3, cap = 34, k = cap / 100, hasTag = !!tag.trim();
+  let body = `<g transform="translate(${n2(-MARK.midX * s)} ${n2(-MARK.top * s)}) scale(${s})">${markSVG(t)}</g>`;
+  let y = (MARK.bottom - MARK.top) * s + 26, half = (MARK.right - MARK.midX) * s + 2, widest = 0;
+  for (const part of splitName(name || ' ')) {
+    const n = mkLine(part, 4), w = n.w * k;
+    y += -n.top * k + cap;
+    body += lineSVG(n, -w / 2, y, cap, t.main, 18);
+    widest = Math.max(widest, w); y += 15 + (n.bottom - 100) * k;
+  }
+  half = Math.max(half, widest / 2 + 3);
+  if (hasTag) {
+    const s = smallLine(tag, 12, widest);
+    y += 4 + s.cap;
+    body += lineSVG(s.g, -s.w / 2, y, s.cap, t.main, 19);
+    half = Math.max(half, s.w / 2 + 2); y += 2;
+  } else y -= 12;
+  return { body, box: [-half - PAD, -PAD, 2 * (half + PAD), y + 2 * PAD] };
+}
+
+/* the round version: a filled disc in colour, an open stamp in one colour */
+function vRound(name, tag, t) {
+  const c = 120, rMid = t.style === 'disc' ? 92 : 89.5, rad = Math.PI / 180;
+  let capA = 17, capB = 13;
+  let a = mkLine(name || ' ', 10), b = tag.trim() ? mkLine(tag, 16) : null;
+  let angA = a.w * capA / 100 / rMid / rad / 2, angB = b ? b.w * capB / 100 / rMid / rad / 2 : 9;
+  if (angB > 100) { const f = Math.max(0.7, 100 / angB); capB *= f; angB *= f; }   /* a long small line: smaller before wider */
+  const room = 163;                                   /* half-turn in degrees, less the room the two dots need */
+  if (angA + angB > room) {
+    const f = room / (angA + angB);
+    if (b && angB * f < 30) { capA *= (room - 30) / angA; angA = room - 30; }   /* keep the small line readable */
+    else { capA *= f; capB *= f; angA *= f; angB *= f; }
+  }
+  const fg = t.fg;
+  let body = t.style === 'disc'
+    ? `<circle cx="${c}" cy="${c}" r="112" fill="${t.disc}"/><circle cx="${c}" cy="${c}" r="72" fill="none" stroke="${fg}" stroke-width="2"/>`
+    : `<circle cx="${c}" cy="${c}" r="109" fill="none" stroke="${fg}" stroke-width="6"/><circle cx="${c}" cy="${c}" r="72" fill="none" stroke="${fg}" stroke-width="2.4"/>`;
+  if (a.top < 0) capA = Math.min(capA, 15);          /* leave room for an accent under the rim */
+  body += arcSVG(a, c, c, rMid, capA, fg, 'top', 17);
+  if (b) body += arcSVG(b, c, c, rMid, capB, fg, 'bottom', 19);
+  else for (const d of [-9, 0, 9]) body += `<circle cx="${n2(c + rMid * Math.sin(d * rad))}" cy="${n2(c + rMid * Math.cos(d * rad))}" r="2.6" fill="${fg}"/>`;
+  const dot = (angA + 180 - angB) / 2;                /* half-way between the end of one line and the start of the other */
+  for (const sgn of [-1, 1]) body += `<circle cx="${n2(c + sgn * rMid * Math.sin(dot * rad))}" cy="${n2(c - rMid * Math.cos(dot * rad))}" r="3.4" fill="${fg}"/>`;
+  const s = 0.94;
+  body += `<g transform="translate(${n2(c - MARK.midX * s)} ${n2(c - (MARK.midY + 1) * s)}) scale(${s})">${markSVG({ main: fg, wheel: t.wheel })}</g>`;
+  return { body, box: [0, 0, 240, 240] };
+}
+
+function toSVG(v, extra = '') {
+  const [x, y, w, h] = v.box.map(n2);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}"${extra}>${v.body}</svg>`;
+}
+</script>
+<script>
+/* ---------- The page ---------- */
+const PALS = {
+  poppy:  { label: 'Poppy',  ink: '#241B16', paper: '#F5EEE1', accent: '#E4502A', accentD: '#F26A3D' },
+  cobalt: { label: 'Cobalt', ink: '#141B34', paper: '#F3EFE4', accent: '#2F55E0', accentD: '#7F9BFF' },
+  pine:   { label: 'Pine',   ink: '#17251E', paper: '#F4EFE0', accent: '#1F8A5E', accentD: '#4CC492' }
+};
+const MODES = { light: 'Colour', dark: 'On dark', black: 'Black', white: 'White' };
+const DEFAULT_NAME = 'Coffee Cart';
+const state = { name: '', tag: 'On the move', pal: 'poppy', mode: 'light' };
+try { Object.assign(state, JSON.parse(localStorage.getItem('cart-logo') || '{}')); } catch (e) {}
+if (!PALS[state.pal]) state.pal = 'poppy';
+if (!MODES[state.mode]) state.mode = 'light';
+
+function tones(mode, p) {
+  if (mode === 'dark') return { ground: p.ink, flat: { main: p.paper, wheel: p.accentD }, round: { style: 'disc', disc: p.paper, fg: p.ink, wheel: p.accent } };
+  if (mode === 'black') return { ground: '#FFFFFF', flat: { main: '#000000', wheel: '#000000' }, round: { style: 'stamp', fg: '#000000', wheel: '#000000' } };
+  if (mode === 'white') return { ground: p.accent, flat: { main: '#FFFFFF', wheel: '#FFFFFF' }, round: { style: 'stamp', fg: '#FFFFFF', wheel: '#FFFFFF' } };
+  return { ground: p.paper, flat: { main: p.ink, wheel: p.accent }, round: { style: 'disc', disc: p.ink, fg: p.paper, wheel: p.accentD } };
+}
+const nameNow = () => state.name.trim() || DEFAULT_NAME;
+function version(kind, t) {
+  const n = nameNow(), g = state.tag;
+  if (kind === 'mark') return vMark(t.flat);
+  if (kind === 'side') return vSide(n, g, t.flat);
+  if (kind === 'stack') return vStack(n, g, t.flat);
+  return vRound(n, g, t.round);
+}
+const inner = (v, x, y, w, h) => toSVG(v, ` x="${x}" y="${y}" width="${w}" height="${h}"`);
+
+function cartSVG(p) {
+  const bg = getComputedStyle(document.querySelector('.use .stage')).backgroundColor;
+  let s = '';
+  for (let i = 0; i < 10; i++) s += `<path d="M${60 + i * 30} 30h30v30a15 15 0 0 1-30 0Z" fill="${i % 2 ? p.paper : p.accent}"/>`;
+  const logo = vSide(nameNow(), state.tag, { main: p.paper, wheel: p.accentD });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 316">
+    <path d="M84 34V150M336 34V150" stroke="${p.ink}" stroke-width="5"/>${s}
+    <rect x="54" y="24" width="312" height="9" rx="4.5" fill="${p.ink}"/>
+    <path d="M346 176h16a17 17 0 0 1 0 34h-16" fill="none" stroke="${p.ink}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M318 250V290M306 290H330" fill="none" stroke="${p.ink}" stroke-width="7" stroke-linecap="round"/>
+    <rect x="64" y="146" width="292" height="12" rx="6" fill="${p.ink}"/>
+    <rect x="74" y="156" width="272" height="98" rx="12" fill="${p.ink}"/>
+    <circle cx="142" cy="258" r="40" fill="${bg}"/>
+    <path fill="${p.accent}" fill-rule="evenodd" d="M110 258a32 32 0 1 0 64 0a32 32 0 1 0-64 0ZM133 258a9 9 0 1 0 18 0a9 9 0 1 0-18 0Z"/>
+    <path d="M40 291H380" stroke="${p.ink}" stroke-width="3" stroke-linecap="round" opacity=".25"/>
+    ${inner(logo, 96, 164, 228, 50)}
+  </svg>`;
+}
+function cupSVG(p) {
+  const stamp = vRound(nameNow(), state.tag, { style: 'stamp', fg: p.ink, wheel: p.ink });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 316">
+    <ellipse cx="150" cy="292" rx="66" ry="7" fill="${p.ink}" opacity=".14"/>
+    <path d="M90 82H210L197 280a12 12 0 0 1-12 11H115a12 12 0 0 1-12-11Z" fill="#D3B386"/>
+    <rect x="94" y="46" width="112" height="18" rx="7" fill="${p.ink}"/>
+    <rect x="80" y="60" width="140" height="24" rx="8" fill="${p.ink}"/>
+    ${inner(stamp, 96, 124, 108, 108)}
+  </svg>`;
+}
+
+function heading(el) {
+  const text = el.textContent, line = mkLine(text, 14);
+  if (line.own) return;
+  el.innerHTML = `<span class="vh">${esc(text)}</span>` +
+    toSVG({ body: lineSVG(line, 0, 100, 100, 'currentColor', 17), box: [-9, -9, line.w + 18, 118] }, ' aria-hidden="true"');
+}
+
+function draw() {
+  const p = PALS[state.pal], root = document.documentElement.style, t = tones(state.mode, p);
+  root.setProperty('--ink', p.ink); root.setProperty('--paper', p.paper);
+  root.setProperty('--accent', p.accent); root.setProperty('--accent-d', p.accentD);
+  const light = tones('light', p);
+  document.getElementById('heroSide').innerHTML = toSVG(version('side', light), ' aria-hidden="true"');
+  document.getElementById('heroStack').innerHTML = toSVG(version('stack', light), ' aria-hidden="true"');
+  for (const el of document.querySelectorAll('[data-v]')) {
+    el.style.background = t.ground;
+    el.innerHTML = toSVG(version(el.dataset.v, t), ' aria-hidden="true"');
+  }
+  document.getElementById('cart').innerHTML = cartSVG(p);
+  document.getElementById('cup').innerHTML = cupSVG(p);
+  document.getElementById('sizes').innerHTML =
+    [96, 48, 32, 24, 16].map(s => `<div>${toSVG(vMark(light.flat), ` width="${s}" height="${s}"`)}${s}</div>`).join('') +
+    `<div>${toSVG(vRound(nameNow(), state.tag, light.round), ' width="84" height="84"')}profile</div>`;
+  document.getElementById('sw').innerHTML =
+    [['Dark', p.ink], ['Light', p.paper], ['Wheel', p.accent], ['Wheel on dark', p.accentD]]
+      .map(([n, c]) => `<li><i style="background:${c}"></i><span>${n}</span><code>${c}</code></li>`).join('');
+  const own = mkLine(nameNow()).own || (state.tag.trim() && mkLine(state.tag).own);
+  document.getElementById('note').innerHTML = own
+    ? 'Some of these characters are not among the drawn letters, so that line is set in this device\'s own typeface and may look different elsewhere.'
+    : state.name.trim() ? 'Every version below is redrawn with this name.'
+    : 'No name came with the request, so it reads <b>COFFEE CART</b> for now. Type yours and every version below is redrawn.';
+  try { localStorage.setItem('cart-logo', JSON.stringify({ name: state.name, tag: state.tag, pal: state.pal })); } catch (e) {}
+}
+
+/* downloads: what the card shows, on a clear background */
+function fileSVG(kind) {
+  const v = version(kind, tones(state.mode, PALS[state.pal])), w = Math.round(v.box[2] * 4), h = Math.round(v.box[3] * 4);
+  return { text: toSVG(v, ` width="${w}" height="${h}"`), w, h };
+}
+function save(blob, name) {
+  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function download(kind, fmt) {
+  const slug = nameNow().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'logo';
+  const file = `${slug}-${kind}-${state.mode}.${fmt}`, f = fileSVG(kind);
+  if (fmt === 'svg') return save(new Blob([f.text], { type: 'image/svg+xml' }), file);
+  const img = new Image(), k = 2400 / Math.max(f.w, f.h);
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = Math.round(f.w * k); c.height = Math.round(f.h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => save(b, file), 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(f.text);
+}
+
+/* wiring */
+const chip = (group, key, label, dot) =>
+  `<label><input type="radio" name="${group}" value="${key}"${state[group] === key ? ' checked' : ''}><span>${dot ? `<i style="background:${dot}"></i>` : ''}${label}</span></label>`;
+document.getElementById('pals').insertAdjacentHTML('beforeend', Object.entries(PALS).map(([k, p]) => chip('pal', k, p.label, p.accent)).join(''));
+document.getElementById('modes').insertAdjacentHTML('beforeend', Object.entries(MODES).map(([k, l]) => chip('mode', k, l)).join(''));
+const nameIn = document.getElementById('name'), tagIn = document.getElementById('tag');
+nameIn.value = state.name; tagIn.value = state.tag;
+nameIn.addEventListener('input', () => { state.name = nameIn.value; draw(); });
+tagIn.addEventListener('input', () => { state.tag = tagIn.value; draw(); });
+document.addEventListener('change', e => {
+  if (e.target.name === 'pal' || e.target.name === 'mode') { state[e.target.name] = e.target.value; draw(); }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-get]');
+  if (b) download(...b.dataset.get.split('.'));
+});
+document.querySelectorAll('[data-h]').forEach(heading);
+draw();
+</script>
+</body>
+</html>

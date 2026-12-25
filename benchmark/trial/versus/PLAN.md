@@ -49,3 +49,46 @@ Judges that are models, of the same family as the makers. Pictures only: nobody 
 
 A design made with the skill can carry a small bar, "Draft. Things only you know. Fill in", through which the owner gives the facts nobody told the maker. It is a tool for the owner and not part of the design, and it prints as nothing. Left in the pictures it would tell a judge which side a design came from, and would cover part of the page. So **every picture, of both sides alike, is taken with that bar switched off** (the element `sn-fill` hidden by the script that takes the pictures). The gaps it marks stay in the page as they are: a design that says "name of the tuner" where another invents one is a true difference between the two sides, and the judges see it.
 
+## How it ended
+
+*Added on 25 December 2026, after the judges. Nothing above was changed.*
+
+32 designs were made, 16 with the skill and 16 without, by 32 agents of one model that each saw one line. Eight judges that made nothing each chose between two designs for every request: 64 choices, every pair seen twice, once each way round.
+
+| | Chosen: the design made with the skill |
+| --- | --- |
+| **All** | **58 of 64** |
+| A website for a piano tuner | 7 of 8 |
+| A website for our kayak club | 8 of 8 |
+| An app for our street's bins | 8 of 8 |
+| An app to keep score at the pub quiz | 8 of 8 |
+| A poster for the village jumble sale | **3 of 8** |
+| A poster for an open mic night | 8 of 8 |
+| A logo for a bookbinder | 8 of 8 |
+| A logo for my mobile coffee cart | 8 of 8 |
+
+Ahead in 7 requests of 8, behind in 1. **By the rule written beforehand: with the skill was preferred.** The two judges of a pair agreed 30 times of 32. The design shown first was chosen 32 times of 64, so the order did nothing.
+
+**The one it lost.** Both jumble sale posters made with the skill left the day, the time and the place as gaps for the owner, and set them small. Both made without it invented "Saturday 6 March, Village Hall" and set it large. Five judges of eight chose the poster whose facts can be read from across the road, invented or not. For a poster that is a fair judgement: the skill's refusal to invent cost it the thing a poster is for.
+
+**What the judges gave as reasons**, most often: one idea that could only be this one's (the two strings of one note, the page that is a kayak, the screen that turns the colour of the bin, the list with a line left for your name), against "well made, and a familiar template". The reasons are in `counted.txt`.
+
+**The script's counts.** No design on either side threw a script error or scrolled sideways at 390 px. The floor was level.
+
+**What it cost.** With the skill a build used 186,000 tokens where one without used 151,000 (a quarter more), and took about 27 minutes where one without took 19, on a loaded machine. Four builds were interrupted by a usage limit and resumed; their clock times are left out.
+
+**No maker without the skill read it.** Of their 16 records, none holds a call that names the library.
+
+## Limits, and they are heavy
+
+- **The judges' brief was mine.** It asks "could it only be this one's", and says that a marked gap is no fault and an invented fact no virtue. Those are the skill's own values. A brief that asked which the customer would be happier with might have come out differently, above all on the six designs with gaps. The brief is in `judges/brief.txt`.
+- **One model made everything.** The makers on both sides, the judges, and the skill itself come from the same model. A judge of that model may simply like what the skill tells a maker of that model to do. This shows that the skill moves the work towards what such a judge prefers. It does not show that people prefer it.
+- **The two sides can be told apart at a look**: designs with the skill carry dashed gaps and "Fill in". The judges were not told what differed, and could still have judged a family and not a design.
+- **The skill changed while the makers worked.** Requests 1 and 2 used it as it stood at `8b8cd00`; from request 3 on it had a changed router and a reviewed map, and from about request 4 it was held still. None of those changes touches how a design is made, as far as I can tell; it is still not one fixed thing that was tested.
+- **Pictures, not use.** The judges saw three pictures of each design. Nobody pressed a button of the apps.
+- Eight requests, two makers a side. The posters split, one way each.
+
+**So: a hint, and a strong one for this kind of judge.** Whether people choose the same is what the page for people is for: the same designs as a phone shows them first, sixteen pairs a person, twenty people asked. Until their answers are in, this file does not say that the skill makes better designs.
+
+Kept here: the 32 designs (`designs/`), which side each is on (`key.json`), what each judge saw and answered (`judge-key.json`, `judges/`), the script's counts and the costs.
+

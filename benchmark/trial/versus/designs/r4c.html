@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9c670" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d0e0a" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Keep score at a pub quiz: mark each team's sheet round by round, see the table, read it out from the bottom up. Works with no signal.">
+<title>Quiz night scores</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9c670'/%3E%3Crect x='6' y='5' width='20' height='22' rx='3' fill='%23fdf4e3' transform='rotate(-6 16 16)'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23c94422'%3E7%3C/text%3E%3C/svg%3E">
+<!--
+  Declared before drawing.
+  Seen first, second, last: the score being written on the sheet; whose sheet it is; the key that takes the next sheet.
+  One word: brisk. There are two minutes between rounds and a pint in the other hand.
+  True only of this: a pile of answer sheets marked one by one, the half point, the joker that doubles a round,
+  and a table that is read out from the bottom up.
+-->
+<style>
+:root{
+  color-scheme:light dark;
+  --ground:#e9c670; --surface:#f0cd77; --line:#b8975a; --ink:#251a17; --muted:#59472b;
+  --sheet:#fdf4e3; --sheet-2:#f6e9cf; --sheet-3:#f1e0bd; --on-sheet-muted:#645133;
+  --figure:#c13e1d; --figure-text:#9e2600;
+  --action:#135858; --on-action:#fdf1c8; --action-down:#0d4343;
+  --key:#251a17; --on-key:#fdf4e3; --key-down:#4a3831;
+  --stage:#1d0e0a; --on-stage:#efebe0; --stage-muted:#a89e94; --stage-line:#3f2f29; --stage-figure:#e9c670; --stage-place:#e8795a;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r-key:14px; --r-sheet:8px; --r-pill:999px;
+  --quick:120ms; --move:200ms; --out:cubic-bezier(.2,.7,.2,1);
+  --nav-h:56px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ground:#1d0e0a; --surface:#2a1914; --line:#6b574d; --ink:#efebe0; --muted:#b3a89d;
+  --sheet:#34261f; --sheet-2:#2c1f19; --sheet-3:#261a15; --on-sheet-muted:#b9ad9f;
+  --figure:#ee7a5a; --figure-text:#f08a6c;
+  --action:#7dbdb9; --on-action:#10201f; --action-down:#9ad0cc;
+  --key:#45332c; --on-key:#f4efe4; --key-down:#5b463d;
+  --stage:#120806; --stage-line:#3f2f29;
+}}
+@media (prefers-contrast:more){:root{--muted:var(--ink);--on-sheet-muted:var(--ink);--line:var(--ink);--figure:var(--figure-text)}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;height:100%;background:var(--ground);color:var(--ink);font-size:1.0625rem;line-height:1.35;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1[tabindex]:focus{outline:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1180px;margin:0 auto}
+main{flex:1;min-height:0;display:flex}
+.view{display:none;position:relative;flex:1;min-width:0;flex-direction:column;gap:var(--s3);overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(var(--s3) + env(safe-area-inset-top)) calc(var(--s4) + env(safe-area-inset-right)) var(--s4) calc(var(--s4) + env(safe-area-inset-left))}
+.app[data-tab=teams] #teams,.app[data-tab=mark] #mark,.app[data-tab=table] #table{display:flex}
+
+/* the three places */
+.nav{display:flex;gap:var(--s1);padding:var(--s1) calc(var(--s3) + env(safe-area-inset-right)) calc(var(--s1) + env(safe-area-inset-bottom)) calc(var(--s3) + env(safe-area-inset-left));border-top:1.5px solid var(--line);background:var(--ground)}
+.nav a{flex:1;min-height:calc(var(--nav-h) - 8px);display:flex;align-items:center;justify-content:center;gap:var(--s2);border-radius:var(--r-key);text-decoration:none;font-weight:700;font-size:min(1.0625rem,4.6vw);white-space:nowrap;color:var(--muted);touch-action:manipulation}
+.nav a[aria-current]{color:var(--ink);font-weight:800;box-shadow:inset 0 0 0 2px var(--ink)}
+.nav a:active{background:var(--surface)}
+.nav small{font-size:.76em;font-weight:800;font-variant-numeric:tabular-nums}
+
+h1{font-size:1.75rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--muted);font-weight:600;font-size:.9375rem}
+
+.btn{min-height:56px;padding:0 var(--s5);border-radius:var(--r-pill);font-weight:800;font-size:1.0625rem;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);text-align:center;transition:transform var(--quick) var(--out),background-color var(--quick)}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--action);color:var(--on-action)}
+.btn.main:active{background:var(--action-down)}
+.btn.line{box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.line:active{background:var(--surface)}
+.btn.quiet{min-height:44px;padding:0 var(--s3);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
+
+/* teams */
+#teams{gap:var(--s4)}
+#teams h1{font-size:clamp(3rem,19vw,5rem);font-weight:900;letter-spacing:-.04em;line-height:1;padding:var(--s3) 0 var(--s2)}
+#teams.has h1{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;padding:0}
+.pile.addpile{flex:none;min-height:0;margin:0 2px var(--s2)}
+.sheet.add{position:relative;inset:auto;container-type:normal;overflow:visible;gap:var(--s1);padding:var(--s3) var(--s3) var(--s4) var(--s4)}
+.add .row{display:flex;gap:var(--s2);align-items:center}
+.add input{flex:1;min-width:0;height:56px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;padding:0;font-size:1.375rem;font-weight:800;letter-spacing:-.01em}
+.add input:focus-visible{outline:0;border-bottom-width:4px}
+.add input::placeholder{color:var(--on-sheet-muted);opacity:1;font-weight:600}
+.add input[aria-invalid=true]{border-color:var(--figure-text)}
+.add .btn{min-width:76px;min-height:56px;box-shadow:inset 0 0 0 2px var(--ink);border-radius:var(--r-key);padding:0 var(--s4)}
+.add .btn:active{background:var(--sheet-3)}
+.add input:not(:placeholder-shown) + .btn{background:var(--action);color:var(--on-action);box-shadow:none}
+.add input:not(:placeholder-shown) + .btn:active{background:var(--action-down)}
+.err{color:var(--figure-text);font-weight:700;font-size:.9375rem;margin-top:calc(var(--s2) * -1)}
+@media (prefers-color-scheme:dark){.err{color:var(--figure-text)}}
+.teamlist{display:flex;flex-direction:column;gap:var(--s2)}
+.teamlist li{display:flex;align-items:center;background:var(--sheet);border-radius:var(--r-sheet);padding-left:var(--s3)}
+.teamlist .no{width:1.75rem;font-weight:800;color:var(--on-sheet-muted);font-variant-numeric:tabular-nums;font-size:.9375rem}
+.teamlist input{flex:1;min-width:0;height:52px;border:0;background:none;font-weight:700;font-size:1.0625rem;padding:0 var(--s2);border-radius:6px}
+.teamlist .x{width:48px;height:52px;display:grid;place-items:center;font-size:1.5rem;line-height:1;color:var(--on-sheet-muted);border-radius:var(--r-sheet)}
+.teamlist .x:active{background:var(--sheet-3)}
+.blank{color:var(--muted);font-weight:600;max-width:30em}
+.stick{position:sticky;bottom:calc(var(--s4) * -1);padding-bottom:var(--s4);margin-bottom:calc(var(--s4) * -1);display:flex;flex-direction:column;gap:var(--s2);align-items:stretch;padding-top:var(--s2);margin-top:auto;background:linear-gradient(to top,var(--ground) 70%,transparent)}
+.again{border-top:1.5px solid var(--line);padding-top:var(--s3)}
+.again summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--muted)}
+.again div{display:flex;flex-wrap:wrap;gap:var(--s2);padding:var(--s2) 0 var(--s3)}
+.again .btn{min-height:48px;font-size:1rem;padding:0 var(--s4)}
+.note{font-size:.9375rem;color:var(--muted);font-weight:600;max-width:30em}
+
+/* mark */
+#mark{gap:var(--s2);overflow-x:hidden}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s1)}
+.rhead h1{font-size:1.25rem;letter-spacing:-.01em;min-width:5.2em;text-align:center}
+.rhead .step{width:44px;height:44px;border-radius:50%;font-size:1.5rem;font-weight:700;line-height:1;display:grid;place-items:center}
+.rhead .step:active{background:var(--surface)}
+.rhead .step[disabled]{opacity:.3;cursor:default}
+.rhead .sub{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pills{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--s4) * -1);padding:2px var(--s4);scroll-padding:0 var(--s4);flex:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;min-height:44px;max-width:11rem;padding:0 var(--s3);border-radius:var(--r-pill);display:flex;align-items:center;gap:var(--s2);font-weight:700;font-size:.9375rem;border:1.5px dashed var(--muted);color:var(--muted)}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill b{font-weight:800;font-variant-numeric:tabular-nums}
+.pill.done{border:1.5px solid transparent;background:var(--sheet);color:var(--ink)}
+.pill.done b{color:var(--figure-text)}
+.pill[aria-current]{background:var(--ink);color:var(--ground);border:1.5px solid var(--ink)}
+.pill[aria-current] b{color:inherit}
+
+.pile{position:relative;flex:1;min-height:8.5rem;margin:var(--s1) 2px var(--s2)}
+.slip{position:absolute;inset:0;border-radius:var(--r-sheet);transition:opacity var(--move)}
+.slip.s2{background:var(--sheet-2);transform:rotate(-2.2deg) translateY(5px)}
+.slip.s3{background:var(--sheet-3);transform:rotate(1.6deg) translateY(9px)}
+.pile[data-left="0"] .slip,.pile[data-left="1"] .slip.s3{opacity:0}
+.sheet{position:absolute;inset:0;background:var(--sheet);border-radius:var(--r-sheet);padding:var(--s3) var(--s4);display:flex;flex-direction:column;container-type:size;overflow:hidden}
+.sheet.in{animation:take var(--move) var(--out)}
+@keyframes take{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.who{font-size:.875rem;font-weight:700;color:var(--on-sheet-muted)}
+.name{font-size:1.625rem;font-size:min(1.625rem,9.5cqw);line-height:1.08;font-weight:800;letter-spacing:-.02em;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sheet.jk .name{padding-right:min(4.6rem,26cqw)}
+.num{display:block;margin-top:auto;font-weight:900;color:var(--figure);font-variant-numeric:tabular-nums;letter-spacing:-.05em;line-height:.86;font-size:6rem;font-size:min(62cqh,50cqw);white-space:nowrap;padding-bottom:.06em}
+.num[data-len="3"]{font-size:min(62cqh,36cqw)}
+.num[data-len="4"]{font-size:min(62cqh,27cqw)}
+.num.none::before{content:"";display:inline-block;width:.07em;height:.74em;background:var(--figure);border-radius:.03em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.counts{font-size:.9375rem;font-weight:700;color:var(--on-sheet-muted);min-height:1.35em}
+.counts b{color:var(--figure-text)}
+.stamp{position:absolute;top:var(--s3);right:var(--s3);width:min(4.25rem,22cqw);height:min(4.25rem,22cqw);border-radius:50%;border:3px solid var(--figure);color:var(--figure-text);display:grid;place-items:center;text-align:center;font-weight:900;font-size:.75rem;line-height:1.05;letter-spacing:.02em;transform:rotate(-12deg);animation:thump 160ms var(--out)}
+.stamp i{font-style:normal;font-size:1.125rem;display:block}
+@keyframes thump{from{transform:rotate(-12deg) scale(1.35);opacity:0}}
+@container (max-height:200px){
+  .sheet > .who{font-size:.8125rem;max-width:52cqw}
+  .name{font-size:min(1.25rem,7.5cqw);max-width:52cqw}
+  .name[data-long]{font-size:min(1.0625rem,6.2cqw)}
+  .sheet.jk .name{padding-right:0}
+  .counts{font-size:.8125rem;max-width:52cqw;margin-top:auto}
+  .num{position:absolute;right:var(--s4);bottom:var(--s2);margin:0;font-size:min(70cqh,34cqw)}
+  .num[data-len="3"]{font-size:min(70cqh,26cqw)}
+  .num[data-len="4"]{font-size:min(70cqh,20cqw)}
+  .stamp{width:3.25rem;height:3.25rem;font-size:.5625rem;top:var(--s2);right:var(--s2);background:var(--sheet)}.stamp i{font-size:.875rem}
+}
+
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
+.key{height:clamp(48px,7.6dvh,66px);min-height:2.1rem;border-radius:var(--r-key);background:var(--key);color:var(--on-key);font-size:min(1.5rem,9vw);font-weight:700;display:grid;place-items:center;user-select:none;-webkit-user-select:none;transition:transform 90ms var(--out),background-color 90ms;font-variant-numeric:tabular-nums}
+.key:active{transform:scale(.96);background:var(--key-down)}
+.key.alt{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-size:min(1.0625rem,5vw);font-weight:800}
+.key.alt:active{background:var(--sheet)}
+.key.alt.sym{font-size:min(1.5rem,9vw)}
+.key.alt[aria-pressed=true]{background:var(--figure-text);color:#fff;box-shadow:none}
+@media (prefers-color-scheme:dark){.key.alt[aria-pressed=true]{background:var(--figure);color:#1d0e0a}}
+.key.next{grid-row:span 2;height:auto;background:var(--action);color:var(--on-action);font-size:min(1.0625rem,5vw);font-weight:800;line-height:1.15;padding:0 var(--s1)}
+.key.next:active{background:var(--action-down)}
+.hint{display:none;font-size:.875rem;color:var(--muted);font-weight:600}
+@media (hover:hover) and (pointer:fine){.hint{display:block}
+  .nav a:not([aria-current]):hover,.rhead .step:not([disabled]):hover{background:var(--surface)}
+  .key:hover{background:var(--key-down)}.key.alt:hover{background:var(--sheet)}.key.alt[aria-pressed=true]:hover{background:var(--figure-text)}.key.next:hover,.btn.main:hover{background:var(--action-down)}
+  .cell:hover{background:var(--surface)}}
+
+/* table */
+#table{gap:var(--s4)}
+.leader{background:var(--sheet);border-radius:var(--r-sheet);padding:var(--s4);display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:var(--s3);position:relative}
+.leader .tag{flex:1 0 100%;font-weight:800;font-size:.9375rem;color:var(--figure-text)}
+.leader h2{flex:1 1 8.5rem;font-size:1.625rem;line-height:1.08;font-weight:800;letter-spacing:-.02em;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;min-width:0;align-self:flex-start;margin-top:var(--s1)}
+.leader h2[data-long]{font-size:1.25rem}
+.leader .tot[data-len="3"]{font-size:clamp(3.75rem,19vw,6rem)}
+.leader .tot[data-len="4"]{font-size:clamp(3rem,15vw,5rem)}
+.leader .tot{margin-left:auto;font-size:clamp(4.5rem,24vw,7rem);font-weight:900;letter-spacing:-.05em;line-height:.82;color:var(--figure);font-variant-numeric:tabular-nums;padding-top:var(--s3)}
+.rest{display:flex;flex-direction:column}
+.rest li{display:grid;grid-template-columns:minmax(1.9em,auto) 1fr auto auto;align-items:baseline;gap:var(--s2);padding:var(--s3) var(--s1);border-bottom:1.5px solid var(--line)}
+.rest li:last-child{border-bottom:0}
+.rest .rk{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.rest .nm{font-weight:700;min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.rest .mv{font-size:.8125rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.rest .tt{font-weight:900;font-size:min(1.5rem,9vw);letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:2.6ch;text-align:right}
+.acts{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.acts .main{flex:1 1 100%}
+.acts .line{flex:1 1 40%}
+h2.sec{font-size:1.0625rem;font-weight:800;margin-top:var(--s2)}
+.scroll{overflow-x:auto;margin:0 calc(var(--s4) * -1);padding:0 var(--s4) var(--s2)}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:100%}
+th,td{padding:0;border-bottom:1.5px solid var(--line);text-align:center;font-weight:700}
+thead th{font-size:.875rem;color:var(--muted);height:36px;min-width:48px;font-weight:800}
+tbody th{text-align:left;font-size:.9375rem;padding:var(--s2) var(--s3) var(--s2) 0;position:sticky;left:calc(var(--s4) * -1);background:var(--ground);max-width:9.5rem;min-width:7rem;overflow-wrap:anywhere;line-height:1.2}
+td.sum{font-weight:900;padding-left:var(--s3)}
+.cell{width:100%;min-width:48px;height:48px;font-weight:700;border-radius:6px;display:grid;place-items:center}
+.cell.jk{color:var(--figure-text);font-weight:900}
+.cell.jk span{border:2px solid var(--figure);border-radius:50%;min-width:2.1rem;height:2.1rem;display:grid;place-items:center;padding:0 2px}
+.cell.no{color:var(--muted)}
+
+/* reading it out */
+dialog{border:0;padding:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;background:var(--stage);color:var(--on-stage)}
+dialog[open]{position:fixed;inset:0;margin:0;z-index:30}
+dialog::backdrop{background:var(--stage)}
+dialog :focus-visible{outline-color:var(--stage-figure)}
+.ro{height:100%;max-width:44rem;margin:0 auto;display:flex;flex-direction:column;gap:var(--s4);padding:calc(var(--s3) + env(safe-area-inset-top)) calc(var(--s5) + env(safe-area-inset-right)) calc(var(--s4) + env(safe-area-inset-bottom)) calc(var(--s5) + env(safe-area-inset-left))}
+.ro header{display:flex;justify-content:space-between;align-items:center;color:var(--stage-muted);font-weight:700;font-size:.9375rem}
+.ro header button{min-height:44px;padding:0 var(--s3);margin-right:calc(var(--s3) * -1);font-weight:800;color:var(--on-stage);text-decoration:underline;text-underline-offset:3px}
+.say{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:var(--s2);container-type:inline-size}
+.say.in{animation:take 260ms var(--out)}
+.say .pl{font-size:1.375rem;font-weight:700;color:var(--stage-place)}
+.say h2{font-size:clamp(2.5rem,13vw,5rem);font-size:max(1.75rem,min(clamp(2.5rem,13vw,5rem),calc(100cqw / (var(--w,8) * .6))));font-weight:900;letter-spacing:-.04em;line-height:.95;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.say .pt{font-size:1.375rem;font-weight:700;margin-top:var(--s2)}
+.say .pt b{font-size:clamp(3.5rem,17vw,5.5rem);font-weight:900;letter-spacing:-.04em;color:var(--stage-figure);font-variant-numeric:tabular-nums;line-height:1}
+.lad{max-height:30dvh;overflow-y:auto;font-weight:700;font-size:.9375rem;color:var(--stage-muted)}
+.lad li{display:flex;justify-content:space-between;gap:var(--s3);padding:var(--s2) 0;border-top:1px solid var(--stage-line)}
+.lad li span:last-child{font-variant-numeric:tabular-nums}
+.ro footer{display:flex;gap:var(--s2)}
+.ro footer .btn{background:var(--stage-figure);color:#1d0e0a;flex:1;min-height:60px;font-size:1.125rem}
+.ro footer .btn.back{flex:none;background:none;color:var(--on-stage);box-shadow:inset 0 0 0 2px var(--stage-muted);padding:0 var(--s4)}
+.ro footer .btn[disabled]{opacity:.35}
+
+/* word from the app */
+.toast{position:fixed;z-index:20;left:50%;bottom:calc(var(--nav-h) + var(--s3) + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(30rem,calc(100vw - 24px));background:var(--ink);color:var(--ground);border-radius:var(--r-key);padding:var(--s2) var(--s2) var(--s2) var(--s4);display:flex;align-items:center;gap:var(--s3);font-weight:700;font-size:.9375rem;animation:drop var(--move) var(--out)}
+.toast button{margin-left:auto;flex:none;min-height:44px;padding:0 var(--s4);border-radius:10px;background:var(--ground);color:var(--ink);font-weight:800}
+.toast p{padding:var(--s2) 0}
+[data-tab=teams] ~ #toastSpot .toast{bottom:calc(var(--nav-h) + 76px + env(safe-area-inset-bottom))}
+[data-tab=mark] ~ #toastSpot .toast{bottom:auto;top:calc(var(--s2) + env(safe-area-inset-top))}
+@keyframes drop{from{opacity:0;transform:translate(-50%,8px)}}
+
+/* a phone on its side */
+@media (max-height:520px) and (min-width:560px) and (max-width:899px){
+  #mark{display:none;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:var(--s4);overflow:hidden}
+  .app[data-tab=mark] #mark{display:grid}
+  #mark .pad{grid-column:2;grid-row:1/-1;align-self:stretch;grid-auto-rows:1fr}
+  #mark .pills{margin:0;padding:2px 0}
+  #mark .key{height:auto}
+  #mark .hint{display:none}
+  .nav a{min-height:44px}
+  .pile{min-height:5rem}
+}
+/* a tablet or a laptop: the table stays beside the marking */
+@media (min-width:900px){
+  .app{flex-direction:column}
+  .nav{order:-1;border-top:0;justify-content:flex-start;padding:var(--s4) var(--s5) 0}
+  .nav a{flex:none;padding:0 var(--s5)}
+  main{gap:var(--s6);padding:0 var(--s2)}
+  .app[data-tab=teams] #table,.app[data-tab=mark] #table{display:flex}
+  #teams,#mark{flex:0 1 27rem}
+  #mark{min-height:0}
+  .app[data-tab=table] #table{display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);grid-auto-rows:min-content;column-gap:var(--s6);align-content:start}
+  .app[data-tab=table] #table > *{grid-column:1}
+  .app[data-tab=table] #table > #grid{grid-column:2;grid-row:1 / span 6}
+  .app[data-tab=table] #grid .sec{margin-top:0}
+  .acts .main{flex:1 1 40%}
+  .leader .tot{font-size:7rem}
+  #toastSpot .toast{left:auto;right:var(--s5);top:auto!important;bottom:var(--s5)!important;transform:none;animation-name:fadein}
+}
+@keyframes fadein{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .sheet.in,.say.in,.toast{animation-name:fadein}.stamp,.num.none::before{animation:none}
+  .btn:active,.key:active{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-tab="teams">
+<main>
+
+<section class="view" id="teams" aria-labelledby="teamsH">
+  <h1 id="teamsH" data-stop="1" tabindex="-1">Who’s playing tonight?</h1>
+  <div class="pile addpile">
+    <div class="slip s3" aria-hidden="true"></div>
+    <div class="slip s2" aria-hidden="true"></div>
+    <form class="sheet add" id="addForm" novalidate>
+      <label class="who" for="newTeam" id="addLab">Team 1</label>
+      <div class="row">
+        <input id="newTeam" name="team" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="40" placeholder="Team name" aria-describedby="addErr" data-stop="2">
+        <button class="btn" type="submit" data-stop="3" id="addBtn">Add</button>
+      </div>
+    </form>
+  </div>
+  <p class="err" id="addErr" role="alert" hidden></p>
+  <ol class="teamlist" id="teamList" aria-label="Teams, in the order their sheets come up"></ol>
+  <p class="blank" id="noTeams">Add each table as it sits down. A late one can join in any round.</p>
+  <p class="note" id="saveNote" hidden>This browser will not let the scores be saved. They last only while this page stays open.</p>
+  <details class="again" id="again" hidden>
+    <summary>Start again</summary>
+    <div>
+      <button class="btn line" type="button" id="clearScores">New night, same teams</button>
+      <button class="btn line" type="button" id="clearAll">Clear everything</button>
+    </div>
+  </details>
+  <div class="stick">
+    <button class="btn main" type="button" id="startBtn">Mark round 1</button>
+    <button class="btn quiet" type="button" id="exBtn">Try it with six example teams</button>
+  </div>
+</section>
+
+<section class="view" id="mark" aria-labelledby="rTitle">
+  <div id="markBlank" hidden>
+    <h1>Nobody to mark yet</h1>
+    <p class="blank" style="margin:8px 0 16px">The sheets pile up here once there are teams.</p>
+    <a class="btn main" href="#teams" style="text-decoration:none">Add the teams</a>
+  </div>
+  <header class="rhead" id="rHead">
+    <button class="step" type="button" id="prevR" aria-label="Previous round">‹</button>
+    <h1 id="rTitle" tabindex="-1">Round 1</h1>
+    <button class="step" type="button" id="nextR" aria-label="Next round">›</button>
+    <p class="sub" id="rCount"></p>
+  </header>
+  <div class="pills" id="pills" role="group" aria-label="Sheets in this round"></div>
+  <div class="pile" id="pile">
+    <div class="slip s3" aria-hidden="true"></div>
+    <div class="slip s2" aria-hidden="true"></div>
+    <article class="sheet" id="sheet" aria-live="polite" aria-atomic="true">
+      <p class="who" id="who"></p>
+      <h2 class="name" id="name" data-stop="2"></h2>
+      <p class="num" id="num" data-stop="1"></p>
+      <p class="counts" id="counts"></p>
+      <div class="stamp" id="stamp" hidden>JOKER<i>×2</i></div>
+    </article>
+  </div>
+  <div class="pad" id="pad" role="group" aria-label="Score keys">
+    <button class="key" type="button" data-d="1">1</button>
+    <button class="key" type="button" data-d="2">2</button>
+    <button class="key" type="button" data-d="3">3</button>
+    <button class="key alt sym" type="button" data-k="half" aria-label="Half a point">½</button>
+    <button class="key" type="button" data-d="4">4</button>
+    <button class="key" type="button" data-d="5">5</button>
+    <button class="key" type="button" data-d="6">6</button>
+    <button class="key alt sym" type="button" data-k="del" aria-label="Rub out">⌫</button>
+    <button class="key" type="button" data-d="7">7</button>
+    <button class="key" type="button" data-d="8">8</button>
+    <button class="key" type="button" data-d="9">9</button>
+    <button class="key next" type="button" data-k="next" id="nextKey" data-stop="3">Next sheet</button>
+    <button class="key alt" type="button" data-k="joker" id="jokerKey" aria-pressed="false">Joker</button>
+    <button class="key" type="button" data-d="0">0</button>
+    <button class="key alt" type="button" data-k="prev" id="prevKey">‹ Back</button>
+  </div>
+  <p class="hint" id="hint">Keyboard: 0–9 · full stop for ½ · J for joker · Enter for the next sheet</p>
+</section>
+
+<section class="view" id="table" aria-labelledby="tTitle">
+  <header>
+    <h1 id="tTitle" tabindex="-1">No scores yet</h1>
+    <p class="sub" id="tSub"></p>
+  </header>
+  <div class="leader" id="leader" hidden>
+    <p class="tag" id="lTag"></p>
+    <h2 id="lName" data-stop="2"></h2>
+    <p class="tot" id="lTot" data-stop="1"></p>
+  </div>
+  <ol class="rest" id="rest"></ol>
+  <p class="blank" id="tBlank">The table fills in as you mark. First place sits here, the rest below, and Read out takes them from the bottom up.</p>
+  <div class="acts">
+    <button class="btn main" type="button" id="tMain" data-stop="3">Add the teams</button>
+    <button class="btn line" type="button" id="readBtn">Read out</button>
+    <button class="btn line" type="button" id="shareBtn">Share</button>
+  </div>
+  <section id="grid" hidden>
+    <h2 class="sec">Round by round</h2>
+    <p class="sub">Press a mark to change it.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Round by round"><table id="gridT"></table></div>
+  </section>
+</section>
+
+</main>
+<nav class="nav" aria-label="Places">
+  <a href="#teams" data-tab="teams">Teams <small id="nTeams"></small></a>
+  <a href="#mark" data-tab="mark">Mark <small id="nRound"></small></a>
+  <a href="#table" data-tab="table">Table</a>
+</nav>
+</div>
+
+<dialog id="ro" aria-labelledby="roPl">
+  <div class="ro">
+    <header><span id="roCtx"></span><button type="button" id="roClose">Close</button></header>
+    <div class="say" id="roSay" aria-live="assertive" aria-atomic="true">
+      <p class="pl" id="roPl"></p>
+      <h2 id="roName"></h2>
+      <p class="pt" id="roPt"></p>
+    </div>
+    <ol class="lad" id="roLad" aria-label="Already read out"></ol>
+    <footer>
+      <button class="btn back" type="button" id="roBack">Back</button>
+      <button class="btn" type="button" id="roNext"></button>
+    </footer>
+  </div>
+</dialog>
+
+<div id="toastSpot" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'quiz-night-scores.v1';
+const EXAMPLES = ['Tequila Mockingbird', 'Universally Challenged', 'Quizzy Rascals', 'Les Quizérables', 'Agatha Quiztie', 'The Wooden Spooners'];
+const $ = (id) => document.getElementById(id);
+const long = (el, name, n) => { if (Math.max(...name.split(/[\s-]+/).map((w) => w.length)) >= n) el.dataset.long = ''; else delete el.dataset.long; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- what is kept ---------- */
+const blank = () => ({ v: 1, seq: 1, teams: [], rounds: [{ id: 'r1' }], scores: {}, jokers: {}, cur: 0, sheet: 0, tab: 'teams' });
+let canSave = true;
+let S = (() => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.v === 1 && Array.isArray(s.teams) && Array.isArray(s.rounds) && s.rounds.length) return s;
+  } catch (e) { /* nothing kept, or not allowed */ }
+  return blank();
+})();
+try { localStorage.setItem(KEY + '.probe', '1'); localStorage.removeItem(KEY + '.probe'); } catch (e) { canSave = false; }
+const save = () => { if (!canSave) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canSave = false; $('saveNote').hidden = false; } };
+const uid = (p) => p + (++S.seq) + Date.now().toString(36).slice(-3);
+let fresh = true;            // the next digit starts the number again
+
+/* ---------- sums, in half points so nothing drifts ---------- */
+const fmt = (h) => h == null ? '–' : ((h >> 1) || !(h & 1) ? String(h >> 1) : '') + (h & 1 ? '½' : '');
+const spoken = (h) => h == null ? 'not marked' : (h & 1 ? ((h >> 1) ? (h >> 1) + ' and a half' : 'half a point') : String(h >> 1));
+const raw = (r, t) => { const v = S.scores[r.id] && S.scores[r.id][t.id]; return v == null ? null : v; };
+const counted = (r, t) => { const v = raw(r, t); return v == null ? 0 : v * (S.jokers[t.id] === r.id ? 2 : 1); };
+const setRaw = (r, t, v) => { const row = S.scores[r.id] || (S.scores[r.id] = {}); if (v == null) delete row[t.id]; else row[t.id] = v; };
+const marked = (r) => S.teams.filter((t) => raw(r, t) != null).length;
+const lastMarked = () => { for (let i = S.rounds.length - 1; i >= 0; i--) if (marked(S.rounds[i])) return i; return -1; };
+const total = (t, upto) => S.rounds.reduce((n, r, i) => i <= upto ? n + counted(r, t) : n, 0);
+const standings = (upto) => {
+  const rows = S.teams.map((t) => ({ t, total: total(t, upto) }));
+  rows.sort((a, b) => b.total - a.total || a.t.name.localeCompare(b.t.name));
+  rows.forEach((row) => { row.rank = 1 + rows.filter((o) => o.total > row.total).length; row.tied = rows.filter((o) => o.total === row.total).length > 1; });
+  return rows;
+};
+const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth'];
+const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const place = (n) => ORD[n] || nth(n);
+const points = (h) => h === 1 ? 'half a point' : h === 2 ? 'point' : 'points';
+const round = () => S.rounds[S.cur] || S.rounds[0];
+const team = () => S.teams[S.sheet];
+
+/* ---------- a word from the app, with a way back ---------- */
+let toastTimer;
+function toast(msg, undo) {
+  clearTimeout(toastTimer);
+  const spot = $('toastSpot');
+  spot.innerHTML = `<div class="toast"><p>${esc(msg)}</p>${undo ? '<button type="button">Undo</button>' : ''}</div>`;
+  if (undo) spot.querySelector('button').onclick = () => { S = JSON.parse(undo); save(); spot.innerHTML = ''; draw(); head(); };
+  toastTimer = setTimeout(() => { spot.innerHTML = ''; }, undo ? 9000 : 4000);
+}
+const snap = () => JSON.stringify(S);
+const head = () => { const h = $({ teams: 'teamsH', mark: S.teams.length ? 'rTitle' : 'markBlank', table: 'tTitle' }[S.tab]); if (h) { if (h.id === 'markBlank') h.querySelector('a').focus(); else h.focus({ preventScroll: true }); } };
+
+/* ---------- places, and Back ---------- */
+const TABS = ['teams', 'mark', 'table'];
+let went = false;            // a press took us somewhere: put the focus there
+function go(tab, replace) {
+  if (location.hash === '#' + tab) { route(); return; }
+  if (replace) history.replaceState(null, '', '#' + tab); else location.hash = tab;
+  if (replace) route();
+}
+function route() {
+  const h = location.hash.slice(1);
+  const ro = $('ro');
+  if (h === 'readout') {
+    if (!S.teams.length || lastMarked() < 0) { history.replaceState(null, '', '#table'); return route(); }
+    S.tab = 'table'; draw();
+    if (!ro.open) { roAt = 0; if (ro.showModal) ro.showModal(); else ro.setAttribute('open', ''); drawRo(true); $('roNext').focus(); }
+    return;
+  }
+  if (ro.open) { if (ro.close) ro.close(); else ro.removeAttribute('open'); }
+  const tab = TABS.includes(h) ? h : null;
+  if (!tab) { history.replaceState(null, '', '#' + (S.teams.length ? S.tab : 'teams')); return route(); }
+  const moved = tab !== S.tab;
+  if (moved) { S.tab = tab; fresh = true; if (tab === 'mark') firstUnmarked(); save(); }
+  draw();
+  if (moved || went) { went = false; head(); }
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- teams ---------- */
+function addTeam(name) {
+  name = name.replace(/\s+/g, ' ').trim();
+  const err = $('addErr'), input = $('newTeam');
+  const bad = (m) => { err.textContent = m; err.hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); return false; };
+  if (!name) return bad('Type the team’s name first.');
+  if (S.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) return bad(`There is already a team called ${name}.`);
+  err.hidden = true; input.removeAttribute('aria-invalid');
+  S.teams.push({ id: uid('t'), name });
+  save(); return true;
+}
+$('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('newTeam');
+  if (addTeam(input.value)) { input.value = ''; draw(); input.focus(); const last = $('teamList').lastElementChild; if (last) last.scrollIntoView({ block: 'nearest' }); }
+});
+$('newTeam').addEventListener('input', () => { $('addErr').hidden = true; $('newTeam').removeAttribute('aria-invalid'); });
+$('teamList').addEventListener('change', (e) => {
+  const li = e.target.closest('li'); if (!li || e.target.tagName !== 'INPUT') return;
+  const t = S.teams.find((x) => x.id === li.dataset.id); if (!t) return;
+  const name = e.target.value.replace(/\s+/g, ' ').trim();
+  if (!name || S.teams.some((x) => x !== t && x.name.toLowerCase() === name.toLowerCase())) { e.target.value = t.name; toast(name ? `There is already a team called ${name}.` : 'A team needs a name.'); return; }
+  t.name = name; e.target.value = name; save(); draw();
+});
+$('teamList').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+$('teamList').addEventListener('click', (e) => {
+  const x = e.target.closest('.x'); if (!x) return;
+  const id = x.closest('li').dataset.id, t = S.teams.find((y) => y.id === id), before = snap();
+  S.teams = S.teams.filter((y) => y.id !== id);
+  for (const r of S.rounds) if (S.scores[r.id]) delete S.scores[r.id][id];
+  delete S.jokers[id];
+  S.sheet = Math.min(S.sheet, Math.max(0, S.teams.length - 1));
+  save(); draw(); toast(`${t.name} removed, with its marks.`, before);
+  const at = $('teamList').children[Math.min(S.teams.length - 1, [...JSON.parse(before).teams].findIndex((y) => y.id === id))];
+  if (at) at.querySelector('.x').focus(); else head();
+});
+$('exBtn').onclick = () => {
+  EXAMPLES.forEach((n) => { if (!S.teams.some((t) => t.name === n)) S.teams.push({ id: uid('t'), name: n }); });
+  save(); draw(); $('startBtn').focus();
+};
+$('startBtn').onclick = () => go('mark');
+$('clearScores').onclick = () => { const before = snap(); S.rounds = [{ id: uid('r') }]; S.scores = {}; S.jokers = {}; S.cur = 0; S.sheet = 0; save(); $('again').open = false; draw(); head(); toast('Every mark cleared. The teams stay.', before); };
+$('clearAll').onclick = () => { const before = snap(); const tab = S.tab; S = blank(); S.tab = tab; save(); $('again').open = false; draw(); head(); toast('Teams and marks cleared.', before); };
+
+/* ---------- marking ---------- */
+function firstUnmarked() { const r = round(); const i = S.teams.findIndex((t) => raw(r, t) == null); S.sheet = i < 0 ? Math.min(S.sheet, Math.max(0, S.teams.length - 1)) : i; }
+function nextTarget() {           // the sheet Next takes, or -1 when the round is done
+  const r = round(), n = S.teams.length;
+  for (let i = S.sheet + 1; i < n; i++) if (raw(r, S.teams[i]) == null) return i;
+  for (let i = 0; i < S.sheet; i++) if (raw(r, S.teams[i]) == null) return i;
+  return -1;
+}
+function press(k, d) {
+  const r = round(), t = team(); if (!t) return;
+  const h = raw(r, t);
+  if (k === 'digit') {
+    let whole = (fresh || h == null || (h & 1)) ? d : (h >> 1) * 10 + d;
+    if (whole > 999) return;
+    setRaw(r, t, whole * 2); fresh = false;
+  } else if (k === 'half') {
+    setRaw(r, t, h == null ? 1 : h ^ 1); fresh = false;
+  } else if (k === 'del') {
+    if (h == null) return;
+    if (h & 1) setRaw(r, t, h === 1 ? null : h - 1);
+    else { const whole = Math.floor((h >> 1) / 10); setRaw(r, t, (h >> 1) < 10 ? null : whole * 2); }
+    fresh = false;
+  } else if (k === 'joker') {
+    const was = S.jokers[t.id];
+    if (was === r.id) delete S.jokers[t.id];
+    else {
+      const before = snap(); S.jokers[t.id] = r.id;
+      const from = S.rounds.findIndex((x) => x.id === was);
+      if (from >= 0) toast(`Joker moved here from round ${from + 1}.`, before);
+    }
+  } else if (k === 'next') {
+    const i = nextTarget();
+    if (i < 0) { save(); go('table'); return; }
+    S.sheet = i; fresh = true; save(); drawMark(true); return;
+  } else if (k === 'prev') {
+    if (S.sheet > 0) { S.sheet--; fresh = true; save(); drawMark(true); }
+    return;
+  }
+  save(); drawMark(false);
+}
+$('pad').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.d) press('digit', +b.dataset.d); else press(b.dataset.k);
+  wake();
+});
+$('pills').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.sheet = +b.dataset.i; fresh = true; save(); drawMark(true);
+  const cur = $('pills').querySelector('[aria-current]'); if (cur) cur.focus({ preventScroll: true });
+});
+function toRound(i) {
+  if (i < 0) return;
+  if (i >= S.rounds.length) { S.rounds.push({ id: uid('r') }); i = S.rounds.length - 1; }
+  S.cur = i; firstUnmarked(); fresh = true; save();
+}
+$('prevR').onclick = () => { toRound(S.cur - 1); drawMark(true); };
+$('nextR').onclick = () => { if (S.cur < S.rounds.length - 1) { toRound(S.cur + 1); drawMark(true); } };
+document.addEventListener('keydown', (e) => {
+  if (S.tab !== 'mark' || $('ro').open || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const k = e.key;
+  if (/^[0-9]$/.test(k)) press('digit', +k);
+  else if (k === '.' || k === ',' || k === 'h' || k === 'H') press('half');
+  else if (k === 'Backspace' || k === 'Delete') press('del');
+  else if (k === 'j' || k === 'J') press('joker');
+  else if (k === 'Enter' && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY') press('next');
+  else if (k === 'ArrowDown' || k === 'ArrowRight') { if (S.sheet < S.teams.length - 1) { S.sheet++; fresh = true; save(); drawMark(true); } }
+  else if (k === 'ArrowUp' || k === 'ArrowLeft') press('prev');
+  else return;
+  e.preventDefault();
+});
+let lock = null;
+function wake() { if (lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return; navigator.wakeLock.request('screen').then((l) => { lock = l; l.addEventListener('release', () => { lock = null; }); }).catch(() => {}); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.tab === 'mark') wake(); });
+
+/* ---------- the table ---------- */
+function tableMain() {
+  const last = lastMarked();
+  if (!S.teams.length) return { label: 'Add the teams', act: () => { go('teams'); setTimeout(() => $('newTeam').focus(), 60); } };
+  if (last < 0) return { label: 'Mark round 1', act: () => { toRound(0); go('mark'); } };
+  const left = S.teams.length - marked(S.rounds[last]);
+  if (left) return { label: `Finish round ${last + 1}: ${left} ${left === 1 ? 'sheet' : 'sheets'} left`, act: () => { toRound(last); go('mark'); } };
+  return { label: `Mark round ${last + 2}`, act: () => { toRound(last + 1); go('mark'); } };
+}
+$('tMain').onclick = () => tableMain().act();
+$('readBtn').onclick = () => { location.hash = 'readout'; };
+function shareText() {
+  const last = lastMarked();
+  return `Quiz night, after round ${last + 1}\n` + standings(last).map((x) => `${x.tied ? '=' : ''}${x.rank}. ${x.t.name}  ${fmt(x.total)}`).join('\n');
+}
+$('shareBtn').onclick = async () => {
+  const text = shareText();
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text); toast('The table is copied. Paste it where you like.');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* no way to copy here */ } ta.remove();
+    toast(ok ? 'The table is copied. Paste it where you like.' : 'This browser will not share or copy. Read it out instead.');
+  }
+};
+$('gridT').addEventListener('click', (e) => {
+  const b = e.target.closest('.cell'); if (!b) return;
+  S.cur = +b.dataset.r; S.sheet = +b.dataset.t; fresh = true; S.tab = 'mark'; went = true; save(); go('mark');
+});
+
+/* ---------- reading it out, last place first ---------- */
+let roAt = 0, roRows = [];
+function drawRo(anim) {
+  const last = lastMarked();
+  roRows = standings(last).reverse();
+  roAt = Math.max(0, Math.min(roAt, roRows.length - 1));
+  const x = roRows[roAt], n = roRows.length;
+  $('roCtx').textContent = `After round ${last + 1}`;
+  $('roPl').textContent = (x.rank === 1 && n > 1 ? 'And in ' : 'In ') + (x.tied ? 'joint ' : '') + place(x.rank) + ' place';
+  $('roName').textContent = x.t.name;
+  $('roName').style.setProperty('--w', Math.max(...x.t.name.split(/[\s-]+/).map((w) => w.length), Math.ceil(x.t.name.length / 2.6)));
+  $('roPt').innerHTML = x.total === 1 ? 'on <b>½</b> a point' : `on <b>${fmt(x.total)}</b> ${points(x.total)}`;
+  $('roLad').innerHTML = roRows.slice(0, roAt).reverse().map((y) => `<li><span>${y.tied ? '=' : ''}${nth(y.rank)} ${esc(y.t.name)}</span><span>${fmt(y.total)}</span></li>`).join('');
+  $('roBack').disabled = roAt === 0;
+  const nx = roRows[roAt + 1];
+  $('roNext').textContent = nx ? `Next: ${nx.tied ? 'joint ' : ''}${place(nx.rank)} place` : 'Done';
+  if (anim) { const s = $('roSay'); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); }
+}
+$('roNext').onclick = () => { if (roAt < roRows.length - 1) { roAt++; drawRo(true); } else history.back(); };
+$('roBack').onclick = () => { if (roAt > 0) { roAt--; drawRo(true); } };
+$('roClose').onclick = () => history.back();
+$('ro').addEventListener('cancel', (e) => { e.preventDefault(); history.back(); });
+
+/* ---------- drawing ---------- */
+function drawTeams() {
+  const list = $('teamList'), act = document.activeElement;
+  if (!(act && act.closest && act.closest('#teamList') && act.tagName === 'INPUT' && list.children.length === S.teams.length)) {
+    list.innerHTML = S.teams.map((t, i) => `<li data-id="${t.id}"><span class="no" aria-hidden="true">${i + 1}</span><input type="text" value="${esc(t.name)}" maxlength="40" autocomplete="off" aria-label="Name of team ${i + 1}"><button class="x" type="button" aria-label="Remove ${esc(t.name)}">×</button></li>`).join('');
+  }
+  $('noTeams').hidden = S.teams.length > 0;
+  $('teams').classList.toggle('has', S.teams.length > 0);
+  $('addLab').textContent = `Team ${S.teams.length + 1}`;
+  $('startBtn').hidden = !S.teams.length;
+  $('exBtn').hidden = S.teams.length > 0;
+  const last = lastMarked();
+  $('again').hidden = !S.teams.length;
+  $('clearScores').hidden = last < 0;
+  $('startBtn').textContent = last < 0 ? 'Mark round 1' : `Back to round ${S.cur + 1}`;
+  $('saveNote').hidden = canSave;
+}
+function drawMark(anim) {
+  const none = !S.teams.length;
+  $('markBlank').hidden = !none;
+  for (const id of ['rHead', 'pills', 'pile', 'pad', 'hint']) $(id).hidden = none;
+  if (none) return;
+  if (S.cur >= S.rounds.length) S.cur = S.rounds.length - 1;
+  if (S.sheet >= S.teams.length) S.sheet = S.teams.length - 1;
+  const r = round(), t = team(), n = S.teams.length, m = marked(r), h = raw(r, t);
+  $('rTitle').textContent = `Round ${S.cur + 1}`;
+  $('prevR').disabled = S.cur === 0;
+  $('nextR').disabled = S.cur >= S.rounds.length - 1;
+  $('rCount').textContent = m === n ? 'All marked' : `${m} of ${n} marked`;
+  $('pills').innerHTML = S.teams.map((x, i) => { const v = raw(r, x); return `<button type="button" class="pill${v != null ? ' done' : ''}" data-i="${i}"${i === S.sheet ? ' aria-current="true"' : ''} aria-label="${esc(x.name)}: ${spoken(v)}"><span>${esc(x.name)}</span><b>${fmt(v)}</b></button>`; }).join('');
+  const cur = $('pills').querySelector('[aria-current]');
+  if (cur) { const p = $('pills'), a = cur.offsetLeft - p.offsetLeft, pad = 16; if (a - pad < p.scrollLeft) p.scrollLeft = a - pad; else if (a + cur.offsetWidth + pad > p.scrollLeft + p.clientWidth) p.scrollLeft = a + cur.offsetWidth + pad - p.clientWidth; }
+  $('pile').dataset.left = Math.min(2, S.teams.filter((x, i) => i !== S.sheet && raw(r, x) == null).length);
+  $('who').textContent = `Sheet ${S.sheet + 1} of ${n}`;
+  $('name').textContent = t.name; long($('name'), t.name, 11);
+  const num = $('num'); num.textContent = h == null ? '' : fmt(h); num.dataset.len = Math.min(4, Math.max(2, fmt(h).length)); num.classList.toggle('none', h == null);
+  const jk = S.jokers[t.id], here = jk === r.id, where = S.rounds.findIndex((x) => x.id === jk);
+  $('stamp').hidden = !here; $('sheet').classList.toggle('jk', here);
+  $('counts').innerHTML = here ? (h == null ? 'Joker played: this round counts double' : `Joker played: counts as <b>${fmt(h * 2)}</b>`) : where >= 0 ? `Joker already played in round ${where + 1}` : h == null ? 'Not marked yet' : '';
+  $('jokerKey').setAttribute('aria-pressed', String(here));
+  $('prevKey').disabled = S.sheet === 0; $('prevKey').style.opacity = S.sheet === 0 ? .4 : '';
+  const target = nextTarget();
+  $('nextKey').textContent = target >= 0 ? 'Next sheet' : (h == null ? 'To the table' : 'Round done');
+  if (anim) { const s = $('sheet'); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); }
+}
+function drawTable() {
+  const last = lastMarked(), n = S.teams.length, has = n > 0 && last >= 0;
+  $('tTitle').textContent = has ? `After round ${last + 1}` : 'No scores yet';
+  const left = has ? n - marked(S.rounds[last]) : 0;
+  $('tSub').textContent = has ? `${n} ${n === 1 ? 'team' : 'teams'}${left ? ` · ${left} ${left === 1 ? 'sheet' : 'sheets'} of round ${last + 1} not marked` : ''}` : n ? `${n} ${n === 1 ? 'team' : 'teams'}, nothing marked` : '';
+  $('leader').hidden = !has; $('tBlank').hidden = has; $('grid').hidden = !has;
+  $('readBtn').hidden = $('shareBtn').hidden = !has;
+  $('tMain').textContent = tableMain().label;
+  if (!has) { $('rest').innerHTML = ''; return; }
+  const rows = standings(last), before = last > 0 && S.rounds.slice(0, last).some(marked) ? standings(last - 1) : null;
+  const top = rows.filter((x) => x.rank === 1), others = rows.filter((x) => x.rank > 1);
+  $('lTag').textContent = top.length > 1 ? `Level at the top: it may take a tie-break` : others.length ? `In front by ${fmt(top[0].total - others[0].total)}` : 'In front';
+  $('lName').innerHTML = top.map((x) => esc(x.t.name)).join('<br>');
+  $('lTot').textContent = fmt(top[0].total); $('lTot').dataset.len = Math.min(4, fmt(top[0].total).length);
+  long($('lName'), top.map((x) => x.t.name).join(' '), 10);
+  $('rest').innerHTML = others.map((x) => {
+    let mv = '';
+    if (before) { const was = before.find((y) => y.t.id === x.t.id), d = was ? was.rank - x.rank : 0; mv = d > 0 ? `<span class="mv" aria-label="up ${d}">▲ ${d}</span>` : d < 0 ? `<span class="mv" aria-label="down ${-d}">▼ ${-d}</span>` : '<span class="mv"></span>'; } else mv = '<span class="mv"></span>';
+    return `<li><span class="rk">${x.tied ? '=' : ''}${x.rank}</span><span class="nm">${esc(x.t.name)}</span>${mv}<span class="tt">${fmt(x.total)}</span></li>`;
+  }).join('');
+  const cols = S.rounds.map((r, i) => i).filter((i) => i <= Math.max(last, S.cur));
+  $('gridT').innerHTML = `<thead><tr><th scope="col" class="vh">Team</th>${cols.map((i) => `<th scope="col"><span class="vh">Round </span>${i + 1}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>` +
+    rows.map((x) => `<tr><th scope="row">${esc(x.t.name)}</th>${cols.map((i) => { const r = S.rounds[i], v = raw(r, x.t), jk = S.jokers[x.t.id] === r.id; return `<td><button type="button" class="cell${jk ? ' jk' : ''}${v == null ? ' no' : ''}" data-r="${i}" data-t="${S.teams.indexOf(x.t)}" aria-label="${esc(x.t.name)}, round ${i + 1}: ${spoken(v)}${jk ? ', joker, counts double' : ''}. Change"><span>${fmt(v == null ? null : jk ? v * 2 : v)}</span></button></td>`; }).join('')}<td class="sum">${fmt(x.total)}</td></tr>`).join('') + '</tbody>';
+}
+function draw() {
+  $('app').dataset.tab = S.tab;
+  document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.tab === S.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('nTeams').textContent = S.teams.length || '';
+  $('nRound').textContent = S.teams.length ? 'R' + (S.cur + 1) : '';
+  document.title = S.tab === 'mark' && S.teams.length ? `Round ${S.cur + 1} · Quiz night scores` : S.tab === 'table' ? 'Table · Quiz night scores' : 'Quiz night scores';
+  drawTeams(); drawMark(false); drawTable();
+}
+if (location.hash === '#readout') history.replaceState(null, '', '#table');
+route();
+})();
+</script>
+</body>
+</html>

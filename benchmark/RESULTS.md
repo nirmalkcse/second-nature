@@ -2,6 +2,24 @@
 
 # Benchmark: does the skill change the result?
 
+## With the skill and without, 25 December 2026: 58 of 64 blind choices, by judges of the same model
+
+Eight one-line requests (two websites, two apps, two posters, two logos), four makers each, two with the skill and two without, all of one model. Eight judges that made nothing chose between pairs, each pair seen twice, once each way round. Plan and rule were pushed before any design was made: `trial/versus`.
+
+| | Chosen: with the skill |
+| --- | --- |
+| All 64 choices | 58 |
+| Websites | 15 of 16 |
+| Apps | 16 of 16 |
+| Posters | 11 of 16 (one request 8 of 8, the other 3 of 8) |
+| Logos | 16 of 16 |
+
+By the rule (41 or more, ahead in six requests or more): with the skill was preferred. The order shown did nothing (the first was chosen 32 of 64); two judges of one pair agreed 30 times of 32. Neither side had a script error or a sideways scroll. A build with the skill cost a quarter more tokens and about two fifths more time.
+
+**The loss:** the jumble sale posters made with the skill left day, time and place as small gaps; those made without invented them and set them large. Five of eight judges chose the legible, invented facts.
+
+**Read this as a hint about one kind of judge.** The makers, the judges and the skill are of one model, the judges' brief was written by the skill's author and names its values, and the two sides can be told apart at a look. Whether people choose the same has not been asked yet: a page for them is ready, with the same designs.
+
 ## Rounds trial, 25 December 2026: does it get better when the skill is used again and again?
 
 Somebody uses the skill, looks at the result and says "make it better", four times. Three one-line requests (a website for a mobile library van, a phone screen to book a badminton court, a poster for a plant swap), one maker each, every version kept by somebody else. Six blind judges, who were not told that these were rounds, each chose between two versions of every request; half saw each pair the other way round. The plan and its rules were written and pushed before any page was made: [`trial/rounds/PLAN.md`](trial/rounds/PLAN.md).

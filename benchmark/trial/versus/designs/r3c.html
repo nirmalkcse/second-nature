@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e9e7e1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141618" media="(prefers-color-scheme: dark)">
+<title>Bin night</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 84'%3E%3Cpath d='M9 22h42l-4 54a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4z' fill='%231e62c4'/%3E%3Cpath d='M5 12h50v10H5z' fill='%23174c98'/%3E%3Ccircle cx='17' cy='73' r='8' fill='%231b1c1e'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#e9e7e1; --ink:#15171a; --soft:#50545a; --line:#c6c3ba; --card:#f5f3ed;
+  --road:#2a2c2f; --road-ink:#f3f1ea; --kerb:#aeaba2; --paint:#e6b800;
+  --hi:#ffe600; --hi-ink:#15171a; --bad:#a3231c; --focus:#0b57d0;
+  --pad:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#141618; --ink:#f1efe8; --soft:#a9adb3; --line:#383b40; --card:#1d2023;
+    --road:#0a0b0c; --kerb:#5b5e62; --bad:#ff9b93; --focus:#8ab4ff; }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:400 1.0625rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.page{max-width:580px;margin:0 auto;padding:18px var(--pad) 48px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin-bottom:22px}
+.plate{display:inline-block;max-width:100%;background:#f7f5ee;color:#111;border:2px solid #111;border-radius:5px;
+  box-shadow:0 0 0 3px #f7f5ee,0 0 0 4px rgba(0,0,0,.25);margin:4px;
+  padding:.3em .75em;font-weight:800;font-size:1rem;letter-spacing:.09em;text-transform:uppercase;overflow-wrap:break-word}
+.mark{margin-left:auto;font-size:.8125rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+
+.note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border:2px dashed var(--ink);border-radius:10px;
+  padding:12px 14px;margin-bottom:26px;font-size:.9375rem}
+.note p{flex:1 1 220px}
+
+.eyebrow{font-size:1.125rem;font-weight:700;color:var(--soft)}
+.when{font-weight:800;letter-spacing:-.04em;line-height:.98;font-size:clamp(2.9rem,14.5vw,5.25rem);
+  margin:.06em 0 .32em;text-wrap:balance;overflow-wrap:anywhere}
+.when.short{font-size:clamp(4rem,22vw,7.5rem)}
+.when.long{font-size:clamp(2.4rem,11vw,4rem)}
+.urgent .when{margin-top:.14em}
+.urgent .when span{display:inline-block;background:var(--hi);color:var(--hi-ink);line-height:1;padding:.03em .12em .09em;margin-left:-.06em}
+.urgent .eyebrow{color:var(--ink)}
+
+.scene{margin:0 calc(var(--pad) * -1)}
+.bins,#names{display:grid;grid-template-columns:repeat(var(--n),minmax(0,var(--bw,104px)));gap:0 10px;padding:0 var(--pad)}
+.bins{align-items:end}
+.bins svg{display:block;width:100%;max-width:calc(var(--bw,104px) - 12px);height:auto;margin:0 auto -1px}
+.road{background:var(--road);color:var(--road-ink);border-top:6px solid var(--kerb);position:relative;padding:20px 0 14px}
+.road::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;background:var(--paint)}
+#names li{text-align:center;font-size:.875rem;font-weight:700;line-height:1.2}
+#flow{padding:0 var(--pad);gap:8px 18px;font-size:.9375rem}
+.scene:not(.flow) #flow,.scene.flow #names{display:none}
+
+.after{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.after p{flex:1 1 240px;font-size:1.0625rem}
+.after small{display:block;color:var(--soft);font-size:.9375rem}
+
+.btn{appearance:none;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;
+  min-height:48px;padding:10px 18px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:.9375rem}
+.btn.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+.btn:active{transform:translateY(1px)}
+
+section{margin-top:44px}
+h2{font-size:.8125rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.rows>li{display:grid;grid-template-columns:7.2rem 1fr;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.rows>li:last-child{border-bottom:1px solid var(--line)}
+.d b{display:block;font-weight:800;font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.d span{display:block;color:var(--soft);font-size:.875rem}
+.chips{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.chips li{display:inline-flex;align-items:flex-end;gap:7px;font-weight:600}
+.chips svg{width:20px;height:28px;flex:none}
+.moved{grid-column:2;font-size:.875rem;color:var(--soft)}
+.each>li{grid-template-columns:34px 1fr;align-items:center}
+.each svg{width:30px;height:42px}
+.each b{font-weight:800}
+.each span{display:block;color:var(--soft);font-size:.9375rem}
+
+.acts li{border-top:1px solid var(--line)}
+.acts li:last-child{border-bottom:1px solid var(--line)}
+.acts button{appearance:none;background:none;border:0;width:100%;text-align:left;padding:14px 28px 14px 0;cursor:pointer;
+  position:relative;min-height:56px;display:block}
+.acts b{display:block;font-weight:800}
+.acts span{display:block;color:var(--soft);font-size:.9375rem}
+.acts button::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--ink);
+  border-top:2.5px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+.foot{margin-top:28px;color:var(--soft);font-size:.875rem}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:12px 18px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);z-index:10;font-size:.9375rem}
+#toast:empty{display:none}
+
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(620px,100%);max-height:min(92dvh,900px);
+  border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(10,11,12,.6)}
+.dhead,.dfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--pad);flex:none}
+.dhead{border-bottom:1px solid var(--line)}
+.dfoot{border-top:1px solid var(--line);justify-content:flex-end}
+.dhead h3{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.dbody{padding:18px var(--pad) 26px;overflow:auto;flex:1 1 auto}
+.dbody>p{margin-bottom:14px}
+.dbody h4{margin:30px 0 4px;font-size:1.125rem;font-weight:800}
+.hint{color:var(--soft);font-size:.9375rem}
+label,.lab{display:block;font-weight:700;font-size:.9375rem;margin:14px 0 5px}
+input[type=text],input[type=date],select,textarea{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--ink);
+  border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+textarea{min-height:92px;resize:vertical;font-size:.875rem;word-break:break-all}
+[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-weight:700;font-size:.9375rem;margin-top:5px}
+.binf{border:0;border-top:2px solid var(--ink);margin:22px 0 0;padding:8px 0 0;min-width:0}
+.binf legend{float:left;width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0;font-weight:800}
+.binf legend+*{clear:both}
+.binf legend svg{width:26px;height:36px;vertical-align:bottom;margin-right:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw label{margin:0;position:relative;width:44px;height:44px;cursor:pointer}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw i{display:block;width:100%;height:100%;border-radius:50%;border:2px solid var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.sw input:checked+i{box-shadow:inset 0 0 0 3px var(--bg);outline:3px solid var(--ink);outline-offset:2px}
+.sw input:focus-visible+i{outline:3px solid var(--focus);outline-offset:2px}
+.derived{margin-top:8px;font-weight:600}
+.mv{display:grid;grid-template-columns:1fr 1fr auto;gap:0 10px;align-items:end;padding:6px 0 12px;border-bottom:1px solid var(--line)}
+.mv .err{grid-column:1/-1}
+.addrow{margin-top:14px}
+.linkbar{background:var(--hi);color:var(--hi-ink);border-radius:10px;padding:14px;margin-bottom:22px}
+.linkbar p{margin-bottom:10px;font-weight:600}
+.linkbar .btn{border-color:var(--hi-ink);color:var(--hi-ink);margin:0 8px 4px 0}
+.linkbar .btn.solid{background:var(--hi-ink);color:var(--hi)}
+#sheet{display:none}
+
+@media (max-width:640px){
+  dialog{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0}
+  .two{grid-template-columns:1fr}
+}
+@media (max-width:380px){ .rows>li{grid-template-columns:1fr} .moved{grid-column:1} .each>li{grid-template-columns:34px 1fr}
+  .d{display:flex;gap:10px;align-items:baseline} }
+@media (min-width:960px){
+  :root{--pad:28px}
+  .page{max-width:1120px;padding-top:32px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:0 72px;align-items:start}
+  .top,.note,.linkbar{grid-column:1/-1}
+  .hero{position:sticky;top:28px}
+  .scene{margin:0;--bw:136px}
+  #names li{font-size:1rem}
+  .bins,.road ul{padding:0 22px}
+  .road{border-radius:0 0 10px 10px}
+  .side>section:first-child{margin-top:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bins svg{animation:roll .5s cubic-bezier(.2,.7,.2,1) backwards}
+  .bins svg:nth-child(2){animation-delay:.06s}.bins svg:nth-child(3){animation-delay:.12s}
+  .bins svg:nth-child(4){animation-delay:.18s}.bins svg:nth-child(n+5){animation-delay:.24s}
+  @keyframes roll{from{transform:translateX(-26px) rotate(-7deg);opacity:0}}
+}
+@media print{
+  :root{--bg:#fff;--ink:#000;--soft:#333;--line:#999}
+  body{background:#fff;font-size:12pt}
+  .page>*:not(#sheet),#toast,dialog{display:none!important}
+  .page{display:block;max-width:none;padding:0}
+  #sheet{display:block}
+  #sheet h1{font-size:26pt;letter-spacing:-.02em;margin:14pt 0 4pt}
+  #sheet p{margin:0 0 10pt}
+  #sheet table{width:100%;border-collapse:collapse;margin:8pt 0 12pt}
+  #sheet th,#sheet td{text-align:left;padding:6pt 8pt 6pt 0;border-bottom:1px solid #999;vertical-align:top}
+  #sheet th{font-size:9pt;letter-spacing:.1em;text-transform:uppercase}
+  #sheet td:first-child{font-weight:800;white-space:nowrap;width:38%}
+  #sheet .chips svg{width:14px;height:20px}
+  #sheet .plate{box-shadow:none;margin:0}
+  #sheet tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header class="top">
+    <span class="plate" id="plate">Our street</span>
+    <span class="mark">Bin night</span>
+  </header>
+
+  <div class="linkbar" id="linkbar" hidden>
+    <p id="linkmsg"></p>
+    <button class="btn solid small" id="linkuse">Use the link's schedule</button>
+    <button class="btn small" id="linkkeep">Keep mine</button>
+  </div>
+
+  <div class="note" id="example" hidden>
+    <p>This is a made-up schedule, to show how it works.</p>
+    <button class="btn solid small" id="setup">Put in our street's bins</button>
+  </div>
+
+  <main class="hero" id="hero">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 class="when" id="when"></h1>
+    <div class="scene" id="scene">
+      <div class="bins" id="bins" aria-hidden="true"></div>
+      <div class="road"><ul id="names" aria-label="Bins to put out"></ul><ul id="flow" class="chips" aria-label="Bins to put out"></ul></div>
+    </div>
+    <div class="after">
+      <p id="line"></p>
+      <button class="btn solid" id="done" hidden>Ours are out</button>
+      <button class="btn small" id="undo" hidden>Not out after all</button>
+      <button class="btn solid" id="first" hidden>Add our street's bins</button>
+    </div>
+  </main>
+
+  <div class="side">
+    <section id="next-sec" aria-labelledby="h-next">
+      <h2 id="h-next">After that</h2>
+      <ol class="rows" id="next"></ol>
+    </section>
+
+    <section id="each-sec" aria-labelledby="h-each">
+      <h2 id="h-each">Each bin</h2>
+      <ul class="rows each" id="each"></ul>
+    </section>
+
+    <section aria-labelledby="h-acts">
+      <h2 id="h-acts">For the street</h2>
+      <ul class="acts">
+        <li><button id="a-cal"><b>Remind me</b><span>Puts the next 12 months in your calendar, with an alert at 6pm the evening before.</span></button></li>
+        <li><button id="a-share"><b>Share with the street</b><span>One link that carries this schedule to a neighbour's phone.</span></button></li>
+        <li><button id="a-print"><b>Print a sheet</b><span>For the fridge, the hallway or the lamp post.</span></button></li>
+        <li><button id="a-edit"><b>Change the bins or the days</b><span>Names, colours, how often, and holiday changes.</span></button></li>
+      </ul>
+      <p class="foot" id="foot">Kept on this device only. No account, and nothing is sent anywhere.</p>
+    </section>
+  </div>
+
+  <div id="sheet"></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="edit" aria-labelledby="edit-h">
+  <div class="dhead"><h3 id="edit-h">Our street's bins</h3><button class="btn small quiet" id="edit-x" type="button">Cancel</button></div>
+  <form class="dbody" id="edit-body" novalidate></form>
+  <div class="dfoot"><button class="btn solid" id="edit-save" type="button">Save</button></div>
+</dialog>
+
+<dialog id="share" aria-labelledby="share-h">
+  <div class="dhead"><h3 id="share-h">Share with the street</h3><button class="btn small quiet" id="share-x" type="button">Close</button></div>
+  <div class="dbody">
+    <p id="share-p"></p>
+    <label for="share-t" id="share-l">The link</label>
+    <textarea id="share-t" readonly></textarea>
+    <p style="margin-top:12px">
+      <button class="btn solid" id="share-copy" type="button">Copy</button>
+      <button class="btn" id="share-send" type="button" hidden>Send…</button>
+    </p>
+    <p class="hint">There is no server behind this. Each phone keeps its own copy, so when the days change, send it again.</p>
+    <h4>Got one from a neighbour?</h4>
+    <label for="take-t">Paste their link or code</label>
+    <input type="text" id="take-t" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="err" id="take-e" hidden></p>
+    <p style="margin-top:12px"><button class="btn" id="take-b" type="button">Use their schedule</button></p>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'bin-night:v1', DONE = 'bin-night:done', DAY = 864e5;
+const COLS = { black:['Black','#27292c'], grey:['Grey','#8d9299'], blue:['Blue','#1e62c4'], green:['Green','#2f8140'],
+  brown:['Brown','#7b4a28'], yellow:['Yellow','#f2c41a'], red:['Red','#c9332b'], purple:['Purple','#6d41a3'] };
+const KINDS = { wheelie:'Wheelie bin', caddy:'Small caddy', box:'Box', bag:'Bag' };
+const EVERY = { 1:'every week', 2:'every 2 weeks', 3:'every 3 weeks', 4:'every 4 weeks' };
+const MAXBINS = 8;
+
+const $ = id => document.getElementById(id);
+const el = (tag, props, ...kids) => {
+  const n = document.createElement(tag);
+  for (const k in props || {}) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c);
+  return n;
+};
+
+/* ---------- dates: whole days, no clocks ---------- */
+const num = (y, m, d) => Math.round(Date.UTC(y, m, d) / DAY);
+const iso = n => new Date(n * DAY).toISOString().slice(0, 10);
+const parse = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); if (!m) return null;
+  const n = num(+m[1], +m[2] - 1, +m[3]); return iso(n) === s ? n : null; };
+const fmt = (n, o) => new Intl.DateTimeFormat('en-GB', { timeZone:'UTC', ...o }).format(new Date(n * DAY));
+const long = n => fmt(n, { weekday:'long', day:'numeric', month:'long' });
+const short = n => fmt(n, { weekday:'short', day:'numeric', month:'short' }).replace(',', '');
+const wday = n => fmt(n, { weekday:'long' });
+const now = () => { const q = new URLSearchParams(location.search).get('now'); const d = q ? new Date(q) : new Date();
+  return isNaN(d) ? new Date() : d; };
+const dayOf = d => num(d.getFullYear(), d.getMonth(), d.getDate());
+const away = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 14 ? `in ${n} days` : `in ${Math.round(n / 7)} weeks`;
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+/* ---------- the schedule ---------- */
+const EXAMPLE = { v:1, example:true, street:'Our street', updated:null, moves:[], bins:[
+  { id:'a', name:'Rubbish', kind:'wheelie', col:'black', every:2, start:'2026-01-01' },
+  { id:'b', name:'Recycling', kind:'wheelie', col:'blue', every:2, start:'2026-01-08' },
+  { id:'c', name:'Garden waste', kind:'wheelie', col:'brown', every:2, start:'2026-01-08' },
+  { id:'d', name:'Food waste', kind:'caddy', col:'green', every:1, start:'2026-01-01' } ] };
+
+const rid = () => Math.random().toString(36).slice(2, 8);
+const str = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '';
+function clean(o) {                     // trust nothing that comes from storage or a link
+  if (!o || typeof o !== 'object' || !Array.isArray(o.bins)) return null;
+  const bins = o.bins.slice(0, MAXBINS).map(b => b && typeof b === 'object' && parse(b.start) != null && str(b.name, 30) ? {
+    id: str(b.id, 12) || rid(), name: str(b.name, 30), kind: KINDS[b.kind] ? b.kind : 'wheelie',
+    col: COLS[b.col] ? b.col : 'black', every: EVERY[b.every] ? +b.every : 2, start: b.start } : null).filter(Boolean);
+  const moves = (Array.isArray(o.moves) ? o.moves : []).slice(0, 40).map(m => m && parse(m.from) != null ?
+    { from: m.from, to: parse(m.to) != null ? m.to : '' } : null).filter(Boolean);
+  return { v:1, example: !!o.example, street: str(o.street, 40) || 'Our street',
+    updated: parse(o.updated) != null ? o.updated : null, bins, moves };
+}
+const pack = s => { const j = JSON.stringify({ n:s.street, u:s.updated, b:s.bins.map(b => [b.name, b.kind, b.col, b.every, b.start]),
+  m:s.moves.map(m => [m.from, m.to]) });
+  return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+function unpack(text) {
+  try {
+    let c = String(text).trim(); const i = c.indexOf('#s='); if (i >= 0) c = c.slice(i + 3);
+    c = c.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (!c || c.length > 6000) return null;
+    const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c), ch => ch.charCodeAt(0))));
+    const s = clean({ street:j.n, updated:j.u, bins:(j.b || []).map(b => ({ name:b[0], kind:b[1], col:b[2], every:b[3], start:b[4] })),
+      moves:(j.m || []).map(m => ({ from:m[0], to:m[1] })) });
+    return s && s.bins.length ? s : null;
+  } catch (e) { return null; }
+}
+const same = (a, b) => pack({ ...a, updated:null }) === pack({ ...b, updated:null });
+
+let canStore = true;
+const read = k => { try { return localStorage.getItem(k); } catch (e) { canStore = false; return null; } };
+const write = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; }
+  catch (e) { canStore = false; return false; } };
+function load() { try { const s = clean(JSON.parse(read(KEY))); if (s) return s; } catch (e) {} return clean(EXAMPLE); }
+const save = () => write(KEY, JSON.stringify(state));
+
+let state = load();
+let pending = null;                      // a schedule that arrived by link and differs from ours
+
+/* every collection from day `from` on: [{date, bins, movedFrom}] */
+function upcoming(s, from, days) {
+  const moves = new Map(s.moves.map(m => [parse(m.from), parse(m.to)]));
+  const byDate = new Map();
+  for (const b of s.bins) {
+    const start = parse(b.start), step = b.every * 7;
+    let d = start + Math.ceil((from - 60 - start) / step) * step;
+    for (; d <= from + days + 60; d += step) {
+      let on = d, was = null;
+      if (moves.has(d)) { on = moves.get(d); was = d; if (on == null) continue; }
+      if (on < from || on > from + days) continue;
+      let e = byDate.get(on); if (!e) byDate.set(on, e = { date:on, bins:[], movedFrom:null });
+      if (!e.bins.includes(b)) e.bins.push(b);
+      if (was != null && was !== on) e.movedFrom = was;
+    }
+  }
+  const order = b => s.bins.indexOf(b);
+  return [...byDate.values()].sort((a, b) => a.date - b.date).map(e => (e.bins.sort((a, b) => order(a) - order(b)), e));
+}
+
+/* ---------- drawings ---------- */
+function art(kind, col) {
+  const c = (COLS[col] || COLS.black)[1], s = 'stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  const shade = d => `<path d="${d}" fill="${c}" ${s}/><path d="${d}" fill="#000" opacity=".2"/>`;
+  const body = {
+    wheelie: `<path d="M9 22h42l-4 54a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4z" fill="${c}" ${s}/>` +
+      `<path d="M23 33v36M30 33v36M37 33v36" stroke="#fff" stroke-width="2" opacity=".3" stroke-linecap="round"/>` +
+      shade('M5 14a3 3 0 0 1 3-3h44a3 3 0 0 1 3 3v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z') +
+      `<circle cx="17" cy="73" r="8" fill="#1b1c1e" ${s}/><circle cx="17" cy="73" r="2.4" fill="#a3a6ab"/>`,
+    caddy: `<path d="M20 46c0-17 20-17 20 0" fill="none" ${s}/>` +
+      `<path d="M16 54h28l-2 24a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3z" fill="${c}" ${s}/>` +
+      shade('M13 48a2 2 0 0 1 2-2h30a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z'),
+    box: `<path d="M9 56h42l-3 22a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="${c}" ${s}/>` +
+      shade('M5 49h50v7H5z') + `<path d="M24 66h12" stroke="#fff" stroke-width="4" opacity=".45" stroke-linecap="round"/>`,
+    bag: `<path d="M22 46c-12 8-13 23-8 35h32c5-12 4-27-8-35l4-9H18z" fill="${c}" ${s}/>` +
+      `<path d="M21 46h18" fill="none" ${s}/>`
+  }[kind] || '';
+  const t = document.createElement('template');
+  t.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 84" aria-hidden="true" focusable="false">${body}</svg>`;
+  return t.content.firstChild;
+}
+const chip = b => el('li', null, art(b.kind, b.col), el('span', { text:b.name }));
+
+/* ---------- the page ---------- */
+let toastT;
+function toast(msg) { $('toast').textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => $('toast').textContent = '', 5000); }
+
+/* names sit under their bins while they fit; when one would be cut, they become a wrapping list on the road */
+function fit() {
+  const sc = $('scene'); sc.classList.remove('flow');
+  if (!sc.hidden) sc.classList.toggle('flow', [...$('names').children].some(li => li.scrollWidth > li.clientWidth + 1));
+}
+
+function render() {
+  const t = now(), today = dayOf(t);
+  let all = upcoming(state, today, 420);
+  if (all[0] && all[0].date === today && t.getHours() >= 12) all.shift();   // the lorry has been
+  const next = all[0], hero = $('hero');
+  $('plate').textContent = state.street;
+  document.title = 'Bin night: ' + state.street;
+  $('example').hidden = !state.example;
+  $('linkbar').hidden = !pending;
+  $('foot').textContent = canStore ? 'Kept on this device only. No account, and nothing is sent anywhere.'
+    : 'This browser is not letting the page keep anything, so changes last only until you close it.';
+
+  const doneFor = parse(read(DONE));
+  const diff = next ? next.date - today : null;
+  const done = next && doneFor === next.date;
+  const hot = next && diff <= 1 && !done;
+  hero.classList.toggle('urgent', !!hot);
+  let eyebrow, when, line, sub = '';
+  if (!next) {
+    eyebrow = state.bins.length ? 'Nothing coming in the next year' : 'Nothing set up yet';
+    when = 'No bins';
+    line = state.bins.length ? 'Check the dates under "Change the bins or the days".' : 'Add the bins your street has, and the day each one is collected.';
+  } else if (done) {
+    eyebrow = 'Done for this round'; when = 'They\u2019re out';
+    line = `Collected ${diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : 'on ' + long(next.date)}.`;
+  } else if (diff === 0) {
+    eyebrow = 'Collection is'; when = 'Today'; line = 'If yours are not out yet, take them out now.';
+  } else if (diff === 1) {
+    eyebrow = 'Bins go out'; when = 'Tonight'; line = `Collected tomorrow, ${long(next.date)}.`;
+  } else if (diff === 2) {
+    eyebrow = 'Bins go out'; when = 'Tomorrow evening'; line = `Collected ${long(next.date)}.`;
+  } else if (diff <= 7) {
+    eyebrow = 'Bins go out'; when = wday(next.date - 1) + ' evening'; line = `Collected ${long(next.date)}, ${away(diff)}.`;
+  } else {
+    eyebrow = 'Bins next go out the evening before'; when = long(next.date); line = `That is ${away(diff)}.`;
+  }
+  if (next && next.movedFrom != null) sub = `Moved from ${long(next.movedFrom)}.`;
+  $('eyebrow').textContent = eyebrow;
+  const w = $('when'); w.replaceChildren(el('span', { text: when }));
+  w.className = 'when' + (when.length <= 8 ? ' short' : when.length > 18 ? ' long' : '');
+  $('line').replaceChildren(line, sub ? el('small', { text: sub }) : '');
+  $('scene').hidden = !next;
+  if (next) {
+    const key = next.date + '|' + next.bins.map(b => b.id + b.kind + b.col + b.name).join();
+    if ($('bins').dataset.key !== key) {              // only redraw (and re-run the roll-in) when it changes
+      $('bins').dataset.key = key;
+      $('scene').style.setProperty('--n', next.bins.length);
+      $('bins').replaceChildren(...next.bins.map(b => art(b.kind, b.col)));
+      $('names').replaceChildren(...next.bins.map(b => el('li', { text:b.name })));
+      $('flow').replaceChildren(...next.bins.map(chip));
+    }
+  }
+  fit();
+  $('done').hidden = !hot; $('undo').hidden = !done; $('first').hidden = !!state.bins.length;
+  $('done').onclick = () => { write(DONE, iso(next.date)); render(); $('undo').focus(); };
+  $('undo').onclick = () => { write(DONE, null); render(); $('done').focus(); };
+
+  const rest = all.slice(1, 9);
+  $('next-sec').hidden = !rest.length;
+  $('next').replaceChildren(...rest.map(e => el('li', null,
+    el('div', { class:'d' }, el('b', { text: short(e.date) }), el('span', { text: away(e.date - today) })),
+    el('ul', { class:'chips' }, e.bins.map(chip)),
+    e.movedFrom != null && el('p', { class:'moved', text:`Moved from ${long(e.movedFrom)}.` }))));
+
+  $('each-sec').hidden = !state.bins.length;
+  $('each').replaceChildren(...state.bins.map(b => {
+    const n = all.find(e => e.bins.includes(b)) || (next && next.bins.includes(b) ? next : null);
+    return el('li', null, art(b.kind, b.col), el('div', null, el('b', { text:b.name }),
+      el('span', { text: `${wday(parse(b.start))}s, ${EVERY[b.every]}` + (n ? `. Next ${short(n.date)}` : '') })));
+  }));
+
+  /* the printed sheet */
+  $('sheet').replaceChildren(
+    el('span', { class:'plate', text: state.street }),
+    el('h1', { text:'Which bin goes out when' }),
+    el('p', { text:'Put them out the evening before.' }),
+    el('table', null, el('thead', null, el('tr', null, el('th', { text:'Collected' }), el('th', { text:'Bins' }))),
+      el('tbody', null, all.slice(0, 18).map(e => el('tr', null, el('td', { text: long(e.date) }),
+        el('td', null, el('ul', { class:'chips' }, e.bins.map(chip)),
+          e.movedFrom != null && el('small', { text:` Moved from ${long(e.movedFrom)}.` })))))),
+    el('p', { text: `Printed ${fmt(today, { day:'numeric', month:'long', year:'numeric' })}. Changes announced after that are not on this sheet.` }));
+}
+
+/* ---------- changing the schedule ---------- */
+let draft = null, orig = '', starting = false;
+const editDlg = $('edit'), body = $('edit-body');
+function field(label, input, hint) {
+  const id = 'f' + rid(); input.id = id;
+  return [el('label', { for:id, text:label }), input, hint && el('p', { class:'hint', text:hint })].filter(Boolean);
+}
+const derived = b => { const n = parse(b.start);
+  return n == null ? 'Pick any one day this bin is collected. The rest are worked out from it.' : `${wday(n)}s, ${EVERY[b.every]}.`; };
+
+function drawEdit(focus) {
+  const kids = [
+    el('p', { class:'hint', text: starting ? 'These four are the usual ones. Remove any your street does not have, and give each a real collection day. Your council\u2019s website or leaflet has them.'
+      : 'Your council\u2019s website or leaflet has the days. After a change, share the link again.' }),
+    ...field('Street name', el('input', { type:'text', value:draft.street, maxLength:40, autocomplete:'off',
+      oninput: e => draft.street = e.target.value }), 'As it is on the sign at the end of the road.'),
+    ...draft.bins.map((b, i) => {
+      const out = el('p', { class:'derived', text: derived(b) });
+      const pic = el('span'); const redraw = () => { pic.replaceChildren(art(b.kind, b.col), b.name || `Bin ${i + 1}`); out.textContent = derived(b); };
+      redraw();
+      const sw = el('div', { class:'sw', role:'radiogroup', 'aria-label':'Colour' }, Object.keys(COLS).map(k =>
+        el('label', { title: COLS[k][0] }, el('input', { type:'radio', name:'col' + i, checked:b.col === k,
+          onchange: () => { b.col = k; redraw(); } }), el('i', { style:`background:${COLS[k][1]}` }), el('span', { class:'sr', text:COLS[k][0] }))));
+      return el('fieldset', { class:'binf' },
+        el('legend', null, pic, el('button', { class:'btn small quiet', type:'button', text:'Remove',
+          'aria-label': `Remove ${b.name || 'bin ' + (i + 1)}`, onclick: () => { draft.bins.splice(i, 1); drawEdit(); } })),
+        ...field('What your street calls it', el('input', { type:'text', value:b.name, maxLength:30, autocomplete:'off',
+          'data-name':i, oninput: e => { b.name = e.target.value; redraw(); } })),
+        el('p', { class:'lab', text:'Colour' }), sw,
+        el('div', { class:'two' },
+          el('div', null, field('Kind', el('select', { onchange: e => { b.kind = e.target.value; redraw(); } },
+            Object.keys(KINDS).map(k => el('option', { value:k, text:KINDS[k], selected:b.kind === k }))))),
+          el('div', null, field('How often', el('select', { onchange: e => { b.every = +e.target.value; redraw(); } },
+            Object.keys(EVERY).map(k => el('option', { value:k, text:EVERY[k][0].toUpperCase() + EVERY[k].slice(1), selected:+k === b.every })))))),
+        ...field('A day it is collected', el('input', { type:'date', value:b.start, 'data-start':i,
+          oninput: e => { b.start = e.target.value; redraw(); } })),
+        out);
+    }),
+    el('p', { class:'addrow' }, draft.bins.length < MAXBINS ? el('button', { class:'btn', type:'button', text:'Add a bin', onclick: () => {
+      const used = draft.bins.map(b => b.col), col = Object.keys(COLS).find(k => !used.includes(k)) || 'black';
+      draft.bins.push({ id:rid(), name:'', kind:'wheelie', col, every:2, start:'' }); drawEdit('[data-name="' + (draft.bins.length - 1) + '"]'); } })
+      : el('span', { class:'hint', text:`${MAXBINS} bins is the most this holds.` })),
+    el('h4', { text:'Holiday changes' }),
+    el('p', { class:'hint', text:'When a collection moves, say which day it was due and which day it is now. Leave the second empty if it is skipped.' }),
+    ...draft.moves.map((m, i) => el('div', { class:'mv' },
+      el('div', null, field('Was due', el('input', { type:'date', value:m.from, 'data-from':i, oninput: e => m.from = e.target.value }))),
+      el('div', null, field('Now on', el('input', { type:'date', value:m.to, oninput: e => m.to = e.target.value }))),
+      el('button', { class:'btn small quiet', type:'button', text:'Remove', 'aria-label':'Remove this change',
+        onclick: () => { draft.moves.splice(i, 1); drawEdit(); } }))),
+    el('p', { class:'addrow' }, el('button', { class:'btn', type:'button', text:'Add a change', onclick: () => {
+      draft.moves.push({ from:'', to:'' }); drawEdit('[data-from="' + (draft.moves.length - 1) + '"]'); } }))
+  ];
+  body.replaceChildren(...kids.flat());
+  if (focus) { const f = body.querySelector(focus); if (f) f.focus(); }
+}
+function openEdit() {
+  draft = JSON.parse(JSON.stringify(state)); starting = draft.example;
+  if (starting) { draft.street = ''; draft.bins.forEach(b => b.start = ''); }     // nothing made up survives into a real schedule
+  orig = JSON.stringify(draft); drawEdit(); editDlg.showModal(); body.scrollTop = 0;
+}
+function fail(input, msg) {
+  input.setAttribute('aria-invalid', 'true');
+  const e = el('p', { class:'err', text:msg }); e.id = input.id + 'e'; input.setAttribute('aria-describedby', e.id);
+  input.after(e); return input;
+}
+function saveEdit() {
+  body.querySelectorAll('.err').forEach(n => n.remove());
+  body.querySelectorAll('[aria-invalid]').forEach(n => n.removeAttribute('aria-invalid'));
+  const bad = [];
+  draft.bins.forEach((b, i) => {
+    if (!b.name.trim()) bad.push(fail(body.querySelector(`[data-name="${i}"]`), 'Give this bin a name, such as Recycling.'));
+    if (parse(b.start) == null) bad.push(fail(body.querySelector(`[data-start="${i}"]`), 'Pick one day this bin is collected.'));
+  });
+  draft.moves.forEach((m, i) => { if ((m.from || m.to) && parse(m.from) == null)
+    bad.push(fail(body.querySelector(`[data-from="${i}"]`), 'Say which day the collection was due.')); });
+  if (bad.length) { bad[0].focus(); bad[0].scrollIntoView({ block:'center' }); return; }
+  draft.moves = draft.moves.filter(m => m.from || m.to);
+  const today = dayOf(now());
+  draft.moves = draft.moves.filter(m => Math.max(parse(m.from), parse(m.to) || 0) > today - 60);   // drop old news
+  const s = clean({ ...draft, example:false, updated: iso(today) });
+  if (!s) return;
+  state = s; const kept = save(); draft = null; editDlg.close(); render();
+  toast(kept ? 'Saved on this device. Share the link so the street has it too.' : 'Changed, but this browser will not keep it after you close the page.');
+}
+function leaveEdit() {
+  if (draft && JSON.stringify(draft) !== orig && !confirm('Leave without saving your changes?')) return;
+  draft = null; editDlg.close();
+}
+editDlg.addEventListener('cancel', e => { e.preventDefault(); leaveEdit(); });
+$('edit-x').onclick = leaveEdit; $('edit-save').onclick = saveEdit;
+body.addEventListener('submit', e => { e.preventDefault(); saveEdit(); });
+$('a-edit').onclick = $('setup').onclick = $('first').onclick = openEdit;
+
+/* ---------- sharing ---------- */
+const shareDlg = $('share');
+const isFile = location.protocol === 'file:';
+function openShare() {
+  const code = pack(state), link = location.origin + location.pathname + '#s=' + code;
+  $('share-p').textContent = isFile
+    ? 'This page is open as a file, so a link to it would only work on this device. Send your neighbours the file, then this code, which they paste in below.'
+    : 'Anyone who opens this link gets the street\u2019s schedule on their own phone. Put it in the street\u2019s group chat.';
+  $('share-l').textContent = isFile ? 'The code' : 'The link';
+  $('share-t').value = isFile ? code : link;
+  $('share-send').hidden = isFile || !navigator.share;
+  $('take-t').value = ''; $('take-e').hidden = true; $('take-t').removeAttribute('aria-invalid');
+  shareDlg.showModal();
+}
+$('a-share').onclick = openShare;
+$('share-x').onclick = () => shareDlg.close();
+$('share-t').onfocus = e => e.target.select();
+$('share-copy').onclick = async () => {
+  const t = $('share-t'); let ok = false;
+  try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
+  toast(ok ? 'Copied.' : 'Could not copy. Press and hold the text to copy it.');
+};
+$('share-send').onclick = () => navigator.share({ title:'Bin night: ' + state.street,
+  text:`Which bin goes out when on ${state.street}`, url:$('share-t').value }).catch(() => {});
+$('take-b').onclick = () => {
+  const s = unpack($('take-t').value);
+  if (!s) { $('take-e').textContent = 'That does not look like a Bin night link or code. Copy the whole of it and try again.';
+    $('take-e').hidden = false; $('take-t').setAttribute('aria-invalid', 'true'); $('take-t').focus(); return; }
+  state = s; save(); shareDlg.close(); render(); toast(`Now showing the schedule for ${s.street}.`);
+};
+
+function fromLink() {
+  if (!location.hash.startsWith('#s=')) return;
+  const s = unpack(location.hash);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (!s) { toast('That link was cut short, so nothing was loaded. Ask for it again.'); return; }
+  if (state.example) { state = s; save(); toast(`Loaded the schedule for ${s.street}.`); }
+  else if (!same(s, state)) { pending = s;
+    $('linkmsg').textContent = `That link carries a different schedule (${s.street}` +
+      (s.updated ? `, saved ${fmt(parse(s.updated), { day:'numeric', month:'long' })}` : '') + ') from the one on this device.'; }
+}
+$('linkuse').onclick = () => { state = pending; pending = null; save(); render(); toast('Now using the link\u2019s schedule.'); };
+$('linkkeep').onclick = () => { pending = null; render(); };
+
+/* ---------- calendar and print ---------- */
+$('a-cal').onclick = () => {
+  const today = dayOf(now()), evs = upcoming(state, today, 366);
+  if (!evs.length) { toast('There is nothing to remind you of yet. Add your bins first.'); return; }
+  const esc = x => x.replace(/\\/g, '\\\\').replace(/[;,]/g, '\\$&').replace(/\n/g, '\\n');
+  const d = n => iso(n).replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+  const slug = state.street.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'street';
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bin night//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc('Bins, ' + state.street)];
+  for (const e of evs) { const names = list(e.bins.map(b => b.name));
+    L.push('BEGIN:VEVENT', `UID:${d(e.date)}-${slug}@bin-night`, 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d(e.date),
+      'DTEND;VALUE=DATE:' + d(e.date + 1), 'SUMMARY:' + esc('Bins: ' + names),
+      'DESCRIPTION:' + esc(`Put out the evening before. ${state.street}.`), 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Bins out tonight: ' + names), 'TRIGGER:-PT6H', 'END:VALARM', 'END:VEVENT'); }
+  L.push('END:VCALENDAR');
+  const fold = l => l.replace(/(.{60})(?=.)/g, '$1\r\n ');
+  const url = URL.createObjectURL(new Blob([L.map(fold).join('\r\n') + '\r\n'], { type:'text/calendar' }));
+  const a = el('a', { href:url, download:`bins-${slug}.ics` }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast(`${evs.length} collection days made. Open the file to add them to your calendar.`);
+};
+$('a-print').onclick = () => window.print();
+
+fromLink(); render();
+window.addEventListener('hashchange', () => { fromLink(); render(); scrollTo(0, 0); });
+window.addEventListener('resize', fit);
+setInterval(render, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+})();
+</script>
+</body>
+</html>

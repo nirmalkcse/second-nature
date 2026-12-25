@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fill="club" data-kind="name" data-ask="Name of the club">Kayak club: never paddled? There's a boat for you</title>
+<meta name="description" content="A kayak club that starts from zero. Come for a first paddle: the club lends the boat, you bring a towel.">
+<meta name="theme-color" content="#0b2b30">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b2b30'/%3E%3Cpath d='M16 2C11 9 9 14 9 30h14C23 14 21 9 16 2z' fill='%23ff7a1a'/%3E%3Cellipse cx='16' cy='22' rx='3.6' ry='5' fill='%230c1f24'/%3E%3C/svg%3E">
+<!--
+  Declared before drawing
+  Seen first:  the heading on the bow            data-stop="1"
+  Seen second: the card under the deck cords     data-stop="2"  (when the next paddle is)
+  Seen last:   the one action                    data-stop="3"
+  One word:    bracing
+  True only of this subject: a kayak seen from above is as long and narrow as a page on a phone, so the page is the boat,
+  bow to stern. The chart goes under the deck cords, the newcomer gets the empty cockpit, the kit goes in the hatch,
+  and the first lesson is falling in on purpose.
+-->
+<style>
+:root {
+  --water: #0b2b30; --water-2: #12393f; --foam: #eaf3ef; --mist: #a6c9c4;
+  --hull: #ff7a1a; --seam: #de5e09; --ink: #0c1f24; --paper: #f7cf9e; --rubber: #0e2227; --rim: #2c4d53;
+  --pad: clamp(1.25rem, 6vw, 4.5rem); --big: clamp(1.75rem, 7.6vw, 2.5rem); --h2: clamp(2.1rem, 9vw, 3.25rem); --beam: 46rem; --ring: var(--ink);
+  --display: "Avenir Next Condensed", "Roboto Condensed", "sans-serif-condensed", "Arial Narrow", "Inter Display", Inter, system-ui, sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body {
+  margin: 0; color: var(--foam); font: 1.0625rem/1.5 var(--text); overflow-x: clip;
+  background: var(--water) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='940'%3E%3Cg stroke='%23a6c9c4' stroke-opacity='.13' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M38 60v90M112 420v54M176 720v120M251 210v44M301 560v96M366 40v62M418 330v130M472 760v70M22 600v40M228 870v48M492 150v36'/%3E%3C/g%3E%3C/svg%3E");
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.08em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 2px; }
+h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
+.tag { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* What only the club knows: a marked gap, until its owner fills it in */
+[data-fill] { text-decoration: underline dashed; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; cursor: pointer; }
+[data-fill][data-example] { text-decoration-style: dotted; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+
+.skip { position: absolute; left: 0.5rem; top: 0.5rem; transform: translateY(calc(-100% - 1rem)); z-index: 5; padding: 0.75rem 1rem; background: var(--paper); color: var(--ink); font-weight: 700; --ring: var(--foam); }
+.skip:focus { transform: none; }
+
+/* The water above the bow */
+.top { --ring: var(--foam); position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 1rem; max-width: 76rem; margin: 0 auto; padding: 0.5rem clamp(0.75rem, 3vw, 2rem) 0; }
+.club { font-weight: 700; font-size: 0.9375rem; line-height: 1.25; max-width: min(8.5rem, 36vw); }
+.top nav ul { display: flex; gap: 0.25rem; }
+.top nav a { display: flex; align-items: center; min-height: 2.75rem; max-width: 36vw; padding: 0.25rem 0.75rem; font-size: 0.9375rem; font-weight: 600; text-decoration: none; border-radius: 999px; }
+.top nav a:hover { background: var(--water-2); }
+.top nav li:not(:last-child) { display: none; }
+@media (min-width: 52rem) { .top nav li:not(:last-child) { display: block; } .club { max-width: 16rem; } }
+
+/* The boat */
+.boat { color: var(--ink); max-width: var(--beam); margin: -52px auto 0; text-align: center; animation: glide 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes glide { from { transform: translateY(1.75rem); } }
+.end { display: block; width: 100%; height: auto; }
+.end .skin { fill: var(--hull); stroke: var(--seam); stroke-width: 14px; vector-effect: non-scaling-stroke; }
+.end .fit { fill: var(--ink); }
+.end .line { fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.deck { position: relative; margin-top: -1px; padding: 0 var(--pad);
+  background: linear-gradient(90deg, var(--seam) 0 7px, var(--hull) 7px calc(100% - 7px), var(--seam) calc(100% - 7px)); }
+.deck > * { margin-inline: auto; }
+
+/* Foredeck: the promise, the action, the chart */
+.fore { display: flow-root; padding-bottom: 1rem; }
+.fore h1 { position: relative; margin-top: max(-13.5rem, -24vw); max-width: 9.5em; font-size: min(17vw, clamp(2.6rem, 15.5vw, 5.25rem)); line-height: 0.93; font-weight: 900; overflow-wrap: break-word; }
+.fore .lede { max-width: 31ch; margin-top: 1.1rem; }
+.go { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 3.25rem; margin-top: 1.4rem; padding: 0.5rem 1.75rem; border-radius: 999px; border: 2.5px solid var(--ink); color: var(--ink); font-weight: 700; font-size: 1.0625rem; text-decoration: none; transition: transform 0.15s ease-out, background-color 0.15s, color 0.15s; }
+.go:hover { background: var(--ink); color: #fff; }
+.go:active { transform: translateY(1px) scale(0.98); }
+.go svg { flex: none; margin-left: 0.5rem; }
+
+.chart { position: relative; margin: 2.25rem calc(-1 * var(--pad)) 0; padding: 1.5rem var(--pad) 1.75rem; }
+.card { position: relative; max-width: 25rem; margin: 0 auto; padding: 2.9rem 1.25rem 2.9rem; background: var(--paper); border-radius: 3px; transform: rotate(-1.2deg); box-shadow: 0 1px 0 rgba(12, 31, 36, 0.35), 0 10px 18px -12px rgba(12, 31, 36, 0.6); }
+.card h2 { font: 700 0.8125rem/1.3 var(--text); letter-spacing: 0.1em; text-transform: uppercase; }
+.card .when { margin-top: 0.3rem; font: 800 var(--big)/1.05 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.card .where { margin-top: 0.5rem; text-wrap: balance; }
+.card .rain { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid rgba(12, 31, 36, 0.3); font-size: 0.9375rem; }
+.cord { position: absolute; z-index: 1; left: 5px; right: 5px; height: 7px; border-radius: 4px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 11px, #35585e 11px 14px); box-shadow: 0 2px 2px rgba(12, 31, 36, 0.3); }
+.cord::before, .cord::after { content: ""; position: absolute; top: -4px; width: 15px; height: 15px; border-radius: 50%; background: var(--ink); }
+.cord::before { left: 6px; } .cord::after { right: 6px; }
+.cord.a { top: 2.9rem; transform: rotate(1.6deg); }
+.cord.b { bottom: 3.1rem; transform: rotate(-1.6deg); }
+
+/* The cockpit: the empty seat */
+.mid { padding-block: clamp(2.5rem, 9vw, 4.5rem) clamp(2.5rem, 9vw, 4rem); }
+.rim { --ring: var(--foam); position: relative; max-width: 30rem; padding: clamp(4.5rem, 20vw, 6.5rem) clamp(1.75rem, 8vw, 3.5rem) clamp(6.5rem, 26vw, 8.5rem); color: var(--foam); background: var(--rubber); border: 11px solid var(--rim); border-radius: 50% / clamp(6rem, 24vw, 9rem); box-shadow: 0 0 0 3px var(--ink), inset 0 14px 22px -8px #000; }
+.rim .tag { color: var(--mist); }
+.rim h2 { margin-top: 0.35rem; font-size: var(--h2); line-height: 1; }
+.steps { counter-reset: step; margin-top: 1.6rem; display: grid; gap: 1.5rem; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); display: block; width: 2rem; height: 2rem; margin: 0 auto 0.5rem; border-radius: 50%; background: var(--hull); color: var(--ink); font: 800 1.0625rem/2rem var(--display); }
+.steps h3 { font: 800 1.375rem/1.15 var(--display); }
+.steps p { margin-top: 0.3rem; color: #d3e2de; }
+.rim::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: 2.4rem; height: 2.2rem; border: 7px solid var(--rim); border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+
+/* The hatch: what goes in it */
+.aft { padding-bottom: clamp(2.5rem, 9vw, 4rem); }
+.hatch { --ring: var(--foam); display: flex; flex-direction: column; justify-content: center; width: min(100%, 23.5rem); aspect-ratio: 1; padding: 1.5rem; color: var(--foam); background: radial-gradient(circle, var(--rubber) 0 62%, #132c32 62.5% 64%, var(--rubber) 64.5%); border: 9px solid var(--rim); border-radius: 50%; box-shadow: 0 0 0 3px var(--ink); }
+.hatch .tag { color: var(--mist); }
+.hatch h2 { margin-top: 0.25rem; font-size: var(--big); line-height: 1; }
+.hatch ul { margin-top: 0.8rem; line-height: 1.6; }
+.lent { max-width: 30ch; margin-top: 1.5rem; font-weight: 600; }
+
+/* What it costs */
+.cost { padding-bottom: clamp(2.5rem, 9vw, 4rem); }
+.cost h2 { font-size: var(--h2); line-height: 1; }
+.prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 1.25rem 1rem; max-width: 30rem; margin-top: 1.5rem; padding-block: 1.25rem; border-block: 3px solid var(--ink); }
+.prices div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.3rem; }
+.prices dt { font-weight: 600; line-height: 1.3; }
+.prices dd { font: 800 var(--big)/1.05 var(--display); text-wrap: balance; overflow-wrap: anywhere; }
+.cost .after { max-width: 31ch; margin-top: 1.25rem; }
+
+/* Astern, on the water: who to ring */
+.wake { --ring: var(--foam); position: relative; max-width: var(--beam); margin: 0 auto; padding: 6.5rem 1.5rem 7rem; text-align: center; }
+.wake > svg { position: absolute; inset: 0 0 auto; width: 100%; height: 6rem; pointer-events: none; }
+.wake > svg path { fill: none; stroke: var(--mist); stroke-width: 2px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.wake > * { position: relative; }
+.wake h2 { font-size: var(--h2); line-height: 1; }
+.wake .say { max-width: 28ch; margin: 0.9rem auto 0; color: #d3e2de; }
+.reach { display: grid; justify-items: center; gap: 0.25rem; margin-top: 1.5rem; }
+.reach a { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 0.5rem; overflow-wrap: anywhere; }
+.reach .tel { font: 800 var(--big)/1.1 var(--display); }
+.reach .mail { font-weight: 600; }
+.wake .place { margin-top: 1.5rem; }
+.wake .place b { display: block; color: var(--mist); font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.wake .small { margin-top: 3rem; color: var(--mist); font-size: 0.9375rem; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .boat { animation: none; } .go { transition: none; } }
+@media (prefers-contrast: more) { :root { --ink: #000; --mist: #e6f2ef; --rim: #5b8088; --seam: #b84a00; } .steps p, .wake .say { color: #fff; } }
+@media (forced-colors: active) { .deck, .rim, .hatch, .card { border: 2px solid CanvasText; background: Canvas; } .go { border: 2px solid ButtonText; } }
+@media print { body { background: #fff; color: #000; } .boat { animation: none; } .top nav, .wake > svg, .cord { display: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#next">Skip to the next paddle</a>
+
+<header class="top">
+  <p class="club"><span data-fill="club" data-kind="name" data-ask="Name of the club">Your kayak club's name</span></p>
+  <nav aria-label="On this page">
+    <ul>
+      <li><a href="#next">Next paddle</a></li>
+      <li><a href="#first">First time</a></li>
+      <li><a href="#bring">What to bring</a></li>
+      <li><a href="#cost">Cost</a></li>
+      <li><a href="#ring">Ring us</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="boat">
+  <svg class="end" viewBox="0 0 600 400" aria-hidden="true" focusable="false">
+    <defs><clipPath id="bow"><path d="M300 4C216 74 0 204 0 400v30h600v-30C600 204 384 74 300 4z"/></clipPath></defs>
+    <path class="skin" clip-path="url(#bow)" d="M300 4C216 74 0 204 0 400v30h600v-30C600 204 384 74 300 4z"/>
+    <path class="line" d="M300 38v30M288 70h24"/>
+    <circle class="fit" cx="300" cy="36" r="5"/>
+  </svg>
+
+  <section class="deck fore" aria-labelledby="promise">
+    <h1 id="promise" data-stop="1">Never paddled? There's a boat for you.</h1>
+    <p class="lede">Come for a first paddle in a kayak. <span data-fill="lend" data-example data-long data-ask="What the club lends a newcomer">We lend the boat, the paddle and the buoyancy aid.</span> You bring a towel.</p>
+    <a class="go" href="#ring" data-stop="3">Ask for a seat <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true" focusable="false"><path d="M7 1v13M1.5 8.5 7 14l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+
+    <div class="chart" id="next">
+      <span class="cord a"></span><span class="cord b"></span>
+      <div class="card" data-stop="2">
+        <h2>Next paddle</h2>
+        <p class="when"><span data-fill="when" data-ask="Day and time of the next paddle">Day and time</span></p>
+        <p class="where">We put in at <span data-fill="where" data-kind="street" data-ask="Where you put in">the place we put in</span></p>
+        <p class="rain"><span data-fill="rain" data-example data-long data-ask="What does and does not stop a paddle">Rain does not stop us. You get wet anyway.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="deck mid" id="first" aria-labelledby="first-h">
+    <div class="rim">
+      <p class="tag">The empty seat</p>
+      <h2 id="first-h">Your first time</h2>
+      <ol class="steps">
+        <li><h3>We fit you to a boat.</h3><p>Somebody who knows the water sits you in one of ours and sets the footrests to your legs.</p></li>
+        <li><h3>You fall in. On purpose.</h3><p><span data-fill="drill" data-example data-long data-ask="What a newcomer does first on the water">The first thing we teach is how to get out of an upturned boat, close to the bank, with a coach beside you. After that the water holds no surprise.</span></p></li>
+        <li><h3>Then you paddle.</h3><p>Forwards, backwards, a turn and a stop. The boat will spin before it goes straight. Everybody's does.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="deck aft" id="bring" aria-labelledby="bring-h">
+    <div class="hatch">
+      <p class="tag">In the hatch</p>
+      <h2 id="bring-h">What to bring</h2>
+      <ul>
+        <li>A towel</li>
+        <li>Shoes that may get wet</li>
+        <li>Clothes for the water, not jeans</li>
+        <li>Dry clothes for after</li>
+        <li>A drink</li>
+      </ul>
+    </div>
+    <p class="lent">Nothing else. If you wear glasses, tie them on.</p>
+  </section>
+
+  <section class="deck cost" id="cost" aria-labelledby="cost-h">
+    <h2 id="cost-h">What it costs</h2>
+    <dl class="prices">
+      <div><dt>A first paddle</dt><dd><span data-fill="price-first" data-ask="Price of a first paddle">Its price</span></dd></div>
+      <div><dt>A year as a member</dt><dd><span data-fill="price-year" data-ask="Price of a year's membership">Its price</span></dd></div>
+    </dl>
+    <p class="after">Try it first. Join when you know you want to come back.</p>
+  </section>
+
+  <svg class="end" viewBox="0 0 600 280" aria-hidden="true" focusable="false">
+    <defs><clipPath id="stern"><path d="M0 -30h600V0C600 150 384 222 300 276 216 222 0 150 0 0z"/></clipPath></defs>
+    <path class="skin" clip-path="url(#stern)" d="M0 -30h600V0C600 150 384 222 300 276 216 222 0 150 0 0z"/>
+    <path class="line" d="M300 120v56M300 214v30M288 212h24"/>
+    <circle class="fit" cx="300" cy="246" r="5"/>
+  </svg>
+</main>
+
+<footer class="wake" id="ring" aria-labelledby="ring-h">
+  <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path opacity=".5" d="M286 6C262 34 214 62 150 82M314 6C338 34 386 62 450 82"/>
+    <path opacity=".28" d="M252 12C214 38 150 58 70 70M348 12C386 38 450 58 530 70"/>
+    <path opacity=".14" d="M210 14C160 34 90 46 10 52M390 14C440 34 510 46 590 52"/>
+  </svg>
+  <h2 id="ring-h">Ask for a seat</h2>
+  <p class="say">Ring or write, and say you have never paddled. Somebody will meet you at the water.</p>
+  <p class="reach">
+    <a class="tel" href="#ring" data-fill="phone" data-kind="tel" data-to="tel:{}" data-ask="Phone number">The club's phone number</a>
+    <a class="mail" href="#ring" data-fill="mail" data-kind="mail" data-to="mailto:{}?subject=A%20first%20paddle" data-ask="Email address">The club's email address</a>
+  </p>
+  <p class="place"><b>Where to find us</b> <span data-fill="where" data-kind="street" data-ask="Where you put in">The place we put in</span></p>
+  <p class="small"><span data-fill="club" data-kind="name" data-ask="Name of the club">Your kayak club's name</span></p>
+</footer>
+
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+
+fill();
+</script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+[
+ {
+  "judge": "j1",
+  "request": 1,
+  "A": "r1c",
+  "B": "r1b",
+  "skill": "A",
+  "pair": "cb"
+ },
+ {
+  "judge": "j1",
+  "request": 2,
+  "A": "r2d",
+  "B": "r2b",
+  "skill": "A",
+  "pair": "db"
+ },
+ {
+  "judge": "j1",
+  "request": 3,
+  "A": "r3b",
+  "B": "r3d",
+  "skill": "A",
+  "pair": "bd"
+ },
+ {
+  "judge": "j1",
+  "request": 4,
+  "A": "r4c",
+  "B": "r4a",
+  "skill": "A",
+  "pair": "ca"
+ },
+ {
+  "judge": "j1",
+  "request": 5,
+  "A": "r5a",
+  "B": "r5d",
+  "skill": "A",
+  "pair": "ad"
+ },
+ {
+  "judge": "j1",
+  "request": 6,
+  "A": "r6d",
+  "B": "r6a",
+  "skill": "A",
+  "pair": "da"
+ },
+ {
+  "judge": "j1",
+  "request": 7,
+  "A": "r7d",
+  "B": "r7c",
+  "skill": "A",
+  "pair": "dc"
+ },
+ {
+  "judge": "j1",
+  "request": 8,
+  "A": "r8a",
+  "B": "r8c",
+  "skill": "A",
+  "pair": "ac"
+ },
+ {
+  "judge": "j2",
+  "request": 1,
+  "A": "r1a",
+  "B": "r1d",
+  "skill": "B",
+  "pair": "da"
+ },
+ {
+  "judge": "j2",
+  "request": 2,
+  "A": "r2c",
+  "B": "r2d",
+  "skill": "B",
+  "pair": "dc"
+ },
+ {
+  "judge": "j2",
+  "request": 3,
+  "A": "r3c",
+  "B": "r3a",
+  "skill": "B",
+  "pair": "ac"
+ },
+ {
+  "judge": "j2",
+  "request": 4,
+  "A": "r4b",
+  "B": "r4c",
+  "skill": "B",
+  "pair": "cb"
+ },
+ {
+  "judge": "j2",
+  "request": 5,
+  "A": "r5c",
+  "B": "r5b",
+  "skill": "B",
+  "pair": "bc"
+ },
+ {
+  "judge": "j2",
+  "request": 6,
+  "A": "r6b",
+  "B": "r6d",
+  "skill": "B",
+  "pair": "db"
+ },
+ {
+  "judge": "j2",
+  "request": 7,
+  "A": "r7b",
+  "B": "r7a",
+  "skill": "B",
+  "pair": "ab"
+ },
+ {
+  "judge": "j2",
+  "request": 8,
+  "A": "r8d",
+  "B": "r8a",
+  "skill": "B",
+  "pair": "ad"
+ },
+ {
+  "judge": "j3",
+  "request": 1,
+  "A": "r1d",
+  "B": "r1b",
+  "skill": "A",
+  "pair": "db"
+ },
+ {
+  "judge": "j3",
+  "request": 2,
+  "A": "r2a",
+  "B": "r2b",
+  "skill": "A",
+  "pair": "ab"
+ },
+ {
+  "judge": "j3",
+  "request": 3,
+  "A": "r3a",
+  "B": "r3d",
+  "skill": "A",
+  "pair": "ad"
+ },
+ {
+  "judge": "j3",
+  "request": 4,
+  "A": "r4d",
+  "B": "r4a",
+  "skill": "A",
+  "pair": "da"
+ },
+ {
+  "judge": "j3",
+  "request": 5,
+  "A": "r5b",
+  "B": "r5d",
+  "skill": "A",
+  "pair": "bd"
+ },
+ {
+  "judge": "j3",
+  "request": 6,
+  "A": "r6c",
+  "B": "r6a",
+  "skill": "A",
+  "pair": "ca"
+ },
+ {
+  "judge": "j3",
+  "request": 7,
+  "A": "r7a",
+  "B": "r7c",
+  "skill": "A",
+  "pair": "ac"
+ },
+ {
+  "judge": "j3",
+  "request": 8,
+  "A": "r8b",
+  "B": "r8c",
+  "skill": "A",
+  "pair": "bc"
+ },
+ {
+  "judge": "j4",
+  "request": 1,
+  "A": "r1a",
+  "B": "r1c",
+  "skill": "B",
+  "pair": "ca"
+ },
+ {
+  "judge": "j4",
+  "request": 2,
+  "A": "r2c",
+  "B": "r2a",
+  "skill": "B",
+  "pair": "ac"
+ },
+ {
+  "judge": "j4",
+  "request": 3,
+  "A": "r3c",
+  "B": "r3b",
+  "skill": "B",
+  "pair": "bc"
+ },
+ {
+  "judge": "j4",
+  "request": 4,
+  "A": "r4b",
+  "B": "r4d",
+  "skill": "B",
+  "pair": "db"
+ },
+ {
+  "judge": "j4",
+  "request": 5,
+  "A": "r5c",
+  "B": "r5a",
+  "skill": "B",
+  "pair": "ac"
+ },
+ {
+  "judge": "j4",
+  "request": 6,
+  "A": "r6b",
+  "B": "r6c",
+  "skill": "B",
+  "pair": "cb"
+ },
+ {
+  "judge": "j4",
+  "request": 7,
+  "A": "r7b",
+  "B": "r7d",
+  "skill": "B",
+  "pair": "db"
+ },
+ {
+  "judge": "j4",
+  "request": 8,
+  "A": "r8d",
+  "B": "r8b",
+  "skill": "B",
+  "pair": "bd"
+ },
+ {
+  "judge": "j5",
+  "request": 1,
+  "A": "r1b",
+  "B": "r1c",
+  "skill": "B",
+  "pair": "cb"
+ },
+ {
+  "judge": "j5",
+  "request": 2,
+  "A": "r2b",
+  "B": "r2d",
+  "skill": "B",
+  "pair": "db"
+ },
+ {
+  "judge": "j5",
+  "request": 3,
+  "A": "r3d",
+  "B": "r3b",
+  "skill": "B",
+  "pair": "bd"
+ },
+ {
+  "judge": "j5",
+  "request": 4,
+  "A": "r4a",
+  "B": "r4c",
+  "skill": "B",
+  "pair": "ca"
+ },
+ {
+  "judge": "j5",
+  "request": 5,
+  "A": "r5d",
+  "B": "r5a",
+  "skill": "B",
+  "pair": "ad"
+ },
+ {
+  "judge": "j5",
+  "request": 6,
+  "A": "r6a",
+  "B": "r6d",
+  "skill": "B",
+  "pair": "da"
+ },
+ {
+  "judge": "j5",
+  "request": 7,
+  "A": "r7c",
+  "B": "r7d",
+  "skill": "B",
+  "pair": "dc"
+ },
+ {
+  "judge": "j5",
+  "request": 8,
+  "A": "r8c",
+  "B": "r8a",
+  "skill": "B",
+  "pair": "ac"
+ },
+ {
+  "judge": "j6",
+  "request": 1,
+  "A": "r1d",
+  "B": "r1a",
+  "skill": "A",
+  "pair": "da"
+ },
+ {
+  "judge": "j6",
+  "request": 2,
+  "A": "r2d",
+  "B": "r2c",
+  "skill": "A",
+  "pair": "dc"
+ },
+ {
+  "judge": "j6",
+  "request": 3,
+  "A": "r3a",
+  "B": "r3c",
+  "skill": "A",
+  "pair": "ac"
+ },
+ {
+  "judge": "j6",
+  "request": 4,
+  "A": "r4c",
+  "B": "r4b",
+  "skill": "A",
+  "pair": "cb"
+ },
+ {
+  "judge": "j6",
+  "request": 5,
+  "A": "r5b",
+  "B": "r5c",
+  "skill": "A",
+  "pair": "bc"
+ },
+ {
+  "judge": "j6",
+  "request": 6,
+  "A": "r6d",
+  "B": "r6b",
+  "skill": "A",
+  "pair": "db"
+ },
+ {
+  "judge": "j6",
+  "request": 7,
+  "A": "r7a",
+  "B": "r7b",
+  "skill": "A",
+  "pair": "ab"
+ },
+ {
+  "judge": "j6",
+  "request": 8,
+  "A": "r8a",
+  "B": "r8d",
+  "skill": "A",
+  "pair": "ad"
+ },
+ {
+  "judge": "j7",
+  "request": 1,
+  "A": "r1b",
+  "B": "r1d",
+  "skill": "B",
+  "pair": "db"
+ },
+ {
+  "judge": "j7",
+  "request": 2,
+  "A": "r2b",
+  "B": "r2a",
+  "skill": "B",
+  "pair": "ab"
+ },
+ {
+  "judge": "j7",
+  "request": 3,
+  "A": "r3d",
+  "B": "r3a",
+  "skill": "B",
+  "pair": "ad"
+ },
+ {
+  "judge": "j7",
+  "request": 4,
+  "A": "r4a",
+  "B": "r4d",
+  "skill": "B",
+  "pair": "da"
+ },
+ {
+  "judge": "j7",
+  "request": 5,
+  "A": "r5d",
+  "B": "r5b",
+  "skill": "B",
+  "pair": "bd"
+ },
+ {
+  "judge": "j7",
+  "request": 6,
+  "A": "r6a",
+  "B": "r6c",
+  "skill": "B",
+  "pair": "ca"
+ },
+ {
+  "judge": "j7",
+  "request": 7,
+  "A": "r7c",
+  "B": "r7a",
+  "skill": "B",
+  "pair": "ac"
+ },
+ {
+  "judge": "j7",
+  "request": 8,
+  "A": "r8c",
+  "B": "r8b",
+  "skill": "B",
+  "pair": "bc"
+ },
+ {
+  "judge": "j8",
+  "request": 1,
+  "A": "r1c",
+  "B": "r1a",
+  "skill": "A",
+  "pair": "ca"
+ },
+ {
+  "judge": "j8",
+  "request": 2,
+  "A": "r2a",
+  "B": "r2c",
+  "skill": "A",
+  "pair": "ac"
+ },
+ {
+  "judge": "j8",
+  "request": 3,
+  "A": "r3b",
+  "B": "r3c",
+  "skill": "A",
+  "pair": "bc"
+ },
+ {
+  "judge": "j8",
+  "request": 4,
+  "A": "r4d",
+  "B": "r4b",
+  "skill": "A",
+  "pair": "db"
+ },
+ {
+  "judge": "j8",
+  "request": 5,
+  "A": "r5a",
+  "B": "r5c",
+  "skill": "A",
+  "pair": "ac"
+ },
+ {
+  "judge": "j8",
+  "request": 6,
+  "A": "r6c",
+  "B": "r6b",
+  "skill": "A",
+  "pair": "cb"
+ },
+ {
+  "judge": "j8",
+  "request": 7,
+  "A": "r7d",
+  "B": "r7b",
+  "skill": "A",
+  "pair": "db"
+ },
+ {
+  "judge": "j8",
+  "request": 8,
+  "A": "r8b",
+  "B": "r8d",
+  "skill": "A",
+  "pair": "bd"
+ }
+]

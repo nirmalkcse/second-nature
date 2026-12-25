@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jumble sale · poster</title>
+<!--
+  A poster for the village jumble sale. A3 upright, 297 × 420 mm; the same shape prints on A4.
+  The idea: the bags have just been tipped out. JUMBLE lies in a heap on a trestle table, and the table is the word SALE.
+  Seen first, second, last: the title (data-stop 1), the sticker with day, time and place (2), the small lines (3).
+  One word for the feel: neighbourly.
+  What nobody told us is a marked gap (dashed line). Press "Fill in", answer, and save the finished page. Nothing is invented.
+  To print: Print → Save as PDF or a printer, margins "None", background graphics on. The page size comes from this file.
+-->
+<style>
+:root { --ground: #0b36ad; --paper: #f8f5ec; --sticker: #f2d300; --ink: #14151c;
+  --sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Nimbus Sans', 'Liberation Sans', Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html { background: #10121a; }
+body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 2vmin 2vmin 4.5rem; font-family: var(--sans); }
+.sheet { position: relative; container-type: size; width: min(96vw, calc((100dvh - 2vmin - 4.5rem) * 297 / 420)); aspect-ratio: 297 / 420;
+  background: var(--ground); color: var(--paper); overflow: hidden; --mm: calc(100cqw / 297); }
+.title { position: absolute; inset: 0; }
+.title svg { display: block; width: 100%; height: 100%; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 2: when and where, on the sticker that is on everything at a jumble sale */
+.when { position: absolute; left: calc(var(--mm) * 157); top: calc(var(--mm) * 20); width: calc(var(--mm) * 120); height: calc(var(--mm) * 120);
+  color: var(--ink); transform: rotate(-6deg);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  padding: calc(var(--mm) * 6) calc(var(--mm) * 11); gap: calc(var(--mm) * 4 * var(--s, 1)); font-weight: 800; line-height: 1.04; text-wrap: balance; }
+.when p { width: fit-content; max-width: 100%; }
+.when .day { font-size: calc(var(--mm) * 15.5 * var(--s, 1)); letter-spacing: -0.02em; }
+.when .time { font-size: calc(var(--mm) * 11.5 * var(--s, 1)); }
+.when .place { font-size: calc(var(--mm) * 9 * var(--s, 1)); font-weight: 700; line-height: 1.12; }
+
+.when svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.when { isolation: isolate; }
+
+/* 3: the rest, at arm's length */
+.rest { position: absolute; left: calc(var(--mm) * 20); top: calc(var(--mm) * 24); width: calc(var(--mm) * 122);
+  list-style: none; padding: 0; font-size: calc(var(--mm) * 7.6); font-weight: 600; line-height: 1.2; }
+.rest li + li { margin-top: calc(var(--mm) * 6); }
+.rest small { display: block; font-size: calc(var(--mm) * 4.6); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: calc(var(--mm) * 0.8); }
+
+/* a gap only its owner can fill: marked in the draft, gone in the finished page */
+[data-fill] { text-decoration: underline dashed; text-decoration-thickness: 0.06em; text-underline-offset: 0.16em; cursor: pointer; }
+
+@page { size: 297mm 420mm; margin: 0; }
+@media print {
+  html, body { background: none; }
+  body { display: block; padding: 0; min-height: 0; }
+  .sheet { width: 297mm; height: 420mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <h1 class="title" data-stop="1"><span class="vh">Jumble sale</span><svg viewBox="0 0 297 420" aria-hidden="true" focusable="false" fill="none" stroke="#f8f5ec" stroke-linejoin="miter" stroke-miterlimit="2.6">
+<g stroke-width="32" stroke="#f2d300"><path d="M72 0 V94 A36 36 0 0 1 0 94" transform="translate(29.33 251.33) rotate(-16) scale(0.378) translate(-36 -70)" stroke="#0b36ad" stroke-width="41" stroke-linecap="square"/><path d="M72 0 V94 A36 36 0 0 1 0 94" transform="translate(29.33 251.33) rotate(-16) scale(0.378) translate(-36 -70)"/><path d="M0 0 V103 A37 37 0 0 0 74 103 V0" transform="translate(66.33 247.33) rotate(7) scale(0.378) translate(-37 -70)" stroke="#0b36ad" stroke-width="41" stroke-linecap="square"/><path d="M0 0 V103 A37 37 0 0 0 74 103 V0" transform="translate(66.33 247.33) rotate(7) scale(0.378) translate(-37 -70)"/><path d="M0 140 V0 L47 80 L94 0 V140" transform="translate(116.60 251.67) rotate(-4) scale(0.378) translate(-47 -70)" stroke="#0b36ad" stroke-width="41" stroke-linecap="square"/><path d="M0 140 V0 L47 80 L94 0 V140" transform="translate(116.60 251.67) rotate(-4) scale(0.378) translate(-47 -70)"/><path d="M0 0 H40 A33 33 0 0 1 40 66 H42 A37 37 0 0 1 42 140 H0 Z M0 66 H40" transform="translate(172.80 247.33) rotate(15) scale(0.378) translate(-39 -70)" stroke="#0b36ad" stroke-width="41" stroke-linecap="square"/><path d="M0 0 H40 A33 33 0 0 1 40 66 H42 A37 37 0 0 1 42 140 H0 Z M0 66 H40" transform="translate(172.80 247.33) rotate(15) scale(0.378) translate(-39 -70)"/><path d="M0 0 V140 H70" transform="translate(221.47 242.33) rotate(-22) scale(0.378) translate(-35 -70)" stroke="#0b36ad" stroke-width="41" stroke-linecap="square"/><path d="M0 0 V140 H70" transform="translate(221.47 242.33) rotate(-22) scale(0.378) translate(-35 -70)"/><path d="M74 0 H0 V140 H74 M0 68 H58" transform="translate(264.47 245.17) rotate(10) scale(0.378) translate(-37 -70)" stroke="#0b36ad" stroke-width="41" stroke-linecap="square"/><path d="M74 0 H0 V140 H74 M0 68 H58" transform="translate(264.47 245.17) rotate(10) scale(0.378) translate(-37 -70)"/></g>
+<rect x="9" y="279.5" width="279" height="6.5" fill="#f8f5ec" stroke="none"/>
+<g stroke-width="28"><path d="M61 31 C 56 9, 45 0, 32 0 C 12 0, 1 15, 1 34 C 1 55, 17 62, 33 69 C 50 77, 65 84, 65 105 C 65 126, 50 140, 32 140 C 15 140, 4 129, 0 109" transform="translate(28.80 300.79706601466995) scale(0.6284)"/><path d="M0 140 L43 0 L86 140 M16 96 H70" transform="translate(93.52 300.79706601466995) scale(0.6284)"/><path d="M0 0 V140 H56" transform="translate(171.44 300.79706601466995) scale(0.6284)"/><path d="M60 0 H0 V140 H60 M0 68 H48" transform="translate(230.50 300.79706601466995) scale(0.6284)"/></g>
+</svg></h1>
+
+  <div class="when" data-stop="2">
+    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g transform="rotate(72 60 60)"><clipPath id="stuck"><rect x="-10" y="-10" width="122.5" height="140"/></clipPath><circle cx="60" cy="60" r="60" fill="#f8f5ec" clip-path="url(#stuck)"/><circle cx="165" cy="60" r="60" fill="#cfc8b4" clip-path="url(#stuck)"/></g></svg>
+    <p class="day"><span data-fill="date" data-ask="Day and date, as on the poster (Saturday 14 June)">Day and date</span></p>
+    <p class="time"><span data-fill="time" data-ask="Opening time (2 pm to 4 pm)">Opening time</span></p>
+    <p class="place"><span data-fill="place" data-ask="Where it is held" data-example>Village Hall</span></p>
+  </div>
+
+  <ul class="rest" data-stop="3">
+    <li><small>Entry</small><span data-fill="entry" data-ask="Entry price (50p, children free)">Price at the door</span></li>
+    <li><small>Jumble welcome</small><span data-fill="bring" data-ask="Where and when to bring jumble">Where and when to bring it</span></li>
+    <li><small>All takings to</small><span data-fill="cause" data-ask="Who the money is for">Who the money is for</span></li>
+  </ul>
+</main>
+<script>
+// Long answers: the words on the sticker shrink until every line is inside the circle and clear of its lifted edge.
+(() => {
+  const w = document.querySelector('.when'); if (!w) return;
+  const fits = () => { const r = w.offsetWidth / 2; return [...w.querySelectorAll('p')].every((p) => [0, 1].every((i) => [0, 1].every((j) => {
+    const x = p.offsetLeft + i * p.offsetWidth - r, y = p.offsetTop + j * p.offsetHeight - r;
+    return Math.hypot(x, y) <= r * 0.93 && x * 0.309 + y * 0.951 <= r * 0.8; }))); };
+  const fit = () => { let s = 1; w.style.setProperty('--s', s); while (!fits() && s > 0.45) w.style.setProperty('--s', (s -= 0.03).toFixed(2)); };
+  fit(); addEventListener('resize', fit); addEventListener('beforeprint', fit); document.fonts?.ready.then(fit);
+  new MutationObserver(fit).observe(w, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+
+fill();
+</script>
+</body>
+</html>

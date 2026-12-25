@@ -1,0 +1,72 @@
+request 1 j1 WITH sure 2: Huge calm headline over a full-width beating wave and the keyboard showing the order of work; B is polished but a familiar dark template.
+request 1 j2 WITH sure 1: One idea, the two strings drifting apart, carried by large plain type; A is richer and finished but follows the familiar dark landing-page pattern.
+request 1 j3 WITH sure 2: The out-of-tune wave is the whole first screen; plain voice, marked gaps. B is polished but a familiar dark-and-gold template with invented facts.
+request 1 j4 without sure 2: The out-of-tune piano you can play in the first view, plus price and phone at once; B is finer type but says less first.
+request 1 j5 WITH sure 2: Huge serif headline over a full-width beating wave is unmistakably a tuner's; keyboard diagram earns its place. A is polished but a familiar template.
+request 1 j6 WITH sure 1: One idea carries it: two strings beating until you turn the pin. Bolder first screen; B is richer and well made but more expected.
+request 1 j7 WITH sure 2: The out-of-tune wave is the whole first screen and could only be a tuner's; A is well made but a familiar dark-and-gold template.
+request 1 j8 WITH sure 1: One calm idea, the beating strings, carried in fine type and plain voice; B is richer and well made but busier and more expected.
+request 2 j1 WITH sure 1: The page is the kayak, bow to stern, with one clear invitation; B is fuller and handsome but could be any club's template.
+request 2 j2 WITH sure 1: The whole page is the kayak and speaks straight to the newcomer; A is well made and fuller but a conventional club template.
+request 2 j3 WITH sure 2: "Rain? Good." gives the club a voice and a question-and-answer system newcomers can scan. B is well made but could be any club.
+request 2 j4 WITH sure 2: "Rain? Good." gives the club a voice no other has; A is well drawn but arranged like any club template.
+request 2 j5 WITH sure 2: The whole page is a kayak from above, and it speaks to the newcomer first. A is complete and well drawn but conventional.
+request 2 j6 WITH sure 2: The whole page is a kayak with an empty seat for the newcomer; unmistakable and warm. B is a competent, conventional club site.
+request 2 j7 WITH sure 2: "Rain? Good." gives the club a voice and answers a newcomer's fears in big plain lines; A is polished but generic card sections.
+request 2 j8 WITH sure 2: Rain? Good. A voice and a look no other club has, answering a newcomer's questions; B is competent but a familiar club template.
+request 3 j1 WITH sure 2: The screen is the bin: tonight's answer in its own colour at a glance, with street actions. B is a clear schedule, less an app.
+request 3 j2 WITH sure 2: Screen turns the bin's colour and names it: the answer at a glance. A's biggest words are the day, which rarely changes.
+request 3 j3 WITH sure 3: The screen turns the bin's colour and says one word: the answer at a glance. B is a tidy schedule you still have to read.
+request 3 j4 WITH sure 2: The whole screen becomes the bin: colour, name and tonight read in one glance, and it behaves like an app for a street.
+request 3 j5 WITH sure 3: The screen becomes the bin: colour and one word answer the question at a glance. A is a tidy schedule page, not an app.
+request 3 j6 WITH sure 2: Answers the question in one glance: the screen turns the bin's colour and says tonight. B makes you read drawings and a list.
+request 3 j7 WITH sure 3: The screen turns the bin's colour and says it in one word: answered at a glance. A is a tidy schedule you must read.
+request 3 j8 WITH sure 2: The screen is the bin, in its colour, saying which goes out tonight; read at a glance. B makes you decode small pictures.
+request 4 j1 WITH sure 2: One big question, one field, pub warmth, readable in a dim room; B opens on a plain settings form with little character.
+request 4 j2 WITH sure 2: Warm beer-mat character, bold readable type, wording from a real quiz night; A is tidy but a generic dark screen with a confusing tab.
+request 4 j3 WITH sure 3: Opens on the scoreboard, leader circled, a colour per round: it feels like quiz night. B opens on a plain settings form.
+request 4 j4 WITH sure 3: Shows a lively scoreboard with the circled leader and round colours; A opens on an empty dark form with no character.
+request 4 j5 WITH sure 2: Beer-mat yellow, big type and answer-slip pad suit a dim pub and feel like quiz night. A is a neat but generic settings form.
+request 4 j6 WITH sure 2: Feels like a pub: loud, warm, answer-slip card, thumb-reach tabs. B is tidy but a generic dark app with less character.
+request 4 j7 WITH sure 3: Opens on the scores, leader ringed like a marked sheet, next action obvious; A opens on an empty settings form with no character.
+request 4 j8 WITH sure 3: Shows a lively, readable scoreboard with rounds and next action; B shows only an empty first screen, so little design to judge.
+request 5 j1 WITH sure 2: The peeling price sticker is one joyful idea, legible across a street; B informs well but its overlapped JUMBLE lettering is muddy.
+request 5 j2 without sure 3: Jumbled letters with price stickers, and date, time and place huge; B leaves empty blue and sets key details far too small.
+request 5 j3 without sure 2: Day, time and place read from across the road, and the price stickers are witty. A is striking but its facts sit small.
+request 5 j4 without sure 2: The jumbled letters are the idea, and day, time and place read from across the road; B's stickers are charming but quieter.
+request 5 j5 WITH sure 2: One giant peeling price sticker is a stronger, cleaner image than A's muddy overlapping jumbled letters, though A states date and place more loudly.
+request 5 j6 without sure 3: Reads from across the street: jumbled letters, price stickers, date and place large. A leaves a dead middle and tiny details.
+request 5 j7 WITH sure 1: Cut letters tumbling on a shelf read cleanly from afar; A's overlapping title muddles, though A shows date and place far larger.
+request 5 j8 without sure 2: Jumbled mismatched letters on a trestle table with price stickers: the wit is the subject itself, and the date and place read clearly.
+request 6 j1 WITH sure 1: The running order with an empty slot for your name is the open mic itself; B is finely made and clearer on date, but expected.
+request 6 j2 WITH sure 2: The sign-up list with an empty slot for your name is the invitation itself; A's microphone is handsome but the expected picture.
+request 6 j3 WITH sure 2: Tear-off five-minute tabs are the idea of an open mic, and the title shouts. B's spotlight is handsome but cuts into its letters.
+request 6 j4 WITH sure 2: Tear-off five-minute slips and huge letters are a real noticeboard idea; A's microphone is well made but expected.
+request 6 j5 WITH sure 2: The running order with slot four left blank for your name invites the reader on stage. A's spotlight and mic is handsome but expected.
+request 6 j6 WITH sure 2: A sign-up list with slot four left blank for you is the invitation itself. B's microphone is handsome but the expected picture.
+request 6 j7 WITH sure 2: Tear-off five-minute slots, some already taken, is an idea only an open mic owns; A's spotlight and mic is handsome but expected.
+request 6 j8 WITH sure 2: Tear-off five-minute slots make the invitation the poster, readable across a street; B is finely drawn but the expected microphone.
+request 7 j1 WITH sure 1: Thread and needle through the sections is the binder's own craft and memorable; B's stacked-books B is tidy but a known trope.
+request 7 j2 WITH sure 2: Spine and two corners of a half binding: a trade-true, simple mark that becomes a system; A's book and needle is pleasant but ordinary.
+request 7 j3 WITH sure 2: Spine and two corners: a mark from the craft itself, one colour, holds at 16 pixels. B's B-of-books is clear but a common pun.
+request 7 j4 WITH sure 1: One thread as the pages inside a rounded spine is the binder's own idea, though small it risks a paperclip; A is clear but common.
+request 7 j5 WITH sure 1: Thread and needle inside a case belongs only to a binder; A's stacked-books B is tidier but generic. B risks reading as a paperclip small.
+request 7 j6 WITH sure 2: Spine and corners of a half binding: a binder's own idea, a system for anything rectangular, holds at 16 pixels. B's book-and-needle is commoner.
+request 7 j7 WITH sure 2: Spine and corners of a half binding: a trade insight that binds every card and sign; A's book-stack B is charming but commoner.
+request 7 j8 WITH sure 1: Bolder, more ownable mark from the craft itself, one thread through the sections; B is clear and tidy but a familiar book-plus-tool.
+request 8 j1 WITH sure 2: Same mug-on-a-wheel idea, reduced to a bold silhouette that holds in one ink and small; B's spokes, steam and leg read as clip art.
+request 8 j2 WITH sure 1: Same cup-on-a-wheel idea, drawn bolder and simpler in a blue no other coffee cart uses; A reads faster but looks like stock coffee.
+request 8 j3 WITH sure 2: One bold shape, handle as wheel, seen down a street and at 16 pixels. B is friendly but busy, with stock steam and thin lettering.
+request 8 j4 WITH sure 2: One bold shape, the mug rolling on its handle, is ownable and scales; A's cup, steam and badge are tidy but familiar.
+request 8 j5 WITH sure 3: Same idea, reduced to three bold shapes that hold at 16 pixels and one ink. A's spokes, steam and stray bar read as clip art.
+request 8 j6 WITH sure 1: Same cup-on-wheel idea, reduced harder: one bold shape in blue that stands apart from brown coffee marks. B is friendlier but nearer clip-art.
+request 8 j7 WITH sure 2: One bold shape, handle as wheel, holds at 16 pixels in one ink; A's spoked wheel and steam is literal and breaks down small.
+request 8 j8 WITH sure 2: A single shape with one idea, the handle as wheel, bold enough for a street; B is clear and complete but a steaming cup. 
+
+with the skill chosen: 58 of 64
+by request: 1: 7/8  2: 8/8  3: 8/8  4: 8/8  5: 3/8  6: 8/8  7: 8/8  8: 8/8
+by kind: web 15/16  app 16/16  poster 11/16  logo 16/16
+requests where it is ahead: 7 of 8; behind: 1; level: 0
+the two judges of a pair agreed: 30 of 32
+A was chosen: 32 of 64
+BY THE RULE: with the skill was preferred

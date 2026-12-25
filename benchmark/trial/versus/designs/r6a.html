@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Mic Night</title>
+<style>
+  :root{
+    --night:#131a36;      /* the room */
+    --light:#ffc440;      /* the spot */
+    --paper:#f5ecd9;      /* letters in the dark */
+    --cable:#ff5a3c;      /* the one hot thing */
+    --dim:#aab0cf;        /* quiet text */
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", "Roboto Mono",
+            Menlo, Consolas, "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box}
+  html{background:#080a15}
+  body{
+    margin:0; min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px; padding:16px;
+    background:#080a15; color:var(--paper); font-family:var(--mono);
+  }
+
+  /* The sheet. Everything inside is sized in --u: one thousandth of its width. */
+  .poster{
+    position:relative; flex:none;
+    width:min(100%, max(320px, calc((100vh - 92px) / 1.414)));
+    width:min(100%, max(320px, calc((100dvh - 92px) / 1.414)));
+    aspect-ratio:1000/1414;
+    container-type:inline-size;
+    --u:0.1cqw;
+    background:var(--night);
+    overflow:hidden;
+    box-shadow:0 30px 80px -20px #000, 0 0 0 1px #ffffff10;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .poster svg.art{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .grain{
+    position:absolute; inset:0; pointer-events:none; opacity:.34; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.1 -.25'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:240px 240px;
+  }
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+
+  /* The words under the stage */
+  .info{
+    position:absolute; left:calc(var(--u)*50); right:calc(var(--u)*50);
+    top:calc(var(--u)*946); bottom:calc(var(--u)*46);
+    display:grid; grid-template-columns:1fr 1.12fr; grid-template-rows:auto auto 1fr auto;
+    column-gap:calc(var(--u)*50);
+    font-size:calc(var(--u)*28); line-height:1.36;
+  }
+  .info p{margin:0}
+  .when{
+    grid-column:1/-1;
+    font-size:calc(var(--u)*57); line-height:1; font-weight:800; letter-spacing:-.03em;
+    text-transform:uppercase; white-space:nowrap; color:var(--light);
+  }
+  .times{
+    grid-column:1/-1; margin-top:calc(var(--u)*18) !important;
+    font-size:calc(var(--u)*29); color:var(--paper);
+    padding-bottom:calc(var(--u)*30);
+    border-bottom:calc(var(--u)*2.5) solid color-mix(in srgb, var(--paper) 26%, transparent);
+  }
+  .times b{font-weight:700; color:var(--light)}
+  .col{padding-top:calc(var(--u)*30)}
+  .label{
+    display:block; font-size:calc(var(--u)*19); letter-spacing:.2em; text-transform:uppercase;
+    color:var(--cable); font-weight:700; margin-bottom:calc(var(--u)*8);
+  }
+  .place{font-size:calc(var(--u)*40); line-height:1.08; font-weight:800; letter-spacing:-.03em; display:block; margin-bottom:calc(var(--u)*8)}
+  .foot{
+    grid-column:1/-1; display:flex; justify-content:space-between; gap:1em; align-items:baseline;
+    font-size:calc(var(--u)*22); letter-spacing:.06em; text-transform:uppercase; color:var(--dim);
+  }
+  [contenteditable]{outline:none; border-radius:calc(var(--u)*4); cursor:text}
+  [contenteditable]:hover{background:#ffffff0d}
+  [contenteditable]:focus-visible{background:#ffffff14; box-shadow:0 0 0 calc(var(--u)*3) var(--light)}
+
+  .note{
+    margin:0; max-width:min(100%, 96ch); text-align:center;
+    font:12px/1.45 var(--mono); color:#8087a8;
+  }
+
+  @page{margin:0}
+  @media print{
+    html,body{background:#fff}
+    body{display:block; padding:0; min-height:0}
+    .poster{width:min(100vw, calc(100vh / 1.414)); margin:0 auto; box-shadow:none}
+    .note{display:none}
+    [contenteditable]{background:none !important; box-shadow:none !important}
+  }
+</style>
+</head>
+<body>
+
+<main class="poster" id="poster">
+  <h1 class="sr">Open mic night</h1>
+
+  <svg class="art" viewBox="0 0 1000 1414" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Seven letters, drawn for this sheet on a 24-unit stem. -->
+      <g id="word" fill-rule="evenodd">
+        <g transform="translate(50 50) scale(3.2727)">
+          <!-- O -->
+          <path d="M24 0H40A24 24 0 0 1 64 24V96A24 24 0 0 1 40 120H24A24 24 0 0 1 0 96V24A24 24 0 0 1 24 0Z
+                   M32 24A8 8 0 0 0 24 32V88A8 8 0 0 0 40 88V32A8 8 0 0 0 32 24Z"/>
+          <!-- P -->
+          <path transform="translate(71 0)"
+                d="M0 0H40A24 24 0 0 1 64 24V50A24 24 0 0 1 40 74H24V120H0Z
+                   M24 24V50H32A8 8 0 0 0 40 42V32A8 8 0 0 0 32 24Z"/>
+          <!-- E -->
+          <path transform="translate(142 0)" d="M0 0H58V24H24V48H52V72H24V96H58V120H0Z"/>
+          <!-- N -->
+          <path transform="translate(207 0)" d="M0 0H26L44 62V0H68V120H42L24 58V120H0Z"/>
+        </g>
+        <g transform="translate(50 465) scale(3.2727)">
+          <!-- M -->
+          <path d="M0 0H29L46 68L63 0H92V120H68V50L55 120H37L24 50V120H0Z"/>
+          <!-- I -->
+          <rect x="99" width="24" height="120"/>
+          <!-- C -->
+          <path transform="translate(130 0)"
+                d="M24 0H40A24 24 0 0 1 64 24V46H40V32A8 8 0 0 0 24 32V88A8 8 0 0 0 40 88V74H64V96A24 24 0 0 1 40 120H24A24 24 0 0 1 0 96V24A24 24 0 0 1 24 0Z"/>
+        </g>
+      </g>
+
+      <!-- The fourth letter of the second line: the stand, waiting. -->
+      <g id="stand">
+        <ellipse cx="829" cy="857" rx="64" ry="11"/>
+        <ellipse cx="829" cy="849" rx="22" ry="8"/>
+        <rect x="824" y="694" width="10" height="160"/>
+        <rect x="819.5" y="682" width="19" height="24" rx="3"/>
+        <rect x="826" y="556" width="6" height="130"/>
+        <g transform="translate(829 548) rotate(40)">
+          <circle cx="-85" cy="0" r="27"/>
+          <rect x="-60" y="-8" width="10" height="16"/>
+          <path d="M-53 -15L58 -10A10 10 0 0 1 58 10L-53 15Z"/>
+          <rect x="-12" y="-18" width="26" height="38" rx="4"/>
+        </g>
+      </g>
+
+      <path id="cable" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"
+            d="M879 590 C930 660 912 800 884 862 C872 890 905 912 925 896 C945 880 915 862 890 880
+               C850 908 790 900 740 892 C640 876 600 922 500 906 C400 890 360 884 270 902 C180 920 110 896 -20 912"/>
+
+      <!-- The beam: a cone from a lamp off the sheet, and its pool on the floor. -->
+      <clipPath id="beam">
+        <polygon id="cone" points="150,-800 1057.2,851.6 599.4,861.2"/>
+        <ellipse id="pool" cx="829" cy="858" rx="230" ry="52"/>
+      </clipPath>
+    </defs>
+
+    <!-- In the dark -->
+    <rect width="1000" height="1414" fill="#131a36"/>
+    <use href="#word" fill="#f5ecd9"/>
+    <use href="#stand" fill="#f5ecd9"/>
+    <use href="#cable" color="#ff5a3c"/>
+
+    <!-- In the light: the same things, turned over -->
+    <g clip-path="url(#beam)">
+      <rect x="-200" y="-500" width="1400" height="2000" fill="#ffc440"/>
+      <use href="#word" fill="#131a36"/>
+      <path d="M846 853L1010 868V890L846 862Z" fill="#131a36"/>
+      <use href="#stand" fill="#131a36"/>
+      <use href="#cable" color="#131a36"/>
+    </g>
+  </svg>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <section class="info" aria-label="Details">
+    <p class="when" contenteditable="plaintext-only" spellcheck="false">Every first Thursday night</p>
+    <p class="times" contenteditable="plaintext-only" spellcheck="false">Doors <b>7</b> · the list opens <b>7.15</b> · first act <b>8</b></p>
+
+    <div class="col">
+      <span class="label">Where</span>
+      <p contenteditable="plaintext-only" spellcheck="false"><span class="place">The Tin Lantern</span>14 Canal Street,<br>the room upstairs</p>
+    </div>
+    <div class="col">
+      <span class="label">What</span>
+      <p contenteditable="plaintext-only" spellcheck="false">Songs, poems, jokes,<br>stories, first drafts.<br>Five minutes each.<br>One mic. A kind room.</p>
+    </div>
+
+    <p class="foot">
+      <span contenteditable="plaintext-only" spellcheck="false">Free in</span>
+      <span contenteditable="plaintext-only" spellcheck="false">Put your name on the list at the door</span>
+    </p>
+  </section>
+</main>
+
+<p class="note">The place, the day and the times are made up: tap a line to write your own, then print. Touch the letters to move the light.</p>
+
+<script>
+(function(){
+  var poster = document.getElementById('poster');
+  var cone = document.getElementById('cone'), pool = document.getElementById('pool');
+  var LAMP = {x:150, y:-800}, RX = 230, RY = 52, FLOOR = 858, HOME = 829, MIN = 190, MAX = 860;
+
+  function aim(cx){
+    var px = (LAMP.x - cx) / RX, py = (LAMP.y - FLOOR) / RY;
+    var a = Math.atan2(py, px), b = Math.acos(1 / Math.hypot(px, py));
+    function pt(t){ return (cx + RX * Math.cos(t)).toFixed(1) + ',' + (FLOOR + RY * Math.sin(t)).toFixed(1); }
+    cone.setAttribute('points', LAMP.x + ',' + LAMP.y + ' ' + pt(a + b) + ' ' + pt(a - b));
+    pool.setAttribute('cx', cx.toFixed(1));
+  }
+
+  var x = HOME, target = HOME, raf = 0, idle = 0;
+  function step(){
+    x += (target - x) * 0.1;
+    if (Math.abs(target - x) < 0.3) { x = target; raf = 0; } else { raf = requestAnimationFrame(step); }
+    aim(x);
+  }
+  function go(to){ target = Math.max(MIN, Math.min(MAX, to)); if (!raf) raf = requestAnimationFrame(step); }
+
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still) {
+    var follow = function(e){
+      var r = poster.getBoundingClientRect();
+      go((e.clientX - r.left) / r.width * 1000);
+      clearTimeout(idle); idle = setTimeout(function(){ go(HOME); }, 2600);
+    };
+    poster.addEventListener('pointermove', follow);
+    poster.addEventListener('pointerdown', follow);
+    poster.addEventListener('pointerleave', function(){ clearTimeout(idle); idle = setTimeout(function(){ go(HOME); }, 500); });
+    // The light comes looking for the mic.
+    x = MIN; aim(x); setTimeout(function(){ go(HOME); }, 350);
+  }
+  window.addEventListener('beforeprint', function(){ cancelAnimationFrame(raf); raf = 0; x = target = HOME; aim(HOME); });
+})();
+</script>
+</body>
+</html>

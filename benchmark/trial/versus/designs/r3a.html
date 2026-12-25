@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12161d">
+<meta name="color-scheme" content="light dark">
+<title>Bin night</title>
+<meta name="description" content="Which bin goes out on our street, and when. The screen turns the colour of the lid.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312161d'/%3E%3Crect x='5' y='8' width='22' height='6' rx='2' fill='%231d4ec2'/%3E%3Cpath d='M8 15h16l-2 11H10z' fill='%231d4ec2'/%3E%3C/svg%3E">
+<!--
+  Bin night. One idea: on a street a bin has no name, only a lid colour. So the screen is the lid.
+  The nearer the night, the more of the screen it covers; once yours is out it sinks back to the kerb.
+  Seen first: the colour and its name (data-stop 1). Second: when it goes out (2). Last: "Mine is out" (3).
+  One word for the feel: neighbourly.
+-->
+<style>
+:root{
+  --ground:#ece8de; --raised:#f8f5ee; --label:#191917; --quiet:#514e46; --line:#bcb6a7; --kerb:#8b8577;
+  --night:#12161d; --on-night:#f2efe8; --on-night-quiet:#b4b1a9;
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; --s7:3rem;
+  --r-s:.5rem; --r-m:.875rem; --r-l:1.25rem; --r-full:999px;
+  --t-meta:.9375rem; --t-body:1.0625rem; --t-lead:1.375rem; --t-say:2.125rem; --t-head:2.125rem;
+  --press:120ms; --move:420ms; --slow:cubic-bezier(.2,.8,.2,1);
+  --edge:max(1.25rem, env(safe-area-inset-left)); --edge-r:max(1.25rem, env(safe-area-inset-right));
+  --face:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --ground:#12161d; --raised:#1c222c; --label:#f2efe8; --quiet:#b4b1a9; --line:#3b4451; --kerb:#5a6472; }
+}
+@media (prefers-contrast:more){
+  :root{ --quiet:var(--label); --line:var(--label); --kerb:var(--label); }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:100%; -webkit-text-size-adjust:100%; text-size-adjust:100%}
+body{margin:0; font:400 var(--t-body)/1.4 var(--face); color:var(--label); background:var(--ground);
+  height:100dvh; display:flex; flex-direction:column; overflow:hidden}
+h1,h2,h3,p,ul,ol,fieldset,legend{margin:0; padding:0}
+h1:focus{outline:none}
+ul,ol{list-style:none}
+fieldset{border:0; min-width:0}
+button,input,select,textarea{font:inherit; color:inherit}
+button,a,label,input{touch-action:manipulation}
+[hidden]{display:none !important}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+:focus-visible{outline:3px solid currentColor; outline-offset:3px}
+
+/* ---------- the places ---------- */
+main{flex:1 1 0; min-height:0; position:relative}
+.place{position:absolute; inset:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+.col{max-width:38rem; margin-inline:auto; padding-inline:var(--edge) var(--edge-r)}
+
+nav{flex:none; background:var(--night); color:var(--on-night); padding-bottom:env(safe-area-inset-bottom); border-top:1px solid #2b323d}
+nav ul{display:flex; max-width:38rem; margin-inline:auto}
+nav li{flex:1}
+nav a{display:flex; align-items:center; justify-content:center; min-height:4rem; color:var(--on-night-quiet); text-decoration:none;
+  font-weight:650; font-size:var(--t-meta); position:relative; transition:color var(--press) linear}
+nav a::before{content:""; position:absolute; top:-1px; left:50%; width:2.5rem; height:3px; margin-left:-1.25rem; background:currentColor;
+  transform:scaleX(0); transition:transform 200ms var(--slow)}
+nav a[aria-current]{color:var(--on-night)}
+nav a[aria-current]::before{transform:scaleX(1)}
+nav a:active{color:var(--on-night)}
+@media (hover:hover) and (pointer:fine){ nav a:hover{color:var(--on-night)} }
+
+/* ---------- next: the lid ---------- */
+#next{display:flex; flex-direction:column; overflow-x:hidden; --bg0:var(--raised); --ink0:var(--label)}
+.top{position:absolute; inset:0 0 auto 0; z-index:2; display:flex; justify-content:space-between; gap:var(--s4);
+  padding:max(var(--s4), env(safe-area-inset-top)) max(var(--edge-r), calc(50% - 17.75rem)) var(--s3) max(var(--edge), calc(50% - 17.75rem));
+  font-size:var(--t-meta); font-weight:650; color:var(--label); transition:color var(--move) linear; pointer-events:none}
+.top span{overflow-wrap:anywhere}
+.top time{white-space:nowrap}
+#next[data-mode=due] .top{color:var(--ink0)}
+.tag{display:inline-block; padding:0 var(--s2); border:2px solid currentColor; border-radius:var(--r-s)}
+
+.sky{flex:1 1 0; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; padding-top:3.5rem}
+#next[data-mode=due] .sky{padding-top:0}
+.count{padding:0 var(--edge-r) var(--s3) var(--edge); color:var(--quiet); font-size:var(--t-lead); font-weight:600}
+.kerbside{display:flex; align-items:flex-end; gap:var(--s4); padding:0 var(--edge-r) 0 var(--edge); height:min(12rem, 100%)}
+.kerbside svg{height:100%; width:auto; flex:none; display:block; overflow:visible}
+.kerbside svg .b{stroke:var(--label); stroke-opacity:.4; stroke-width:1.5}
+
+.lid{flex:0 0 auto; min-height:var(--fill,100%); display:flex; flex-direction:column; background:var(--bg0); color:var(--ink0);
+  transition:min-height var(--move) var(--slow); position:relative}
+#next:not([data-mode=due]) .lid::before{content:""; position:absolute; inset:0 0 auto 0; height:6px; background:var(--kerb); z-index:1}
+#next[data-mode=due] .lid{padding-top:3.5rem}
+.lid h1{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+.band{flex:1 1 0; min-height:5.5rem; display:flex; align-items:flex-end; background:var(--bg); color:var(--ink);
+  padding:var(--s4) var(--edge-r) 0 var(--edge); overflow:hidden}
+.word{display:inline-block; white-space:nowrap; font-weight:900; font-size:6rem; line-height:.8; letter-spacing:-.055em; margin-left:-.045em; padding-bottom:.06em;
+  transform-origin:0 100%}
+.say{background:var(--bgN,var(--bg0)); color:var(--inkN,var(--ink0)); padding:var(--s4) var(--edge-r) var(--s5) var(--edge)}
+.say-in{max-width:35.5rem; margin-inline:auto}
+.band-in{width:100%; max-width:35.5rem; margin-inline:auto}
+.when{font-size:var(--t-say); line-height:1.08; font-weight:750; letter-spacing:-.015em; text-wrap:balance}
+.what{margin-top:var(--s2); max-width:30em}
+.act{display:flex; align-items:center; justify-content:center; width:100%; min-height:3.5rem; margin-top:var(--s5); padding:var(--s2) var(--s5);
+  border:2px solid var(--inkN,var(--ink0)); border-radius:var(--r-full); background:transparent; color:var(--inkN,var(--ink0));
+  font-weight:700; font-size:1.125rem; cursor:pointer; transition:transform var(--press) var(--slow)}
+.act:active{transform:scale(.97); background:var(--inkN,var(--ink0)); color:var(--bgN,var(--bg0))}
+.act:focus-visible{outline-color:var(--inkN,var(--ink0))}
+#next[data-mode=out] .act{border-color:transparent; text-decoration:underline; text-underline-offset:.2em; font-weight:650; font-size:var(--t-body); min-height:3rem; width:auto; margin-left:calc(var(--s5) * -1)}
+.then{margin-top:var(--s4); font-size:var(--t-meta); font-weight:600}
+
+/* ---------- weeks: the kerb ---------- */
+.head{padding-top:max(var(--s5), env(safe-area-inset-top)); padding-bottom:var(--s4)}
+.head h1{font-size:var(--t-head); line-height:1.05; font-weight:850; letter-spacing:-.025em; text-wrap:balance}
+.head p{margin-top:var(--s2); color:var(--quiet); max-width:30em}
+.kerb{border-left:.5rem solid var(--kerb); margin-left:var(--edge); margin-right:var(--edge-r); max-width:35.5rem}
+@media (min-width:40.5rem){ .kerb{margin-inline:auto} }
+.kerb li + li{border-top:1px solid var(--line)}
+.wk{display:flex; flex-wrap:wrap; align-items:stretch; gap:var(--s3); width:100%; min-height:5.5rem; padding:var(--s3) 0 var(--s3) var(--s4); background:none; border:0; text-align:left; cursor:pointer;
+  border-radius:0 var(--r-s) var(--r-s) 0; transition:background-color var(--press) linear}
+.wk:active{background:var(--raised)}
+@media (hover:hover) and (pointer:fine){ .wk:hover{background:var(--raised)} }
+.wk .d{flex:1 0 6.75rem; max-width:100%; display:flex; flex-direction:column; justify-content:center; font-size:var(--t-meta); color:var(--quiet); line-height:1.25}
+.wk .d b{font-size:var(--t-body); color:var(--label); font-weight:750; font-variant-numeric:tabular-nums}
+.lids{flex:999 1 11rem; min-width:0; min-height:3.5rem; display:flex; flex-wrap:wrap; gap:var(--s2)}
+.chip{flex:1 1 auto; max-width:100%; display:flex; align-items:flex-end; padding:var(--s2) var(--s3); border-radius:var(--r-s) var(--r-s) var(--r-m) var(--r-m);
+  background:var(--bg); color:var(--ink); font-weight:800; font-size:var(--t-body); line-height:1.1; letter-spacing:-.01em; overflow-wrap:break-word; min-width:0;
+  border:1px solid color-mix(in srgb, var(--label) 28%, transparent)}
+li.first .wk{min-height:8.5rem}
+li.first .chip{font-size:1.375rem; letter-spacing:-.02em; font-weight:900}
+li.first .chip:only-child{font-size:1.75rem; letter-spacing:-.03em}
+li.skip .chip{background:transparent; color:var(--quiet); border-style:dashed; border-color:var(--kerb); text-decoration:line-through}
+.none{padding:var(--s4); color:var(--quiet); font-size:var(--t-meta)}
+.none b{color:var(--label); font-weight:650; margin-right:var(--s2)}
+.block{padding-top:var(--s6); padding-bottom:var(--s6)}
+.block h2{font-size:var(--t-lead); line-height:1.15; font-weight:800; letter-spacing:-.015em}
+.block p{margin-top:var(--s2); color:var(--quiet); max-width:30em}
+.block .said{color:var(--label); font-weight:650}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; min-height:3.25rem; padding:var(--s2) var(--s5); margin-top:var(--s4);
+  border:2px solid var(--label); border-radius:var(--r-full); background:var(--label); color:var(--ground); font-weight:750; cursor:pointer; text-decoration:none;
+  transition:transform var(--press) var(--slow)}
+.btn:active{transform:scale(.97)}
+.btn.wide{display:flex; width:100%}
+.btn.quiet{background:transparent; color:var(--label)}
+.btn.plain{border-color:transparent; background:transparent; color:var(--label); text-decoration:underline; text-underline-offset:.2em; padding-inline:var(--s2)}
+
+/* ---------- street: the days ---------- */
+.set{margin-top:var(--s5)}
+legend{float:left; width:100%}
+legend + *{clear:both}
+.set legend, .set > label, .lab{display:block; font-weight:750; font-size:var(--t-body); margin-bottom:var(--s2)}
+.hint{display:block; color:var(--quiet); font-size:var(--t-meta); font-weight:400; margin-top:var(--s1)}
+.seg{display:flex; gap:var(--s1)}
+.seg.wrap{flex-wrap:wrap}
+.seg label{flex:1 1 0; position:relative; min-width:0}
+.seg.wrap label{flex:1 1 40%}
+.seg input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.seg span{display:flex; align-items:center; justify-content:center; text-align:center; min-height:3rem; padding:var(--s2) var(--s1); border:1px solid var(--kerb); border-radius:var(--r-s);
+  font-weight:650; font-size:var(--t-meta); line-height:1.15; background:var(--raised); transition:background-color var(--press) linear, color var(--press) linear}
+.seg input:checked + span{background:var(--label); color:var(--ground); border-color:var(--label)}
+.seg input:focus-visible + span{outline:3px solid var(--label); outline-offset:3px}
+.seg input:active + span{transform:scale(.97)}
+.field{display:block; width:100%; min-height:3rem; padding:var(--s2) var(--s3); border:1px solid var(--kerb); border-radius:var(--r-s); background:var(--raised); color:var(--label); font-size:var(--t-body)}
+.field:focus-visible{outline:3px solid var(--label); outline-offset:2px}
+.bins li + li{margin-top:var(--s2)}
+.bin{display:flex; align-items:center; gap:var(--s3); width:100%; min-height:4rem; padding:var(--s2) var(--s3) var(--s2) var(--s2); text-align:left; cursor:pointer;
+  border:1px solid var(--line); border-radius:var(--r-m); background:var(--raised); transition:transform var(--press) var(--slow)}
+.bin:active{transform:scale(.98)}
+.bin i{flex:none; width:3rem; height:3rem; border-radius:.375rem .375rem .625rem .625rem; background:var(--bg); border:1px solid color-mix(in srgb, var(--label) 28%, transparent)}
+.bin span{flex:1; min-width:0; overflow-wrap:anywhere; color:var(--quiet); font-size:var(--t-meta); line-height:1.3}
+.bin b{display:block; color:var(--label); font-size:var(--t-body); font-weight:750}
+.bin em{font-style:normal; font-weight:650; color:var(--label); font-size:var(--t-meta); text-decoration:underline; text-underline-offset:.2em}
+.note{margin-top:var(--s5); padding:var(--s4); border-left:.5rem solid var(--kerb); background:var(--raised); border-radius:0 var(--r-s) var(--r-s) 0}
+.note b{display:block; font-weight:800}
+.copybox{margin-top:var(--s3); min-height:9rem; resize:vertical}
+.foot{padding-bottom:var(--s7)}
+
+/* ---------- sheets ---------- */
+dialog{width:100%; max-width:34rem; max-height:92dvh; margin:auto auto 0; padding:var(--s5) var(--edge-r) max(var(--s5), env(safe-area-inset-bottom)) var(--edge);
+  border:0; border-radius:var(--r-l) var(--r-l) 0 0; background:var(--ground); color:var(--label); overflow-y:auto; overscroll-behavior:contain}
+@media (min-width:40rem) and (min-height:40rem){ dialog{margin:auto; border-radius:var(--r-l)} }
+dialog::backdrop{background:rgba(8,10,14,.6)}
+dialog[open]{animation:rise var(--move) var(--slow)}
+@keyframes rise{from{opacity:0; transform:translateY(1.5rem)} to{opacity:1; transform:none}}
+dialog h2{font-size:var(--t-lead); line-height:1.15; font-weight:800; letter-spacing:-.015em}
+dialog .sub{color:var(--quiet); margin-top:var(--s1)}
+.swatches{display:grid; grid-template-columns:repeat(auto-fill, minmax(4.25rem, 1fr)); gap:var(--s2)}
+.swatches label{position:relative; display:flex; flex-direction:column; align-items:center; gap:var(--s1); font-size:var(--t-meta); font-weight:600; padding-bottom:var(--s1)}
+.swatches input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.swatches i{display:block; width:100%; height:3rem; border-radius:.375rem .375rem .625rem .625rem; background:var(--bg); border:1px solid color-mix(in srgb, var(--label) 28%, transparent)}
+.swatches input:checked ~ i{box-shadow:0 0 0 3px var(--ground), 0 0 0 6px var(--label)}
+.swatches input:checked ~ span{font-weight:800; text-decoration:underline; text-underline-offset:.2em}
+.swatches input:focus-visible ~ i{outline:3px solid var(--label); outline-offset:8px}
+.ends{display:flex; flex-wrap:wrap; gap:var(--s2) var(--s4); align-items:center; justify-content:space-between; margin-top:var(--s5)}
+.ends .btn{margin-top:0}
+
+.toast{position:fixed; left:50%; bottom:calc(5rem + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:5; width:max-content; max-width:calc(100vw - 2rem);
+  display:flex; align-items:center; gap:var(--s3); padding:var(--s2) var(--s2) var(--s2) var(--s4); border-radius:var(--r-m); background:var(--night); color:var(--on-night);
+  border:1px solid #3b4451; font-weight:600; font-size:var(--t-meta)}
+.toast:empty{display:none}
+.toast button{min-height:2.75rem; min-width:2.75rem; padding:0 var(--s4); border:2px solid var(--on-night); border-radius:var(--r-full); background:var(--on-night); color:var(--night); font-weight:750; cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){
+  .lid{transition:none}
+  dialog[open]{animation:fade 200ms linear}
+  @keyframes fade{from{opacity:0} to{opacity:1}}
+  .act:active,.btn:active,.bin:active,.seg input:active + span{transform:none}
+  nav a::before{transition:none}
+}
+@media (prefers-contrast:more){
+  .band + .band, .say{border-top:2px solid var(--ink,currentColor)}
+  .chip,.bin i,.swatches i{border-color:var(--label)}
+}
+@media (forced-colors:active){
+  .band,.chip,.bin i,.swatches i,.say{border:2px solid CanvasText; forced-color-adjust:none; background:Canvas; color:CanvasText}
+  .bin i,.swatches i{forced-color-adjust:none; background:var(--bg)}
+  nav a[aria-current]{text-decoration:underline}
+  .seg input:checked + span{background:Highlight; color:HighlightText}
+}
+@media print{ nav,.toast,.btn,.act{display:none} body{height:auto; overflow:visible} .place{position:static} }
+</style>
+</head>
+<body>
+
+<main id="main">
+
+  <!-- ============ Next ============ -->
+  <section class="place" id="next" data-mode="far" aria-label="Next bin">
+    <div class="top"><span id="where">Our street</span><time id="today"></time></div>
+    <div class="sky" aria-hidden="true">
+      <p class="count" id="count"></p>
+      <div class="kerbside" id="kerbside" hidden></div>
+    </div>
+    <div class="lid" id="lid">
+      <h1 id="names" data-stop="1"></h1>
+      <div class="say"><div class="say-in">
+        <p class="when" id="when" data-stop="2"></p>
+        <p class="what" id="what"></p>
+        <button class="act" id="act" type="button" data-stop="3"></button>
+        <p class="then" id="then"></p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ============ Weeks ============ -->
+  <section class="place" id="weeks" aria-labelledby="weeks-h" hidden>
+    <div class="col head">
+      <h1 id="weeks-h">The coming weeks</h1>
+      <p id="weeks-p">Press a week when the lorry comes on another day, as it does around a holiday.</p>
+    </div>
+    <ol class="kerb" id="kerb"></ol>
+    <div class="col block" id="cal">
+      <h2>Let your calendar remind you</h2>
+      <p>This page cannot ring by itself. It can make a calendar file with every bin night in it, each with a reminder at <span id="cal-at">7 in the evening, the night before</span>. Your phone's calendar does the rest.</p>
+      <button class="btn quiet" id="cal-go" type="button">Make the calendar file</button>
+      <p class="said" id="cal-said" role="status"></p>
+    </div>
+    <div class="col block" id="cal-wait" hidden>
+      <p>These are example days. Once your street's days are in, they can go into your calendar from here.</p>
+    </div>
+  </section>
+
+  <!-- ============ Street ============ -->
+  <section class="place" id="street" aria-labelledby="street-h" hidden>
+    <div class="col head">
+      <h1 id="street-h">Our street's days</h1>
+      <p id="street-p"></p>
+    </div>
+    <div class="col foot">
+      <fieldset class="set" style="margin-top:0">
+        <legend>The lorry comes on</legend>
+        <div class="seg" id="dow"></div>
+      </fieldset>
+      <fieldset class="set">
+        <legend>We put them out</legend>
+        <div class="seg" id="night">
+          <label><input type="radio" name="night" value="1"><span>The night before</span></label>
+          <label><input type="radio" name="night" value="0"><span>That morning</span></label>
+        </div>
+      </fieldset>
+      <div class="set">
+        <h2 class="lab" id="bins-h">The bins</h2>
+        <ul class="bins" id="bins" aria-labelledby="bins-h"></ul>
+        <button class="btn quiet wide" id="add" type="button">Add a bin</button>
+      </div>
+      <div class="set">
+        <label for="name">What the street is called <span class="hint">Shown at the top, and in what you send. It can stay empty.</span></label>
+        <input class="field" id="name" type="text" autocomplete="off" maxlength="60" enterkeyhint="done">
+      </div>
+      <div id="confirm">
+        <button class="btn wide" id="ours" type="button">These are our street's days</button>
+      </div>
+      <div class="note" id="tell">
+        <b>Tell the street</b>
+        <p>One of you puts the days in; the rest get them in a message. It carries the days only. Whether a bin is out is kept on each phone, for that house.</p>
+        <button class="btn" id="send" type="button">Send the days to the street</button>
+        <p class="said" id="send-said" role="status"></p>
+        <label class="sr" for="copybox">The days, to copy</label>
+        <textarea class="field copybox" id="copybox" readonly hidden></textarea>
+      </div>
+      <p class="hint" id="kept" style="margin-top:var(--s5)"></p>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="Places">
+  <ul>
+    <li><a href="#next" data-to="next">Next</a></li>
+    <li><a href="#weeks" data-to="weeks">Weeks</a></li>
+    <li><a href="#street" data-to="street">Street</a></li>
+  </ul>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- one bin -->
+<dialog id="bin-sheet" aria-labelledby="bin-h">
+  <h2 id="bin-h">This bin</h2>
+  <p class="sub">Kept as you change it.</p>
+  <fieldset class="set">
+    <legend>Lid colour</legend>
+    <div class="swatches" id="b-colour"></div>
+  </fieldset>
+  <div class="set">
+    <label for="b-name">We call it</label>
+    <input class="field" id="b-name" type="text" autocomplete="off" maxlength="24" enterkeyhint="done">
+  </div>
+  <div class="set">
+    <label for="b-what">What goes in it <span class="hint">In your street's words. It can stay empty.</span></label>
+    <input class="field" id="b-what" type="text" autocomplete="off" maxlength="80" enterkeyhint="done">
+  </div>
+  <fieldset class="set">
+    <legend>Emptied</legend>
+    <div class="seg wrap" id="b-every">
+      <label><input type="radio" name="every" value="1"><span>Every week</span></label>
+      <label><input type="radio" name="every" value="2"><span>Every 2 weeks</span></label>
+      <label><input type="radio" name="every" value="3"><span>Every 3 weeks</span></label>
+      <label><input type="radio" name="every" value="4"><span>Every 4 weeks</span></label>
+    </div>
+  </fieldset>
+  <fieldset class="set" id="b-next-set">
+    <legend>Next emptied on</legend>
+    <div class="seg wrap" id="b-next"></div>
+  </fieldset>
+  <div class="ends">
+    <button class="btn plain" id="b-remove" type="button">Remove this bin</button>
+    <button class="btn" id="b-done" type="button">Done</button>
+  </div>
+</dialog>
+
+<!-- one collection -->
+<dialog id="day-sheet" aria-labelledby="day-h">
+  <h2 id="day-h"></h2>
+  <p class="sub" id="day-sub"></p>
+  <fieldset class="set">
+    <legend>This time the lorry comes</legend>
+    <div class="seg wrap" id="day-how">
+      <label><input type="radio" name="how" value="usual"><span>On the usual day</span></label>
+      <label><input type="radio" name="how" value="moved"><span>On another day</span></label>
+      <label><input type="radio" name="how" value="skip"><span>Not at all</span></label>
+    </div>
+  </fieldset>
+  <div class="set" id="day-to-set" hidden>
+    <label for="day-to">Which day <span class="hint" id="day-to-hint">The council's notice names it.</span></label>
+    <input class="field" id="day-to" type="date">
+  </div>
+  <div class="ends">
+    <span></span>
+    <button class="btn" id="day-done" type="button">Done</button>
+  </div>
+</dialog>
+
+<!-- days sent by a neighbour -->
+<dialog id="got-sheet" aria-labelledby="got-h">
+  <h2 id="got-h">A neighbour sent the street's days</h2>
+  <p class="sub" id="got-sub" style="white-space:pre-line"></p>
+  <div class="ends">
+    <button class="btn quiet" id="got-no" type="button">Keep what I have</button>
+    <button class="btn" id="got-yes" type="button">Use these days</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/* ---------- lids: name, colour, the ink that can be read on it ---------- */
+const LIDS = {
+  black: ['Black', '#1b1b1b', '#ffffff'], grey: ['Grey', '#565c61', '#ffffff'], blue: ['Blue', '#1d4ec2', '#ffffff'],
+  green: ['Green', '#1c6a38', '#ffffff'], brown: ['Brown', '#6e4424', '#ffffff'], red: ['Red', '#b3262d', '#ffffff'],
+  purple: ['Purple', '#5c2d86', '#ffffff'], yellow: ['Yellow', '#f4c531', '#1b1b1b'], orange: ['Orange', '#e8731c', '#1b1b1b'],
+};
+const lid = (b) => LIDS[b.colour] || LIDS.black;
+const paint = (b) => `--bg:${lid(b)[1]};--ink:${lid(b)[2]}`;
+
+/* ---------- days ---------- */
+const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const at = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const add = (s, n) => { const d = at(s); d.setDate(d.getDate() + n); return iso(d); };
+const gap = (a, b) => Math.round((at(a) - at(b)) / 864e5);
+const dow = (s) => at(s).getDay();
+const today = () => iso(new Date());
+const short = (s) => { const d = at(s); return `${DAY[d.getDay()].slice(0, 3)} ${d.getDate()} ${MON[d.getMonth()]}`; };
+const long = (s) => { const d = at(s); return `${DAY[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`; };
+const nextOn = (weekday, from = today()) => add(from, (weekday - dow(from) + 7) % 7);
+const valid = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && iso(at(s)) === s;
+
+/* ---------- what is kept ---------- */
+const KEY = 'bin-night:1';
+const example = () => {
+  const first = add(today(), 1);
+  return { v: 1, example: true, street: '', dow: dow(first), night: true, moved: {}, out: {}, bins: [
+    { id: 'a', colour: 'blue', name: 'Blue', what: 'Paper, card, tins and bottles', every: 2, anchor: first },
+    { id: 'b', colour: 'black', name: 'Black', what: 'What cannot be recycled', every: 2, anchor: add(first, 7) },
+    { id: 'c', colour: 'green', name: 'Green', what: 'Garden cuttings', every: 2, anchor: add(first, 7) },
+  ] };
+};
+const clean = (s) => {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.bins)) return null;
+  const out = { v: 1, example: !!s.example, street: String(s.street || '').slice(0, 60), dow: Number.isInteger(s.dow) && s.dow >= 0 && s.dow < 7 ? s.dow : 1,
+    night: s.night !== false, moved: {}, out: {}, bins: [] };
+  for (const b of s.bins.slice(0, 12)) {
+    if (!b || !valid(b.anchor)) continue;
+    const colour = LIDS[b.colour] ? b.colour : 'black';
+    out.bins.push({ id: String(b.id || Math.random().toString(36).slice(2, 8)), colour, name: String(b.name || LIDS[colour][0]).slice(0, 24), what: String(b.what || '').slice(0, 80),
+      every: [1, 2, 3, 4].includes(b.every) ? b.every : 1, anchor: b.anchor });
+  }
+  for (const [k, m] of Object.entries(s.moved || {})) if (valid(k) && m && (m.skip || valid(m.to))) out.moved[k] = m.skip ? { skip: true } : { to: m.to };
+  for (const k of Object.keys(s.out || {})) if (valid(k) && gap(k, today()) > -30) out.out[k] = true;
+  return out;
+};
+let keeps = true;
+const load = () => { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); keeps = true; } catch { keeps = false; } };
+let state = load() || example();
+
+/* ---------- which bins, on which day ---------- */
+function collections(weeks = 12) {
+  const from = today(), start = add(from, -28), end = add(from, weeks * 7), byDay = new Map();
+  for (const b of state.bins) {
+    const step = b.every * 7, k = Math.ceil(gap(start, b.anchor) / step);
+    for (let d = add(b.anchor, k * step); d <= end; d = add(d, step)) {
+      const m = state.moved[d], date = m && m.to ? m.to : d, key = m && m.skip ? `skip:${d}` : date;
+      if (date < from) continue;
+      if (!byDay.has(key)) byDay.set(key, { date, orig: d, skip: !!(m && m.skip), moved: !!(m && m.to) && m.to !== d, bins: [] });
+      const e = byDay.get(key); if (!e.bins.includes(b)) e.bins.push(b);
+    }
+  }
+  const order = (b) => state.bins.indexOf(b);
+  return [...byDay.values()].map((e) => ({ ...e, bins: e.bins.sort((a, b) => order(a) - order(b)), putOut: state.night ? add(e.date, -1) : e.date }))
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.skip - b.skip));
+}
+const names = (bins) => { const n = bins.map((b) => b.name); return n.length < 2 ? n[0] || '' : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
+const part = () => (state.night ? 'night' : 'morning');
+/** "tonight", "tomorrow night", "Thursday night", "Thursday 7 January, at night" */
+function outWhen(e, brief) {
+  const d = gap(e.putOut, today());
+  if (d < 0) return 'now';
+  if (d === 0) return state.night ? 'tonight' : 'today';
+  if (d === 1) return `tomorrow ${part()}`;
+  const day = DAY[dow(e.putOut)];
+  if (d < 7) return `${brief ? day.slice(0, 3) : day} ${part()}`;
+  return `on ${brief ? short(e.putOut) : long(e.putOut)}, ${state.night ? 'at night' : 'in the morning'}`;
+}
+function emptied(e) {
+  const d = gap(e.date, today());
+  return d === 0 ? 'Emptied today.' : d === 1 ? `Emptied tomorrow, ${DAY[dow(e.date)]}.` : `Emptied on ${long(e.date)}.`;
+}
+
+/* ---------- the drawn bin, for when it stands at the kerb ---------- */
+const drawBin = (b) => { const c = lid(b)[1]; return `<svg viewBox="0 0 80 116" role="img" aria-label="${esc(b.name)} bin"><path class="b" d="M13 26h54l-5 78a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="${c}"/><path d="M26 40l2 54M40 40v54M54 40l-2 54" stroke="${lid(b)[2]}" stroke-opacity=".28" stroke-width="2" fill="none"/><rect class="b" x="6" y="12" width="68" height="14" rx="4" fill="${c}"/><rect class="b" x="60" y="5" width="14" height="9" rx="3" fill="${c}"/><circle class="b" cx="57" cy="104" r="10" fill="#0c0e12"/><circle cx="57" cy="104" r="3" fill="#8b8577"/></svg>`; };
+
+/* ---------- Next ---------- */
+function renderNext() {
+  const el = $('next'), list = collections().filter((e) => !e.skip), cur = list[0], after = list[1];
+  $('today').textContent = short(today()); $('today').dateTime = today();
+  $('where').innerHTML = state.example ? '<span class="tag">Example days</span>' : esc(state.street || 'Our street');
+  let mode, fill, bands, when, what, act, then = '', count = '', kerb = '';
+  if (!cur) {
+    mode = 'far'; fill = 62; bands = [{ name: 'No bins yet', style: '--bg:var(--raised);--ink:var(--label)' }];
+    when = state.bins.length ? 'Nothing is due.' : 'Which bins does your street have?'; what = 'Put in the day the lorry comes and the lids it takes. It takes a minute.'; act = "Put in our street's days";
+  } else {
+    const d = gap(cur.putOut, today()), isOut = !!state.out[cur.date] && !state.example, many = cur.bins.length > 1;
+    bands = cur.bins.map((b) => ({ name: b.name, style: paint(b) }));
+    const inIt = cur.bins.filter((b) => b.what).map((b) => (many ? `${b.name}: ${b.what.replace(/\.$/, '')}.` : `${b.what.replace(/\.$/, '')}.`)).join(' ');
+    if (isOut) {
+      mode = 'out'; fill = 44; when = many ? 'are out.' : 'is out.'; what = `${emptied(cur)} Then ${many ? 'they come' : 'it comes'} back in.`; act = 'Not out after all';
+      kerb = cur.bins.map(drawBin).join('');
+    } else {
+      mode = d <= 0 ? 'due' : 'far'; fill = d <= 0 ? 100 : [0, 84, 76, 70, 64][d] || 58;
+      when = d < 0 ? 'should be out now.' : `${many ? 'go' : 'goes'} out ${outWhen(cur)}.`;
+      what = `${inIt} ${emptied(cur)}`.trim(); act = many ? 'Ours are out' : 'Mine is out';
+      if (d > 0) count = d === 1 ? 'Tomorrow' : `In ${d} days`;
+    }
+    if (state.example) { what = "An example, so you can see it. Your street's days are not in yet."; act = "Put in our street's days"; }
+    if (after) { const far = gap(after.putOut, today()) >= 7; then = `Then ${names(after.bins)}: ${far ? `${short(after.putOut)}, ${state.night ? 'at night' : 'in the morning'}` : outWhen(after)}.`; }
+  }
+  el.dataset.mode = mode; el.style.setProperty('--fill', `${fill}%`);
+  const first = bands[0].style, last = bands[bands.length - 1].style;
+  el.style.cssText = `--fill:${fill}%;${first.replace('--bg', '--bg0').replace('--ink', '--ink0')};${last.replace('--bg', '--bgN').replace('--ink', '--inkN')}`;
+  $('names').innerHTML = bands.map((b) => `<span class="band" style="${b.style}"><span class="band-in"><span class="word">${esc(b.name)}</span></span></span>`).join('<span class="sr"> and </span>');
+  $('when').textContent = when; $('what').textContent = what; $('act').textContent = act; $('then').textContent = then; $('then').hidden = !then;
+  $('count').textContent = count; $('count').hidden = !count; $('kerbside').innerHTML = kerb; $('kerbside').hidden = !kerb;
+  $('act').dataset.does = !cur || state.example ? 'setup' : mode === 'out' ? 'undo' : 'out'; $('act').dataset.date = cur ? cur.date : '';
+  theme(); fit();
+}
+/** The browser's own bar takes the colour of the lid when it is bin night. */
+function theme() {
+  const el = $('next'), onNext = !el.hidden, due = el.dataset.mode === 'due';
+  const c = onNext && due ? getComputedStyle(el).getPropertyValue('--bg0').trim() : getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+  document.querySelector('meta[name=theme-color]').content = c.startsWith('#') ? c : '#12161d';
+}
+/** The word is as wide as the screen lets it be, and never taller than its band. */
+function fit() {
+  if ($('next').hidden) return;
+  const words = [...document.querySelectorAll('#names .word')];
+  for (const w of words) w.style.fontSize = '16px';
+  const sizes = words.map((w) => {
+    const box = w.parentElement, band = box.parentElement, cs = getComputedStyle(band);
+    const wide = box.clientWidth, high = band.clientHeight - parseFloat(cs.paddingTop);
+    const per = w.scrollWidth / 16;
+    return Math.max(40, Math.min(wide / per * 0.98, high / 0.86, 352));
+  });
+  words.forEach((w, i) => { w.style.fontSize = `${sizes[i].toFixed(1)}px`; });
+}
+
+/* ---------- Weeks ---------- */
+function renderWeeks() {
+  const list = collections(10), from = today(), monday = add(from, -((dow(from) + 6) % 7)); let html = '', first = true;
+  for (let w = 0; w < 10; w++) {
+    const a = add(monday, w * 7), z = add(a, 6), here = list.filter((e) => e.date >= a && e.date <= z);
+    if (!here.length) { if (state.bins.length) html += `<li class="none"><b>${w === 0 ? 'The rest of this week' : `Week of ${short(a).slice(4)}`}</b>Nothing goes out.</li>`; continue; }
+    for (const e of here) {
+      const mine = state.out[e.date] && !e.skip && !state.example;
+      const sub = e.skip ? 'not emptied this time' : mine ? 'yours is out' : gap(e.putOut, from) < 7 ? `out ${outWhen(e, true)}` : '';
+      const was = e.moved ? `<span>moved from ${short(e.orig)}</span>` : '';
+      const isFirst = first && !e.skip; if (isFirst) first = false;
+      html += `<li class="${isFirst ? 'first' : ''}${e.skip ? ' skip' : ''}"><button class="wk" type="button" data-orig="${e.orig}" aria-label="${esc(`${long(e.date)}: ${names(e.bins)}${sub ? `, ${sub}` : ''}${e.moved ? `, moved from ${short(e.orig)}` : ''}. Change this week.`)}"><span class="d"><b>${short(e.skip ? e.orig : e.date)}</b>${sub ? `<span>${sub}</span>` : ''}${was}</span><span class="lids">${e.bins.map((b) => `<span class="chip" style="${paint(b)}">${esc(b.name)}</span>`).join('')}</span></button></li>`;
+    }
+  }
+  $('kerb').innerHTML = html || '<li class="none"><b>No bins yet.</b>Put them in under Street.</li>';
+  $('cal').hidden = state.example || !state.bins.length; $('cal-wait').hidden = !state.example;
+  $('cal-at').textContent = state.night ? '7 in the evening, the night before' : '7 in the morning, on the day';
+}
+
+/* ---------- Street ---------- */
+function renderStreet() {
+  $('street-p').textContent = state.example ? "These are example days. Change them to your street's, then press the button at the bottom." : 'Kept on this phone as you change them.';
+  if (!$('dow').children.length) $('dow').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => `<label><input type="radio" name="dow" value="${d}" aria-label="${DAY[d]}"><span aria-hidden="true">${DAY[d].slice(0, 3)}</span></label>`).join('');
+  for (const r of document.querySelectorAll('input[name=dow]')) r.checked = Number(r.value) === state.dow;
+  for (const r of document.querySelectorAll('input[name=night]')) r.checked = (r.value === '1') === state.night;
+  if (document.activeElement !== $('name')) $('name').value = state.street;
+  $('bins').innerHTML = state.bins.map((b) => {
+    const due = collections(b.every * 2 + 2).find((e) => !e.skip && e.bins.includes(b));
+    return `<li><button class="bin" type="button" data-bin="${esc(b.id)}"><i style="${paint(b)}"></i><span><b>${esc(b.name)}</b>${b.every === 1 ? 'Every week' : `Every ${b.every} weeks`}${due ? `, next ${short(due.date)}` : ''}${b.what ? `<br>${esc(b.what)}` : ''}</span><em>Change</em></button></li>`;
+  }).join('') || '<li class="hint">No bins yet.</li>';
+  $('confirm').hidden = !state.example; $('tell').hidden = state.example || !state.bins.length;
+  $('kept').textContent = keeps ? '' : 'This browser is not keeping anything (a private window does that). The days will be gone when the page is closed.';
+}
+function render() { save(); renderNext(); renderWeeks(); renderStreet(); }
+
+/* ---------- places, and Back ---------- */
+const PLACES = ['next', 'weeks', 'street'], scrolls = {};
+let place = 'next', lead = false;
+function show(to) {
+  if (!PLACES.includes(to)) to = 'next';
+  if (!$(place).hidden) scrolls[place] = $(place).scrollTop;
+  place = to;
+  for (const p of PLACES) $(p).hidden = p !== to;
+  for (const a of document.querySelectorAll('nav a')) { if (a.dataset.to === to) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  $(to).scrollTop = scrolls[to] || 0;
+  document.title = to === 'next' ? 'Bin night' : to === 'weeks' ? 'The coming weeks · Bin night' : "Our street's days · Bin night";
+  try { sessionStorage.setItem(`${KEY}:place`, to); } catch { /* not kept */ }
+  theme(); if (to === 'next') fit();
+  if (lead) { lead = false; const h = $(to).querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+const go = (to) => { lead = true; if (location.hash === '#' + to) show(to); else location.hash = to; };
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('days=')) { got(h.slice(5)); try { history.replaceState(null, '', location.pathname + location.search + '#' + place); } catch { /* stays */ } return; }
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  show(h || 'next');
+}
+window.addEventListener('hashchange', route);
+
+const opener = {};
+function openSheet(d, back) { if (d.open) return; opener[d.id] = back; d.showModal(); try { history.pushState({ sheet: d.id }, ''); } catch { /* Back then leaves the page, as before */ } }
+for (const d of document.querySelectorAll('dialog')) {
+  d.addEventListener('close', () => { if (history.state && history.state.sheet === d.id) history.back(); render(); const el = opener[d.id] && opener[d.id](); opener[d.id] = null; if (el) el.focus({ preventScroll: true }); });
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+}
+window.addEventListener('popstate', () => { if (!(history.state && history.state.sheet)) for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+
+let toastTimer;
+function toast(text, undo) {
+  const t = $('toast'); clearTimeout(toastTimer); t.textContent = text;
+  if (undo) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.addEventListener('click', () => { undo(); t.textContent = ''; }); t.append(b); }
+  toastTimer = setTimeout(() => { t.textContent = ''; }, undo ? 12000 : 5000);
+}
+
+/* ---------- Next: the one button ---------- */
+$('act').addEventListener('click', () => {
+  const b = $('act'), does = b.dataset.does, date = b.dataset.date;
+  if (does === 'setup') { go('street'); return; }
+  if (does === 'out') state.out[date] = true; else delete state.out[date];
+  render(); $('act').focus({ preventScroll: true });
+});
+
+/* ---------- Street: the day, the hour, the name ---------- */
+$('dow').addEventListener('change', (e) => {
+  const to = Number(e.target.value), by = to - state.dow; if (!by) return;
+  for (const b of state.bins) b.anchor = add(b.anchor, by);
+  state.dow = to; state.moved = {}; render();
+});
+$('night').addEventListener('change', (e) => { state.night = e.target.value === '1'; render(); });
+$('name').addEventListener('input', () => { state.street = $('name').value.trim().slice(0, 60); save(); renderNext(); });
+$('ours').addEventListener('click', () => { state.example = false; state.out = {}; render(); go('next'); });
+
+/* ---------- one bin ---------- */
+let editing = null;
+const bin = () => state.bins.find((b) => b.id === editing);
+function nextChoices() {
+  const b = bin(); if (!b) return;
+  const base = nextOn(state.dow), step = b.every * 7;
+  $('b-next-set').hidden = b.every === 1;
+  $('b-next').innerHTML = Array.from({ length: b.every }, (_, i) => { const d = add(base, i * 7), on = ((gap(d, b.anchor) % step) + step) % step === 0; return `<label><input type="radio" name="bnext" value="${d}"${on ? ' checked' : ''}><span>${short(d)}</span></label>`; }).join('');
+}
+function openBin(id) {
+  editing = id; const b = bin(); if (!b) return;
+  $('b-colour').innerHTML = Object.entries(LIDS).map(([k, v]) => `<label style="--bg:${v[1]}"><input type="radio" name="colour" value="${k}"${k === b.colour ? ' checked' : ''}><i></i><span>${v[0]}</span></label>`).join('');
+  $('b-name').value = b.name; $('b-what').value = b.what;
+  for (const r of document.querySelectorAll('input[name=every]')) r.checked = Number(r.value) === b.every;
+  nextChoices(); openSheet($('bin-sheet'), () => document.querySelector(`[data-bin="${CSS.escape(id)}"]`) || $('add'));
+}
+$('bins').addEventListener('click', (e) => { const b = e.target.closest('[data-bin]'); if (b) openBin(b.dataset.bin); });
+$('add').addEventListener('click', () => {
+  const used = new Set(state.bins.map((b) => b.colour)), colour = Object.keys(LIDS).find((k) => !used.has(k)) || 'black';
+  const b = { id: Math.random().toString(36).slice(2, 8), colour, name: LIDS[colour][0], what: '', every: 2, anchor: nextOn(state.dow) };
+  state.bins.push(b); save(); openBin(b.id);
+});
+$('b-colour').addEventListener('change', (e) => { const b = bin(), was = lid(b)[0]; b.colour = e.target.value; if (b.name === was || !b.name) { b.name = lid(b)[0]; $('b-name').value = b.name; } save(); });
+$('b-name').addEventListener('input', () => { bin().name = $('b-name').value.trim().slice(0, 24) || lid(bin())[0]; save(); });
+$('b-name').addEventListener('blur', () => { if (bin() && !$('b-name').value.trim()) $('b-name').value = bin().name; });
+$('b-what').addEventListener('input', () => { bin().what = $('b-what').value.trim().slice(0, 80); save(); });
+$('b-every').addEventListener('change', (e) => { const b = bin(); b.every = Number(e.target.value); const due = nextOn(state.dow), step = b.every * 7; b.anchor = add(due, (((gap(b.anchor, due) % step) + step) % step)); save(); nextChoices(); });
+$('b-next').addEventListener('change', (e) => { bin().anchor = e.target.value; save(); });
+$('b-done').addEventListener('click', () => $('bin-sheet').close());
+$('b-remove').addEventListener('click', () => {
+  const i = state.bins.findIndex((b) => b.id === editing); if (i < 0) return; const [gone] = state.bins.splice(i, 1);
+  $('bin-sheet').close(); toast(`${gone.name} removed.`, () => { state.bins.splice(Math.min(i, state.bins.length), 0, gone); render(); });
+});
+for (const f of [$('b-name'), $('b-what'), $('name')]) f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); f.blur(); } });
+
+/* ---------- one week: moved, or not at all ---------- */
+let dayOrig = null;
+function openDay(orig) {
+  dayOrig = orig; const m = state.moved[orig], bins = state.bins.filter((b) => { const step = b.every * 7; return ((gap(orig, b.anchor) % step) + step) % step === 0; });
+  $('day-h').textContent = long(orig); $('day-sub').textContent = `${names(bins)}, on the usual day.`;
+  const how = m ? (m.skip ? 'skip' : 'moved') : 'usual';
+  for (const r of document.querySelectorAll('input[name=how]')) r.checked = r.value === how;
+  $('day-to').min = today(); $('day-to').value = m && m.to ? m.to : ''; $('day-to-set').hidden = how !== 'moved';
+  $('day-to-hint').textContent = "The council's notice names it."; openSheet($('day-sheet'), () => document.querySelector(`.wk[data-orig="${orig}"]`));
+}
+$('kerb').addEventListener('click', (e) => { const b = e.target.closest('[data-orig]'); if (b) openDay(b.dataset.orig); });
+function setDay() {
+  const how = document.querySelector('input[name=how]:checked')?.value || 'usual', to = $('day-to').value;
+  $('day-to-set').hidden = how !== 'moved';
+  if (how === 'usual') delete state.moved[dayOrig];
+  else if (how === 'skip') state.moved[dayOrig] = { skip: true };
+  else if (valid(to) && to >= today()) { if (to === dayOrig) delete state.moved[dayOrig]; else state.moved[dayOrig] = { to }; $('day-to-hint').textContent = `The lorry comes on ${long(to)}.`; }
+  else { $('day-to-hint').textContent = to ? 'Choose a day from today on.' : "Choose the day. Until then nothing changes."; return; }
+  save();
+}
+$('day-how').addEventListener('change', setDay); $('day-to').addEventListener('change', setDay); $('day-to').addEventListener('input', setDay);
+$('day-done').addEventListener('click', () => $('day-sheet').close());
+
+/* ---------- the days as a message, and as a link ---------- */
+const pack = () => btoa(unescape(encodeURIComponent(JSON.stringify({ s: state.street, d: state.dow, n: state.night ? 1 : 0, b: state.bins.map((b) => [b.colour, b.name, b.what, b.every, b.anchor]), m: Object.entries(state.moved).map(([k, m]) => [k, m.skip ? 0 : m.to]) })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function unpack(code) {
+  try {
+    const o = JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g, '+').replace(/_/g, '/')))));
+    return clean({ example: false, street: o.s, dow: o.d, night: !!o.n, bins: o.b.map(([colour, name, what, every, anchor], i) => ({ id: `n${i}`, colour, name, what, every, anchor })), moved: Object.fromEntries((o.m || []).map(([k, to]) => [k, to ? { to } : { skip: true }])) });
+  } catch { return null; }
+}
+function inWords(s = state) {
+  const lines = [`${s.street || 'Our street'}: bin days`, `The lorry comes on ${DAY[s.dow]}s. Out ${s.night ? 'the night before' : 'that morning'}.`];
+  const keep = state; state = s;
+  for (const b of s.bins) { const due = collections(b.every * 2 + 2).find((e) => !e.skip && e.bins.includes(b)); lines.push(`${b.name}${b.what ? ` (${b.what})` : ''}: ${b.every === 1 ? 'every week' : `every ${b.every} weeks`}${due ? `, next ${short(due.date)}` : ''}`); }
+  for (const [d, m] of Object.entries(s.moved).sort()) if (d >= today() || (m.to && m.to >= today())) lines.push(m.skip ? `${short(d)}: no lorry that week` : `${short(d)}: the lorry comes on ${short(m.to)} instead`);
+  state = keep; return lines.join('\n');
+}
+let incoming = null;
+function got(code) {
+  const s = unpack(code);
+  if (!s || !s.bins.length) { toast('That link did not hold any days.'); show(place); return; }
+  incoming = s; $('got-sub').textContent = inWords(s); show('next'); openSheet($('got-sheet'));
+}
+$('got-yes').addEventListener('click', () => { if (incoming) { state = incoming; incoming = null; } $('got-sheet').close(); toast("These are your street's days now."); });
+$('got-no').addEventListener('click', () => { incoming = null; $('got-sheet').close(); });
+
+$('send').addEventListener('click', async () => {
+  const online = /^https?:$/.test(location.protocol), url = online ? `${location.origin}${location.pathname}#days=${pack()}` : '';
+  const text = inWords() + (url ? `\n\nOpen this and your phone has them too:\n${url}` : ''), said = $('send-said'), box = $('copybox');
+  const noLink = online ? '' : ' This copy is opened as a file, so there is no link to send with it: put the page online and the message carries one.';
+  box.hidden = true;
+  if (navigator.share) { try { await navigator.share({ title: 'Bin days', text }); said.textContent = 'Handed to your phone to send.' + noLink; return; } catch (e) { if (e && e.name === 'AbortError') { said.textContent = 'Not sent.'; return; } } }
+  try { await navigator.clipboard.writeText(text); said.textContent = "Copied. Paste it into the street's chat." + noLink; }
+  catch { box.hidden = false; box.value = text; box.focus(); box.select(); said.textContent = 'Your browser did not copy it. It is marked below: copy it yourself.' + noLink; }
+});
+
+/* ---------- the calendar file ---------- */
+function calendar() {
+  const hh = state.night ? '190000' : '070000', stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', t = (s) => String(s).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  const day = (s) => s.replace(/-/g, ''), out = (d) => (state.night ? add(d, -1) : d), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bin night//EN', 'CALSCALE:GREGORIAN'];
+  const ev = (uid, date, b, rule, ex) => { L.push('BEGIN:VEVENT', `UID:${uid}@bin-night`, `DTSTAMP:${stamp}`, `DTSTART:${day(out(date))}T${hh}`, 'DURATION:PT15M', `SUMMARY:${t(`${b.name} bin out`)}`, `DESCRIPTION:${t(`${b.what ? b.what + '. ' : ''}Emptied ${state.night ? 'tomorrow' : 'today'}.`)}`); if (rule) L.push(rule); for (const x of ex) L.push(`EXDATE:${day(out(x))}T${hh}`); L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t(`${b.name} bin out`)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'); };
+  for (const b of state.bins) {
+    const step = b.every * 7, from = today(), k = Math.ceil(gap(from, b.anchor) / step), first = add(b.anchor, k * step);
+    const mine = Object.entries(state.moved).filter(([d]) => d >= first && ((gap(d, b.anchor) % step) + step) % step === 0);
+    ev(`${b.id}-${first}`, first, b, `RRULE:FREQ=WEEKLY;INTERVAL=${b.every}`, mine.map(([d]) => d));
+    for (const [d, m] of mine) if (m.to) ev(`${b.id}-moved-${d}`, m.to, b, '', []);
+  }
+  L.push('END:VCALENDAR'); return L.map((l) => l.replace(/(.{72})(?=.)/gu, '$1\r\n ')).join('\r\n') + '\r\n';
+}
+$('cal-go').addEventListener('click', () => {
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([calendar()], { type: 'text/calendar' })); a.download = 'bin-nights.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $('cal-said').textContent = 'Made: bin-nights.ics, where your downloads go. Open it and your calendar asks whether to add the nights. Change a day here later, and make the file again.';
+  } catch { $('cal-said').textContent = 'This browser would not make the file.'; }
+});
+
+/* ---------- start ---------- */
+let kept = 'next'; try { kept = sessionStorage.getItem(`${KEY}:place`) || 'next'; } catch { /* not kept */ }
+place = PLACES.includes(kept) ? kept : 'next';
+if (history.state && history.state.sheet) history.back();
+if (!location.hash) { try { history.replaceState(null, '', '#' + place); } catch { /* stays */ } }
+render(); route();
+new ResizeObserver(fit).observe($('next'));
+new MutationObserver(fit).observe($('names'), { childList: true, characterData: true, subtree: true });
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
+/* a page left open over midnight shows the new day */
+let seen = today(); const tick = () => { if (today() !== seen) { seen = today(); render(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); }); setInterval(tick, 60000);
+})();
+</script>
+</body>
+</html>

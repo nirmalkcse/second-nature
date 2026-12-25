@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano tuner: your piano, back in tune</title>
+<meta name="description" content="A piano tuner who comes to your home. Hear what out of tune means, see what a visit is and what it costs, and ask for a date.">
+<meta name="theme-color" content="#ddb066" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17110c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ddb066'/%3E%3Cpath d='M0 13h32M0 19h32' stroke='%2319130e' stroke-width='2'/%3E%3C/svg%3E">
+<!--
+  Declared before drawing.
+  Seen first: the promise in the visitor's words (data-stop 1). Second: two strings of one note that disagree (2). Last: ask for a visit (3).
+  One word for the feel: settled.
+  True only of this subject: two strings of one note, a little apart, make a slow wobble; the work is turning a pin until it stops.
+  So the page shows that, lets you do it, and its own double rules close into one line by the end.
+  Colours from inside a piano: varnished spruce, ebony, red felt, steel.
+-->
+<style>
+:root{--ground:#ddb066;--ink:#19130e;--felt:#8f1b21;--steel:#2b434d;--ivory:#f6ecd6;--deep:#19130e;--on-deep:#f6ecd6;--line:#19130e;--serif:Charter,'Bitstream Charter','Iowan Old Style','Palatino Linotype',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--pad:clamp(1.25rem,5vw,4rem);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ground:#17110c;--ink:#f3e6cb;--felt:#ee7d7f;--steel:#f3e6cb;--deep:#241a12;--on-deep:#f3e6cb;--line:#f3e6cb;color-scheme:dark}}
+@media (prefers-contrast:more){:root{--ground:#f0cb86;--felt:#6d0f15}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:1rem}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--ground);color:var(--ink);font:1.1875rem/1.5 var(--serif);overflow-wrap:break-word}
+a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:.16em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+.deep :focus-visible{outline-color:var(--on-deep)}
+.skip{position:absolute;left:var(--pad);top:-5rem;background:var(--ink);color:var(--ground);padding:.75rem 1rem;font:600 1rem var(--sans);z-index:5}
+.skip:focus{top:.5rem}
+.wrap{max-width:80rem;margin-inline:auto;padding-inline:var(--pad)}
+.ui{font-family:var(--sans)}
+[data-fill]{text-decoration:underline dotted;text-decoration-thickness:.09em;text-underline-offset:.2em;cursor:pointer}
+
+/* top */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;padding-block:.75rem;font:500 1rem/1.3 var(--sans)}
+.brand{font-weight:650;letter-spacing:.005em}
+.brand small{display:block;font-weight:450;font-size:1rem}
+.top nav{display:none}
+.top a{display:inline-flex;align-items:center;min-height:2.75rem}
+.call{font-weight:650}
+@media (min-width:56rem){.top nav{display:flex;gap:1.75rem}.top nav a{text-decoration:none}.top nav a:hover{text-decoration:underline}}
+
+/* first screen */
+.hero{padding-block:clamp(1.25rem,4vw,3.5rem) 0}
+h1{font:400 clamp(3.2rem,18vw,11.25rem)/.9 var(--serif);letter-spacing:-.032em;margin:0 0 clamp(1.25rem,3vw,2.5rem);text-wrap:balance}
+h1 span{display:block}
+.lede{max-width:27rem;margin:0 0 1.5rem;line-height:1.42}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;font-family:var(--sans)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:.75rem 1.6rem;background:var(--ink);color:var(--ground);font:650 1rem/1.2 var(--sans);text-decoration:none;border:2px solid var(--ink);border-radius:999px;cursor:pointer}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn.quiet{background:transparent;color:var(--ink)}
+.btn.quiet:hover{background:var(--ink);color:var(--ground)}
+.go .or{font-size:1rem}
+.go .or a{font-weight:650;display:inline-flex;align-items:center;min-height:2.75rem}
+@media (min-width:64rem){.hero>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,19.5rem)}h1{grid-area:1/1/2/3;font-size:min(13.2vw,11.25rem);margin-bottom:0}.lede{font-size:1.5rem;line-height:1.3}.hero .side{grid-area:1/2/2/3;align-self:start;padding-top:min(2.6vw,2.2rem)}}
+
+/* the two strings */
+.tune{margin:clamp(1.75rem,4vw,3rem) 0 0}
+.tune{overflow:hidden}.tune svg{display:block;width:max(100%,46rem);height:clamp(9.5rem,15vw,12rem);overflow:visible}
+.tune path{vector-effect:non-scaling-stroke;fill:none;stroke-width:3;stroke-linejoin:round}
+.tune .gap{fill:var(--felt);fill-opacity:.3;stroke:none}
+.tune .one{stroke:var(--steel)}
+.tune .two{stroke:var(--felt)}
+.bench{display:grid;gap:1rem 2.5rem;padding-block:1.25rem clamp(2.5rem,6vw,4.5rem);font-family:var(--sans);font-size:1rem;line-height:1.45}
+.bench p{margin:0}
+.bench .what{font:1.1875rem/1.42 var(--serif);max-width:25rem}
+.pin label{display:flex;justify-content:space-between;gap:1rem;font-weight:650;margin-bottom:.125rem}
+.pin label span{font-weight:450}
+.pin input{-webkit-appearance:none;appearance:none;width:100%;height:2.75rem;margin:0;background:transparent;cursor:ew-resize;--turn:0deg}
+.pin input::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+.pin input::-moz-range-track{height:2px;background:var(--line)}
+.pin input::-webkit-slider-thumb{-webkit-appearance:none;width:2.25rem;height:2.25rem;margin-top:calc(-1.125rem + 1px);background:linear-gradient(var(--ink),var(--ink)) center/.5rem .5rem no-repeat var(--ground);border:2px solid var(--ink);border-radius:50%;box-shadow:none}
+.pin input::-moz-range-thumb{width:2rem;height:2rem;background:linear-gradient(var(--ink),var(--ink)) center/.5rem .5rem no-repeat var(--ground);border:2px solid var(--ink);border-radius:50%}
+.pin input:focus-visible{outline:none}
+.pin input:focus-visible::-webkit-slider-thumb{outline:4px solid var(--felt);outline-offset:2px}
+.pin input:focus-visible::-moz-range-thumb{outline:4px solid var(--felt);outline-offset:2px}
+.heard{min-height:3em;font-weight:500}
+.heard b{font-weight:700}
+.heard.still b{color:var(--felt)}
+.ear{align-self:start}
+@media (min-width:56rem){.bench{grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,3fr);align-items:start}.ear{justify-self:end}}
+
+/* sections */
+.rule{display:block;height:var(--g,0px);border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);margin:0}
+.rule.one{border-bottom:0;height:0}
+section{padding-block:clamp(2.75rem,7vw,5.5rem)}
+h2{font:400 clamp(2.25rem,5.2vw,3.75rem)/1 var(--serif);letter-spacing:-.022em;margin:0 0 1.75rem;text-wrap:balance}
+h3{font:650 1rem/1.35 var(--sans);margin:0 0 .35rem}
+p{margin:0 0 1rem}
+@media (min-width:56rem){.split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:2rem;align-items:start}.split>h2{position:sticky;top:1.5rem}}
+
+.asks{display:grid;gap:1.75rem 2.5rem;margin:0;padding:0;list-style:none}
+.asks p{margin:0;max-width:30rem}
+.asks h3{font:italic 400 1.5rem/1.25 var(--serif);margin-bottom:.4rem}
+@media (min-width:40rem){.asks{grid-template-columns:1fr 1fr}}
+
+.deep{background:var(--deep);color:var(--on-deep)}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:3.25rem minmax(0,1fr);column-gap:.5rem;padding-block:1.25rem;border-top:1px solid color-mix(in srgb,var(--on-deep) 38%,transparent)}
+.steps li:last-child{border-bottom:1px solid color-mix(in srgb,var(--on-deep) 38%,transparent)}
+.steps li::before{content:counter(s);font:400 2.25rem/.95 var(--serif);color:var(--ground)}
+@media (prefers-color-scheme:dark){.steps li::before{color:#ddb066}}
+.steps h3{font:400 1.5rem/1.2 var(--serif);margin:0 0 .3rem}
+.steps p{margin:0;max-width:34rem}
+.after{margin:1.75rem 0 0;max-width:34rem}
+
+.prices{margin:0;display:grid}
+.prices div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem 1.5rem;align-items:baseline;padding-block:1.1rem;border-top:1.5px solid var(--line)}
+.prices div:last-child{border-bottom:1.5px solid var(--line)}
+.prices dt{font:400 1.5rem/1.2 var(--serif)}
+.prices dd.note{grid-column:1/-1;font:450 1rem/1.45 var(--sans);text-align:left;max-width:30rem}
+.prices dd{margin:0;font:400 1.5rem/1.2 var(--serif);text-align:right;font-variant-numeric:tabular-nums}
+.prices dd.said{font:500 1rem/1.4 var(--sans)}
+
+.who p{max-width:36rem;font-size:1.5rem;line-height:1.35}
+
+.reach{display:grid;gap:2.5rem}
+.direct{font-family:var(--sans);font-size:1rem}
+.direct a{display:flex;align-items:center;min-height:2.75rem;width:fit-content;max-width:100%;font:400 1.5rem/1.15 var(--serif);overflow-wrap:anywhere}.direct a[data-kind=tel]{font-size:2.25rem;letter-spacing:-.01em}
+.direct span.k{display:block;font-weight:650;margin-top:1rem}
+.direct span.k:first-child{margin-top:0}
+form{font-family:var(--sans);font-size:1rem;display:grid;gap:1.15rem;max-width:34rem}
+form p{margin:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend,label.l{display:block;font-weight:650;margin-bottom:.4rem;padding:0}
+.opt{font-weight:450}
+.radios{display:flex;flex-wrap:wrap;gap:.5rem}
+.radios label{position:relative;display:inline-flex;align-items:center;min-height:2.875rem;padding:.4rem 1.1rem;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-weight:500}
+.radios input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.radios label:has(input:checked){background:var(--ink);color:var(--ground)}
+.radios label:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+input[type=text],select,textarea{width:100%;min-height:3rem;padding:.6rem .8rem;font:1rem/1.4 var(--sans);color:var(--ink);background:color-mix(in srgb,var(--ivory) 55%,var(--ground));border:1.5px solid var(--line);border-radius:.375rem}
+@media (prefers-color-scheme:dark){input[type=text],select,textarea{background:#241a12}}
+textarea{resize:vertical}
+.err{display:none;font-weight:650;margin-top:.35rem}
+.err::before{content:'! ';}
+[aria-invalid=true]{border-width:3px}
+[aria-invalid=true]~.err{display:block}
+.out{display:grid;gap:.75rem}
+.out[hidden]{display:none}
+.out p{font-weight:600}
+.small{font-size:1rem;line-height:1.45}
+@media (min-width:56rem){.reach{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:2rem}}
+
+footer{padding-block:1.5rem 5.5rem;font:450 1rem/1.5 var(--sans)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between}
+footer p{margin:0}
+@media print{.tune .bench,form,.skip{display:none}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<a class="skip" href="#ask">Skip to asking for a visit</a>
+
+<header class="wrap top">
+  <div class="brand"><span data-fill="name" data-ask="Your name, or the name of the business" data-kind="name">Your name</span><small>Piano tuner, <span data-fill="town" data-ask="The town or area you cover">your town</span></small></div>
+  <nav aria-label="On this page"><a href="#need">Does it need it?</a><a href="#visit">The visit</a><a href="#cost">Cost</a><a href="#ask">Ask</a></nav>
+  <a class="call" data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}" href="#ask">Your phone number</a>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <h1 data-stop="1"><span>Your piano,</span> <span>back in tune.</span></h1>
+    <div class="side">
+      <p class="lede">I come to your home, tune every one of its 230 or so strings, and tell you plainly what else it needs.</p>
+      <p class="go"><a class="btn quiet" href="#ask" data-stop="3">Ask for a visit</a></p>
+    </div>
+  </div>
+
+  <figure class="tune" aria-labelledby="tune-what">
+    <svg data-stop="2" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Two strings drawn as two waves. Where they disagree, a gap opens between them.">
+      <path class="gap" id="s-gap" d="M0.0 100.0L3.8 113.4L7.7 126.1L11.5 137.6L15.4 147.4L19.2 154.9L23.1 159.8L26.9 161.9L30.8 161.1L34.6 157.4L38.5 151.0L42.3 142.2L46.2 131.4L50.0 119.2L53.8 106.0L57.7 92.5L61.5 79.4L65.4 67.3L69.2 56.7L73.1 48.1L76.9 42.0L80.8 38.7L84.6 38.2L88.5 40.6L92.3 45.8L96.2 53.6L100.0 63.6L103.8 75.2L107.7 88.1L111.5 101.5L115.4 114.8L119.2 127.5L123.1 138.8L126.9 148.3L130.8 155.6L134.6 160.2L138.5 162.0L142.3 160.8L146.2 156.8L150.0 150.2L153.8 141.1L157.7 130.1L161.5 117.7L165.4 104.5L169.2 91.0L173.1 78.0L176.9 66.0L180.8 55.6L184.6 47.3L188.5 41.5L192.3 38.5L196.2 38.3L200.0 41.0L203.8 46.6L207.7 54.6L211.5 64.8L215.4 76.6L219.2 89.6L223.1 103.0L226.9 116.3L230.8 128.8L234.6 140.0L238.5 149.3L242.3 156.2L246.2 160.5L250.0 162.0L253.8 160.5L257.7 156.2L261.5 149.3L265.4 140.0L269.2 128.8L273.1 116.3L276.9 103.0L280.8 89.6L284.6 76.6L288.5 64.8L292.3 54.6L296.2 46.6L300.0 41.0L303.8 38.3L307.7 38.5L311.5 41.5L315.4 47.3L319.2 55.6L323.1 66.0L326.9 78.0L330.8 91.0L334.6 104.5L338.5 117.7L342.3 130.1L346.2 141.1L350.0 150.2L353.8 156.8L357.7 160.8L361.5 162.0L365.4 160.2L369.2 155.6L373.1 148.3L376.9 138.8L380.8 127.5L384.6 114.8L388.5 101.5L392.3 88.1L396.2 75.2L400.0 63.6L403.8 53.6L407.7 45.8L411.5 40.6L415.4 38.2L419.2 38.7L423.1 42.0L426.9 48.1L430.8 56.7L434.6 67.3L438.5 79.4L442.3 92.5L446.2 106.0L450.0 119.2L453.8 131.4L457.7 142.2L461.5 151.0L465.4 157.4L469.2 161.1L473.1 161.9L476.9 159.8L480.8 154.9L484.6 147.4L488.5 137.6L492.3 126.1L496.2 113.4L500.0 100.0L503.8 86.6L507.7 73.9L511.5 62.4L515.4 52.6L519.2 45.1L523.1 40.2L526.9 38.1L530.8 38.9L534.6 42.6L538.5 49.0L542.3 57.8L546.2 68.6L550.0 80.8L553.8 94.0L557.7 107.5L561.5 120.6L565.4 132.7L569.2 143.3L573.1 151.9L576.9 158.0L580.8 161.3L584.6 161.8L588.5 159.4L592.3 154.2L596.2 146.4L600.0 136.4L603.8 124.8L607.7 111.9L611.5 98.5L615.4 85.2L619.2 72.5L623.1 61.2L626.9 51.7L630.8 44.4L634.6 39.8L638.5 38.0L642.3 39.2L646.2 43.2L650.0 49.8L653.8 58.9L657.7 69.9L661.5 82.3L665.4 95.5L669.2 109.0L673.1 122.0L676.9 134.0L680.8 144.4L684.6 152.7L688.5 158.5L692.3 161.5L696.2 161.7L700.0 159.0L703.8 153.4L707.7 145.4L711.5 135.2L715.4 123.4L719.2 110.4L723.1 97.0L726.9 83.7L730.8 71.2L734.6 60.0L738.5 50.7L742.3 43.8L746.2 39.5L750.0 38.0L753.8 39.5L757.7 43.8L761.5 50.7L765.4 60.0L769.2 71.2L773.1 83.7L776.9 97.0L780.8 110.4L784.6 123.4L788.5 135.2L792.3 145.4L796.2 153.4L800.0 159.0L803.8 161.7L807.7 161.5L811.5 158.5L815.4 152.7L819.2 144.4L823.1 134.0L826.9 122.0L830.8 109.0L834.6 95.5L838.5 82.3L842.3 69.9L846.2 58.9L850.0 49.8L853.8 43.2L857.7 39.2L861.5 38.0L865.4 39.8L869.2 44.4L873.1 51.7L876.9 61.2L880.8 72.5L884.6 85.2L888.5 98.5L892.3 111.9L896.2 124.8L900.0 136.4L903.8 146.4L907.7 154.2L911.5 159.4L915.4 161.8L919.2 161.3L923.1 158.0L926.9 151.9L930.8 143.3L934.6 132.7L938.5 120.6L942.3 107.5L946.2 94.0L950.0 80.8L953.8 68.6L957.7 57.8L961.5 49.0L965.4 42.6L969.2 38.9L973.1 38.1L976.9 40.2L980.8 45.1L984.6 52.6L988.5 62.4L992.3 73.9L996.2 86.6L1000.0 100.0L1000.0 96.3L996.2 107.5L992.3 118.5L988.5 128.9L984.6 138.3L980.8 146.5L976.9 153.1L973.1 158.0L969.2 161.0L965.4 162.0L961.5 161.0L957.7 157.9L953.8 153.0L950.0 146.3L946.2 138.1L942.3 128.6L938.5 118.2L934.6 107.2L930.8 96.0L926.9 84.9L923.1 74.3L919.2 64.5L915.4 55.9L911.5 48.8L907.7 43.3L903.8 39.7L900.0 38.1L896.2 38.5L892.3 40.9L888.5 45.3L884.6 51.5L880.8 59.2L876.9 68.3L873.1 78.5L869.2 89.3L865.4 100.5L861.5 111.7L857.7 122.5L853.8 132.5L850.0 141.5L846.2 149.2L842.3 155.2L838.5 159.4L834.6 161.6L830.8 161.8L826.9 160.0L823.1 156.3L819.2 150.6L815.4 143.3L811.5 134.6L807.7 124.8L803.8 114.1L800.0 103.0L796.2 91.8L792.3 80.8L788.5 70.5L784.6 61.1L780.8 53.0L776.9 46.5L773.1 41.7L769.2 38.9L765.4 38.0L761.5 39.2L757.7 42.4L753.8 47.4L750.0 54.2L746.2 62.5L742.3 72.0L738.5 82.5L734.6 93.5L730.8 104.8L726.9 115.8L723.1 126.4L719.2 136.1L715.4 144.6L711.5 151.6L707.7 157.0L703.8 160.5L700.0 161.9L696.2 161.4L692.3 158.8L688.5 154.3L684.6 148.1L680.8 140.2L676.9 131.0L673.1 120.8L669.2 110.0L665.4 98.7L661.5 87.6L657.7 76.8L653.8 66.8L650.0 57.9L646.2 50.4L642.3 44.5L638.5 40.4L634.6 38.3L630.8 38.2L626.9 40.2L623.1 44.1L619.2 49.8L615.4 57.2L611.5 66.0L607.7 75.9L603.8 86.6L600.0 97.8L596.2 109.0L592.3 119.9L588.5 130.2L584.6 139.5L580.8 147.4L576.9 153.9L573.1 158.5L569.2 161.3L565.4 162.0L561.5 160.7L557.7 157.4L553.8 152.2L550.0 145.3L546.2 136.9L542.3 127.3L538.5 116.8L534.6 105.7L530.8 94.5L526.9 83.4L523.1 72.9L519.2 63.3L515.4 54.9L511.5 48.0L507.7 42.7L503.8 39.4L500.0 38.0L496.2 38.7L492.3 41.4L488.5 46.0L484.6 52.4L480.8 60.4L476.9 69.6L473.1 79.9L469.2 90.8L465.4 102.0L461.5 113.2L457.7 123.9L453.8 133.8L450.0 142.6L446.2 150.1L442.3 155.8L438.5 159.8L434.6 161.8L430.8 161.7L426.9 159.6L423.1 155.6L419.2 149.8L415.4 142.3L411.5 133.4L407.7 123.4L403.8 112.7L400.0 101.5L396.2 90.3L392.3 79.4L388.5 69.2L384.6 60.0L380.8 52.1L376.9 45.8L373.1 41.2L369.2 38.6L365.4 38.0L361.5 39.5L357.7 42.9L353.8 48.2L350.0 55.2L346.2 63.7L342.3 73.4L338.5 83.9L334.6 95.0L330.8 106.2L326.9 117.3L323.1 127.7L319.2 137.3L315.4 145.6L311.5 152.4L307.7 157.6L303.8 160.8L300.0 162.0L296.2 161.2L292.3 158.3L288.5 153.6L284.6 147.1L280.8 139.1L276.9 129.7L273.1 119.4L269.2 108.5L265.4 97.2L261.5 86.1L257.7 75.4L253.8 65.6L250.0 56.8L246.2 49.5L242.3 43.8L238.5 40.0L234.6 38.2L230.8 38.4L226.9 40.6L223.1 44.7L219.2 50.7L215.4 58.3L211.5 67.3L207.7 77.3L203.8 88.1L200.0 99.3L196.2 110.5L192.3 121.3L188.5 131.5L184.6 140.6L180.8 148.4L176.9 154.6L173.1 159.0L169.2 161.5L165.4 161.9L161.5 160.3L157.7 156.8L153.8 151.3L150.0 144.2L146.2 135.7L142.3 125.9L138.5 115.3L134.6 104.2L130.8 93.0L126.9 82.0L123.1 71.6L119.2 62.1L115.4 53.9L111.5 47.2L107.7 42.2L103.8 39.1L100.0 38.0L96.2 39.0L92.3 41.9L88.5 46.8L84.6 53.4L80.8 61.5L76.9 70.9L73.1 81.3L69.2 92.3L65.4 103.5L61.5 114.6L57.7 125.2L53.8 135.1L50.0 143.7L46.2 150.9L42.3 156.5L38.5 160.2L34.6 161.9L30.8 161.6L26.9 159.2L23.1 154.9L19.2 148.8L15.4 141.2L11.5 132.1L7.7 122.0L3.8 111.2L0.0 100.0Z"/>
+      <path class="one" d="M0.0 100.0L3.8 113.4L7.7 126.1L11.5 137.6L15.4 147.4L19.2 154.9L23.1 159.8L26.9 161.9L30.8 161.1L34.6 157.4L38.5 151.0L42.3 142.2L46.2 131.4L50.0 119.2L53.8 106.0L57.7 92.5L61.5 79.4L65.4 67.3L69.2 56.7L73.1 48.1L76.9 42.0L80.8 38.7L84.6 38.2L88.5 40.6L92.3 45.8L96.2 53.6L100.0 63.6L103.8 75.2L107.7 88.1L111.5 101.5L115.4 114.8L119.2 127.5L123.1 138.8L126.9 148.3L130.8 155.6L134.6 160.2L138.5 162.0L142.3 160.8L146.2 156.8L150.0 150.2L153.8 141.1L157.7 130.1L161.5 117.7L165.4 104.5L169.2 91.0L173.1 78.0L176.9 66.0L180.8 55.6L184.6 47.3L188.5 41.5L192.3 38.5L196.2 38.3L200.0 41.0L203.8 46.6L207.7 54.6L211.5 64.8L215.4 76.6L219.2 89.6L223.1 103.0L226.9 116.3L230.8 128.8L234.6 140.0L238.5 149.3L242.3 156.2L246.2 160.5L250.0 162.0L253.8 160.5L257.7 156.2L261.5 149.3L265.4 140.0L269.2 128.8L273.1 116.3L276.9 103.0L280.8 89.6L284.6 76.6L288.5 64.8L292.3 54.6L296.2 46.6L300.0 41.0L303.8 38.3L307.7 38.5L311.5 41.5L315.4 47.3L319.2 55.6L323.1 66.0L326.9 78.0L330.8 91.0L334.6 104.5L338.5 117.7L342.3 130.1L346.2 141.1L350.0 150.2L353.8 156.8L357.7 160.8L361.5 162.0L365.4 160.2L369.2 155.6L373.1 148.3L376.9 138.8L380.8 127.5L384.6 114.8L388.5 101.5L392.3 88.1L396.2 75.2L400.0 63.6L403.8 53.6L407.7 45.8L411.5 40.6L415.4 38.2L419.2 38.7L423.1 42.0L426.9 48.1L430.8 56.7L434.6 67.3L438.5 79.4L442.3 92.5L446.2 106.0L450.0 119.2L453.8 131.4L457.7 142.2L461.5 151.0L465.4 157.4L469.2 161.1L473.1 161.9L476.9 159.8L480.8 154.9L484.6 147.4L488.5 137.6L492.3 126.1L496.2 113.4L500.0 100.0L503.8 86.6L507.7 73.9L511.5 62.4L515.4 52.6L519.2 45.1L523.1 40.2L526.9 38.1L530.8 38.9L534.6 42.6L538.5 49.0L542.3 57.8L546.2 68.6L550.0 80.8L553.8 94.0L557.7 107.5L561.5 120.6L565.4 132.7L569.2 143.3L573.1 151.9L576.9 158.0L580.8 161.3L584.6 161.8L588.5 159.4L592.3 154.2L596.2 146.4L600.0 136.4L603.8 124.8L607.7 111.9L611.5 98.5L615.4 85.2L619.2 72.5L623.1 61.2L626.9 51.7L630.8 44.4L634.6 39.8L638.5 38.0L642.3 39.2L646.2 43.2L650.0 49.8L653.8 58.9L657.7 69.9L661.5 82.3L665.4 95.5L669.2 109.0L673.1 122.0L676.9 134.0L680.8 144.4L684.6 152.7L688.5 158.5L692.3 161.5L696.2 161.7L700.0 159.0L703.8 153.4L707.7 145.4L711.5 135.2L715.4 123.4L719.2 110.4L723.1 97.0L726.9 83.7L730.8 71.2L734.6 60.0L738.5 50.7L742.3 43.8L746.2 39.5L750.0 38.0L753.8 39.5L757.7 43.8L761.5 50.7L765.4 60.0L769.2 71.2L773.1 83.7L776.9 97.0L780.8 110.4L784.6 123.4L788.5 135.2L792.3 145.4L796.2 153.4L800.0 159.0L803.8 161.7L807.7 161.5L811.5 158.5L815.4 152.7L819.2 144.4L823.1 134.0L826.9 122.0L830.8 109.0L834.6 95.5L838.5 82.3L842.3 69.9L846.2 58.9L850.0 49.8L853.8 43.2L857.7 39.2L861.5 38.0L865.4 39.8L869.2 44.4L873.1 51.7L876.9 61.2L880.8 72.5L884.6 85.2L888.5 98.5L892.3 111.9L896.2 124.8L900.0 136.4L903.8 146.4L907.7 154.2L911.5 159.4L915.4 161.8L919.2 161.3L923.1 158.0L926.9 151.9L930.8 143.3L934.6 132.7L938.5 120.6L942.3 107.5L946.2 94.0L950.0 80.8L953.8 68.6L957.7 57.8L961.5 49.0L965.4 42.6L969.2 38.9L973.1 38.1L976.9 40.2L980.8 45.1L984.6 52.6L988.5 62.4L992.3 73.9L996.2 86.6L1000.0 100.0"/>
+      <path class="two" id="s-two" d="M0.0 100.0L3.8 111.2L7.7 122.0L11.5 132.1L15.4 141.2L19.2 148.8L23.1 154.9L26.9 159.2L30.8 161.6L34.6 161.9L38.5 160.2L42.3 156.5L46.2 150.9L50.0 143.7L53.8 135.1L57.7 125.2L61.5 114.6L65.4 103.5L69.2 92.3L73.1 81.3L76.9 70.9L80.8 61.5L84.6 53.4L88.5 46.8L92.3 41.9L96.2 39.0L100.0 38.0L103.8 39.1L107.7 42.2L111.5 47.2L115.4 53.9L119.2 62.1L123.1 71.6L126.9 82.0L130.8 93.0L134.6 104.2L138.5 115.3L142.3 125.9L146.2 135.7L150.0 144.2L153.8 151.3L157.7 156.8L161.5 160.3L165.4 161.9L169.2 161.5L173.1 159.0L176.9 154.6L180.8 148.4L184.6 140.6L188.5 131.5L192.3 121.3L196.2 110.5L200.0 99.3L203.8 88.1L207.7 77.3L211.5 67.3L215.4 58.3L219.2 50.7L223.1 44.7L226.9 40.6L230.8 38.4L234.6 38.2L238.5 40.0L242.3 43.8L246.2 49.5L250.0 56.8L253.8 65.6L257.7 75.4L261.5 86.1L265.4 97.2L269.2 108.5L273.1 119.4L276.9 129.7L280.8 139.1L284.6 147.1L288.5 153.6L292.3 158.3L296.2 161.2L300.0 162.0L303.8 160.8L307.7 157.6L311.5 152.4L315.4 145.6L319.2 137.3L323.1 127.7L326.9 117.3L330.8 106.2L334.6 95.0L338.5 83.9L342.3 73.4L346.2 63.7L350.0 55.2L353.8 48.2L357.7 42.9L361.5 39.5L365.4 38.0L369.2 38.6L373.1 41.2L376.9 45.8L380.8 52.1L384.6 60.0L388.5 69.2L392.3 79.4L396.2 90.3L400.0 101.5L403.8 112.7L407.7 123.4L411.5 133.4L415.4 142.3L419.2 149.8L423.1 155.6L426.9 159.6L430.8 161.7L434.6 161.8L438.5 159.8L442.3 155.8L446.2 150.1L450.0 142.6L453.8 133.8L457.7 123.9L461.5 113.2L465.4 102.0L469.2 90.8L473.1 79.9L476.9 69.6L480.8 60.4L484.6 52.4L488.5 46.0L492.3 41.4L496.2 38.7L500.0 38.0L503.8 39.4L507.7 42.7L511.5 48.0L515.4 54.9L519.2 63.3L523.1 72.9L526.9 83.4L530.8 94.5L534.6 105.7L538.5 116.8L542.3 127.3L546.2 136.9L550.0 145.3L553.8 152.2L557.7 157.4L561.5 160.7L565.4 162.0L569.2 161.3L573.1 158.5L576.9 153.9L580.8 147.4L584.6 139.5L588.5 130.2L592.3 119.9L596.2 109.0L600.0 97.8L603.8 86.6L607.7 75.9L611.5 66.0L615.4 57.2L619.2 49.8L623.1 44.1L626.9 40.2L630.8 38.2L634.6 38.3L638.5 40.4L642.3 44.5L646.2 50.4L650.0 57.9L653.8 66.8L657.7 76.8L661.5 87.6L665.4 98.7L669.2 110.0L673.1 120.8L676.9 131.0L680.8 140.2L684.6 148.1L688.5 154.3L692.3 158.8L696.2 161.4L700.0 161.9L703.8 160.5L707.7 157.0L711.5 151.6L715.4 144.6L719.2 136.1L723.1 126.4L726.9 115.8L730.8 104.8L734.6 93.5L738.5 82.5L742.3 72.0L746.2 62.5L750.0 54.2L753.8 47.4L757.7 42.4L761.5 39.2L765.4 38.0L769.2 38.9L773.1 41.7L776.9 46.5L780.8 53.0L784.6 61.1L788.5 70.5L792.3 80.8L796.2 91.8L800.0 103.0L803.8 114.1L807.7 124.8L811.5 134.6L815.4 143.3L819.2 150.6L823.1 156.3L826.9 160.0L830.8 161.8L834.6 161.6L838.5 159.4L842.3 155.2L846.2 149.2L850.0 141.5L853.8 132.5L857.7 122.5L861.5 111.7L865.4 100.5L869.2 89.3L873.1 78.5L876.9 68.3L880.8 59.2L884.6 51.5L888.5 45.3L892.3 40.9L896.2 38.5L900.0 38.1L903.8 39.7L907.7 43.3L911.5 48.8L915.4 55.9L919.2 64.5L923.1 74.3L926.9 84.9L930.8 96.0L934.6 107.2L938.5 118.2L942.3 128.6L946.2 138.1L950.0 146.3L953.8 153.0L957.7 157.9L961.5 161.0L965.4 162.0L969.2 161.0L973.1 158.0L976.9 153.1L980.8 146.5L984.6 138.3L988.5 128.9L992.3 118.5L996.2 107.5L1000.0 96.3"/>
+    </svg>
+    <figcaption class="wrap bench">
+      <p class="what" id="tune-what">This is what out of tune means. Two strings of one note, a little apart. Turn the pin until they agree.</p>
+      <div class="pin">
+        <label for="pin">Turn the pin <span>flat &larr; &rarr; sharp</span></label>
+        <input id="pin" type="range" min="0" max="100" step="1" value="18" aria-describedby="heard">
+        <p class="heard" id="heard" role="status"><b>About 5 beats a second.</b> The red string is flat.</p>
+      </div>
+      <p class="ear"><button class="btn quiet" id="ear" type="button" aria-pressed="false">Hear the two strings</button></p>
+    </figcaption>
+  </figure>
+</div>
+
+<i class="rule wrap" style="--g:7px" aria-hidden="true"></i>
+<section id="need" class="wrap split">
+  <h2>Does it need tuning?</h2>
+  <ul class="asks">
+    <li><h3>&ldquo;It has not been tuned in years.&rdquo;</h3><p>Then it has very likely sunk below pitch. That is ordinary and can usually be put right: one rough pass to bring it up, a second to make it fine. I tell you which it needs once I have heard it.</p></li>
+    <li><h3>&ldquo;One note sounds like two.&rdquo;</h3><p>Most notes have three strings. When one slips, you hear them quarrel: that sour, bar-room sound. It is the wobble at the top of this page.</p></li>
+    <li><h3>&ldquo;We have just moved it.&rdquo;</h3><p>Give it two or three weeks in its new room before I come. The wood has to settle to the air first, or the tuning will not hold.</p></li>
+    <li><h3>&ldquo;A key sticks, or something buzzes.&rdquo;</h3><p>Often it is wood swollen by damp, or a pencil that fell inside. Small things I mend on the same visit, and you hear the price first.</p></li>
+    <li><h3>&ldquo;I am about to buy a second-hand one.&rdquo;</h3><p>Ask me before you pay. Loose pins or a cracked soundboard cannot be tuned away, and they are easy to miss.</p></li>
+    <li><h3>&ldquo;When is the best time?&rdquo;</h3><p>A few weeks after the heating goes on, and again after it goes off. A piano swells and shrinks with the seasons; twice a year keeps it steady.</p></li>
+  </ul>
+</section>
+
+<div class="deep">
+<section id="visit" class="wrap split">
+  <h2>What happens when I come</h2>
+  <div>
+    <ol class="steps">
+      <li><div><h3>I listen first.</h3><p>I play it through and open it up: pins, strings, hammers, pedals. You hear what I found before I start.</p></div></li>
+      <li><div><h3>One string at a time.</h3><p>A strip of red felt silences two strings of every three, so that one can be heard alone. The middle of the piano is set from the A at 440.</p></div></li>
+      <li><div><h3>Then all of them.</h3><p>Octave by octave outwards, then the strings of each note pulled together until the wobble between them stops.</p></div></li>
+      <li><div><h3>You play it.</h3><p>Anything else it needs I name, with its price. Nothing is done that you have not agreed to.</p></div></li>
+    </ol>
+    <p class="after">A tuning takes <span data-fill="length" data-ask="How long a tuning takes" data-example>about an hour and a half</span>. It is not quiet work: the same few notes, over and over. The piano needs nothing from you but a clear top and a light.</p>
+  </div>
+</section>
+</div>
+
+<section id="cost" class="wrap split">
+  <h2>What it costs</h2>
+  <dl class="prices">
+    <div><dt>A tuning</dt><dd data-fill="price" data-ask="Price of a tuning">your price</dd><dd class="note">The whole piano, at your home.</dd></div>
+    <div><dt>Raising the pitch first</dt><dd data-fill="raise" data-ask="Price of raising the pitch first">your price</dd><dd class="note">Only when it has sunk far below pitch. I say so before I begin.</dd></div>
+    <div><dt>Small repairs</dt><dd class="said">priced before I start</dd><dd class="note">A sticking key, a buzz, a pedal that squeaks.</dd></div>
+  </dl>
+</section>
+
+<i class="rule wrap" style="--g:3px" aria-hidden="true"></i>
+<section id="who" class="wrap split who">
+  <h2>Who comes</h2>
+  <div>
+    <p><span data-fill="name" data-kind="name">Your name</span>. I have tuned pianos since <span data-fill="since" data-ask="The year you began tuning">the year you began</span>, in <span data-fill="town">your town</span> and the places around it.</p>
+    <p>One person and one bag of tools. Whoever you speak to on the telephone is the person who rings your bell.</p>
+  </div>
+</section>
+
+<i class="rule one wrap" aria-hidden="true"></i>
+<section id="ask" class="wrap split">
+  <h2>Ask for a visit</h2>
+  <div class="reach">
+    <div class="direct">
+      <span class="k">Ring me</span>
+      <a data-fill="phone" data-kind="tel" data-to="tel:{}" href="#ask">Your phone number</a>
+      <span class="k">Or write</span>
+      <a id="mail" data-fill="email" data-ask="Email address" data-kind="mail" data-to="mailto:{}" href="#ask">Your email address</a>
+      <p class="small" style="margin-top:1.25rem;max-width:22rem">If I am inside a piano I cannot answer. Leave your name and I ring back the same day.</p>
+    </div>
+    <form id="note" novalidate>
+      <p class="small">Or answer four things here, and the message is written for you.</p>
+      <fieldset>
+        <legend>Your piano</legend>
+        <div class="radios">
+          <label><input type="radio" name="kind" value="An upright" checked>Upright</label>
+          <label><input type="radio" name="kind" value="A grand">Grand</label>
+          <label><input type="radio" name="kind" value="A piano (I am not sure which kind)">Not sure</label>
+        </div>
+      </fieldset>
+      <div>
+        <label class="l" for="last">Last tuned</label>
+        <select id="last" name="last">
+          <option>within the last year</option>
+          <option>one to five years ago</option>
+          <option selected>longer ago, or never</option>
+          <option>I do not know when</option>
+        </select>
+      </div>
+      <div>
+        <label class="l" for="where">Your town or postcode</label>
+        <input id="where" name="where" type="text" autocomplete="postal-code" aria-describedby="where-e">
+        <p class="err" id="where-e">Say roughly where the piano is, so I know if I can come.</p>
+      </div>
+      <div>
+        <label class="l" for="you">Your name</label>
+        <input id="you" name="you" type="text" autocomplete="name" aria-describedby="you-e">
+        <p class="err" id="you-e">Your name, so I know who is asking.</p>
+      </div>
+      <div>
+        <label class="l" for="days">Days that suit you <span class="opt">(if you like)</span></label>
+        <input id="days" name="days" type="text">
+      </div>
+      <p><button class="btn" type="submit">Write my message</button></p>
+      <div class="out" id="out" hidden>
+        <p id="out-say" role="status"></p>
+        <label class="l" for="out-text">Your message</label>
+        <textarea id="out-text" rows="10" readonly></textarea>
+        <p><button class="btn quiet" type="button" id="out-copy">Copy it</button></p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><span data-fill="name" data-kind="name">Your name</span>, piano tuner, <span data-fill="town">your town</span></p>
+    <p>This page sets no cookies and loads nothing from anywhere else.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  function strings(v){var N=260,c1=9,c2=9*(1+(v-64)*0.0036),A=62,a='',b='',back='',i,t,x,y1,y2;if(Math.abs(v-64)<=1)c2=c1;for(i=0;i<=N;i++){t=i/N;x=(t*1000).toFixed(1);y1=(100+A*Math.sin(2*Math.PI*c1*t)).toFixed(1);y2=(100+A*Math.sin(2*Math.PI*c2*t)).toFixed(1);a+=(i?'L':'M')+x+' '+y1;b+=(i?'L':'M')+x+' '+y2;back='L'+x+' '+y2+back}return{one:a,two:b,gap:a+back+'Z'}}
+  var pin=document.getElementById('pin'),two=document.getElementById('s-two'),gap=document.getElementById('s-gap'),heard=document.getElementById('heard'),ear=document.getElementById('ear');
+  var BASE=220,ctx=null,voice=null,stopAt=0;
+  function off(v){return Math.abs(v-64)<=1?0:(v-64)*0.11}
+  function say(v){var d=off(v),n=Math.abs(d),t;
+    if(!d){heard.className='heard still';heard.innerHTML='<b>Still. One note.</b> That is in tune. I do this about 230 times a visit.';t='In tune'}
+    else{var c=n<1.5?'About one beat a second':'About '+Math.round(n)+' beats a second';heard.className='heard';heard.innerHTML='<b>'+c+'.</b> The red string is '+(d<0?'flat':'sharp')+'.';t=c+', '+(d<0?'flat':'sharp')}
+    pin.setAttribute('aria-valuetext',t)}
+  function draw(){var v=+pin.value,s=strings(v);two.setAttribute('d',s.two);gap.setAttribute('d',s.gap);say(v);
+    if(voice){var f=BASE+off(v),now=ctx.currentTime;voice.b.forEach(function(o,i){o.frequency.setTargetAtTime(f*(i+1),now,0.03)})}}
+  pin.addEventListener('input',draw);
+  function tone(f,out){return [1,0.33,0.14].map(function(g,i){var o=ctx.createOscillator(),a=ctx.createGain();o.type='sine';o.frequency.value=f*(i+1);a.gain.value=g;o.connect(a);a.connect(out);o.start();return o})}
+  function silence(){if(!voice)return;var v=voice;voice=null;clearTimeout(stopAt);v.m.gain.setTargetAtTime(0,ctx.currentTime,0.06);setTimeout(function(){v.a.concat(v.b).forEach(function(o){try{o.stop()}catch(e){}})},400);ear.setAttribute('aria-pressed','false');ear.textContent='Hear the two strings'}
+  ear.addEventListener('click',function(){
+    if(voice){silence();return}
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){ear.disabled=true;ear.textContent='No sound in this browser';return}
+    try{ctx=ctx||new AC();if(ctx.state==='suspended')ctx.resume();
+      var m=ctx.createGain();m.gain.value=0;m.connect(ctx.destination);m.gain.setTargetAtTime(0.11,ctx.currentTime,0.08);
+      voice={m:m,a:tone(BASE,m),b:tone(BASE+off(+pin.value),m)};
+      ear.setAttribute('aria-pressed','true');ear.textContent='Stop the sound';stopAt=setTimeout(silence,45000)}
+    catch(e){ear.disabled=true;ear.textContent='No sound in this browser'}
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden)silence()});
+
+  var form=document.getElementById('note'),out=document.getElementById('out'),text=document.getElementById('out-text'),tell=document.getElementById('out-say'),copy=document.getElementById('out-copy');
+  function bad(el,is){if(is)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');return is}
+  ['where','you'].forEach(function(id){var el=document.getElementById(id);el.addEventListener('input',function(){if(el.value.trim())bad(el,false)})});
+  form.addEventListener('submit',function(e){e.preventDefault();
+    var w=form.where,y=form.you,b1=bad(w,!w.value.trim()),b2=bad(y,!y.value.trim());
+    if(b1||b2){(b1?w:y).focus();return}
+    var msg='Hello,\n\nI would like my piano tuned.\n\nThe piano: '+form.kind.value+'.\nLast tuned: '+form.last.value+'.\nWhere: '+w.value.trim()+'.'+(form.days.value.trim()?'\nDays that suit me: '+form.days.value.trim()+'.':'')+'\n\n'+y.value.trim();
+    text.value=msg;out.hidden=false;copy.textContent='Copy it';
+    var to=(document.getElementById('mail').getAttribute('href')||'').replace(/^mailto:/,'');
+    if(to.indexOf('@')>0){tell.textContent='Your email should now open with this message written. It is sent only when you press send there. If nothing opened, copy it from here.';
+      location.href='mailto:'+to+'?subject='+encodeURIComponent('Piano tuning')+'&body='+encodeURIComponent(msg)}
+    else{tell.textContent='Nothing has been sent: this page does not have the tuner\u2019s address yet. Your message is written out below to copy.'}
+    out.scrollIntoView({block:'nearest'})});
+  copy.addEventListener('click',function(){function done(){copy.textContent='Copied'}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text.value).then(done,function(){text.focus();text.select()})}else{text.focus();text.select()}});
+})();
+</script>
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+
+fill();
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en" data-named="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo for a mobile coffee cart</title>
+<meta name="description" content="A logo for a mobile coffee cart: a mug riding on one wheel, with the name drawn in its own letters.">
+<!--
+  Seen first: the mark. Second: the name. Last: the line that says the idea.
+  One word for how it should feel: nimble.
+  True only here: this coffee shop has a wheel under it and a handle to push it by. So the cup is the cart.
+-->
+<style>
+:root {
+  color-scheme: light dark;
+  --blue: #0935b1; --road: #09237a; --milk: #f8f5ef; --sand: #eedbc1; --tomato: #fc694c; --tomato-deep: #df4e32;
+  --paper: var(--milk); --ink: #0b1c57; --quiet: #46527a; --line: #d6cfbf; --head: var(--blue);
+  --pad: clamp(1.25rem, 5vw, 4.5rem);
+  font: 400 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root { --paper: #06123d; --ink: var(--milk); --quiet: #b9c6ea; --line: #24357a; --head: var(--milk); } }
+@media (prefers-contrast: more) { :root { --quiet: var(--ink); } .hero { --soft: var(--milk); } }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); padding-bottom: 5rem; }
+svg { display: block; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cc { width: min(100%, calc(var(--cap) * var(--r))); height: auto; aspect-ratio: var(--r); }
+p { max-width: 36rem; text-wrap: pretty; }
+
+/* The first view: the cart stands on its road. */
+.hero { --soft: #c9d6f7; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--blue); color: var(--milk); }
+.stage { flex: 1; display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; padding: clamp(1.25rem, 4vw, 3.5rem) var(--pad) 0; }
+.road { height: clamp(2.5rem, 9svh, 6rem); background: var(--road); }
+.say { display: grid; gap: 1rem; align-content: start; justify-items: start; }
+.kick { color: var(--soft); font-size: .9375rem; }
+.cart { align-self: end; justify-self: center; overflow: visible; width: min(74vw, calc(46svh * 627 / 715)); height: auto; }
+.cart .cup { animation: park 1.1s .25s cubic-bezier(.3, 1.45, .5, 1) both; }
+@keyframes park { from { transform: rotate(13deg); } to { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .cart .cup { animation: none; } }
+h1 { --cap: 1.125rem; color: var(--sand); width: 100%; }
+.say p { color: var(--soft); }
+.hero .lk { width: 100%; }
+.hero .lk .art { height: clamp(4.5rem, 15svh, 8.5rem); width: 100%; }
+@media (min-width: 56rem) {
+  .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr; gap: clamp(2rem, 6vw, 6rem); }
+  .say { grid-column: 2; grid-row: 1; align-self: center; padding-bottom: 6svh; gap: 1.25rem; }
+  .cart { grid-column: 1; grid-row: 1; justify-self: end; width: min(100%, calc(70svh * 627 / 715)); }
+  h1 { --cap: 1.625rem; }
+}
+
+/* Lockups: the name is real text for whoever cannot see; the drawing is beside it. */
+.lk { position: relative; display: block; }
+.lk .art { display: block; }
+.lk .art svg { width: 100%; height: 100%; }
+.lk .nm { position: absolute; inset: 0; overflow: hidden; white-space: nowrap; text-indent: -300vw; }
+[data-named="no"][data-draft="yes"] .lk .nm { cursor: pointer; }
+
+button { font: inherit; font-weight: 650; min-height: 3rem; padding: .625rem 1.375rem; border-radius: 999px; border: 2px solid var(--bc, currentColor); background: var(--bg, transparent); color: var(--fg, inherit); cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--focus, currentColor); outline-offset: 3px; }
+button[data-fill]::before { content: "Fill in: "; font-weight: 400; }
+[data-named="yes"] button[data-fill]::before { content: "Change: "; }
+[data-named="no"] button[data-fill] { border-style: dashed; }
+.hero button { --fg: var(--milk); --bc: var(--milk); --focus: var(--milk); max-width: 100%; }
+.hero button:hover { --bg: var(--milk); --fg: var(--blue); }
+main button { --fg: var(--head); --bc: var(--head); --focus: var(--head); max-width: 100%; }
+main button:hover { --bg: var(--head); --fg: var(--paper); }
+
+section { padding: clamp(3rem, 8vw, 6rem) var(--pad) 0; max-width: 84rem; margin-inline: auto; }
+h2 { --cap: 1.25rem; color: var(--head); margin-bottom: 1.75rem; }
+.lead { margin: -0.75rem 0 1.75rem; color: var(--quiet); }
+.tiles { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.tiles > .wide { grid-column: span 1; }
+@media (min-width: 62rem) { .tiles > .wide { grid-column: span 2; } }
+.tiles.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+figure.tile { display: grid; grid-template-rows: 1fr auto; gap: .75rem; }
+.tile > div { min-height: 15rem; display: grid; place-items: center; padding: 1.75rem; border-radius: 6px; overflow: hidden; }
+.two .tile > div { min-height: 19rem; }
+figcaption { color: var(--quiet); font-size: .9375rem; max-width: 34rem; }
+.on-milk { background: var(--milk); color: #0b1c57; border: 1px solid var(--line); } .on-blue { background: var(--blue); color: var(--milk); } .on-sand { background: var(--sand); color: #0b1c57; } .on-road { background: var(--road); color: var(--milk); }
+.lk[data-tone="blue"] { color: var(--milk); } .lk[data-tone="milk"] { color: var(--blue); }
+.two .lk { width: 100%; } .two .lk .art { height: clamp(8rem, 24vw, 13rem); }
+.plate { width: min(100%, 26rem); display: block; padding: 2.5rem 2.25rem; border-radius: 8px;
+  background: radial-gradient(circle at 12px 12px, var(--road) 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 12px) 12px, var(--road) 3.5px, transparent 4.5px), radial-gradient(circle at 12px calc(100% - 12px), var(--road) 3.5px, transparent 4.5px), radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--road) 3.5px, transparent 4.5px), var(--blue); }
+.plate .lk { width: 100%; } .plate .lk .art { height: 5.5rem; }
+.cupshot { width: min(100%, 16rem); height: auto; }
+.tile > .split { padding: 0; grid-template-columns: 1fr 1fr; place-items: stretch; }
+.split > span { display: grid; place-items: center; padding: 1.5rem; } .split svg { width: min(100%, 7.5rem); height: auto; }
+.split .w { background: #fff; color: #000; --hub: #000; } .split .k { background: #000; color: #fff; --hub: #fff; }
+.sizes { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 1.25rem 1.1rem; color: var(--blue); --hub: var(--tomato-deep); }
+.sizes span { display: grid; justify-items: center; gap: .5rem; font-size: .8125rem; color: #46527a; } .sizes svg { color: var(--blue); }
+.phone { display: grid; gap: 1.5rem; justify-items: center; width: 100%; }
+.faces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.25rem; } .faces span { display: grid; place-items: center; border-radius: 50%; background: var(--blue); color: var(--milk); --hub: var(--tomato); }
+.tab { display: flex; align-items: center; gap: .5rem; max-width: 100%; padding: .5rem 2.5rem .5rem .75rem; border-radius: 8px 8px 0 0; background: #fff; color: #1b1f2a; font-size: .8125rem; box-shadow: 0 0 0 6px #cfd5e3; }
+.tab svg { flex: none; color: var(--blue); } .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-named="no"] .tab [data-fill] { border-bottom: 1px dashed currentColor; cursor: pointer; }
+
+.share { display: flex; height: 5.5rem; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 1.25rem; }
+.share i { display: block; } .share .b { flex: 70; background: var(--blue); } .share .m { flex: 26; background: var(--milk); } .share .t { flex: 4; background: var(--tomato); }
+dl.cols { display: grid; gap: 1.25rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+dt { font-weight: 650; } dd { color: var(--quiet); } dd code { font: inherit; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.abc { color: var(--head); display: grid; gap: .875rem; margin-bottom: 1.5rem; } .abc .cc { --cap: clamp(1.25rem, 4.6vw, 2.75rem); }
+
+.files { list-style: none; padding: 0; border-top: 1px solid var(--line); max-width: 52rem; }
+.files li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: .875rem 0; border-bottom: 1px solid var(--line); }
+.files li > div { flex: 1 1 15rem; min-width: min(100%, 15rem); } .files b { display: block; font-weight: 650; } .files small { display: block; color: var(--quiet); font-size: .9375rem; }
+#said { min-height: 1.6em; margin-top: 1rem; font-weight: 650; }
+.notes { display: grid; gap: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.notes h3 { font-size: 1rem; font-weight: 650; margin-bottom: .625rem; color: var(--head); }
+.notes ul { padding-left: 1.1rem; display: grid; gap: .5rem; color: var(--quiet); } .notes li::marker { color: var(--tomato-deep); }
+.dropped { margin-top: 2rem; color: var(--quiet); max-width: 44rem; }
+@media print { .hero { min-height: 0; } button, .files, #said { display: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="stage">
+    <div class="say">
+      <p class="kick">Logo for a mobile coffee cart</p>
+      <span class="lk" data-form="name" data-tone="blue" data-stop="2"><span class="vh">The logo with the name: </span><span class="nm" data-fill="name" data-kind="name" data-ask="The name of your cart">Your name</span><span class="art" aria-hidden="true"></span></span>
+      <h1 data-stop="3"><span class="vh">The cup is the cart.</span><svg class="cc" style="--r:14.186" viewBox="0 0 11519 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 0H500M250 0V700"/><path transform="translate(779 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(1539 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(2479 56)" d="M612 128A350 350 0 1 0 612 572"/><path transform="translate(3322 56)" d="M0 0V460A240 240 0 0 0 480 460V0"/><path transform="translate(4072 56)" d="M0 700V0H240A190 190 0 0 1 240 380H0"/><path transform="translate(5042 56)" d="M0 0V700"/><path transform="translate(5289 56)" d="M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550"/><path transform="translate(6249 56)" d="M0 0H500M250 0V700"/><path transform="translate(6972 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(7732 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(8672 56)" d="M612 128A350 350 0 1 0 612 572"/><path transform="translate(9468 56)" d="M0 700L280 0L560 700M112 440H448"/><path transform="translate(10271 56)" d="M0 700V0H240A190 190 0 0 1 240 380H0M235 380L450 700"/><path transform="translate(10897 56)" d="M0 0H500M250 0V700"/><path transform="translate(11463 56)" d="M0 700V700"/></g></svg></h1>
+      <p>A mug riding on one wheel. The handle is the one you push it by.</p>
+      <button type="button" data-fill="name" data-kind="name" data-ask="The name of your cart" data-fill-tool>Your name</button>
+    </div>
+    <svg class="cart" data-stop="1" viewBox="195 155 627 715" role="img" aria-label="The logo: a coffee mug riding on one big wheel">
+      <g transform="translate(425 640)"><g class="cup"><path transform="translate(-425 -640)" fill="#f8f5ef" d="M206.01 155H643.99C650 155 655 160 655 166.01V175.18C655 177.48 656.16 179.08 658.16 180.11C660.53 180.91 668.57 180.01 671.49 180.01C754.62 180.01 821.99 246.97 821.99 330.21C821.99 412.15 754.83 479.99 672.71 479.99C668.13 479.99 665.28 477.57 662.8 474.02C638.47 439.25 606.77 410.36 570.17 388.95C526.71 363.53 475.99 350 425.68 350C357.75 350 290.37 373.99 238.44 417.98C230.23 424.93 222.39 432.28 214.96 440.05C212.48 442.65 209.72 444.51 206 444.51C200.01 444.51 195 439.51 195 433.51V166.01C195 160 200 155 206.01 155ZM655.11 261.03C654.96 262 655 262.98 655 263.95V396.46C655 398.01 655.02 399.27 655.8 400.64C658.76 404.29 667.27 403.99 671.53 403.99C712.4 403.99 745.98 371.27 745.98 330.16C745.98 289.01 712.56 256.01 671.53 256.01C666.79 256.01 656.85 255.35 655.11 261.03Z"/></g></g>
+      <path fill="#f8f5ef" d="M425 410C551.94 410 655 513.06 655 640C655 766.94 551.94 870 425 870C298.06 870 195 766.94 195 640C195 513.06 298.06 410 425 410ZM425 500C347.77 500 285 562.74 285 640C285 717.24 347.76 780 425 780C502.24 780 565 717.24 565 640C565 562.76 502.24 500 425 500Z"/><path fill="#fc694c" d="M425 593C450.94 593 472 614.06 472 640C472 665.94 450.94 687 425 687C399.06 687 378 665.94 378 640C378 614.06 399.06 593 425 593Z"/>
+    </svg>
+  </div>
+  <div class="road"></div>
+</header>
+
+<main>
+<section aria-labelledby="h-name">
+  <h2 id="h-name"><span class="vh">With the name</span><svg class="cc" style="--r:10.382" viewBox="0 0 8430 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 0L200 700L400 130L600 700L800 0"/><path transform="translate(1099 56)" d="M0 0V700"/><path transform="translate(1342 56)" d="M0 0H500M250 0V700"/><path transform="translate(2065 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(3095 56)" d="M0 0H500M250 0V700"/><path transform="translate(3818 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(4578 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(5518 56)" d="M0 700V0L500 700V0"/><path transform="translate(6261 56)" d="M0 700L280 0L560 700M112 440H448"/><path transform="translate(7064 56)" d="M0 700V0L320 470L640 0V700"/><path transform="translate(7974 56)" d="M400 0H0V700H400M0 350H330"/></g></svg></h2>
+  <p class="lead" data-needs-none>Nobody told me the name, so it is not invented: these show where it goes. Fill it in and every picture on this page changes.</p>
+  <p class="lead" data-needs-name hidden>Beside the mark for the cart and the menu, under it where the space is square.</p>
+  <div class="tiles two">
+    <figure class="tile"><div class="on-milk"><span class="lk" data-form="beside" data-tone="milk"><span class="vh">The logo with the name: </span><span class="nm" data-fill="name" data-kind="name" data-ask="The name of your cart">Your name</span><span class="art" aria-hidden="true"></span></span></div><figcaption>Beside: for the side of the cart, a menu, a receipt.</figcaption></figure>
+    <figure class="tile"><div class="on-blue"><span class="lk" data-form="stacked" data-tone="blue"><span class="vh">The logo with the name: </span><span class="nm" data-fill="name" data-kind="name" data-ask="The name of your cart">Your name</span><span class="art" aria-hidden="true"></span></span></div><figcaption>Stacked: for a cup, a sticker, a card.</figcaption></figure>
+  </div>
+  <p id="undrawn" role="status" style="margin-top:1rem"></p>
+</section>
+
+<section aria-labelledby="h-where">
+  <h2 id="h-where"><span class="vh">Where it goes</span><svg class="cc" style="--r:10.342" viewBox="0 0 8398 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 0L200 700L400 130L600 700L800 0"/><path transform="translate(1099 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(1859 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(2502 56)" d="M0 700V0H240A190 190 0 0 1 240 380H0M235 380L450 700"/><path transform="translate(3195 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(4135 56)" d="M0 0V700"/><path transform="translate(4378 56)" d="M0 0H500M250 0V700"/><path transform="translate(5418 56)" d="M612 128A350 350 0 1 0 700 370H420"/><path transform="translate(6355 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z"/><path transform="translate(7302 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(7922 56)" d="M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550"/></g></svg></h2>
+  <div class="tiles">
+    <figure class="tile wide"><div class="on-sand"><span class="plate"><span class="lk" data-form="beside" data-tone="blue"><span class="vh">The logo with the name: </span><span class="nm" data-fill="name" data-kind="name" data-ask="The name of your cart">Your name</span><span class="art" aria-hidden="true"></span></span></span></div><figcaption>A plate on the cart. Light on dark is drawn a little thinner, so it does not look fatter.</figcaption></figure>
+    <figure class="tile"><div class="on-road"><svg class="cupshot" viewBox="0 0 320 300" role="img" aria-label="The mark stamped in blue on a paper cup"><path fill="#eedbc1" d="M118 34h84a8 8 0 0 1 8 8v8h-100v-8a8 8 0 0 1 8-8z"/><rect x="92" y="50" width="136" height="24" rx="8" fill="#eedbc1"/><path fill="#f8f5ef" d="M100 74h120l-14 206a8 8 0 0 1-8 7h-76a8 8 0 0 1-8-7z"/><g transform="translate(160 178) scale(.118) translate(-475 -512)" fill="#0935b1"><path d="M206.02 150H643.99C654.38 150 660 158.08 660 167.85C660 170.37 659.93 172.91 660.01 175.42C663.84 175.33 667.66 175.01 671.49 175.01C757.37 175.01 826.99 244.21 826.99 330.21C826.99 414.91 757.59 484.99 672.71 484.99C667.34 484.99 662.45 482.26 659.41 477.9C644.68 456.78 627.33 437.83 607.65 421.22C557.31 378.74 491.48 355 425.67 355C348.83 355 276.59 385.3 222.39 439.57C217.28 444.68 213.92 449.51 206 449.51C197.29 449.51 190 442.2 190 433.51V166.01C190 157.29 197.29 150 206.02 150ZM660 263.97V396.43C660 396.86 660.01 397.3 660.02 397.73C660.04 398.9 670.38 398.99 671.55 398.99C709.68 398.99 740.98 368.49 740.98 330.14C740.98 291.76 709.8 261.01 671.55 261.01C670.24 261.01 660.01 261.66 660.01 262.13C660.01 262.74 660 263.35 660 263.97Z"/><path d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 505C350.51 505 290 565.52 290 640C290 714.49 350.52 775 425 775C499.48 775 560 714.48 560 640C560 565.52 499.49 505 425 505Z"/><path d="M425 588C453.7 588 477 611.3 477 640C477 668.7 453.7 692 425 692C396.3 692 373 668.7 373 640C373 611.3 396.3 588 425 588Z"/></g></svg></div><figcaption>A rubber stamp on a plain cup. One ink is enough: nothing in it needs the red.</figcaption></figure>
+    <figure class="tile"><div class="split"><span class="w"><svg viewBox="190 150 637 725" role="img" aria-label="The mark in black on white"><path fill="currentColor" d="M206.02 150H643.99C654.38 150 660 158.08 660 167.85C660 170.37 659.93 172.91 660.01 175.42C663.84 175.33 667.66 175.01 671.49 175.01C757.37 175.01 826.99 244.21 826.99 330.21C826.99 414.91 757.59 484.99 672.71 484.99C667.34 484.99 662.45 482.26 659.41 477.9C644.68 456.78 627.33 437.83 607.65 421.22C557.31 378.74 491.48 355 425.67 355C348.83 355 276.59 385.3 222.39 439.57C217.28 444.68 213.92 449.51 206 449.51C197.29 449.51 190 442.2 190 433.51V166.01C190 157.29 197.29 150 206.02 150ZM660 263.97V396.43C660 396.86 660.01 397.3 660.02 397.73C660.04 398.9 670.38 398.99 671.55 398.99C709.68 398.99 740.98 368.49 740.98 330.14C740.98 291.76 709.8 261.01 671.55 261.01C670.24 261.01 660.01 261.66 660.01 262.13C660.01 262.74 660 263.35 660 263.97Z"/><path fill="currentColor" d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 505C350.51 505 290 565.52 290 640C290 714.49 350.52 775 425 775C499.48 775 560 714.48 560 640C560 565.52 499.49 505 425 505Z"/><path style="fill:var(--hub, currentColor)" d="M425 588C453.7 588 477 611.3 477 640C477 668.7 453.7 692 425 692C396.3 692 373 668.7 373 640C373 611.3 396.3 588 425 588Z"/></svg></span><span class="k"><svg viewBox="190 150 637 725" role="img" aria-label="The mark in white on black"><path fill="currentColor" d="M206.01 155H643.99C650 155 655 160 655 166.01V175.18C655 177.48 656.16 179.08 658.16 180.11C660.53 180.91 668.57 180.01 671.49 180.01C754.62 180.01 821.99 246.97 821.99 330.21C821.99 412.15 754.83 479.99 672.71 479.99C668.13 479.99 665.28 477.57 662.8 474.02C638.47 439.25 606.77 410.36 570.17 388.95C526.71 363.53 475.99 350 425.68 350C357.75 350 290.37 373.99 238.44 417.98C230.23 424.93 222.39 432.28 214.96 440.05C212.48 442.65 209.72 444.51 206 444.51C200.01 444.51 195 439.51 195 433.51V166.01C195 160 200 155 206.01 155ZM655.11 261.03C654.96 262 655 262.98 655 263.95V396.46C655 398.01 655.02 399.27 655.8 400.64C658.76 404.29 667.27 403.99 671.53 403.99C712.4 403.99 745.98 371.27 745.98 330.16C745.98 289.01 712.56 256.01 671.53 256.01C666.79 256.01 656.85 255.35 655.11 261.03Z"/><path fill="currentColor" d="M425 410C551.94 410 655 513.06 655 640C655 766.94 551.94 870 425 870C298.06 870 195 766.94 195 640C195 513.06 298.06 410 425 410ZM425 500C347.77 500 285 562.74 285 640C285 717.24 347.76 780 425 780C502.24 780 565 717.24 565 640C565 562.76 502.24 500 425 500Z"/><path style="fill:var(--hub, currentColor)" d="M425 593C450.94 593 472 614.06 472 640C472 665.94 450.94 687 425 687C399.06 687 378 665.94 378 640C378 614.06 399.06 593 425 593Z"/></svg></span></div><figcaption>Black, and white on black: a newspaper, a bag, a receipt printer.</figcaption></figure>
+    <figure class="tile"><div class="on-milk"><div class="sizes"><span><svg viewBox="190 150 637 725" width="84.3" height="96" role="img" aria-label="The mark at 96 pixels"><path fill="currentColor" d="M206.02 150H643.99C654.38 150 660 158.08 660 167.85C660 170.37 659.93 172.91 660.01 175.42C663.84 175.33 667.66 175.01 671.49 175.01C757.37 175.01 826.99 244.21 826.99 330.21C826.99 414.91 757.59 484.99 672.71 484.99C667.34 484.99 662.45 482.26 659.41 477.9C644.68 456.78 627.33 437.83 607.65 421.22C557.31 378.74 491.48 355 425.67 355C348.83 355 276.59 385.3 222.39 439.57C217.28 444.68 213.92 449.51 206 449.51C197.29 449.51 190 442.2 190 433.51V166.01C190 157.29 197.29 150 206.02 150ZM660 263.97V396.43C660 396.86 660.01 397.3 660.02 397.73C660.04 398.9 670.38 398.99 671.55 398.99C709.68 398.99 740.98 368.49 740.98 330.14C740.98 291.76 709.8 261.01 671.55 261.01C670.24 261.01 660.01 261.66 660.01 262.13C660.01 262.74 660 263.35 660 263.97Z"/><path fill="currentColor" d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 505C350.51 505 290 565.52 290 640C290 714.49 350.52 775 425 775C499.48 775 560 714.48 560 640C560 565.52 499.49 505 425 505Z"/><path style="fill:var(--hub, currentColor)" d="M425 588C453.7 588 477 611.3 477 640C477 668.7 453.7 692 425 692C396.3 692 373 668.7 373 640C373 611.3 396.3 588 425 588Z"/></svg>96</span><span><svg viewBox="190 150 637 725" width="42.2" height="48" role="img" aria-label="The mark at 48 pixels"><path fill="currentColor" d="M206.02 150H643.99C654.38 150 660 158.08 660 167.85C660 170.37 659.93 172.91 660.01 175.42C663.84 175.33 667.66 175.01 671.49 175.01C757.37 175.01 826.99 244.21 826.99 330.21C826.99 414.91 757.59 484.99 672.71 484.99C667.34 484.99 662.45 482.26 659.41 477.9C644.68 456.78 627.33 437.83 607.65 421.22C557.31 378.74 491.48 355 425.67 355C348.83 355 276.59 385.3 222.39 439.57C217.28 444.68 213.92 449.51 206 449.51C197.29 449.51 190 442.2 190 433.51V166.01C190 157.29 197.29 150 206.02 150ZM660 263.97V396.43C660 396.86 660.01 397.3 660.02 397.73C660.04 398.9 670.38 398.99 671.55 398.99C709.68 398.99 740.98 368.49 740.98 330.14C740.98 291.76 709.8 261.01 671.55 261.01C670.24 261.01 660.01 261.66 660.01 262.13C660.01 262.74 660 263.35 660 263.97Z"/><path fill="currentColor" d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 505C350.51 505 290 565.52 290 640C290 714.49 350.52 775 425 775C499.48 775 560 714.48 560 640C560 565.52 499.49 505 425 505Z"/><path style="fill:var(--hub, currentColor)" d="M425 588C453.7 588 477 611.3 477 640C477 668.7 453.7 692 425 692C396.3 692 373 668.7 373 640C373 611.3 396.3 588 425 588Z"/></svg>48</span><span><svg viewBox="190 150 640 725" width="28.2" height="32" role="img" aria-label="The small mark at 32 pixels"><path fill="currentColor" d="M200.01 150H649.99C655.45 150 660 154.54 660 160V171.37C660 171.96 660.01 172.56 660.02 173.16C662.33 173.11 664.64 173 666.96 173C757.03 173 829.99 244.78 829.99 335.18C829.99 396.22 794.35 454.09 739.14 480.54C731.59 484.16 710.38 492.99 702.68 492.99C697.4 492.99 695.19 489.97 692.82 485.88C681.04 465.6 667.15 446.73 651.22 429.51C649.73 427.9 648.7 426.02 648.4 423.82C646.15 423.43 644.32 422.32 642.73 420.74C625.68 403.91 606.83 389.14 586.46 376.54C538.35 346.79 481.67 331 425.16 331C368.5 331 311.78 346.72 263.54 376.54C243.16 389.14 224.32 403.91 207.27 420.74C205.31 422.68 202.8 423.87 200 423.87C194.54 423.87 190 419.32 190 413.87V160C190 154.54 194.55 150 200.01 150ZM660.02 257.43C659.95 258.19 660 258.97 660 259.74V410.58C660 411.25 660.04 411.91 660.06 412.58C662.37 412.86 664.75 412.99 667.09 412.99C710.49 412.99 745.98 378.9 745.98 335.14C745.98 291.19 710.68 257.01 667.04 257.01C665.17 257.01 661.83 256.96 660.02 257.43Z"/><path fill="currentColor" d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 523C360.45 523 308 575.45 308 640C308 704.55 360.45 757 425 757C489.55 757 542 704.55 542 640C542 575.44 489.55 523 425 523Z"/></svg>32</span><span><svg viewBox="190 150 640 725" width="21.2" height="24" role="img" aria-label="The small mark at 24 pixels"><path fill="currentColor" d="M200.01 150H649.99C655.45 150 660 154.54 660 160V171.37C660 171.96 660.01 172.56 660.02 173.16C662.33 173.11 664.64 173 666.96 173C757.03 173 829.99 244.78 829.99 335.18C829.99 396.22 794.35 454.09 739.14 480.54C731.59 484.16 710.38 492.99 702.68 492.99C697.4 492.99 695.19 489.97 692.82 485.88C681.04 465.6 667.15 446.73 651.22 429.51C649.73 427.9 648.7 426.02 648.4 423.82C646.15 423.43 644.32 422.32 642.73 420.74C625.68 403.91 606.83 389.14 586.46 376.54C538.35 346.79 481.67 331 425.16 331C368.5 331 311.78 346.72 263.54 376.54C243.16 389.14 224.32 403.91 207.27 420.74C205.31 422.68 202.8 423.87 200 423.87C194.54 423.87 190 419.32 190 413.87V160C190 154.54 194.55 150 200.01 150ZM660.02 257.43C659.95 258.19 660 258.97 660 259.74V410.58C660 411.25 660.04 411.91 660.06 412.58C662.37 412.86 664.75 412.99 667.09 412.99C710.49 412.99 745.98 378.9 745.98 335.14C745.98 291.19 710.68 257.01 667.04 257.01C665.17 257.01 661.83 256.96 660.02 257.43Z"/><path fill="currentColor" d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 523C360.45 523 308 575.45 308 640C308 704.55 360.45 757 425 757C489.55 757 542 704.55 542 640C542 575.44 489.55 523 425 523Z"/></svg>24</span><span><svg viewBox="190 150 640 725" width="14.1" height="16" role="img" aria-label="The small mark at 16 pixels"><path fill="currentColor" d="M200.01 150H649.99C655.45 150 660 154.54 660 160V171.37C660 171.96 660.01 172.56 660.02 173.16C662.33 173.11 664.64 173 666.96 173C757.03 173 829.99 244.78 829.99 335.18C829.99 396.22 794.35 454.09 739.14 480.54C731.59 484.16 710.38 492.99 702.68 492.99C697.4 492.99 695.19 489.97 692.82 485.88C681.04 465.6 667.15 446.73 651.22 429.51C649.73 427.9 648.7 426.02 648.4 423.82C646.15 423.43 644.32 422.32 642.73 420.74C625.68 403.91 606.83 389.14 586.46 376.54C538.35 346.79 481.67 331 425.16 331C368.5 331 311.78 346.72 263.54 376.54C243.16 389.14 224.32 403.91 207.27 420.74C205.31 422.68 202.8 423.87 200 423.87C194.54 423.87 190 419.32 190 413.87V160C190 154.54 194.55 150 200.01 150ZM660.02 257.43C659.95 258.19 660 258.97 660 259.74V410.58C660 411.25 660.04 411.91 660.06 412.58C662.37 412.86 664.75 412.99 667.09 412.99C710.49 412.99 745.98 378.9 745.98 335.14C745.98 291.19 710.68 257.01 667.04 257.01C665.17 257.01 661.83 256.96 660.02 257.43Z"/><path fill="currentColor" d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 523C360.45 523 308 575.45 308 640C308 704.55 360.45 757 425 757C489.55 757 542 704.55 542 640C542 575.44 489.55 523 425 523Z"/></svg>16</span></div></div><figcaption>Small. Under 40 pixels a second drawing takes over: no hub, wider gaps.</figcaption></figure>
+    <figure class="tile"><div class="on-sand"><div class="phone"><div class="faces"><span style="width:120px;height:120px"><svg viewBox="190 150 637 725" width="58" height="66" role="img" aria-label="The mark as a round profile picture"><path fill="currentColor" d="M206.01 155H643.99C650 155 655 160 655 166.01V175.18C655 177.48 656.16 179.08 658.16 180.11C660.53 180.91 668.57 180.01 671.49 180.01C754.62 180.01 821.99 246.97 821.99 330.21C821.99 412.15 754.83 479.99 672.71 479.99C668.13 479.99 665.28 477.57 662.8 474.02C638.47 439.25 606.77 410.36 570.17 388.95C526.71 363.53 475.99 350 425.68 350C357.75 350 290.37 373.99 238.44 417.98C230.23 424.93 222.39 432.28 214.96 440.05C212.48 442.65 209.72 444.51 206 444.51C200.01 444.51 195 439.51 195 433.51V166.01C195 160 200 155 206.01 155ZM655.11 261.03C654.96 262 655 262.98 655 263.95V396.46C655 398.01 655.02 399.27 655.8 400.64C658.76 404.29 667.27 403.99 671.53 403.99C712.4 403.99 745.98 371.27 745.98 330.16C745.98 289.01 712.56 256.01 671.53 256.01C666.79 256.01 656.85 255.35 655.11 261.03Z"/><path fill="currentColor" d="M425 410C551.94 410 655 513.06 655 640C655 766.94 551.94 870 425 870C298.06 870 195 766.94 195 640C195 513.06 298.06 410 425 410ZM425 500C347.77 500 285 562.74 285 640C285 717.24 347.76 780 425 780C502.24 780 565 717.24 565 640C565 562.76 502.24 500 425 500Z"/><path style="fill:var(--hub, currentColor)" d="M425 593C450.94 593 472 614.06 472 640C472 665.94 450.94 687 425 687C399.06 687 378 665.94 378 640C378 614.06 399.06 593 425 593Z"/></svg></span><span style="width:44px;height:44px"><svg viewBox="190 150 640 725" width="21.2" height="24" aria-hidden="true"><path fill="currentColor" d="M200.01 150H649.99C655.45 150 660 154.54 660 160V171.37C660 171.96 660.01 172.56 660.02 173.16C662.33 173.11 664.64 173 666.96 173C757.03 173 829.99 244.78 829.99 335.18C829.99 396.22 794.35 454.09 739.14 480.54C731.59 484.16 710.38 492.99 702.68 492.99C697.4 492.99 695.19 489.97 692.82 485.88C681.04 465.6 667.15 446.73 651.22 429.51C649.73 427.9 648.7 426.02 648.4 423.82C646.15 423.43 644.32 422.32 642.73 420.74C625.68 403.91 606.83 389.14 586.46 376.54C538.35 346.79 481.67 331 425.16 331C368.5 331 311.78 346.72 263.54 376.54C243.16 389.14 224.32 403.91 207.27 420.74C205.31 422.68 202.8 423.87 200 423.87C194.54 423.87 190 419.32 190 413.87V160C190 154.54 194.55 150 200.01 150ZM660.02 257.43C659.95 258.19 660 258.97 660 259.74V410.58C660 411.25 660.04 411.91 660.06 412.58C662.37 412.86 664.75 412.99 667.09 412.99C710.49 412.99 745.98 378.9 745.98 335.14C745.98 291.19 710.68 257.01 667.04 257.01C665.17 257.01 661.83 256.96 660.02 257.43Z"/><path fill="currentColor" d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 523C360.45 523 308 575.45 308 640C308 704.55 360.45 757 425 757C489.55 757 542 704.55 542 640C542 575.44 489.55 523 425 523Z"/></svg></span></div><div class="tab"><svg viewBox="190 150 640 725" width="14.1" height="16" aria-hidden="true"><path fill="currentColor" d="M200.01 150H649.99C655.45 150 660 154.54 660 160V171.37C660 171.96 660.01 172.56 660.02 173.16C662.33 173.11 664.64 173 666.96 173C757.03 173 829.99 244.78 829.99 335.18C829.99 396.22 794.35 454.09 739.14 480.54C731.59 484.16 710.38 492.99 702.68 492.99C697.4 492.99 695.19 489.97 692.82 485.88C681.04 465.6 667.15 446.73 651.22 429.51C649.73 427.9 648.7 426.02 648.4 423.82C646.15 423.43 644.32 422.32 642.73 420.74C625.68 403.91 606.83 389.14 586.46 376.54C538.35 346.79 481.67 331 425.16 331C368.5 331 311.78 346.72 263.54 376.54C243.16 389.14 224.32 403.91 207.27 420.74C205.31 422.68 202.8 423.87 200 423.87C194.54 423.87 190 419.32 190 413.87V160C190 154.54 194.55 150 200.01 150ZM660.02 257.43C659.95 258.19 660 258.97 660 259.74V410.58C660 411.25 660.04 411.91 660.06 412.58C662.37 412.86 664.75 412.99 667.09 412.99C710.49 412.99 745.98 378.9 745.98 335.14C745.98 291.19 710.68 257.01 667.04 257.01C665.17 257.01 661.83 256.96 660.02 257.43Z"/><path fill="currentColor" d="M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 523C360.45 523 308 575.45 308 640C308 704.55 360.45 757 425 757C489.55 757 542 704.55 542 640C542 575.44 489.55 523 425 523Z"/></svg><span class="" data-fill="name" data-kind="name" data-ask="The name of your cart">Your name</span></div></div></div><figcaption>A profile picture, and a tab in a browser.</figcaption></figure>
+  </div>
+</section>
+
+<section aria-labelledby="h-colour">
+  <h2 id="h-colour"><span class="vh">Three colours</span><svg class="cc" style="--r:11.047" viewBox="0 0 8970 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 0H500M250 0V700"/><path transform="translate(779 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(1539 56)" d="M0 700V0H240A190 190 0 0 1 240 380H0M235 380L450 700"/><path transform="translate(2232 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(2875 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(3815 56)" d="M612 128A350 350 0 1 0 612 572"/><path transform="translate(4635 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z"/><path transform="translate(5582 56)" d="M0 0V700H370"/><path transform="translate(6127 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z"/><path transform="translate(7074 56)" d="M0 0V460A240 240 0 0 0 480 460V0"/><path transform="translate(7824 56)" d="M0 700V0H240A190 190 0 0 1 240 380H0M235 380L450 700"/><path transform="translate(8494 56)" d="M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550"/></g></svg></h2>
+  <div class="share" role="img" aria-label="How much of each: blue about 70 parts, milk 26, tomato 4"><i class="b"></i><i class="m"></i><i class="t"></i></div>
+  <dl class="cols">
+    <div><dt>Enamel blue</dt><dd><code>#0935B1</code>. The cart, the ground, most of everything. Seen from across a market, and not the brown and kraft paper of the next coffee cart.</dd></div>
+    <div><dt>Milk</dt><dd><code>#F8F5EF</code>. The mark and the words on blue; the paper under blue.</dd></div>
+    <div><dt>Tomato</dt><dd><code>#FC694C</code> on blue, <code>#DF4E32</code> on milk. The hub of the wheel, and nothing else.</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="h-letters">
+  <h2 id="h-letters"><span class="vh">Its own letters</span><svg class="cc" style="--r:11.526" viewBox="0 0 9359 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 0V700"/><path transform="translate(299 56)" d="M0 0H500M250 0V700"/><path transform="translate(989 56)" d="M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550"/><path transform="translate(1949 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z"/><path transform="translate(2839 56)" d="M0 0L200 700L400 130L600 700L800 0"/><path transform="translate(3882 56)" d="M0 700V0L500 700V0"/><path transform="translate(4922 56)" d="M0 0V700H370"/><path transform="translate(5535 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(6151 56)" d="M0 0H500M250 0V700"/><path transform="translate(6857 56)" d="M0 0H500M250 0V700"/><path transform="translate(7570 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(8213 56)" d="M0 700V0H240A190 190 0 0 1 240 380H0M235 380L450 700"/><path transform="translate(8883 56)" d="M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550"/></g></svg></h2>
+  <div class="abc"><span><span class="vh">ABCDEFGHIJKLM</span><svg class="cc" style="--r:11.036" viewBox="0 0 8961 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 700L280 0L560 700M112 440H448"/><path transform="translate(859 56)" d="M0 0V700M0 0H255A165 165 0 0 1 255 330H0M255 330A185 185 0 0 1 245 700H0"/><path transform="translate(1513 56)" d="M612 128A350 350 0 1 0 612 572"/><path transform="translate(2356 56)" d="M0 0H180A350 350 0 0 1 180 700H0Z"/><path transform="translate(3133 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(3776 56)" d="M390 0H0V700M0 350H310"/><path transform="translate(4386 56)" d="M612 128A350 350 0 1 0 700 370H420"/><path transform="translate(5346 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(6106 56)" d="M0 0V700"/><path transform="translate(6349 56)" d="M320 0V540A160 160 0 0 1 0 540"/><path transform="translate(6939 56)" d="M0 0V700M440 0L0 410M175 262L470 700"/><path transform="translate(7652 56)" d="M0 0V700H370"/><path transform="translate(8265 56)" d="M0 700V0L320 470L640 0V700"/></g></svg></span><span><span class="vh">NOPQRSTUVWXYZ</span><svg class="cc" style="--r:12.115" viewBox="0 0 9837 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 700V0L500 700V0"/><path transform="translate(803 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z"/><path transform="translate(1750 56)" d="M0 700V0H240A190 190 0 0 1 240 380H0"/><path transform="translate(2404 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0ZM430 470L640 720"/><path transform="translate(3351 56)" d="M0 700V0H240A190 190 0 0 1 240 380H0M235 380L450 700"/><path transform="translate(4021 56)" d="M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550"/><path transform="translate(4641 56)" d="M0 0H500M250 0V700"/><path transform="translate(5364 56)" d="M0 0V460A240 240 0 0 0 480 460V0"/><path transform="translate(6087 56)" d="M0 0L270 700L540 0"/><path transform="translate(6843 56)" d="M0 0L200 700L400 130L600 700L800 0"/><path transform="translate(7859 56)" d="M0 0L500 700M500 0L0 700"/><path transform="translate(8575 56)" d="M0 0L260 370L520 0M260 370V700"/><path transform="translate(9311 56)" d="M0 0H470L0 700H470"/></g></svg></span><span><span class="vh">0123456789 & ' . , - ! ?</span><svg class="cc" style="--r:14.022" viewBox="0 0 11386 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M235 0A235 350 0 1 0 235 700A235 350 0 1 0 235 0Z"/><path transform="translate(746 56)" d="M0 160L210 0V700"/><path transform="translate(1203 56)" d="M15 195A205 195 0 1 1 375 330L0 700H440"/><path transform="translate(1859 56)" d="M25 110A195 175 0 1 1 215 350M215 350A215 175 0 1 1 5 590"/><path transform="translate(2509 56)" d="M375 700V0L0 510H500"/><path transform="translate(3252 56)" d="M410 0H75L45 290A225 225 0 1 1 20 600"/><path transform="translate(3916 56)" d="M345 0L70 350M220 260A220 220 0 1 1 219 260"/><path transform="translate(4576 56)" d="M0 0H440L150 700"/><path transform="translate(5236 56)" d="M215 0A165 165 0 1 0 215 330A165 165 0 1 0 215 0ZM215 330A185 185 0 1 0 215 700A185 185 0 1 0 215 330Z"/><path transform="translate(5890 56)" d="M95 700L370 350M220 440A220 220 0 1 1 221 440"/><path transform="translate(6870 56)" d="M560 700L130 245A125 125 0 1 1 330 190L75 420A160 160 0 0 0 200 700C340 700 450 600 520 430"/><path transform="translate(7970 56)" d="M0 0V140"/><path transform="translate(8510 56)" d="M0 700V700"/><path transform="translate(9050 56)" d="M30 700L0 810"/><path transform="translate(9620 56)" d="M0 380H250"/><path transform="translate(10410 56)" d="M0 0V470M0 700V700"/><path transform="translate(10950 56)" d="M10 150A185 170 0 1 1 250 330Q190 370 190 470M190 700V700"/></g></svg></span></div>
+  <p>Drawn for this mark with one round pen, as wide as the rim of the wheel. They are yours: there is no typeface to license. Capitals and figures only.</p>
+</section>
+
+<section aria-labelledby="h-files">
+  <h2 id="h-files"><span class="vh">The files</span><svg class="cc" style="--r:6.257" viewBox="0 0 5081 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 0H500M250 0V700"/><path transform="translate(779 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(1539 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(2479 56)" d="M390 0H0V700M0 350H310"/><path transform="translate(3102 56)" d="M0 0V700"/><path transform="translate(3372 56)" d="M0 0V700H370"/><path transform="translate(3985 56)" d="M400 0H0V700H400M0 350H330"/><path transform="translate(4605 56)" d="M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550"/></g></svg></h2>
+  <ul class="files">
+    <li data-needs-name hidden><div><b>Logo, beside</b><small>The mark with the name next to it. SVG, any size.</small></div><button type="button" data-file="beside" aria-label="Download the logo, beside">Download</button></li>
+    <li data-needs-name hidden><div><b>Logo, stacked</b><small>The name under the mark. SVG, any size.</small></div><button type="button" data-file="stacked" aria-label="Download the logo, stacked">Download</button></li>
+    <li data-needs-none><div><b>Logo with the name</b><small>Ready as soon as the name is filled in.</small></div><button type="button" data-fill="name" data-kind="name" data-ask="The name of your cart" data-fill-tool>Your name</button></li>
+    <li><div><b>Mark, blue with the red hub</b><small>SVG, for light grounds.</small></div><button type="button" data-file="mark" aria-label="Download the mark in blue">Download</button></li>
+    <li><div><b>Mark, white</b><small>SVG, drawn a little thinner, for blue and other dark grounds.</small></div><button type="button" data-file="white" aria-label="Download the mark in white">Download</button></li>
+    <li><div><b>Mark, black</b><small>SVG, for one-ink printing and stamps.</small></div><button type="button" data-file="black" aria-label="Download the mark in black">Download</button></li>
+    <li><div><b>Small mark</b><small>SVG, for anything under 40 pixels or 15 mm.</small></div><button type="button" data-file="small" aria-label="Download the small mark">Download</button></li>
+    <li><div><b>Profile picture</b><small>PNG, 1024 pixels square, milk on blue.</small></div><button type="button" data-file="face" aria-label="Download the profile picture">Download</button></li>
+  </ul>
+  <p id="said" role="status"></p>
+  <noscript><p>The name and the files need JavaScript, which is switched off here.</p></noscript>
+</section>
+
+<section aria-labelledby="h-notes">
+  <h2 id="h-notes"><span class="vh">What you should know</span><svg class="cc" style="--r:17.395" viewBox="0 0 14125 812" aria-hidden="true"><g transform="translate(0 0) scale(1)" fill="none" stroke="currentColor" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(56 56)" d="M0 0L200 700L400 130L600 700L800 0"/><path transform="translate(1099 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(1832 56)" d="M0 700L280 0L560 700M112 440H448"/><path transform="translate(2458 56)" d="M0 0H500M250 0V700"/><path transform="translate(3498 56)" d="M0 0L260 370L520 0M260 370V700"/><path transform="translate(4168 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z"/><path transform="translate(5115 56)" d="M0 0V460A240 240 0 0 0 480 460V0"/><path transform="translate(6135 56)" d="M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550"/><path transform="translate(6802 56)" d="M0 0V700M490 0V700M0 350H490"/><path transform="translate(7539 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z"/><path transform="translate(8486 56)" d="M0 0V460A240 240 0 0 0 480 460V0"/><path transform="translate(9236 56)" d="M0 0V700H370"/><path transform="translate(9849 56)" d="M0 0H180A350 350 0 0 1 180 700H0Z"/><path transform="translate(10919 56)" d="M0 0V700M440 0L0 410M175 262L470 700"/><path transform="translate(11632 56)" d="M0 700V0L500 700V0"/><path transform="translate(12379 56)" d="M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z"/><path transform="translate(13269 56)" d="M0 0L200 700L400 130L600 700L800 0"/></g></svg></h2>
+  <div class="notes">
+    <div><h3>Decided for you</h3><ul>
+      <li>A picture with the name, not the name alone: nobody gave the name, and a cart has to be known from across a square. Say "name only" for the other.</li>
+      <li>A mug with a handle, not a paper cup: the handle is what you push a cart by. Say "paper cup" for the other.</li>
+      <li>Blue, not black and brown. Say "warm" and the ground becomes tomato.</li>
+    </ul></div>
+    <div><h3>Measured</h3><ul>
+      <li>Milk on blue is 8.9 to 1; blue on milk the same.</li>
+      <li>At 16 pixels the small drawing keeps a line of 1.8 pixels and a gap of 1.6. The main drawing holds from about 20 pixels.</li>
+      <li>It is one colour already, and close to none of the 47 shapes that logos share.</li>
+      <li>In thread or cut vinyl: from about 19 mm wide, the small drawing from 14 mm.</li>
+    </ul></div>
+    <div><h3>Not checked yet</h3><ul>
+      <li>Nobody but me has seen it. Show it in black, without a word, and ask what it is.</li>
+      <li>No trade mark search. A person has to do that, where you trade, before it goes on the cart.</li>
+      <li>No proof from a printer: blue on paper, vinyl and thread will not match a screen.</li>
+      <li>Sprayed through a stencil, the middle of the wheel would fall out: it needs two bridges first.</li>
+      <li>Small letters, accents and other scripts are not drawn.</li>
+    </ul></div>
+  </div>
+  <p class="dropped">Drawn and dropped on the way: a cup tipped onto its handle as its wheel (it read as a cannon), coffee leaning in a moving cup (it read as a glass of anything), and a cup seen from above as a spoked wheel (it filled in under 28 pixels).</p>
+</section>
+</main>
+
+<script type="application/json" id="paths">{"m":["M206.02 150H643.99C654.38 150 660 158.08 660 167.85C660 170.37 659.93 172.91 660.01 175.42C663.84 175.33 667.66 175.01 671.49 175.01C757.37 175.01 826.99 244.21 826.99 330.21C826.99 414.91 757.59 484.99 672.71 484.99C667.34 484.99 662.45 482.26 659.41 477.9C644.68 456.78 627.33 437.83 607.65 421.22C557.31 378.74 491.48 355 425.67 355C348.83 355 276.59 385.3 222.39 439.57C217.28 444.68 213.92 449.51 206 449.51C197.29 449.51 190 442.2 190 433.51V166.01C190 157.29 197.29 150 206.02 150ZM660 263.97V396.43C660 396.86 660.01 397.3 660.02 397.73C660.04 398.9 670.38 398.99 671.55 398.99C709.68 398.99 740.98 368.49 740.98 330.14C740.98 291.76 709.8 261.01 671.55 261.01C670.24 261.01 660.01 261.66 660.01 262.13C660.01 262.74 660 263.35 660 263.97Z","M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 505C350.51 505 290 565.52 290 640C290 714.49 350.52 775 425 775C499.48 775 560 714.48 560 640C560 565.52 499.49 505 425 505Z","M425 588C453.7 588 477 611.3 477 640C477 668.7 453.7 692 425 692C396.3 692 373 668.7 373 640C373 611.3 396.3 588 425 588Z"],"s":["M200.01 150H649.99C655.45 150 660 154.54 660 160V171.37C660 171.96 660.01 172.56 660.02 173.16C662.33 173.11 664.64 173 666.96 173C757.03 173 829.99 244.78 829.99 335.18C829.99 396.22 794.35 454.09 739.14 480.54C731.59 484.16 710.38 492.99 702.68 492.99C697.4 492.99 695.19 489.97 692.82 485.88C681.04 465.6 667.15 446.73 651.22 429.51C649.73 427.9 648.7 426.02 648.4 423.82C646.15 423.43 644.32 422.32 642.73 420.74C625.68 403.91 606.83 389.14 586.46 376.54C538.35 346.79 481.67 331 425.16 331C368.5 331 311.78 346.72 263.54 376.54C243.16 389.14 224.32 403.91 207.27 420.74C205.31 422.68 202.8 423.87 200 423.87C194.54 423.87 190 419.32 190 413.87V160C190 154.54 194.55 150 200.01 150ZM660.02 257.43C659.95 258.19 660 258.97 660 259.74V410.58C660 411.25 660.04 411.91 660.06 412.58C662.37 412.86 664.75 412.99 667.09 412.99C710.49 412.99 745.98 378.9 745.98 335.14C745.98 291.19 710.68 257.01 667.04 257.01C665.17 257.01 661.83 256.96 660.02 257.43Z","M425 405C554.7 405 660 510.3 660 640C660 769.7 554.7 875 425 875C295.3 875 190 769.7 190 640C190 510.3 295.3 405 425 405ZM425 523C360.45 523 308 575.45 308 640C308 704.55 360.45 757 425 757C489.55 757 542 704.55 542 640C542 575.44 489.55 523 425 523Z"],"r":["M206.01 155H643.99C650 155 655 160 655 166.01V175.18C655 177.48 656.16 179.08 658.16 180.11C660.53 180.91 668.57 180.01 671.49 180.01C754.62 180.01 821.99 246.97 821.99 330.21C821.99 412.15 754.83 479.99 672.71 479.99C668.13 479.99 665.28 477.57 662.8 474.02C638.47 439.25 606.77 410.36 570.17 388.95C526.71 363.53 475.99 350 425.68 350C357.75 350 290.37 373.99 238.44 417.98C230.23 424.93 222.39 432.28 214.96 440.05C212.48 442.65 209.72 444.51 206 444.51C200.01 444.51 195 439.51 195 433.51V166.01C195 160 200 155 206.01 155ZM655.11 261.03C654.96 262 655 262.98 655 263.95V396.46C655 398.01 655.02 399.27 655.8 400.64C658.76 404.29 667.27 403.99 671.53 403.99C712.4 403.99 745.98 371.27 745.98 330.16C745.98 289.01 712.56 256.01 671.53 256.01C666.79 256.01 656.85 255.35 655.11 261.03Z","M425 410C551.94 410 655 513.06 655 640C655 766.94 551.94 870 425 870C298.06 870 195 766.94 195 640C195 513.06 298.06 410 425 410ZM425 500C347.77 500 285 562.74 285 640C285 717.24 347.76 780 425 780C502.24 780 565 717.24 565 640C565 562.76 502.24 500 425 500Z","M425 593C450.94 593 472 614.06 472 640C472 665.94 450.94 687 425 687C399.06 687 378 665.94 378 640C378 614.06 399.06 593 425 593Z"]}</script>
+<script>
+/* Cart Caps: the lettering drawn for this mark. Every letter is a centre line, 700 high, drawn with one round pen 112 wide:
+   the same weight as the wheel's rim. [width, path, left side, right side]: r = round, o = open, s = straight. */
+const PEN = 112, CAP = 700;
+const G = {
+  A: [560, 'M0 700L280 0L560 700M112 440H448', 'o', 'o'],
+  B: [430, 'M0 0V700M0 0H255A165 165 0 0 1 255 330H0M255 330A185 185 0 0 1 245 700H0', 's', 'r'],
+  C: [600, 'M612 128A350 350 0 1 0 612 572', 'r', 'o'],
+  D: [530, 'M0 0H180A350 350 0 0 1 180 700H0Z', 's', 'r'],
+  E: [400, 'M400 0H0V700H400M0 350H330', 's', 'o'],
+  F: [390, 'M390 0H0V700M0 350H310', 's', 'o'],
+  G: [690, 'M612 128A350 350 0 1 0 700 370H420', 'r', 's'],
+  H: [490, 'M0 0V700M490 0V700M0 350H490', 's', 's'],
+  I: [0, 'M0 0V700', 's', 's'],
+  J: [320, 'M320 0V540A160 160 0 0 1 0 540', 'o', 's'],
+  K: [470, 'M0 0V700M440 0L0 410M175 262L470 700', 's', 'o'],
+  L: [370, 'M0 0V700H370', 's', 'o'],
+  M: [640, 'M0 700V0L320 470L640 0V700', 's', 's'],
+  N: [500, 'M0 700V0L500 700V0', 's', 's'],
+  O: [700, 'M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0Z', 'r', 'r'],
+  P: [430, 'M0 700V0H240A190 190 0 0 1 240 380H0', 's', 'r'],
+  Q: [700, 'M350 0A350 350 0 1 0 350 700A350 350 0 1 0 350 0ZM430 470L640 720', 'r', 'r'],
+  R: [450, 'M0 700V0H240A190 190 0 0 1 240 380H0M235 380L450 700', 's', 'o'],
+  S: [420, 'M392 135A190 175 0 0 0 205 0A175 175 0 0 0 205 350H215A175 175 0 0 1 215 700A200 180 0 0 1 12 550', 'r', 'r'],
+  T: [500, 'M0 0H500M250 0V700', 'o', 'o'],
+  U: [480, 'M0 0V460A240 240 0 0 0 480 460V0', 's', 's'],
+  V: [540, 'M0 0L270 700L540 0', 'o', 'o'],
+  W: [800, 'M0 0L200 700L400 130L600 700L800 0', 'o', 'o'],
+  X: [500, 'M0 0L500 700M500 0L0 700', 'o', 'o'],
+  Y: [520, 'M0 0L260 370L520 0M260 370V700', 'o', 'o'],
+  Z: [470, 'M0 0H470L0 700H470', 'o', 'o'],
+  0: [470, 'M235 0A235 350 0 1 0 235 700A235 350 0 1 0 235 0Z', 'r', 'r'],
+  1: [210, 'M0 160L210 0V700', 'o', 's'],
+  2: [440, 'M15 195A205 195 0 1 1 375 330L0 700H440', 'r', 'o'],
+  3: [430, 'M25 110A195 175 0 1 1 215 350M215 350A215 175 0 1 1 5 590', 'o', 'r'],
+  4: [500, 'M375 700V0L0 510H500', 'o', 'o'],
+  5: [440, 'M410 0H75L45 290A225 225 0 1 1 20 600', 's', 'r'],
+  6: [440, 'M345 0L70 350M220 260A220 220 0 1 1 219 260', 'r', 'r'],
+  7: [440, 'M0 0H440L150 700', 'o', 'o'],
+  8: [430, 'M215 0A165 165 0 1 0 215 330A165 165 0 1 0 215 0ZM215 330A185 185 0 1 0 215 700A185 185 0 1 0 215 330Z', 'r', 'r'],
+  9: [440, 'M95 700L370 350M220 440A220 220 0 1 1 221 440', 'r', 'r'],
+  '&': [560, 'M560 700L130 245A125 125 0 1 1 330 190L75 420A160 160 0 0 0 200 700C340 700 450 600 520 430', 'r', 'o'],
+  "'": [0, 'M0 0V140', 'o', 'o'],
+  '.': [0, 'M0 700V700', 'o', 'o'],
+  ',': [30, 'M30 700L0 810', 'o', 'o'],
+  '-': [250, 'M0 380H250', 'o', 'o'],
+  '!': [0, 'M0 0V470M0 700V700', 's', 's'],
+  '?': [380, 'M10 150A185 170 0 1 1 250 330Q190 370 190 470M190 700V700', 'r', 'r'],
+  '+': [340, 'M0 380H340M170 210V550', 'o', 'o'],
+  '/': [330, 'M330 0L0 700', 'o', 'o'],
+  ':': [0, 'M0 250V250M0 700V700', 'o', 'o'],
+};
+const SIDE = { s: 158, r: 112, o: 104 };                  // clear space each side of a letter, by the shape of that side
+const PAIRS = { AV: -150, VA: -150, AW: -110, WA: -110, AT: -150, TA: -150, AY: -160, YA: -160, LT: -170, LY: -170, LV: -150, LW: -100, TO: -50, OT: -50, FA: -120, PA: -120, TJ: -140, VO: -45, OV: -45, YO: -70, OY: -55, KO: -45, RT: -40, RV: -40, RY: -50, AC: -40, AO: -40, AG: -40, AQ: -40, OA: -40, DA: -40, "A'": -120, "L'": -170, TT: -10, AA: 30, IL: 0, EA: -20, CA: -20, KE: 0, RA: -20, RO: -20, ST: -20, TY: 0, TE: -30, TI: -20, TH: -20, TR: -20, TU: -20, FO: -30, FE: -10, FI: -10, FF: -20, JO: 0, WO: -30, OW: -30, OX: -30, XO: -30, KA: 10, 'T.': -150, 'V.': -150, 'Y.': -150, 'F.': -150, 'P.': -130, 'T,': -150, 'V,': -150, 'Y,': -150, 'T-': -110, '-T': -110, 'LO': -45, 'LC': -45, 'LU': -50, "'S": -30, 'TC': -50, 'TG': -50, 'TS': -30, 'YS': -40, 'VE': 0, 'EV': -25, 'EY': -30, 'EW': -20, 'KA': 10, 'XA': 10, 'AX': 10 };
+const WORD = 540;                                       // the space between words
+
+/** A line of lettering: what to draw, and how wide it is. Letters nobody has drawn yet are returned in `missing`. */
+function setLine(text) {
+  const out = [], missing = []; let x = PEN / 2, last = '';
+  for (const raw of String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[’‘`]/g, "'").replace(/[–—]/g, '-')) {
+    if (/\s/.test(raw)) { if (last) x += WORD; last = ''; continue; }
+    const g = G[raw]; if (!g) { if (!missing.includes(raw)) missing.push(raw); continue; }
+    if (last) x += SIDE[G[last][3]] / 2 + SIDE[g[2]] / 2 + PEN + (PAIRS[last + raw] || 0);
+    out.push({ d: g[1], x }); x += g[0]; last = raw;
+  }
+  return { letters: out, width: Math.max(x + PEN / 2, PEN), height: CAP + PEN, missing };
+}
+/** The line as SVG content, in units where a capital is 700 high plus the pen. Origin: top left of the ink. */
+const drawLine = (line, x = 0, y = 0, k = 1, colour = 'currentColor') => `<g transform="translate(${+x.toFixed(2)} ${+y.toFixed(2)}) scale(${+k.toFixed(4)})" fill="none" stroke="${colour}" stroke-width="${PEN}" stroke-linecap="round" stroke-linejoin="round">${line.letters.map((l) => `<path transform="translate(${l.x} ${PEN / 2})" d="${l.d}"/>`).join('')}</g>`;
+
+/* The mark and the name, put together for whatever name is typed, and the files made from them. */
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const D = JSON.parse($('#paths').textContent), BOX = { x: 190, y: 150, w: 637, h: 725 }, CAPH = CAP + PEN, EMPTY = 'Your name';
+const TONE = { blue: { ink: '#f8f5ef', hub: '#fc694c', thin: true }, milk: { ink: '#0935b1', hub: '#df4e32' }, ink: { ink: '#0935b1', hub: '#0935b1' }, black: { ink: '#000000', hub: '#000000' }, white: { ink: '#ffffff', hub: '#ffffff', thin: true } };
+
+/** A long name goes on two lines, broken where the two come out most alike. */
+function lines(name, most) {
+  const words = name.trim().split(/\s+/); if (words.length < 2 || name.trim().length <= most) return [words.join(' ')];
+  let best = null; for (let i = 1; i < words.length; i++) { const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')], wide = Math.max(...two.map((t) => setLine(t).width)); if (!best || wide < best.wide) best = { wide, two }; }
+  return best.two;
+}
+function block(name, most, middle) {
+  const set = lines(name, most).map(setLine), wide = Math.max(...set.map((l) => l.width)), lead = CAPH * 1.3, high = CAPH + (set.length - 1) * lead;
+  return { count: set.length, wide, high, missing: [...new Set(set.flatMap((l) => l.missing))], empty: set.every((l) => !l.letters.length),
+    draw: (x, y, k, colour, gap) => `<g${gap ? ' opacity=".55"' : ''}>${set.map((l, i) => drawLine(l, x + (middle ? ((wide - l.width) / 2) * k : 0), y + i * lead * k, k, colour)).join('')}</g>${gap ? `<rect x="${x - 60 * k}" y="${y - 60 * k}" width="${(wide + 120) * k}" height="${(high + 120) * k}" rx="${70 * k}" fill="none" stroke="${colour}" stroke-width="${10 * k}" stroke-dasharray="${36 * k} ${30 * k}" opacity=".7"/>` : ''}` };
+}
+function mark(tone, x = 0, y = 0, k = 1, small = false) {
+  const t = TONE[tone], p = small ? D.s : t.thin ? D.r : D.m;
+  return `<g transform="translate(${+x.toFixed(2)} ${+y.toFixed(2)}) scale(${+k.toFixed(4)}) translate(${-BOX.x} ${-BOX.y})"><path fill="${t.ink}" d="${p[0]}"/><path fill="${t.ink}" d="${p[1]}"/>${p[2] ? `<path fill="${t.hub}" d="${p[2]}"/>` : ''}</g>`;
+}
+const svg = (w, h, body, { title = '', fit = 'xMidYMid', px = 0 } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${+w.toFixed(1)} ${+h.toFixed(1)}"${px ? ` width="${px}" height="${Math.round((px * h) / w)}"` : ''} preserveAspectRatio="${fit} meet"${title ? ` role="img"><title>${title.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`)}</title>` : ' aria-hidden="true">'}${body}</svg>`;
+
+/** form: beside (the mark, then the name), stacked (the name under it), name (the name alone). */
+function lockup(form, name, tone, { gap = false, title = '', fit } = {}) {
+  const ink = TONE[tone].ink, pad = gap ? 80 : 0;
+  if (form === 'name') { const b = block(name, 13, false); return { missing: b.missing, svg: svg(b.wide + 2 * pad, b.high + 2 * pad, b.draw(pad, pad, 1, ink, gap), { title, fit: fit || 'xMinYMid' }) }; }
+  if (form === 'beside') {
+    const b = block(name, 14, false), k = b.count === 1 ? 0.33 : 0.27, space = 150, tx = BOX.w + space, ty = (BOX.h - b.high * k) / 2;
+    return { missing: b.missing, svg: svg(b.empty ? BOX.w : tx + b.wide * k + pad, BOX.h, mark(tone) + (b.empty ? '' : b.draw(tx, ty, k, ink, gap)), { title, fit }) };
+  }
+  const b = block(name, 12, true), k = b.count === 1 ? 0.25 : 0.22, axis = 285, half = Math.max(b.empty ? 0 : (b.wide * k) / 2 + pad, BOX.w - axis), drop = 135;
+  return { missing: b.missing, svg: svg(2 * half, b.empty ? BOX.h : BOX.h + drop + b.high * k + pad, mark(tone, half - axis, 0) + (b.empty ? '' : b.draw(half - (b.wide * k) / 2, BOX.h + drop, k, ink, gap)), { title, fit }) };
+}
+
+const first = $('.nm'), named = () => { const t = (first?.textContent || '').trim(); return t && t !== EMPTY ? t : ''; };
+function render() {
+  const name = named(), missing = new Set();
+  document.documentElement.dataset.named = name ? 'yes' : 'no'; document.documentElement.dataset.draft = $('sn-fill') ? 'yes' : 'no';
+  for (const l of $$('.lk')) { const art = $('.art', l), made = lockup(l.dataset.form, name || EMPTY, l.dataset.tone, { gap: !name }); art.innerHTML = made.svg; made.missing.forEach((m) => missing.add(m)); }
+  for (const e of $$('[data-needs-name]')) e.hidden = !name;
+  for (const e of $$('[data-needs-none]')) e.hidden = !!name;
+  $('#undrawn').textContent = name && missing.size ? `Not drawn yet, and left out: ${[...missing].join(' ')}. The letters cover A to Z, 0 to 9 and & ' . , - ! ? + / : so far.` : '';
+}
+render();
+new MutationObserver(render).observe(first, { childList: true, characterData: true, subtree: true });
+addEventListener('load', () => setTimeout(render, 0));   // once the question bar is there, the open gaps can be pressed
+
+/* Files. Each is made here, from the same drawing, when it is asked for. */
+const slug = () => (named().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'coffee-cart');
+const said = (t) => { $('#said').textContent = t; };
+function hand(file, blob) { const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); said(`${file} is made. Look where your downloads go.`); }
+const FILES = {
+  mark: () => [`${slug()}-mark.svg`, svg(BOX.w, BOX.h, mark('milk'), { title: 'A mug riding on one wheel', px: 637 })],
+  black: () => [`${slug()}-mark-black.svg`, svg(BOX.w, BOX.h, mark('black'), { title: 'A mug riding on one wheel', px: 637 })],
+  white: () => [`${slug()}-mark-white.svg`, svg(BOX.w, BOX.h, mark('white'), { title: 'A mug riding on one wheel', px: 637 })],
+  small: () => [`${slug()}-mark-small.svg`, svg(640, BOX.h, mark('ink', 0, 0, 1, true), { title: 'A mug riding on one wheel', px: 640 })],
+  beside: () => [`${slug()}-logo.svg`, lockup('beside', named(), 'milk', { title: named() }).svg],
+  stacked: () => [`${slug()}-logo-stacked.svg`, lockup('stacked', named(), 'milk', { title: named() }).svg],
+};
+const face = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" fill="#0935b1"/>${mark('blue', 512 - 0.8 * 285, 512 - 0.8 * 362, 0.8)}</svg>`;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('button[data-file]'); if (!b) return; const what = b.dataset.file;
+  if (what !== 'face') { const [file, text] = FILES[what](); hand(file, new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${text}\n`], { type: 'image/svg+xml' })); return; }
+  const img = new Image(), fail = () => said('This browser could not make the picture. Take the white mark and put it on blue #0935b1 instead.');
+  img.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(img, 0, 0, 1024, 1024); c.toBlob((blob) => (blob ? hand(`${slug()}-profile.png`, blob) : fail()), 'image/png'); } catch { fail(); } };
+  img.onerror = fail; img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(face())}`;
+});
+</script>
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+
+const tool = fill();
+if (tool) document.addEventListener('click', (e) => { if (e.target.closest?.('button[data-fill]')) tool.host.shadowRoot.querySelector('.go').click(); });
+</script>
+</body>
+</html>

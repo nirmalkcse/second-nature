@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heron Reach Kayak Club: paddle with us, every week of the year</title>
+<meta name="description" content="A friendly kayak club on the river. Weekly sessions, trips, coaching and all the kit for beginners. Come and try a taster session.">
+<meta name="theme-color" content="#0c3a40">
+<!--
+  TO THE CLUB: everything specific on this page is a placeholder to replace with your own facts.
+  Search for these and change them:
+    - "Heron Reach Kayak Club" and "Heron Reach"  (the club's name)
+    - the session days and times                    (section id="sessions")
+    - the trips, their dates and grades             (section id="trips")
+    - the prices                                    (section id="membership")
+    - the swimming and age rules, coaching claims   (section id="before")
+    - the address and the email address             (section id="join"; the form writes to the address in data-mailto)
+  The taster form has no server behind it: it opens the visitor's own email app with the message filled in.
+-->
+<style>
+  :root {
+    --water: #0c3a40;
+    --deep: #082a2f;
+    --ink: #12272b;
+    --muted: #4a5d5e;
+    --paper: #f5f0e6;
+    --card: #fffbf2;
+    --line: #dcd2be;
+    --sun: #ffc531;
+    --buoy: #ff6a2b;
+    --mist: #cfe3df;
+    --reed: #446b4a;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
+    --wrap: 70rem;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  :focus-visible { outline: 3px solid var(--buoy); outline-offset: 3px; border-radius: 4px; }
+  .dark :focus-visible { outline-color: var(--sun); }
+
+  .wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
+  .skip {
+    position: absolute; left: 1rem; top: -4rem; z-index: 10;
+    background: var(--sun); color: var(--ink); padding: .7rem 1rem; border-radius: .5rem; font-weight: 700;
+  }
+  .skip:focus { top: 1rem; }
+
+  /* ---------- type ---------- */
+  .eyebrow {
+    font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--reed);
+  }
+  .dark .eyebrow { color: var(--sun); }
+  h2 {
+    font-size: clamp(1.9rem, 4.6vw, 3rem); line-height: 1.05; letter-spacing: -.025em; font-weight: 800;
+    margin-top: .5rem; text-wrap: balance;
+  }
+  h2 em, h1 em { font-family: var(--serif); font-style: italic; font-weight: 500; letter-spacing: -.01em; }
+  h3 { font-size: 1.2rem; line-height: 1.25; letter-spacing: -.01em; }
+  .lede { font-size: 1.15rem; color: var(--muted); max-width: 38rem; margin-top: 1rem; }
+  .dark .lede { color: var(--mist); }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 3rem; padding: .75rem 1.4rem;
+    border-radius: 999px; border: 2px solid transparent;
+    font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+    transition: transform .15s ease, background-color .15s ease, border-color .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn-sun { background: var(--sun); color: var(--ink); }
+  .btn-sun:hover { background: #ffd35c; }
+  .btn-ghost { border-color: rgba(207, 227, 223, .55); color: #fff; }
+  .btn-ghost:hover { border-color: #fff; }
+  .btn-ink { background: var(--ink); color: #fff; }
+  .btn-ink:hover { background: #1d3a40; }
+
+  /* ---------- hero ---------- */
+  .dark { background: var(--water); color: #fff; }
+  .hero { position: relative; overflow: hidden; background: linear-gradient(170deg, #0f474d 0%, var(--water) 45%, var(--deep) 100%); }
+  .ripples { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .top { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: 1.1rem; }
+  .brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font-weight: 800; letter-spacing: -.01em; font-size: 1.05rem; line-height: 1.1; min-height: 2.75rem; }
+  .brand svg { width: 2.5rem; height: 2.5rem; flex: none; }
+  .brand small { display: block; font-weight: 500; font-size: .78rem; letter-spacing: .02em; color: var(--mist); }
+  .nav ul { display: flex; flex-wrap: wrap; gap: 0 .25rem; margin-left: -.7rem; }
+  .nav a {
+    display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .7rem;
+    text-decoration: none; font-weight: 600; font-size: .98rem; color: var(--mist); border-radius: 999px;
+  }
+  .nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+  .nav .nav-join { color: var(--sun); }
+  .wide-only { display: none; }
+
+  .hero-grid { position: relative; display: grid; gap: 1rem; padding-block: 2rem 5.5rem; }
+  h1 {
+    font-size: clamp(2.9rem, 10.5vw, 5.5rem); line-height: .93; letter-spacing: -.04em; font-weight: 800;
+    margin-top: 1rem;
+  }
+  h1 span, h1 em { display: block; }
+  h1 em { color: var(--sun); }
+  .hero .lede { font-size: clamp(1.1rem, 2vw, 1.3rem); max-width: 31rem; margin-top: 1.4rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
+  .now {
+    display: inline-flex; align-items: center; gap: .6rem;
+    font-size: .92rem; font-weight: 600; color: var(--mist);
+    border: 1px solid rgba(207, 227, 223, .3); border-radius: 999px; padding: .4rem .9rem .4rem .7rem;
+  }
+  .now i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--sun); flex: none; }
+  .afloat { width: min(100%, 30rem); margin-inline: auto; overflow: visible; }
+
+  .shore { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(2rem, 5vw, 4.5rem); }
+
+  .paddle { transform-box: fill-box; transform-origin: center; animation: stroke 2.4s ease-in-out infinite alternate; }
+  .drift { animation: drift 7s ease-in-out infinite alternate; }
+  .drift.b { animation-duration: 9s; animation-delay: -3s; }
+  .drift.c { animation-duration: 8s; animation-delay: -5s; }
+  .k2 .paddle { animation-delay: -.9s; }
+  .k3 .paddle { animation-delay: -1.7s; }
+  .ring { transform-box: fill-box; transform-origin: center; animation: ring 2.4s ease-out infinite; }
+  .ring.r2 { animation-delay: -1.2s; }
+  @keyframes stroke { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+  @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-7px, -9px); } }
+  @keyframes ring { from { transform: scale(.4); opacity: .55; } to { transform: scale(1.5); opacity: 0; } }
+
+  /* ---------- sections ---------- */
+  section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+  .head { margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+
+  /* start here */
+  .steps { display: grid; gap: 1rem; counter-reset: step; }
+  .steps li {
+    counter-increment: step; position: relative;
+    background: var(--card); border: 1px solid var(--line); border-radius: 1.25rem; padding: 1.5rem 1.5rem 1.6rem;
+  }
+  .steps li::before {
+    content: counter(step); display: block;
+    font-family: var(--serif); font-style: italic; font-size: 3.2rem; line-height: 1; color: var(--buoy); margin-bottom: .6rem;
+  }
+  .steps p { color: var(--muted); margin-top: .4rem; }
+
+  /* sessions */
+  .season-tabs { display: none; gap: .4rem; background: #dcd2bc; border-radius: 999px; padding: .3rem; max-width: 100%; margin-bottom: 1.25rem; }
+  .js .season-tabs { display: inline-flex; }
+  .season-tabs button {
+    font: inherit; font-weight: 700; font-size: .92rem; white-space: nowrap; min-height: 2.75rem; padding: 0 .9rem; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .season-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .season > h3 { font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 1.5rem 0 .75rem; }
+  .js .season > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .js .season[hidden] { display: none; }
+  .slots { border-top: 2px solid var(--ink); }
+  .slot { display: grid; gap: .3rem 1.5rem; padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+  .slot .when { font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; }
+  .slot .when span { display: block; font-weight: 500; font-size: 1rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .slot p { color: var(--muted); margin-top: .2rem; max-width: 34rem; }
+  .tag {
+    display: inline-block; width: fit-content; height: fit-content; white-space: nowrap;
+    font-size: .8rem; font-weight: 700; letter-spacing: .02em; padding: .3rem .7rem; border-radius: 999px;
+    background: #dfd5bf; color: var(--ink);
+  }
+  .tag.new { background: var(--sun); }
+  .tag.exp { background: var(--ink); color: #fff; }
+  .foot-note { margin-top: 1.25rem; color: var(--muted); font-size: .98rem; }
+  .foot-note a { font-weight: 700; color: var(--ink); text-underline-offset: .2em; }
+
+  /* what we paddle */
+  .kinds { display: grid; gap: 0; border-top: 1px solid rgba(207, 227, 223, .25); }
+  .kinds li { display: grid; grid-template-columns: 3.25rem 1fr; gap: .25rem 1.1rem; padding: 1.5rem 0; border-bottom: 1px solid rgba(207, 227, 223, .25); }
+  .kinds svg { width: 3.25rem; height: 3.25rem; grid-row: span 2; }
+  .kinds h3 { font-size: 1.35rem; align-self: end; }
+  .kinds p { color: var(--mist); grid-column: 2; }
+
+  /* trips */
+  .trips { display: grid; gap: .9rem; }
+  .trip {
+    display: grid; grid-template-columns: 4.6rem 1fr; gap: .3rem 1.1rem; align-items: start;
+    background: var(--card); border: 1px solid var(--line); border-radius: 1.25rem; padding: 1.1rem 1.25rem 1.2rem 1.1rem;
+  }
+  .trip time {
+    grid-row: span 3; text-align: center; background: var(--water); color: #fff; border-radius: .9rem; padding: .6rem .3rem .65rem;
+    font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2;
+  }
+  .trip time b { display: block; font-size: 1.9rem; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .trip p { color: var(--muted); }
+  .trip .meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .45rem; }
+
+  /* membership */
+  .tint { background: #ece5d5; }
+  .prices { display: grid; gap: 1rem; }
+  .price { background: var(--card); border-radius: 1.25rem; padding: 1.6rem 1.5rem; border: 1px solid var(--line); }
+  .price .sum { font-size: 3rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: .5rem 0 .2rem; font-variant-numeric: tabular-nums; }
+  .price .sum small { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+  .price p { color: var(--muted); }
+  .price .sum { color: var(--ink); }
+  .included { margin-top: 2rem; display: grid; gap: .6rem 2rem; }
+  .included li { position: relative; padding-left: 1.9rem; }
+  .included li::before {
+    content: ""; position: absolute; left: 0; top: .32em; width: 1.15rem; height: 1.15rem; border-radius: 50%;
+    background: var(--reed) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* before you come */
+  .two { display: grid; gap: 2.5rem; }
+  .lists { display: grid; gap: 1.5rem; }
+  .lists h3 { margin-bottom: .6rem; }
+  .plain li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  .plain li:first-child { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  details:first-of-type { border-top: 2px solid var(--ink); }
+  summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    min-height: 3.5rem; padding: .8rem 0; cursor: pointer; font-weight: 700; font-size: 1.1rem; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ""; flex: none; width: .7rem; height: .7rem; margin-right: .3rem;
+    border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink);
+    transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s ease;
+  }
+  details[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  details p { color: var(--muted); padding: 0 2rem 1.2rem 0; max-width: 36rem; }
+
+  /* join */
+  .join { position: relative; overflow: hidden; background: linear-gradient(190deg, var(--water), var(--deep)); }
+  .join-grid { position: relative; display: grid; gap: 2rem; }
+  .join-grid form { grid-row: 2; }
+  form { display: grid; gap: 1rem; background: var(--paper); color: var(--ink); border-radius: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); }
+  label { display: grid; gap: .35rem; font-weight: 700; font-size: .98rem; }
+  label span { font-weight: 500; color: var(--muted); }
+  input, select, textarea {
+    font: inherit; color: var(--ink); background: #fff; width: 100%;
+    border: 1.5px solid #b9ae97; border-radius: .7rem; padding: .7rem .85rem; min-height: 3rem;
+  }
+  textarea { min-height: 5.5rem; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--buoy); outline-offset: 1px; border-color: var(--ink); }
+  form .btn { width: 100%; }
+  .form-note { font-size: .92rem; color: var(--muted); }
+  .form-note a { font-weight: 700; color: var(--ink); }
+  .sent { background: #e2ecd9; border-radius: .7rem; padding: .8rem 1rem; font-weight: 600; }
+  .find { display: grid; gap: 1.4rem; margin: 0; align-content: start; }
+  .find dt { font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sun); }
+  .find dd { margin-top: .25rem; color: var(--mist); }
+  .find a { color: #fff; font-weight: 700; text-underline-offset: .2em; }
+
+  footer { background: var(--deep); color: var(--mist); padding-block: 2rem 2.5rem; font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; }
+  footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; font-weight: 600; text-underline-offset: .2em; }
+  footer p { align-self: center; }
+
+  /* ---------- wider screens ---------- */
+  @media (min-width: 44rem) {
+    .wide-only { display: block; }
+    .season-tabs button { font-size: 1rem; padding: 0 1.2rem; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .slot { grid-template-columns: 11rem 1fr auto; align-items: start; }
+    .kinds { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+    .prices { grid-template-columns: repeat(3, 1fr); }
+    .included { grid-template-columns: 1fr 1fr; }
+    .lists { grid-template-columns: 1fr 1fr; }
+    .trip { grid-template-columns: 5.5rem 1fr auto; padding: 1.25rem 1.5rem 1.25rem 1.25rem; }
+    .trip time { grid-row: span 2; }
+    .trip .meta { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; justify-content: flex-end; align-self: center; max-width: 20rem; }
+  }
+  @media (min-width: 60rem) {
+    .hero-grid { grid-template-columns: 1.25fr .75fr; align-items: center; padding-block: 3rem 8rem; }
+    .afloat { width: 100%; max-width: 34rem; }
+    .two { grid-template-columns: 1fr 1fr; gap: 4.5rem; align-items: start; }
+    .two.lean { grid-template-columns: .85fr 1.15fr; }
+    .join-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 4.5rem; }
+    .join-grid form { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  @media (max-width: 22.5rem) {
+    .season-tabs button { white-space: normal; flex: 1; line-height: 1.2; padding: .3rem .8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .paddle, .drift, .ring { animation: none; }
+    .ring { opacity: .3; }
+    .btn, summary::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="hero dark">
+  <svg class="ripples" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <pattern id="rip-a" width="260" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+        <path d="M0 29 Q 32.5 14 65 29 T 130 29 T 195 29 T 260 29" fill="none" stroke="#cfe3df" stroke-opacity=".09" stroke-width="1.5"/>
+      </pattern>
+      <pattern id="rip-b" width="170" height="94" patternUnits="userSpaceOnUse" patternTransform="rotate(-8) translate(40 20)">
+        <path d="M0 47 Q 21 38 42.5 47 T 85 47" fill="none" stroke="#cfe3df" stroke-opacity=".13" stroke-width="1.5" stroke-linecap="round"/>
+      </pattern>
+      <radialGradient id="glow" cx="78%" cy="38%" r="60%">
+        <stop offset="0" stop-color="#2b8a86" stop-opacity=".5"/>
+        <stop offset="1" stop-color="#2b8a86" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#glow)"/>
+    <rect width="100%" height="100%" fill="url(#rip-a)"/>
+    <rect width="100%" height="100%" fill="url(#rip-b)"/>
+  </svg>
+
+  <div class="wrap top">
+    <a class="brand" href="#top" id="top" aria-label="Heron Reach Kayak Club, top of page">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" fill="#ffc531"/>
+        <path d="M9 37 C16 27 28 15 40 10 C36 22 24 33 9 37 Z" fill="#12272b"/>
+        <path d="M13 13 L36 36" stroke="#12272b" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="13.500" cy="13.500" rx="5.2" ry="2.6" transform="rotate(45 13.5 13.5)" fill="#ff6a2b"/>
+        <ellipse cx="35.500" cy="35.500" rx="5.2" ry="2.6" transform="rotate(45 35.5 35.5)" fill="#ff6a2b"/>
+        <circle cx="24.500" cy="23.500" r="3.4" fill="#ffc531"/>
+      </svg>
+      <span>Heron Reach<small>Kayak Club</small></span>
+    </a>
+    <nav class="nav" aria-label="Sections of this page">
+      <ul>
+        <li><a href="#sessions">Sessions</a></li>
+        <li><a href="#trips">Trips</a></li>
+        <li><a href="#membership">Membership</a></li>
+        <li class="wide-only"><a class="nav-join" href="#join">Try a session</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap hero-grid">
+    <div>
+      <p class="now" id="now"><i></i><span>On the water every week of the year</span></p>
+      <h1><span>Quiet water,</span> <em>fast water,</em> <span>good company.</span></h1>
+      <p class="lede">We are a friendly club that paddles the river all year round. Never sat in a kayak? Come as you are: we lend the boat, the paddle and the buoyancy aid, and a coach stays beside you.</p>
+      <div class="hero-actions">
+        <a class="btn btn-sun" href="#join">Book a taster session</a>
+        <a class="btn btn-ghost" href="#sessions">See the weekly sessions</a>
+      </div>
+    </div>
+
+    <svg class="afloat" viewBox="0 0 520 500" role="img" aria-label="Three kayaks seen from above, paddling together across the river">
+      <!-- kayak 1 -->
+      <g transform="translate(318 170) rotate(-34)">
+        <g class="drift">
+          <path d="M0 104 L-46 250 M0 104 L46 250" stroke="#cfe3df" stroke-opacity=".22" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M-14 150 Q0 160 14 150 M-24 196 Q0 212 24 196" stroke="#cfe3df" stroke-opacity=".2" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle class="ring" cx="-58" cy="46" r="13" fill="none" stroke="#cfe3df" stroke-width="1.5"/>
+          <circle class="ring r2" cx="58" cy="70" r="13" fill="none" stroke="#cfe3df" stroke-width="1.5"/>
+          <path d="M3 -106 C19 -68 22 -30 22 2 C22 42 16 82 3 114 C-9 82 -14 42 -14 2 C-14 -30 -11 -68 3 -106 Z" fill="#041b1f" fill-opacity=".35" transform="translate(5 7)"/>
+          <path d="M0 -110 C15 -70 18 -30 18 0 C18 40 13 80 0 110 C-13 80 -18 40 -18 0 C-18 -30 -15 -70 0 -110 Z" fill="#ff6a2b"/>
+          <path d="M0 -106 C9 -70 10 -40 10 -24 L0 -24 Z" fill="#ff8b55"/>
+          <path d="M-11 -58 L11 -52 M-11 -52 L11 -58 M-10 64 L10 64" stroke="#12272b" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="0" cy="6" rx="12" ry="21" fill="#12272b"/>
+          <g class="paddle">
+            <path d="M-56 4 L56 4" stroke="#12272b" stroke-width="3.4" stroke-linecap="round"/>
+            <ellipse cx="-60" cy="4" rx="15" ry="6.5" fill="#fffbf2"/>
+            <ellipse cx="60" cy="4" rx="15" ry="6.5" fill="#fffbf2"/>
+          </g>
+          <ellipse cx="0" cy="6" rx="15.500" ry="7.5" fill="#ffc531"/>
+          <circle cx="0" cy="3.500" r="6.8" fill="#fffbf2"/>
+        </g>
+      </g>
+      <!-- kayak 2 -->
+      <g class="k2" transform="translate(170 300) rotate(-40) scale(.92)">
+        <g class="drift b">
+          <path d="M0 104 L-46 250 M0 104 L46 250" stroke="#cfe3df" stroke-opacity=".22" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M-14 150 Q0 160 14 150 M-24 196 Q0 212 24 196" stroke="#cfe3df" stroke-opacity=".2" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle class="ring r2" cx="-58" cy="52" r="13" fill="none" stroke="#cfe3df" stroke-width="1.5"/>
+          <circle class="ring" cx="58" cy="76" r="13" fill="none" stroke="#cfe3df" stroke-width="1.5"/>
+          <path d="M3 -106 C19 -68 22 -30 22 2 C22 42 16 82 3 114 C-9 82 -14 42 -14 2 C-14 -30 -11 -68 3 -106 Z" fill="#041b1f" fill-opacity=".35" transform="translate(5 7)"/>
+          <path d="M0 -110 C15 -70 18 -30 18 0 C18 40 13 80 0 110 C-13 80 -18 40 -18 0 C-18 -30 -15 -70 0 -110 Z" fill="#ffc531"/>
+          <path d="M0 -106 C9 -70 10 -40 10 -24 L0 -24 Z" fill="#ffd96b"/>
+          <path d="M-11 -58 L11 -52 M-11 -52 L11 -58 M-10 64 L10 64" stroke="#12272b" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="0" cy="6" rx="12" ry="21" fill="#12272b"/>
+          <g class="paddle">
+            <path d="M-56 4 L56 4" stroke="#12272b" stroke-width="3.4" stroke-linecap="round"/>
+            <ellipse cx="-60" cy="4" rx="15" ry="6.5" fill="#ff6a2b"/>
+            <ellipse cx="60" cy="4" rx="15" ry="6.5" fill="#ff6a2b"/>
+          </g>
+          <ellipse cx="0" cy="6" rx="15.500" ry="7.5" fill="#ff6a2b"/>
+          <circle cx="0" cy="3.500" r="6.8" fill="#12272b"/>
+        </g>
+      </g>
+      <!-- kayak 3 -->
+      <g class="k3" transform="translate(392 372) rotate(-27) scale(.86)">
+        <g class="drift c">
+          <path d="M0 104 L-46 250 M0 104 L46 250" stroke="#cfe3df" stroke-opacity=".22" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M-14 150 Q0 160 14 150" stroke="#cfe3df" stroke-opacity=".2" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle class="ring" cx="-58" cy="40" r="13" fill="none" stroke="#cfe3df" stroke-width="1.5"/>
+          <circle class="ring r2" cx="58" cy="64" r="13" fill="none" stroke="#cfe3df" stroke-width="1.5"/>
+          <path d="M3 -106 C19 -68 22 -30 22 2 C22 42 16 82 3 114 C-9 82 -14 42 -14 2 C-14 -30 -11 -68 3 -106 Z" fill="#041b1f" fill-opacity=".35" transform="translate(5 7)"/>
+          <path d="M0 -110 C15 -70 18 -30 18 0 C18 40 13 80 0 110 C-13 80 -18 40 -18 0 C-18 -30 -15 -70 0 -110 Z" fill="#fffbf2"/>
+          <path d="M0 -110 C8 -90 12 -74 14 -60 L-14 -60 C-12 -74 -8 -90 0 -110 Z" fill="#2b8a86"/>
+          <path d="M-11 -46 L11 -40 M-11 -40 L11 -46 M-10 64 L10 64" stroke="#12272b" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="0" cy="6" rx="12" ry="21" fill="#12272b"/>
+          <g class="paddle">
+            <path d="M-56 4 L56 4" stroke="#12272b" stroke-width="3.4" stroke-linecap="round"/>
+            <ellipse cx="-60" cy="4" rx="15" ry="6.5" fill="#ffc531"/>
+            <ellipse cx="60" cy="4" rx="15" ry="6.5" fill="#ffc531"/>
+          </g>
+          <ellipse cx="0" cy="6" rx="15.500" ry="7.5" fill="#2b8a86"/>
+          <circle cx="0" cy="3.500" r="6.8" fill="#ff6a2b"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <svg class="shore" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 80 L0 46 C180 10 330 70 520 48 C720 24 860 4 1060 34 C1230 60 1340 40 1440 22 L1440 80 Z" fill="#f5f0e6"/>
+  </svg>
+</header>
+
+<main id="main">
+
+  <section id="start" aria-labelledby="start-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">New to paddling</p>
+        <h2 id="start-h">Three steps from the bank <em>to the boat.</em></h2>
+        <p class="lede">You do not need to own anything, know anything or be especially fit. Most of our members started exactly here.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Come to a taster</h3>
+          <p>Two hours on calm water with a coach. Bring clothes that can get wet and a towel. We bring everything else.</p>
+        </li>
+        <li>
+          <h3>Learn the basics</h3>
+          <p>A six-week beginners' course teaches you to steer, to stop, to turn and what to do if you tip over. You will tip over. It is fine.</p>
+        </li>
+        <li>
+          <h3>Paddle with the club</h3>
+          <p>Join, and the club nights, the trips and the club's boats are yours to use. Somebody is on the water most days of the week.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="sessions" class="tint" aria-labelledby="sessions-h">
+    <div class="wrap two lean">
+      <div class="head">
+        <p class="eyebrow">Every week</p>
+        <h2 id="sessions-h">When we are <em>on the water.</em></h2>
+        <p class="lede">The river in the light months, the pool and the short days in the dark ones. All sessions start at the boathouse unless it says otherwise.</p>
+      </div>
+      <div>
+        <div class="season-tabs" role="tablist" aria-label="Season">
+          <button type="button" role="tab" id="tab-summer" aria-controls="summer" aria-selected="true">April to October</button>
+          <button type="button" role="tab" id="tab-winter" aria-controls="winter" aria-selected="false" tabindex="-1">November to March</button>
+        </div>
+
+        <div class="season" id="summer" role="tabpanel" aria-labelledby="tab-summer">
+          <h3>April to October</h3>
+          <ul class="slots">
+            <li class="slot">
+              <div class="when">Tuesday <span>18:30 to 20:30</span></div>
+              <div><h3>Club night</h3><p>The big one. Everybody on the river, in groups by experience, then tea at the boathouse.</p></div>
+              <span class="tag">All members</span>
+            </li>
+            <li class="slot">
+              <div class="when">Thursday <span>18:30 to 20:00</span></div>
+              <div><h3>Beginners' course</h3><p>Six evenings in a row with the same coach and the same small group.</p></div>
+              <span class="tag new">Beginners</span>
+            </li>
+            <li class="slot">
+              <div class="when">Saturday <span>09:30 to 11:30</span></div>
+              <div><h3>Taster and improvers</h3><p>First time in a kayak, or first time in a while. All kit provided.</p></div>
+              <span class="tag new">First-timers welcome</span>
+            </li>
+            <li class="slot">
+              <div class="when">Sunday <span>from 10:00</span></div>
+              <div><h3>River trip</h3><p>Most Sundays, somewhere further afield. See the trips list for where and how hard.</p></div>
+              <span class="tag">Varies by trip</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="season" id="winter" role="tabpanel" aria-labelledby="tab-winter">
+          <h3>November to March</h3>
+          <ul class="slots">
+            <li class="slot">
+              <div class="when">Wednesday <span>20:00 to 21:00</span></div>
+              <div><h3>Pool session</h3><p>Rolling, rescues and confidence, in warm water at the leisure centre. The first Wednesday of each month is a taster.</p></div>
+              <span class="tag new">First-timers welcome</span>
+            </li>
+            <li class="slot">
+              <div class="when">Saturday <span>10:00 to 12:00</span></div>
+              <div><h3>Winter river paddle</h3><p>A steady paddle in daylight. Cold-water clothing is needed; ask and we will tell you what to wear.</p></div>
+              <span class="tag">Improvers and up</span>
+            </li>
+            <li class="slot">
+              <div class="when">Sunday <span>when the rivers are up</span></div>
+              <div><h3>White water</h3><p>Rain is good news in winter. Trips are called a few days ahead, when we know the levels.</p></div>
+              <span class="tag exp">Experienced</span>
+            </li>
+          </ul>
+        </div>
+
+        <p class="foot-note">Sessions are cancelled if the river is too high or the wind too strong. We tell members by message the evening before. <a href="#join">New here? Book a taster first.</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" aria-labelledby="kinds-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">What we paddle</p>
+        <h2 id="kinds-h">One club, <em>four kinds of water.</em></h2>
+      </div>
+      <ul class="kinds">
+        <li>
+          <svg viewBox="0 0 52 52" fill="none" stroke="#ffc531" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20 q5.250 -5 10.500 0 t10.500 0 t10.500 0 t10.500 0"/><path d="M5 30 q5.250 -5 10.500 0 t10.500 0 t10.500 0 t10.500 0" opacity=".7"/><path d="M5 40 q5.250 -5 10.500 0 t10.500 0 t10.500 0 t10.500 0" opacity=".4"/></svg>
+          <h3>Flat water and touring</h3>
+          <p>Long, easy miles on the river and the canal. Herons, kingfishers and a flask at the halfway point.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 52 52" fill="none" stroke="#ffc531" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 40 L16 24 L24 32 L33 14 L46 40 Z"/><path d="M5 46 q5.250 -4 10.500 0 t10.500 0 t10.500 0 t10.500 0"/></svg>
+          <h3>White water</h3>
+          <p>Rapids, weirs and moving water, learned one grade at a time with people who know the rivers.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 52 52" fill="none" stroke="#ffc531" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 30 a12 12 0 0 1 24 0"/><path d="M26 8 v4 M9 14 l3 3 M43 14 l-3 3"/><path d="M4 30 h44"/><path d="M5 40 q5.250 -5 10.500 0 t10.500 0 t10.500 0 t10.500 0"/></svg>
+          <h3>Sea and estuary</h3>
+          <p>Summer days on the coast: tides, cliffs, seals, and chips on the beach afterwards.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 52 52" fill="none" stroke="#ffc531" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="26" cy="22" r="11"/><path d="M15.500 19 q10.500 6 21 0 M26 11 q-6 11 0 22"/><path d="M5 44 q5.250 -5 10.500 0 t10.500 0 t10.500 0 t10.500 0"/></svg>
+          <h3>Pool and polo</h3>
+          <p>Winter evenings indoors: learning to roll, and canoe polo, which is as chaotic as it sounds.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="trips" aria-labelledby="trips-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Coming up</p>
+        <h2 id="trips-h">Trips <em>away from home water.</em></h2>
+        <p class="lede">Members sign up at the boathouse or by message. Each trip says who it suits; if you are unsure, ask the leader.</p>
+      </div>
+      <ul class="trips">
+        <li class="trip">
+          <time datetime="2027-01-16">Sat <b>16</b> Jan</time>
+          <h3>Weir to the town bridge</h3>
+          <p>Nine kilometres downstream with two easy rapids and a pub lunch.</p>
+          <div class="meta"><span class="tag">Grade 2</span><span class="tag">Improvers and up</span></div>
+        </li>
+        <li class="trip">
+          <time datetime="2027-02-07">Sun <b>7</b> Feb</time>
+          <h3>Winter estuary paddle</h3>
+          <p>Up with the tide and back with it. Sheltered water, big skies, many birds.</p>
+          <div class="meta"><span class="tag">Sheltered sea</span><span class="tag">Improvers and up</span></div>
+        </li>
+        <li class="trip">
+          <time datetime="2027-03-06">Sat <b>6</b> Mar</time>
+          <h3>White water day</h3>
+          <p>A full day on a bigger river, with coaching on the way down. Helmets on.</p>
+          <div class="meta"><span class="tag">Grade 2 to 3</span><span class="tag exp">Experienced</span></div>
+        </li>
+        <li class="trip">
+          <time datetime="2027-04-17">Sat <b>17</b> Apr</time>
+          <h3>Camping weekend on the lake</h3>
+          <p>Two days, one night, short paddles and a fire. Families and brand-new members very welcome.</p>
+          <div class="meta"><span class="tag">Flat water</span><span class="tag new">Everyone</span></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="membership" class="tint" aria-labelledby="mem-h">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Membership</p>
+        <h2 id="mem-h">A year of paddling <em>for less than a pair of boots.</em></h2>
+        <p class="lede">A taster session costs £10, and we take it off your membership if you join within a month.</p>
+      </div>
+      <ul class="prices">
+        <li class="price">
+          <h3>Adult</h3>
+          <p class="sum">£60 <small>a year</small></p>
+          <p>Aged 18 and over.</p>
+        </li>
+        <li class="price">
+          <h3>Junior</h3>
+          <p class="sum">£30 <small>a year</small></p>
+          <p>Aged 10 to 17, with a parent's or guardian's consent.</p>
+        </li>
+        <li class="price">
+          <h3>Family</h3>
+          <p class="sum">£110 <small>a year</small></p>
+          <p>Two adults and all the juniors at one address.</p>
+        </li>
+      </ul>
+      <ul class="included" aria-label="What membership includes">
+        <li>Club boats, paddles, buoyancy aids and helmets at every session</li>
+        <li>Coaching on club nights and on the beginners' course</li>
+        <li>A place on club trips, and a lift share to get there</li>
+        <li>Racking for your own boat at the boathouse, when a space comes up</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="before" aria-labelledby="before-h">
+    <div class="wrap two">
+      <div>
+        <div class="head">
+          <p class="eyebrow">Before you come</p>
+          <h2 id="before-h">What to bring, <em>and what not to worry about.</em></h2>
+        </div>
+        <div class="lists">
+          <div>
+            <h3>You bring</h3>
+            <ul class="plain">
+              <li>Clothes that can get wet (not jeans)</li>
+              <li>Old trainers or wetsuit shoes</li>
+              <li>A towel and a full change of clothes</li>
+              <li>A drink, and a warm layer for afterwards</li>
+            </ul>
+          </div>
+          <div>
+            <h3>We provide</h3>
+            <ul class="plain">
+              <li>A kayak that fits you</li>
+              <li>A paddle and a spray deck</li>
+              <li>A buoyancy aid and a helmet</li>
+              <li>A coach, and tea</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+        <details>
+          <summary>Do I need to be able to swim?</summary>
+          <p>Yes. You should be able to swim 25 metres in light clothing and be happy with your head under water. You will wear a buoyancy aid the whole time you are afloat.</p>
+        </details>
+        <details>
+          <summary>What happens if I capsize?</summary>
+          <p>You fall out, you float, and a coach helps you and the boat back to the bank. We practise it on purpose in the first session so that it stops being a worry.</p>
+        </details>
+        <details>
+          <summary>Can children come?</summary>
+          <p>From the age of 10. Under-18s need a consent form signed by a parent or guardian, and under-14s need an adult to stay at the boathouse during the session.</p>
+        </details>
+        <details>
+          <summary>Can I bring my own boat?</summary>
+          <p>Of course. Bring it to a club night and a coach will check that it floats as it should and that it suits the water we are on.</p>
+        </details>
+        <details>
+          <summary>What if I have a disability or a health condition?</summary>
+          <p>Tell us when you book and we will work out together what you need. Kayaking suits more bodies than most people expect.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="join" class="join dark" aria-labelledby="join-h">
+    <svg class="ripples" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <rect width="100%" height="100%" fill="url(#rip-a)"/>
+      <rect width="100%" height="100%" fill="url(#rip-b)"/>
+    </svg>
+    <div class="wrap join-grid">
+      <div class="join-head">
+        <p class="eyebrow">Try a session</p>
+        <h2 id="join-h">Come and <em>get wet.</em></h2>
+        <p class="lede">Tell us who you are and when you would like to come. Somebody from the club will write back with a date and what to bring.</p>
+      </div>
+        <dl class="find">
+          <div>
+            <dt>Find us</dt>
+            <dd>The Boathouse, Mill Lane, by the old bridge.<br>Parking on the lane; bike racks by the slipway.</dd>
+          </div>
+          <div>
+            <dt>Write to us</dt>
+            <dd><a href="mailto:hello@heronreach.example">hello@heronreach.example</a></dd>
+          </div>
+          <div>
+            <dt>Or just turn up</dt>
+            <dd>Tuesday evenings from 18:15 in summer. Ask for whoever is holding the clipboard.</dd>
+          </div>
+        </dl>
+
+      <form id="taster" data-mailto="hello@heronreach.example" action="mailto:hello@heronreach.example" method="post" enctype="text/plain" novalidate>
+        <label for="f-name">Your name
+          <input id="f-name" name="name" type="text" autocomplete="name" required>
+        </label>
+        <label for="f-email">Your email address
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+        </label>
+        <label for="f-session">Which session would suit you?
+          <select id="f-session" name="session">
+            <option>Saturday taster (Apr to Oct)</option>
+            <option>Pool taster (Nov to Mar)</option>
+            <option>Beginners' course, Thursdays</option>
+            <option>A club night: I already paddle</option>
+          </select>
+        </label>
+        <label for="f-note">Anything we should know? <span>How many of you, ages of any children, anything you are nervous about.</span>
+          <textarea id="f-note" name="note" rows="3"></textarea>
+        </label>
+        <p id="f-error" class="form-note" role="alert" hidden></p>
+        <button class="btn btn-ink" type="submit">Write the email for me</button>
+        <p class="form-note" id="f-help">This opens your own email app with the message filled in, ready to send. Nothing is stored on this site.</p>
+        <p class="sent" id="f-sent" role="status" hidden>Your email app should now be open with the message ready. If nothing happened, write to <a href="mailto:hello@heronreach.example">hello@heronreach.example</a>.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Heron Reach Kayak Club. Run by its members, for its members.</p>
+    <a href="#top">Back to the top</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add('js');
+
+  // Which season is it? April to October is the river season.
+  var month = new Date().getMonth(); // 0 = January
+  var summerNow = month >= 3 && month <= 9;
+
+  var tabs = [document.getElementById('tab-summer'), document.getElementById('tab-winter')];
+  var panels = [document.getElementById('summer'), document.getElementById('winter')];
+
+  function choose(i, focus) {
+    tabs.forEach(function (t, n) {
+      var on = n === i;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      panels[n].hidden = !on;
+    });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, n) {
+    t.addEventListener('click', function () { choose(n, false); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); choose(n === 0 ? 1 : 0, true); }
+      if (e.key === 'Home') { e.preventDefault(); choose(0, true); }
+      if (e.key === 'End') { e.preventDefault(); choose(1, true); }
+    });
+  });
+  choose(summerNow ? 0 : 1, false);
+
+  var now = document.querySelector('#now span');
+  if (now) {
+    now.textContent = summerNow
+      ? 'Now: on the river four days a week'
+      : 'Now: winter pool and river sessions';
+  }
+
+  // Offer the taster that is running in this season first.
+  var session = document.getElementById('f-session');
+  if (session && !summerNow) session.selectedIndex = 1;
+
+  // The form writes an email in the visitor's own email app. There is no server.
+  var form = document.getElementById('taster');
+  var error = document.getElementById('f-error');
+  var sent = document.getElementById('f-sent');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = form.elements.name;
+    var email = form.elements.email;
+    var problem = '';
+    var first = null;
+    if (!name.value.trim()) { problem = 'Please tell us your name.'; first = name; }
+    else if (!email.value.trim() || !email.checkValidity()) { problem = 'Please give an email address we can reply to.'; first = email; }
+    [name, email].forEach(function (f) { f.removeAttribute('aria-invalid'); });
+    if (problem) {
+      error.textContent = problem;
+      error.hidden = false;
+      sent.hidden = true;
+      first.setAttribute('aria-invalid', 'true');
+      first.focus();
+      return;
+    }
+    error.hidden = true;
+    var lines = [
+      'Hello,',
+      '',
+      'I would like to try a session with the club.',
+      '',
+      'Name: ' + name.value.trim(),
+      'Email: ' + email.value.trim(),
+      'Session: ' + form.elements.session.value
+    ];
+    var note = form.elements.note.value.trim();
+    if (note) lines.push('', 'Good to know: ' + note);
+    lines.push('', 'Thank you.');
+    var href = 'mailto:' + form.getAttribute('data-mailto') +
+      '?subject=' + encodeURIComponent('Taster session: ' + name.value.trim()) +
+      '&body=' + encodeURIComponent(lines.join('\n'));
+    sent.hidden = false;
+    window.location.href = href;
+  });
+})();
+</script>
+</body>
+</html>

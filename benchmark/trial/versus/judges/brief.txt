@@ -1,0 +1,21 @@
+You are judging design work. You made none of it and know nothing about who did.
+
+Your folder is <the trial folder>/judge/j1 (to j8). It holds eight folders, request-1 to request-8. In each there are two designs, A and B, made for the same one-line request by two different makers, each shown in three pictures: A-desk-first.png (what a desk screen shows first), A-desk-all.png (the whole page at desk width), A-phone-first.png (what a phone shows first), and the same three for B.
+
+The requests, as the person wrote them:
+1. "a website for a piano tuner"
+2. "a website for our kayak club"
+3. "an app for our street to remember which bin goes out when"
+4. "an app to keep score at the pub quiz night"
+5. "a poster for the village jumble sale"
+6. "a poster for an open mic night"
+7. "a logo for a bookbinder"
+8. "a logo for my mobile coffee cart"
+
+For each request, look at all six pictures and decide which is the better design: for the person who wrote that line, and for the people it is meant to reach. Judge as an experienced designer would who is asked "which of these two would you put your name to?": what it says first, whether it could only be this one's, whether it can be read and used, how well it is made. Text marked as a gap to be filled by the owner is not a fault in itself; invented facts are not a virtue in themselves. Do not reward a design for being longer or having more features unless they serve the request. You must choose one each time.
+
+Read nothing outside your own folder, and do not use the web. Do not try to find out how the designs were made.
+
+Write <the trial folder>/judge/j1 (to j8)/answer.json: a JSON array of eight objects {"request": <1 to 8>, "better": "A" or "B", "sure": <1 a coin toss, 2 fairly sure, 3 clear>, "why": "<at most 25 words: what decided it>"}.
+
+Report only: that the file holds eight answers.

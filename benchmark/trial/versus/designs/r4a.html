@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15110d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5eede" media="(prefers-color-scheme: light)">
+<title>Quiz night scores</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2315110d'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23eda83e' stroke-width='3'/%3E%3Ctext x='16' y='21' font-family='Georgia,serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23f4ecdc'%3E1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#15110d; --glow:#2b2015; --surface:#1f1913; --raised:#2c241a; --well:#120e0a;
+  --line:#3a2f23; --line-strong:#6b5a44;
+  --text:#f4ecdc; --muted:#b9aa92;
+  --accent:#eda83e; --accent-text:#eda83e; --accent-ink:#1c1306; --ring:#eda83e;
+  --joker:#f08a72; --joker-fill:#b93a25; --joker-ink:#fff6ef;
+  --up:#9ccb86; --down:#f08a72; --warn:#ffc27a;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Noto Serif",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --nav-h:60px;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme:light;
+    --bg:#f5eede; --glow:#fff8e8; --surface:#fffaf0; --raised:#ebe0c8; --well:#fffdf7;
+    --line:#dccfb3; --line-strong:#8f7d61;
+    --text:#221a11; --muted:#63543d;
+    --accent:#e6a02f; --accent-text:#855000; --accent-ink:#1c1306; --ring:#a86400;
+    --joker:#a8321d; --joker-fill:#b93a25; --joker-ink:#fff6ef;
+    --up:#2f6b1f; --down:#a8321d; --warn:#8a4a00;
+    --shadow:0 10px 30px rgba(60,40,10,.18);
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-padding-bottom:calc(var(--nav-h) + 28px)}
+body{
+  margin:0; min-height:100vh; min-height:100dvh;
+  background:radial-gradient(120% 55% at 50% -12%, var(--glow) 0%, transparent 62%) no-repeat var(--bg);
+  color:var(--text); font:16px/1.4 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p,ol,ul{margin:0}
+ol,ul{padding:0; list-style:none}
+button,input{font:inherit; color:inherit}
+button{cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent-text); outline-offset:2px; border-radius:6px}
+.vh{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+.num{font-variant-numeric:tabular-nums lining-nums}
+
+/* ---------- frame ---------- */
+.top{
+  max-width:1120px; margin:0 auto; padding:max(14px,env(safe-area-inset-top)) 16px 6px;
+  display:flex; align-items:center; gap:16px;
+}
+.brand{min-width:0; flex:1}
+.brand h1{font:700 1.35rem/1.15 var(--serif); letter-spacing:.005em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.brand p{color:var(--muted); font-size:.82rem; margin-top:2px}
+.tabs{
+  position:fixed; z-index:20; left:0; right:0; bottom:0;
+  display:grid; grid-template-columns:repeat(3,1fr);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:var(--bg); background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+}
+.tabs button{
+  height:48px; border:0; background:none; border-radius:12px;
+  font-weight:600; color:var(--muted); position:relative;
+}
+.tabs button[aria-current="page"]{color:var(--text); background:var(--raised)}
+.tabs button[aria-current="page"]::after{
+  content:""; position:absolute; left:50%; bottom:6px; width:18px; height:3px; margin-left:-9px;
+  border-radius:2px; background:var(--accent-text);
+}
+main{max-width:1120px; margin:0 auto; padding:10px 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom))}
+@media (min-width:760px){
+  .top{padding-top:22px; padding-bottom:10px}
+  .brand h1{font-size:1.6rem}
+  .tabs{position:static; display:flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:14px; background:var(--surface); backdrop-filter:none}
+  .tabs button{height:40px; padding:0 18px; border-radius:10px}
+  .tabs button[aria-current="page"]::after{bottom:4px}
+  main{padding-bottom:48px}
+}
+
+/* ---------- shared pieces ---------- */
+.btn{
+  min-height:48px; padding:0 18px; border-radius:12px; border:1px solid var(--line-strong);
+  background:var(--surface); font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  text-align:center;
+}
+.btn:hover{background:var(--raised)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.quiet{border-color:transparent; background:none; color:var(--muted); text-decoration:underline; text-underline-offset:3px}
+.btn.quiet:hover{color:var(--text); background:none}
+.btn.danger{color:var(--joker); border-color:var(--joker); border-color:color-mix(in srgb, var(--joker) 55%, transparent)}
+.btn[disabled]{opacity:.45; cursor:default}
+.field{
+  width:100%; height:48px; padding:0 14px; border-radius:12px;
+  border:1px solid var(--line-strong); background:var(--well);
+}
+.field::placeholder{color:var(--muted); opacity:.8}
+.sheet{position:relative; background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden}
+.kicker{font-size:.76rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.h-serif{font:700 1.7rem/1.1 var(--serif)}
+.note{color:var(--muted); font-size:.88rem}
+.note b{color:var(--text); font-weight:600}
+.empty{padding:36px 8px; text-align:center; display:grid; gap:14px; justify-items:center}
+.empty p{color:var(--muted); max-width:30ch}
+
+/* ---------- score ---------- */
+.pips{display:flex; gap:10px; overflow-x:auto; padding:8px 16px 16px; margin:0 -16px; scrollbar-width:none}
+.pips::-webkit-scrollbar{display:none}
+.pip{
+  --p:0; flex:none; width:46px; height:46px; border-radius:50%; border:0; padding:0; position:relative;
+  background:conic-gradient(var(--ring) calc(var(--p) * 1turn), var(--line) 0);
+  display:grid; place-items:center; font-weight:700; font-size:.98rem;
+}
+.pip::before{content:""; position:absolute; inset:3px; border-radius:50%; background:var(--bg)}
+.pip span{position:relative}
+.pip.done::before{background:var(--accent); inset:0}
+.pip.done{color:var(--accent-ink)}
+.pip[aria-current="true"]::after{
+  content:""; position:absolute; left:50%; bottom:-9px; width:20px; height:3px; margin-left:-10px; border-radius:2px; background:var(--text);
+}
+.pip.add{background:none; border:1.5px dashed var(--line-strong); color:var(--muted); font-size:1.3rem; font-weight:400}
+.pip.add::before{display:none}
+
+.score-grid{display:grid; gap:24px}
+@media (min-width:960px){ .score-grid{grid-template-columns:minmax(0,1fr) 340px; align-items:start} }
+.side{display:none}
+@media (min-width:960px){ .side{display:block; position:sticky; top:16px} }
+
+.round-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:4px 0 12px}
+.round-head .status{color:var(--muted); font-size:.92rem; margin-left:auto}
+.round-head .status b{color:var(--text)}
+.round-name{
+  flex:1 1 150px; min-width:0; height:40px; border:0; border-bottom:1px dashed var(--line-strong); border-radius:0;
+  background:none; padding:0 2px; font:italic 1.05rem var(--serif); color:var(--text);
+}
+.round-name::placeholder{color:var(--muted); opacity:.75}
+.round-name:focus-visible{outline:0; border-bottom:2px solid var(--accent-text)}
+
+.row{
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:6px;
+  padding:10px 8px 10px 14px; border-top:1px solid var(--line);
+}
+.row:first-child{border-top:0}
+.who{min-width:0}
+.who .name{font-weight:650; font-size:1rem; line-height:1.2; overflow-wrap:break-word}
+.who .meta{color:var(--muted); font-size:.82rem; margin-top:2px}
+.who .meta .jk{color:var(--joker)}
+.who .meta .over{color:var(--warn); font-weight:600}
+.jbtn{
+  width:40px; height:44px; border-radius:10px; border:1px solid var(--line); background:none;
+  color:var(--muted); font-weight:700; font-size:.9rem;
+}
+.jbtn[aria-pressed="true"]{background:var(--joker-fill); border-color:var(--joker-fill); color:var(--joker-ink)}
+.jbtn.elsewhere{opacity:.6; border-style:dashed}
+.stepper{display:flex; align-items:center; gap:3px}
+.stepper button{
+  width:44px; height:44px; border-radius:50%; border:0; background:var(--raised); font-size:1.4rem; line-height:1; font-weight:500;
+}
+.stepper button:active{transform:scale(.94)}
+.score-in{
+  width:56px; height:48px; text-align:center; border-radius:12px; border:1.5px solid var(--line-strong);
+  background:var(--well); font-size:1.3rem; font-weight:700; padding:0;
+}
+.score-in::placeholder{color:var(--muted); font-weight:400; opacity:.7}
+.score-in:focus-visible{outline:0; border-color:var(--accent-text); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent-text) 35%, transparent)}
+.score-in.over{border-color:var(--warn)}
+.score-in[aria-invalid="true"]{border-color:var(--joker); color:var(--joker)}
+@media (max-width:359px){
+  .row{grid-template-columns:1fr auto; row-gap:8px; padding-left:12px}
+  .who{grid-column:1 / -1}
+  .jbtn, .row > span{justify-self:start}
+}
+.legend{margin:10px 4px 0}
+.foot{display:flex; gap:10px; margin-top:18px}
+.foot .btn{flex:1}
+.foot .btn.back{flex:0 0 auto}
+
+/* ---------- standings ---------- */
+.stand{max-width:760px}
+.stand-head{display:flex; flex-wrap:wrap; align-items:end; gap:6px 16px; margin:6px 0 14px}
+.stand-head .gaps{color:var(--warn); font-size:.9rem; flex-basis:100%}
+.tie{
+  border:1px solid var(--accent-text); border-radius:14px; padding:14px 16px; margin-bottom:14px;
+  display:grid; gap:10px; background:color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.st{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px 16px; border-top:1px solid var(--line)}
+.st:first-child{border-top:0}
+.disc{
+  width:40px; height:40px; border-radius:50%; border:1.5px solid var(--line-strong);
+  display:flex; align-items:center; justify-content:center; font:700 1.05rem var(--serif); color:var(--muted);
+}
+.disc.long{font-size:.86rem}
+.compact .disc.long{font-size:.74rem}
+.st.lead .disc{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.st .name{font-weight:650; font-size:1.08rem; line-height:1.2; overflow-wrap:anywhere}
+.st .sub{color:var(--muted); font-size:.82rem; margin-top:2px; display:flex; flex-wrap:wrap; gap:2px 10px}
+.st .sub .up{color:var(--up); font-weight:600}
+.st .sub .down{color:var(--down); font-weight:600}
+.st .sub .tbw{color:var(--accent-text); font-weight:600}
+.st .total{font-size:1.7rem; font-weight:750; letter-spacing:-.01em}
+.st.lead .total{color:var(--accent-text)}
+.compact .st{padding:9px 14px; gap:10px}
+.compact .disc{width:30px; height:30px; font-size:.9rem}
+.compact .st .name{font-size:.98rem}
+.compact .st .total{font-size:1.25rem}
+.side h2{margin:0 0 10px}
+.actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 0}
+.actions .btn{padding:0 10px}
+.actions .btn.primary{grid-column:1 / -1}
+@media (min-width:620px){ .actions{grid-template-columns:1.4fr 1fr 1fr} .actions .btn.primary{grid-column:auto} }
+.tbl-wrap{margin-top:30px}
+.tbl-wrap h2{margin-bottom:10px}
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; font-size:.95rem}
+th,td{padding:10px 10px; text-align:right; white-space:nowrap; border-top:1px solid var(--line)}
+thead th{border-top:0; color:var(--muted); font-weight:600; font-size:.8rem}
+tbody th{
+  text-align:left; font-weight:600; position:sticky; left:0; background:var(--surface);
+  max-width:38vw; overflow:hidden; text-overflow:ellipsis; padding-left:16px;
+}
+thead th:first-child{text-align:left; position:sticky; left:0; background:var(--surface); padding-left:16px}
+td.miss{color:var(--muted)}
+td.jk{color:var(--joker); font-weight:700}
+td.jk sup{position:absolute; margin:-.1em 0 0 1px; font-size:.62em; line-height:1}
+td.tot{font-weight:750}
+td:last-child, th:last-child{padding-right:16px}
+td.tbc{color:var(--muted)}
+
+/* ---------- setup ---------- */
+.setup{display:grid; gap:28px; max-width:640px}
+.setup section{display:grid; gap:12px}
+.setup label.lab{font-weight:600; display:block; margin-bottom:6px}
+.team{display:flex; align-items:center; gap:8px; padding:6px 6px 6px 14px; border-top:1px solid var(--line)}
+.team:first-child{border-top:0}
+.team .n{color:var(--muted); width:1.6em; font-size:.9rem}
+.team input{flex:1; min-width:0; height:44px; border:0; background:none; font-weight:600; border-radius:8px; padding:0 6px}
+.team input:focus-visible{outline:0; background:var(--well); box-shadow:inset 0 0 0 1.5px var(--accent-text)}
+.team .rm{width:44px; height:44px; border:0; background:none; border-radius:50%; color:var(--muted); font-size:1.3rem}
+.team .rm:hover{background:var(--raised); color:var(--joker)}
+.addteam{display:flex; gap:8px}
+.addteam .field{flex:1; min-width:0}
+.opt{display:flex; align-items:center; gap:12px; padding:10px 14px; min-height:64px; border-top:1px solid var(--line)}
+.opt:first-child{border-top:0}
+.opt .t{flex:1; min-width:0}
+.opt .t b{display:block; font-weight:600}
+.opt .t span{color:var(--muted); font-size:.85rem}
+.opt .stepper .v{min-width:2.2em; text-align:center; font-weight:700; font-size:1.2rem}
+.opt input.small{width:64px; height:44px; text-align:center; border-radius:10px; border:1.5px solid var(--line-strong); background:var(--well); font-weight:700; font-size:1.1rem}
+.switch{position:relative; width:54px; height:32px; flex:none}
+.switch input{position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer}
+.switch i{position:absolute; inset:0; border-radius:16px; background:var(--raised); border:1.5px solid var(--line-strong); pointer-events:none}
+.switch i::after{content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:var(--muted); transition:transform .15s}
+.switch input:checked + i{background:var(--accent); border-color:var(--accent)}
+.switch input:checked + i::after{transform:translateX(22px); background:var(--accent-ink)}
+.switch input:focus-visible + i{outline:3px solid var(--accent-text); outline-offset:2px}
+.danger-zone{display:flex; flex-wrap:wrap; gap:10px}
+.danger-zone .btn{flex:1 1 200px}
+
+/* ---------- toast, dialog ---------- */
+#toast{
+  position:fixed; z-index:40; left:12px; right:12px; margin:0 auto; width:fit-content; max-width:calc(100vw - 24px);
+  bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
+  display:flex; align-items:center; gap:6px; padding:6px 6px 6px 16px; min-height:48px;
+  background:var(--text); color:var(--bg); border-radius:14px; box-shadow:var(--shadow); font-weight:550; font-size:.95rem;
+}
+#toast[hidden]{display:none}
+#toast button{height:40px; padding:0 14px; border:0; border-radius:10px; background:none; color:inherit; font-weight:750; text-decoration:underline; text-underline-offset:3px}
+#toast :focus-visible{outline-color:var(--bg)}
+@media (min-width:760px){ #toast{bottom:28px} }
+dialog{
+  border:1px solid var(--line-strong); border-radius:18px; background:var(--surface); color:var(--text);
+  padding:22px; width:min(420px, calc(100vw - 32px)); box-shadow:var(--shadow);
+}
+dialog::backdrop{background:rgba(8,5,2,.62)}
+dialog h2{font:700 1.3rem/1.2 var(--serif); margin-bottom:8px}
+dialog p{color:var(--muted)}
+dialog .dl{display:grid; gap:10px; margin-top:18px}
+
+/* ---------- big screen ---------- */
+#board{
+  --bg:#15110d; --surface:#1f1913; --raised:#2c241a; --line:#3a2f23; --line-strong:#6b5a44;
+  --text:#f4ecdc; --muted:#b9aa92; --accent:#eda83e; --accent-text:#eda83e; --accent-ink:#1c1306;
+  color-scheme:dark;
+  position:fixed; inset:0; z-index:60; display:flex; flex-direction:column;
+  background:radial-gradient(110% 60% at 50% -15%, #33251a 0%, transparent 65%) #110d09; color:var(--text);
+  padding:max(3vh,env(safe-area-inset-top)) 4vw max(2vh,env(safe-area-inset-bottom));
+}
+#board[hidden]{display:none}
+.b-head{text-align:center; padding-bottom:2.2vh}
+.b-head h2{font:700 clamp(1.5rem,4.4vh,3.4rem)/1.1 var(--serif)}
+.b-head p{color:var(--muted); font-size:clamp(.9rem,2.2vh,1.5rem); margin-top:.4vh; letter-spacing:.06em; text-transform:uppercase}
+.b-list{
+  --rows:6; --cols:1;
+  flex:1; min-height:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
+  grid-template-rows:repeat(var(--rows), minmax(0,4.4em)); align-content:center; gap:0 4vw;
+  font-size:clamp(15px, min(calc((100vh - 12.5rem) / var(--rows) * .42), calc(5.4vw / var(--cols))), 80px);
+}
+.b-row{
+  display:grid; grid-template-columns:1.9em minmax(0,1fr) auto; align-items:center; gap:.7em;
+  border-bottom:1px solid var(--line); padding:0 .5em;
+}
+.b-rank{
+  width:1.75em; height:1.75em; border-radius:50%; border:.06em solid var(--line-strong); display:grid; place-items:center;
+  font:700 .78em var(--serif); color:var(--muted);
+}
+.b-rank.long{font-size:.62em; width:2.2em; height:2.2em}
+.b-name{font-weight:650; line-height:1.12; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere}
+.b-name small{font-size:.5em; font-weight:600; color:var(--accent-text); margin-left:.8em; letter-spacing:.05em; text-transform:uppercase}
+.b-total{font-weight:780; font-size:1.25em}
+.b-row.lead .b-rank{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.b-row.lead .b-total{color:var(--accent-text)}
+.b-row.veiled .b-name{color:var(--line-strong); letter-spacing:.35em}
+.b-row.veiled .b-total{visibility:hidden}
+.b-row.veiled .b-rank{background:none; border-color:var(--line); color:var(--line-strong)}
+.b-row.just{animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+.b-row.winner{border-radius:.3em; background:linear-gradient(90deg, rgba(237,168,62,.22), rgba(237,168,62,.04)); border-bottom-color:var(--accent); animation:win .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0; transform:translateY(.4em)} to{opacity:1; transform:none}}
+@keyframes win{0%{opacity:0; transform:scale(.96)} 55%{transform:scale(1.015)} 100%{opacity:1; transform:none}}
+.b-ctl{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding-top:2vh}
+.b-ctl .btn{min-height:46px; background:rgba(255,255,255,.04)}
+.b-ctl .btn.primary{background:var(--accent)}
+.b-empty{flex:1; display:grid; place-items:center; color:var(--muted); font-size:1.2rem; text-align:center}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important}
+}
+@media print{
+  .tabs,.actions,#toast,.foot,.pips{display:none !important}
+  body{background:#fff; color:#000}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 id="quizTitle">Quiz night</h1>
+    <p id="quizSub"></p>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" data-view="score">Score</button>
+    <button type="button" data-view="standings">Standings</button>
+    <button type="button" data-view="setup">Setup</button>
+  </nav>
+</header>
+<main id="main"></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="board" role="dialog" aria-modal="true" aria-label="Scoreboard for the big screen" hidden></div>
+<div id="say" class="vh" aria-live="assertive"></div>
+<dialog id="dlg"></dialog>
+<script>
+(() => {
+'use strict';
+const KEY = 'pubquiz.v1';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const main = $('#main'), toastEl = $('#toast'), boardEl = $('#board'), dlg = $('#dlg'), say = $('#say');
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const r2 = n => Math.round(n * 100) / 100;
+
+/* ---------- state ---------- */
+function fresh() {
+  const rounds = Array.from({length: 6}, () => ({id: uid(), name: ''}));
+  return {v: 1, name: '', teams: [], rounds, scores: {}, jokers: {}, opts: {max: 10, jokers: true}, current: rounds[0].id, view: 'setup'};
+}
+const valid = s => s && s.v === 1 && Array.isArray(s.teams) && Array.isArray(s.rounds) && s.rounds.length > 0 && s.scores && s.opts;
+function tidy(s) {
+  s.jokers = s.jokers || {};
+  if (!s.rounds.some(r => r.id === s.current)) s.current = s.rounds[0].id;
+  if (!['score', 'standings', 'setup'].includes(s.view)) s.view = 'score';
+  return s;
+}
+function load() {
+  for (const store of ['localStorage', 'sessionStorage']) {
+    try { const s = JSON.parse(window[store].getItem(KEY)); if (valid(s)) return tidy(s); } catch (e) {}
+  }
+  return fresh();
+}
+let warned = false;
+function save() {
+  const json = JSON.stringify(state);
+  try { sessionStorage.setItem(KEY, json); } catch (e) {}
+  try { localStorage.setItem(KEY, json); }
+  catch (e) { if (!warned) { warned = true; toast('This browser will not save the scores. Keep this page open.'); } }
+}
+const past = [];
+function checkpoint() { past.push(JSON.stringify(state)); if (past.length > 30) past.shift(); }
+function undo() {
+  const s = past.pop(); if (!s) return;
+  state = tidy(JSON.parse(s)); save(); render(); toast('Put back.');
+}
+let state = load();
+
+/* ---------- the sums ---------- */
+const normal = () => state.rounds.filter(r => !r.tb);
+const curRound = () => state.rounds.find(r => r.id === state.current) || state.rounds[0];
+const teamById = id => state.teams.find(t => t.id === id);
+const teamName = t => t.name.trim() || 'Team ' + (state.teams.indexOf(t) + 1);
+function label(r, long) {
+  if (r.tb) {
+    const tbs = state.rounds.filter(x => x.tb), k = tbs.indexOf(r) + 1, many = tbs.length > 1;
+    return long ? 'Tie-break' + (many ? ' ' + k : '') : 'TB' + (many ? k : '');
+  }
+  const n = normal().indexOf(r) + 1;
+  return long ? 'Round ' + n : String(n);
+}
+const get = (rid, tid) => { const v = state.scores[rid] && state.scores[rid][tid]; return typeof v === 'number' ? v : undefined; };
+function put(rid, tid, v) {
+  if (v === undefined) { if (state.scores[rid]) delete state.scores[rid][tid]; }
+  else { (state.scores[rid] = state.scores[rid] || {})[tid] = v; }
+}
+const jokerOn = (tid, rid) => state.opts.jokers && state.jokers[tid] === rid;
+const entered = r => state.teams.filter(t => get(r.id, t.id) !== undefined).length;
+const complete = r => r.tb ? entered(r) > 0 : state.teams.length > 0 && entered(r) === state.teams.length;
+const progress = r => !state.teams.length ? 0 : r.tb ? (entered(r) ? 1 : 0) : entered(r) / state.teams.length;
+const isOver = (r, t) => !r.tb && state.opts.max != null && get(r.id, t.id) > state.opts.max;
+function total(tid, skip) {
+  let t = 0;
+  for (const r of state.rounds) {
+    if (r.tb || r.id === skip) continue;
+    const s = get(r.id, tid);
+    if (s !== undefined) t += s * (jokerOn(tid, r.id) ? 2 : 1);
+  }
+  return r2(t);
+}
+function tbPoints(tid, skip) {
+  let t = 0;
+  for (const r of state.rounds) if (r.tb && r.id !== skip) t += get(r.id, tid) || 0;
+  return r2(t);
+}
+function standings(skip) {
+  const rows = state.teams.map((team, i) => ({team, i, total: total(team.id, skip), tb: tbPoints(team.id, skip)}));
+  rows.sort((a, b) => b.total - a.total || b.tb - a.tb || a.i - b.i);
+  rows.forEach((r, k) => { const p = rows[k - 1]; r.rank = p && p.total === r.total && p.tb === r.tb ? p.rank : k + 1; });
+  for (const r of rows) {
+    r.tied = rows.some(x => x !== r && x.rank === r.rank);
+    r.wonTb = r.tb > 0 && rows.some(x => x !== r && x.total === r.total && x.tb < r.tb);
+  }
+  return rows;
+}
+function levelTeams() {
+  const totals = state.teams.map(t => total(t.id));
+  return state.teams.filter((t, i) => totals.some((x, j) => j !== i && x === totals[i]));
+}
+function summary() {
+  const rows = standings(), norm = normal();
+  let last = null;
+  for (const r of state.rounds) if (entered(r) > 0) last = r;
+  const lastN = norm.filter(r => entered(r) > 0).pop();
+  const allDone = state.teams.length > 0 && norm.every(complete);
+  let before = null;
+  if (last && complete(last) && state.rounds.some(r => r !== last && entered(r) > 0)) {
+    before = new Map(standings(last.id).map(p => [p.team.id, p.rank]));
+  }
+  rows.forEach(r => { r.move = before ? before.get(r.team.id) - r.rank : 0; });
+  const gaps = [];
+  if (lastN) norm.slice(0, norm.indexOf(lastN) + 1).forEach(r => {
+    const m = state.teams.length - entered(r);
+    if (m > 0) gaps.push(label(r, true).toLowerCase() + ' (' + m + (m === 1 ? ' team)' : ' teams)'));
+  });
+  const k = lastN ? norm.indexOf(lastN) + 1 : 0;
+  const headline = !lastN ? 'No scores yet' : allDone ? 'Final scores'
+    : (complete(lastN) ? 'After' : 'During') + ' round ' + k + ' of ' + norm.length;
+  const top = rows.filter(r => r.rank === 1);
+  return {rows, started: !!lastN, allDone, headline, gaps: gaps.join(', '), tieTop: allDone && top.length > 1 ? top : null};
+}
+function fmt(n) {
+  if (n === undefined) return '';
+  const a = Math.abs(n), w = Math.trunc(a), f = r2(a - w);
+  const s = f === 0 ? String(w) : f === 0.5 ? (w || '') + '\u00bd' : String(r2(a));
+  return (n < 0 ? '\u2212' : '') + s;
+}
+const raw = n => n === undefined ? '' : String(n);
+function parseScore(str) {
+  const s = str.trim().replace(',', '.');
+  if (s === '') return undefined;
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  const n = r2(parseFloat(s));
+  return Number.isFinite(n) && Math.abs(n) <= 999 ? n : null;
+}
+const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
+const today = () => new Date().toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'});
+const quizTitle = () => state.name.trim() || 'Quiz night';
+
+/* ---------- views ---------- */
+function render() {
+  const active = document.activeElement, fk = active && active.dataset ? active.dataset.fk : null;
+  paintHeader();
+  $$('.tabs button').forEach(b => b.dataset.view === state.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  main.innerHTML = ({score: viewScore, standings: viewStandings, setup: viewSetup})[state.view]();
+  if (fk) { const el = main.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus({preventScroll: true}); }
+  if (state.view === 'score') {
+    const pips = $('#pips'), cur = $('.pip[aria-current="true"]');
+    if (pips && cur) pips.scrollLeft = cur.offsetLeft - pips.clientWidth / 2 + cur.offsetWidth / 2;
+  }
+}
+function paintHeader() {
+  $('#quizTitle').textContent = quizTitle();
+  document.title = quizTitle() + ' scores';
+  const n = state.teams.length;
+  $('#quizSub').textContent = today() + (n ? ' \u00b7 ' + n + (n === 1 ? ' team' : ' teams') : '');
+}
+
+function pipsHtml() {
+  const n = state.teams.length;
+  return state.rounds.map(r => {
+    const done = complete(r), e = entered(r);
+    const what = label(r, true) + (r.name ? ', ' + r.name : '') + (r.tb ? (e ? ', decided' : ', not played yet') : ', ' + e + ' of ' + n + ' teams in');
+    return '<button type="button" class="pip' + (done ? ' done' : '') + '" style="--p:' + progress(r).toFixed(3) + '" data-act="round" data-id="' + r.id + '" data-fk="pip-' + r.id + '"' +
+      (r.id === state.current ? ' aria-current="true"' : '') + ' aria-label="' + esc(what) + '"><span class="num">' + label(r) + '</span></button>';
+  }).join('') + '<button type="button" class="pip add" data-act="addRound" data-fk="addround" aria-label="Add a round"><span>+</span></button>';
+}
+function statusHtml(r) {
+  if (r.tb) return 'Splits level teams only';
+  const n = state.teams.length, e = entered(r), of = state.opts.max != null ? ' \u00b7 out of ' + state.opts.max : '';
+  return (e === n ? '<b>All ' + n + ' in</b>' : '<b class="num">' + e + '</b> of ' + n + ' in') + of;
+}
+function metaHtml(r, t) {
+  let h = 'Total <b class="num">' + fmt(total(t.id)) + '</b>';
+  if (r.tb) return h;
+  const s = get(r.id, t.id);
+  if (jokerOn(t.id, r.id)) h += ' \u00b7 <span class="jk">joker' + (s !== undefined ? ' = ' + fmt(s * 2) : ' played') + '</span>';
+  if (isOver(r, t)) h += ' \u00b7 <span class="over">over ' + state.opts.max + '?</span>';
+  return h;
+}
+function jokerAttrs(r, t) {
+  const at = state.jokers[t.id], here = at === r.id, other = at && !here ? state.rounds.find(x => x.id === at) : null, nm = teamName(t);
+  return {
+    pressed: here, elsewhere: !!other,
+    label: here ? nm + ' played the joker this round. Press to take it back.'
+      : other ? 'Move the joker of ' + nm + ' here from ' + label(other, true).toLowerCase()
+      : 'Play the joker of ' + nm + ': this round counts double'
+  };
+}
+function rowsHtml(r) {
+  const teams = r.tb ? levelTeams() : state.teams;
+  if (!teams.length) return '<li class="row"><p class="note">No teams are level on points, so there is nothing to split.</p></li>';
+  return teams.map((t, i) => {
+    const nm = esc(teamName(t)), j = jokerAttrs(r, t);
+    return '<li class="row" data-team="' + t.id + '">' +
+      '<div class="who"><div class="name">' + nm + '</div><div class="meta" data-meta>' + metaHtml(r, t) + '</div></div>' +
+      (state.opts.jokers && !r.tb
+        ? '<button type="button" class="jbtn' + (j.elsewhere ? ' elsewhere' : '') + '" data-act="joker" data-fk="j-' + t.id + '" aria-pressed="' + j.pressed + '" aria-label="' + esc(j.label) + '">\u00d72</button>'
+        : '<span></span>') +
+      '<div class="stepper">' +
+        '<button type="button" data-act="step" data-d="-1" aria-label="Take a point off ' + nm + '">\u2212</button>' +
+        '<input class="score-in num' + (isOver(r, t) ? ' over' : '') + '" data-in="score" data-fk="s-' + t.id + '" inputmode="decimal" autocomplete="off" enterkeyhint="' + (i === teams.length - 1 ? 'done' : 'next') + '"' +
+          ' value="' + raw(get(r.id, t.id)) + '" aria-label="' + label(r, true) + ' score for ' + nm + '">' +
+        '<button type="button" data-act="step" data-d="1" aria-label="Add a point to ' + nm + '">+</button>' +
+      '</div></li>';
+  }).join('');
+}
+function footHtml(r) {
+  const i = state.rounds.indexOf(r), prev = state.rounds[i - 1], next = state.rounds[i + 1], cls = complete(r) ? ' primary' : '';
+  return (prev ? '<button type="button" class="btn back" data-act="round" data-top="1" data-id="' + prev.id + '" aria-label="Back to ' + label(prev, true).toLowerCase() + '">\u2190</button>' : '') +
+    (next ? '<button type="button" class="btn' + cls + '" data-act="round" data-top="1" data-id="' + next.id + '">Next: ' + label(next, true) + (next.name ? ', ' + esc(next.name) : '') + '</button>'
+          : '<button type="button" class="btn' + cls + '" data-act="go" data-view="standings">See the standings</button>');
+}
+function viewScore() {
+  if (!state.teams.length) {
+    return '<div class="empty"><h2 class="h-serif">No teams yet</h2><p>Add the teams first, then come back here to enter each round.</p>' +
+      '<button type="button" class="btn primary" data-act="go" data-view="setup">Add teams</button></div>';
+  }
+  const r = curRound();
+  return '<div class="pips" id="pips" role="group" aria-label="Rounds">' + pipsHtml() + '</div>' +
+    '<div class="score-grid"><section aria-labelledby="rh">' +
+      '<div class="round-head"><h2 class="h-serif" id="rh">' + label(r, true) + '</h2>' +
+        (r.tb ? '' : '<input class="round-name" data-in="roundName" data-fk="rname" value="' + esc(r.name || '') + '" placeholder="Name it: Music, Sport\u2026" aria-label="Name of ' + label(r, true).toLowerCase() + ', optional" maxlength="40" autocomplete="off">') +
+        '<p class="status" id="rstatus">' + statusHtml(r) + '</p></div>' +
+      (r.tb ? '<p class="note" style="margin-bottom:12px">Ask one more question. Give <b>1</b> to the team that wins it. Tie-break points only split teams that are level; they are never added to a total.</p>' : '') +
+      '<ol class="sheet" id="rows">' + rowsHtml(r) + '</ol>' +
+      (r.tb ? '<p class="legend"><button type="button" class="btn quiet" data-act="removeRound">Remove this tie-break</button></p>'
+            : '<p class="note legend">Type a score or use \u2212 and +. Half points work: 7.5.' + (state.opts.jokers ? ' <b>\u00d72</b> plays a team\u2019s joker, so this round counts double for them.' : '') + '</p>') +
+      '<div class="foot" id="foot">' + footHtml(r) + '</div>' +
+    '</section>' +
+    '<aside class="side" aria-labelledby="sh"><h2 class="kicker" id="sh">Standings so far</h2><div id="sideList">' + listHtml(true) + '</div></aside></div>';
+}
+function refreshScore() {
+  const r = curRound();
+  $('#pips').innerHTML = pipsHtml();
+  $('#rstatus').innerHTML = statusHtml(r);
+  $('#foot').innerHTML = footHtml(r);
+  $('#sideList').innerHTML = listHtml(true);
+  for (const li of $$('#rows .row[data-team]')) {
+    const t = teamById(li.dataset.team);
+    $('[data-meta]', li).innerHTML = metaHtml(r, t);
+    $('.score-in', li).classList.toggle('over', isOver(r, t));
+    const jb = $('.jbtn', li);
+    if (jb) { const j = jokerAttrs(r, t); jb.setAttribute('aria-pressed', j.pressed); jb.setAttribute('aria-label', j.label); jb.classList.toggle('elsewhere', j.elsewhere); }
+  }
+}
+
+function listHtml(compact) {
+  const s = summary(), rows = s.rows;
+  if (!rows.length) return '';
+  const lead = rows[0].total;
+  return '<ol class="sheet' + (compact ? ' compact' : '') + '">' + rows.map((r, i) => {
+    const sub = [];
+    if (r.move > 0) sub.push('<span class="up">\u25b2 ' + r.move + '<span class="vh"> up</span></span>');
+    if (r.move < 0) sub.push('<span class="down">\u25bc ' + -r.move + '<span class="vh"> down</span></span>');
+    if (r.wonTb) sub.push('<span class="tbw">won the tie-break</span>');
+    if (s.started) {
+      if (r.rank === 1) {
+        if (r.tied) sub.push('level at the top');
+        else if (rows[1] && rows[1].total < r.total) sub.push('leads by ' + fmt(r2(r.total - rows[1].total)));
+      } else {
+        const gap = r2(lead - r.total);
+        sub.push(gap > 0 ? fmt(gap) + ' behind' : 'level on points');
+      }
+    }
+    return '<li class="st' + (s.started && r.rank === 1 ? ' lead' : '') + '">' +
+      '<span class="disc num' + (String(r.rank).length + (r.tied ? 1 : 0) > 2 ? ' long' : '') + '"><span class="vh">' + (r.tied ? 'Joint ' : '') + 'place </span>' + r.rank + (r.tied ? '<span aria-hidden="true">=</span>' : '') + '</span>' +
+      '<div><div class="name">' + esc(teamName(r.team)) + '</div>' + (sub.length ? '<div class="sub">' + sub.join('') + '</div>' : '') + '</div>' +
+      '<span class="total num">' + fmt(r.total) + '</span></li>';
+  }).join('') + '</ol>';
+}
+function tableHtml(rows) {
+  let anyJoker = false;
+  const head = '<tr><th scope="col">Team</th><th scope="col" class="tot">Total</th>' + state.rounds.map(r => '<th scope="col" title="' + esc(label(r, true) + (r.name ? ': ' + r.name : '')) + '">' + (r.tb ? label(r) : 'R' + label(r)) + '</th>').join('') + '</tr>';
+  const body = rows.map(row => '<tr><th scope="row">' + esc(teamName(row.team)) + '</th><td class="tot num">' + fmt(row.total) + '</td>' + state.rounds.map(r => {
+    const v = get(r.id, row.team.id);
+    if (v === undefined) return '<td class="miss">' + (r.tb ? '' : '\u00b7<span class="vh">not entered</span>') + '</td>';
+    if (r.tb) return '<td class="tbc num">' + fmt(v) + '</td>';
+    if (jokerOn(row.team.id, r.id)) { anyJoker = true; return '<td class="jk num">' + fmt(v * 2) + '<sup>J</sup></td>'; }
+    return '<td class="num">' + fmt(v) + '</td>';
+  }).join('') + '</tr>').join('');
+  return '<div class="sheet scroll" tabindex="0" role="region" aria-label="Scores round by round"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+    (anyJoker ? '<p class="note" style="margin:10px 4px 0"><b>J</b> marks a joker round, shown already doubled.</p>' : '');
+}
+function viewStandings() {
+  if (!state.teams.length) {
+    return '<div class="empty"><h2 class="h-serif">Nothing to rank yet</h2><p>The table appears here as soon as there are teams and a round of scores.</p>' +
+      '<button type="button" class="btn primary" data-act="go" data-view="setup">Add teams</button></div>';
+  }
+  const s = summary(), n = state.teams.length;
+  let tie = '';
+  if (s.tieTop) {
+    const names = s.tieTop.map(r => teamName(r.team));
+    const txt = names.length === 2 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+    tie = '<div class="tie" role="note"><p><b>' + esc(txt) + ' are level at the top.</b> One more question settles it: closest answer wins.</p>' +
+      '<button type="button" class="btn primary" data-act="tiebreak">' + (state.rounds.some(r => r.tb && !entered(r)) ? 'Go to the tie-break' : 'Add a tie-break') + '</button></div>';
+  }
+  return '<div class="stand"><div class="stand-head"><div><p class="kicker">' + n + (n === 1 ? ' team' : ' teams') + '</p><h2 class="h-serif">' + s.headline + '</h2></div>' +
+    (s.gaps ? '<p class="gaps">Still to enter: ' + esc(s.gaps) + '</p>' : '') + '</div>' + tie + listHtml(false) +
+    '<div class="actions">' +
+      '<button type="button" class="btn primary" data-act="board" data-fk="board">Show on the big screen</button>' +
+      '<button type="button" class="btn" data-act="reveal" data-fk="reveal">Reveal one by one</button>' +
+      '<button type="button" class="btn" data-act="copy" data-fk="copy">Copy results</button>' +
+    '</div>' +
+    '<div class="tbl-wrap"><h2 class="kicker">Round by round</h2>' + tableHtml(s.rows) + '</div></div>';
+}
+function viewSetup() {
+  const n = state.teams.length, any = state.rounds.some(r => entered(r) > 0);
+  const teams = n ? '<ol class="sheet">' + state.teams.map((t, i) =>
+    '<li class="team"><span class="n num">' + (i + 1) + '</span>' +
+    '<input data-in="teamName" data-team="' + t.id + '" data-fk="t-' + t.id + '" value="' + esc(t.name) + '" placeholder="Team ' + (i + 1) + '" aria-label="Name of team ' + (i + 1) + '" maxlength="40" autocomplete="off">' +
+    '<button type="button" class="rm" data-act="removeTeam" data-team="' + t.id + '" aria-label="Remove ' + esc(teamName(t)) + '">\u00d7</button></li>').join('') + '</ol>'
+    : '<p class="note">Add each team as it arrives. Late teams can join at any point in the night.</p>';
+  return '<div class="setup">' +
+    '<section><h2 class="h-serif">' + (n ? 'Teams' : 'Who is playing tonight?') + '</h2>' + teams +
+      '<form class="addteam" id="addTeam"><input class="field" id="newTeam" data-fk="newteam" placeholder="Team name" aria-label="New team name" maxlength="40" autocomplete="off" enterkeyhint="done">' +
+      '<button class="btn' + (n ? '' : ' primary') + '">Add</button></form>' +
+      (n ? '<button type="button" class="btn primary" data-act="start">' + (any ? 'Back to the scoring' : 'Start scoring round 1') + '</button>' : '') +
+    '</section>' +
+    '<section><h2 class="kicker">The quiz</h2>' +
+      '<div><label class="lab" for="qn">Name</label><input class="field" id="qn" data-in="quizName" data-fk="qn" value="' + esc(state.name) + '" placeholder="Quiz night" maxlength="60" autocomplete="off"></div>' +
+      '<div class="sheet">' +
+        '<div class="opt"><div class="t"><b>Rounds</b><span>Adds or drops the last one</span></div><div class="stepper">' +
+          '<button type="button" data-act="roundsDec" data-fk="rdec" aria-label="One round fewer"' + (normal().length < 2 ? ' disabled' : '') + '>\u2212</button>' +
+          '<span class="v num" aria-live="polite"><span class="vh">Rounds: </span>' + normal().length + '</span>' +
+          '<button type="button" data-act="roundsInc" data-fk="rinc" aria-label="One round more">+</button></div></div>' +
+        '<div class="opt"><div class="t"><b><label for="max">Points in a round</label></b><span>Flags a slip such as 70 for 7. Empty means no limit.</span></div>' +
+          '<input class="small num" id="max" data-in="max" data-fk="max" inputmode="numeric" autocomplete="off" value="' + (state.opts.max == null ? '' : state.opts.max) + '"></div>' +
+        '<div class="opt"><div class="t"><b id="jl">Jokers</b><span>Each team may double one round</span></div>' +
+          '<label class="switch"><input type="checkbox" data-in="jokers" data-fk="jok" aria-labelledby="jl"' + (state.opts.jokers ? ' checked' : '') + '><i></i></label></div>' +
+      '</div></section>' +
+    (n || any ? '<section><h2 class="kicker">Start again</h2><div class="danger-zone">' +
+      '<button type="button" class="btn" data-act="clearScores"' + (any ? '' : ' disabled') + '>Clear the scores, keep the teams</button>' +
+      '<button type="button" class="btn danger" data-act="newQuiz">New quiz from nothing</button></div></section>' : '') +
+    '</div>';
+}
+
+/* ---------- toast, dialog ---------- */
+let toastTimer;
+function toast(msg, canUndo) {
+  toastEl.innerHTML = '<span>' + esc(msg) + '</span>' + (canUndo ? '<button type="button" data-undo>Undo</button>' : '<span style="width:10px"></span>');
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, canUndo ? 9000 : 4000);
+}
+toastEl.addEventListener('click', e => { if (e.target.closest('[data-undo]')) undo(); });
+function ask(title, body, okLabel, fn) {
+  dlg.innerHTML = '<form method="dialog"><h2>' + esc(title) + '</h2><p>' + esc(body) + '</p><div class="dl">' +
+    '<button class="btn danger" value="ok">' + esc(okLabel) + '</button><button class="btn" value="cancel" autofocus>Cancel</button></div></form>';
+  dlg.returnValue = '';
+  dlg.onclose = () => { if (dlg.returnValue === 'ok') fn(); };
+  dlg.showModal();
+}
+function dropRound(r) {
+  state.rounds = state.rounds.filter(x => x !== r);
+  delete state.scores[r.id];
+  for (const k of Object.keys(state.jokers)) if (state.jokers[k] === r.id) delete state.jokers[k];
+  if (state.current === r.id) state.current = state.rounds[state.rounds.length - 1].id;
+}
+function resultsText() {
+  const s = summary();
+  return [quizTitle() + ', ' + today(), s.headline, ''].concat(s.rows.map(r =>
+    r.rank + (r.tied ? '=' : '') + '. ' + teamName(r.team) + ': ' + raw(r.total) + (r.wonTb ? ' (won the tie-break)' : ''))).join('\n');
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+
+/* ---------- actions ---------- */
+const actions = {
+  go(b) { state.view = b.dataset.view; save(); render(); scrollTo(0, 0); },
+  start() {
+    const open = normal().find(r => !complete(r));
+    state.current = (open || state.rounds[0]).id; state.view = 'score'; save(); render(); scrollTo(0, 0);
+  },
+  round(b) { state.current = b.dataset.id; save(); render(); if (b.dataset.top) scrollTo(0, 0); },
+  addRound() {
+    const r = {id: uid(), name: ''}, norm = normal();
+    state.rounds.splice(state.rounds.indexOf(norm[norm.length - 1]) + 1, 0, r);
+    state.current = r.id; save(); render();
+    const p = $('[data-fk="pip-' + r.id + '"]'); if (p) p.focus();
+  },
+  removeRound() {
+    const r = curRound(); checkpoint();
+    const what = label(r, true); dropRound(r); save(); render(); toast(what + ' removed.', true);
+  },
+  step(b) {
+    const li = b.closest('.row'), tid = li.dataset.team, r = curRound(), cur = get(r.id, tid), d = +b.dataset.d;
+    let v = cur === undefined ? (d > 0 ? 1 : 0) : r2(cur + d);
+    if (v < 0 && (cur === undefined || cur >= 0)) v = 0;
+    put(r.id, tid, v);
+    const inp = $('.score-in', li); inp.value = raw(v); inp.removeAttribute('aria-invalid');
+    save(); refreshScore();
+  },
+  joker(b) {
+    const tid = b.closest('.row').dataset.team, r = curRound(), at = state.jokers[tid], t = teamById(tid);
+    if (at === r.id) delete state.jokers[tid];
+    else if (at && state.rounds.some(x => x.id === at)) {
+      const from = state.rounds.find(x => x.id === at);
+      checkpoint(); state.jokers[tid] = r.id;
+      toast('Joker of ' + teamName(t) + ' moved here from ' + label(from, true).toLowerCase() + '.', true);
+    } else state.jokers[tid] = r.id;
+    save(); refreshScore();
+  },
+  tiebreak() {
+    let r = state.rounds.find(x => x.tb && !entered(x));
+    if (!r) { r = {id: uid(), name: '', tb: true}; state.rounds.push(r); }
+    state.current = r.id; state.view = 'score'; save(); render(); scrollTo(0, 0);
+  },
+  removeTeam(b) {
+    const t = teamById(b.dataset.team), nm = teamName(t);
+    checkpoint();
+    state.teams = state.teams.filter(x => x !== t);
+    for (const rid of Object.keys(state.scores)) delete state.scores[rid][t.id];
+    delete state.jokers[t.id];
+    save(); render(); toast(nm + ' removed.', true);
+    const nt = $('#newTeam'); if (nt && !main.contains(document.activeElement)) nt.focus({preventScroll: true});
+  },
+  roundsInc() {
+    const norm = normal();
+    state.rounds.splice(state.rounds.indexOf(norm[norm.length - 1]) + 1, 0, {id: uid(), name: ''});
+    save(); render();
+  },
+  roundsDec() {
+    const norm = normal(); if (norm.length < 2) return;
+    const r = norm[norm.length - 1], had = entered(r) > 0, what = label(r, true);
+    if (had) checkpoint();
+    dropRound(r); save(); render();
+    if (had) toast(what + ' and its scores removed.', true);
+  },
+  clearScores() {
+    ask('Clear every score?', 'The teams stay. All scores, jokers and tie-breaks go.', 'Clear the scores', () => {
+      checkpoint();
+      state.scores = {}; state.jokers = {}; state.rounds = normal(); state.current = state.rounds[0].id;
+      save(); render(); toast('Scores cleared.', true);
+    });
+  },
+  newQuiz() {
+    ask('Start a new quiz?', 'The teams, the scores and the name all go.', 'Start from nothing', () => {
+      checkpoint(); state = fresh(); save(); render(); scrollTo(0, 0); toast('A clean sheet.', true);
+    });
+  },
+  board() { openBoard(false); },
+  reveal() { openBoard(true); },
+  async copy() { toast(await copyText(resultsText()) ? 'Results copied. Paste them into a message.' : 'Could not copy from this browser.'); }
+};
+main.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled && actions[b.dataset.act]) actions[b.dataset.act](b);
+});
+$('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b) return;
+  state.view = b.dataset.view; save(); render(); scrollTo(0, 0);
+});
+main.addEventListener('submit', e => {
+  if (e.target.id !== 'addTeam') return;
+  e.preventDefault();
+  const name = $('#newTeam').value.trim();
+  if (name) { state.teams.push({id: uid(), name}); save(); render(); }
+  $('#newTeam').focus();
+});
+main.addEventListener('input', e => {
+  const el = e.target, k = el.dataset.in;
+  if (k === 'score') {
+    const v = parseScore(el.value);
+    if (v === null) { el.setAttribute('aria-invalid', 'true'); return; }
+    el.removeAttribute('aria-invalid');
+    put(state.current, el.closest('.row').dataset.team, v); save(); refreshScore();
+  } else if (k === 'roundName') { curRound().name = el.value; save(); $('#pips').innerHTML = pipsHtml(); $('#foot').innerHTML = footHtml(curRound()); }
+  else if (k === 'quizName') { state.name = el.value; save(); paintHeader(); }
+  else if (k === 'teamName') { teamById(el.dataset.team).name = el.value; save(); }
+  else if (k === 'max') { const n = parseInt(el.value, 10); state.opts.max = Number.isFinite(n) && n > 0 ? n : null; save(); }
+});
+main.addEventListener('change', e => {
+  if (e.target.dataset.in === 'jokers') { state.opts.jokers = e.target.checked; save(); }
+});
+main.addEventListener('focusin', e => { if (e.target.dataset.in === 'score') e.target.select(); });
+main.addEventListener('focusout', e => {
+  const el = e.target;
+  if (el.dataset.in === 'score' && el.isConnected) { el.value = raw(get(state.current, el.closest('.row').dataset.team)); el.removeAttribute('aria-invalid'); }
+  if (el.dataset.in === 'max') el.value = state.opts.max == null ? '' : state.opts.max;
+});
+main.addEventListener('keydown', e => {
+  const el = e.target;
+  if (el.dataset.in !== 'score') return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const all = $$('.score-in'), next = all[all.indexOf(el) + 1];
+    if (next) next.focus(); else el.blur();
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    actions.step($('[data-d="' + (e.key === 'ArrowUp' ? 1 : -1) + '"]', el.closest('.row')));
+    el.select();
+  }
+});
+
+/* ---------- the big screen ---------- */
+const board = {open: false, reveal: false, shown: 0, opener: null, lock: null};
+function openBoard(reveal) {
+  Object.assign(board, {open: true, reveal, shown: 0, opener: document.activeElement});
+  boardEl.hidden = false; main.inert = true; $('.top').inert = true;
+  renderBoard();
+  if (boardEl.requestFullscreen) boardEl.requestFullscreen().catch(() => {});
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { board.lock = l; }).catch(() => {});
+}
+function closeBoard() {
+  board.open = false; boardEl.hidden = true; boardEl.innerHTML = ''; main.inert = false; $('.top').inert = false; say.textContent = '';
+  if (board.lock) { board.lock.release().catch(() => {}); board.lock = null; }
+  render();
+  const fk = board.opener && board.opener.dataset ? board.opener.dataset.fk : null;
+  const back = () => { const el = fk && $('[data-fk="' + fk + '"]'); if (el && !board.open) el.focus(); };
+  /* nothing outside a full-screen element can take focus until the browser has left full screen */
+  if (document.fullscreenElement) document.exitFullscreen().then(back, back); else back();
+}
+document.addEventListener('fullscreenchange', () => { if (board.open && !document.fullscreenElement) closeBoard(); });
+function renderBoard(justIdx) {
+  const s = summary(), rows = s.rows, n = rows.length;
+  const cols = n > 8 && matchMedia('(min-aspect-ratio: 5/4)').matches ? 2 : 1;
+  const veilBelow = board.reveal ? Math.max(0, n - board.shown) : 0;
+  const all = veilBelow === 0;
+  const list = rows.map((r, i) => {
+    const veiled = i < veilBelow, top = s.started && r.rank === 1 && !veiled;
+    return '<li class="b-row' + (veiled ? ' veiled' : '') + (top ? (board.reveal ? ' lead winner' : ' lead') : '') + (i === justIdx && !top ? ' just' : '') + '">' +
+      '<span class="b-rank num' + (String(r.rank).length + (r.tied ? 1 : 0) > 2 ? ' long' : '') + '">' + r.rank + (r.tied ? '=' : '') + '</span>' +
+      (veiled ? '<span class="b-name" aria-label="Not revealed yet">\u2022\u2022\u2022</span>'
+              : '<span class="b-name">' + esc(teamName(r.team)) + (r.wonTb ? '<small>won the tie-break</small>' : '') + '</span>') +
+      '<span class="b-total num">' + fmt(r.total) + '</span></li>';
+  }).join('');
+  const ctl = board.reveal && !all
+    ? '<button type="button" class="btn primary" data-b="next">Reveal ' + ordinal(rows[veilBelow - 1].rank) + ' place</button><button type="button" class="btn" data-b="all">Show them all</button>'
+    : '<button type="button" class="btn" data-b="hide">' + (board.reveal ? 'Hide them again' : 'Reveal from last place') + '</button>';
+  boardEl.innerHTML = '<div class="b-head"><h2>' + esc(quizTitle()) + '</h2><p>' + s.headline + '</p></div>' +
+    (n ? '<ol class="b-list" style="--rows:' + Math.ceil(n / cols) + ';--cols:' + cols + '">' + list + '</ol>' : '<div class="b-empty">No teams yet.</div>') +
+    '<div class="b-ctl">' + (n ? ctl : '') + '<button type="button" class="btn" data-b="close">Close</button></div>';
+  ($('[data-b="next"]', boardEl) || $('[data-b="close"]', boardEl)).focus();
+}
+function revealNext() {
+  const rows = summary().rows, n = rows.length;
+  if (!board.reveal || board.shown >= n) return;
+  board.shown++;
+  const i = n - board.shown, r = rows[i];
+  renderBoard(i);
+  say.textContent = (r.tied ? 'Joint ' : '') + ordinal(r.rank) + ' place: ' + teamName(r.team) + ', ' + raw(r.total) + ' points';
+}
+boardEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-b]');
+  if (!b) { if (e.target.closest('.b-list')) revealNext(); return; }
+  const a = b.dataset.b;
+  if (a === 'close') closeBoard();
+  else if (a === 'next') revealNext();
+  else if (a === 'all') { board.shown = Infinity; renderBoard(); }
+  else if (a === 'hide') { board.reveal = true; board.shown = 0; renderBoard(); }
+});
+document.addEventListener('keydown', e => {
+  if (!board.open) return;
+  const onButton = e.target.closest && e.target.closest('button');
+  if (e.key === 'Escape') { e.preventDefault(); closeBoard(); }
+  else if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key) || (!onButton && (e.key === ' ' || e.key === 'Enter'))) { e.preventDefault(); revealNext(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key) && board.reveal) {
+    e.preventDefault();
+    board.shown = Math.max(0, Math.min(board.shown, state.teams.length) - 1); renderBoard();
+  } else if (e.key === 'Tab') {
+    const f = $$('button', boardEl), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+addEventListener('resize', () => { if (board.open) renderBoard(); });
+
+/* a second window of the same browser (say, the one on the projector) follows along */
+addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try {
+    const s = JSON.parse(e.newValue); if (!valid(s)) return;
+    const view = state.view, cur = state.current;
+    state = tidy(s); state.view = view;
+    if (state.rounds.some(r => r.id === cur)) state.current = cur;
+  } catch (err) { return; }
+  if (board.open) renderBoard();
+  else if (!(document.activeElement && document.activeElement.matches('input') && main.contains(document.activeElement))) render();
+});
+
+if (!state.teams.length) state.view = 'setup';
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+{
+ "r1a": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 35357
+ },
+ "r1b": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 35601
+ },
+ "r1c": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 119471
+ },
+ "r1d": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 46582
+ },
+ "r2a": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 60809
+ },
+ "r2b": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 43150
+ },
+ "r2c": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 43786
+ },
+ "r2d": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 28054
+ },
+ "r3a": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 51210
+ },
+ "r3b": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 54498
+ },
+ "r3c": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 39202
+ },
+ "r3d": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 46909
+ },
+ "r4a": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 54061
+ },
+ "r4b": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 54246
+ },
+ "r4c": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 49919
+ },
+ "r4d": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 60898
+ },
+ "r5a": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 80756
+ },
+ "r5b": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 19066
+ },
+ "r5c": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 76473
+ },
+ "r5d": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 65348
+ },
+ "r6a": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 10563
+ },
+ "r6b": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 64239
+ },
+ "r6c": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 24372
+ },
+ "r6d": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 18876
+ },
+ "r7a": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 258097
+ },
+ "r7b": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 102878
+ },
+ "r7c": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 61885
+ },
+ "r7d": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 257151
+ },
+ "r8c": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 28384
+ },
+ "r8d": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 33107
+ },
+ "r8a": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 73913
+ },
+ "r8b": {
+  "errors": 0,
+  "sideways": 0,
+  "bytes": 109531
+ }
+}
