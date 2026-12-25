@@ -18,6 +18,8 @@ Somebody uses the skill, looks at the result and says "make it better", four tim
 
 **What changed in the skill.** `sn start` now says when a page has been made better three times or more without a gain, and asks for one sentence from the person or a judge instead of another pass.
 
+**And after that** (25 December 2026): `sn next` now compares what a page offers with what every kept version offered, and warns when things to press were hidden, folded into a picker or removed. Its first run on the 15 kept pages failed by the rule written for it (it warned at the right change and named the wrong things); repaired, it names the six courts. On 16 designs it had not seen, with changes planted by a script, it warned at 39 of 45 that hid or removed something and at 0 of 48 that did not. Plan, rule, the failure and the output: `trial/hidden`.
+
 **Limits.** Three requests, one model, judges that are models, two choices in each cell. One maker in one long sitting is not four separate sittings. Nothing was made without the skill, so this does not say whether the skill or the repeating did the work in the first two rounds. Published work on models revising their own output found the same shape (most of the gain in the first round, little or loss after), read by us as summaries only; the sources are in the plan.
 
 ## Understanding trial, 24 December 2026: how much of a vague request do words give?

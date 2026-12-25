@@ -43,3 +43,20 @@ Planted changes are cruder than what a maker does. Twelve real changes, one of w
 
 As the plan says, these fifteen pages are now no test of it: it was repaired against them. The pages it has not seen decide.
 
+## How the second measure came out
+
+*Added on 25 December 2026. Nothing above was changed. Scored once, on the 16 websites and apps of the trial `../versus`, which the check had never been run on.*
+
+Into each design a script planted three changes that take something from a visitor (a part with three or more things to press goes into a closed panel, into one picker, or is deleted) and three that take nothing (other colours and type, another wording, two parts in another order). `sn next`'s check compared each with the design as made.
+
+| | Warned | Rule | |
+| --- | --- | --- | --- |
+| Changes that hide or remove | **39 of 45** (87%) | at least 80% | held |
+| Changes that take nothing away | **0 of 48** | at most 10% | held |
+
+On one design nothing could be planted: it has no part with three things to press that is not the whole page. Counting those three as missed, it is 39 of 48 (81%).
+
+**The six it missed.** Four were deletions on websites, where what the deleted part offered is offered again elsewhere on the page (a menu repeated in the foot): by the check's own rule nothing was lost, and a visitor may or may not agree. Two were on one site whose part held links that the page also names in its running text.
+
+**What this shows and what it does not.** The check notices when a block of controls is hidden, folded into a picker or removed, and stays quiet when a page is restyled, reworded or reordered, on pages it had not seen. The changes were planted by a script, three kinds of them: a maker who hides one thing among many, or swaps a thing for a weaker one, is not tested here. The case that started this, the booking screen, is one case, and the check was repaired on it after failing the first time. The output is in `planted-scored-once.txt`.
+

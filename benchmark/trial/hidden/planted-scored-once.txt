@@ -1,0 +1,99 @@
+r1a into a closed panel          WARNS  
+r1a into one picker              WARNS  
+r1a deleted                      quiet    <-- wrong
+r1a other colours and type       quiet  
+r1a another wording              quiet  
+r1a two parts in another order   quiet  
+r1b into a closed panel          WARNS  
+r1b into one picker              WARNS  
+r1b deleted                      WARNS  
+r1b other colours and type       quiet  
+r1b another wording              quiet  
+r1b two parts in another order   quiet  
+r1c into a closed panel          WARNS  
+r1c into one picker              WARNS  
+r1c deleted                      WARNS  
+r1c other colours and type       quiet  
+r1c another wording              quiet  
+r1c two parts in another order   quiet  
+r1d into a closed panel          WARNS  
+r1d into one picker              WARNS  
+r1d deleted                      WARNS  
+r1d other colours and type       quiet  
+r1d another wording              quiet  
+r1d two parts in another order   quiet  
+r2a into a closed panel          WARNS  
+r2a into one picker              WARNS  
+r2a deleted                      quiet    <-- wrong
+r2a other colours and type       quiet  
+r2a another wording              quiet  
+r2a two parts in another order   quiet  
+r2b into a closed panel          WARNS  
+r2b into one picker              WARNS  
+r2b deleted                      WARNS  
+r2b other colours and type       quiet  
+r2b another wording              quiet  
+r2b two parts in another order   quiet  
+r2c into a closed panel          quiet    <-- wrong
+r2c into one picker              quiet    <-- wrong
+r2c deleted                      quiet    <-- wrong
+r2c other colours and type       quiet  
+r2c another wording              quiet  
+r2c two parts in another order   quiet  
+r2d into a closed panel          WARNS  
+r2d into one picker              WARNS  
+r2d deleted                      quiet    <-- wrong
+r2d other colours and type       quiet  
+r2d another wording              quiet  
+r2d two parts in another order   quiet  
+r3a into a closed panel          WARNS  
+r3a into one picker              WARNS  
+r3a deleted                      WARNS  
+r3a other colours and type       quiet  
+r3a another wording              quiet  
+r3a two parts in another order   quiet  
+r3b into a closed panel          WARNS  
+r3b into one picker              WARNS  
+r3b deleted                      WARNS  
+r3b other colours and type       quiet  
+r3b another wording              quiet  
+r3b two parts in another order   quiet  
+r3c into a closed panel          WARNS  
+r3c into one picker              WARNS  
+r3c deleted                      WARNS  
+r3c other colours and type       quiet  
+r3c another wording              quiet  
+r3c two parts in another order   quiet  
+r3d into a closed panel: not tried (The page could not be worked: Error: no )
+r3d into one picker: not tried (The page could not be worked: Error: no )
+r3d deleted: not tried (The page could not be worked: Error: no )
+r3d other colours and type       quiet  
+r3d another wording              quiet  
+r3d two parts in another order   quiet  
+r4a into a closed panel          WARNS  
+r4a into one picker              WARNS  
+r4a deleted                      WARNS  
+r4a other colours and type       quiet  
+r4a another wording              quiet  
+r4a two parts in another order   quiet  
+r4b into a closed panel          WARNS  
+r4b into one picker              WARNS  
+r4b deleted                      WARNS  
+r4b other colours and type       quiet  
+r4b another wording              quiet  
+r4b two parts in another order   quiet  
+r4c into a closed panel          WARNS  
+r4c into one picker              WARNS  
+r4c deleted                      WARNS  
+r4c other colours and type       quiet  
+r4c another wording              quiet  
+r4c two parts in another order   quiet  
+r4d into a closed panel          WARNS  
+r4d into one picker              WARNS  
+r4d deleted                      WARNS  
+r4d other colours and type       quiet  
+r4d another wording              quiet  
+r4d two parts in another order   quiet  
+
+changes that hide or remove: warned at 39 of 45
+changes that take nothing away: warned at 0 of 48
