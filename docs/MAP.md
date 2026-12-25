@@ -5,14 +5,14 @@
 
 | What | How many | Named by a card | Found under a card | Under a part of the library only |
 | --- | --- | --- | --- | --- |
-| references | 193 | 71 | 187 | 6 |
+| references | 193 | 71 | 179 | 14 |
 | commands | 66 | 43 | 45 | 21 |
-| code and tables to take | 56 | 20 | 52 | 4 |
+| code and tables to take | 56 | 20 | 51 | 5 |
 | templates | 142 | 39 | 140 | 2 |
 | worked-out parts | 31 | 0 | 31 | 0 |
-| reviewers | 11 | 0 | 10 | 1 |
+| reviewers | 11 | 0 | 9 | 2 |
 | commands for agents | 7 | 0 | 6 | 1 |
-| principles, laws and effects | 568 | | 199 are among the eight shown with a card | the rest by `sn principle` |
+| principles, laws and effects | 568 | | 161 are among the eight shown with a card | the rest by `sn principle` |
 
 A card names about five things. "Found under a card" adds what those files link to and what is about the same thing by its own words. What stands under a part of the library only is reached by asking for that part: `sn map people`, `sn map practice`.
 
@@ -23,37 +23,37 @@ A card names about five things. "Found under a card" adds what those files link 
 Drawings that look as if one hand made them all, and that say what neither a photograph nor a word could.
 
 - **Run** `sn look` · `sn mark` · `sn rights`
-- **Read** `media/illustration.md` · `dataviz.md` · `delight.md` · `disciplines/drawing.md` · `identity.md` · `imagery.md` (12 more, 7 near it)
-- **Take** `assets/shapes.js` · `templates/pattern/swatches.html` · `assets/color.js` · `assets/icons.json` · `assets/physics.js` · `assets/squircle.js` (1 more, 5 near it)
-- **Laws** Baby-face bias (A) · Disney's twelve principles of animation (C) · Standard public-information symbols (B) · Amplification through simplification (C)
+- **Read** `media/illustration.md` · `disciplines/drawing.md` · `imagery.md` · `originality.md` · `shape.md` (7 near it)
+- **Take** `assets/shapes.js` · `templates/pattern/swatches.html` (5 near it)
+- **Laws** Baby-face bias (A) · Amplification through simplification (C)
 
 ### 3D · `sn map 3d`
 
 An object you want to pick up: edges that catch the light, one lamp that explains the form, a file a cheap phone opens.
 
-- **Run** `sn film` · `sn look` · `sn mesh` · `sn real` · `sn effort` · `sn motion` (1 more)
-- **Read** `motion/form.md` · `motion/light.md` · `real.md` · `materials-depth.md` · `motion/animation.md` · `motion/simulation.md` (6 more, 6 near it)
-- **Take** `assets/stage.js` · `assets/trace.js` · `templates/motion/three-stage.js` · `assets/materials.json` · `assets/objects.json` · `assets/base.css` (12 more, 3 near it)
+- **Run** `sn film` · `sn look` · `sn mesh` · `sn real` · `sn motion`
+- **Read** `motion/form.md` · `motion/light.md` · `real.md` · `motion/animation.md` · `motion/simulation.md` · `motion/smoothness.md` (4 more, 6 near it)
+- **Take** `assets/stage.js` · `assets/trace.js` · `templates/motion/three-stage.js` · `assets/materials.json` · `assets/objects.json` · `assets/choreo.js` (9 more, 3 near it)
 - **Ask** `agent performance-profiler`
-- **Laws** Perspective set by camera distance (A) · Size and shape constancy (A) · Colour and lightness constancy (A) · Gloss bias (B) · One plus one equals three (C)
+- **Laws** Perspective set by camera distance (A) · Size and shape constancy (A)
 
 ### Patterns and textures · `sn map patterns`
 
 A repeat whose join nobody can find, at a scale that suits what it covers, and a ground that never fights the words.
 
 - **Run** `sn light` · `sn look` · `sn pattern`
-- **Read** `color/combining.md` · `media/patterns.md` · `premium.md` · `aesthetics.md` · `color.md` · `color/grading.md` (22 more)
-- **Take** `assets/shapes.js` · `templates/pattern/swatches.html` · `assets/color.js` · `assets/base.css` · `assets/color-recipes.json` · `assets/feedback.js` (9 more)
-- **Laws** Mach bands and lateral inhibition (A) · Biophilia and the savanna hypothesis (B) · Fun as learning (C) · Pattern languages (C) · Veblen effect and premium signalling (B)
+- **Read** `color/combining.md` · `media/patterns.md` · `premium.md` · `aesthetics.md` · `color.md` · `color/hues.md` (4 more)
+- **Take** `assets/shapes.js` · `templates/pattern/swatches.html` · `assets/color.js`
+- **Laws** Biophilia and the savanna hypothesis (B) · Mach bands and lateral inhibition (A)
 
 ### Photography · `sn map photography`
 
 Pictures that prove something, look as if one person took them all, and still work when cropped to a strip.
 
 - **Run** `sn look` · `sn rights`
-- **Read** `color/grading.md` · `media/illustration.md` · `media/photography.md` · `dataviz.md` · `delight.md` · `disciplines/drawing.md` (21 more, 7 near it)
-- **Take** `templates/color/grade-plan.md` · `templates/color/moodboard.html` · `assets/color.js` · `assets/icons.json` · `assets/physics.js` · `assets/shapes.js` (2 more, 5 near it)
-- **Laws** Perspective set by camera distance (A) · Inverse-square law of light (A) · Picture superiority effect (A) · Colour and lightness constancy (A) · Supernormal stimulus (A) · Assertion–evidence slides (B) · Gender advertisements (B) · Rule of thirds (C)
+- **Read** `color/grading.md` · `media/illustration.md` · `media/photography.md` · `imagery.md` · `media/print-production.md` · `media/social.md` (4 more, 7 near it)
+- **Take** `templates/color/grade-plan.md` · `templates/color/moodboard.html` (5 near it)
+- **Laws** Perspective set by camera distance (A) · Inverse-square law of light (A) · Picture superiority effect (A) · Colour and lightness constancy (A) · Supernormal stimulus (A) · Gender advertisements (B) · Rule of thirds (C) · Saliency maps (B)
 
 ## Interface
 
@@ -62,18 +62,18 @@ Pictures that prove something, look as if one person took them all, and still wo
 Everybody can see it, reach it, understand it and undo it, with whatever they use to read and press, on paper too.
 
 - **Run** `sn audit` · `sn improve` · `sn pdf`
-- **Read** `accessibility.md` · `cognition.md` · `color.md` · `components.md` · `components/forms.md` · `components/navigation.md` (26 more, 5 near it)
-- **Take** `assets/base.css` · `assets/color.js` · `assets/tokens.css` · `assets/feedback.js` · `assets/kit.css` · `assets/physics.js` (2 more, 1 near it)
+- **Read** `accessibility.md` · `cognition.md` · `color.md` · `components.md` · `components/forms.md` · `components/navigation.md` (22 more, 5 near it)
+- **Take** `assets/base.css` · `assets/color.js` · `assets/tokens.css` · `assets/kit.css` (1 near it)
 - **Ask** `/audit` · `agent accessibility-auditor`
-- **Laws** POUR (WCAG's four principles) (A) · Anchorage and relay (C) · Percentile design (A) · Cognitive load (B) · Mapping (A) · Smallest effective difference (C) · Encoding specificity (A) · Habituation and alert fatigue (A)
+- **Laws** POUR (WCAG's four principles) (A) · Anchorage and relay (C) · Percentile design (A) · Cognitive load (B) · Smallest effective difference (C)
 
 ### Components · `sn map components`
 
 Controls people use without a thought: every state drawn, every size honest, nothing that jumps.
 
 - **Run** `sn improve` · `sn look` · `sn snippet`
-- **Read** `components/data.md` · `components/forms.md` · `components/overlays.md` · `color.md` · `components.md` · `components/actions.md` (29 more, 13 near it)
-- **Take** `assets/base.css` · `assets/kit.css` · `assets/calendar.js` · `assets/color.js` · `assets/fidget.js` · `assets/micro.css` (45 more)
+- **Read** `components/data.md` · `components/forms.md` · `components/overlays.md` · `color.md` · `components.md` · `components/actions.md` (25 more, 13 near it)
+- **Take** `assets/base.css` · `assets/kit.css` · `assets/calendar.js` · `assets/color.js` · `assets/fidget.js` · `assets/micro.css` (40 more)
 - **Ask** `/audit` · `/effort` · `/improve` · `agent accessibility-auditor` · `agent disclosure-architect` · `agent feedback-tuner` · `agent simplicity-editor`
 - **Laws** Postel's law (C) · Constraints and forcing functions (C) · Heisenberg effect of spatial input (B) · Jakob's law (B) · Modularity (B) · Convention over configuration (C) · Crossing-based selection (B) · Feedback and feedforward (B)
 
@@ -82,9 +82,9 @@ Controls people use without a thought: every state drawn, every size honest, not
 The hard parts of a page or app, taken from a worked version and fitted in, not written again with the usual faults.
 
 - **Run** `sn film` · `sn improve` · `sn snippet`
-- **Read** `components/forms.md` · `components/snippets.md` · `platforms/web.md` · `accessibility.md` · `components.md` · `components/actions.md` (12 more, 6 near it)
-- **Take** `assets/kit.css` · `assets/scroll.js` · `assets/calendar.js` · `assets/color.js` · `assets/fidget.js` · `assets/micro.css` (41 more, 1 near it)
-- **Laws** POUR (WCAG's four principles) (A) · Progressive enhancement and graceful degradation (C) · Error prevention (poka-yoke) (B) · Constraints and forcing functions (C) · Conway's law (B) · Five-user rule (B) · Goodhart's law (B) · Postel's law (C)
+- **Read** `components/forms.md` · `components/snippets.md` · `platforms/web.md` · `accessibility.md` · `components.md` · `components/actions.md` (7 more, 6 near it)
+- **Take** `assets/kit.css` · `assets/scroll.js` · `assets/calendar.js` · `assets/color.js` · `assets/fidget.js` · `assets/micro.css` (39 more, 1 near it)
+- **Laws** POUR (WCAG's four principles) (A) · Progressive enhancement and graceful degradation (C) · Error prevention (poka-yoke) (B) · Constraints and forcing functions (C) · Postel's law (C)
 
 ## Campaign
 
@@ -93,28 +93,28 @@ The hard parts of a page or app, taken from a worked version and fitted in, not 
 One promise with proof behind it, still clear when it stands still at 300 × 250 between two articles.
 
 - **Run** `sn concept` · `sn format` · `sn look` · `sn measure`
-- **Read** `media/advertising-email.md` · `media/photography.md` · `foundations/brand-strategy.md` · `imagery.md` · `media/brand-guidelines.md` · `media/email-files.md` (15 more)
-- **Take** `templates/social/square-1080.html` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` · `assets/mail-clients.json` (5 more)
+- **Read** `media/advertising-email.md` · `media/photography.md` · `foundations/brand-strategy.md` · `imagery.md` · `media/illustration.md` · `media/motion-graphics.md` (11 more)
+- **Take** `templates/social/square-1080.html` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` · `templates/social/carousel.html` (4 more)
 - **Ask** `agent originality-critic`
-- **Laws** Meaning transfer in advertising (C) · Gender advertisements (B) · Deceptive patterns (dark patterns) (A) · Inverse-square law of light (A) · Perspective set by camera distance (A) · Size and shape constancy (A) · Decisive moment (C) · Ways of seeing (C)
+- **Laws** Meaning transfer in advertising (C) · Gender advertisements (B) · Deceptive patterns (dark patterns) (A) · Ways of seeing (C)
 
 ### Email · `sn map email`
 
 A message that keeps its subject's promise, reads with pictures off and colours turned over, and is easy to stop.
 
 - **Run** `sn concept` · `sn mail` · `sn new`
-- **Read** `media/advertising-email.md` · `media/email-files.md` · `writing.md` · `accessibility.md` · `ai-interfaces.md` · `components/feedback.md` (21 more)
-- **Take** `templates/email/ferry-in-doubt.html` · `templates/email/newsletter.html` · `templates/email/newsletter.txt` · `assets/color.js` · `assets/concepts.json` · `assets/mail-clients.json` (8 more, 1 near it)
-- **Laws** Affect heuristic (A) · Priming (A) · Stroop interference (A) · Vocabulary problem (A) · Anthropomorphism (A) · Goal-gradient effect (A) · Learned helplessness (A) · Media richness theory (C)
+- **Read** `media/advertising-email.md` · `media/email-files.md` · `writing.md` · `accessibility.md` · `imagery.md` · `media/documents.md` (2 more)
+- **Take** `templates/email/ferry-in-doubt.html` · `templates/email/newsletter.html` · `templates/email/newsletter.txt` · `assets/color.js` · `assets/concepts.json` · `assets/mail-clients.json` (3 more, 1 near it)
+- **Laws** Media richness theory (C)
 
 ### Social posts · `sn map social`
 
 One idea seen small, cropped and without sound, and known as yours with the name covered.
 
 - **Run** `sn concept` · `sn format` · `sn look` · `sn new`
-- **Read** `media/photography.md` · `media/social.md` · `color.md` · `identity.md` · `imagery.md` · `internationalization.md` (13 more)
-- **Take** `templates/social/carousel.html` · `templates/social/story-1080x1920.html` · `templates/social/youtube-thumbnail.html` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` (5 more)
-- **Laws** Spotlight effect (B) · Kuleshov effect (B) · Closure between panels (B) · Diffusion of responsibility (bystander effect, social loafing) (A) · High-arousal emotion and sharing (B) · Inverse-square law of light (A) · Perspective set by camera distance (A) · Size and shape constancy (A)
+- **Read** `media/photography.md` · `media/social.md` · `color.md` · `imagery.md` · `media/advertising-email.md` · `media/motion-graphics.md` (2 more)
+- **Take** `templates/social/carousel.html` · `templates/social/story-1080x1920.html` · `templates/social/youtube-thumbnail.html` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` (3 more)
+- **Laws** Kuleshov effect (B) · Closure between panels (B) · High-arousal emotion and sharing (B)
 
 ## Motion
 
@@ -122,50 +122,49 @@ One idea seen small, cropped and without sound, and known as yours with the name
 
 Movement with weight and purpose: you believe the thing is pushed, tired or thinking, not slid by a computer.
 
-- **Run** `sn film` · `sn motion` · `sn effort` · `sn mesh` · `sn real` · `sn spring`
-- **Read** `motion/animation.md` · `motion/characters.md` · `motion/stop-motion.md` · `accessibility.md` · `materials-depth.md` · `media/illustration.md` (5 more, 11 near it)
-- **Take** `assets/choreo.js` · `assets/rig.js` · `assets/motions.json` · `assets/physics.js` · `assets/base.css` · `assets/color.js` (11 more, 5 near it)
+- **Run** `sn film` · `sn motion` · `sn real` · `sn spring`
+- **Read** `motion/animation.md` · `motion/characters.md` · `motion/stop-motion.md` · `accessibility.md` · `media/motion-graphics.md` · `motion.md` (3 more, 11 near it)
+- **Take** `assets/choreo.js` · `assets/rig.js` · `assets/motions.json` · `assets/physics.js` · `assets/materials.json` · `assets/objects.json` (7 more, 5 near it)
 - **Ask** `agent performance-profiler`
-- **Laws** Congruence and apprehension (animation) (B) · Disney's twelve principles of animation (C) · Synchrony (temporal grouping) (B) · One plus one equals three (C) · Smallest effective difference (C)
+- **Laws** Congruence and apprehension (animation) (B) · Disney's twelve principles of animation (C) · Synchrony (temporal grouping) (B)
 
 ### Short film and titles · `sn map film`
 
 Thirty seconds that make sense without sound, show the thing doing its work once, and end on one request.
 
 - **Run** `sn film` · `sn look` · `sn motion` · `sn rights`
-- **Read** `media/motion-graphics.md` · `motion/film.md` · `video.md` · `accessibility.md` · `dataviz.md` · `identity.md` (19 more, 9 near it)
-- **Take** `assets/story.js` · `templates/social/youtube-thumbnail.html` · `assets/motions.json` · `assets/physics.js` · `assets/choreo.js` · `assets/color.js` (4 more, 6 near it)
-- **Ask** `agent performance-profiler`
-- **Laws** Narrative arc structures (B) · Decisive moment (C) · Kuleshov effect (B) · Multimedia learning principles (B) · Assertion–evidence slides (B) · Closure between panels (B) · Gender advertisements (B) · High-arousal emotion and sharing (B)
+- **Read** `media/motion-graphics.md` · `motion/film.md` · `video.md` · `accessibility.md` · `imagery.md` · `media/advertising-email.md` (10 more, 9 near it)
+- **Take** `assets/story.js` · `templates/social/youtube-thumbnail.html` · `assets/motions.json` · `assets/choreo.js` · `assets/lens.js` · `sn snippet video` (6 near it)
+- **Laws** Narrative arc structures (B) · Decisive moment (C) · Kuleshov effect (B) · Multimedia learning principles (B) · Closure between panels (B) · High-arousal emotion and sharing (B) · Ma (the meaningful interval) (C)
 
 ### Microinteractions · `sn map micro`
 
 A small answer to a press or a wait that says what happened, and is still welcome the thousandth time.
 
-- **Run** `sn film` · `sn spring` · `sn effort` · `sn mesh` · `sn motion` · `sn real`
-- **Read** `components/feedback.md` · `microinteractions.md` · `accessibility.md` · `color.md` · `components.md` · `components/actions.md` (20 more, 18 near it)
-- **Take** `assets/micro.css` · `assets/micro.js` · `assets/base.css` · `assets/color.js` · `assets/craft.css` · `assets/craft.js` (11 more, 8 near it)
+- **Run** `sn film` · `sn spring` · `sn motion`
+- **Read** `components/feedback.md` · `microinteractions.md` · `accessibility.md` · `components.md` · `components/actions.md` · `components/forms.md` (18 more, 18 near it)
+- **Take** `assets/micro.css` · `assets/micro.js` · `assets/base.css` · `assets/craft.css` · `assets/craft.js` · `assets/feedback.js` (7 more, 8 near it)
 - **Ask** `agent feedback-tuner`
-- **Laws** Stimulus–response compatibility (A) · Crossing-based selection (B) · Three-state model of graphical input (B) · Forgiveness and undo (C) · Slips and mistakes (A) · Control–display gain (A) · Modes and mode errors (A) · Epistemic versus pragmatic action (B)
+- **Laws** Stimulus–response compatibility (A) · Crossing-based selection (B) · Three-state model of graphical input (B) · Affordance (C)
 
 ### Motion graphics · `sn map motion-graphics`
 
 Words and shapes in time that are understood in one viewing, at the size and the volume people really watch at.
 
 - **Run** `sn canvas` · `sn film` · `sn motion`
-- **Read** `media/motion-graphics.md` · `video.md` · `accessibility.md` · `dataviz.md` · `identity.md` · `imagery.md` (11 more, 15 near it)
-- **Take** `assets/choreo.js` · `assets/story.js` · `assets/motions.json` · `assets/physics.js` · `assets/color.js` · `assets/squircle.js` (7 more, 8 near it)
+- **Read** `media/motion-graphics.md` · `video.md` · `accessibility.md` · `imagery.md` · `media/social.md` · `motion.md` (1 more, 15 near it)
+- **Take** `assets/choreo.js` · `assets/story.js` · `assets/motions.json` · `assets/physics.js` (8 near it)
 - **Laws** Kuleshov effect (B) · Multimedia learning principles (B) · Narrative arc structures (B)
 
 ### Transitions · `sn map transitions`
 
 A change of state that shows where things came from and is over before anybody waits for it.
 
-- **Run** `sn film` · `sn motion` · `sn spring` · `sn effort` · `sn mesh` · `sn real`
-- **Read** `motion.md` · `motion/smoothness.md` · `figma.md` · `gestures.md` · `immersion.md` · `microinteractions.md` (6 more, 15 near it)
-- **Take** `assets/transitions.css` · `assets/transitions.js` · `assets/motions.json` · `assets/physics.js` · `assets/base.css` · `assets/feedback.js` (18 more, 8 near it)
+- **Run** `sn film` · `sn motion` · `sn spring`
+- **Read** `motion.md` · `motion/smoothness.md` · `gestures.md` · `immersion.md` · `microinteractions.md` · `motion-recipes.md` (4 more, 15 near it)
+- **Take** `assets/transitions.css` · `assets/transitions.js` · `assets/motions.json` · `assets/physics.js` · `assets/micro.css` · `assets/micro.js` (8 more, 8 near it)
 - **Ask** `agent feedback-tuner`
-- **Laws** Apparent motion and flicker (A) · Common fate (A) · Motion capture in the periphery (A) · Progressive enhancement and graceful degradation (C) · Reality-based interaction (C) · Congruence and apprehension (animation) (B) · Synchrony (temporal grouping) (B) · Uncanny valley (B)
+- **Laws** Apparent motion and flicker (A) · Common fate (A) · Motion capture in the periphery (A) · Progressive enhancement and graceful degradation (C) · Reality-based interaction (C) · Congruence and apprehension (animation) (B) · Synchrony (temporal grouping) (B)
 
 ## Screen
 
@@ -174,58 +173,55 @@ A change of state that shows where things came from and is over before anybody w
 An app that keeps the phone's own habits, comes back exactly where it was left, and does what the site cannot.
 
 - **Run** `sn format` · `sn look` · `sn spring`
-- **Read** `gestures.md` · `platforms/apple.md` · `platforms/cross-platform.md` · `apple-craft.md` · `components/overlays.md` · `geometry.md` (21 more, 33 near it)
-- **Take** `assets/SecondNature.swift` · `templates/motion/NativeMotion.md` · `assets/base.css` · `assets/calendar.css` · `assets/calendar.js` · `assets/color.js` (9 more, 27 near it)
+- **Read** `gestures.md` · `platforms/apple.md` · `platforms/cross-platform.md` · `apple-craft.md` · `components/overlays.md` · `geometry.md` (18 more, 33 near it)
+- **Take** `assets/SecondNature.swift` · `templates/motion/NativeMotion.md` · `assets/base.css` · `assets/color.js` · `assets/feedback.js` · `assets/kit.css` (6 more, 27 near it)
 - **Ask** `/audit` · `/effort` · `/flow` · `/improve` · `agent accessibility-auditor` · `agent disclosure-architect` · `agent flow-guide` · `agent model-mapper` · `agent simplicity-editor`
-- **Laws** Control–display gain (A) · Crossing-based selection (B) · Desirable difficulties (A) · Direct manipulation (B) · Guiard's kinematic chain (B) · Latency perception (B) · Three-state model of graphical input (B) · Alarm urgency mapping (A)
+- **Laws** Control–display gain (A) · Crossing-based selection (B) · Direct manipulation (B) · Guiard's kinematic chain (B) · Latency perception (B) · Three-state model of graphical input (B)
 
 ### Assistants and agents · `sn map assistant`
 
 A product with a model in it that shows what it can do, what it is about to do, and how to check and undo it.
 
 - **Run** `sn gate` · `sn look` · `sn motion` · `sn palettes`
-- **Read** `ai-interfaces.md` · `disciplines/conversation.md` · `accessibility.md` · `canon/interaction-cognition.md` · `cognition.md` · `components/data.md` (19 more, 3 near it)
-- **Take** `assets/feedback.js` · `assets/kit.css` · `assets/color-recipes.json` · `assets/color.js` · `assets/motions.json` · `assets/palettes.js` (5 more)
-- **Ask** `agent model-mapper`
-- **Laws** Common ground and grounding (B) · Speech acts and felicity conditions (C) · Cooperative principle and Grice's maxims (C) · Mixed-initiative principles (C) · Animacy perception (A) · Turn-taking (A) · Illusion of explanatory depth (A) · Self-reference effect (A)
+- **Read** `ai-interfaces.md` · `disciplines/conversation.md` · `accessibility.md` · `canon/interaction-cognition.md` · `feedback.md` · `flows.md` (7 more, 3 near it)
+- **Take** `assets/feedback.js` · `assets/kit.css` · `assets/color-recipes.json` · `assets/motions.json` · `assets/palettes.js` · `assets/palettes.json` (1 more)
+- **Laws** Common ground and grounding (B) · Speech acts and felicity conditions (C) · Cooperative principle and Grice's maxims (C) · Mixed-initiative principles (C) · Animacy perception (A) · Turn-taking (A)
 
 ### Desktop program · `sn map desktop`
 
 A program whose window, menus and keys do what the others on that machine do, so that only its work feels new.
 
 - **Run** `sn effort` · `sn host` · `sn look`
-- **Read** `platforms/apple.md` · `platforms/cross-platform.md` · `platforms/hosts.md` · `accessibility.md` · `apple-craft.md` · `components/overlays.md` (16 more, 5 near it)
-- **Take** `assets/hosts.json` · `assets/base.css` · `assets/color.js` · `assets/feedback.js` · `assets/kit.css` · `assets/physics.js` (44 more)
-- **Ask** `agent disclosure-architect` · `agent model-mapper`
-- **Laws** Alarm urgency mapping (A) · Equal-loudness contours (A) · Percentile design (A) · Precedence effect (A) · Heisenberg effect of spatial input (B) · Midas touch problem (B) · Proxemics (B) · Sonification and parameter mapping (B)
+- **Read** `platforms/apple.md` · `platforms/cross-platform.md` · `platforms/hosts.md` · `accessibility.md` · `apple-craft.md` · `components/overlays.md` (4 more, 5 near it)
+- **Take** `assets/hosts.json` · `assets/SecondNature.swift` · `templates/host/blocks/manifest.json` · `templates/host/blocks/message.json` · `templates/host/blocks/modal.json` · `templates/host/panel/bridge/office.js` (37 more)
+- **Ask** `agent disclosure-architect`
 
 ### Game interface · `sn map game`
 
 An interface read in a glance from a sofa, worked with a thumb, and gone when nothing needs it.
 
 - **Run** `sn fix` · `sn game` · `sn look` · `sn motion` · `sn palettes`
-- **Read** `disciplines/games.md` · `media/game-parts.md` · `platforms/games-consoles-os.md` · `accessibility.md` · `delight.md` · `disciplines/learning.md` (12 more)
-- **Take** `templates/game/hud.html` · `assets/color-recipes.json` · `assets/color.js` · `assets/game-screens.json` · `assets/motions.json` · `assets/palettes.js` (7 more)
-- **Laws** Gamification (B) · Visual angle and acuity (A) · Control–display gain (A) · Expectation violation and surprise (A) · Goal-gradient effect (A) · Learned helplessness (A) · Muscle memory and spatial consistency (A) · Overjustification effect (A)
+- **Read** `disciplines/games.md` · `media/game-parts.md` · `platforms/games-consoles-os.md` · `accessibility.md` · `delight.md` · `engagement.md` (6 more)
+- **Take** `templates/game/hud.html` · `assets/color-recipes.json` · `assets/game-screens.json` · `assets/motions.json` · `assets/palettes.js` · `assets/palettes.json` (3 more)
+- **Laws** Visual angle and acuity (A) · Expectation violation and surprise (A) · Learned helplessness (A) · Overjustification effect (A) · Reward prediction error (A) · Self-determination theory (A) · Sense of agency (A)
 
 ### Plug-in, extension or add-in · `sn map plugin`
 
 A small tool inside somebody else's program: it wears the host's colours and keys and shows a result at once.
 
 - **Run** `sn host`
-- **Read** `components/overlays.md` · `platforms/cross-platform.md` · `platforms/hosts.md` · `accessibility.md` · `components.md` · `components/actions.md` (16 more, 1 near it)
-- **Take** `assets/hosts.json` · `assets/base.css` · `assets/color.js` · `assets/kit.css` · `assets/physics.js` · `assets/SecondNature.swift` (43 more, 1 near it)
-- **Laws** Percentile design (A) · Congruence and apprehension (animation) (B) · Proxemics (B) · Sonification and parameter mapping (B) · Disney's twelve principles of animation (C)
+- **Read** `components/overlays.md` · `platforms/cross-platform.md` · `platforms/hosts.md` · `accessibility.md` · `components.md` · `components/actions.md` (4 more, 1 near it)
+- **Take** `assets/hosts.json` · `templates/host/blocks/manifest.json` · `templates/host/blocks/message.json` · `templates/host/blocks/modal.json` · `templates/host/panel/bridge/office.js` · `templates/host/panel/bridge/teams.js` (36 more, 1 near it)
 
 ### SaaS and dashboards · `sn map saas`
 
 A tool for all-day work: what needs somebody comes first, frequent tasks take few steps, nothing shifts under the hand.
 
 - **Run** `sn audit` · `sn effort` · `sn gate` · `sn lock` · `sn look`
-- **Read** `components/data.md` · `screens/product.md` · `color.md` · `components.md` · `components/actions.md` · `components/dates-times.md` (31 more, 12 near it)
-- **Take** `assets/kit.css` · `assets/tokens.css` · `assets/color.js` · `assets/base.css` · `assets/calendar.js` · `assets/feedback.js` (6 more, 23 near it)
+- **Read** `components/data.md` · `screens/product.md` · `color.md` · `components.md` · `components/actions.md` · `components/dates-times.md` (21 more, 12 near it)
+- **Take** `assets/kit.css` · `assets/tokens.css` · `assets/color.js` · `assets/base.css` · `assets/calendar.js` · `assets/scroll.js` (23 near it)
 - **Ask** `/audit` · `/effort` · `/flow` · `/improve` · `agent accessibility-auditor` · `agent disclosure-architect` · `agent flow-guide` · `agent model-mapper` · `agent simplicity-editor`
-- **Laws** Anscombe's quartet (A) · Landmark, route and survey knowledge (B) · Network effects (Metcalfe's law and its critics) (C) · Sonification and parameter mapping (B) · Dynamic queries (B) · Faceted classification and search (B) · Horror vacui and white space (B) · Recognition over recall (A)
+- **Laws** Anscombe's quartet (A) · Landmark, route and survey knowledge (B) · Dynamic queries (B) · Faceted classification and search (B) · Horror vacui and white space (B) · Recognition over recall (A)
 
 ### Online shop · `sn map shop`
 
@@ -233,28 +229,28 @@ A buyer always knows the full price, the day it comes and how to send it back, a
 
 - **Run** `sn concept` · `sn gate` · `sn look` · `sn motion`
 - **Read** `components/forms.md` · `screens/commerce.md` · `components.md` · `components/actions.md` · `components/navigation.md` · `components/overlays.md` (11 more, 13 near it)
-- **Take** `assets/kit.css` · `assets/color.js` · `assets/concepts.json` · `assets/motions.json` · `assets/palettes.js` · `assets/palettes.json` (4 more, 1 near it)
+- **Take** `assets/kit.css` · `assets/color.js` · `assets/concepts.json` · `assets/motions.json` · `assets/palettes.js` · `assets/palettes.json` (2 more, 1 near it)
 - **Ask** `/effort` · `/flow` · `agent flow-guide`
-- **Laws** Wayfinding (B) · Scene gist and rapid categorisation (A) · Partitioned and drip pricing (A) · Anthropomorphism (A) · Deceptive patterns (dark patterns) (A) · Goal-gradient effect (A) · Hick–Hyman law (A) · Information scent and foraging (A)
+- **Laws** Wayfinding (B) · Scene gist and rapid categorisation (A) · Partitioned and drip pricing (A) · Deceptive patterns (dark patterns) (A) · Goal-gradient effect (A) · Hick–Hyman law (A) · Information scent and foraging (A)
 
 ### A whole application · `sn map system`
 
 Many screens, one product: every flow has an answer to failure, each part has one owner, and the parts were checked together.
 
 - **Run** `sn chains` · `sn states`
-- **Read** `screens/product.md` · `whole-apps.md` · `components.md` · `components/data.md` · `components/forms.md` · `components/navigation.md` (22 more)
-- **Take** `assets/machine.js` · `assets/base.css` · `assets/color.js` · `assets/feedback.js` · `assets/fidget.js` · `assets/keywords.css` (19 more)
-- **Laws** Conway's law (B) · Ackoff's law (C) · Feedback loops (reinforcing and balancing) (A) · Pace layering (C) · Pattern languages (C) · Sustainable web design guidelines (C) · Participation inequality (90-9-1) (A) · Consistency (internal and external) (B)
+- **Read** `screens/product.md` · `whole-apps.md` · `components.md` · `components/data.md` · `components/forms.md` · `components/navigation.md` (14 more)
+- **Take** `assets/machine.js` · `assets/base.css` · `assets/tokens.css`
+- **Laws** Conway's law (B) · Ackoff's law (C) · Pace layering (C) · Consistency (internal and external) (B) · Jakob's law (B)
 
 ### Website · `sn map website`
 
 A page that says in five seconds what this is and who it is for, proves it, and could not carry a rival's name.
 
-- **Run** `sn concept` · `sn distinct` · `sn gate` · `sn lock` · `sn look` · `sn logo`
-- **Read** `originality.md` · `screens/marketing.md` · `aesthetics.md` · `components.md` · `components/forms.md` · `components/navigation.md` (22 more, 19 near it)
-- **Take** `templates/social/link-preview.html` · `templates/type/expressive.html` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` (12 more, 34 near it)
+- **Run** `sn concept` · `sn distinct` · `sn gate` · `sn lock` · `sn look`
+- **Read** `originality.md` · `screens/marketing.md` · `aesthetics.md` · `components.md` · `components/forms.md` · `components/navigation.md` (19 more, 19 near it)
+- **Take** `templates/social/link-preview.html` · `templates/type/expressive.html` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` · `assets/base.css` (4 more, 34 near it)
 - **Ask** `/audit` · `/direction` · `/flow` · `/improve` · `agent accessibility-auditor` · `agent flow-guide` · `agent originality-critic` · `agent performance-profiler` · `agent simplicity-editor`
-- **Laws** Rhetorical appeals and kairos (C) · Affect heuristic (A) · Chunking (A) · Circumplex model of affect (A) · Deceptive patterns (dark patterns) (A) · Halo effect (A) · Information scent and foraging (A) · Interruption and resumption (A)
+- **Laws** Rhetorical appeals and kairos (C) · Deceptive patterns (dark patterns) (A) · Halo effect (A) · Information scent and foraging (A)
 
 ## Print
 
@@ -263,46 +259,45 @@ A page that says in five seconds what this is and who it is for, proves it, and 
 Large print read from a road, a field or across a hall by people who give it a few seconds and never come closer.
 
 - **Run** `sn look` · `sn sign`
-- **Read** `media/large-format.md` · `media/posters-outdoor.md` · `media/print-production.md` · `color.md` · `color/materials.md` · `foundations/composition.md` (10 more)
-- **Take** `templates/sign/banner.html` · `templates/sign/rollup.html` · `assets/large-format.json` · `assets/base.css` · `assets/color.js` · `assets/feedback.js` (3 more)
-- **Laws** Colour and lightness constancy (A) · Iconic representation (A) · Optical adjustment (overshoot, optical centre) (A) · Legibility distance (B) · Colour harmony (B) · Sustainable web design guidelines (C) · Typology of visual rhetoric (C) · Veblen effect and premium signalling (B)
+- **Read** `media/large-format.md` · `media/posters-outdoor.md` · `media/print-production.md` · `color.md` · `color/materials.md` · `foundations/composition.md` (3 more)
+- **Take** `templates/sign/banner.html` · `templates/sign/rollup.html` · `assets/large-format.json` · `assets/color.js` · `templates/sign/board-multilingual.html`
+- **Laws** Colour and lightness constancy (A) · Legibility distance (B) · Colour harmony (B) · Typology of visual rhetoric (C)
 
 ### Books and magazines · `sn map book`
 
 Pages people stay with: type that disappears for an hour, margins that hold the thumbs, and an order that gives rest.
 
 - **Run** `sn page` · `sn palettes` · `sn type` · `sn typecheck`
-- **Read** `media/editorial.md` · `media/print-production.md` · `type/setting.md` · `accessibility.md` · `color.md` · `color/materials.md` (13 more)
-- **Take** `templates/print/booklet.html` · `templates/type/prose.html` · `assets/color-recipes.json` · `assets/color.js` · `assets/formats.json` · `assets/palettes.js` (7 more)
-- **Laws** Colour and lightness constancy (A) · Sustainable web design guidelines (C)
+- **Read** `media/editorial.md` · `media/print-production.md` · `type/setting.md` · `color.md` · `color/materials.md` · `dataviz.md` (5 more)
+- **Take** `templates/print/booklet.html` · `templates/type/prose.html` · `assets/color-recipes.json` · `assets/formats.json` · `assets/palettes.js` · `assets/palettes.json` (2 more)
 
 ### Packaging and labels · `sn map packaging`
 
 A pack found from two metres, understood in the hand, lawful in small type and opened without a knife.
 
 - **Run** `sn concept` · `sn look` · `sn palettes`
-- **Read** `media/packaging.md` · `media/print-production.md` · `color.md` · `color/materials.md` · `foundations/composition.md` · `identity.md` (9 more)
-- **Take** `templates/pattern/swatches.html` · `assets/color-recipes.json` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` (4 more)
-- **Laws** Colour and lightness constancy (A) · Holistic package design types (B) · Cradle to cradle (C) · Crossmodal correspondences (B) · Structured imagination (B) · Gloss bias (B) · Convergence (C) · Face-ism (B)
+- **Read** `media/packaging.md` · `media/print-production.md` · `color.md` · `color/materials.md` · `foundations/composition.md` · `media/posters-outdoor.md` (5 more)
+- **Take** `templates/pattern/swatches.html` · `assets/color-recipes.json` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json`
+- **Laws** Colour and lightness constancy (A) · Holistic package design types (B) · Cradle to cradle (C) · Crossmodal correspondences (B) · Structured imagination (B) · Gloss bias (B) · Convergence (C)
 
 ### Poster · `sn map poster`
 
 One idea that stops a person who is walking past, then answers what, when and where at arm's length.
 
 - **Run** `sn concept` · `sn fix` · `sn format` · `sn look`
-- **Read** `media/posters-outdoor.md` · `media/print-production.md` · `type/expressive.md` · `color.md` · `color/materials.md` · `foundations/composition.md` (15 more)
-- **Take** `templates/print/flyer.html` · `templates/print/poster.html` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` (17 more)
-- **Ask** `/direction` · `agent originality-critic`
-- **Laws** Colour and lightness constancy (A) · Legibility distance (B) · Iconic representation (A) · Optical adjustment (overshoot, optical centre) (A) · Typology of visual rhetoric (C) · Rhetorical figures (B) · Classical and expressive aesthetics (B) · Colour harmony (B)
+- **Read** `media/posters-outdoor.md` · `media/print-production.md` · `type/expressive.md` · `color.md` · `color/materials.md` · `foundations/composition.md` (9 more)
+- **Take** `templates/print/flyer.html` · `templates/print/poster.html` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` (12 more)
+- **Ask** `agent originality-critic`
+- **Laws** Colour and lightness constancy (A) · Legibility distance (B) · Typology of visual rhetoric (C) · Rhetorical figures (B) · Colour harmony (B)
 
 ### Small printed pieces · `sn map print`
 
 Something held, posted, written on or kept: it fits its envelope, takes ink, and its smallest line reads in the light it is used in.
 
 - **Run** `sn canvas` · `sn new` · `sn pdf` · `sn render`
-- **Read** `media/print-production.md` · `media/stationery-occasions.md` · `color.md` · `color/materials.md` · `identity.md` · `internationalization.md` (5 more)
-- **Take** `templates/print/business-card.html` · `templates/print/certificate.html` · `templates/print/invitation.html` · `templates/print/menu.html` · `assets/base.css` · `assets/color.js` (13 more, 3 near it)
-- **Laws** Colour and lightness constancy (A) · Back of the dresser (C) · Sustainable web design guidelines (C)
+- **Read** `media/print-production.md` · `media/stationery-occasions.md` · `color.md` · `color/materials.md` · `media/editorial.md` · `media/posters-outdoor.md` (1 more)
+- **Take** `templates/print/business-card.html` · `templates/print/certificate.html` · `templates/print/invitation.html` · `templates/print/menu.html` · `templates/docs/handoff-checklist.md` · `templates/print/booklet.html` (8 more, 3 near it)
+- **Laws** Colour and lightness constancy (A) · Back of the dresser (C)
 
 ## Words and data
 
@@ -311,9 +306,8 @@ Something held, posted, written on or kept: it fits its envelope, takes ink, and
 A figure that answers one question at a glance, and stands up to a hostile reader who has the numbers.
 
 - **Run** `sn look` · `sn palettes` · `sn review`
-- **Read** `components/data.md` · `dataviz.md` · `accessibility.md` · `canon/visual-media-brand.md` · `color.md` · `components.md` (20 more, 9 near it)
-- **Take** `templates/pdf/long-report.html` · `assets/color-recipes.json` · `assets/color.js` · `assets/palettes.js` · `assets/palettes.json` · `assets/base.css` (9 more)
-- **Ask** `agent evidence-checker`
+- **Read** `components/data.md` · `dataviz.md` · `accessibility.md` · `canon/visual-media-brand.md` · `color.md` · `components.md` (5 more, 9 near it)
+- **Take** `templates/pdf/long-report.html` · `assets/color-recipes.json` · `assets/color.js` · `assets/palettes.js` · `assets/palettes.json` · `assets/kit.css` (1 more)
 - **Laws** Anscombe's quartet (A) · Ensemble perception (A) · Split-attention effect (A) · Grammar of graphics (C) · Ranking of elementary perceptual tasks (A) · Small multiples (B) · Chartjunk (B) · Chromostereopsis (A)
 
 ### Writing · `sn map writing`
@@ -321,9 +315,8 @@ A figure that answers one question at a glance, and stands up to a hostile reade
 Words that say what happened and what to do next, in one voice, with room to grow in another language.
 
 - **Run** `sn typecheck`
-- **Read** `internationalization.md` · `writing.md` · `accessibility.md` · `ai-interfaces.md` · `color.md` · `components/dates-times.md` (29 more, 10 near it)
-- **Take** `templates/email/ferry-in-doubt.txt` · `assets/base.css` · `assets/calendar.js` · `assets/color.js` · `assets/feedback.js` · `assets/fidget.js` (5 more, 1 near it)
-- **Ask** `agent evidence-checker`
+- **Read** `internationalization.md` · `writing.md` · `accessibility.md` · `components/feedback.md` · `components/forms.md` · `consistency.md` (13 more, 10 near it)
+- **Take** `templates/email/ferry-in-doubt.txt` (1 near it)
 - **Laws** Priming (A) · Politeness and face (B) · Pratfall effect (B) · Stroop interference (A) · Vocabulary problem (A) · Affect heuristic (A) · Curse of knowledge (A) · Mnemonic devices (A)
 
 ## Foundations
@@ -343,50 +336,50 @@ Every colour has a job, words can be read in both themes, and the printed piece 
 One thing is seen first, the rest follow in the order you meant, and nothing could be moved without a loss.
 
 - **Run** `sn fix` · `sn frame` · `sn look`
-- **Read** `foundations/composition.md` · `repair.md` · `aesthetics.md` · `color.md` · `foundations/form.md` · `geometry.md` (15 more, 12 near it)
-- **Take** `templates/repair/before-after.html` · `assets/formats.json` · `assets/repairs.json` · `assets/color.js` · `assets/prose.css` · `assets/squircle.js` (1 more, 4 near it)
+- **Read** `foundations/composition.md` · `repair.md` · `aesthetics.md` · `foundations/form.md` · `geometry.md` · `imagery.md` (6 more, 12 near it)
+- **Take** `templates/repair/before-after.html` · `assets/formats.json` · `assets/repairs.json` (4 near it)
 - **Ask** `agent visual-critic`
-- **Laws** Symmetry as grouping (A) · Visual weight and balance (C) · Notan (dark–light massing) (C) · Structured imagination (B) · Symmetry preference (A) · Visual search asymmetry (A) · Hisamatsu's seven characteristics (C) · Horror vacui and white space (B)
+- **Laws** Symmetry as grouping (A) · Visual weight and balance (C) · Notan (dark–light massing) (C) · Symmetry preference (A) · Visual search asymmetry (A) · Hisamatsu's seven characteristics (C) · Horror vacui and white space (B)
 
 ### Layout · `sn map layout`
 
 A frame that carries the longest headline, the widest table and the narrowest phone, and still looks like one design.
 
 - **Run** `sn frame` · `sn improve` · `sn look`
-- **Read** `foundations/composition.md` · `layout.md` · `aesthetics.md` · `color.md` · `foundations/form.md` · `geometry.md` (16 more, 11 near it)
-- **Take** `assets/base.css` · `assets/color.js` · `assets/formats.json` · `assets/tokens.css` · `assets/prose.css` · `assets/shapes.js` (1 more, 2 near it)
+- **Read** `foundations/composition.md` · `layout.md` · `aesthetics.md` · `foundations/form.md` · `geometry.md` · `media/editorial.md` (5 more, 11 near it)
+- **Take** `assets/base.css` · `assets/formats.json` · `assets/tokens.css` (2 near it)
 - **Ask** `agent visual-critic`
-- **Laws** Unity in variety (B) · Ensemble perception (A) · Handedness and thumb reach (A) · Visual weight and balance (C) · Proximity (A) · Weber's law and the just-noticeable difference (A) · Grammar of visual design (C) · Layering and separation (C)
+- **Laws** Unity in variety (B) · Handedness and thumb reach (A) · Visual weight and balance (C) · Proximity (A) · Weber's law and the just-noticeable difference (A) · Grammar of visual design (C) · Layering and separation (C)
 
 ### Spacing · `sn map spacing`
 
 Gaps that say what belongs together before a word is read, from one family of steps, down to the lines between.
 
 - **Run** `sn improve` · `sn page` · `sn tokens`
-- **Read** `geometry.md` · `layout.md` · `apple-craft.md` · `figma.md` · `foundations/composition.md` · `media/editorial.md` (9 more, 14 near it)
-- **Take** `assets/tokens.css` · `assets/color.js` · `assets/formats.json` · `assets/physics.js` · `assets/prose.css` · `assets/shapes.js` (1 more, 3 near it)
+- **Read** `geometry.md` · `layout.md` · `foundations/composition.md` · `media/editorial.md` · `principles/composing.md` · `psychology.md` (2 more, 14 near it)
+- **Take** `assets/tokens.css` · `assets/prose.css` (3 near it)
 - **Ask** `agent visual-critic`
-- **Laws** Weber's law and the just-noticeable difference (A) · Handedness and thumb reach (A) · Legibility and readability (A) · Uniform connectedness (A) · Proximity (A) · Common region (A) · Contour bias (preference for curves) (A) · Optical adjustment (overshoot, optical centre) (A)
+- **Laws** Weber's law and the just-noticeable difference (A) · Legibility and readability (A) · Uniform connectedness (A) · Proximity (A) · Common region (A) · Optical adjustment (overshoot, optical centre) (A)
 
 ### Surface · `sn map surface`
 
 Layers that read as near or far under one light, with edges that hold in both themes and on paper.
 
 - **Run** `sn improve` · `sn light` · `sn tokens`
-- **Read** `geometry.md` · `materials-depth.md` · `premium.md` · `aesthetics.md` · `apple-craft.md` · `color.md` (19 more, 8 near it)
-- **Take** `assets/squircle.js` · `assets/tokens.css` · `assets/color.js` · `assets/shapes.js` · `assets/base.css` · `assets/craft.css` (9 more, 1 near it)
+- **Read** `geometry.md` · `materials-depth.md` · `premium.md` · `apple-craft.md` · `color.md` · `details.md` (3 more, 8 near it)
+- **Take** `assets/squircle.js` · `assets/tokens.css` · `assets/base.css` · `assets/kit.css` (1 near it)
 - **Ask** `agent visual-critic`
-- **Laws** Colour and lightness constancy (A) · Depth cues (A) · Figure and ground (A) · Stevens effect (A) · One plus one equals three (C) · Chromostereopsis (A) · Common region (A) · Contour bias (preference for curves) (A)
+- **Laws** Colour and lightness constancy (A) · Depth cues (A) · Figure and ground (A) · Stevens effect (A) · One plus one equals three (C) · Common region (A) · Contour bias (preference for curves) (A)
 
 ### Type · `sn map type`
 
 Letters that suit the subject, read easily at the real size, and are licensed for every place they will appear.
 
 - **Run** `sn rights` · `sn type` · `sn typecheck` · `sn page`
-- **Read** `internationalization.md` · `type/setting.md` · `accessibility.md` · `color.md` · `components/dates-times.md` · `components/forms.md` (17 more, 13 near it)
-- **Take** `assets/prose.css` · `templates/type/prose.html` · `assets/typefaces.json` · `assets/calendar.js` · `assets/color.js` · `assets/feedback.js` (6 more, 4 near it)
+- **Read** `internationalization.md` · `type/setting.md` · `accessibility.md` · `disciplines/type-design.md` · `foundations/meaning.md` · `media/editorial.md` (7 more, 13 near it)
+- **Take** `assets/prose.css` · `templates/type/prose.html` · `assets/typefaces.json` · `assets/tokens.css` · `assets/writing-systems.json` · `templates/type/browse.html` (1 more, 4 near it)
 - **Ask** `agent visual-critic`
-- **Laws** Legibility and readability (A) · Modular scale (C) · Scale and proportion (A) · Mnemonic devices (A) · Number–space association (SNARC) (A) · Unity in variety (B) · Worse is better (C) · Rosetta stone principle (C)
+- **Laws** Legibility and readability (A) · Scale and proportion (A) · Modular scale (C) · Rosetta stone principle (C)
 
 ## Document
 
@@ -395,8 +388,8 @@ Letters that suit the subject, read easily at the real size, and are licensed fo
 Slides whose titles alone tell the argument, one message each, large enough for the last row.
 
 - **Run** `sn concept` · `sn look` · `sn new`
-- **Read** `dataviz.md` · `media/presentations.md` · `accessibility.md` · `canon/visual-media-brand.md` · `color.md` · `components/data.md` (20 more)
-- **Take** `templates/slides/deck.html` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json` · `assets/base.css` (4 more)
+- **Read** `dataviz.md` · `media/presentations.md` · `accessibility.md` · `canon/visual-media-brand.md` · `color.md` · `foundations/composition.md` (9 more)
+- **Take** `templates/slides/deck.html` · `assets/color.js` · `assets/concepts.json` · `assets/palettes.js` · `assets/palettes.json`
 - **Laws** Visual information-seeking mantra (C) · Assertion–evidence slides (B) · Ranking of elementary perceptual tasks (A) · Chartjunk (B) · Inverted pyramid (C) · Anscombe's quartet (A) · Lie factor and graphical integrity (A) · Split-attention effect (A)
 
 ### PDF document · `sn map pdf`
@@ -404,10 +397,9 @@ Slides whose titles alone tell the argument, one message each, large enough for 
 A file that answers on its first page and can be searched, read aloud, filed and printed in grey.
 
 - **Run** `sn new` · `sn page` · `sn pdf`
-- **Read** `dataviz.md` · `media/documents.md` · `media/pdf-files.md` · `accessibility.md` · `briefs-handoff.md` · `canon/visual-media-brand.md` (20 more)
-- **Take** `templates/pdf/invoice.html` · `templates/pdf/long-report.html` · `templates/print/cv.html` · `templates/print/report.html` · `assets/formats.json` · `assets/base.css` (8 more, 3 near it)
-- **Ask** `agent evidence-checker`
-- **Laws** Anscombe's quartet (A) · Chartjunk (B) · Visual information-seeking mantra (C) · Lie factor and graphical integrity (A) · Ranking of elementary perceptual tasks (A) · Small multiples (B) · Chromostereopsis (A) · Ensemble perception (A)
+- **Read** `dataviz.md` · `media/documents.md` · `media/pdf-files.md` · `accessibility.md` · `briefs-handoff.md` · `media/editorial.md` (3 more)
+- **Take** `templates/pdf/invoice.html` · `templates/pdf/long-report.html` · `templates/print/cv.html` · `templates/print/report.html` · `assets/formats.json` · `assets/prose.css` (3 more, 3 near it)
+- **Laws** Anscombe's quartet (A) · Chartjunk (B) · Visual information-seeking mantra (C) · Lie factor and graphical integrity (A) · Ranking of elementary perceptual tasks (A) · Expressiveness and effectiveness (B)
 
 ## Identity
 
@@ -416,38 +408,38 @@ A file that answers on its first page and can be searched, read aloud, filed and
 A mark you can pick out among twenty tabs and a full dock, in every size and shape a system will cut it to.
 
 - **Run** `sn format` · `sn logo` · `sn mark`
-- **Read** `identity.md` · `directions.md` · `disciplines/type-design.md` · `foundations/brand-strategy.md` · `imagery.md` · `logo/delivery.md` (11 more)
-- **Take** `assets/logo.js` · `assets/color.js` · `assets/logos.json` · `assets/directions.json` · `assets/shapes.js` · `assets/squircle.js` (26 more)
-- **Laws** Closure (A) · Figure–ground reversal (A) · Iconic representation (A) · Optical adjustment (overshoot, optical centre) (A) · Pareidolia and face detection (A) · Past experience (familiar form) (A) · Logo design guidelines (B) · Icon, index and symbol (C)
+- **Read** `identity.md` · `logo/delivery.md` · `logo/drawing.md` · `logo/systems.md` · `logo/tests.md`
+- **Take** `assets/logo.js` · `assets/squircle.js`
+- **Laws** Closure (A) · Figure–ground reversal (A) · Optical adjustment (overshoot, optical centre) (A) · Pareidolia and face detection (A) · Past experience (familiar form) (A)
 
 ### Icons · `sn map icons`
 
 Small pictures that look drawn by the hand that drew the letters, and words wherever a picture would be a guess.
 
 - **Run** `sn icons` · `sn mark` · `sn rights`
-- **Read** `media/illustration.md` · `dataviz.md` · `delight.md` · `disciplines/drawing.md` · `identity.md` · `imagery.md` (14 more, 7 near it)
-- **Take** `templates/icons/draw.mjs` · `assets/color.js` · `assets/icons.json` · `assets/logo.js` · `assets/squircle.js` · `assets/physics.js` (26 more)
-- **Laws** Context size illusions (Ebbinghaus, Delboeuf, Müller-Lyer) (A) · Icon, index and symbol (C) · Syntactics, semantics and pragmatics (C) · Chartjunk (B) · Past experience (familiar form) (A) · Curse of knowledge (A) · Irradiation (A) · Visual crowding (A)
+- **Read** `media/illustration.md` · `disciplines/drawing.md` · `identity.md` · `imagery.md` · `media/environmental.md` · `media/icon-sets.md` (5 more, 7 near it)
+- **Take** `templates/icons/draw.mjs` · `assets/icons.json` · `assets/logo.js` · `templates/icons/bicycle-16.svg` · `templates/icons/bicycle.svg` · `templates/icons/car-16.svg` (21 more)
+- **Laws** Context size illusions (Ebbinghaus, Delboeuf, Müller-Lyer) (A) · Icon, index and symbol (C) · Syntactics, semantics and pragmatics (C) · Past experience (familiar form) (A) · Curse of knowledge (A) · Irradiation (A) · Visual crowding (A) · Rosetta stone principle (C)
 
 ### Logo · `sn map logo`
 
 A mark somebody can draw from memory a week later, that a stamp, a stitch and a 16 px tab can all carry.
 
 - **Run** `sn logo`
-- **Read** `logo/drawing.md` · `logo/ideas.md` · `logo/lettering.md` · `disciplines/type-design.md` · `geometry.md` · `logo/process.md` (10 more)
+- **Read** `logo/drawing.md` · `logo/ideas.md` · `logo/lettering.md` · `disciplines/type-design.md` · `geometry.md` · `logo/process.md` (9 more)
 - **Take** `templates/logo/brief.md` · `templates/logo/presentation.html` · `assets/color.js` · `assets/logo.js` · `assets/logos.json` · `assets/squircle.js` (18 more)
-- **Ask** `/direction` · `agent originality-critic`
-- **Laws** Icon, index and symbol (C) · Context size illusions (Ebbinghaus, Delboeuf, Müller-Lyer) (A) · Past experience (familiar form) (A) · Serial-order effect (A) · Visual search asymmetry (A) · Design fixation (B) · Saliency maps (B)
+- **Ask** `agent originality-critic`
+- **Laws** Icon, index and symbol (C) · Context size illusions (Ebbinghaus, Delboeuf, Müller-Lyer) (A) · Past experience (familiar form) (A) · Serial-order effect (A) · Design fixation (B)
 
 ### Rebrand · `sn map rebrand`
 
 Moving everything an organisation shows to a new look, in an order that can be reversed, until no old mark is left.
 
 - **Run** `sn brand` · `sn logo` · `sn proof` · `sn rights`
-- **Read** `foundations/brand-strategy.md` · `media/brand-guidelines.md` · `rebrand.md` · `accessibility.md` · `color.md` · `critique.md` (33 more, 6 near it)
-- **Take** `templates/brand/brand.json` · `assets/color.js` · `assets/logo.js` · `assets/logos.json` · `assets/typefaces.json` · `assets/feedback.js` (23 more)
+- **Read** `foundations/brand-strategy.md` · `media/brand-guidelines.md` · `rebrand.md` · `color.md` · `foundations/meaning.md` · `foundations/mindset.md` (21 more, 6 near it)
+- **Take** `templates/brand/brand.json` · `assets/color.js` · `assets/logo.js` · `assets/logos.json` · `assets/typefaces.json` · `assets/tokens.css` (20 more)
 - **Ask** `/direction` · `agent originality-critic`
-- **Laws** Sound symbolism in naming (A) · Pace layering (C) · Analogical transfer (A) · Consensual assessment technique (A) · Incubation effect (A) · Vocabulary problem (A) · Distinctive brand assets (B) · Ackoff's law (C)
+- **Laws** Sound symbolism in naming (A) · Pace layering (C) · Distinctive brand assets (B) · Ackoff's law (C)
 
 ## Place
 
@@ -456,9 +448,9 @@ Moving everything an organisation shows to a new look, in an order that can be r
 Words fixed to a building, found and believed by people who are driving past, lost, in a hurry or reading by touch.
 
 - **Run** `sn concept` · `sn palettes` · `sn sign`
-- **Read** `internationalization.md` · `media/environmental.md` · `media/large-format.md` · `accessibility.md` · `color.md` · `components/dates-times.md` (18 more)
-- **Take** `templates/sign/board-multilingual.html` · `assets/color-recipes.json` · `assets/color.js` · `assets/concepts.json` · `assets/large-format.json` · `assets/palettes.js` (9 more)
-- **Laws** You-are-here map alignment (B) · Hazard colour coding (aposematism) (A) · Icon, index and symbol (C) · Mnemonic devices (A) · Number–space association (SNARC) (A) · Purkinje shift (A) · Syntactics, semantics and pragmatics (C) · Rosetta stone principle (C)
+- **Read** `internationalization.md` · `media/environmental.md` · `media/large-format.md` · `color.md` · `disciplines/type-design.md` · `foundations/meaning.md` (6 more)
+- **Take** `templates/sign/board-multilingual.html` · `assets/color-recipes.json` · `assets/concepts.json` · `assets/large-format.json` · `assets/palettes.js` · `assets/palettes.json` (2 more)
+- **Laws** You-are-here map alignment (B) · Hazard colour coding (aposematism) (A) · Icon, index and symbol (C) · Purkinje shift (A) · Rosetta stone principle (C)
 
 ## The parts of the library
 
@@ -590,6 +582,6 @@ Words fixed to a building, found and believed by people who are driving past, lo
 
 ### Tools that serve every job · `sn map tools`
 
-1 references. 21 commands. 4 things to take.
+1 references. 21 commands. 5 things to take. 1 to ask.
 
 `INDEX.md`

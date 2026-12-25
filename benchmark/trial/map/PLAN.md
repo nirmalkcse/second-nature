@@ -31,3 +31,26 @@ Reported whatever comes out, and the cost on both sides: a map that finds the sa
 ## Limits, known beforehand
 
 A situation written from a guide leads back to that guide more plainly than real trouble does. The index is one page and an agent can read all of it: for finding one file it may be as good as any map. The map was made for the other question, what else there is for a need, which this trial does not ask. 24 situations: a difference of two is nothing.
+
+## How the review came out
+
+*Added on 25 December 2026. Nothing above was changed. The trial of part 2 has not been run yet.*
+
+Four reviewers, who had made none of it, read every automatic place and every law shown with a card: 1,768 lines. They opened the file when the one line did not settle it.
+
+| How the place had been found | Read | Judged wrong | |
+| --- | --- | --- | --- |
+| A file the card names links to it | 880 | 369 | 42% |
+| It shares words with the card, or its part of the library is mapped to the card | 536 | 240 | 45% |
+| A folder of templates mapped to the card | 33 | 9 | 27% |
+| **Places** | **1,449** | **618** | **43%** |
+| **Laws shown with a card** | **319** | **99** | **31%** |
+
+Four more were left undecided and stay. **Two of every five automatic places were wrong**, and the two ways of finding them were about equally bad: a link from a guide the card names is no better evidence than a shared word. Typical: the guide to interface text under "social" (posts are not interface strings), the checker of 3D model files under "transitions", a law about human-like figures under "transitions", a law called "Pattern languages" under the card for surface patterns.
+
+**What was done.** The 618 places and 99 laws are in `tools/map-review.json`, and the build leaves them out; a line deleted there puts one back. Places a card names itself (318) were not up for review and are untouched. Under the cards now: 1,012 automatic places where there were 1,674, and 219 laws where there were 319. Three cards (book, desktop, plug-in) show no law, because none of theirs fitted. 46 things are now under no card, where there were 34: tools and guides that serve every job, each under a part of the library.
+
+**What I checked myself.** Of 30 removals drawn by a seeded draw, I would have kept 2 (the kit of tactile controls under "website"; the guide to interface text under "rebrand"). When the places went, the laws were worked out afresh and 20 laws came in that no reviewer had read: I read those and refused 11. One template, the handoff checklist, had lost every card: it is now filed by hand under logo, print and rebrand, which is what its own text is about.
+
+**Limits.** The reviewers are models and were told to be strict; nobody checked the 1,049 they let stand, and a strict reader removes some that a generous one would keep (2 of 30 by my reading). A folder of templates was judged from its first four files. 468 places of the weakest kind (a whole part of the library mapped to a card) were not in the review. Whether the map is more useful after this than before is what part 2 asks, and it is not answered yet.
+

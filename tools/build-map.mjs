@@ -48,6 +48,8 @@ const VOLUME = {
   acting: ['components', 'micro', 'app', 'game', 'access'], building: ['system', 'components', 'snippets'],
 };
 /** Which cards a folder of templates is for. */
+// one file whose folder has no card of its own: the review (tools/map-review.json) found it filed under the wrong ones
+const FILE = { 'templates/docs/handoff-checklist.md': ['rebrand', 'logo', 'print'] };
 const FOLDER = { brand: ['rebrand', 'logo', 'system'], color: ['colour'], docs: [], email: ['email'], game: ['game'], host: ['plugin', 'desktop'], icons: ['icons', 'favicon'], logo: ['logo', 'rebrand'], motion: ['animation', 'transitions', '3d', 'motion-graphics'], pattern: ['patterns'], pdf: ['pdf'], print: ['print', 'poster'], repair: [], sign: ['sign', 'banner'], slides: ['deck'], social: ['social', 'ads'], type: ['type'] };
 /** Which cards each reviewer and each command for agents is called for. */
 const ASK = {
@@ -106,7 +108,7 @@ export function build() {
   // 1: by the part of the library it stands in
   for (const [id, it] of items) {
     if (it.kind === 'reference') { if (it.theme) it.needs.set(it.theme, 4); for (const c of SECTION[it.section] || []) put(id, c, 1); const media = /^references\/media\/([\w-]+)\.md$/.exec(id)?.[1]; if (media) for (const c of cards) if (plain(media).includes(` ${c.id} `) || words(c).some((w) => plain(media).trim() === w)) put(id, c.id, 2); }
-    if (it.kind === 'template') { for (const c of FOLDER[id.split('/')[1]] || []) put(id, c, 2); if (!(FOLDER[id.split('/')[1]] || []).length) it.needs.set('practice', Math.max(it.needs.get('practice') || 0, 1)); }
+    if (it.kind === 'template') { for (const c of [...(FOLDER[id.split('/')[1]] || []), ...(FILE[id] || [])]) put(id, c, 2); if (!(FOLDER[id.split('/')[1]] || []).length) it.needs.set('practice', Math.max(it.needs.get('practice') || 0, 1)); }
     if (it.kind === 'snippet') { for (const c of ['snippets', 'components']) put(id, c, 2); for (const p of it.places) for (const c of PLACE[p] || []) put(id, c, 1); }
     if (it.kind === 'agent' || it.kind === 'skill') { const who = id.replace(/^agent |^\//, ''); for (const c of ASK[who] || []) put(id, c, 2); if (!(ASK[who] || []).length) it.needs.set('the-method', 1); }
     if (it.kind === 'command') { for (const c of GROUP[it.group] || []) put(id, c, 2); }
@@ -125,7 +127,7 @@ export function build() {
   // what is still nowhere goes under the tools of the library, if anything at all names it; else it is lost
   needs.set('tools', { id: 'tools', name: 'Tools that serve every job', kind: 'theme', group: 'library', for: '', with: [] });
   const everything = [...walk(join(SK, 'scripts')), ...walk(join(SK, 'references')), ...walk(join(SK, 'assets', 'packs')), ...walk(join(SK, 'assets', 'snippets')), join(SK, 'SKILL.md'), ...walk(join(ROOT, 'src', 'cli'))].filter((p) => /\.(mjs|md|json|html)$/.test(p)).map((p) => [p, read(p)]);
-  const lost = []; for (const [id, it] of items) if (!it.needs.size) { const name = id.replace(/^assets\/|^templates\//, ''), named = it.kind === 'command' || everything.some(([p, t]) => !p.endsWith(join('assets', 'map.json')) && rel(p) !== id && t.includes(name)); if (named) it.needs.set('tools', 1); else lost.push(id); }
+  const lost = []; for (const [id, it] of items) if (!it.needs.size) { const name = id.replace(/^assets\/|^templates\//, ''), named = it.kind === 'command' || it.kind === 'agent' || everything.some(([p, t]) => !p.endsWith(join('assets', 'map.json')) && rel(p) !== id && t.includes(name)); if (named) it.needs.set('tools', 1); else lost.push(id); }
 
   // the laws: each principle under the cards its volume speaks to and the cards whose files its "See" line points at
   const laws = principles().map((e) => { const volume = e.file.replace(/^.*\/|\.md$/g, ''), see = [...String(e.fields.see || '').matchAll(/\]\(([^)#\s]+\.md)/g)].map((m) => rel(resolve(dirname(join(SK, e.file)), m[1]))), text = plain(`${e.name} ${e.fields.inOneLine || ''} ${e.fields.useItTo || ''}`); return { name: e.name, grade: e.grade || '', line: String(e.fields.inOneLine || '').trim(), at: `${e.file}#${e.anchor}`, volume, see, text }; });
@@ -134,7 +136,7 @@ export function build() {
     let apply = [];
     if (n.kind === 'card') { const card = cards.find((c) => c.id === n.id), files = new Set((card.read || []).map((r) => r.file)), next = new Set(mine.filter((x) => x.kind === 'reference' && x.how === 3).map((x) => x.id)), ws = words(card);
       // a law applies when it points at one of the card's own files, or speaks of the thing in two of its words, or in one and stands in a volume that is about it. Its volume and its grade only put the solid ones first
-      apply = laws.map((l) => { const said = ws.filter((w) => l.text.includes(` ${w} `)).length, home = (VOLUME[l.volume] || []).includes(n.id), points = l.see.some((f) => files.has(f)), beside = !points && l.see.some((f) => next.has(f)); return { l, ok: points || said >= 2 || ((said >= 1 || beside) && home), score: (points ? 3 : beside ? 1.5 : 0) + Math.min(4, 2 * said) + (home ? 1 : 0) + ({ A: 1.5, B: 0.5, C: 0, D: -5 }[l.grade] ?? 0) }; }).filter((x) => x.ok && x.score >= 2.5 && !(review.laws?.[n.id] || []).includes(x.l.name)).sort((a, b) => b.score - a.score || a.l.name.localeCompare(b.l.name)).slice(0, 8).map(({ l }) => ({ name: l.name, grade: l.grade, line: l.line, at: l.at })); }
+      apply = laws.map((l) => { const said = ws.filter((w) => l.text.includes(` ${w} `)).length, home = (VOLUME[l.volume] || []).includes(n.id), points = l.see.some((f) => files.has(f)), beside = !points && l.see.some((f) => next.has(f)); return { l, ok: points || said >= 2 || ((said >= 1 || beside) && home), score: (points ? 3 : beside ? 1.5 : 0) + Math.min(4, 2 * said) + (home ? 1 : 0) + ({ A: 1.5, B: 0.5, C: 0, D: -5 }[l.grade] ?? 0) }; }).filter((x) => x.ok && x.score >= 2.5).sort((a, b) => b.score - a.score || a.l.name.localeCompare(b.l.name)).slice(0, 8).filter((x) => !(review.laws?.[n.id] || []).includes(x.l.name)).map(({ l }) => ({ name: l.name, grade: l.grade, line: l.line, at: l.at })); }
     return { ...n, run: of('command'), read: of('reference'), take: of('asset', 'template', 'snippet'), ask: of('agent', 'skill'), laws: apply };
   });
   const flat = Object.fromEntries([...items].map(([id, it]) => [id, { kind: it.kind, what: it.what, needs: Object.fromEntries([...it.needs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) }]));
