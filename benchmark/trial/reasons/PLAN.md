@@ -51,3 +51,27 @@ If the maker's reasons are "not used", that is the result: the record then holds
 ## Limits, known beforehand
 
 Two builds. I read the grounds myself. The makers are agents, not a team of people. What a maker writes as a reason after the fact may not be why they did it.
+
+## How it came out
+
+*Added on 25 December 2026, after both builds. Nothing above was changed.*
+
+| | By the rule | What was found |
+| --- | --- | --- |
+| The engine's reasons | **passes** | 11 decisions in the two records (5 and 6). Each has a ground, and I found each true against the request and the code that decides it |
+| The maker's reasons | **used** | 8 decisions in the website's record and 7 in the poster's, each with a reason. Neither maker was told the record exists: `sn start` says so once and `sn next` reminds |
+| Checking | **passes** | nothing false on either folder as it was left (9 and 10 hold). In a copy of the poster's folder all three planted changes were named: the sheet of roughs altered, the page altered after its last measurement, a word check that had come out clean made to fail |
+
+**What the makers' reasons rest on.** Of their 15 decisions: 6 on a file (a sheet of roughs, pictures of the page in use), 6 on a measurement that can be run again, 1 on the person's own words, 1 on a card, 1 on a word alone. Fourteen name what was dropped.
+
+**What the record cannot tell, seen in these two.**
+
+- A measurement named as the ground need not bear on the decision. One maker rested "what is seen first, second and last" on the word check, and the other rested "the gaps are marked examples" on the same. Both checks come out clean and say nothing about the claim. The record shows that a check was run and how it came out; whether it is the right check is for a reader.
+- A maker who changes their mind writes a second decision, and both stand: the website's record holds two near-identical entries about what is seen first. The engine's own decisions replace each other; a maker's do not yet.
+- The engine's guess at a size (2A0 for a poster) and the maker's choice (A2, with the reason) stand side by side as two decisions. That is true to what happened and reads oddly.
+- One of the engine's givens is the same for every kind of work ("clearly ours; familiar for tools used all day") and fits a poster badly. It is recorded truly as what was taken; it is a weak default.
+
+**Not shown.** That the reasons are good ones. That a person who reads the account can follow it: nobody but me has read these two. That a team would keep it up over weeks.
+
+Kept here: the two pages (`b1.html`, `b2.html`), their records (`b1-record.json`, `b2-record.json`), the accounts as `sn job why --out` writes them (`b1-why.md`, `b2-why.md`), and the check of the planted copy (`planted-verify.txt`).
+

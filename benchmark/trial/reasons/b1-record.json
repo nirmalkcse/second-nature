@@ -1,0 +1,363 @@
+{
+ "about": "The record of this job, step by step (sn job). It only grows: an entry is never changed or taken out.",
+ "entries": [
+  {
+   "at": "2026-12-25T15:07:54.628Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "It is read as: Website.",
+   "why": "The request names it: \"website\".",
+   "by": "sn start",
+   "key": "kind",
+   "not": [
+    "Phone and tablet app"
+   ],
+   "said": "a website for a mobile bike mechanic",
+   "from": [
+    {
+     "file": "assets/packs/website.json",
+     "mark": "9ceef8f1cdfc"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:07:54.628Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "The work is to stand out.",
+   "why": "The request does not read as a small change to something that is already there.",
+   "by": "sn start",
+   "key": "lane",
+   "not": [
+    "to fit in",
+    "to renew"
+   ],
+   "said": "a website for a mobile bike mechanic"
+  },
+  {
+   "at": "2026-12-25T15:07:54.628Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Asked once: Is it to book in, or to win trust?",
+   "why": "It is the one question put for this kind of work, from what is known about this trade. If nobody answers, the work goes on with: to book in.",
+   "by": "sn start",
+   "key": "ask:trade",
+   "given": true
+  },
+  {
+   "at": "2026-12-25T15:07:54.628Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Where are they when they meet it? Taken as: phone, between things.",
+   "why": "Nobody said. This is what is taken for this kind of work when nobody says, and it is told with the result so that one word changes it.",
+   "by": "sn start",
+   "key": "given:moment",
+   "given": true
+  },
+  {
+   "at": "2026-12-25T15:07:54.628Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "How far from the usual may it go? Taken as: clearly ours; familiar for tools used all day.",
+   "why": "Nobody said. This is what is taken for this kind of work when nobody says, and it is told with the result so that one word changes it.",
+   "by": "sn start",
+   "key": "given:reach",
+   "given": true
+  },
+  {
+   "at": "2026-12-25T15:10:56.071Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Bike is read as bicycle",
+   "why": "A bike mechanic who comes to the door is most often a bicycle mechanic; a motorcycle page would name motorcycles",
+   "by": "the maker",
+   "not": [
+    "motorcycles"
+   ],
+   "said": "a website for a mobile bike mechanic"
+  },
+  {
+   "at": "2026-12-25T15:10:56.145Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Feel, in one word: sorted. Seen first the heading, second the patch that books, last the price said before work starts",
+   "why": "Whoever arrives has a bike that does not work and wants it off their mind; the heading carries the news, the patch the one action, the price the proof",
+   "by": "the maker",
+   "not": [
+    "fast",
+    "friendly"
+   ]
+  },
+  {
+   "at": "2026-12-25T15:10:56.225Z",
+   "do": "decide",
+   "step": "directions",
+   "what": "The puncture patch on inner-tube black: chalk marks what is wrong, the orange-rimmed patch is what is pressed to have it mended. The noises from rough C become the list of faults inside it",
+   "why": "Side by side at phone size the patch is the only one of the three with one large thing no other trade could carry; the noise list answers 'can you take it and what will it cost' in the visitor's own words",
+   "by": "the maker",
+   "not": [
+    "B, the round as a line of stops: it reads as any timeline",
+    "C, the noise words on yellow as the whole face: four loud things, none first",
+    "a van with its door open and a bike in a stand: what others make"
+   ],
+   "proof": [
+    {
+     "file": "work/roughs.png",
+     "mark": "16a71523d6a0"
+    },
+    {
+     "file": "work/ideas.json",
+     "mark": "e61b85032969"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:17:03.695Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 1,
+   "mark": "8b17812eb93b",
+   "kind": "page",
+   "verdict": "WRONG ORDER",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 2,
+    "holds": 2,
+    "finish": 2,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:20:07.456Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 2,
+   "mark": "d00d39fa1406",
+   "kind": "page",
+   "verdict": "WRONG ORDER",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 2,
+    "holds": 2,
+    "finish": 0,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:21:49.437Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 3,
+   "mark": "f7228042765c",
+   "kind": "page",
+   "verdict": "SHOW",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 0,
+    "holds": 2,
+    "finish": 1,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:23:43.423Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 4,
+   "mark": "6238d8299c31",
+   "kind": "page",
+   "verdict": "WRONG ORDER",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 1,
+    "holds": 0,
+    "finish": 1,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:25:08.150Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 5,
+   "mark": "5f83f2055880",
+   "kind": "page",
+   "verdict": "SHOW",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 0,
+    "holds": 0,
+    "finish": 1,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:28:34.620Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 6,
+   "mark": "ae4036dee9a7",
+   "kind": "page",
+   "verdict": "SHOW",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 0,
+    "holds": 0,
+    "finish": 1,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:28:51.321Z",
+   "do": "decide",
+   "step": "build",
+   "what": "Name, phone, area, hours and five prices are examples with a dotted line, and the page asks its owner for them (fill.js). Prices are in pounds, dates in British order",
+   "why": "Nobody gave them and none may stand as a fact. Pounds and British dates are taken as given from the English of the request; the other choice is any currency, typed into the same gaps",
+   "by": "the maker",
+   "not": [
+    "invented facts",
+    "a made-up review or years in the trade"
+   ],
+   "from": [
+    {
+     "file": "assets/fill.js",
+     "mark": "b36bf03793ad"
+    }
+   ],
+   "proof": [
+    {
+     "file": "work/shots/6-fill.png",
+     "mark": "fddf482c5728"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:28:59.145Z",
+   "do": "decide",
+   "step": "build",
+   "what": "The request is written by the page and sent by the visitor as a text from their own phone; the page never says sent or booked",
+   "why": "One file with no server cannot take a booking, and a form that posts to nothing would fail every time. The validation of the send snippet is kept; its transport is not",
+   "by": "the maker",
+   "not": [
+    "a form posted to a server: there is none",
+    "a confirmation drawn by the page: only the mechanic's reply books it"
+   ],
+   "from": [
+    {
+     "file": "references/components/forms.md",
+     "mark": "74710f6c0b00"
+    }
+   ],
+   "proof": [
+    {
+     "file": "work/shots/7-written-number.png",
+     "mark": "6bed9e9134df"
+    },
+    {
+     "file": "work/shots/5-written-no-number.png",
+     "mark": "b1775bd96df5"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:28:59.221Z",
+   "do": "decide",
+   "step": "build",
+   "what": "The visitor asks for a day and a part of it; the reply names the hour",
+   "why": "No diary is held anywhere this page can read, so a list of free times (the slot snippet) would be invented. A round is planned by where the doors are, so the hour is the mechanic's to name",
+   "by": "the maker",
+   "not": [
+    "the slot snippet with free times"
+   ],
+   "from": [
+    {
+     "file": "references/components/dates-times.md",
+     "mark": "d8253473ba42"
+    }
+   ],
+   "proof": [
+    {
+     "file": "work/shots/3b-day.png",
+     "mark": "9a72f31f2ae3"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:29:05.651Z",
+   "do": "decide",
+   "step": "review",
+   "what": "Kept the orange patch although sn next says stop 2 is louder than stop 1 on a phone",
+   "why": "The patch is the one coloured thing on the page and the idea of it; the heading is first by size and place, and the same check passes Order with the heading first. Quieter orange would make it any dark page",
+   "by": "the maker",
+   "not": [
+    "a grey or smaller patch"
+   ],
+   "proof": [
+    {
+     "file": ".second-nature/next/index-html/seen-2.png",
+     "mark": "498cd2927331"
+    }
+   ],
+   "check": {
+    "run": "sn eye index.html",
+    "exit": 0,
+    "first": "SEEN   index.html   a web page, 1440 × 900"
+   }
+  },
+  {
+   "at": "2026-12-25T15:29:10.832Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Feel, in one word: sorted. Seen first the heading, second the patch that books, last the faults with their prices",
+   "why": "Whoever arrives has a bike that does not work and wants it off their mind; the heading carries the news, the patch the one action, the prices the proof. The three are marked in the file as data-stop 1, 2 and 3",
+   "by": "the maker",
+   "not": [
+    "fast",
+    "friendly"
+   ],
+   "proof": [
+    {
+     "file": "index.html",
+     "mark": "2172417d83a9"
+    }
+   ],
+   "check": {
+    "run": "sn words index.html",
+    "exit": 0,
+    "first": "311 words on the page, 104 of them in the first view."
+   }
+  },
+  {
+   "at": "2026-12-25T15:29:51.124Z",
+   "do": "close",
+   "step": "review",
+   "why": "sn next says SHOW at version 6; one remark overruled with its reason",
+   "proof": [
+    {
+     "file": ".second-nature/next/index-html/seen.png",
+     "mark": "d45aa6690a25"
+    }
+   ],
+   "skip": "no blind judge was to be had in this session: judging/ is ready",
+   "open": [
+    "brief",
+    "context",
+    "directions",
+    "base",
+    "build"
+   ]
+  }
+ ]
+}

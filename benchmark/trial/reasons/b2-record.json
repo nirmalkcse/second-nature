@@ -1,0 +1,331 @@
+{
+ "about": "The record of this job, step by step (sn job). It only grows: an entry is never changed or taken out.",
+ "entries": [
+  {
+   "at": "2026-12-25T15:07:55.459Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "It is read as: Poster.",
+   "why": "The request names it: \"poster\".",
+   "by": "sn start",
+   "key": "kind",
+   "said": "a poster for the swimming gala",
+   "from": [
+    {
+     "file": "assets/packs/poster.json",
+     "mark": "f73f53d17c32"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:07:55.459Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "The work is to stand out.",
+   "why": "The request does not read as a small change to something that is already there.",
+   "by": "sn start",
+   "key": "lane",
+   "not": [
+    "to fit in",
+    "to renew"
+   ],
+   "said": "a poster for the swimming gala"
+  },
+  {
+   "at": "2026-12-25T15:07:55.459Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Size: probably 1189 × 1682 mm, bleed 3 (Poster, 2A0; or Poster, US 18 × 24 in, Poster, US 24 × 36 in).",
+   "why": "No size was given. Poster, 2A0 is the nearest format in the table for these words; it is a guess, and one word changes it.",
+   "by": "sn start",
+   "key": "size",
+   "not": [
+    "Poster, US 18 × 24 in",
+    "Poster, US 24 × 36 in",
+    "Film poster, US 30 × 40 in"
+   ],
+   "from": [
+    {
+     "file": "assets/formats.json",
+     "mark": "0235c194076b"
+    }
+   ],
+   "given": true
+  },
+  {
+   "at": "2026-12-25T15:07:55.459Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Asked once: When this works, what does the person do next?",
+   "why": "It is the one question put for this kind of work. If nobody answers, the work goes on with: the action the current version leads to; else the one that makes the owner money or time.",
+   "by": "sn start",
+   "key": "ask:next",
+   "given": true
+  },
+  {
+   "at": "2026-12-25T15:07:55.459Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "How far away is the first look, and for how long? Taken as: across a room, ten seconds.",
+   "why": "Nobody said. This is what is taken for this kind of work when nobody says, and it is told with the result so that one word changes it.",
+   "by": "sn start",
+   "key": "given:distance",
+   "given": true
+  },
+  {
+   "at": "2026-12-25T15:07:55.459Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "How far from the usual may it go? Taken as: clearly ours; familiar for tools used all day.",
+   "why": "Nobody said. This is what is taken for this kind of work when nobody says, and it is told with the result so that one word changes it.",
+   "by": "sn start",
+   "key": "given:reach",
+   "given": true
+  },
+  {
+   "at": "2026-12-25T15:13:38.918Z",
+   "do": "decide",
+   "step": "directions",
+   "what": "The seeded final: eight letters of SWIMMING, one in each of eight lanes, pushed off the wall and stretched as far as each has swum, the fastest in the middle lanes",
+   "why": "It is the only one of three roughs that a rival event could not use: a pool has eight lanes, the word has eight letters, and finals are seeded with the fastest in lanes 4 and 5, so the field makes an arrowhead. The words are the picture, so no image is needed",
+   "by": "the maker",
+   "not": [
+    "A, the waterline: GALA bent where the water starts. Any water poster could do it, and the bend hurt the one word that must be read",
+    "B, the black line and its T on the pool floor: the type hid the line, and from far off it was a blue poster with white words"
+   ],
+   "from": [
+    {
+     "file": "assets/packs/poster.json",
+     "mark": "f73f53d17c32"
+    }
+   ],
+   "proof": [
+    {
+     "file": "roughs/roughs.png",
+     "mark": "dcad6c22f67a"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:13:51.244Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Seen first: the word SWIMMING racing up the pool, with GALA under it. Second: the day and time. Last: the place and how to get in. Feel: bracing. True only here: eight lanes, and the fastest swimmers seeded in the middle",
+   "why": "Whoever reads only the first line must have the news, so the title is the picture and nothing is put before it. Date, place and entry were not given, so they stand as marked examples the owner fills in",
+   "by": "the maker",
+   "not": [
+    "a joke or a slogan before the news",
+    "a photograph or clip art of a swimmer, a splash, waves, goggles, medals: the usual version"
+   ],
+   "from": [
+    {
+     "file": "assets/packs/poster.json",
+     "mark": "f73f53d17c32"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:13:55.987Z",
+   "do": "decide",
+   "step": "brief",
+   "what": "Size: A2, 420 by 594 mm, 3 mm bleed",
+   "why": "A gala poster hangs on a school or leisure-centre noticeboard and is read across a corridor; 2A0, the first guess, is a hoarding. A2 is the size the poster card names and scales to A3 and A1 without a change",
+   "by": "the maker",
+   "not": [
+    "2A0, 1189 by 1682 mm",
+    "US 18 by 24 in"
+   ],
+   "from": [
+    {
+     "file": "assets/packs/poster.json",
+     "mark": "f73f53d17c32"
+    }
+   ]
+  },
+  {
+   "at": "2026-12-25T15:15:42.615Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 1,
+   "mark": "174a8a410a96",
+   "kind": "poster",
+   "verdict": "SHOW",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 0,
+    "holds": 0,
+    "finish": 2,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:16:55.564Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 2,
+   "mark": "f6532b0794a0",
+   "kind": "poster",
+   "verdict": "SHOW",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 0,
+    "holds": 0,
+    "finish": 3,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:18:24.704Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 3,
+   "mark": "1d6308f6d6ac",
+   "kind": "poster",
+   "verdict": "SHOW",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 0,
+    "holds": 0,
+    "finish": 3,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:19:27.526Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 4,
+   "mark": "4313883d62d1",
+   "kind": "poster",
+   "verdict": "SHOW",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 0,
+    "holds": 0,
+    "finish": 2,
+    "own": 0
+   }
+  },
+  {
+   "at": "2026-12-25T15:21:12.658Z",
+   "do": "decide",
+   "step": "base",
+   "what": "Colour: the swim-lane palette. Pool blue ground, navy letters and deck, white floats and GALA, red only on the floats of the last five metres",
+   "why": "Two colours hold the design alone, as the poster colour rule asks: pool blue and navy, with the largest step of lightness at the wall, so the shape survives dusk and a grey copy. Red is where a real lane rope is red, and nowhere else",
+   "by": "the maker",
+   "not": [
+    "red words on the navy deck: 2.6 to 1, too faint to read",
+    "a gradient or a water texture: the usual version"
+   ],
+   "from": [
+    {
+     "file": "assets/packs/colour.json",
+     "mark": "790f7ed7e4d8"
+    },
+    {
+     "file": "assets/packs/poster.json",
+     "mark": "f73f53d17c32"
+    }
+   ],
+   "check": {
+    "run": "sn look index.html --kind poster",
+    "exit": 0,
+    "first": "SEEN   index.html   a poster, 900 × 1340"
+   }
+  },
+  {
+   "at": "2026-12-25T15:21:18.236Z",
+   "do": "decide",
+   "step": "base",
+   "what": "Lettering: both title words drawn as shapes, one line of constant weight with round ends; small words in a stack of faces each machine already has",
+   "why": "The library's pairing for swimming is League Spartan, which is not on this machine and may not be fetched. Drawn letters are the same on every machine and can stretch along a lane, which a font cannot do without thickening its cross strokes. No font is embedded, so there is no licence to settle",
+   "by": "the maker",
+   "not": [
+    "League Spartan 800 from the network",
+    "the title set in the machine's own sans and scaled tall"
+   ],
+   "from": [
+    {
+     "file": "assets/packs/type.json",
+     "mark": "d55767e77978"
+    }
+   ],
+   "check": {
+    "run": "sn type check index.html",
+    "exit": 0,
+    "first": "0 broken, 0 tired, 1 file read. Each rule is read by itself: inherited fonts and sizes are not followed."
+   }
+  },
+  {
+   "at": "2026-12-25T15:21:30.974Z",
+   "do": "decide",
+   "step": "review",
+   "what": "Overruled two notes of sn next: 'the largest type is only 2.6 times the usual' and 'at 200 px the largest words cannot be read'",
+   "why": "The check measures words set as text. Here the title is drawn: the letters of SWIMMING are 201 to 357 mm tall and GALA is 98 mm on the A2 sheet, against 22 mm for the date. In the 200 px picture on its own sheet both words can be read. Its other checks pass: stop 1 is seen first, in colour and in grey",
+   "by": "the maker",
+   "not": [
+    "setting the title as text so that the check can count it"
+   ],
+   "proof": [
+    {
+     "file": ".second-nature/next/index-html/seen.png",
+     "mark": "033c7389325b"
+    }
+   ],
+   "check": {
+    "run": "sn look index.html --kind poster",
+    "exit": 0,
+    "first": "SEEN   index.html   a poster, 900 × 1340"
+   }
+  },
+  {
+   "at": "2026-12-25T15:21:36.825Z",
+   "do": "decide",
+   "step": "build",
+   "what": "Date, time, place, entry and who to ask stand as marked examples, with a bar that asks the owner for them",
+   "why": "Nobody gave them and they may not be invented as facts. Each has a dashed line under it; pressing it asks the question; the saved page has no marks. Tried here with long answers: they stay on the sheet and off the title",
+   "by": "the maker",
+   "not": [
+    "leaving them out: a poster without a date is not a poster",
+    "plausible details set as if true"
+   ],
+   "check": {
+    "run": "sn words index.html",
+    "exit": 0,
+    "first": "21 words on the page, 21 of them in the first view."
+   }
+  },
+  {
+   "at": "2026-12-25T15:21:47.044Z",
+   "do": "note",
+   "step": "base",
+   "why": "Correction to the colour decision: red on navy measures 3.06 to 1, not 2.6. It is still under the 4.5 that small words need, so the reason stands"
+  },
+  {
+   "at": "2026-12-25T15:21:54.527Z",
+   "do": "measure",
+   "step": "build",
+   "page": "index.html",
+   "n": 5,
+   "mark": "eb695ef565cf",
+   "kind": "poster",
+   "verdict": "SHOW",
+   "tally": {
+    "works": 0,
+    "read": 0,
+    "order": 0,
+    "holds": 0,
+    "finish": 2,
+    "own": 0
+   }
+  }
+ ]
+}

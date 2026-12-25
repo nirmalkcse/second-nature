@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#17191b">
+<title>Mobile bike repair at your door</title>
+<meta name="description" content="A bike mechanic who comes to you. Say what the bike does, see the price, ask for a day.">
+<!--
+  Declared before drawing.
+  Seen first:  the heading, which carries the news (data-stop="1").
+  Seen second: the puncture patch, which is the one action (data-stop="2").
+  Seen last:   the list of faults with their prices (data-stop="3").
+  One word:    sorted.
+  True only of this subject: the mechanic chalks a ring round what is wrong and puts an orange-rimmed patch on it,
+  and it happens where the bike stands. So chalk marks every choice, and the patch is every action.
+  Nobody gave a name, a number, an area, hours or prices: each is an example with a dotted line under it, and the page asks its owner.
+-->
+<style>
+:root {
+  --rubber: #17191b;      /* the ground: an inner tube */
+  --lift: #212427;        /* fields, and what is chosen */
+  --line: #454b51;        /* rules between things */
+  --edge: #8a9199;        /* the edge of a control: 3:1 or more on rubber */
+  --chalk: #f1efe8;       /* text, and every mark of a choice */
+  --soft: #c6c3b9;        /* text that comes second */
+  --patch: #f2681c;       /* the rim of the patch: what can be pressed */
+  --core: #0b0c0d;        /* the middle of the patch */
+  --bad: #ffb4a1;         /* what is missing */
+  --pad: clamp(1.25rem, 5vw, 4rem);
+  --hit: 2.75rem;
+  --q: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem); /* a question, and the words on the patch */
+  --sub: 1.375rem;        /* a noise, a small heading */
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--rubber); color: var(--chalk);
+  font: 400 1.0625rem/1.5 "Avenir Next", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background-image: repeating-linear-gradient(90deg, #ffffff05 0 1px, transparent 1px 9px); /* the mould lines of a tube */
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p, ul, dl, dd, fieldset, legend { margin: 0; padding: 0; }
+fieldset { border: 0; min-inline-size: 0; }
+a { color: inherit; }
+:where(a, button, input, textarea, label) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:where(a, button, input, textarea, [tabindex]):focus-visible { outline: 3px solid var(--chalk); outline-offset: 3px; border-radius: 4px; }
+:where(h2, h3):focus { outline: none; }
+[hidden] { display: none !important; }
+.wrap { max-inline-size: 76rem; margin-inline: auto; padding-inline: var(--pad); }
+[data-fill] { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; } /* an example, not a fact */
+
+/* top */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; }
+.top { font-size: 0.9375rem; line-height: 1.25; }
+.top strong { font-weight: 700; letter-spacing: 0.01em; }
+.top a { display: inline-flex; align-items: center; min-block-size: var(--hit); padding-inline: 0.25rem; font-weight: 700; text-underline-offset: 0.22em; }
+
+/* first screen */
+.hero { overflow: clip; padding-block: clamp(1rem, 4vw, 3rem) clamp(2.5rem, 7vw, 5rem); }
+.hero .wrap { display: grid; gap: 1.5rem; }
+h1 { font-size: clamp(2.75rem, 0.6rem + 12.5vw, 6.5rem); font-weight: 800; line-height: 0.96; letter-spacing: -0.035em; max-inline-size: 9ch; text-wrap: balance; }
+.lede { max-inline-size: 31ch; margin-block-start: 1.1rem; color: var(--soft); font-size: 1.125rem; }
+.patch {
+  position: relative; display: grid; place-items: center; justify-self: end;
+  inline-size: min(17rem, 76vw); container-type: inline-size; aspect-ratio: 1; margin-inline-end: calc(var(--pad) * -1 - 2rem); margin-block: 1.25rem 0.5rem;
+  color: var(--chalk); text-decoration: none; text-align: center; border-radius: 50%;
+  transition: scale 120ms ease-out;
+}
+.patch svg { position: absolute; inset: -12%; inline-size: 124%; block-size: 124%; overflow: visible; pointer-events: none; }
+.patch span { position: relative; display: block; inline-size: 66%; line-height: 1.3; } /* the words keep to the middle of the patch, whatever the text size: the patch cannot be wider than the screen */
+.patch b { font-size: min(var(--sub), 9.6cqi); font-weight: 800; letter-spacing: -0.02em; }
+.patch small { color: var(--soft); font-size: min(0.9375rem, 5.6cqi); font-weight: 600; }
+.patch:active { scale: 0.98; }
+.patch:focus-visible { outline-offset: 0.6rem; border-radius: 50%; }
+@media (hover: hover) and (pointer: fine) { .patch:hover .rim { fill: #ff7a2e; } .oblong:not([aria-disabled="true"]):hover { border-color: #ff7a2e; } }
+.ring { stroke-dasharray: 1400; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .ring { animation: chalk 700ms 150ms cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+  @keyframes chalk { from { stroke-dashoffset: 1400; } }
+}
+@media (min-width: 60rem) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem; }
+  h1 { font-size: clamp(3.5rem, 8.6vw, 7.5rem); }
+  .patch { inline-size: min(25rem, 34vw); margin-block: 2.5rem; margin-inline-end: -1rem; }
+  .patch b { font-size: var(--q); }
+}
+
+/* the request */
+.book { padding-block: 0 clamp(3rem, 8vw, 6rem); }
+.s-send, .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 5vw, 3rem); }
+.step { display: grid; gap: 0.75rem; }
+legend.q { margin-block-end: 0.5rem; }
+.q { display: block; font-size: var(--q); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+.hint { color: var(--soft); max-inline-size: 46ch; }
+.s-wrong { color: var(--bad); font-weight: 700; }
+.s-wrong:empty { display: none; }
+.s-wrong::before { content: "\00d7\00a0"; } /* never by colour alone */
+fieldset[aria-invalid="true"], .step:has(> .s-field[aria-invalid="true"]) { padding-inline-start: 0.875rem; border-inline-start: 3px solid var(--bad); }
+.s-field {
+  inline-size: 100%; min-block-size: 3.25rem; padding: 0.625rem 0.875rem; border: 1.5px solid var(--edge); border-radius: 0.625rem;
+  background: var(--lift); color: var(--chalk); font: inherit; font-size: max(16px, 1.0625rem);
+}
+textarea.s-field { resize: vertical; min-block-size: 5.5rem; line-height: 1.45; }
+.s-field::placeholder { color: var(--soft); opacity: 1; }
+.s-field[aria-invalid="true"] { border-color: var(--bad); }
+.s-send-note { padding: 1rem 1.125rem; border: 2px solid var(--bad); border-radius: 0.875rem; }
+.s-send-note h2 { font-size: 1.1875rem; line-height: 1.25; }
+.s-send-note ul { padding-inline-start: 1.25em; margin-block-start: 0.25rem; }
+.s-send-note a { display: block; padding-block: 0.625rem; color: var(--bad); font-weight: 600; }
+
+/* what is wrong: chalk marks the one */
+.faults { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+.fault {
+  position: relative; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 0.75rem; align-items: start;
+  padding: 0.875rem 1rem 0.9375rem; border: 2px solid var(--line); border-radius: 1rem; cursor: pointer;
+}
+.fault input, .chip input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mark { inline-size: 1.75rem; block-size: 1.75rem; margin-block-start: 0.0625rem; }
+.mark .x { opacity: 0; }
+.noise { display: block; overflow-wrap: anywhere; font-size: var(--sub); font-style: italic; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+.what { display: block; color: var(--soft); }
+.cost { display: block; grid-column: 2; margin-block-start: 0.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cost [data-fill] { position: relative; z-index: 1; } /* above the row, so that its owner can press it */
+.fault:has(:checked), .chip:has(:checked) { border-style: dashed; border-color: var(--chalk); background: var(--lift); }
+.fault:has(:checked) .x { opacity: 1; }
+.fault:has(:focus-visible), .chip:has(:focus-visible) { outline: 3px solid var(--chalk); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .fault:hover, .chip:hover { border-color: var(--edge); } .fault:has(:checked):hover, .chip:has(:checked):hover { border-color: var(--chalk); } }
+@media (min-width: 34rem) {
+  .fault { grid-template-columns: 1.75rem minmax(0, 1fr) auto; }
+  .fault .cost { grid-column: 3; grid-row: 1; margin: 0.25rem 0 0; text-align: end; max-inline-size: 11rem; }
+}
+
+/* the day */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  position: relative; display: inline-flex; flex-direction: column; justify-content: center; min-block-size: 3.25rem; min-inline-size: 4.75rem; padding: 0.375rem 0.875rem;
+  border: 2px solid var(--line); border-radius: 0.875rem; line-height: 1.2; cursor: pointer;
+}
+.chip b { font-weight: 800; }
+.chip span { color: var(--soft); font-size: 0.9375rem; }
+.chips + .q2 { margin-block-start: 0.5rem; }
+.q2 { font-weight: 700; }
+
+/* the ticket: what is asked for, and the patch that asks */
+.ticket { display: grid; gap: 1rem; padding: 1.25rem; border: 2px dashed var(--chalk); border-radius: 1.25rem; background: var(--core); }
+.asked, .written { display: grid; gap: 0.875rem; }
+.ticket h2 { font-size: var(--sub); font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; }
+.ticket dl { display: grid; gap: 0.625rem; }
+.ticket dt { color: var(--soft); font-size: 0.9375rem; }
+.ticket dd { font-weight: 700; }
+.ticket dd[data-empty] { color: var(--soft); font-weight: 400; }
+.ticket pre { margin: 0; padding: 0.875rem 1rem; border-radius: 0.625rem; background: var(--lift); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.row { display: flex; flex-wrap: wrap; gap: 0.625rem; align-items: center; }
+.oblong {
+  display: inline-flex; align-items: center; justify-content: center; min-block-size: 3.5rem; padding: 0.5rem 1.5rem; border: 6px solid var(--patch); border-radius: 999px;
+  background: var(--core); color: var(--chalk); font: inherit; font-size: 1.125rem; font-weight: 800; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer;
+  transition: scale 120ms ease-out;
+}
+.oblong:active { scale: 0.98; }
+.quiet {
+  display: inline-flex; align-items: center; justify-content: center; min-block-size: 3.5rem; padding: 0.5rem 1.25rem; border: 1.5px solid var(--edge); border-radius: 999px;
+  background: transparent; color: var(--chalk); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.said:empty { display: none; }
+.said { color: var(--soft); }
+@media (min-width: 62rem) {
+  .s-send { grid-template-columns: minmax(0, 40rem) minmax(19rem, 24rem); column-gap: clamp(2.5rem, 6vw, 5rem); justify-content: space-between; align-items: start; }
+  .s-send > .ticket { position: sticky; inset-block-start: 1.5rem; }
+}
+
+/* the rest of what they ask */
+.facts { padding-block: clamp(2.5rem, 7vw, 5rem); border-block-start: 2px dashed var(--line); }
+.facts ul { display: grid; gap: 2rem; list-style: none; }
+.facts h2 { font-size: var(--sub); font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; margin-block-end: 0.375rem; }
+.facts p { color: var(--soft); max-inline-size: 34ch; }
+@media (min-width: 52rem) { .facts ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; } }
+.foot { padding-block: 1.5rem 6rem; border-block-start: 1px solid var(--line); color: var(--soft); }
+.foot p + p { margin-block-start: 0.25rem; }
+.foot a { display: inline-block; padding-block: 0.625rem; font-weight: 700; color: var(--chalk); }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .patch, .oblong { transition: none; } }
+@media (prefers-contrast: more) { :root { --soft: #f1efe8; --line: #8a9199; --edge: #f1efe8; } }
+@media (forced-colors: active) { .patch { border: 3px solid; } .fault:has(:checked), .chip:has(:checked) { border-color: Highlight; } }
+@media print { body { background: #fff; color: #000; } .patch svg { display: none; } :root { --chalk: #000; --soft: #333; --lift: #fff; --core: #fff; --line: #999; } }
+</style>
+</head>
+<body>
+
+<header class="top wrap">
+  <strong data-fill="name" data-ask="The name of the business" data-kind="name" data-example>Doorstep Cycle Repair</strong>
+  <a id="call" data-fill="phone" data-ask="Mobile number, for calls and texts" data-kind="tel" data-to="tel:{}">Your phone number</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1 data-stop="1">Bike repair that comes to you.</h1>
+        <p class="lede">A workshop in a van, at your door or your work. The bike stays where it stands, and so do you.</p>
+      </div>
+      <a class="patch" href="#visit" data-stop="2">
+        <svg viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+            <radialGradient id="rim" r="50%"><stop offset="0.84" stop-color="#f2681c"/><stop offset="0.95" stop-color="#ea5f14"/><stop offset="1" stop-color="#b9480c"/></radialGradient>
+          </defs>
+          <g fill="none" stroke="#f1efe8" stroke-linecap="round" filter="url(#rough)" opacity="0.6">
+            <path class="ring" stroke-width="3.5" d="M196 9c58-4 121 21 158 68 37 46 48 111 31 167-17 57-63 105-120 124-58 19-124 7-171-30C47 302 20 244 21 186 23 128 53 72 101 39c30-21 66-31 103-30"/>
+            <path stroke-width="3.5" d="M22 34l40 36M64 30L24 72"/>
+          </g>
+          <circle class="rim" cx="200" cy="200" r="160" fill="url(#rim)"/>
+          <g fill="none" stroke="#b9480c" stroke-width="1" opacity="0.55"><circle cx="200" cy="200" r="153"/><circle cx="200" cy="200" r="146"/></g>
+          <circle cx="200" cy="200" r="138" fill="#0b0c0d"/>
+          <circle cx="200" cy="200" r="137" fill="none" stroke="#2a2d30" stroke-width="2"/>
+        </svg>
+        <span><b>Book a visit</b><br><small>see the price first</small></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="book wrap" aria-labelledby="q-fault">
+    <form class="s-send" id="visit" method="post">
+      <div class="steps">
+      <div class="s-send-note" role="group" aria-labelledby="faults-title" tabindex="-1" hidden><h2 id="faults-title"></h2><ul></ul></div>
+
+      <fieldset class="step" role="radiogroup" aria-describedby="fault-wrong" data-stop="3">
+        <legend class="q" id="q-fault">What does it do?</legend>
+        <p class="hint">Choose the nearest. The price is there before you ask.</p>
+        <p class="s-wrong" id="fault-wrong"></p>
+        <div class="faults">
+          <label class="fault"><input type="radio" name="fault" id="fault-flat" value="flat" required data-wrong="Choose what the bike does" data-job="Flat tyre">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#f1efe8" stroke-width="2.25" stroke-linecap="round"><path stroke="#8a9199" d="M16 3c7-.4 13 5.400 13 12.700S23.400 29 16.200 29C9 29 3 23.300 3 16 3 9.400 8.300 3.600 16.500 3.100"/><path class="x" d="M9.500 9.500l13 13M22.500 9.500l-13 13"/></g></svg>
+            <span><span class="noise">pssss</span><span class="what">Flat tyre. A new tube, and whatever let the air out is found.</span></span>
+            <span class="cost"><span data-fill="price-flat" data-ask="Flat tyre: price, and how long" data-example>£18 · about 20 minutes</span></span></label>
+          <label class="fault"><input type="radio" name="fault" id="fault-gears" value="gears" required data-job="Gears skip">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#f1efe8" stroke-width="2.25" stroke-linecap="round"><path stroke="#8a9199" d="M16 3c7-.4 13 5.400 13 12.700S23.400 29 16.200 29C9 29 3 23.300 3 16 3 9.400 8.300 3.600 16.500 3.100"/><path class="x" d="M9.500 9.500l13 13M22.500 9.500l-13 13"/></g></svg>
+            <span><span class="noise">tick tick tick</span><span class="what">Gears skip or will not settle. Set up again, cable checked.</span></span>
+            <span class="cost"><span data-fill="price-gears" data-ask="Gears: price, and how long" data-example>£25 · about 30 minutes</span></span></label>
+          <label class="fault"><input type="radio" name="fault" id="fault-brakes" value="brakes" required data-job="Brakes squeal">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#f1efe8" stroke-width="2.25" stroke-linecap="round"><path stroke="#8a9199" d="M16 3c7-.4 13 5.400 13 12.700S23.400 29 16.200 29C9 29 3 23.300 3 16 3 9.400 8.300 3.600 16.500 3.100"/><path class="x" d="M9.500 9.500l13 13M22.500 9.500l-13 13"/></g></svg>
+            <span><span class="noise">squeeeal</span><span class="what">Brakes shriek, rub or do not bite. Pads and cables set.</span></span>
+            <span class="cost"><span data-fill="price-brakes" data-ask="Brakes: price, and how long" data-example>£25 · about 30 minutes</span></span></label>
+          <label class="fault"><input type="radio" name="fault" id="fault-loose" value="loose" required data-job="Something loose">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#f1efe8" stroke-width="2.25" stroke-linecap="round"><path stroke="#8a9199" d="M16 3c7-.4 13 5.400 13 12.700S23.400 29 16.200 29C9 29 3 23.300 3 16 3 9.400 8.300 3.600 16.500 3.100"/><path class="x" d="M9.500 9.500l13 13M22.500 9.500l-13 13"/></g></svg>
+            <span><span class="noise">clunk</span><span class="what">Something loose at the pedals, the bars or a wheel. Found and tightened.</span></span>
+            <span class="cost"><span data-fill="price-loose" data-ask="Something loose: price, and how long" data-example>£30 · about 40 minutes</span></span></label>
+          <label class="fault"><input type="radio" name="fault" id="fault-service" value="service" required data-job="Full service">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#f1efe8" stroke-width="2.25" stroke-linecap="round"><path stroke="#8a9199" d="M16 3c7-.4 13 5.400 13 12.700S23.400 29 16.200 29C9 29 3 23.300 3 16 3 9.400 8.300 3.600 16.500 3.100"/><path class="x" d="M9.500 9.500l13 13M22.500 9.500l-13 13"/></g></svg>
+            <span><span class="noise">all of it</span><span class="what">A full service. Every bolt, cable and bearing gone over.</span></span>
+            <span class="cost"><span data-fill="price-service" data-ask="Full service: price, and how long" data-example>£70 · about 90 minutes</span></span></label>
+          <label class="fault"><input type="radio" name="fault" id="fault-other" value="other" required data-job="Something else">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#f1efe8" stroke-width="2.25" stroke-linecap="round"><path stroke="#8a9199" d="M16 3c7-.4 13 5.400 13 12.700S23.400 29 16.200 29C9 29 3 23.300 3 16 3 9.400 8.300 3.600 16.500 3.100"/><path class="x" d="M9.500 9.500l13 13M22.500 9.500l-13 13"/></g></svg>
+            <span><span class="noise">not sure</span><span class="what">Something else. Say it in your own words below.</span></span>
+            <span class="cost">Price in the reply, before any visit</span></label>
+        </div>
+      </fieldset>
+
+      <div class="step">
+        <label class="q" for="where">Where does it stand?</label>
+        <p class="hint" id="where-hint">Street and postcode. The van covers <span data-fill="area" data-ask="The area you cover" data-example>the town and the villages within 8 miles</span>.</p>
+        <input class="s-field" id="where" name="where" autocomplete="street-address" required data-wrong="Type the street and postcode where the bike is" aria-describedby="where-hint where-wrong">
+        <p class="s-wrong" id="where-wrong"></p>
+      </div>
+
+      <fieldset class="step" role="radiogroup" aria-describedby="day-hint day-wrong">
+        <legend class="q">Which day?</legend>
+        <p class="hint" id="day-hint">The reply names the hour, once the day's round is known.</p>
+        <p class="s-wrong" id="day-wrong"></p>
+        <div class="chips" data-days>
+          <label class="chip"><input type="radio" name="day" id="day-1" value="1" required data-wrong="Choose a day"><b>Tomorrow</b><span></span></label>
+          <label class="chip"><input type="radio" name="day" id="day-2" value="2" required><b>In 2 days</b><span></span></label>
+          <label class="chip"><input type="radio" name="day" id="day-3" value="3" required><b>In 3 days</b><span></span></label>
+          <label class="chip"><input type="radio" name="day" id="day-4" value="4" required><b>In 4 days</b><span></span></label>
+          <label class="chip"><input type="radio" name="day" id="day-5" value="5" required><b>In 5 days</b><span></span></label>
+          <label class="chip"><input type="radio" name="day" id="day-6" value="6" required><b>In 6 days</b><span></span></label>
+        </div>
+        <div class="chips" role="radiogroup" aria-label="Part of the day">
+          <label class="chip"><input type="radio" name="part" id="part-am" value="morning"><b>Morning</b></label>
+          <label class="chip"><input type="radio" name="part" id="part-pm" value="afternoon"><b>Afternoon</b></label>
+          <label class="chip"><input type="radio" name="part" id="part-any" value="morning or afternoon" checked><b>Either</b></label>
+        </div>
+      </fieldset>
+
+      <div class="step">
+        <label class="q" for="name">Who shall I ask for?</label>
+        <input class="s-field" id="name" name="name" autocomplete="name" required data-wrong="Type your name" aria-describedby="name-wrong">
+        <p class="s-wrong" id="name-wrong"></p>
+      </div>
+
+      <div class="step">
+        <label class="q" for="note">Anything else?</label>
+        <p class="hint" id="note-hint">Which bike, whether it has a motor, where to find it. You can leave this empty.</p>
+        <textarea class="s-field" id="note" name="note" rows="3" aria-describedby="note-hint"></textarea>
+      </div>
+
+      </div>
+
+      <div class="ticket">
+        <div class="asked">
+          <h2>Your visit</h2>
+          <dl>
+            <div><dt>The job</dt><dd data-show="job" data-empty>Not chosen yet</dd></div>
+            <div><dt>The price</dt><dd data-show="cost" data-empty>Shows when you choose</dd></div>
+            <div><dt>Where</dt><dd data-show="where" data-empty>Not typed yet</dd></div>
+            <div><dt>When</dt><dd data-show="when" data-empty>Not chosen yet</dd></div>
+          </dl>
+        </div>
+        <div class="row"><button class="oblong" id="go">Write my request</button></div>
+        <noscript><p class="said">Without scripts this page cannot write the message. Call or text the number at the top instead.</p></noscript>
+        <div class="written" hidden>
+          <h2 tabindex="-1" id="written-title">Written. Not sent yet.</h2>
+          <pre id="request"></pre>
+          <div class="row">
+            <a class="oblong" id="text-it" href="#">Send it as a text</a>
+            <button class="quiet" type="button" id="copy-it">Copy it</button>
+          </div>
+        </div>
+        <p class="said" role="status"></p>
+      </div>
+    </form>
+  </section>
+
+  <section class="facts wrap" aria-label="Good to know">
+    <ul>
+      <li><h2>Where it happens</h2><p>At the kerb, on your drive or outside your work, out of the van.</p></li>
+      <li><h2>What you do</h2><p>Open the door, point at the bike, and go back to what you were doing.</p></li>
+      <li><h2>Getting home after</h2><p>You are home.</p></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p><strong data-fill="name" data-kind="name" data-example>Doorstep Cycle Repair</strong> · on the road <span data-fill="hours" data-ask="The days and hours you work" data-example>Monday to Saturday, 8 to 6</span></p>
+  <p><a data-fill="phone" data-kind="tel" data-to="tel:{}">Your phone number</a></p>
+</footer>
+
+<script>
+(() => {
+  const form = document.getElementById('visit'), note = form.querySelector('.s-send-note'), ticket = form.querySelector('.ticket'),
+    asked = ticket.querySelector('.asked'), written = ticket.querySelector('.written'), said = ticket.querySelector('[role=status]'),
+    go = document.getElementById('go'), textIt = document.getElementById('text-it'), copyIt = document.getElementById('copy-it'), request = document.getElementById('request');
+  form.noValidate = true; // the page's own words in place of the browser's
+
+  const all = (name) => { const f = form.elements.namedItem(name); return f instanceof RadioNodeList ? [...f] : f ? [f] : []; },
+    box = (name) => all(name)[0].closest('fieldset') || all(name)[0],
+    wrong = (name) => (all(name)[0].closest('fieldset') || all(name)[0].parentElement).querySelector('.s-wrong'),
+    picked = (name) => all(name).find((f) => f.checked), clean = (t) => t.replace(/\s+/g, ' ').trim();
+
+  /* The days are counted from today on the visitor's own clock, and written out each time the page is shown. */
+  const SHORT = new Intl.DateTimeFormat('en-GB', { weekday: 'short' }), DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }),
+    FULL = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dayOf = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+  function days() {
+    for (const r of all('day')) { const d = dayOf(+r.value), l = r.labels[0]; l.querySelector('b').textContent = SHORT.format(d); l.querySelector('span').textContent = DATE.format(d); r.setAttribute('aria-label', FULL.format(d)); }
+  }
+
+  /* What is asked for, read from the form each time, never remembered. */
+  function read() {
+    const f = picked('fault'), d = picked('day'), row = f?.closest('.fault');
+    return {
+      job: f ? `${f.dataset.job} (${clean(row.querySelector('.noise').textContent)})` : '', cost: f ? clean(row.querySelector('.cost').textContent) : '',
+      where: clean(form.elements.where.value), when: d ? `${FULL.format(dayOf(+d.value))}, ${picked('part')?.value || 'morning or afternoon'}` : '',
+      name: clean(form.elements.name.value), note: form.elements.note.value.trim(),
+    };
+  }
+  const EMPTY = { job: 'Not chosen yet', cost: 'Shows when you choose', where: 'Not typed yet', when: 'Not chosen yet' };
+  function draw() {
+    const now = read();
+    for (const dd of ticket.querySelectorAll('[data-show]')) { const v = now[dd.dataset.show]; dd.textContent = v || EMPTY[dd.dataset.show]; dd.toggleAttribute('data-empty', !v); }
+  }
+  /* Once an answer changes, what was written is no longer what is asked: it goes, and the button comes back. */
+  function unwrite() { if (written.hidden) return; written.hidden = true; asked.hidden = false; go.parentElement.hidden = false; said.textContent = 'You changed an answer. Write the request again.'; }
+
+  function tidy() {
+    note.hidden = true;
+    for (const f of form.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+    for (const p of form.querySelectorAll('.s-wrong')) p.textContent = '';
+  }
+  /* Each reason goes to its field, and all of them into a list above the form, which takes the keyboard. */
+  function refuse(reasons) {
+    const list = Object.entries(reasons).filter(([name]) => all(name).length);
+    for (const [name, why] of list) { box(name).setAttribute('aria-invalid', 'true'); wrong(name).textContent = why; }
+    note.querySelector('h2').textContent = list.length === 1 ? '1 answer is missing' : `${list.length} answers are missing`;
+    note.querySelector('ul').replaceChildren(...list.map(([name, why]) => {
+      const li = document.createElement('li'), a = document.createElement('a'), to = all(name)[0];
+      a.href = `#${to.id}`; a.textContent = why; a.addEventListener('click', (e) => { e.preventDefault(); to.focus(); to.closest('.step, fieldset').scrollIntoView({ block: 'center' }); }); li.append(a);
+      return li;
+    }));
+    note.hidden = false; note.focus(); note.scrollIntoView({ block: 'start' });
+  }
+
+  /* The number this page was given, if it was given one: the link at the top carries it. */
+  const number = () => { const a = document.getElementById('call'), h = a && !a.hidden ? a.getAttribute('href') || '' : ''; return h.startsWith('tel:') ? h.slice(4) : ''; };
+
+  /* The ways to send what is written. A text needs the number; without one the page says so and offers the copy. */
+  function offer() {
+    if (written.hidden) return; const to = number();
+    textIt.hidden = !to; if (to) textIt.href = `sms:${to}?&body=${encodeURIComponent(request.textContent)}`;
+    said.textContent = to ? 'Nothing has left this page. Send it as a text, or copy it into any message.' : 'This page has no phone number on it yet, so it cannot be sent from here. Copy it, and nothing is booked until it reaches the mechanic.';
+  }
+  new MutationObserver(offer).observe(document.getElementById('call'), { attributes: true, attributeFilter: ['href', 'hidden'] });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); tidy(); said.textContent = '';
+    const bad = [...form.elements].filter((f, i, l) => f.willValidate && !f.validity.valid && l.findIndex((x) => x.name === f.name) === i);
+    if (bad.length) { refuse(Object.fromEntries(bad.map((f) => [f.name, f.dataset.wrong]))); return; }
+    const now = read();
+    request.textContent = ['A visit, please.', `What it does: ${now.job}`, `Price shown: ${now.cost}`, `Where: ${now.where}`, `When: ${now.when}`, `Name: ${now.name}`, now.note && `Also: ${now.note}`].filter(Boolean).join('\n');
+    asked.hidden = true; go.parentElement.hidden = true; written.hidden = false; offer();
+    document.getElementById('written-title').focus(); written.scrollIntoView({ block: 'nearest' });
+  });
+  textIt.addEventListener('click', () => { said.textContent = 'Your messages should open with this written in. It is sent when you press send there, and booked when the reply comes. Nothing opened? Copy it, or call the number at the top.'; });
+  copyIt.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(request.textContent); said.textContent = number() ? 'Copied. Paste it into a text or any message to the number at the top. Nothing is sent until you do.' : 'Copied. Paste it into a message to the mechanic. Nothing is sent until you do.'; }
+    catch { const r = document.createRange(); r.selectNodeContents(request); const s = getSelection(); s.removeAllRanges(); s.addRange(r); said.textContent = 'Your browser did not copy it. It is marked above: copy it yourself.'; }
+  });
+
+  // the moment an answer passes, its mark and its message go. The list above stays until the next press
+  form.addEventListener('input', ({ target: f }) => {
+    if (f.name && f.validity.valid && box(f.name).hasAttribute('aria-invalid')) { box(f.name).removeAttribute('aria-invalid'); wrong(f.name).textContent = ''; }
+    unwrite(); draw();
+  });
+  // an example that its owner changes is a price on the ticket too
+  new MutationObserver(draw).observe(form.querySelector('.faults'), { subtree: true, characterData: true, childList: true });
+  /* Back: the browser puts the answers into the form again and tells no script. So the page reads them when it is shown. */
+  addEventListener('pageshow', () => { days(); draw(); });
+  days(); draw();
+})();
+</script>
+<script type="module" data-fill-tool>
+/**
+ * second-nature · fill.js
+ *
+ * A page that asks its owner. Nobody gave the street, the hours or the phone number, and they must not be invented: so the draft shows
+ * labelled gaps, says how many things only its owner knows, takes them on a phone, and becomes the finished page. No server.
+ *
+ *   <span data-fill="street" data-ask="Street and town">Your street, your town</span>
+ *   <a data-fill="phone" data-ask="Phone number" data-kind="tel" data-to="tel:{}">Your phone number</a>      {} is what was typed, also in the link
+ *   <span data-fill="hours" data-ask="Open on weekdays" data-example>7 am to 3 pm</span>                      a guess that has to be confirmed
+ * Last in the body: a script element with type="module" and data-fill-tool, holding the text of this file and then fill();
+ * (or an import of it, where the page has files beside it).
+ *
+ * The same name may stand in several places: all of them change. Pressing a gap opens its question. In the finished page nothing of this is
+ * left: no bar, no script, no marks. What nobody answered never looks like a fact there: it says "to follow", and a link that would lead
+ * nowhere is hidden; only those keep their mark, so that they can be found. What was typed is kept in this browser. It does not print.
+ *
+ *   fill({ words, save, key })   shows the bar. words: other wording, see WORDS. save: false leaves out the download (where a page may not)
+ *   gaps(root)                   what is still open: [{ name, ask, kind, example, value }]
+ *   finished(answers)            the page as text, with the answers in it
+ *   told(answers)                the answers as lines, to paste into a message
+ *
+ * Exports: WORDS, fill, gaps, finished, told.
+ */
+export const WORDS = { draft: 'Draft.', left: (n) => (n === 1 ? 'One thing only you know.' : `${n} things only you know.`), none: 'All filled in.', open: 'Fill in', title: 'What only you know', right: 'This is a guess. Is it right?', yes: 'It is right', copy: 'Copy the answers', copied: 'Copied', save: 'Save the finished page', close: 'Close', still: (l) => `Still empty: ${l.join(', ')}. The finished page will say "to follow" there.`, later: 'to follow', saved: (f) => `Saved as ${f}, where your downloads go. That is the page to put online. Keep this draft too: your answers stay in it, on this device.`, take: 'Your browser did not copy it. It is marked here: copy it yourself.' };
+const KINDS = { tel: ['tel', 'tel'], mail: ['email', 'email'], url: ['url', 'url'], text: ['text', 'off'], name: ['text', 'organization'], street: ['text', 'street-address'] };
+
+/** Every thing asked for, once, in the order of the page. */
+export function gaps(root = document) {
+  const out = new Map(); for (const e of root.querySelectorAll('[data-fill]')) { const name = e.dataset.fill, was = out.get(name); if (was) { was.ask ||= e.dataset.ask; continue; } out.set(name, { name, ask: e.dataset.ask || name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), kind: e.dataset.kind || 'text', example: e.hasAttribute('data-example'), long: e.hasAttribute('data-long'), value: e.textContent.trim() }); } return [...out.values()];
+}
+/** The number to dial: the first of several, without the (0) that is only for callers at home. */
+const dial = (v) => v.replace(/\(0\)/g, '').split(/\s\/\s|[,;|]|\p{L}+/u).map((p) => p.replace(/(?!^)\+/g, '').replace(/[^\d+]/g, '')).find((p) => p.replace(/\D/g, '').length > 2) || '';
+const put = (root, answers) => { for (const e of root.querySelectorAll('[data-fill]')) { const v = answers[e.dataset.fill]; if (!v) continue; if (e.textContent !== v) e.textContent = v; if (e.dataset.to) e.setAttribute('href', e.dataset.to.replace('{}', e.dataset.kind === 'tel' ? dial(v) : e.dataset.kind === 'mail' ? v.trim() : encodeURIComponent(v))); } };
+
+/** The page as its visitors will get it. A gap nobody filled says so, and keeps its mark. */
+export function finished(answers, doc = document, later = WORDS.later) {
+  const page = doc.documentElement.cloneNode(true); put(page, answers); for (const e of page.querySelectorAll('[data-fill]')) if (answers[e.dataset.fill]) for (const a of ['fill', 'ask', 'kind', 'to', 'example', 'long']) e.removeAttribute(`data-${a}`);
+    else if (e.dataset.to) { e.hidden = true; e.style.setProperty('display', 'none', 'important'); } else if (e.dataset.kind !== 'name' && !e.matches('h1,title')) e.textContent = later;
+  for (const e of page.querySelectorAll('[data-fill-tool],sn-fill')) e.remove(); return `<!doctype html>\n${page.outerHTML}\n`;
+}
+export const told = (answers, root = document) => gaps(root).filter((g) => answers[g.name]).map((g) => `${g.ask}: ${answers[g.name]}`).join('\n');
+
+export function fill({ words = {}, save = true, key = `fill:${location.pathname}` } = {}) {
+  const W = { ...WORDS, ...words }, all = gaps(); if (!all.length || document.querySelector('sn-fill')) return null; let got = {}; try { got = JSON.parse(localStorage.getItem(key)) || {}; } catch { /* private window */ }
+  const host = document.createElement('sn-fill'), root = host.attachShadow({ mode: 'open' }), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), open = () => all.filter((g) => !got[g.name]);
+  root.innerHTML = `<style>:host{all:initial;color-scheme:light}*{box-sizing:border-box;font:1rem/1.4 system-ui,sans-serif}.bar{position:fixed;inset:auto 0 0 auto;max-width:100vw;display:flex;gap:1rem;align-items:center;background:#fff;color:#1a1a1a;border:2px solid #1a1a1a;padding:.5rem .5rem .5rem 1rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom));z-index:2147483000}.bar b{display:none;font:inherit}.end+[role=status]{font-weight:600;color:#1a1a1a}
+@media print{:host{display:none!important}}@media(max-width:30rem){.bar{padding:0;border:0}.bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar b{display:inline}}
+button{min-height:2.75rem;padding:.5rem 1rem;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:600;cursor:pointer}button.quiet{background:#fff;color:#1a1a1a}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #0a66ff;outline-offset:2px}
+dialog{width:min(34rem,100vw);max-width:none;max-height:100dvh;margin:auto 0 0 auto;border:2px solid #1a1a1a;padding:1.25rem;background:#fff;color:#1a1a1a;overflow:auto}dialog::backdrop{background:#0006}h2{font-size:1.375rem;margin:0 0 1rem}label{display:block;font-weight:600;margin:1rem 0 .25rem}input,textarea{width:100%;min-height:2.75rem;padding:.5rem .625rem;border:1px solid #6b6b6b;background:#fff;color:#1a1a1a}
+.guess{display:flex;gap:.75rem;align-items:center;justify-content:space-between;margin-top:.375rem;color:#4a4a4a}.end{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}p{margin:1rem 0 0;color:#4a4a4a}</style>
+<div class="bar"><span role="status"></span><button type="button" class="go">${esc(W.open)}<b></b></button></div>
+<dialog aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${all.map((g, i) => `<label for="f${i}">${esc(g.ask)}</label>${g.long ? `<textarea id="f${i}" rows="3" data-n="${esc(g.name)}"></textarea>` : `<input id="f${i}" data-n="${esc(g.name)}" type="${(KINDS[g.kind] || KINDS.text)[0]}" autocomplete="${(KINDS[g.kind] || KINDS.text)[1]}" placeholder="${g.example ? '' : esc(g.value)}">`}${g.example ? `<div class="guess" data-g="${esc(g.name)}"><span>${esc(W.right)}</span><button type="button" class="quiet yes">${esc(W.yes)}</button></div>` : ''}`).join('')}
+<p class="still"></p><div class="end"><button type="button" class="copy">${esc(W.copy)}</button>${save ? `<button type="button" class="save">${esc(W.save)}</button>` : ''}<button type="button" class="quiet close">${esc(W.close)}</button></div><p role="status" class="said"></p></dialog>`;
+  const $ = (q) => root.querySelector(q), box = $('dialog'), first = Object.fromEntries(all.map((g) => [g.name, g.value]));
+  const tell = () => { const n = open(); $('.go b').textContent = n.length ? ` (${n.length})` : ''; $('[role=status]').textContent = `${W.draft} ${n.length ? W.left(n.length) : W.none}`; $('.still').textContent = n.length ? W.still(n.map((g) => g.ask.toLowerCase())) : ''; for (const g of root.querySelectorAll('.guess')) g.hidden = !!got[g.dataset.g]; for (const g of root.querySelectorAll('.guess[hidden]')) g.style.display = 'none'; };
+  const keep = (name, v) => { if (v.trim()) got[name] = v.trim(); else delete got[name]; put(document, { ...first, ...got }); try { localStorage.setItem(key, JSON.stringify(got)); } catch { /* it still works, it is only not kept */ } tell(); };
+  for (const f of root.querySelectorAll('[data-n]')) { const g = all.find((x) => x.name === f.dataset.n); f.value = got[g.name] || (g.example ? g.value : ''); f.addEventListener('input', () => keep(g.name, f.value)); f.parentElement.querySelector(`[data-g="${CSS.escape(g.name)}"] .yes`)?.addEventListener('click', () => { keep(g.name, f.value); f.focus(); }); }
+  const ask = (name) => { if (!box.open) box.showModal(); const f = name && $(`[data-n="${CSS.escape(name)}"]`); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } };
+  $('.go').addEventListener('click', () => ask()); $('.close').addEventListener('click', () => box.close()); box.addEventListener('close', () => $('.go').focus({ preventScroll: true }));
+  document.addEventListener('click', (e) => { const g = e.target.closest?.('[data-fill]'); if (!g || got[g.dataset.fill]) return; e.preventDefault(); ask(g.dataset.fill); });
+  // The button is held by name: once the wait is over, an event from in here says that its target was the whole tool.
+  const copy = $('.copy'), said = $('.said'); copy.addEventListener('click', async () => { const text = told(got); root.querySelector('.text')?.remove(); try { await navigator.clipboard.writeText(text); said.textContent = W.copied; } catch { const t = document.createElement('textarea'); t.className = 'text'; t.value = text; t.readOnly = true; t.rows = 6; t.setAttribute('aria-label', W.copy); said.textContent = W.take; said.after(t); t.focus(); t.select(); } });
+  $('.save')?.addEventListener('click', () => { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([finished(got, document, W.later)], { type: 'text/html' })); a.href = url; a.download = (location.pathname.split('/').pop() || 'index.html').replace(/(\.html?)?$/, '.html'); a.click(); said.textContent = W.saved(a.download); setTimeout(() => URL.revokeObjectURL(url), 10_000); });
+  put(document, got); tell(); document.body.append(host); return { host, open, answers: () => ({ ...got }) };
+}
+
+fill();
+</script>
+</body>
+</html>

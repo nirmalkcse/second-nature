@@ -1,0 +1,14 @@
+13 decisions and 1 page gone through.
+    8  still hold: what they rest on is as it was
+    2  no longer hold
+    3  have nothing to check: 3 the usual taken as given, 0 a word alone
+    0  of 1 page is as last measured
+
+No longer holds
+  The seeded final: eight letters of SWIMMING, one in each of eight lanes, pushed off the wall and stretched as far as each has swum, the fastest in the middle lanes
+    roughs/roughs.png has changed since it was given as proof.
+  Date, time, place, entry and who to ask stand as marked examples, with a bar that asks the owner for them
+    "sn words index.html" came out clean then and with exit 1 now: "32 words on the page, 21 of them in the first view.".
+
+Changed since it was measured
+  index.html has changed since it was last measured (version 5). Measure it again: sn next index.html --kind poster
