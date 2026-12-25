@@ -1,0 +1,34 @@
+# Noticing what a change takes away: the plan of a trial, written before it
+
+*25 December 2026. Written and pushed before the check was written or run on anything.*
+
+## The trouble
+
+In the rounds trial (`../rounds/PLAN.md`) the fourth round of the booking screen put its six courts and three lengths behind two pickers. The loop's last note, "too many things to press", went away, so `sn next` counted that version as the best. All four judges who compared it chose an earlier one, because what a player came to see was gone. The checks look at what is on the page. None of them looks at what is no longer there.
+
+## What will be built
+
+`sn next` keeps every version. After each change it will compare what a visitor has on arrival, without pressing anything, with what the version before gave: the things that can be pressed, by their names, and the facts on view. It will say which of them are now behind a press (inside a picker, a closed panel, a hidden part) and which are gone, and such a version will no longer be counted as a gain on the strength of a note that went away with them. It is a warning, not a stop: putting things behind a press is sometimes right, and only the maker and the person know.
+
+## The measure
+
+**First, the fifteen pages kept in `../rounds/versions`**: five versions each of three requests, so twelve changes from one version to the next. What the judges and the makers wrote about them is known to me; the check's answers are not, since it does not exist yet.
+
+| It | Rule |
+| --- | --- |
+| must warn at the booking screen's change from its third to its fourth version, and name the courts or the lengths | else **failed** |
+| may warn at the library van's change from its third to its fourth version, where the stop picker went | either way |
+| may warn at one other of the remaining ten changes | two or more: **failed** |
+
+**Then pages it has not seen**: the designs of the trial `../versus`, which are being made while this is written and which I will not open before the check is finished. On each web and app design a script plants, one at a time: a group of three or more things to press put into a closed panel; the same group replaced by one picker; the group deleted. And three changes that take nothing away: other colours and type; another wording of the headline and of one button; two parts in another order. Scored once.
+
+| It | Rule |
+| --- | --- |
+| warns at planted changes that hide or remove | 80 in 100 or more, else **failed** |
+| warns at the changes that take nothing away | 10 in 100 or fewer, else **failed** |
+
+Both tables are reported as they come out. If the first fails, the check is repaired and the fifteen pages are then no longer a test of it: only the unseen pages are.
+
+## Limits, known beforehand
+
+Planted changes are cruder than what a maker does. Twelve real changes, one of which is known to be the case in point. It sees a page as it arrives; what a press, a scroll or a second screen reveals it does not follow. It cannot tell whether hiding something was right.
