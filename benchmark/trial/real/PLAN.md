@@ -125,3 +125,11 @@ So the surface and the shape are no longer what gives them away first; what is p
 
 **The page for people is made** (the same ten photographs, these ten renders, an order drawn by lot, codes that begin `P2-`). Its key and its counter are in `phototest2/`. The rule is the one above. No person has done it yet.
 
+## The second set, the first person
+
+*Added on 25 December 2026.*
+
+One person has done the second page: renders called photographs 0 of 10, photographs called photographs 10 of 10. That is one person where the rule asks for fifteen, and it may be somebody who had seen the ten renders named as renders on another page beforehand.
+
+It is still a plain answer to what my eye said above: I wrote that four of the ten could pass at a glance, and none did. A perfect score both ways also says that the tell is an easy one. The likeliest is the one already named: all ten stand on the same board before the same wall under the same lamp, so whoever spots one has spotted ten.
+
