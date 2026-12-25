@@ -84,7 +84,7 @@ const RIGS = {
   'Product, glossy': [[110, 20, 1.6, 6, 5, 1], [-100, 15, 0.8, 5, 5, 0.25]],
   'Clear glass, dark edges': [[180, 8, 6, 6, 5, 1]],
   'Clear glass, bright edges': [[140, 10, 2, 6, 5, 1], [-140, 10, 2, 6, 5, 1]],
-  'Metal, round': [[0, 80, 10, 10, 6, 1], [95, 15, 6, 6, 6, 0.5]],
+  'Metal, round': [[0, 80, 10, 10, 6, 1], [95, 15, 6, 6, 6, 0.5], [180, 35, 10, 8, 6, 0.6]],
   Food: [[135, 30, 5, 4, 5, 1]],
   Fabric: [[85, 15, 1, 1, 8, 1]],
 };
@@ -117,11 +117,11 @@ export function sheet(what, { dir = '.', size = null, of = null, wall, shape = n
   if (mats.some((m) => m.optics === 'estimate')) unsure.push(`The optics of ${mats.filter((m) => m.optics === 'estimate').map((m) => m.name).join(', ')} are our estimate: photograph a sample.`);
   if (mass.table && mass.worked && (mass.worked < mass.table[0] * 0.6 || mass.worked > mass.table[1] * 1.5)) unsure.push(`Worked out from its shape it is ${grams(mass.worked)}, which is far from the ${grams(mass.table[0])} to ${grams(mass.table[1])} such things weigh: the shape here is a plain ${form}, the real one is not.`);
   // a lens as a photographer of small things would use it: 85 mm on a 36 by 24 mm frame, the thing filling six tenths of the height
-  const focal = 85, tall = Math.max(h, w), far = focal * tall / (0.6 * 24), blur = (stop) => 2 * stop * 0.03 * far * far / (focal * focal), edge = cls.edge || null;
+  const focal = 85, tall = Math.max(h, w, d || 0), far = focal * tall / (0.6 * 24), blur = (stop) => 2 * stop * 0.03 * far * far / (focal * focal), edge = cls.edge || null;
   const px = edge ? edge.map((e) => r3(e * 0.6 * 1000 / tall)) : null, com = v.comHeight, tip = foot && com ? r3(Math.atan(foot / com) * 180 / Math.PI) : null;
   const R = w / 2000, H = h / 1000, T = (t || 0) / 1000, er = edge ? r3(edge[0] / 1000) : 0, mcode = as(first, 'trace');
-  const solid = form === 'cylinder' ? (t ? `revolve([[0, 0], [${r3(R)}, 0], [${r3(R)}, ${r3(H)}], [${r3(R - T)}, ${r3(H)}], [${r3(R - T)}, ${r3(T)}], [0, ${r3(T)}]])` : `cylinder(${r3(R)}, ${r3(H)}, ${er}).at(0, ${r3(H / 2)}, 0)`) : form === 'sphere' ? `ellipsoid(${r3(R)}, ${r3(H / 2)}, ${r3(d / 2000)}).at(0, ${r3(H / 2)}, 0)` : `box(${r3(w / 1000)}, ${r3(H)}, ${r3(d / 1000)}, ${er}).at(0, ${r3(H / 2)}, 0)`;
-  const D = far / 1000, big = Math.max(H, 2 * R), scene = [
+  const solid = form === 'cylinder' ? (t ? `revolve([[0, 0], [${r3(R)}, 0], [${r3(R)}, ${r3(H)}], [${r3(R - T)}, ${r3(H)}], [${r3(R - T)}, ${r3(T)}], [0, ${r3(T)}]])` : `cylinder(${r3(R)}, ${r3(H)}, ${er})`) : form === 'sphere' ? `ellipsoid(${r3(R)}, ${r3(H / 2)}, ${r3(d / 2000)}).at(0, ${r3(H / 2)}, 0)` : `box(${r3(w / 1000)}, ${r3(H)}, ${r3(d / 1000)}, ${er}).at(0, ${r3(H / 2)}, 0)`;
+  const D = far / 1000, big = tall / 1000, scene = [
     `import { tracer, box, cylinder, ellipsoid, revolve, matte, glaze, metal, glass } from './trace.js'; // metres, y up`,
     `const scene = {`,
     `  camera: { from: [${r3(D * 0.42)}, ${r3(H * 0.5 + D * 0.3)}, ${r3(D * 0.86)}], at: [0, ${r3(H * 0.5)}, 0], focal: ${focal}, fstop: 11, exposure: 0.5 },`,
