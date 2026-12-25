@@ -512,7 +512,8 @@ async function open(cdp, url, { width, height, phone, keeps = false, again: twic
   // a reload is only tried again where the page keeps things in storage shared with other tabs: one that takes what it kept in its own tab on loading would find nothing the second time
   const go = (to = url) => alive(() => s('Page.navigate', { url: to })), again = () => (twice ? alive(() => s('Page.reload')) : settled(() => s('Page.reload')));
   const press = async (name, times = 1) => {
-    const bits = name.split('+'), key = bits.pop() || '+', mods = bits.reduce((n, m) => n | (MODS[m] || 0), 0), one = [...key].length === 1,
+    // Mod is the key a platform's shortcuts hang on: Command on a Mac, Control elsewhere. A page that listens for the one does not hear the other
+    const bits = name.split('+'), key = bits.pop() || '+', mods = bits.reduce((n, m) => n | (MODS[m === 'Mod' ? (process.platform === 'darwin' ? 'Meta' : 'Control') : m] || 0), 0), one = [...key].length === 1,
       code = KEYS[key] ?? (/[a-z\d]/i.test(key) ? key.toUpperCase().codePointAt(0) : 0),
       chars = mods & 7 ? undefined : key === 'Enter' ? '\r' : key === 'Space' ? ' ' : one ? key : undefined;
     const what = { key: key === 'Space' ? ' ' : key, code: one ? (/[a-z]/i.test(key) ? `Key${key.toUpperCase()}` : /\d/.test(key) ? `Digit${key}` : '') : key, windowsVirtualKeyCode: code, modifiers: mods };

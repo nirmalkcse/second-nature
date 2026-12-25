@@ -221,14 +221,15 @@
       if (!navigator.onLine) return show(find.hidden ? '' : 'unsure', 'There is no connection, so this did not leave. Your answers are still here.');
       if (out?.body !== body) keep({ key: [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''), body });
       show('sending', `Sending. This can take up to ${LIMIT / 1000} seconds.`);
-      let r, data;
+      let r, data, read;
       try {
         r = await fetch(form.action, { method: 'POST', headers: { 'Idempotency-Key': out.key, accept: 'application/json' }, body: sent, signal: AbortSignal.timeout(LIMIT) });
-        data = (await r.json().catch(() => null)) || {}; // an error page is not JSON
+        read = await r.json().catch(() => null); data = read || {}; // an error page is not JSON
       } catch (err) { // silence is not a refusal, and neither is a line that breaks: it may have broken on the way back. The key is kept
         return show('unsure', `${err.name === 'TimeoutError' ? `No answer after ${LIMIT / 1000} seconds.` : 'The connection broke on the way.'} It may have arrived all the same. Find out, or send it again: it cannot be booked twice.`);
       }
-      if (r.ok) return taken(data);
+      // a yes that cannot be read is not a yes: a login page of a hotel's network answers 200 to everything
+      if (r.ok) return read ? taken(read) : show('unsure', 'An answer came that could not be read. It may have arrived all the same. Find out, or send it again: it cannot be booked twice.');
       if (r.status >= 500) return show('', `Our server could not take this just now (${r.status}). Your answers are still here. Send them again: it cannot be booked twice.`);
       keep(null); show(''); // a definite no ends this intention: what is sent next is something else
       const picks = all(data.gone || ''), left = picks.filter((f) => data.left?.includes(f.value)), was = picks.find((f) => f.value === sent.get(data.gone));
@@ -248,7 +249,9 @@
       show('asking', 'Asking whether it arrived.');
       try {
         const r = await ask(out.key);
-        if (r.ok) return taken((await r.json().catch(() => null)) || {});
+        const read = r.ok ? await r.json().catch(() => null) : null;
+        if (read) return taken(read);
+        if (r.ok) throw new Error('unread');
         if (r.status !== 404) throw new Error(r.status);
         show('', 'It did not arrive, so nothing is booked. Send it again.'); go.focus();
       } catch { show('unsure', 'That could not be found out just now. Try once more, or send it again: it cannot be booked twice.'); }
