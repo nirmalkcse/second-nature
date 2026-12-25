@@ -2,7 +2,7 @@
 # kind (may be left out, then feel): feel, how it should feel | reader, who it is for | like, something they point at | colour | part, a part by the name people give it | style, a look that has a name.
 # A saying may stand twice only as a complaint under one word and a wish under another ("old-fashioned"): which is meant is read from the words round it.
 # means: what they usually mean | try: the first changes, best supported first | not: what it is taken for | check: how to see that it worked
-# because: what is known, and how far the source was read: (read) the paper itself, (abstract) only its abstract, (convention) practice, no study found, (standard) a published standard, (not confirmed) remembered, not read again.
+# because: what is known, and how far the source was read: (read) the paper itself, (abstract) only its abstract, (convention) practice, no study found, (standard) a published standard, (not confirmed) remembered, not read again. Eight such lines were read on 25 December 2026 and now say so.
 pop | make it pop, pop, pops, popping, punchier, punchy, more punch, more impact, impactful, eye-catching, eye catching, catch the eye, catches the eye, grab attention, attention-grabbing, more striking, wow factor, wow, stand out more, stand out, stands out, jump out, flashy, flash, jazzy, snazzy, showy, shouty, jazz it up, jazz up, spice it up, spice up, liven up, zing, oomph, pizzazz, punch, striking, vibrant look, exciting, excitement
 means: the main thing does not win the first glance
 try: give one thing the only strong colour, and take colour from its neighbours; make it plainly the largest thing; leave more empty space round it
@@ -148,7 +148,7 @@ means: it answers before they wonder
 try: answer every press within a tenth of a second, even if the work goes on; show the shape of what is coming in place of a spinner; send less: fewer fonts, smaller pictures, no script that the first screen does not need
 not: animations that hide the wait; skeletons that stay
 check: sn film: late frames; the gate's weight check; sn try: a slow server
-because: under about 0.1 s a response feels immediate, about 1 s keeps the thought, about 10 s loses attention (Miller 1968; Nielsen 1993: not confirmed here, the figures are in references/interface.md)
+because: under about 0.1 s a response feels immediate, about 1 s keeps the thought, about 10 s loses attention (Nielsen 1993, in Nielsen Norman Group's own excerpt, which credits Miller 1968 and Card and others 1991; Miller's paper itself not reached; the excerpt read)
 
 moving | animated, animation, animations, animate, interactive, interaction, dynamic, motion, moving, movement, alive, come alive, comes alive, transitions, parallax, scroll effects, 3d, micro-interactions, microinteractions, -static, -lifeless page, -dead, move when, moves when, move as, moves as, when you scroll, as you scroll, on scroll, slide in, slides in, fade in, fades in, zoom in, bounce, wiggle, spin, hover effect, hover effects
 means: it should answer to them, and show that it is alive
@@ -163,7 +163,7 @@ means: readers who are learning to read, with small hands and little patience fo
 try: large targets with space between them, and one thing to do at a time; pictures and a few short words, read aloud where it can be; an answer to every touch, at once
 not: childish for the parents, who choose and pay; small text for the grown-ups hidden at the foot; colour as the only thing that tells two things apart
 check: a child of that age does the main thing unaided; targets 44 px and more with gaps; no reading needed to begin
-because: convention. Nielsen Norman Group has tested with children of 3 to 12 (not confirmed here)
+because: convention. Nielsen Norman Group has tested with children of 3 to 12: three rounds, 125 children in all (read)
 
 teenagers | kind: reader
 teenagers | teenagers, teens, teenager, teen, for teens, gen z, gen-z, high school, secondary school, students, young people, youth, young adults, college students, uni students, teenage, teenage girls, teenage boys, schoolkids, school kids, sixth form, sixth formers, young girls, young lads, twenties, early twenties, young crowd, younger crowd, younger audience, tiktok generation
@@ -195,7 +195,7 @@ means: people who use it all day, know the words, and want speed over comfort
 try: more on one screen, dense and aligned, with the keyboard for everything that is done often; their own terms, unexplained; nothing that moves, greets or asks twice
 not: a beginner's tour; large friendly cards; hiding the numbers
 check: sn effort for the three daily tasks; every frequent action has a key; sn pack saas
-because: convention. With practice people get faster at a task by a power law (Newell and Rosenbloom 1981: not confirmed here)
+because: convention. With practice people get faster at a task by a power law (Newell and Rosenbloom 1981, read)
 
 newcomers | kind: reader
 newcomers | not technical, non-technical, non technical, not tech-savvy, not tech savvy, tech-savvy, first time, first-time, first timers, beginners, beginner, newbies, novices, never used, not good with computers, not good with technology, anyone can use, my customers are not, layman, laypeople, ordinary people, general public, not very technical, not techie, not techy people, technophobe, technophobes, hate computers, scared of computers, afraid of computers, not confident, never done this, never used an app, not used to, struggle with, struggles with, gets confused, get confused, easily confused
@@ -387,7 +387,7 @@ means: the button that opens the menu. Its trade name is the hamburger; three do
 try: write "Menu" beside or in place of the three lines; make it 44 px at least, in a corner the thumb reaches; on a wide screen, show the menu's own items in place of the button
 not: a larger icon without a word; a second menu elsewhere; moving it where no other site has it
 check: sn snippet nav; sn try: the keyboard opens and closes it; somebody who has not seen the page finds the menu at once
-because: an icon with its label is found more reliably than an icon alone (Nielsen Norman Group on hamburger menus and icon usability: not confirmed here). Target size: WCAG 2.2, 2.5.8 (standard)
+because: an icon needs a word beside it to be understood (Nielsen Norman Group: guidance without figures, read). Navigation hidden behind a menu button was used about half as often on a desktop, 27% against 48%, 179 people (read). Target size: WCAG 2.2, 2.5.8 (standard)
 
 popup | kind: part
 popup | pop-up, popup, pop up, pop-ups, popups, pop ups, the box that comes up, box that pops up, thing that pops up, modal, dialog, dialogue box, lightbox, overlay, the window that appears, cookie box, cookie banner, cookie popup, newsletter popup, sign up box
@@ -403,7 +403,7 @@ means: several pictures or messages in one place, shown one after another: a car
 try: ask which one matters, and show that one, still; if several stay: no moving by itself, arrows and dots large enough to hit, and swiping on a phone; say how many there are and which this is
 not: turning by itself every few seconds; the only copy of anything important on the second slide; tiny dots as the only control
 check: sn try: it can be stopped and worked by keyboard; sn film: nothing moves that was not touched; sn snippet tabs for the same content side by side
-because: WCAG 2.2, 2.2.2: what moves by itself for more than five seconds can be paused (standard). That later slides are rarely seen is reported by Nielsen Norman Group (not confirmed here)
+because: WCAG 2.2, 2.2.2: what moves by itself for more than five seconds can be paused (standard). Nielsen Norman Group says people often miss every frame after the first, without a figure (read). On one university home page 1.07% of visits clicked a feature, and 89.1% of those clicks were on the first: clicks, not views (read)
 
 top-part | kind: part
 top-part | the top bit, top bit, the bit at the top, bit at the top, thing at the top, the top part, top part, top of the page, the top bar, top bar, the header, header, the banner at the top, banner at the top, hero, hero section, hero image, the big picture at the top, big picture at the top, above the fold, first screen, the first thing you see, first thing you see, first thing people see
@@ -443,7 +443,7 @@ means: what is shown while something is fetched or done: a spinner, a progress b
 try: answer the press at once, on the thing pressed; under a second show nothing more; longer than that, show the shape of what is coming, and for a long job how far it is and a way to stop
 not: a spinner over the whole screen; a skeleton that stays for ever when it failed; a bar that does not tell the truth
 check: sn try: a slow server and one that never answers; sn snippet list-states and send
-because: about 0.1 s feels immediate, about 1 s keeps the thought, about 10 s loses attention (Miller 1968; Nielsen 1993: not confirmed here, see references/interface.md)
+because: about 0.1 s feels immediate, about 1 s keeps the thought, about 10 s loses attention (Nielsen 1993, in Nielsen Norman Group's own excerpt; Miller 1968 itself not reached; the excerpt read)
 
 form | kind: part
 form | the form, form, forms, contact form, the boxes you type in, boxes to fill in, fields, text boxes, the fill-in bit, fill in, filling in, sign up form, booking form, enquiry form, order form, questionnaire, the questions
@@ -467,7 +467,7 @@ means: photographs, drawings, and the small signs beside words (icons): three di
 try: ask what each picture proves: a picture of the real thing, place or person, or none; one kind of picture throughout, in one treatment; icons only with their word, all from one family
 not: photographs from a library of people who are not you; a different drawing style on each screen; an icon for decoration
 check: sn rights for where each picture comes from; sn look: text-on-picture; sn icons for one family
-because: convention. People look at pictures of real people and things and pass over filler (Nielsen Norman Group eyetracking: not confirmed here)
+because: convention. People look at pictures of real people and things and pass over filler (Nielsen Norman Group eyetracking: examples, no pooled figures; read)
 
 buttons | kind: part
 buttons | the buttons, buttons, button, the button, the links, links, the clicky bits, clickable, things you click, things you press, things you tap, tap targets, call to action, call-to-action, cta, ctas, the buy button, the book now button, book now button, the main button
@@ -563,5 +563,5 @@ means: plain areas of colour without shadow, shine or depth
 try: let colour and size carry what shadow would have: which thing is on top, which can be pressed; give every control a shape that says it is one; keep one or two true shadows where something really floats
 not: buttons that look like labels; everything one level; corporate flat people with long limbs
 check: sn try: every control can be told from text; sn look: levels and flat-values
-because: flat controls with weak signs of clickability are found more slowly (Nielsen Norman Group on flat design: not confirmed here)
+because: on pages whose controls gave weak signs of being clickable people took 22% longer to find the thing, 71 people, nine pairs of pages, finding tasks only (Nielsen Norman Group 2017, read)
 
