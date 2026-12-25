@@ -10,7 +10,7 @@
     { "ask": "From how far, and for how long?", "pick": "Set the stopping distance first. The title needs about 3 mm of letter height for each metre.", "why": "Distance sets the size of type. The size of the paper does not." },
     { "ask": "What is the one thing?", "pick": "One picture or one shape made of words, holding most of the area and most of the contrast.", "why": "Two equal things share the one second between them, and neither is seen." },
     { "ask": "Can the words be the picture?", "pick": "Try it once with type alone before looking for an image.", "why": "It costs nothing, and it is rarely what the next poster on the wall has done." },
-    { "ask": "What is the second glance?", "pick": "What, when, where, how to get in: in that order, in one block.", "why": "People who have stopped look for the date first." }
+    { "ask": "What is the second glance?", "pick": "What, when, where, how to get in: in that order, in one block. Not told the day or the place? Their gaps stand as large as the answers will.", "why": "People who have stopped look for the date first." }
   ],
   "do": [
     { "run": "sn format \"a2 poster\"", "gives": "size, bleed, safe area" },
