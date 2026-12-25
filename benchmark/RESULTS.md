@@ -2,6 +2,28 @@
 
 # Benchmark: does the skill change the result?
 
+## What the makers and judges were shown: a fault in the method, found on 25 December 2026
+
+Every trial here says that its makers and judges were told only their task. That is not so for all of them. The agents are started from the session in which the owner and I work, and the program that starts them copies the owner's last few messages to me in above the task, marked as background. I found this in the agents' own records and asked one maker, who confirmed it and quoted the messages.
+
+Counted from the records, by trial:
+
+| Trial | Shown the owner's messages | What the messages said |
+| --- | --- | --- |
+| With the skill and without | 14 of 32 makers (6 of 16 with the skill, 8 of 16 without); all 8 judges | six makers, both sides of the first two requests, saw the request that describes this very comparison; the other eight makers and the judges saw only "Carry on" |
+| Posters with gaps, both runs | all 12 makers, all 8 judges | that the owner wants the skill strong and premium, and later "Go with your recommendation" |
+| Rounds | all 3 makers, all 6 judges | the owner's question whether using the skill again and again makes a design better |
+| Reasons in the record | both makers | the owner's request for exactly this: reasons in the record that people can check |
+| The guide for the fault | all 4 makers, the 2 readers and the 2 second readers | the owner's request for exactly this: that the loop hand over the guide |
+| Map review, map search | none of 8 | |
+
+What this changes:
+
+- **Blind stays blind.** No judge was told which design was made with the skill, and nothing in the messages says it.
+- **"Told nothing else" is withdrawn** wherever it stands. Makers on both sides of a comparison saw the same messages, so the comparisons are still like for like, but the makers were not ignorant of what the owner hoped for.
+- **Two results lean on it and are marked down:** that makers write their reasons into the record unasked, and whatever the four builds say about using what the loop hands over. In both, the makers had read the owner asking for that very thing. One maker said the engine's own line led it to write its decisions and the message made it more thorough; it ran the word check only because of a message.
+- A maker that is started apart from this session would not be shown the messages. Starting one was refused here, and I left it refused. A clean run needs the owner's computer, or a session of its own.
+
 ## With the skill and without, 25 December 2026: 58 of 64 blind choices, by judges of the same model
 
 Eight one-line requests (two websites, two apps, two posters, two logos), four makers each, two with the skill and two without, all of one model. Eight judges that made nothing chose between pairs, each pair seen twice, once each way round. Plan and rule were pushed before any design was made: `trial/versus`.

@@ -75,3 +75,9 @@ Two builds. I read the grounds myself. The makers are agents, not a team of peop
 
 Kept here: the two pages (`b1.html`, `b2.html`), their records (`b1-record.json`, `b2-record.json`), the accounts as `sn job why --out` writes them (`b1-why.md`, `b2-why.md`), and the check of the planted copy (`planted-verify.txt`).
 
+## A correction, the same day
+
+The makers were not ignorant of the record. The program that starts them had copied the owner's last messages in above their task, among them the request this trial answers. I asked the poster's maker: it said `sn start`'s own line led it to write decisions down, that the owner's message was in its mind and probably made it more thorough, and that it ran the word check only because of another message.
+
+So "used" in the table above stands for these two builds and is **not shown for a maker who has read nothing**. The engine's reasons and the checking do not depend on what the makers knew and stand as they are. See "What the makers and judges were shown" in `../../RESULTS.md`.
+

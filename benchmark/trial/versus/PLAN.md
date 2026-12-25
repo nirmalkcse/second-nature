@@ -116,3 +116,7 @@ Reported with it: every request, the jumble sale poster above all, and how often
 
 The first limit above was tried. With a brief that says nothing about gaps and asks only whether a poster does its job, the skill's posters were chosen 2 times of 16 on two new requests (`../gaps`), where under this trial's brief they were chosen 11 of 16. The brief mattered, at least for posters. The count of this trial is not changed by that, and it should not be quoted without it.
 
+## A correction, 25 December 2026: what the makers were shown
+
+Six of the 32 makers (all four of the first request, two of the second; two with the skill and four without) were shown, above their task, the owner's request that describes this comparison. Eight more makers and all eight judges were shown only "Carry on". No judge was told which design was which. The count of 58 of 64 stands; "told only the request" does not, for those six. See "What the makers and judges were shown" in `../../RESULTS.md`.
+

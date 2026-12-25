@@ -63,3 +63,11 @@ What was done with it, as the plan said and a little more:
 
 Not done: writing the missing mends. Whether makers use what is handed over comes first (part 3): if they do not, a better section changes nothing.
 
+## Before part 3 is read: its makers were shown the request
+
+*Added on 25 December 2026, while the four builds were running and before any of their records was read.*
+
+The four makers were shown the owner's last messages above their task, among them: "sn next should hand over the exact snippet or guide at the moment the fault appears". They are not makers who were told nothing. See "What the makers and judges were shown" in `../../RESULTS.md`.
+
+What part 3 can still show: if makers who know that the owner wants this do not run what is handed over, it is not used. If they do run it, that shows only that it can be used by a maker who knows it is wanted. "Used" by the rule above is therefore reported as **used by makers who had read the request**, and nothing more is claimed.
+
