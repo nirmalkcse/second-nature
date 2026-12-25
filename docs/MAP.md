@@ -624,6 +624,7 @@ What else this repository holds, read from its folders.
 - `hidden`: Noticing what a change takes away: the plan of a trial, written before it
 - `map`: The map: a review of its places, and a trial of whether it helps. The plan, written before either
 - `real`: Things that have to look real: the plan, written before the pictures were looked at
+- `reasons`: The reasons behind a design, kept where people can check them: the plan, written before the record is changed
 - `rounds`: Does it get better when the skill is used again and again? The plan of a trial, written before it
 - `speed`: Where the time of a first build goes: the plan, written before measuring
 - `steady`: Tests that fail now and then: the plan, written before the runs
