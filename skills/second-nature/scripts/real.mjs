@@ -104,7 +104,7 @@ export function kelvin(T) {
 const SURFACE = {
   organic: ['float s=fbm(p*700.+3.);m.base*=mix(1.,.62,smoothstep(.6,.7,s));m.base*=.88+.24*fbm(p*70.);m.rough=clamp(m.rough+.05+.3*fbm(p*260.),.35,1.);m.coat*=.45;m.coatRough=clamp(m.coatRough+.25,.03,1.);', '.00003*fbm(p*2600.)+.00006*fbm(p*150.)'],
   ceramic: ['m.base*=.92+.14*fbm(p*40.);m.coatRough=clamp(m.coatRough+.08+.3*smoothstep(.5,.8,fbm(p*55.+9.)),.03,1.);m.coat*=.8;', '.00005*fbm(p*420.)+.00001*noise(p*3000.)'],
-  metal: ['float s=fbm(vec3(p.x*40.,p.y*900.,p.z*40.));m.rough=clamp(m.rough+.05+.2*s+.25*smoothstep(.5,.8,fbm(p*60.)),.12,1.);m.base*=.72+.2*fbm(p*90.);m.base=mix(m.base,m.base*vec3(.55,.5,.42),smoothstep(.6,.78,fbm(p*240.+4.)));', '.00001*noise(vec3(p.x*300.,p.y*6000.,p.z*300.))+.00002*fbm(p*900.)'],
+  metal: ['float s=fbm(vec3(p.x*40.,p.y*900.,p.z*40.));m.rough=clamp(m.rough+.05+.2*s+.25*smoothstep(.5,.8,fbm(p*60.)),.12,1.);m.base*=.52+.3*fbm(p*90.);m.base=mix(m.base,m.base*vec3(.55,.5,.42),smoothstep(.6,.78,fbm(p*240.+4.)));', '.00001*noise(vec3(p.x*300.,p.y*6000.,p.z*300.))+.00002*fbm(p*900.)'],
   mineral: ['float g=fbm(p*45.);m.base*=.7+.55*g;m.base=mix(m.base,m.base*vec3(.6,.57,.55),smoothstep(.56,.7,fbm(p*420.)));m.rough=clamp(m.rough+.2*g,.5,1.);', '.0008*fbm(p*90.)+.0004*fbm(p*700.)+.00012*noise(p*2600.)'],
   wood: ['float g=fbm(vec3(p.x*5.,p.y*30.,p.z*120.));m.base*=.7+.6*g;m.rough=clamp(m.rough-.1+.3*g,.05,1.);', '.00025*fbm(vec3(p.x*6.,p.y*20.,p.z*190.))'],
   rubber: ['m.base*=.86+.24*fbm(p*500.);', '.00012*fbm(p*1800.)+.00005*noise(p*5000.)'],
@@ -124,7 +124,8 @@ const GROUNDS = [
   ['slate', `matte([0.2, 0.21, 0.23], { rough: 0.7, paint: 'float g=fbm(vec3(p.x*30.,2.,p.z*8.));m.base*=.7+.6*g;m.rough=.55+.3*g;', bump: '.0005*fbm(vec3(p.x*60.,2.,p.z*14.))+.0001*noise(p*1200.)' })`, `matte([0.42, 0.43, 0.45], { rough: 0.9, paint: 'm.base*=.85+.25*fbm(P*4.);' })`, 1.3],
 ];
 const LAMPS_TINT = [[1, 1, 1], [1, 0.95, 0.87], [0.92, 0.96, 1]];
-const pick = (name, light) => { let h = 7; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const of = light > 0.5 ? [2, 3, 4, 3] : [0, 1, 2, 0]; return { ground: GROUNDS[of[h % of.length]], tint: LAMPS_TINT[(h >>> 3) % 3] }; };
+const hashOf = (name) => { let h = 7; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const pick = (name, light) => { const h = hashOf(name), of = light > 0.5 ? [2, 3, 4, 3] : [0, 1, 2, 0]; return { ground: GROUNDS[of[h % of.length]], tint: LAMPS_TINT[(h >>> 3) % 3] }; };
 
 /** A material's code with its surface in it. Clear things (glass, liquid, gems) are left as they are: their marks are in the shape. */
 const worn = (code, cls, more = ['', '']) => { const [paint, bump] = SURFACE[cls] || ['', ''], pt = `${paint}${more[0] || ''}`, bp = [bump, more[1]].filter(Boolean).join('+'); if (/^glass\(/.test(code) || (!pt && !bp)) return code; const o = `${pt ? `paint: '${pt}'` : ''}${pt && bp ? ', ' : ''}${bp ? `bump: '${bp}'` : ''}`; return /\}\)$/.test(code) ? code.replace(/ ?\}\)$/, `, ${o} })`) : code.replace(/\)$/, `, { ${o} })`); };
@@ -189,10 +190,12 @@ export function sheet(what, { dir = '.', size = null, of = null, wall, shape = n
   const D = far / 1000, big = tall / 1000, own = known && SHAPES[known.id], lowLong = form === 'cylinder' && !t && h > 4 * w;
   const things = own ? own({ R, H, T, W: w / 1000, D: (d || w) / 1000, mat: mcode, cls: first.class }) : [`{ name: '${plain(known?.name || what).replace(/ /g, '-')}', shape: ${solid}${lowLong ? `.at(0, ${r3(-H / 2)}, 0).turn('z', 90).turn('y', 33).at(0, ${r3(R)}, 0)` : form === 'box' ? `.turn('y', 24)` : ''}, material: ${worn(mcode, first.class)} }`];
   const seen = lowLong || (own && ['pencil', 'house-key', 'one-euro-coin'].includes(known.id)) ? Math.max(0.012, Math.min(w, h) / 1000) : H, near = lowLong || known?.id === 'pencil' ? 0.62 : 1, wide = Math.max(big, 0.05), col = first.color || [0.5, 0.5, 0.5], set = pick(known?.id || what, first.metal || !first.color ? 0.7 : 0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]);
-  const lamps = rig(cls.lamp, big).map((l) => ({ rect: l.rect, light: l.light.map((v, i) => r3(v / [1, 0.956, 0.889][i] * set.tint[i])) })), scene = [
+  // the angle it is seen from: what lies flat is looked down on, what stands is met near its own height, and no two things from quite the same side
+  const lies = lowLong || (own && ['pencil', 'house-key', 'one-euro-coin'].includes(known.id)) || (form === 'box' && h < 0.35 * Math.max(w, d || w)), hs = hashOf(known?.id || what), up = (lies ? 46 + hs % 24 : form === 'sphere' ? 14 + hs % 14 : 6 + hs % 14) * Math.PI / 180, round = (-32 + (hs >>> 5) % 65) * Math.PI / 180, toward = [Math.cos(up) * Math.sin(round), Math.sin(up), Math.cos(up) * Math.cos(round)], aim = [big * 0.04, seen * 0.45, 0];
+  const lamps = rig(cls.lamp, big, toward).map((l) => ({ rect: l.rect, light: l.light.map((v, i) => r3(v / [1, 0.956, 0.889][i] * set.tint[i])) })), scene = [
     `import { tracer, box, cylinder, cone, sphere, torus, ellipsoid, revolve, extrude, matte, glaze, metal, glass } from './trace.js'; // metres, y up`,
     `const scene = {`,
-    `  camera: { from: [${r3(D * near * 0.42)}, ${r3(seen * 0.5 + D * near * (seen < H ? 0.42 : 0.3))}, ${r3(D * near * 0.86)}], at: [${r3(big * 0.04)}, ${r3(seen * 0.45)}, 0], focal: ${focal}, fstop: 8, exposure: ${set.ground[3]} },`,
+    `  camera: { from: [${toward.map((v, i) => r3(aim[i] + v * D * near)).join(', ')}], at: [${aim.map(r3).join(', ')}], focal: ${focal}, fstop: 8, exposure: ${set.ground[3]} },`,
     `  objects: [`,
     `    { name: 'ground', shape: box(${r3(wide * 14)}, 0.04, ${r3(wide * 10)}, 0.002).at(0, -0.02, ${r3(-wide)}), material: ${set.ground[1]} }, // ${set.ground[0]}: a ground of one flat colour is the first thing that reads as made`,
     `    { name: 'wall', shape: box(${r3(wide * 40)}, ${r3(wide * 20)}, 0.05).at(0, ${r3(wide * 8)}, ${r3(-wide * 7)}), material: ${set.ground[2]} },`,
