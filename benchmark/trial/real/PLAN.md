@@ -133,3 +133,27 @@ One person has done the second page: renders called photographs 0 of 10, photogr
 
 It is still a plain answer to what my eye said above: I wrote that four of the ten could pass at a glance, and none did. A perfect score both ways also says that the tell is an easy one. The likeliest is the one already named: all ten stand on the same board before the same wall under the same lamp, so whoever spots one has spotted ten.
 
+## Measured, since my eye was wrong: the photographs against the renders, and a third set
+
+*Added on 25 December 2026.*
+
+The owner said what the second set lacks: the right colours, surfaces that are not glossy, believable texture, the background, and the angle it is seen from. Rather than judge by eye again, the twenty pictures of each page were measured alike (`measure.cjs`: every picture at 400 by 300, in CIE Lab):
+
+| Average of ten | Photographs | Second set | Third set |
+| --- | --- | --- | --- |
+| Brightness (L, 0 to 100) | 64.5 | 40.4 | 59.6 |
+| How much colour (chroma) | 17.4 | 18.9 | 7.2 |
+| Cast toward yellow (b) | 12.4, from 0.2 to 27.8 | 17.8, all between 13 and 21 | 5.5, varied |
+| Burnt highlights, share of the picture | 7.9% | 0 | 0 |
+| Fine detail (mean change against the four neighbours) | 5.6 | 1.0 | 2.1 |
+
+The second set was far too dark, carried one warm brown cast in all ten pictures (one board, one wall, one lamp), and had a fifth of the fine detail of a photograph. Its "colour" was that cast, not the things.
+
+**The third set** is again the engine's own starting scene for each thing, changed in the engine: one of five grounds for each thing (white paper, linen, pale wood, concrete, slate), chosen from its name and its lightness; a lamp that is neutral, a little warm or a little cool; each thing seen from its own angle (looked down on when it lies flat, met near its own height when it stands); surfaces duller and rougher, with finer relief; worn metal darker; and, in the cut for the page, the grain a camera leaves.
+
+**What the numbers say about the third set:** it is as bright as the photographs and no longer of one cast. It has less than half their colour and less than half their fine detail, and nothing in it burns out. So I expect it to fail again, and say so before anyone has seen it. The metals are the weakest: seen from above they reflect an empty sky and read as cream plastic.
+
+**What this renderer cannot give,** and the guide already says so (`references/real.md`, section 3): a surface built from noise is not the surface of a lemon, and a shape built from a few solids is not a key. For a thing that exists and is hard to model the guide names a scan. That route has not been tried here.
+
+The third page (codes begin `P3-`), its key and its counter are in `phototest3/`.
+

@@ -1,0 +1,13 @@
+// measure.cjs <folder with img/> <key.json>: numbers for each picture, so that "colour", "gloss" and "texture" are measured and not guessed:
+// brightness, how much colour, the cast (warm or cool, green or magenta), the share of burnt highlights, and how much fine detail there is.
+const { chromium } = require('playwright'), fs = require('fs');
+(async () => { const [dir, keyFile] = process.argv.slice(2), key = JSON.parse(fs.readFileSync(keyFile, 'utf8')), b = await chromium.launch(), p = await b.newPage(), rows = [];
+  for (const k of key) { const data = 'data:image/jpeg;base64,' + fs.readFileSync(`${dir}/img/${k.id}.jpg`).toString('base64');
+    const s = await p.evaluate(async (u) => { const im = new Image(); im.src = u; await im.decode(); const W = 400, H = 300, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      let L = 0, C = 0, A = 0, B = 0, hot = 0, dark = 0, fine = 0; const Y = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) { const r = lin(d[i * 4]), gg = lin(d[i * 4 + 1]), bb = lin(d[i * 4 + 2]), y = 0.2126 * r + 0.7152 * gg + 0.0722 * bb, f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116), X = (0.4124 * r + 0.3576 * gg + 0.1805 * bb) / 0.9505, Z = (0.0193 * r + 0.1192 * gg + 0.9505 * bb) / 1.089, l = 116 * f(y) - 16, a = 500 * (f(X) - f(y)), b2 = 200 * (f(y) - f(Z)); L += l; A += a; B += b2; C += Math.hypot(a, b2); if (l > 96) hot++; if (l < 8) dark++; Y[i] = l; }
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; fine += Math.abs(4 * Y[i] - Y[i - 1] - Y[i + 1] - Y[i - W] - Y[i + W]); }
+      const n = W * H; return { L: L / n, C: C / n, a: A / n, b: B / n, hot: 100 * hot / n, dark: 100 * dark / n, fine: fine / n }; }, data); rows.push({ ...k, ...s }); }
+  await b.close(); const f = (v) => v.toFixed(1).padStart(6), avg = (kind, q) => rows.filter((r) => r.kind === kind).reduce((n, r) => n + r[q], 0) / rows.filter((r) => r.kind === kind).length;
+  console.log('thing            kind        bright colour  red+  yel+  burnt%  black%  fine'); for (const r of rows.sort((x, y) => x.thing.localeCompare(y.thing) || x.kind.localeCompare(y.kind))) console.log(r.thing.padEnd(16), r.kind.padEnd(11), f(r.L), f(r.C), f(r.a), f(r.b), f(r.hot), f(r.dark), f(r.fine));
+  for (const kind of ['photograph', 'made']) console.log('ALL'.padEnd(16), kind.padEnd(11), ...['L', 'C', 'a', 'b', 'hot', 'dark', 'fine'].map((q) => f(avg(kind, q)))); })();

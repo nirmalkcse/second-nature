@@ -1,0 +1,142 @@
+[
+ {
+  "id": "8aa3e48d",
+  "kind": "photograph",
+  "thing": "mug",
+  "page": "https://commons.wikimedia.org/wiki/File:My_Red_magic_mug.JPG",
+  "author": "Michibeckmichal",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "d7c9270e",
+  "kind": "made",
+  "thing": "mug",
+  "scene": "sn real object \"mug\""
+ },
+ {
+  "id": "875ecf38",
+  "kind": "photograph",
+  "thing": "tumbler",
+  "page": "https://commons.wikimedia.org/wiki/File:Tumbler_MET_DP235406.jpg",
+  "author": "Metropolitan Museum of Art (page gives Source/Photographer: https://www.metmuseum.org/art/collection/search/3776; Artist of the object: Bakewell, Pears and Company)",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "52c8707c",
+  "kind": "made",
+  "thing": "tumbler",
+  "scene": "sn real object \"tumbler\""
+ },
+ {
+  "id": "01ea924b",
+  "kind": "photograph",
+  "thing": "apple",
+  "page": "https://commons.wikimedia.org/wiki/File:Honeycrisp-Apple.jpg",
+  "author": "Evan-Amos",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "8f948d23",
+  "kind": "made",
+  "thing": "apple",
+  "scene": "sn real object \"apple\""
+ },
+ {
+  "id": "35e2dd80",
+  "kind": "photograph",
+  "thing": "egg",
+  "page": "https://commons.wikimedia.org/wiki/File:Strange_brown_egg.jpg",
+  "author": "Smallman12q",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "ef5ca72e",
+  "kind": "made",
+  "thing": "egg",
+  "scene": "sn real object \"egg\""
+ },
+ {
+  "id": "af1900d0",
+  "kind": "photograph",
+  "thing": "lemon-fruit",
+  "page": "https://commons.wikimedia.org/wiki/File:Lemon_with_white_background.jpg",
+  "author": "Bordercolliez",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "4b39512c",
+  "kind": "made",
+  "thing": "lemon-fruit",
+  "scene": "sn real object \"lemon fruit\""
+ },
+ {
+  "id": "8c72b002",
+  "kind": "photograph",
+  "thing": "house-brick",
+  "page": "https://commons.wikimedia.org/wiki/File:20250907_123802_brick.jpg",
+  "author": "Tn.kuvat",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "deaf7253",
+  "kind": "made",
+  "thing": "house-brick",
+  "scene": "sn real object \"house brick\""
+ },
+ {
+  "id": "3abc81db",
+  "kind": "photograph",
+  "thing": "one-euro-coin",
+  "page": "https://commons.wikimedia.org/wiki/File:Wheat_coin_with_odd_half_circle_line.jpg",
+  "author": "MTmitchell9277",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "bacf950d",
+  "kind": "made",
+  "thing": "one-euro-coin",
+  "scene": "sn real object \"one euro coin\""
+ },
+ {
+  "id": "68c9526e",
+  "kind": "photograph",
+  "thing": "house-key",
+  "page": "https://commons.wikimedia.org/wiki/File:Photo_of_a_key.jpg",
+  "author": "Mikael Häggström",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "9e949db8",
+  "kind": "made",
+  "thing": "house-key",
+  "scene": "sn real object \"house key\""
+ },
+ {
+  "id": "19e2a36c",
+  "kind": "photograph",
+  "thing": "tennis-ball",
+  "page": "https://commons.wikimedia.org/wiki/File:A_type_of_tennis_ball.jpg",
+  "author": "Bertoka",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "22c6d721",
+  "kind": "made",
+  "thing": "tennis-ball",
+  "scene": "sn real object \"tennis ball\""
+ },
+ {
+  "id": "91df2b13",
+  "kind": "photograph",
+  "thing": "pencil",
+  "page": "https://commons.wikimedia.org/wiki/File:Unsharpened_Pencil.jpg",
+  "author": "CookieAreTheBest",
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "845a585d",
+  "kind": "made",
+  "thing": "pencil",
+  "scene": "sn real object \"pencil\""
+ }
+]
