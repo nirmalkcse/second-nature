@@ -274,12 +274,12 @@ export const COMMANDS = [
     requires: 'scripts/swatches.mjs',
   },
   {
-    name: 'job', group: 'loop', module: 'studio', summary: 'The record of one job, step by step: what each step decided, why, who agreed; any step can be opened again',
-    usage: 'sn job | note <step> "<decision and reason>" | close <step> --why "<how its gate was met>" [--by <who>] [--proof <file…>] [--skip "<reason>"] | back <step> --why "<what changed>" | log',
-    args: 'note | close | back | log',
-    options: [O('why', 'string', 'close: how the gate was met. back: what changed.'), O('by', 'string', 'Who agreed or asked.'), O('proof', 'string', 'close: files that show it, kept by name and a mark of their contents.'), O('skip', 'string', 'close: why a step before this one stays open.'), O('dir', 'string', 'The project.')],
-    examples: ['sn job', 'sn job note brief "For newcomers, on a phone"', 'sn job close brief --why "One page, agreed" --by "the owner" --proof brief.md', 'sn job back base --why "The brand colour changed"', 'sn job log'],
-    exits: { 1: 'a step before this one is still open' },
+    name: 'job', group: 'loop', module: 'studio', summary: 'The record of one job: its steps, and every decision with its reason, what was dropped and what the reason rests on; to read and to check',
+    usage: 'sn job | note <step> "<decision and reason>" | close <step> --why "<how its gate was met>" [--by <who>] [--proof <file…>] [--skip "<reason>"] | back <step> --why "<what changed>" | decide <step> "<what>" --why "<reason>" [--not "<dropped>"]… [--said "<their words>"] [--from <card or guide>]… [--proof <file>]… [--check "sn <command> …"] | why [--out <file.md>] | verify [--no-run] | log',
+    args: 'note | close | back | decide | why | verify | log',
+    options: [O('why', 'string', 'close: how the gate was met. back: what changed.'), O('by', 'string', 'Who agreed or asked.'), O('proof', 'each', 'close, decide: a file that shows it, kept by name and a mark of its contents. May be given again.'), O('skip', 'string', 'close: why a step before this one stays open.'), O('not', 'each', 'decide: what was dropped for it. May be given again.'), O('said', 'string', 'decide: the words of the person who asked, where the reason is theirs.'), O('from', 'each', 'decide: a card or guide of the library the reason leans on. May be given again.'), O('check', 'string', 'decide: a measurement that only reads, as it is run: "sn words index.html". It is run now and again by verify.'), O('out', 'string', 'why: also write the account as a Markdown file.'), O('no-run', 'boolean', 'verify: do not run the measurements again.'), O('dir', 'string', 'The project.')],
+    examples: ['sn job', 'sn job note brief "For newcomers, on a phone"', 'sn job close brief --why "One page, agreed" --by "the owner" --proof brief.md', 'sn job back base --why "The brand colour changed"', 'sn job decide directions "Type alone" --why "It read from furthest away" --not "a drawing" --proof roughs.png', 'sn job why', 'sn job verify', 'sn job log'],
+    exits: { 1: 'a step before this one is still open, or a reason no longer holds' },
     requires: 'scripts/job.mjs',
   },
   {

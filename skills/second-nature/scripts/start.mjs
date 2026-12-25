@@ -24,13 +24,15 @@
  *
  * What it knows of a trade is judgement (assets/trades.json); a project may put its own in .second-nature/trades.json.
  *
- * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, meant, hardParts, worn, survey, start, text. Importing runs nothing.
+ * Run as a command, it writes what it read from the request and what it took as given into the record of the job (job.mjs), each with
+ * its reason, once: .second-nature/job.json. Not for a small change, and not with SN_RECORD=0 in the environment.
+ * Exits: 0 ok, 2 not usable as asked. Exports: route, sizeIn, known, trade, meant, hardParts, worn, survey, start, reasons, text. Importing runs nothing.
  */
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { questions } from './concept.mjs';
-import { STEPS, load as jobEntries, state as jobState } from './job.mjs';
+import { STEPS, keep, load as jobEntries, state as jobState } from './job.mjs';
 import { load as formats, search } from './format.mjs';
 import { lessons, read as trace } from './learn.mjs';
 import { readLock } from './lock.mjs';
@@ -273,12 +275,24 @@ export function text(s) {
   say('Not finished while', p.stops.slice(0, s.live && s.lane === 'out' ? 3 : 4).map((x) => `${x.fault} [${x.seen}]`));
   const more = [...s.others, ...p.with].filter((x, i, a) => a.indexOf(x) === i && x !== p.id).slice(0, 4);
   out.push('', `Open a file only for a stated trouble: sn pack ${p.id} lists them.${more.length ? ` Other cards, when you reach them: ${more.join(', ')}.` : ''}`);
-  if (s.job) out.push(s.job.step ? `This job keeps a record and stands at "${s.job.step}"${s.job.again ? ', to be looked at again' : ''}: sn job` : 'This job keeps a record, and every step of it is closed: sn job log');
+  if (s.job?.began) out.push('What was read from the request and what was taken as given is now in the record of this job, each with its reason. Add every decision of yours when you make it, with what you dropped and what shows it:', '  sn job decide directions "<what you chose>" --why "<the reason>" --not "<what you dropped>" --not "<and what else>" --proof <the sheet of roughs>     ·  people read them with sn job why');
+  else if (s.job) out.push(s.job.step ? `This job keeps a record and stands at "${s.job.step}"${s.job.again ? ', to be looked at again' : ''}: sn job` : 'This job keeps a record, and every step of it is closed: sn job log');
   // the layer over the card: the laws that apply here, and everything else the library holds for this need
   let wide = null; try { wide = mapped(p.id); } catch { /* a copy without the map */ }
   if (wide) { const sure = (l) => l.filter(([, how]) => how >= 2).length, laws = s.lane === 'in' ? [] : wide.laws.slice(0, 3);
     out.push('', `More than the card names: sn map ${p.id} (${sure(wide.read)} to read, ${sure(wide.take)} to take, ${wide.ask.length} to ask).${laws.length ? ` Laws that apply: ${laws.map((l) => `${l.name} (${l.grade || '-'})`).join(' · ')}: sn map --law "<name>".` : ''}`); }
   return out.join('\n');
+}
+
+/** What this answer decided, each with its reason and what the reason rests on, for the record of the job (job.mjs): [{ key, what, why, not, said, from, given }]. */
+export function reasons(s) {
+  if (!s.pack || (s.unsure && !s.named)) return []; const p = s.pack, card = [`assets/packs/${p.id}.json`], out = [], others = (s.others || []).map((id) => s.packs?.get(id)?.name || id);
+  out.push({ key: 'kind', what: `It is read as: ${p.name}.`, why: s.taken ? `Nobody said what it should be. Taken as ${s.taken}.` : s.because?.length ? `The request names it: ${s.because.map((w) => `"${w}"`).join(', ')}.${s.unsure ? ` Not sure: it could also be ${s.unsure}.` : ''}` : 'It was given with --as.', not: others, said: s.task, from: card });
+  out.push({ key: 'lane', what: `The work is ${LANES[s.lane] || LANES.out}.`, why: s.lane === 'renew' ? `There is a page here already (${s.there.pages[0]?.file}), and the request is a wish about how it looks.` : s.lane === 'in' ? 'The request reads as a small change to what is there: match it and change nothing else.' : 'The request does not read as a small change to something that is already there.', not: Object.keys(LANES).filter((l) => l !== (s.lane || 'out')).map((l) => LANES[l]), said: s.task });
+  if (s.size && s.size.w) out.push({ key: 'size', what: `Size: ${show(s.size)}.`, why: s.size.said ? `The request says "${s.size.said}".` : s.size.sure ? 'The request names this format.' : `No size was given. ${s.size.name} is the nearest format in the table for these words; it is a guess, and one word changes it.`, not: s.size.others || [], ...(s.size.said || s.size.sure ? { said: s.task } : { given: true }), from: ['assets/formats.json'] });
+  for (const q of s.ask || []) out.push({ key: `ask:${q.id}`, what: `Asked once: ${q.ask}`, why: `It is the one question put for this kind of work${q.id === 'trade' ? ', from what is known about this trade' : ''}. If nobody answers, the work goes on with: ${q.else}.`, given: true });
+  for (const q of s.given || []) out.push({ key: `given:${q.id}`, what: `${q.ask} Taken as: ${q.else}.`, why: 'Nobody said. This is what is taken for this kind of work when nobody says, and it is told with the result so that one word changes it.', given: true });
+  return out;
 }
 
 const isMain = () => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; } };
@@ -287,6 +301,9 @@ if (isMain()) {
   const words = argv.filter((a, i) => !a.startsWith('--') && !['--dir', '--as', '--meant'].includes(argv[i - 1]));
   try {
     const odd = argv.find((a) => a.startsWith('--') && !['--json', '--dir', '--as', '--meant', '--help'].includes(a)); if (odd) throw usage(`${odd} is not an option of this command.`);
-    if (!words.length || argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim()); process.exitCode = argv.includes('--help') ? 0 : 2; } else { const s = start(words.join(' '), { dir: take('--dir') || '.', as: take('--as'), meant: take('--meant') || '' }); console.log(json ? JSON.stringify({ ...s, packs: undefined }, null, 2) : text(s)); }
+    if (!words.length || argv.includes('--help')) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim()); process.exitCode = argv.includes('--help') ? 0 : 2; } else { const s = start(words.join(' '), { dir: take('--dir') || '.', as: take('--as'), meant: take('--meant') || '' });
+      // a job that begins keeps its reasons: what was read from the request, and what was taken as given
+      if (process.env.SN_RECORD !== '0' && s.lane !== 'in') { try { if (keep(take('--dir') || '.', reasons(s)) && !s.job) s.job = { step: STEPS[0].name, again: false, began: true }; } catch { /* a record that cannot be written never stops the work */ } }
+      console.log(json ? JSON.stringify({ ...s, packs: undefined }, null, 2) : text(s)); }
   } catch (e) { if (e.code !== 'EUSAGE') throw e; console.error(e.message); process.exitCode = 2; }
 }

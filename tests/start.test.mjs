@@ -11,7 +11,7 @@ import { load as snippets } from '../skills/second-nature/scripts/snippet.mjs';
 import { hardParts, known, meant, route, sizeIn, start, survey, text, trade, worn } from '../skills/second-nature/scripts/start.mjs';
 
 let passed = 0; const test = (name, fn) => { fn(); passed++; console.log(`  ok  ${name}`); };
-const run = (...a) => { const r = spawnSync(process.execPath, [fileURLToPath(new URL('../skills/second-nature/scripts/start.mjs', import.meta.url)), ...a], { encoding: 'utf8' }); return { code: r.status, out: (r.stdout + r.stderr).trim() }; };
+const run = (...a) => { const r = spawnSync(process.execPath, [fileURLToPath(new URL('../skills/second-nature/scripts/start.mjs', import.meta.url)), ...a], { encoding: 'utf8', env: { ...process.env, SN_RECORD: '0' } }); return { code: r.status, out: (r.stdout + r.stderr).trim() }; };
 const { requests } = JSON.parse(readFileSync(new URL('./fixtures/requests.json', import.meta.url), 'utf8'));
 const wrong = (list) => list.flatMap((r) => { const g = route(r.say), out = []; if (![r.lead].flat().includes(g.lead)) out.push(`"${r.say}" went to ${g.lead}, not ${r.lead}`); if (r.lane && g.lane !== r.lane) out.push(`"${r.say}" is lane ${g.lane}, not ${r.lane}`); if (r.parts) { if (JSON.stringify(g.parts) !== JSON.stringify(r.parts)) out.push(`"${r.say}" is ${g.parts}, not ${r.parts}`); } return out; });
 

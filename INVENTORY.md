@@ -20,7 +20,7 @@ Install once and use from any terminal (`npx second-nature-design <command>` or 
 | `sn states` | Prove a flow before it is drawn: where it gets stuck, which failure has no answer, and the walks that test it |
 | `sn chains` | Split a large application into parts with contracts, owners and checks, or learn that one worker is better |
 | `sn measure` | Did it work? What to ask, of how many people, and how sure the answer is |
-| `sn job` | The record of one job, step by step: what each step decided, why, who agreed; any step can be opened again |
+| `sn job` | The record of one job: its steps, and every decision with its reason, what was dropped and what the reason rests on; to read and to check |
 | `sn concept` | Questions, the typical version, three concepts that share nothing, recast components |
 | `sn widen` | Get past the first idea: ask for unlikely ones, drop the worn, draw |
 | `sn gate` | Decide what may be shown: measured floor, sameness, blind judgement |

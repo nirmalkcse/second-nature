@@ -10,7 +10,7 @@ if (!queue.length) { console.error('No test file matches.'); process.exit(2); }
 const failed = [], total = queue.length, began = Date.now();
 const worker = async () => {
   for (let f; (f = queue.shift());) await new Promise((done) => {
-    execFile(process.execPath, [here + f], { cwd: fileURLToPath(new URL('..', import.meta.url)), maxBuffer: 64 << 20, timeout: 300_000, windowsHide: true }, (error, out, err) => {
+    execFile(process.execPath, [here + f], { cwd: fileURLToPath(new URL('..', import.meta.url)), maxBuffer: 64 << 20, timeout: 300_000, windowsHide: true, env: { ...process.env, SN_RECORD: process.env.SN_RECORD ?? '0' } }, (error, out, err) => {
       if (error) { failed.push(f); console.log(`FAIL  ${f}\n${out}${err}`); } else console.log(`ok    ${f}`);
       done();
     });

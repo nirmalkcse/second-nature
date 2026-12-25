@@ -112,12 +112,13 @@ function readText(path) {
 
 // ------------------------------------------------------------------ running scripts
 
-function runScript(script, args, timeout = TIMEOUT_MS, signal = undefined) {
+function runScript(script, args, timeout = TIMEOUT_MS, signal = undefined, writes = false) {
   const file = join(SCRIPTS, script);
   if (!existsSync(file)) throw new ToolError(`Script ${script} is not installed with this copy of Second Nature.`);
   return new Promise((done) => {
     execFile(process.execPath, [file, ...args], {
-      cwd: process.cwd(), timeout, maxBuffer: 8 * 1024 * 1024, windowsHide: true, encoding: 'utf8', ...(signal && { signal }),
+      // a tool that says it only reads keeps no record either: sn start begins one only on the command line
+      cwd: process.cwd(), timeout, maxBuffer: 8 * 1024 * 1024, windowsHide: true, encoding: 'utf8', env: writes ? process.env : { ...process.env, SN_RECORD: '0' }, ...(signal && { signal }),
     }, (error, stdout, stderr) => {
       const code = error ? (typeof error.code === 'number' ? error.code : null) : 0;
       const cancelled = Boolean(signal?.aborted);
@@ -624,9 +625,10 @@ export const SCRIPT_TOOLS = [
   },
   {
     name: 'job', writes: true, title: 'The record of one job, step by step', script: 'job.mjs',
-    description: 'Keeps the record of one piece of design work in the project folder (.second-nature/job.json): eight steps (brief, context, directions, base, build, review, test, handover), each with what it decides, the gate that closes it and what serves it. status: where the job stands and what the open step needs. note: a decision and its reason. close: a step whose gate is met, with why, who agreed and files as proof. back: open a step again; later steps are marked to be looked at again and nothing is deleted. log: every entry in order. Runs scripts/job.mjs.',
-    inputSchema: S.obj({ action: S.str('status, note, close, back or log.', { enum: ['status', 'note', 'close', 'back', 'log'] }), step: S.str('brief, context, directions, base, build, review, test or handover.'), why: S.str('note: the decision and its reason. close: how the gate was met. back: what changed.'), by: S.str('Who agreed or asked.'), proof: S.arr('close: files relative to the project folder that show it.', { type: 'string' }), skip: S.str('close: why a step before this one stays open.'), json: S.bool('Return data instead of text.') }, ['action']),
-    args: (a) => { const act = need(a, 'action'); if (act === 'status') return a.json ? ['--json'] : []; if (act === 'log') return ['log', ...(a.json ? ['--json'] : [])]; const step = need(a, 'step'), why = need(a, 'why'); return [act, step, ...(act === 'note' ? [why] : ['--why', why]), ...(a.by ? ['--by', String(a.by)] : []), ...(a.skip ? ['--skip', String(a.skip)] : []), ...(Array.isArray(a.proof) && a.proof.length ? ['--proof', ...a.proof.map((p) => confine(process.cwd(), p, 'proof'))] : []), ...(a.json ? ['--json'] : [])]; },
+    description: 'Keeps the record of one piece of design work in the project folder (.second-nature/job.json): eight steps (brief, context, directions, base, build, review, test, handover), each with what it decides, the gate that closes it and what serves it. status: where the job stands and what the open step needs. note: a decision and its reason. close: a step whose gate is met, with why, who agreed and files as proof. back: open a step again; later steps are marked to be looked at again and nothing is deleted. decide: one decision with its reason, what was dropped for it, and what the reason rests on (a measurement that can be run again, a file, a card or guide, the words of the person who asked; or a word alone, which the record then says). why: every decision that stands, to read. verify: goes through them and says which reasons still hold and whether each page is as it was last measured. log: every entry in order. Through this server sn start keeps no record; on the command line it writes its own decisions when a job begins. Runs scripts/job.mjs.',
+    inputSchema: S.obj({ action: S.str('status, note, close, back, decide, why, verify or log.', { enum: ['status', 'note', 'close', 'back', 'decide', 'why', 'verify', 'log'] }), step: S.str('brief, context, directions, base, build, review, test or handover.'), why: S.str('note: the decision and its reason. close: how the gate was met. back: what changed. decide: the reason.'), what: S.str('decide: what was decided.'), not: S.arr('decide: what was dropped for it.', { type: 'string' }), said: S.str('decide: the words of the person who asked, where the reason is theirs.'), from: S.arr('decide: cards or guides of the library the reason leans on, such as poster or references/color.md.', { type: 'string' }), check: S.str('decide: a measurement that only reads, as it is run: "sn words index.html".'), run: S.bool('verify: run the measurements again (default true).'), by: S.str('Who agreed or asked.'), proof: S.arr('close: files relative to the project folder that show it.', { type: 'string' }), skip: S.str('close: why a step before this one stays open.'), json: S.bool('Return data instead of text.') }, ['action']),
+    args: (a) => { const act = need(a, 'action'); if (act === 'status') return a.json ? ['--json'] : []; if (act === 'log' || act === 'why') return [act, ...(a.json ? ['--json'] : [])]; if (act === 'verify') return ['verify', ...(a.run === false ? ['--no-run'] : []), ...(a.json ? ['--json'] : [])]; const step = need(a, 'step'), why = need(a, 'why'), files = Array.isArray(a.proof) && a.proof.length ? a.proof.flatMap((p) => ['--proof', confine(process.cwd(), p, 'proof')]) : [];
+      if (act === 'decide') return ['decide', step, noFlag(need(a, 'what'), 'what'), '--why', why, ...(Array.isArray(a.not) ? a.not.flatMap((x) => ['--not', noFlag(x, 'not')]) : []), ...(a.said ? ['--said', noFlag(a.said, 'said')] : []), ...(Array.isArray(a.from) ? a.from.flatMap((x) => ['--from', noFlag(x, 'from')]) : []), ...(a.check ? ['--check', noFlag(a.check, 'check')] : []), ...(a.by ? ['--by', String(a.by)] : []), ...files, ...(a.json ? ['--json'] : [])]; return [act, step, ...(act === 'note' ? [why] : ['--why', why]), ...(a.by ? ['--by', String(a.by)] : []), ...(a.skip ? ['--skip', String(a.skip)] : []), ...files, ...(a.json ? ['--json'] : [])]; },
   },
   {
     name: 'words', title: 'The words of a page, weighed', script: 'words.mjs',
@@ -727,7 +729,7 @@ async function callTool(name, args = {}, { signal } = {}) {
     if (tool.run) return { content: [{ type: 'text', text: tool.run(args) }], isError: false };
     const argv = tool.args(args);
     const limit = Math.max(TIMEOUT_MS, tool.slow?.(args) ?? 0); // filming takes as long as it takes to watch
-    const r = await runScript(tool.script, argv, limit, signal);
+    const r = await runScript(tool.script, argv, limit, signal, Boolean(tool.writes));
     if (r.cancelled) return { content: [{ type: 'text', text: `${tool.script} was stopped.` }], isError: true };
     if (r.timedOut) return { content: [{ type: 'text', text: `${tool.script} did not finish within ${limit / 1000} s.` }], isError: true };
     const out = [r.stdout.trimEnd(), r.stderr.trim() && `stderr:\n${r.stderr.trim()}`].filter(Boolean).join('\n\n');

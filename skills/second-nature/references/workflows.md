@@ -43,6 +43,7 @@ Shares are this library's working figures (estimate); they move with the job.
 - **Put taste decisions to the person.** When two directions are equally sound, show both and let the owner choose ([studio.md](studio.md) section 5).
 
 - **Keep the record where the work is.** `sn job` holds it in the project: these phases as eight steps (the base and its rules stand apart from the build, review apart from test), each closed with the reason its gate was met, who agreed and the files that show it. Any step can be opened again; the later ones are then marked to be looked at again and no entry is ever taken out.
+- **Write the reason down when the decision is made, and say what it rests on.** `sn job decide <step> "<what>" --why "<the reason>" --not "<what was dropped>"`, with what shows it: a file (`--proof`), a measurement that anybody can run again (`--check "sn words index.html"`), a card or guide (`--from`), or the words of the person who asked (`--said`). A decision with none of these rests on a word alone, and the record says so. `sn job why` gives the whole account to whoever asks why it looks as it does; `sn job verify` goes through it. A reason written down is not thereby a good one: the record makes it possible to check, and that is all it does.
 
 Where that follows published practice, and how far each was read:
 

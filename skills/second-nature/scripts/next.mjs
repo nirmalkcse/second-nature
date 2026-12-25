@@ -41,6 +41,7 @@ import { LIMIT, floor } from './gate.mjs';
 import { lost, offer, told } from './offer.mjs';
 import { attempt } from './try.mjs';
 import { read as readWords, weigh as weighWords } from './words.mjs';
+import { account, load as jobEntries, measured } from './job.mjs';
 
 const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' }), plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`, HOME = join('.second-nature', 'next');
 /** In the order of repair. `stops` keeps the work from being shown. */
@@ -99,6 +100,8 @@ function store(dir, target) {
 }
 /** The files a version is made of: inside the page's own folder tree, not the ones it shares with the machine. */
 const parts = (target) => { if (isAddress(target)) return null; const root = dirname(resolve(target)); try { return filesOf(resolve(target)).list.filter((f) => !f.folder && resolve(f.path).startsWith(root + sep)).map((f) => ({ path: resolve(f.path), rel: relative(root, resolve(f.path)).split(sep).join('/'), hash: f.hash })); } catch { return [{ path: resolve(target), rel: basename(target), hash: createHash('sha256').update(readFileSync(target)).digest('hex') }]; } };
+/** The mark of a page as it stands now: the same that each version is kept under. */
+export const markOfPage = (target) => { const f = parts(target); return f ? sumOf(f) : null; };
 const sumOf = (list) => createHash('sha256').update(list.map((f) => `${f.rel}:${createHash('sha256').update(readFileSync(f.path)).digest('hex')}`).sort().join('\n')).digest('hex').slice(0, 12);
 
 /** What happened since the last version, and against the best one. */
@@ -117,6 +120,7 @@ export function report(r, { all = false } = {}) {
   if (rest.length) { if (all) for (const g of GROUPS) { const l = rest.filter((x) => x.group === g.id); if (l.length) out.push('', g.name, ...l.flatMap((x) => [`  ${x.say}`, ...(x.fix ? [`    ${x.fix}`] : [])])); } else out.push('', 'Then', ...rest.slice(0, 3).map((x) => `  ${x.say.length > 150 ? `${x.say.slice(0, 147)}…` : x.say}`), ...(rest.length > 3 ? [`  and ${rest.length - 3} more: --all`] : [])); }
   const shots = [...e.looks.map((l) => l.sheet).filter((x) => typeof x === 'string'), e.states].filter(Boolean); if (shots.length) out.push('', `Look yourself before you believe this: ${shots.map((x) => relative('.', x).split(sep).join('/')).join(', ')}`);
   if (verdict === 'SHOW') out.push('', 'Nothing it can see stops this. Let somebody judge it who did not make it (sn judge prepare), then tell them:', '  the idea in one sentence; what you took as given, each with its other choice;', ...(r.asks.length ? [`  what only they can fill in: ${r.asks.join(', ')};`] : []), '  what nobody has tried: a real phone, Safari, a screen reader, the people it is for.');
+  if (r.kept) out.push('', r.kept.own ? `The record holds ${plural(r.kept.own, 'decision')} of yours${r.kept.word ? `, ${r.kept.word} on your word alone` : ''}. People read and check them with: sn job why · sn job verify` : 'No decision of yours is in the record yet. People will ask why it looks as it does. Write each down with its reason and what you dropped:', ...(r.kept.own ? [] : ['  sn job decide directions "<the idea you chose>" --why "<the reason>" --not "<an idea you dropped>" --not "<another>" --proof <the sheet of roughs>']));
   return out.join('\n');
 }
 
@@ -129,7 +133,10 @@ export async function next(target, { kind = 'page', quick = false, flow = null, 
   if (files && !same) { const total = files.reduce((n, f) => n + readFileSync(f.path).length, 0); if (total < 6e6) { const at = join(box.mine, `v${now.n}`); for (const f of files) { mkdirSync(dirname(join(at, f.rel)), { recursive: true }); copyFileSync(f.path, join(at, f.rel)); } now.kept = files.map((f) => f.rel); } }
   let log = [...before, { ...now, kept: now.kept || same?.kept }].sort((a, b) => a.n - b.n); const best = log.reduce((a, b) => (better(b.tally, a.tally) < 0 ? b : a)); while (log.length > 12) { const gone = log.find((v) => v !== best); log = log.filter((v) => v !== gone); rmSync(join(box.mine, `v${gone.n}`), { recursive: true, force: true }); } box.write(log);
   const html = !isAddress(target) && /\.x?html?$/i.test(target) ? readFileSync(target, 'utf8') : '', asks = [...new Set([...html.replace(/<script[\s\S]*?<\/script>/gi, '').matchAll(/data-fill=["']([^"']+)/g)].map((m) => m[1].replace(/[-_]/g, ' ')))];
-  return { e, list, version: now.n, change, taken, asks, verdict: t.works ? 'DOES NOT WORK' : t.read ? 'CANNOT BE READ' : t.order ? 'WRONG ORDER' : 'SHOW' };
+  const verdict = t.works ? 'DOES NOT WORK' : t.read ? 'CANNOT BE READ' : t.order ? 'WRONG ORDER' : 'SHOW';
+  // the record of the job gets each version that was measured, and says how many decisions it holds; a record that cannot be written never stops the work
+  let kept = null; try { if (files && process.env.SN_RECORD !== '0') measured(dir, { page: relative(resolve(dir), resolve(target)).split(sep).join('/'), n: now.n, mark: hash, kind, tally: t, verdict }); const a = account(jobEntries(dir)), own = a.decisions.filter((d) => d.by !== 'sn start'); kept = { all: a.decisions.length, own: own.length, word: own.filter((d) => d.rests[0] === 'word').length }; } catch { /* the work goes on without it */ }
+  return { e, list, version: now.n, change, taken, asks, verdict, kept };
 }
 /** Puts the best version in the place of the present one. The present one is kept, if next has seen it. */
 export function back(target, { dir = '.' } = {}) {
