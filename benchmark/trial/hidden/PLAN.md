@@ -32,3 +32,14 @@ Both tables are reported as they come out. If the first fails, the check is repa
 ## Limits, known beforehand
 
 Planted changes are cruder than what a maker does. Twelve real changes, one of which is known to be the case in point. It sees a page as it arrives; what a press, a scroll or a second screen reveals it does not follow. It cannot tell whether hiding something was right.
+
+## The first measure, as it came out
+
+*Added on 25 December 2026. Nothing above was changed.*
+
+**First run: failed, by the rule above.** It warned at one of the twelve changes, and that was the right one, the booking screen's third version to its fourth. But it named only the two arrows that went, not the courts and not the lengths (`fifteen-first-run.txt`). It did not see them, for two reasons that are faults of the check and not of the page. The six courts and three lengths were choices drawn as their labels, with the real boxes tucked away out of sight, and it counted only boxes it could see. And all choices of one group share a name, which it took for a key, so that a picker with the same name passed for all of them.
+
+**After the repair** it warns at the same one change of twelve and names what went: two arrows, six courts, three lengths, eleven things in all, of the thirteen there were to press (`fifteen-after-repair.txt`). It is quiet at the library van's change where the stop picker went, because the rows of the timetable that took its place carry the same names, and at the other ten.
+
+As the plan says, these fifteen pages are now no test of it: it was repaired against them. The pages it has not seen decide.
+

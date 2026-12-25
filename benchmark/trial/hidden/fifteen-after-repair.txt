@@ -1,0 +1,14 @@
+court 0 to 1: quiet   [13 to 13 things to press]
+court 1 to 2: quiet   [13 to 13 things to press]
+court 2 to 3: WARNS (11)  behind a press: Earlier: none, 07:00 is the first hour   gone: Later: 08:00 · Court …, free (6 of them) · 1 hour · 1½ hours · 2 hours   [13 to 4 things to press]
+court 3 to 4: quiet   [4 to 4 things to press]
+van 0 to 1: quiet   [9 to 10 things to press]
+van 1 to 2: quiet   [10 to 10 things to press]
+van 2 to 3: quiet   [10 to 13 things to press]
+van 3 to 4: quiet   [13 to 13 things to press]
+swap 0 to 1: quiet   [0 to 0 things to press]
+swap 1 to 2: quiet   [0 to 0 things to press]
+swap 2 to 3: quiet   [0 to 0 things to press]
+swap 3 to 4: quiet   [0 to 0 things to press]
+
+1 of 12 changes warned

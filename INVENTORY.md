@@ -204,6 +204,7 @@ Each runs with plain Node (`node <path> --help`) or through `sn`.
 | `skills/second-nature/scripts/mesh.mjs` | Reads a 3D model (.glb, or .gltf with its files beside it) and says what it will cost and what is wrong with it, before it reaches a page. |
 | `skills/second-nature/scripts/motion.mjs` | Chooses how something moves. |
 | `skills/second-nature/scripts/next.mjs` | The one thing to do now. |
+| `skills/second-nature/scripts/offer.mjs` | What a page gives a visitor on arrival, before anything is pressed. |
 | `skills/second-nature/scripts/pack.mjs` | One card for each part of design (logo, colour, icons, spacing …) and for each kind of work (poster, app, sign …). |
 | `skills/second-nature/scripts/page.mjs` | The shape of a page. |
 | `skills/second-nature/scripts/palette.mjs` | One colour in, a checked palette out. |

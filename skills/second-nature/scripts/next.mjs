@@ -15,6 +15,9 @@
  * The order, and why: what does not work, what cannot be read, what is seen first, what gives way, the finish. Repairing the finish of a
  * page whose buttons are dead is time lost. Sameness is said last and never stops anything: familiar pages are liked too.
  *
+ * After each change it also says what the change took away from a visitor: things that could be pressed or read on arrival and are now behind
+ * a press, or gone (offer.mjs). A version that lost such things is not counted as better for a note that went away with them.
+ *
  * Every version is kept in .second-nature/next/ with what was found in it. Later is not better: when a change loses more than it gains, this
  * says so, and --back undoes it. After three changes without a gain it says stop, because then the idea is at fault and not the finish.
  *
@@ -35,6 +38,7 @@ import { KINDS } from './eye/checks.mjs';
 import { encodePNG } from './eye/raster.mjs';
 import { see } from './eye.mjs';
 import { LIMIT, floor } from './gate.mjs';
+import { lost, offer, told } from './offer.mjs';
 import { attempt } from './try.mjs';
 
 const usage = (message) => Object.assign(new Error(message), { code: 'EUSAGE' }), plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`, HOME = join('.second-nature', 'next');
@@ -71,7 +75,7 @@ export function rank(e) {
 }
 export const tally = (list) => Object.fromEntries(GROUPS.map((g) => [g.id, list.filter((x) => x.group === g.id).length]));
 /** -1 when `a` is the better version, 1 when `b` is, 0 when they weigh the same. The first group that differs decides; finish and sameness are one. */
-export function better(a, b) { for (const k of ['works', 'read', 'order', 'holds']) if (a[k] !== b[k]) return a[k] < b[k] ? -1 : 1; const x = a.finish + a.own, y = b.finish + b.own; return x === y ? 0 : x < y ? -1 : 1; }
+export function better(a, b) { for (const k of ['works', 'read', 'order', 'holds']) if (a[k] !== b[k]) return a[k] < b[k] ? -1 : 1; const x = a.finish + a.own + (a.lost || 0), y = b.finish + b.own + (b.lost || 0); return x === y ? 0 : x < y ? -1 : 1; } // what was taken from a visitor weighs like small faults: a note that went away with the thing it was about is no gain
 
 /** The card: one line for each thing, with its figure, and what nobody has looked at. */
 export function card(e, list) {
@@ -104,6 +108,7 @@ export function report(r, { all = false } = {}) {
   const { e, list, verdict, change, version } = r, next = list.find((x) => GROUPS.find((g) => g.id === x.group).stops) || list[0], rest = list.filter((x) => x !== next), wide = 12, out = [];
   out.push(`${verdict}   ${isAddress(e.target) ? e.target : basename(e.target)}   ${KINDS[e.kind].name}, version ${version}`, ...card(e, list).map(([a, b, n]) => `  ${a.padEnd(wide)}${n === null ? 'open  ' : n ? `${String(n).padStart(3)}   ` : ' yes  '}${b}`));
   if (change) { const m = change.mended.length, f = change.fresh.length; out.push('', change.way < 0 ? `Better than version ${change.last}: ${m} mended${f ? `, ${f} new` : ''}.` : change.way > 0 ? `Worse than version ${change.last}. New: ${change.fresh.slice(0, 2).map((x) => x.say).join(' ') || 'the balance of small things.'}` : `No gain over version ${change.last}${m || f ? ` (${m} mended, ${f} new)` : ''}.`); if (change.worse && change.best !== change.last) out.push(`Version ${change.best} was the best so far.`); if (change.worse) out.push(`To go back to version ${change.best}: sn next ${e.target} --back`); if (change.idle >= 3) out.push(`${plural(change.idle, 'change')} without a gain. Stop repairing: show the best version with its faults named, or go back to the idea.`); }
+  if (r.taken) out.push('', ...told(r.taken, { since: r.taken.since }));
   if (next && (all || GROUPS.find((g) => g.id === next.group).stops || verdict !== 'SHOW')) out.push('', 'Now', `  ${next.say}`, ...(next.fix ? [`  ${next.fix}`] : [])); else if (next) out.push('', 'Nothing stops it. If there is time', `  ${next.say}`, ...(next.fix ? [`  ${next.fix}`] : []));
   if (rest.length) { if (all) for (const g of GROUPS) { const l = rest.filter((x) => x.group === g.id); if (l.length) out.push('', g.name, ...l.flatMap((x) => [`  ${x.say}`, ...(x.fix ? [`    ${x.fix}`] : [])])); } else out.push('', 'Then', ...rest.slice(0, 3).map((x) => `  ${x.say.length > 150 ? `${x.say.slice(0, 147)}…` : x.say}`), ...(rest.length > 3 ? [`  and ${rest.length - 3} more: --all`] : [])); }
   const shots = [...e.looks.map((l) => l.sheet).filter((x) => typeof x === 'string'), e.states].filter(Boolean); if (shots.length) out.push('', `Look yourself before you believe this: ${shots.map((x) => relative('.', x).split(sep).join('/')).join(', ')}`);
@@ -112,12 +117,15 @@ export function report(r, { all = false } = {}) {
 }
 
 export async function next(target, { kind = 'page', quick = false, flow = null, dir = '.' } = {}) {
-  const box = store(dir, target); box.open(); const e = await gather(target, { kind, quick, flow, pictures: box.mine }), list = rank(e), t = tally(list), files = parts(target), hash = files ? sumOf(files) : null, now = { n: 0, at: new Date().toISOString().slice(0, 16).replace('T', ' '), kind, hash, tally: t, found: list };
-  const same = hash && box.past.find((v) => v.hash === hash), before = box.past.filter((v) => v !== same); now.n = same ? same.n : (box.past.at(-1)?.n || 0) + 1; const change = same && box.past.at(-1) === same ? null : since(before, now);
+  const box = store(dir, target); box.open(); const e = await gather(target, { kind, quick, flow, pictures: box.mine }), list = rank(e), t = tally(list), files = parts(target), gives = LIVE[kind] && !isAddress(target) ? await offer(target, { phone: kind === 'app' }).catch(() => null) : null, hash = files ? sumOf(files) : null, now = { n: 0, at: new Date().toISOString().slice(0, 16).replace('T', ' '), kind, hash, tally: t, found: list };
+  const same = hash && box.past.find((v) => v.hash === hash), before = box.past.filter((v) => v !== same); now.n = same ? same.n : (box.past.at(-1)?.n || 0) + 1;
+  // what a visitor had in an earlier version and has no longer: against each version that is kept, the worst of them
+  let taken = null; if (gives) { for (const v of before) if (v.offer) { const l = lost(v.offer, gives); if (l.count && (!taken || l.count > taken.count)) taken = { ...l, since: v.n }; } now.offer = { press: gives.press.slice(0, 400), behind: gives.behind.slice(0, 800), words: gives.words.slice(0, 800), facts: gives.facts.slice(0, 400) }; if (taken) { t.lost = taken.count; now.lost = { hidden: taken.hidden, gone: taken.gone, facts: taken.facts, since: taken.since }; } }
+  const change = same && box.past.at(-1) === same ? null : since(before, now);
   if (files && !same) { const total = files.reduce((n, f) => n + readFileSync(f.path).length, 0); if (total < 6e6) { const at = join(box.mine, `v${now.n}`); for (const f of files) { mkdirSync(dirname(join(at, f.rel)), { recursive: true }); copyFileSync(f.path, join(at, f.rel)); } now.kept = files.map((f) => f.rel); } }
   let log = [...before, { ...now, kept: now.kept || same?.kept }].sort((a, b) => a.n - b.n); const best = log.reduce((a, b) => (better(b.tally, a.tally) < 0 ? b : a)); while (log.length > 12) { const gone = log.find((v) => v !== best); log = log.filter((v) => v !== gone); rmSync(join(box.mine, `v${gone.n}`), { recursive: true, force: true }); } box.write(log);
   const html = !isAddress(target) && /\.x?html?$/i.test(target) ? readFileSync(target, 'utf8') : '', asks = [...new Set([...html.replace(/<script[\s\S]*?<\/script>/gi, '').matchAll(/data-fill=["']([^"']+)/g)].map((m) => m[1].replace(/[-_]/g, ' ')))];
-  return { e, list, version: now.n, change, asks, verdict: t.works ? 'DOES NOT WORK' : t.read ? 'CANNOT BE READ' : t.order ? 'WRONG ORDER' : 'SHOW' };
+  return { e, list, version: now.n, change, taken, asks, verdict: t.works ? 'DOES NOT WORK' : t.read ? 'CANNOT BE READ' : t.order ? 'WRONG ORDER' : 'SHOW' };
 }
 /** Puts the best version in the place of the present one. The present one is kept, if next has seen it. */
 export function back(target, { dir = '.' } = {}) {
@@ -134,7 +142,7 @@ if (isMain()) {
     if (!argv.length || help) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '').trim()); if (!help) process.exitCode = 2; } else {
       if (argv.length > 1) throw usage('One piece at a time. For many: sn run.'); if (!isAddress(argv[0]) && !existsSync(argv[0])) throw usage(`No such file: ${argv[0]}`); let flow = null; if (flowFile) { try { flow = JSON.parse(readFileSync(flowFile, 'utf8')); } catch (x) { throw usage(`${flowFile} cannot be read: ${x.message}`); } }
       if (undo) { const b = back(argv[0]); console.log(json ? JSON.stringify(b) : b.already ? `This is version ${b.n}, the best so far. Nothing was changed.` : `Version ${b.n} is back in place: ${b.files.join(', ')}. The other one is kept in ${HOME.split(sep).join('/')}.`); } else {
-        const r = await next(argv[0], { kind, quick, flow }); console.log(json ? JSON.stringify({ target: argv[0], kind, version: r.version, verdict: r.verdict, tally: tally(r.list), found: r.list, change: r.change, asks: r.asks, pictures: [...r.e.looks.map((l) => l.sheet), r.e.states].filter((x) => typeof x === 'string') }, null, 2) : report(r, { all })); if (r.verdict !== 'SHOW') process.exitCode = 1;
+        const r = await next(argv[0], { kind, quick, flow }); console.log(json ? JSON.stringify({ target: argv[0], kind, version: r.version, verdict: r.verdict, tally: { ...tally(r.list), ...(r.taken ? { lost: r.taken.count } : {}) }, found: r.list, change: r.change, taken: r.taken, asks: r.asks, pictures: [...r.e.looks.map((l) => l.sheet), r.e.states].filter((x) => typeof x === 'string') }, null, 2) : report(r, { all })); if (r.verdict !== 'SHOW') process.exitCode = 1;
       }
     }
   } catch (x) { console.error(x.message); process.exitCode = x.code === 'ENOBROWSER' ? 3 : 2; if (!x.code) throw x; }
