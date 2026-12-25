@@ -232,7 +232,7 @@ Each runs with plain Node (`node <path> --help`) or through `sn`.
 
 ## Data
 
-- `skills/second-nature/assets/formats.json`: 0 formats with size, bleed, safe area, colour, resolution, source and date (). Look one up with `sn format <words>`; make a canvas with `sn canvas <id> --svg`.
+- `skills/second-nature/assets/formats.json`: 312 formats with size, bleed, safe area, colour, resolution, source and date (print-paper 37, business-card 8, stationery 54, poster 38, signage 5, editorial 36, merch 2, slides 10, social 43, video 11, ads 33, email 1, app-store 22, web 8, podcast 3, other 1). Look one up with `sn format <words>`; make a canvas with `sn canvas <id> --svg`.
 - `skills/second-nature/assets/directions.json`: 16 aesthetic directions, each fully specified. `sn direction list`.
 - `src/presets.json`: one-word presets (calm, precise, editorial, playful, luxury, utility). `sn init --preset <name>`.
 

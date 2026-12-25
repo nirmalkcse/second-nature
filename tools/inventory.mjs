@@ -117,7 +117,7 @@ push('');
 const fmtPath = join(SKILL, 'assets', 'formats.json');
 if (existsSync(fmtPath)) {
   const data = JSON.parse(read(fmtPath));
-  const list = Array.isArray(data) ? data : data.formats || [];
+  const list = Array.isArray(data) ? data : data.formats || data.entries || [];
   const groups = {};
   for (const f of list) groups[f.group] = (groups[f.group] || 0) + 1;
   push('## Data', '', `- \`${rel(fmtPath)}\`: ${list.length} formats with size, bleed, safe area, colour, resolution, source and date (${Object.entries(groups).map(([g, n]) => `${g} ${n}`).join(', ')}). Look one up with \`sn format <words>\`; make a canvas with \`sn canvas <id> --svg\`.`);
