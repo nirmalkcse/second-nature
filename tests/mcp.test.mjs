@@ -79,7 +79,7 @@ await test('modern era: server/discover, resultType on every result, unsupported
   assert.equal(tool.result.isError, false);
 });
 
-const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'look', 'fix', 'next', 'try', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
+const EXPECTED = ['skill_instructions', 'library_index', 'library_read', 'library_search', 'palette', 'contrast', 'tokens', 'audit', 'improve', 'direction', 'effort', 'spring', 'mark', 'concept', 'widen', 'start', 'card', 'look', 'fix', 'next', 'try', 'states', 'chains', 'measure', 'rights', 'brand_check', 'host', 'sign', 'pdf_check', 'snippet', 'mail_check', 'icons', 'writing_system', 'gate', 'logo', 'motion', 'film', 'mesh', 'real', 'distinct', 'palettes', 'type', 'typecheck', 'page'];
 
 await test('tools/list: the expected tools, in a fixed order, each with an object schema', async () => {
   const r = await c.request('tools/list', {});
@@ -133,6 +133,7 @@ const CALLS = [
   ['motion', { action: 'deal', input: 'bakery', subject: 'a tide mill' }, /LEAD/],
   ['film', { page: 'tests/fixtures/plain.html' }, /MOVES|STOPPED/],
   ['mesh', { model: 'tests/fixtures/plane.gltf', for: 'small' }, /triangles/],
+  ['real', { do: 'object', name: 'mug' }, /Mug, as it is[\s\S]*tips over when leaned more than 45\.4°/],
   ['distinct', { page: 'tests/fixtures/plain.html' }, /\d/],
   ['palettes', { action: 'find', input: 'harbour fog', count: 2 }, /#[0-9a-f]{6}/i],
   ['type', { action: 'pair', input: 'a tide mill' }, /\S/],

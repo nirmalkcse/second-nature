@@ -571,6 +571,13 @@ export const SCRIPT_TOOLS = [
     okCodes: { 1: 'It must be fixed first; the reasons are listed.' },
   },
   {
+    name: 'real', title: 'A thing that has to look real', script: 'real.mjs',
+    description: 'For anything that should look as if it were there, modelled or drawn. object: a sheet for a thing (its true size, mass and tipping angle, materials in numbers, edge radius, wear, the lamp set-up, the lens, and a scene to start from); known things by name, your own with size and material. material: one material as numbers and as the code of a tool. list: what is written down. check: a .glb or .gltf model, a .json list of materials or a .png render in the project folder, for what cannot be (brighter than snow, half a metal, glass without thickness, the wrong size, burnt whites, grain). It cannot say that a picture looks real. Runs scripts/real.mjs.',
+    inputSchema: S.obj({ do: S.str('What to do.', { enum: ['object', 'material', 'list', 'check'] }), name: S.str('object: the thing. material: the material. list: materials or objects. check: the file, relative to the project folder.'), size: S.str('object: width x height x depth in mm, such as 120x260x120.'), of: S.str('object: what it is made of, such as porcelain.'), wall: S.num('object: wall thickness in mm, when hollow.'), shape: S.str('object: its plain shape.', { enum: ['cylinder', 'box', 'sphere'] }), as: S.str('material: the code of one tool.', { enum: ['trace', 'three', 'gltf', 'openpbr'] }), is: S.str('check: the thing a model is meant to be.'), json: S.bool('Return data instead of text.') }, ['do']),
+    args: (a) => [need(a, 'do'), ...(a.do === 'check' ? [confine(process.cwd(), need(a, 'name'), 'name')] : has(a, 'name') ? [noFlag(a.name, 'name')] : []), ...(has(a, 'size') ? ['--size', noFlag(a.size, 'size')] : []), ...(has(a, 'of') ? ['--of', noFlag(a.of, 'of')] : []), ...(has(a, 'wall') ? ['--wall', String(Number(a.wall))] : []), ...(has(a, 'shape') ? ['--shape', a.shape] : []), ...(has(a, 'as') ? ['--as', a.as] : []), ...(has(a, 'is') ? ['--is', noFlag(a.is, 'is')] : []), ...(a.json ? ['--json'] : [])],
+    okCodes: { 1: 'Something in it cannot be; the reasons are listed.' },
+  },
+  {
     name: 'distinct', world: true, title: 'How typical is this page?', script: 'distinct.mjs',
     description: 'Score a drawn page from 0 (its own) to 100 (typical) and name the choices that make it so. It measures sameness, not quality. Runs scripts/distinct.mjs.',
     inputSchema: S.obj({ page: S.str('An HTML file relative to the project folder, or an http://localhost address.'), json: S.bool('Return data instead of text.') }, ['page']),

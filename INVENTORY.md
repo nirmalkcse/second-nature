@@ -37,6 +37,7 @@ Install once and use from any terminal (`npx second-nature-design <command>` or 
 | `sn motion` | Choose how it moves: 144 pieces of motion, 50 kinds of work, curves from meaning |
 | `sn film` | Film a page: late frames, motion that never rests, usual habits, a strip to look at |
 | `sn mesh` | Check a GLB or glTF before it ships: triangles, draws, texture memory, scale, seams |
+| `sn real` | A thing that has to look as if it were there: true size, mass, materials in numbers, lamp, lens; and what in a model or a render cannot be |
 | `sn spring` | One spring, plotted, with code for every platform |
 | `sn effort` | What a flow asks of a person: Keystroke-Level Model, Fitts, Hick, steering |
 | `sn direction` | Aesthetic directions: list, show one, or deal three that differ |
@@ -209,6 +210,7 @@ Each runs with plain Node (`node <path> --help`) or through `sn`.
 | `skills/second-nature/scripts/pdf.mjs` | Makes a PDF from a page, checks any PDF for the use it is meant for, and mends what can be mended without touching what is seen. |
 | `skills/second-nature/scripts/probe.mjs` | Runs inside a page (browser.mjs puts it there) and returns facts about what is drawn. |
 | `skills/second-nature/scripts/proof.mjs` | What a redesign changed, measured. |
+| `skills/second-nature/scripts/real.mjs` | For a thing that has to look as if it were there. |
 | `skills/second-nature/scripts/repair.mjs` | What to change on a weak design, one move at a time, in the order to try it. |
 | `skills/second-nature/scripts/rights.mjs` | May we use this? Reads a project's fonts, pictures, icons, sound, film and models, says what each file says about itself, and keeps one table (RIGHTS.md) of whose each is, under which licence, where the proof is and until when. |
 | `skills/second-nature/scripts/run.mjs` | Checks many designs in one go, the cheapest check first. |
@@ -331,7 +333,7 @@ In Claude Code `/second-nature:<name>`; elsewhere the same skills by name.
 
 Start with `sn mcp` or `node mcp/server.mjs` (stdio, no dependencies). Tools:
 
-`palette` (Palette from one colour) · `contrast` (Contrast of one pair) · `tokens` (Design tokens) · `audit` (Audit code for design tells) · `improve` (Improve existing UI code) · `direction` (Aesthetic directions) · `effort` (Effort of a task) · `spring` (Spring for every platform) · `mark` (Logo and icon tools) · `concept` (Questions, concepts and recast components) · `widen` (Ask past the first idea) · `start` (Where to begin) · `card` (One card for a part of design) · `fix` (Which repair answers this?) · `try` (Use the page) · `states` (Prove a flow before it is drawn) · `chains` (Split a large application) · `measure` (Did it work?) · `rights` (May we use this?) · `brand_check` (Does this follow the brand?) · `host` (Panels inside other programs) · `sign` (Large signs and banners) · `pdf_check` (Is this PDF fit for its use?) · `snippet` (A hard part, worked out) · `mail_check` (Will this e-mail arrive whole?) · `icons` (Icons that fit the typeface) · `logo` (Design and test a logo) · `motion` (Choose how it moves) · `mesh` (Is this model ready to ship?) · `palettes` (The palette library) · `type` (Typefaces and pairings) · `typecheck` (Typesetting faults) · `page` (Margins and lines for a format) · `skill_instructions` (Second Nature: how to work) · `library_index` (Library index) · `library_read` (Read a library file) · `library_search` (Search the library)
+`palette` (Palette from one colour) · `contrast` (Contrast of one pair) · `tokens` (Design tokens) · `audit` (Audit code for design tells) · `improve` (Improve existing UI code) · `direction` (Aesthetic directions) · `effort` (Effort of a task) · `spring` (Spring for every platform) · `mark` (Logo and icon tools) · `concept` (Questions, concepts and recast components) · `widen` (Ask past the first idea) · `start` (Where to begin) · `card` (One card for a part of design) · `fix` (Which repair answers this?) · `try` (Use the page) · `states` (Prove a flow before it is drawn) · `chains` (Split a large application) · `measure` (Did it work?) · `rights` (May we use this?) · `brand_check` (Does this follow the brand?) · `host` (Panels inside other programs) · `sign` (Large signs and banners) · `pdf_check` (Is this PDF fit for its use?) · `snippet` (A hard part, worked out) · `mail_check` (Will this e-mail arrive whole?) · `icons` (Icons that fit the typeface) · `logo` (Design and test a logo) · `motion` (Choose how it moves) · `mesh` (Is this model ready to ship?) · `real` (A thing that has to look real) · `palettes` (The palette library) · `type` (Typefaces and pairings) · `typecheck` (Typesetting faults) · `page` (Margins and lines for a format) · `skill_instructions` (Second Nature: how to work) · `library_index` (Library index) · `library_read` (Read a library file) · `library_search` (Search the library)
 
 ## Integrations
 
@@ -341,4 +343,4 @@ Start with `sn mcp` or `node mcp/server.mjs` (stdio, no dependencies). Tools:
 
 ## The reference library
 
-190 reference files under `skills/second-nature/references/`, including 568 graded principles. The map is `skills/second-nature/references/INDEX.md`; search it with `sn library <words>` and look up one principle with `sn principle <name>`. The entry point for agents is `skills/second-nature/SKILL.md`.
+191 reference files under `skills/second-nature/references/`, including 568 graded principles. The map is `skills/second-nature/references/INDEX.md`; search it with `sn library <words>` and look up one principle with `sn principle <name>`. The entry point for agents is `skills/second-nature/SKILL.md`.

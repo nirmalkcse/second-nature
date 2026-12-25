@@ -5,7 +5,7 @@
   "group": "pictures",
   "lane": "out",
   "for": "An object you want to pick up: edges that catch the light, one lamp that explains the form, a file a cheap phone opens.",
-  "words": ["3d", "3d model", "3d render", "3d rendering", "3d scene", "3d object", "3d illustration", "product render", "blender", "cinema 4d", "three.js", "threejs", "webgl", "webgpu", "glb", "gltf", "photoreal", "photorealistic render", "cgi", "cad model", "product configurator", "depth of field", "texture baking", "gaussian splat"],
+  "words": ["3d", "3d model", "3d render", "3d rendering", "3d scene", "3d object", "3d illustration", "product render", "blender", "cinema 4d", "three.js", "threejs", "webgl", "webgpu", "glb", "gltf", "photoreal", "photorealistic render", "cgi", "cad model", "product configurator", "depth of field", "texture baking", "gaussian splat", "photorealistic", "photorealism", "photo-real", "realistic object", "realistic render", "realistic 3d", "lifelike", "true to life", "looks real", "hyperrealistic", "product shot", "packshot"],
   "decide": [
     { "ask": "Must it turn?", "pick": "If people see one side, render a still: 50 to 200 KB and no script. Live 3D is for what they turn, open or choose.", "why": "A live scene costs battery, waiting and a fallback." },
     { "ask": "What does its outline say?", "pick": "Fill it black at the size it will be seen. Fix the form there, then in grey clay under one lamp, then add materials.", "why": "Materials hide bad form in the studio and lose that cover in a browser." },
@@ -14,6 +14,7 @@
     { "ask": "What may it weigh?", "pick": "On the web, the main object: 3 MB, 150,000 triangles, 60 draws, 96 MB of video memory (our suggestion).", "why": "Memory, not the download, is what crashes phones." }
   ],
   "do": [
+    { "run": "sn real object \"mug\"", "gives": "true size, mass, materials, lamp, lens; then sn real check" },
     { "run": "sn mesh model.glb --for hero", "gives": "weight, draws, memory, scale, seams, each with its fix" },
     { "run": "sn film page.html --phone", "gives": "frames dropped while it turns" },
     { "run": "sn look render.png --kind still", "gives": "what is seen first, in grey, small" },
@@ -21,7 +22,8 @@
   ],
   "read": [
     { "file": "references/motion/form.md", "for": "modelling, export, compression" },
-    { "file": "references/motion/light.md", "for": "it looks like plastic" }
+    { "file": "references/motion/light.md", "for": "it looks like plastic" },
+    { "file": "references/real.md", "for": "it must pass for a photograph" }
   ],
   "take": ["templates/motion/three-stage.js", "assets/stage.js", "assets/trace.js"],
   "stops": [
