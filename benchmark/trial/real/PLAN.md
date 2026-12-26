@@ -157,3 +157,19 @@ The second set was far too dark, carried one warm brown cast in all ten pictures
 
 The third page (codes begin `P3-`), its key and its counter are in `phototest3/`.
 
+## The scan route: the plan, written before anything is fetched or drawn
+
+*Added on 26 December 2026. The owner said to try it.*
+
+`references/real.md` says that a thing which exists and is hard to model should come from a scan. That has never been tried here. This tries it, as a route and not yet as a part of the engine: if it passes, the engine learns to prepare it; if it fails, the guide's sentence is corrected.
+
+**What is made.** Eight to ten everyday things for which a scanned model with its own measured surface exists under CC0 (Poly Haven: fruit, bread, a ball, a tool). Each is drawn in a browser by a common open renderer for such models (three.js), lit by a photographed surrounding (an HDRI, CC0, from the same library), standing on a scanned ground (CC0), with a shadow and a lens blur built up from many passes. No picture is mended by hand. Which model, which surrounding and which ground each picture uses is written down with its licence.
+
+**What it is held against.** Photographs of the same kinds of thing, public domain or CC0, each kept with its page, author and licence as before. Kinds must match one for one, so that nobody can tell the two apart by what is shown.
+
+**Measure and rule:** a new page (codes begin `P4-`), the same question, the same rule as above: at least 40 in 100 of the renders called photographs with fifteen or more people passes; 15 or fewer does not; between is unclear. With fewer people the figures are given with their number and nothing is claimed. The pictures are also measured with `measure.cjs` beside the photographs before any person sees them, and I say then what I expect.
+
+**What this can and cannot show.** It can show whether the guide's advice holds: a scan in an ordinary renderer passes or does not. It cannot show that Second Nature makes such pictures: the shape and the surface are somebody's scan, and the engine's part is the light, the ground, the lens and the checking. That is said with the result either way.
+
+**Known beforehand.** No graphics card here: the renderer runs in software, so the pictures are small and the passes few. The renderer does not follow light that bounces between things; the shadow is built from many lamps, which is an approximation.
+
