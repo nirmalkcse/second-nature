@@ -1,0 +1,286 @@
+[
+ {
+  "id": "food_apple_01",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/food_apple_01",
+  "authors": [
+   "Oliver Harries"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   97.56118059158325,
+   95.90170904994011,
+   85.38994403897959
+  ]
+ },
+ {
+  "id": "lemon",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/lemon",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   68.68193298578262,
+   68.2600848376751,
+   95.36931291222572
+  ]
+ },
+ {
+  "id": "bananas",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/bananas",
+  "authors": [
+   "Alexander Shulha"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   600.0183820724487,
+   244.05436217784882,
+   178.7654608488083
+  ]
+ },
+ {
+  "id": "croissant",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/croissant",
+  "authors": [
+   "Greg Zaal",
+   "Dario Barresi"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   200.00000298023224,
+   75.51151886582375,
+   61.99566961731762
+  ]
+ },
+ {
+  "id": "food_avocado_01",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/food_avocado_01",
+  "authors": [
+   "Oliver Harries"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   95.18590942025185,
+   94.56679597496986,
+   143.23448191862553
+  ]
+ },
+ {
+  "id": "food_pomegranate_01",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/food_pomegranate_01",
+  "authors": [
+   "Oliver Harries"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   114.2711341381073,
+   115.35424366593361,
+   114.9565652012825
+  ]
+ },
+ {
+  "id": "yellow_onion",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/yellow_onion",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   72.4824033677578,
+   68.636579439044,
+   86.37567976256832
+  ]
+ },
+ {
+  "id": "sweet_potato",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/sweet_potato",
+  "authors": [
+   "Jan Martens"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   58.12427029013634,
+   60.989297926425934,
+   100.46296194195747
+  ]
+ },
+ {
+  "id": "baseball_01",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/baseball_01",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   73.97906854748726,
+   75.37996023893356,
+   75.57932659983635
+  ]
+ },
+ {
+  "id": "adjustable_wrench",
+  "kind": "model",
+  "page": "https://polyhaven.com/a/adjustable_wrench",
+  "authors": [
+   "Mateusz Sadek"
+  ],
+  "licence": "CC0 1.0",
+  "dims": [
+   68.34418512880802,
+   30.590344220399857,
+   254.1303038597107
+  ]
+ },
+ {
+  "id": "brown_photostudio_02",
+  "kind": "surrounding",
+  "page": "https://polyhaven.com/a/brown_photostudio_02",
+  "authors": [
+   "Sergej Majboroda"
+  ],
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "art_studio",
+  "kind": "surrounding",
+  "page": "https://polyhaven.com/a/art_studio",
+  "authors": [
+   "Oliksiy Yakovlyev"
+  ],
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "artist_workshop",
+  "kind": "surrounding",
+  "page": "https://polyhaven.com/a/artist_workshop",
+  "authors": [
+   "Oliksiy Yakovlyev"
+  ],
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "carpentry_shop_01",
+  "kind": "surrounding",
+  "page": "https://polyhaven.com/a/carpentry_shop_01",
+  "authors": [
+   "Greg Zaal"
+  ],
+  "licence": "CC0 1.0"
+ },
+ {
+  "id": "kitchen_wood",
+  "kind": "ground",
+  "page": "https://polyhaven.com/a/kitchen_wood",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0 1.0",
+  "covers": [
+   600.0000238418579,
+   600.0000238418579
+  ]
+ },
+ {
+  "id": "marble_01",
+  "kind": "ground",
+  "page": "https://polyhaven.com/a/marble_01",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0 1.0",
+  "covers": [
+   1500,
+   1500
+  ]
+ },
+ {
+  "id": "concrete_floor_worn_001",
+  "kind": "ground",
+  "page": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "authors": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "licence": "CC0 1.0",
+  "covers": [
+   3000,
+   3000.000238418579
+  ]
+ },
+ {
+  "id": "oak_wood_planks",
+  "kind": "ground",
+  "page": "https://polyhaven.com/a/oak_wood_planks",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "licence": "CC0 1.0",
+  "covers": [
+   1200.0000476837158,
+   1200.0000476837158
+  ]
+ },
+ {
+  "id": "wood_table_worn",
+  "kind": "ground",
+  "page": "https://polyhaven.com/a/wood_table_worn",
+  "authors": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "licence": "CC0 1.0",
+  "covers": [
+   549.9999523162842,
+   550.0000715255737
+  ]
+ },
+ {
+  "id": "rough_linen",
+  "kind": "ground",
+  "page": "https://polyhaven.com/a/rough_linen",
+  "authors": [
+   "colormass",
+   "Rico Cilliers"
+  ],
+  "licence": "CC0 1.0",
+  "covers": [
+   270.7081392676629,
+   271.29998803138733
+  ]
+ },
+ {
+  "id": "plywood",
+  "kind": "ground",
+  "page": "https://polyhaven.com/a/plywood",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0 1.0",
+  "covers": [
+   499.999940395355,
+   499.999940395355
+  ]
+ },
+ {
+  "id": "fine_grained_wood",
+  "kind": "ground",
+  "page": "https://polyhaven.com/a/fine_grained_wood",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0 1.0",
+  "covers": [
+   600.0000238418579,
+   600.0000238418579
+  ]
+ }
+]

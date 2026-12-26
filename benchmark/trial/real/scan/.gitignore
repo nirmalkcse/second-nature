@@ -1,0 +1,9 @@
+assets/
+node_modules/
+set/*.png
+set/*.html
+models.json
+hdris.json
+textures.json
+package.json
+package-lock.json

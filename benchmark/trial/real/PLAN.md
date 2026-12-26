@@ -173,3 +173,37 @@ The third page (codes begin `P3-`), its key and its counter are in `phototest3/`
 
 **Known beforehand.** No graphics card here: the renderer runs in software, so the pictures are small and the passes few. The renderer does not follow light that bounces between things; the shadow is built from many lamps, which is an approximation.
 
+## The scan route: what was made, and what the numbers say before anyone has seen it
+
+*Added on 26 December 2026.*
+
+**Made.** Ten scanned things from Poly Haven (an apple, a lemon, a bunch of bananas, a croissant, an avocado, a pomegranate, an onion, a sweet potato, a baseball and an old adjustable wrench), each in one of four photographed rooms and on one of seven scanned grounds, 800 by 600, 192 passes, between 54 and 97 seconds a picture in software. Every model, room and ground is CC0 and is listed with its page and authors in `scan/used.json` (which also lists one ground that the final ten do not use); the settings of each picture are in `scan/set/set.json`; the page, its key and its counter are in `phototest4/`. The scripts are in `scan/` (`fetch.mjs`, `render.html`, `render.cjs`, `batch.mjs`); the 160 MB of assets and three.js 0.160.0 are fetched beside them and are not kept here.
+
+**Held against** ten photographs of the same kinds: eight CC0 and two released into the public domain by their authors, each with its page and author in the key. Three are weaker matches and are kept all the same: the onions are three and the scan is one, the photographed avocado is ripe and brown, and the photographed wrench is a modern steel one. The baseball's CC0 rests on Wikimedia Commons' statement about pictures taken over from Unsplash before June 2017, and its maker's name can be read on it. Four of the photographs are cut out on white (apple, lemon, avocado, sweet potato); no render is.
+
+**The first ten were not good enough, and I changed the drawing before any person saw them.** That is allowed by the plan (the pictures are measured beside the photographs first) and it is said here so that nobody takes the final ten for a first try. What looking and measuring found:
+
+- The things stood small in the middle of the frame: their size was taken from a loose box. Now it is taken from their points, and each fills most of the frame.
+- There was no shadow on the ground. The version of the renderer used here ignores the setting that dims the room's own light, so that light, which casts no shadow, drowned the lamps. Now every pass has one lamp, drawn from the photographed room in proportion to its brightness there and with its colour, so all of the light casts shadows.
+- The lamp stood on the wrong side: my formula for where the room is brightest was mirrored. A mirror ball showed it (the lamp's glint has to sit on the lamp's reflection).
+- Long things balanced on an end. They are now laid on their broad side, found from where their points are.
+- Three grounds were too coarse for a close view (one tile of the concrete is three metres wide, under a fruit of eight centimetres). Four finer grounds were added, each drawn at its real size.
+- Undersides were black, because the renderer follows no light that bounces. The ground now sends up about half of what a lit ground of its colour would.
+- The colour was weak after the renderer's tone curve. It is raised by a fifth, which is the kind of thing a camera does.
+
+No picture was touched by hand, and the same script draws all ten.
+
+| Average of ten | The photographs of this page | Scans, first try | Scans, as shown | Third set (the engine's own, for comparison) |
+| --- | --- | --- | --- | --- |
+| Brightness (L, 0 to 100) | 53.8 | 60.7 | 46.1 | 59.6 |
+| How much colour (chroma) | 24.3 | 15.5 | 21.6 | 7.2 |
+| Cast toward yellow (b) | 18.4 | 14.0 | 16.2 | 5.5 |
+| Burnt highlights, share of the picture | 12.7% | 0 | 0 | 0 |
+| Black, share of the picture | 4.7% | 0.3% | 2.7% | not measured then |
+| Fine detail | 5.7 | 3.4 | 3.3 | 2.1 |
+
+**What I expect, written before anyone has seen the page.** This is the nearest set so far: the colour is close to the photographs', the things have real shapes and real skin, and they stand on the ground with a shadow. I expect some of the renders to be taken for photographs, which happened in none of the thirty judgements so far. I do not expect forty in a hundred. What still tells: every render shows one thing alone and whole on a clean table, where the photographs have a plate, a napkin, three onions, grass and a maker's mark; the renders are softer (fine detail 3.3 against 5.7); nothing in them burns out; and the sweet potato's skin is smeared. My eye said four of ten once and the answer was none, so this is a guess and is marked as one.
+
+**What this is not.** These pictures were not made by `sn real` or by `assets/trace.js`, and Second Nature gets no credit for the shapes or the surfaces: they are other people's scans. What was added here is the staging (light from the room with its shadows, a ground at its real size, a lens, the camera's grain) and the measuring. `sn real` is unchanged. If the page passes, the next step is for the engine to prepare such a scene; if it fails, the guide's sentence on scans is corrected.
+
+**Not checked.** No person has done the page. The pictures were looked at by me only. The renderer is not a path tracer: light between things is not followed, and the ground's bounce is a stand-in.
